@@ -47,7 +47,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingKey } from './readings.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -732,6 +732,13 @@ async function start() {
   // the browser can't start it, parts held by friction pins stay held. The address keeps them
   // (see FREE).
   const freed = new Set(FREE.filter((p) => p < startParts.length));
+  // Pins freed before that hold again where their parts now stand, until they are freed again or
+  // Reset: those a row of the Mechanisms card freed, once another row plays (see holdPins). The
+  // mechanism is still read with them free, and their joints are then held fast (see holdAgain in
+  // mechanism.ts). `rowPins`: the pins rows freed that can still turn (see RowSet.pins).
+  const holding = new Set<number>();
+  const rowPins = new Map<number, number>();
+  let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
   // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
   // position or a first step's place visited before is not read again. Dropped when the friction
   // pins freed or the parts asked to slide change: a reading made before is never right after
@@ -814,11 +821,33 @@ async function start() {
     });
   // Frees friction pins, working the mechanism out afresh from the parts as built, as a shift
   // does (see readAsBuilt), so everything stays where it now is.
-  const freePins = (pins: number[]) => {
-    for (const pin of pins) freed.add(pin);
-    keptReadings.clear();
+  // `row`: the row of the Mechanisms card they are freed for, whose pins hold again when another row
+  // plays; -1, by hand.
+  const freePins = (pins: number[], row = -1) => {
+    if (pins.some((pin) => !freed.has(pin) && !holding.has(pin))) keptReadings.clear();
+    for (const pin of pins) {
+      if (row < 0) rowPins.delete(pin);
+      else if (!freed.has(pin)) rowPins.set(pin, row);
+      freed.add(pin);
+      holding.delete(pin);
+    }
     showFreed();
     readAsBuilt(new Map());
+  };
+  // Lets friction pins that rows freed hold again where their parts now stand (see `holding`), with
+  // the same parts frozen.
+  const holdPins = (pins: number[]) => {
+    if (!pins.length) return;
+    for (const pin of pins) {
+      freed.delete(pin);
+      rowPins.delete(pin);
+      holding.add(pin);
+    }
+    showFreed();
+    const frozen = kin.frozenBodies().map((body) => mech.bodies[body].parts[0]);
+    readAsBuilt(new Map());
+    for (const part of frozen) if (!kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
+    if (frozen.length) showFrozen();
   };
   // A slip clutch slipping (decision 755, stage 4; see src/slip.ts): its parts freed as a friction
   // pin is, the mechanism worked out afresh, until Reset. Not kept in the address: it slipped at an
@@ -994,6 +1023,8 @@ async function start() {
     appearance.focusBodies = new Set(focusMoved);
     appearance.update();
   }
+  // The body a part is worked by (see Kinematics.whole).
+  const bodyAt = (part: number) => kin.whole(mech.bodyOf[part]);
   const partMatrices = () => partObjects.map((obj, i) => kin.poses[mech.bodyOf[i]].clone().multiply(obj.userData.startMatrix));
   // The same, for the test at each step of a drag (blockedBy): only the parts of bodies that moved
   // since the last call are placed again (see placements).
@@ -1077,7 +1108,10 @@ async function start() {
     parts = placed;
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
     const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
-    mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, freed, slid)}`, () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
+    // The pins that hold again are read as free, as they were when their parts turned, then held fast.
+    const free = holding.size ? new Set([...freed, ...holding]) : freed;
+    mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, free, slid)}`, () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptFor(free) : null, slid, touching));
+    if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -1130,7 +1164,7 @@ async function start() {
     // Where each chain's or track's links go as it moves round (see paths.ts).
     placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined) : null));
 
-    appearance.setMechanism(mech);
+    appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
     appearance.update();
 
@@ -1169,7 +1203,7 @@ async function start() {
       collisions.ignored = neverStops(mech);
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
-      collisions.watch(mech.bodyOf, connected, partMatrices());
+      collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)));
       prepareCollisions();
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
@@ -1673,7 +1707,7 @@ async function start() {
     shift,
     pinsToFree,
     pinsToShift,
-    freePins,
+    freePins: (pins: number[], forMotor = false) => freePins(pins, forMotor ? rowPlaying() : -1),
     freeClutches,
     slideOnAxle,
     unslideOnAxle,
@@ -1786,19 +1820,31 @@ async function start() {
   // A cylinder a lever's place drives that friction pins hold still (the 8464's boom cylinders,
   // fused to the frame by p131 and p143): its pins found by trial and freed as its drive starts, as
   // the check frees them for a lever function (see pinsForDrive), once for each cylinder.
+  // Freed for a row of the Mechanisms card, they hold again when another row plays: the cylinder's are
+  // freed again, the same ones, once the levers drive it another way than they did when it was held.
   const drivePinsTried = new Set<number>();
+  const drivePins = new Map<number, { pins: number[]; way: number }>();
   const freeDrivePins = () => {
     if (!airPlay) return;
-    const stuck = airPlay.set(kin).filter((d) => !drivePinsTried.has(d.cylinder) && kin.slideDriveMotion([{ joint: d.joint, way: d.way }]) === null);
+    const drives = airPlay.set(kin);
+    for (const [cylinder, was] of drivePins) {
+      const way = airPlay.wayOf(cylinder);
+      if (way !== was.way && was.pins.some((pin) => holding.has(pin))) drivePinsTried.delete(cylinder);
+      was.way = way;
+    }
+    const stuck = drives.filter((d) => !drivePinsTried.has(d.cylinder) && kin.slideDriveMotion([{ joint: d.joint, way: d.way }]) === null);
     if (!stuck.length) return;
     const places = airPlay.places(kin);
     const build = (more: Set<number>) => inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), more, false, null, slid, touching);
     const pins = new Set<number>();
     for (const d of stuck) {
       drivePinsTried.add(d.cylinder);
-      for (const pin of pinsForDrive(build, startParts, airPlay.traces, places, d.cylinder, freed, kin.options.lifted)) pins.add(pin);
+      const before = drivePins.get(d.cylinder)?.pins.filter((pin) => holding.has(pin)) ?? [];
+      const found = before.length ? before : [...pinsForDrive(build, startParts, airPlay.traces, places, d.cylinder, freed, kin.options.lifted)];
+      if (found.length) drivePins.set(d.cylinder, { pins: found, way: airPlay.wayOf(d.cylinder) });
+      for (const pin of found) pins.add(pin);
     }
-    if (pins.size) freePins([...pins]);
+    if (pins.size) freePins([...pins], interaction.motorRunning() ? rowPlaying() : -1);
   };
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
@@ -1852,11 +1898,14 @@ async function start() {
       obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
     });
     paths.forEach((path, i) => (path.points = startPaths[i].map(copyPoint)));
-    if (freed.size || slid.size) keptReadings.clear();
+    if (freed.size || holding.size || slid.size) keptReadings.clear();
     freed.clear();
+    holding.clear();
+    rowPins.clear();
     // A cylinder's pins, freed as its drive started, are put back with the rest: tried afresh at its next drive
     // (the 8464's boom, played a second time after Reset, stood still: waits of 17 ms).
     drivePinsTried.clear();
+    drivePins.clear();
     showFreed();
     slid.clear();
     slidMoved = false;
@@ -1911,7 +1960,9 @@ async function start() {
   // `steps`: the first steps done since the model was last as loaded, for that.
   // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
   // before the latest stop there, and their row does not start.
-  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0 };
+  const cardSet = { row: -1, lifted: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0, asked: -1 };
+  // `asked`: the start the row's Play asked for (see askMotor), so its motor and not one a hand started.
+  rowPlaying = () => (interaction.lastAsked() === cardSet.asked ? cardSet.row : -1);
   // The model as it stood on the ground when a row lifted it: where it cannot stand as the lifted row
   // left it (see prepareRow), it is set down so.
   let stoodAt: { mech: Mechanism; poses: Matrix4[]; angles: number[] } | null = null;
@@ -1930,11 +1981,11 @@ async function start() {
   // from where the mechanism stands), the promise gives the row's note instead, and the row does not
   // start: the card does not fall back on a reset without saying so.
   const prepareRow = (row: PanelRow): Promise<boolean | string> | null => {
-    const back = toPutBack(cardSet, row);
+    const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
       cardSet.undone++;
-      for (const part of back.unfreeze) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
+      for (const part of back.unfreeze) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
       if (back.unfreeze.length) showFrozen();
       cardSet.frozen = [];
       let cannotStand = false;
@@ -1976,13 +2027,20 @@ async function start() {
       cardSet.lifted = true;
     }
     for (const part of row.held ?? []) {
-      const body = mech.bodyOf[part];
+      const body = bodyAt(part);
       if (kin.isFrozen(body)) continue;
       kin.toggleFreeze(body);
       cardSet.frozen.push(part);
       showFrozen();
     }
     const first = row.first?.length && !cardSet.prepared.has(row.n) ? row.first : [];
+    // The pins only the earlier row needed hold again, once its first steps are undone (they may turn
+    // on them) and before this row's own; a pin this row's list frees too is this row's from here.
+    const holdBack = () => {
+      holdPins(back.hold.filter((pin) => rowPins.has(pin)));
+      for (const pin of row.shift ?? []) if (rowPins.has(pin)) rowPins.set(pin, row.n);
+    };
+    if (!back.undo.length) holdBack();
     if (!back.undo.length && !first.length) return null;
     if (first.length) cardSet.prepared.add(row.n);
     const controls = [row.control, ...(row.together ?? [])];
@@ -2071,20 +2129,24 @@ async function start() {
         if (firstSteps.heldByPins(viewerApi, f.control)) {
           const { pins } = await pinsToShift(f.control);
           if (cardSet.undone !== undone) return false;
-          if (pins.length) freePins(pins);
+          if (pins.length) freePins(pins, row.n);
         }
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE)))) return false;
       }
       return step(i + 1);
     };
-    return putBack(0).then((went): boolean | string | Promise<boolean | string> => (went === true ? step(0) : went));
+    return putBack(0).then((went): boolean | string | Promise<boolean | string> => {
+      if (went !== true) return went;
+      if (back.undo.length) holdBack();
+      return step(0);
+    });
   };
   // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever
   // whose angle a small turn of the control's joint changes most, and by how much for each radian
   // of the control's; the model put back after. The control itself, where it is a lever (its ratio
   // then 1 or -1), or a part that turns one (the 42080's gears that turn its valves).
   const airValveOf = (part: number): Valve | null => {
-    const link = kin.parentLink(mech.bodyOf[part]);
+    const link = kin.parentLink(bodyAt(part));
     if (!airPlay || !link) return null;
     const levers = airPlay.levers;
     const angleOf = (i: number) => leverAngleNow(levers[i], parts, mech, (b) => kin.poses[b]);
@@ -2092,7 +2154,7 @@ async function start() {
     const snap = kin.snapshot();
     let found: { i: number; ratio: number } | null = null;
     for (const way of [1, -1]) {
-      kin.holdWhatTheDragDoesntNeed(mech.bodyOf[part], () => kin.jointMotion(link.joint) !== null, link.joint);
+      kin.holdWhatTheDragDoesntNeed(bodyAt(part), () => kin.jointMotion(link.joint) !== null, link.joint);
       const went = kin.turnJoint(link.joint, way * 0.05);
       kin.letGoAfterDrag();
       if (Math.abs(went) > 1e-6) {
@@ -2109,7 +2171,7 @@ async function start() {
   };
   undoCardSettings = () => {
     if (cardSet.lifted && lifted) liftedControl.setValue(false);
-    for (const part of cardSet.frozen) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
+    for (const part of cardSet.frozen) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
     if (cardSet.frozen.length) showFrozen();
     cardSet.row = -1;
     cardSet.lifted = false;
@@ -2125,6 +2187,11 @@ async function start() {
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
         const go = () => {
+          const why = begin();
+          cardSet.asked = interaction.lastAsked();
+          return why;
+        };
+        const begin = () => {
           // A free-wheels row's other wheels turn with the first where the model's own motion rolls none
           // of them: lifted (see PanelRow.wheels). On the ground the first wheel alone is turned, as before,
           // and the rolling turns the wheels in contact: turning with it the wheels that do not touch
@@ -2132,14 +2199,14 @@ async function start() {
           // 42044's front wheel, 1.18 LDU above the ground, stands still again until that is mended.
           // Only a wheel with a tyre (a tread): wheels with none (the 42071's 57520s) roll on nothing, and the
           // model is held; turned all together they jammed it, where the first alone plays.
-          const tread = (part: number) => mech.treads.findIndex((t) => t.body === mech.bodyOf[part]);
+          const tread = (part: number) => mech.treads.findIndex((t) => kin.whole(t.body) === bodyAt(part));
           const unrolled = (part: number) => tread(part) >= 0 && lifted;
           const together = row.together ?? (row.wheels ? [row.wheels[0], ...row.wheels.slice(1).filter(unrolled)] : []);
           // Wheels together, two of them across one differential: its drive is turned in their place, its
           // way that of the wheels' (see driveOf), so that in a corner they turn as the differential lets
           // them, and the steering stays as set.
           // (The list's own together rows only, as the check: not a free-wheels row's wheels.)
-          const drive = !row.air && row.together ? driveOf(kin, row.together.map((p) => mech.bodyOf[p])) : null;
+          const drive = !row.air && row.together ? driveOf(kin, row.together.map(bodyAt)) : null;
           if (drive) return interaction.startMotor(mech.bodies[drive.body].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(drive.rate), [], false, row.endless === true);
           // A spring row (see PanelRow.spring): its controls pushed and let go in turn, the springs
           // bringing them back; only with the Springs option.
@@ -2166,12 +2233,12 @@ async function start() {
         // freed first, after any first steps, as a user presses Shift on it.
         const shift = () => {
           const pins = (row.shift ?? []).filter((pin) => !freed.has(pin));
-          if (pins.length) freePins(pins);
+          if (pins.length) freePins(pins, row.n);
         };
         if (steps) return later(row.shift ? steps.then((ready) => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
         if (row.shift) shift();
-        if (kin.parentLink(mech.bodyOf[row.control])) return go();
-        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins))), 'Finding the pins that hold it…');
+        if (kin.parentLink(bodyAt(row.control))) return go();
+        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       stop: () => interaction.stopMotor(),

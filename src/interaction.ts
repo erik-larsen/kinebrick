@@ -251,7 +251,7 @@ export interface InteractionSetup {
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
-  freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
+  freePins: (pins: number[], forMotor?: boolean) => void; // frees those pins, working the mechanism out afresh as a shift does; `forMotor`: for a motor that starts, not by a hand's press
   freeClutches?: (parts: number[]) => void; // frees those clutches to slip, as friction pins are freed (see src/slip.ts)
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
@@ -749,6 +749,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const look = cursorFor((!!drag && !coasting) || !!shifting, s.mech, part, {
       frameHeld: (body) => (body === 0 ? s.kin.frameFixed() : s.kin.stillFrames.has(body)),
       frozen: (body) => s.kin.isFrozen(body),
+      whole: (body) => s.kin.whole(body),
       clicks: (p) => s.clicks?.(p) ?? false,
     });
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
@@ -1418,7 +1419,7 @@ export function setUpInteraction(s: InteractionSetup) {
       s.pinsToFree(part).then((pins) => {
         if (ask !== motorAsks) return;
         if (!pins.length) return tell?.(why);
-        s.freePins(pins);
+        s.freePins(pins, true);
         const again = startMotor(part, seenFrom, clockwise, tell, true, way, together, pushed, endless); // `part` is the output now
         const name = s.mech.bodies[s.mech.bodyOf[part]].name;
         tell?.(again ?? `${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it freed · Turning ${name} · Ctrl-click again to reverse`);
@@ -2493,6 +2494,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A start asked for (see motorAsks): what it is asked as, and whether nothing was asked since.
     askMotor: () => ++motorAsks,
     stillAsked: (ask: number) => ask === motorAsks,
+    lastAsked: () => motorAsks,
     startMotor, // (part, seenFrom, clockwise): see startMotor
     motorPart: () => motorPart,
     startAir, // (part, valve): see startAir

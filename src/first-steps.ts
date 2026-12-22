@@ -114,7 +114,7 @@ export const SLIDE_SHORT = 1;
 // its 40 LDU, and the 42042's sticks stopped in the middle (22 December 2026). Whole turns are left
 // (a shaft that has spun). Where it can't turn back, the slide after it shows whether that matters.
 export function* uprightSteps(k: any, part: number, slice: number): Generator<void, void> {
-  const link = k.kin.parentLink(k.mech.bodyOf[part]);
+  const link = k.kin.parentLink(bodyAt(k, part));
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
   const angle = k.kin.jointAngles[link.joint];
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));

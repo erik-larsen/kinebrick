@@ -8,6 +8,7 @@ import { runSteps } from '../src/pieces.ts';
 describe('a control turned back upright before it slides', () => {
   const viewer = (angle: number, kind = 'revolute') => {
     const kin = {
+      whole: (body: number) => body,
       jointAngles: [angle],
       parentLink: () => ({ joint: 0 }),
       turnsLikeAKnob: () => false,
