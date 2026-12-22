@@ -44,7 +44,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small grey steering wheel the driver holds in front of the seat is for show: it isn't connected to the steering. (no)
 
-**1998, [8209 Future F1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8209-1)**
+**1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1)**
 
 - *steering wheel:* The grey 12-tooth gear in front of the cockpit stands for the steering wheel. Its column is fixed in the nose, between the axle at the nose's tip and a cross block on the nose's sides, and the front wheels don't steer. (not checked)
 

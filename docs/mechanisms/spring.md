@@ -88,7 +88,7 @@ Each detail by the set it first appears in.
 
 - *roll cage:* The rubber band, looped round the two 3/4 pins on the chassis sides and under the black arm just in front of its axle, springs the cage's nose back up when it's let go. (skipped)
 
-**1998, [8209 Future F1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8209-1)**
+**1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1)**
 
 - *suspension:* The shock absorber's spring holds the rear end up, so the car stands on its rear wheels and springs back when pushed down. (skipped)
 
