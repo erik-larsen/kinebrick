@@ -123,7 +123,8 @@ const reasonOf = (r: Omit<RunResult, 'reason'>) =>
   : null;
 
 // `before`: a row played first for a moment, with no Reset between (decision 716: Play on another
-// row puts back what a stage 2 row set, so the row must still measure from the model as loaded).
+// row puts back what a stage 2 row set, and only that; the row is then measured from where the
+// earlier row left the model, see below).
 async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise<RunResult> {
   const row = panel.rows[i];
   freeze = 0;
@@ -140,15 +141,28 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // motors whose output turned, the 8110's fn6 among them: p60's p242).
   const isMotor = (await timed(v.page.evaluate(`window.kinebrick.mech.roles[${row.control}] === 'motor'`))) as boolean;
   let measured = isMotor ? -1 : row.control;
-  const moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
-  const stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
+  let moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
+  let stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   if (before !== undefined) {
     await click(v, before);
     await wait(v, 1500);
+    // Play on another row puts back only what the earlier row set (src/row-settings.ts, 18 December
+    // 2026): what its motor moved stays where it is. So this row is measured from where the earlier
+    // row left the model, not from the model as loaded: the earlier row is paused (a click on it),
+    // the parts read where they stand, and then this row played, still with no Reset between.
+    await click(v, before);
+    await wait(v, 300);
+    control = await watch(v, row.control, own ? own[1] : -1);
+    moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
+    stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   }
   await v.takeFrames();
   await v.framesOpen(true);
   await click(v, i);
+  // After a lifted row the click itself may set the model down as it stood when it was lifted, where it
+  // cannot stand as that row left it (the 851's hitch lever goes back with its harrow): the card's
+  // doing, not this row's motion. So what the row lists to stay is read again from there, in this run only.
+  if (before !== undefined) stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   let controlMoved = 0;
   const moved = row.moves.map(() => 0);
   const stayed = row.stays.map(() => 0);

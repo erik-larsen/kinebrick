@@ -16,6 +16,11 @@ describe("the sweep's stops at the end of the check's travel", () => {
   it("counts one in the step past the check's stop: the turn went the check's travel and stopped there", () => {
     expect(turnFellShort(1.44, 1.475, 1.44, 'limit')).toBe(true);
   });
+  it("counts one where more than the check's travel was asked: a part that turns without end, asked a full turn (the 8002's shaft, 0.065 of 1.5 rad, the check at 0.07)", () => {
+    expect(turnFellShort(0.065, 1.5, 0.07, 'limit')).toBe(true);
+    expect(turnFellShort(-0.689, 1.5, 0.69, 'limit')).toBe(true);
+    expect(turnFellShort(1.438, 1.475, 1.44, 'limit', 1.44)).toBe(false);
+  });
   it('counts none where the turn went all it asked', () => {
     expect(turnFellShort(1.475, 1.475, 1.44, 'limit')).toBe(false);
   });

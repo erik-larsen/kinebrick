@@ -279,7 +279,13 @@
           "slip-clutch"
         ],
         "source": "inferred: what 24 tooth clutch gears (p390 76244, p84 76244, p2149 76244) do; the book doesn't say",
-        "skip": "only matters under force"
+        "control": "p372 94925",
+        "moves": [
+          "p524 92909",
+          "p542 92909"
+        ],
+        "slips": true,
+        "skip": "tried with the slip rule on 21 December 2026 and not proven: with the steering motor's 16 tooth gear as control and the two front hubs in moves, no way met an end within 40 rad (cause no-end), and the rule's path search finds none of the three clutch gears on a listed control's drive as the model is built. It keeps its list under this line until the steering's end and the drive's path are read"
       }
     ],
     "questions": [
@@ -289,10 +295,10 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 307,
+    "date": "2026-12-21",
+    "seconds": 479,
     "counts": {
       "works": 8,
       "partly": 2,
@@ -440,7 +446,8 @@
             ]
           ]
         ],
-        "seconds": 31.3
+        "seconds": 48,
+        "peak": 1702
       },
       {
         "result": "partly",
@@ -459,7 +466,7 @@
           {
             "p592 18946": [
               0,
-              0
+              4.57e-57
             ],
             "p1057 94925": [
               0,
@@ -467,7 +474,7 @@
             ],
             "p1137 2853": [
               0,
-              5.34e-36
+              2.45e-48
             ]
           }
         ],
@@ -500,7 +507,8 @@
         ],
         "cause": "not-driven",
         "detail": "p592 18946",
-        "seconds": 6
+        "seconds": 10,
+        "peak": 1680
       },
       {
         "result": "works",
@@ -570,7 +578,8 @@
             ]
           ]
         ],
-        "seconds": 16.5
+        "seconds": 23.5,
+        "peak": 1937
       },
       {
         "result": "works",
@@ -648,7 +657,8 @@
             0.47
           ]
         ],
-        "seconds": 5.4
+        "seconds": 7,
+        "peak": 1533
       },
       {
         "result": "works",
@@ -726,7 +736,8 @@
             0.48
           ]
         ],
-        "seconds": 5
+        "seconds": 8.3,
+        "peak": 1544
       },
       {
         "result": "works",
@@ -804,7 +815,8 @@
             ]
           ]
         ],
-        "seconds": 29.1
+        "seconds": 40.2,
+        "peak": 1864
       },
       {
         "result": "partly",
@@ -914,7 +926,8 @@
             0.45
           ]
         ],
-        "seconds": 89.2
+        "seconds": 130.2,
+        "peak": 1920
       },
       {
         "result": "works",
@@ -984,7 +997,8 @@
             ]
           ]
         ],
-        "seconds": 17.9
+        "seconds": 27.4,
+        "peak": 1898
       },
       {
         "result": "works",
@@ -1062,7 +1076,8 @@
             ]
           ]
         ],
-        "seconds": 93.7
+        "seconds": 125.6,
+        "peak": 1954
       },
       {
         "result": "works",
@@ -1172,20 +1187,19 @@
             0.2
           ]
         ],
-        "seconds": 10.2
+        "seconds": 14.1,
+        "peak": 1616
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       }
     ],
-    "peak": 2824,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "3c7dc7b016e5df79984e075edb09fd9de2035453a53d8fc72c784db7e40cb6b6"
+      "plan": "functions",
+      "readings": "ae45de71172f5838569a69ca2391501ffc1d11445d070b942451abafa08b1fd0"
     }
   }
 }

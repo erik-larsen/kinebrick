@@ -11,11 +11,19 @@ export const ENDLESS_WORDS = /\b(rolls?|rolling|spins?|spinning|rotors?|fans?|en
 
 // A function's kinds (its `mechanisms`, each a kind with an optional note after a colon, as
 // "piston-engine: V8") that turn without end, and whether all of them do: a function whose kinds
-// all turn without end turns without end.
-export function endlessKinds(mechanisms: string[] | undefined): { kinds: string[]; endless: boolean } {
+// all turn without end turns without end. A kind that says only how a function is powered (POWERED) is left
+// out of the question, as it says nothing of what moves; where no other kind is left, the function turns
+// without end if every part it lists to move does (endlessPart of `moves`, a list's references). The 42099
+// 4X4 X-treme Off-Roader's two drive motors (function 3, kinds electric-motor and remote-control) stopped
+// at a collision after 0.05 radian, the wheels half a degree round, and the function counted as working
+// (the orchestrator's ruling of 2026-12-19).
+const POWERED = new Set(['electric-motor', 'remote-control']);
+export function endlessKinds(mechanisms: string[] | undefined, moves: string[] = []): { kinds: string[]; endless: boolean } {
   const all = (mechanisms ?? []).map((m) => m.split(':')[0].trim());
+  const left = all.filter((k) => !POWERED.has(k));
   const kinds = all.filter((k) => ENDLESS.has(k));
-  return { kinds, endless: kinds.length > 0 && kinds.length === all.length };
+  if (all.length && !left.length) return { kinds, endless: moves.length > 0 && moves.every((r) => endlessPart(r.split(' against ')[0].replace(/^p\d+ /, ''))) };
+  return { kinds, endless: kinds.length > 0 && kinds.length === left.length };
 }
 
 // Whether a part is itself one that turns without end (decision 282 of 2026-11-21): a wheel, a

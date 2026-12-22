@@ -165,7 +165,25 @@
           "spring: suspension"
         ],
         "source": "book: step 24",
-        "skip": "springs only matter under gravity or force"
+        "control": [
+          "p105 2738",
+          "p121 2738",
+          "p113 2738",
+          "p129 2738"
+        ],
+        "lifted": true,
+        "moves": [
+          "p658 2910 against p657 2909",
+          "p660 2910 against p659 2909",
+          "p646 2910 against p645 2909",
+          "p648 2910 against p647 2909",
+          "p654 2910 against p653 2909",
+          "p656 2910 against p655 2909",
+          "p650 2910 against p649 2909",
+          "p652 2910 against p651 2909"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The whole rear body, from the roof back to the tail, lifts as one hatch on two axles behind the cockpit, showing the V8.",
@@ -233,10 +251,10 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 120,
+    "date": "2026-12-21",
+    "seconds": 158,
     "counts": {
       "works": 6,
       "no": 4,
@@ -269,7 +287,7 @@
           {
             "p14 6573": [
               1.5,
-              5.12e-14
+              1.57e-14
             ],
             "p302 6573": [
               1,
@@ -277,11 +295,11 @@
             ],
             "p320 6573": [
               1,
-              2.56e-13
+              2.37e-13
             ],
             "p750 2853": [
               0,
-              4.1e-28
+              2.94e-28
             ],
             "p894 2741": [
               0,
@@ -291,19 +309,19 @@
           {
             "p14 6573": [
               1.5,
-              1.48e-14
+              7.6e-15
             ],
             "p302 6573": [
               1,
-              1.52e-13
+              9.47e-14
             ],
             "p320 6573": [
               1,
-              3e-13
+              3.66e-13
             ],
             "p750 2853": [
               0,
-              1.13e-28
+              2.7e-28
             ],
             "p894 2741": [
               0,
@@ -313,7 +331,7 @@
           {
             "p14 6573": [
               1.5,
-              4.87e-14
+              5.53e-14
             ],
             "p302 6573": [
               1,
@@ -321,11 +339,11 @@
             ],
             "p320 6573": [
               1,
-              6.16e-13
+              3.16e-13
             ],
             "p750 2853": [
               0,
-              2.17e-28
+              2.57e-28
             ],
             "p894 2741": [
               0,
@@ -335,19 +353,19 @@
           {
             "p14 6573": [
               1.5,
-              4.33e-14
+              1.54e-14
             ],
             "p302 6573": [
               1,
-              9.31e-14
+              8.36e-14
             ],
             "p320 6573": [
               1,
-              5.18e-13
+              3.13e-13
             ],
             "p750 2853": [
               0,
-              3.26e-28
+              2e-28
             ],
             "p894 2741": [
               0,
@@ -461,7 +479,7 @@
             "p320 6573"
           ]
         ],
-        "seconds": 29.2
+        "seconds": 39.7
       },
       {
         "result": "works",
@@ -487,7 +505,7 @@
           {
             "p750 2853": [
               2.25,
-              2.56e-13
+              3.5e-13
             ],
             "p753 2852": [
               0.381,
@@ -505,7 +523,7 @@
           {
             "p750 2853": [
               2.25,
-              2.86e-13
+              2.28e-13
             ],
             "p753 2852": [
               0.381,
@@ -523,7 +541,7 @@
           {
             "p750 2853": [
               2.25,
-              2.52e-13
+              1.35e-13
             ],
             "p753 2852": [
               0.369,
@@ -541,7 +559,7 @@
           {
             "p750 2853": [
               2.25,
-              2.04e-13
+              1.56e-13
             ],
             "p753 2852": [
               0.369,
@@ -685,7 +703,7 @@
             "p771 2851"
           ]
         ],
-        "seconds": 40.2
+        "seconds": 44.3
       },
       {
         "result": "no",
@@ -741,7 +759,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 6539",
-        "seconds": 2.4
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -807,7 +825,7 @@
             ]
           ]
         ],
-        "seconds": 9
+        "seconds": 10
       },
       {
         "result": "works",
@@ -866,7 +884,7 @@
             ]
           ]
         ],
-        "seconds": 8.9
+        "seconds": 10.9
       },
       {
         "result": "works",
@@ -945,7 +963,7 @@
             1.2
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.5
       },
       {
         "result": "no",
@@ -1254,7 +1272,7 @@
             "for": "p1238 3702"
           }
         ],
-        "seconds": 18.4
+        "seconds": 29
       },
       {
         "result": "skipped",
@@ -1409,7 +1427,7 @@
               "for": "p1126 3031"
             }
           ],
-          "seconds": 4.8
+          "seconds": 8.8
         }
       },
       {
@@ -1470,16 +1488,16 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 6.5
       }
     ],
-    "peak": 859,
+    "peak": 853,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "593e88161686636481d0d96d66674e79853a40521cb49a318cd593179dc3d962",
       "plan": "one",
-      "readings": "76d7a4153fb4acf2d61156f338db77c152b63f2d917b6bba499dd0a7b79ec98b"
+      "readings": "a517b04efa348aa0c929de4f0bff309f4729a1e22ce53c9b691adf3dd3267d13"
     }
   }
 }

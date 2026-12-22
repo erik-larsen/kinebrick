@@ -678,9 +678,12 @@ export const LIMIT_MARGIN = 0.005;
 // LIMIT_MARGIN. There the parts met at the end of the travel, and whether the viewer's last step sees them meet
 // is a matter of its rounding: the 42054's function 3, its lever at 1.438 of 1.44 rad, p700 against p1318, a
 // stop in four sweeps and none in two. A turn that went the check's travel and stopped in the step past it
-// still fell short.
-export function turnFellShort(went: number, asked: number, checkTurned: number, checkStop: string | null): boolean {
+// still fell short. And only where the turn asked no more than the check's travel (`own`: what it asked
+// without that step): a part that turns without end is asked a full turn whatever the check's record, to see
+// whether the viewer stops where the check did, and there the stop is what it was asked for (the 8002's
+// function 5, stopped at 0.065 of 1.5 rad; 29 ways of the sweep of 2026-12-19).
+export function turnFellShort(went: number, asked: number, checkTurned: number, checkStop: string | null, own = asked): boolean {
   const w = Math.abs(went);
-  const atEnd = checkStop === 'limit' && w >= checkTurned - LIMIT_MARGIN && w < checkTurned - 1e-3;
+  const atEnd = checkStop === 'limit' && own <= checkTurned + 1e-3 && w >= checkTurned - LIMIT_MARGIN && w < checkTurned - 1e-3;
   return w < asked - 1e-3 && !atEnd;
 }

@@ -238,6 +238,22 @@ const NULL_STILL = 1e-8;
 const NULL_MOVED = 1e-4;
 type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[][] };
 
+// Whether null spaces taken apart afresh may be grown from (see grownNull): each of their motions
+// leaves every row it came from still to within NULL_STILL. One that moves a row by more, though less
+// than RANK_TOLERANCE, is a motion the rows barely allow, which the same rows with a few holds more,
+// taken apart afresh, may rule out; a grown null space would keep it. The 7745 train's car, 180 LDU
+// along its curve: a motion that moved one row by 2.8e-7 was kept through the holds, two bodies more
+// (48 and 49) were held on its word, and the car went no further (2026-12-20).
+export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number[][], frameStill: number[][]): boolean {
+  const sparse = (list: number[][]) => list.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
+  const stays = (motions: number[][], list: (readonly [number, number])[][]) => list.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
+  const all = sparse(rows);
+  const onSprings = spaces.onSprings === spaces.motions && spaces.parked === spaces.motions ? null : sparse(springs);
+  if (!stays(spaces.motions, all)) return false;
+  if (!onSprings) return true;
+  return stays(spaces.onSprings, [...all, ...onSprings]) && stays(spaces.parked, [...all, ...onSprings, ...sparse(frameStill)]);
+}
+
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
 // the motions of n's span that h leaves still. A = (H·N)ᵀ, k by h's count, is taken apart by
 // Householder reflections with its largest column first (pivoted QR), each reflection applied to
@@ -477,6 +493,10 @@ const HANGING_SMALL = 10;
 const SCRUB_WEIGHT = 100;
 // What a free clutch gear's turning on its shaft costs, against a body's (see leastTiers' turns, Options.freeClutch).
 const FREE_CLUTCH_WEIGHT = 0.01;
+// How fast a steering body must turn, for each radian of a control that reaches it through links, for the
+// control to work the steering (see linkedToSteering). The 42022's knuckles go 0.57, the 42122's 1; the
+// 42077's tilting tail, whose links reach them too, 0.003.
+const LINK_STEERS = 0.05;
 // Experimental, within least motion: whether its friction tier is sparse (see leastTiers).
 // Sparse passes one more of the tests, but loses functions in the function check, and takes
 // longer.
@@ -547,6 +567,7 @@ class Drag {
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
+  steeringHeld = new Set<number>(); // the steering bodies a roll holds (see steeringHeldInRoll), let go where they block (see turnJointGivingWay)
   grip = true; // least motion: whether the drag still prefers, of the motions that leave the frame still, those in which no tyre scrubs (see chooseMotion)
   suspension: boolean | null = null; // least motion: whether the drag's motion uses the suspension, chosen at its first step (see jointMotion)
   choosingHolds = false; // while its holds are chosen (see holdWhatTheDragDoesntNeed and jointMotion)
@@ -1877,6 +1898,63 @@ export class Kinematics {
     return steering.has(grabbed) || [...this.gearedTo(grabbed, true)].some((b) => steering.has(b)) || this.mech.treads.some((t) => t.body === grabbed);
   }
 
+  // Whether a drag of `grabbed` works the steering: one of the bodies it turns through gears (see
+  // gearedTo) is a steering body, or works one through links (see linkedToSteering). Asked for the steering
+  // kept still (see leastTiers) and its input held in a roll (see steeringInput), not for a steered tyre's
+  // pivoting on the ground (dragSteers goes by gears alone): pivoting for the 42122 Jeep Wrangler's knob,
+  // whose steering goes only on play, its hubs turned 0.21 for each radian of the knob, not 0.95.
+  private worksSteering(grabbed: number, steering: Set<number>): boolean {
+    return [...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && steering.has(b)) || this.linkedToSteering(grabbed, steering);
+  }
+
+  // Whether a body `grabbed` turns through gears works a steering body through links alone, and turning
+  // `grabbed` turns the steering when nothing keeps it still. A link: a body with no gear and no tyre,
+  // joined to just two others, neither of them a frame. The 42022 Hot Rod's knob turns a short arm through
+  // its gears, whose steering link (p61) pushes an arm on the knuckle: taken for a drag that leaves the
+  // steering alone, the steering was kept still (see leastTiers), and the arm on the knuckle, free on its
+  // pin, swung 4.8 radians for each of the knob's, taking the link into the chassis: the knob's Play stalled
+  // on its first frame in 59 starts of 120. The motion is asked because a chain of links alone also joins
+  // what steers nothing: the 42004's exhaust stack to its articulated frame, the 8270's outriggers.
+  // Not from a wheel, which rolls. Asked once for each body (see linkAsked), lifted or not as this is.
+  linkedToSteering(grabbed: number, steering: Set<number>): boolean {
+    const known = this.linkAsked.get(grabbed);
+    if (known !== undefined) return known;
+    const { joints, treads, gears } = this.mech;
+    const tyred = new Set(treads.map((t) => t.body));
+    const geared = this.gearedTo(grabbed, true);
+    const gearOn = new Set(gears.map((g) => g.body));
+    const standing = new Set([0, ...this.frames]);
+    const joined = (b: number) => new Set(joints.flatMap((j) => (j.bodyA === b ? [j.bodyB] : j.bodyB === b ? [j.bodyA] : [])));
+    const link = (b: number) => !geared.has(b) && !steering.has(b) && !standing.has(b) && !tyred.has(b) && !gearOn.has(b) && joined(b).size === 2;
+    const chained = () => {
+      for (const start of geared) {
+        if (standing.has(start) || tyred.has(start)) continue;
+        for (const first of joined(start)) {
+          let [from, at] = [start, first];
+          for (let n = 0; n < this.bodyCount && link(at); n++) [from, at] = [at, [...joined(at)].find((o) => o !== from)!];
+          if (from !== start && steering.has(at)) return true;
+        }
+      }
+      return false;
+    };
+    const turnsIt = () => {
+      const joint = this.parentLink(grabbed)?.joint;
+      if (joint === undefined) return false;
+      const kin = new Kinematics(this.mech, this.options);
+      kin.keptSteering = new Set();
+      kin.linkAsked.set(grabbed, false);
+      kin.holdWhatTheDragDoesntNeed(grabbed, () => kin.jointMotion(joint) !== null, joint);
+      const z = kin.jointMotion(joint);
+      const turned = z ? Math.abs(kin.jointRate(z, joint)) : 0;
+      return turned > 0 && [...steering].some((b) => this.parentJoint[b] >= 0 && Math.abs(kin.jointRate(z!, this.parentJoint[b])) > LINK_STEERS * turned);
+    };
+    const works = steering.size > 0 && !steering.has(grabbed) && !tyred.has(grabbed) && chained() && turnsIt();
+    this.linkAsked.set(grabbed, works);
+    return works;
+  }
+  // What linkedToSteering answered, for each body asked.
+  private linkAsked = new Map<number, boolean>();
+
   // A drag's steps that pivot a steered tyre on the ground about its steering axis (see
   // steeringPivot and tyres.ts): the most its contact was carried sideways and up or down, in LDU
   // for each radian of the dragged joint, and the tyre. The function check stores it with the
@@ -2158,6 +2236,16 @@ export class Kinematics {
     return this.frameGrounds.get(this.frameOf[body]) ?? this.groundY;
   }
 
+  // Whether every tyre the model stands on is still at the ground, to within `by` LDU, as the model is
+  // posed: a tyre raised off it (the 851's harrow, on its hitch) still counts as standing, and the first
+  // step after would tip the whole model to bring it down again.
+  standsOnItsTyres(by: number): boolean {
+    return this.contactTreads.every((i) => {
+      const p = this.contactPoint(i);
+      return !p || Math.abs(p.y - this.contactHeights[i]) <= by;
+    });
+  }
+
   // Whether the frame is kept still (the model has no tyres on the ground).
   frameFixed(): boolean {
     return this.fixedBody >= 0;
@@ -2422,9 +2510,11 @@ export class Kinematics {
       // input still: the user set the steering, and a roll must not turn it back (the orchestrator's
       // ruling of 2026-12-18). Where the drag can't go so, they're let go, as before. See steeringInput.
       if (this.contactTreads.length > 0 && !this.options.lifted && this.dragRolls()) {
-        const input = this.steeringInput(grabbed).filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+        const bodies = new Set(this.steeringHeldInRoll(grabbed));
+        const input = [...this.steeringInput(grabbed), ...bodies].filter((b, i, all) => all.indexOf(b) === i && !this.frozen.has(b) && !this.drag.held.has(b));
         for (const b of input) this.drag.held.add(b);
         if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
+        else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
       }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
@@ -2520,10 +2610,34 @@ export class Kinematics {
   // its tie rod: the shaft turning with the axle is a steering motion that moves neither knuckle against
   // the axle, so the tiers, which keep the knuckles, didn't see it; least scrub took it into the roll,
   // and the steering, set to 1.5, went back to 0.66 over 150 steps of a rear wheel.
+  // The steering bodies themselves, held with the steering's input in a roll that keeps the steering
+  // (see steeringInput): the tiers keep them still, but least scrub comes first and chooses the roll's
+  // mix before them, and where no gears tie the steering to an input there is nothing else to hold.
+  // The 9392 Quad Bike's handlebar and fork (b30, b47) have no gears: steered 6 degrees with the model
+  // lifted, set down and rolled, the steering went back to 3.55 over 241 degrees of wheel, and steered
+  // -6 or 12 degrees, to 0. Held only where the steering has no input to hold (the orchestrator's
+  // ruling of 2026-12-21: 157 ground controls in 39 sets hold other bodies so; 'always', with an input
+  // too, 391 in 85; 'off', none). Not one with a tyre (holding it would hold the tyre's roll) and not
+  // one `grabbed`'s gears drive (the drag works the steering). Let go with the input where the roll
+  // can't go so: the 9392 steered 12 degrees would scrub 0.138 of its roll, over DEFAULT_SCRUB.
+  static steeringBodiesHeld: 'always' | 'noInput' | 'off' = 'noInput';
+  steeringHeldInRoll(grabbed: number): number[] {
+    // Not on a layout: the rails steer a train's bogies (the 10001 Metroliner's, held, stopped in its
+    // first curve).
+    if (Kinematics.steeringBodiesHeld === 'off' || this.mech.rails?.length) return [];
+    const steering = this.steeringBodies();
+    if (steering.size === 0 || steering.has(grabbed)) return [];
+    const driven = this.gearedTo(grabbed, true);
+    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    if (Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
+    const tyred = new Set(this.mech.treads.map((t) => t.body));
+    return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+  }
+
   steeringInput(grabbed: number): number[] {
     const steering = this.steeringBodies();
     const driven = this.gearedTo(grabbed, true);
-    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    if (this.worksSteering(grabbed, steering)) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
     const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b);
     const seeds = new Set(steering);
@@ -3572,7 +3686,7 @@ export class Kinematics {
   // Bodies connected to `body` through gear meshes other than worm meshes, and with `turning`,
   // through universal joints and chains too (a linear actuator's input, on a shaft a universal
   // joint turns).
-  private gearedTo(body: number, turning = false): Set<number> {
+  gearedTo(body: number, turning = false): Set<number> {
     const ties: [number, number][] = this.mech.meshes.filter((m) => m.kind !== 'worm').map((m) => [this.mech.gears[m.gearA].body, this.mech.gears[m.gearB].body]);
     if (turning) {
       for (const c of this.mech.couplings) ties.push([c.bodyA, c.bodyB]);
@@ -5000,12 +5114,12 @@ export class Kinematics {
     const raw: Partial<NullSpaces> = {};
     if (free.length === 0) {
       const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw, far);
-      if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+      if (keep && (known || cleanNulls(raw as NullSpaces, rows, springs, frameStill))) this.nullKeep(key, tied, raw as NullSpaces, !!known);
       return out;
     }
     const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
     const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw, on(far));
-    if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+    if (keep && (known || cleanNulls(raw as NullSpaces, on(rows), on(springs), on(frameStill)))) this.nullKeep(key, tied, raw as NullSpaces, !!known);
     const back = (z: number[]) => {
       const out = new Array(q).fill(0);
       tied.forEach((c, i) => (out[c] = z[i]));
@@ -5715,6 +5829,18 @@ export class Kinematics {
     let refused = false;
     const asked = allowed ? () => (allowed() ? true : ((refused = true), false)) : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
+    // The steering bodies a roll holds (see steeringHeldInRoll) give way where they block, and not
+    // because `allowed` said no: let go for the rest of the drag, and the rest of the turn taken
+    // again. The 8448 Super Car steered 196 degrees has a motion with its steering held, but its loops
+    // don't close on it (0.066 LDU apart), and the roll went nowhere.
+    if (!refused && this.drag.steeringHeld.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
+      for (const b of this.drag.steeringHeld) this.drag.held.delete(b);
+      this.drag.steeringHeld.clear();
+      this.lastSearch = null;
+      this.aheadKept = null;
+      this.deadPoint = null;
+      turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+    }
     while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
       // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
       // with what it hangs on where, free, it would stay (the 956 Auto Chassis's gear lever shaft, held
@@ -7872,7 +7998,7 @@ export class Kinematics {
     // function has it stay. A drag about the upright (the 42053's slewing, which turns all its
     // tyres round together) still keeps it.
     const rocks = steers && this.options.lifted && this.drag.steering!.has(grabbed) && Math.abs(axisOf(this.mech.joints[joint].from, this.mech.joints[joint].to).transformDirection(this.poses[this.mech.joints[joint].bodyA]).dot(DOWN)) < LEVEL_AXIS;
-    const keepSteering = steers && !rocks && (grabbed < 0 || ![...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && this.drag.steering!.has(b)));
+    const keepSteering = steers && !rocks && (grabbed < 0 || !this.worksSteering(grabbed, this.drag.steering!));
     const steeringBodies = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0) : [];
     // Each by its joint's turning, but a body that turns on a shaft, on the shaft's own line, by its
     // own turning about that line against what the shaft turns in (its housing): as the hand holds

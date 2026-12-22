@@ -107,10 +107,16 @@
         ],
         "source": "book: page 228 top-left inset",
         "control": [
-          "p430 4255",
-          "p436 4255"
+          "p276 15459",
+          "p279 15459"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "lifted": true,
+        "moves": [
+          "p431 4254 against p430 4255",
+          "p437 4254 against p436 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The rear axle is sprung: the whole rear axle with its differential swings on a ball joint at the front of the drive shaft, held by two shock absorbers.",
@@ -136,11 +142,14 @@
           "spring: suspension"
         ],
         "source": "inferred: as above",
-        "control": [
-          "p101 4255",
-          "p105 4255"
+        "control": "p0 92910",
+        "lifted": true,
+        "moves": [
+          "p102 4254 against p101 4255",
+          "p106 4254 against p105 4255"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the rear axle, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger.",
@@ -199,10 +208,10 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 28,
+    "date": "2026-12-21",
+    "seconds": 49,
     "counts": {
       "works": 7,
       "skipped": 2,
@@ -323,7 +332,7 @@
             0.66
           ]
         ],
-        "seconds": 3.2
+        "seconds": 5.9
       },
       {
         "result": "works",
@@ -497,7 +506,7 @@
             "p443 18946"
           ]
         ],
-        "seconds": 12.1
+        "seconds": 20.5
       },
       {
         "result": "works",
@@ -539,7 +548,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -697,7 +706,7 @@
             0.23
           ]
         ],
-        "seconds": 2
+        "seconds": 3.5
       },
       {
         "result": "skipped",
@@ -784,7 +793,7 @@
             "for": "p0 92910"
           }
         ],
-        "seconds": 1.5
+        "seconds": 2.9
       },
       {
         "result": "skipped",
@@ -850,7 +859,7 @@
             0.06
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -923,7 +932,7 @@
             0
           ]
         ],
-        "seconds": 2.5
+        "seconds": 4.8
       },
       {
         "result": "works",
@@ -1016,16 +1025,16 @@
             "for": "p328 2825"
           }
         ],
-        "seconds": 2.5
+        "seconds": 4.4
       }
     ],
-    "peak": 1054,
+    "peak": 1025,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "33efbf60d3ad6b7c894997d4092ce3271fa61313366c956b926a644f144f775c"
+      "readings": "043845c0e74b53fb4969086e6df37c2be07700f2a306449bc6e127c18a65b046"
     }
   }
 }

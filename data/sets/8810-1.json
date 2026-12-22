@@ -67,11 +67,14 @@
           "spring: suspension"
         ],
         "source": "book: step 6 and the cover picture",
-        "control": [
-          "p15 4255",
-          "p17 4255"
+        "control": "p32 4262",
+        "lifted": true,
+        "moves": [
+          "p16 4254 against p15 4255",
+          "p18 4254 against p17 4255"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the swinging arm, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "The two wheels roll freely; there's no drive. The front wheel turns on its 4-long axle between the fork legs, the rear wheel on its 6-long axle in the swinging arm.",
@@ -109,9 +112,9 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-19",
+    "date": "2026-12-21",
     "seconds": 2,
     "counts": {
       "works": 4,
@@ -376,7 +379,7 @@
           [],
           []
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -456,13 +459,13 @@
         "seconds": 0.2
       }
     ],
-    "peak": 270,
+    "peak": 329,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c393a9382b9956f7ddbf64bedcc1ba52083b22c7d4e423a607118191fc1422e2"
+      "readings": "9ef87b164929583dc8d14f19456d5d5ae9b0d8cb9d77b9bd20651974b43cb009"
     }
   }
 }

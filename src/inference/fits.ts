@@ -371,5 +371,6 @@ function connect(m: WorldCylinder, f: WorldCylinder, align = ALIGN_TOLERANCE): C
     const overlap = f.secs.some((sec) => sec.shape === 'P') ? SURFACE_OVERLAP : BORE_OVERLAP;
     extents = { male: [-lo, length(m) - lo], female: [Math.min(along, fEnd) - lo, Math.max(along, fEnd) - lo], overlap };
   }
-  return { male: m.part, female: f.part, kind, from, to: m.start.clone().addScaledVector(m.dir, hi), extents, ...(motor ? { stiff: true, motor: true } : {}) };
+  const onTile = kind === 'slide' && f.secs.some((sec) => sec.shape === 'P');
+  return { male: m.part, female: f.part, kind, from, to: m.start.clone().addScaledVector(m.dir, hi), extents, ...(motor ? { stiff: true, motor: true } : {}), ...(onTile ? { onTile: true } : {}) };
 }

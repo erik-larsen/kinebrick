@@ -21,17 +21,17 @@ import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
-import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
-import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
+import { dropTileSlidesBesideHinges, findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
+import { lineUpAxles, lineUpBalls, lineUpDirections, squareUpSlides } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
-import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
+import { clipPins, clutchGears, fixPins, pinOf, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
-import { guidedRacks, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
+import { guidedRacks, racksOnAxles, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
 import { restingParts } from './inference/rests.ts';
 import { decorations, figureSubmodels, rideAlong } from './inference/rideAlong.ts';
 import { slidesAsked } from './inference/slideOnDemand.ts';
@@ -77,6 +77,7 @@ export interface Connection {
   extents?: { male: [number, number]; female: [number, number]; overlap: number };
   turns?: boolean; // a slide along which the parts may turn too (see slidingOnAxles)
   rackGuide?: boolean; // a rack's slide past its gear (see guidedRacks)
+  onTile?: boolean; // a plate resting on a tile's plain top (see sectionFit): left out where its two bodies also turn on each other (see dropTileSlidesBesideHinges)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
   spring?: Spring; // a shock absorber's spring (see Joint.spring)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
@@ -650,6 +651,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   fixPins(connections, roles, frictionRigid, freed, new Set(parts.flatMap((p, i) => (shockNames.has(p.name) ? [i] : []))));
   stiffMagnetHinges(connections, roles, frictionRigid, freed);
   slipClutches(connections, roles, frictionRigid, freed);
+  clutchGears(connections, parts.map((p) => p.name), freed);
   clipPins(connections, roles, frictionRigid, freed);
   // Parts held by more than their connection points say.
   connections.push(...platesOnEdge(cyls));
@@ -825,14 +827,16 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // A valve's lever keeps the place it is left in (decision 558, see holdLevers).
   holdLevers(parts, connections);
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
-  // slidingOnAxles and restingParts read the bodies, and turn connections into slides, so they
+  // slidingOnAxles, racksOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
   connections.push(...slidingOnAxles(roles, cyls, connections, bodyOf));
+  racksOnAxles(roles, cyls, connections, bodyOf);
   // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
   const bodies = nameBodies(bodyOf, roles.map((r) => (AIR_STRUCTURE.has(r) ? 'structure' : r)));
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
 
   // 4. Joints, then put on one line where built a hair out of it.
+  dropTileSlidesBesideHinges(connections, bodyOf);
   const joints = withoutSlidesOnCouplers(findJoints(connections, bodyOf));
   // A rod drawn a little short of the pin it pushes is joined to it (see rodPins).
   const rodPinned = rodPins(cyls, connections, bodyOf, joints);
@@ -846,6 +850,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     connections.push(...bracePinned);
     joints.push(...findJoints(bracePinned, bodyOf));
   }
+  // Directions first (parallel, then square), then places: lineUpAxles asks for parallel axes.
+  lineUpDirections(joints);
+  squareUpSlides(joints);
   lineUpAxles(joints);
   lineUpBalls(joints);
 

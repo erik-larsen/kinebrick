@@ -162,7 +162,19 @@
           "spring: suspension"
         ],
         "source": "book 1: steps 29-30, 45 and 49-51",
-        "skip": "springs only matter under force; the axles swing freely without them"
+        "control": [
+          "p280 41239",
+          "p232 41239"
+        ],
+        "lifted": true,
+        "moves": [
+          "p202 4254 against p201 4255",
+          "p315 4254 against p314 4255",
+          "p139 4254 against p138 4255",
+          "p141 4254 against p140 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two swinging axles, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "Each of the four track units rocks on its hub, and its track runs freely round its sprocket and wheels when the truck is pushed along; nothing drives the tracks.",
@@ -215,10 +227,10 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 22,
+    "date": "2026-12-21",
+    "seconds": 41,
     "counts": {
       "works": 8,
       "no": 1,
@@ -307,7 +319,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 2.1
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -329,11 +341,11 @@
             ],
             "p6 94925": [
               1.67,
-              9.78e-15
+              9.79e-15
             ],
             "p111 62520": [
               1.67,
-              1.54e-15
+              1.58e-15
             ],
             "p113 92695": [
               1.67,
@@ -397,7 +409,7 @@
             0.8
           ]
         ],
-        "seconds": 1.9
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -427,11 +439,11 @@
             ],
             "p107 32269": [
               1,
-              0
+              9.47e-15
             ],
             "p862 62520": [
               1,
-              0
+              9.47e-15
             ],
             "p866 92696": [
               0.00476,
@@ -443,11 +455,11 @@
             ],
             "p323 64782": [
               0,
-              8.02e-36
+              5e-36
             ],
             "p112 92696": [
               0,
-              1.6e-35
+              9.99e-36
             ]
           }
         ],
@@ -481,7 +493,7 @@
             "limit"
           ]
         ],
-        "seconds": 1.7
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -547,7 +559,7 @@
             0.5
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -569,7 +581,7 @@
             ],
             "p323 64782": [
               0,
-              3.91e-36
+              3.24e-36
             ]
           }
         ],
@@ -597,7 +609,7 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -647,7 +659,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 2.4
       },
       {
         "result": "no",
@@ -763,7 +775,7 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 5
+        "seconds": 9.8
       },
       {
         "result": "skipped",
@@ -1041,7 +1053,7 @@
             1.24
           ]
         ],
-        "seconds": 5.9
+        "seconds": 11.5
       },
       {
         "result": "not checked",
@@ -1082,20 +1094,20 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.8
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 1533,
+    "peak": 1213,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "34593881d8c05588f5618839458c6926a136d8d680523b51e9c91e114c3c7d75"
+      "readings": "f9cea793d44d247f1ba9a4e761ada056ec0bf20e496e33e021c4597d68628805"
     }
   }
 }
