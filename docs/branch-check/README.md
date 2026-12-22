@@ -6,11 +6,13 @@ State on 21 December 2026: it is pushed to `claude/branch-checks`, it is not yet
 
 ## What is on the branch
 
-The branch is `preview` at `5627d5464` with these new files. It changes no existing file.
+The branch is `preview` at `5627d5464` with these new files. Of the existing files it changes only `package.json`, which gains the command.
 
 - `.github/workflows/branch-check.yml`: the workflow.
 - `scripts/branch-check.ts`: its helper. It splits the sets into shares and compares records.
-- `tests/branch-check.test.ts`: the test of the helper.
+- `scripts/stored-readings.ts`: the command `npm run readings`, described below.
+- `data/readings/`: the readings that the stored records name, one file a set, 2.9 MB in all.
+- `tests/branch-check.test.ts` and `tests/stored-readings.test.ts`: the tests of the two scripts.
 - `docs/branch-check/README.md`: this file.
 
 ## Take it in
@@ -26,7 +28,7 @@ Do not delete `claude/branch-checks` until it is merged.
 ## What happens after the merge
 
 - **It starts to work at once.** Each push of a branch that holds the workflow starts a run. A push that changes only docs, media, the Markdown files at the top of the repository, `data/decisions.json` or `data/status-history.json` starts none.
-- **Sets that a change cannot affect are left out.** This is the check's own `--skip`.
+- **Sets that a change cannot affect are left out.** This is the check's own `--skip`. It reads a set's models again and compares each reading with those made when the set's record was stored.
 - **`[check all]` checks every set.** It works only in the message of the last commit pushed. A full run takes about 30 minutes.
 - **The result is on the run's summary page.** It names each function whose result differs from `preview` and each one that got worse. The run fails if a function got worse, a set could not be checked, or a test failed. The new records are kept for 7 days as the run's `records-…` files. The run commits nothing.
 
@@ -35,6 +37,10 @@ To see the runs of a branch:
 ```bash
 gh run list --workflow branch-check.yml --branch <branch>
 ```
+
+## When you store records
+
+Run `npm run readings` before the commit, on the machine that made the records, and commit `data/readings` with them. A record holds only the digest of its readings, and the check keeps the readings themselves in the home folder, where GitHub's machines cannot reach them. The command copies those that the records name into `data/readings` and removes the rest; a test fails if it was forgotten.
 
 ## What `main` still needs
 
