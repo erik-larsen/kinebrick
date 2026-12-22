@@ -3,6 +3,7 @@
 import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection, Rail, Rider, Tread } from '../mechanism.ts';
+import { turnsStiffly } from './fits.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How close the ends of two pieces of track must come to join (LDU): half a stud, since a
@@ -173,7 +174,6 @@ export function magnetCouplings(parts: PlacedPart[], roles: string[], cyls: Worl
 export function stiffMagnetHinges(connections: Connection[], roles: string[], frictionRigid: boolean, freed: Set<number>) {
   for (const c of connections) {
     if (c.kind !== 'revolute' || !((roles[c.male] === 'coupling' && roles[c.female] === 'magnet') || (roles[c.male] === 'magnet' && roles[c.female] === 'coupling'))) continue;
-    if (frictionRigid && !freed.has(c.male)) [c.kind, c.held] = ['rigid', true];
-    else c.stiff = true;
+    turnsStiffly(c, frictionRigid, freed.has(c.male));
   }
 }

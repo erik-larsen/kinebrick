@@ -14,7 +14,7 @@ import { actuatorScrews, linearActuators } from './inference/actuators.ts';
 import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
 import { holdLevers, leverStops } from './valves.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
-import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts';
+import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
 import { findConnections } from './inference/fits.ts';
@@ -69,6 +69,7 @@ export interface Connection {
   stiff?: boolean; // turns on a friction pin, or in a motor
   motor?: boolean; // turns in a motor: an axle in its output (see buildMechanism)
   held?: boolean; // would turn on a friction pin, but the pin holds it (see inferMechanism)
+  freed?: boolean; // turns on a friction pin that would hold it, had it not been freed (see inferMechanism's `freed` and holdAgain)
   clip?: boolean; // a bar in a clip of its radius (see clipPins): held, and freed, by the clip's part (see pinOf)
   click?: boolean; // a click joint: a click hinge's halves in their toothed ring, or a toothed pin in its socket (see isClickRing and isClickSocket in inference/fits.ts)
   // A slide: where the male and female sections lie, as distances along the male's axis
@@ -121,6 +122,9 @@ export interface Joint {
   // slide with a spring comes back (see Kinematics.settleStep).
   spring?: Spring;
   asked?: boolean; // a slide asked for (see slidesAsked)
+  // A turning joint of a friction pin that was freed and holds again, where its two parts now stand
+  // (see holdAgain): it never turns, and its two bodies move as one.
+  fast?: boolean;
 }
 
 // A tyre's tread: the part of a tyre that can touch the ground.
@@ -412,6 +416,43 @@ export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, role
 // With pins `freed`, the pins it frees besides them (what npm run pins keeps for a press's pins).
 export function actuatorPivots(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], touching: Touching | null = null, freed = new Set<number>()): number[] {
   return infer(parts, table, roleList, paths, freed, false, null, new Set(), touching).pivots;
+}
+
+// `mech`, read with the friction pins `pins` freed (among others, maybe), with those pins holding
+// again where their parts now stand: the joints that turn on them are fast (see Joint.fast), and
+// so is every other turning joint between two bodies that these join, and what is then joined on
+// two different axes, as in groupIntoBodies (the 42039's door frames, each on two pins of its own on
+// the car's frame and on two of these on each other). The parts may have turned
+// since the pins were freed, so the mechanism is not read afresh without them: as built, the parts
+// would jump back to where they were built, and where they now stand, a reading misses what has
+// moved out of line (the 8448's and 8865's universal joints, 2026-12-22).
+export function holdAgain(mech: Mechanism, pins: Set<number>): Mechanism {
+  const lead = mech.bodies.map((_, b) => b);
+  const find = (b: number): number => (lead[b] === b ? b : (lead[b] = find(lead[b])));
+  let any = false;
+  for (const c of mech.connections) {
+    const [a, b] = [mech.bodyOf[c.male], mech.bodyOf[c.female]];
+    if (!c.freed || !pins.has(pinOf(c)) || a < 0 || b < 0 || a === b) continue;
+    lead[find(a)] = find(b);
+    any = true;
+  }
+  if (!any) return mech;
+  for (let more = true; more; ) {
+    more = false;
+    const between = new Map<string, Joint>(); // the first turning joint between two groups
+    for (const j of mech.joints) {
+      const [g, h] = [find(j.bodyA), find(j.bodyB)].sort((x, y) => x - y);
+      if (j.kind !== 'revolute' || g === h) continue;
+      const first = between.get(`${g} ${h}`);
+      if (!first) between.set(`${g} ${h}`, j);
+      else if (!coaxial(first, j)) {
+        lead[h] = g;
+        more = true;
+      }
+    }
+  }
+  const fast = (j: Joint) => j.kind === 'revolute' && find(j.bodyA) === find(j.bodyB);
+  return { ...mech, joints: mech.joints.map((j) => (fast(j) ? { ...j, fast: true } : j)) };
 }
 
 function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null): { mech: Mechanism; pivots: number[] } {

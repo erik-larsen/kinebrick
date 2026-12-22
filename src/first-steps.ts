@@ -54,16 +54,20 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   return moved;
 }
 
+// The body a part is worked by: its own, or where a friction pin that was freed holds it fast again,
+// the one it moves with (see Kinematics.whole).
+const bodyAt = (k: any, part: number): number => k.kin.whole(k.mech.bodyOf[part]);
+
 // A part slid on the body of one of the function's controls is read where it now is and no
 // longer asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
 export function keepIfOnControl(k: any, part: number, controls: number[]) {
-  if (controls.some((c) => k.mech.bodyOf[c] === k.mech.bodyOf[part])) k.setup.keepSlidHere(part);
+  if (controls.some((c) => bodyAt(k, c) === bodyAt(k, part))) k.setup.keepSlidHere(part);
 }
 
 // Whether a control has no joint of its own as read and is not a driving ring: friction pins hold
 // it (the 42000's catch p246, held by its lever's pins), and a user presses Shift on it first.
 export function heldByPins(k: any, part: number): boolean {
-  return !k.setup.slideOf?.(part) && !k.kin.parentLink(k.mech.bodyOf[part]);
+  return !k.setup.slideOf?.(part) && !k.kin.parentLink(bodyAt(k, part));
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does
@@ -74,7 +78,7 @@ export function heldByPins(k: any, part: number): boolean {
 // its output (the axle that turns in it), as the check works it (its worked()). The sweep measures
 // the step on this body's joint too, so that it and the card agree (the 42114's p602).
 export function stepBody(k: any, part: number): number {
-  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
+  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : bodyAt(k, part);
 }
 
 // How far a first step's control stands from its place in the model as loaded: a driving ring, in
@@ -116,7 +120,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
       // a time, each shift done (the drag's end) before the catch is turned on.
       for (let places = 0; places < slide.positions.length; places++) {
         const from = k.setup.slideOf(part).position;
-        const body = k.mech.bodyOf[catchPart];
+        const body = bodyAt(k, catchPart);
         const link = k.kin.parentLink(body);
         if (!link) return false;
         let nearer = false;

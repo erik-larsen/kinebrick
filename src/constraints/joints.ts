@@ -14,6 +14,7 @@ export function joints(solver: Kinematics, eq: Equations) {
   //   ball      the same at the ball's centre
   solver.mech.joints.forEach((joint, index) => {
     if (skipTree && solver.inTree(index)) return;
+    if (skipTree && joint.fast) return; // its two bodies are one branch of the tree, with no joint turning between them (see Kinematics.buildTree)
     const poseA = solver.poses[joint.bodyA];
     const c = joint.from.clone().applyMatrix4(poseA);
     const d = joint.kind === 'ball' ? new Vector3(0, 1, 0) : axisOf(joint.from, joint.to).transformDirection(poseA);

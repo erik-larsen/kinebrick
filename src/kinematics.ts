@@ -671,6 +671,8 @@ export class Kinematics {
   // row each (decision 324: 380 rows made a piece of 0.1 rad take 1.4 s on the 9397). Set from the held
   // joints at a step's start (see syncHeldColumns), so a step's basis doesn't change under it.
   private droppedColumns = new Set<number>();
+  // The columns of the fast joints (see Joint.fast), which are in no basis, closing the loops or not.
+  private fastColumns = new Set<number>();
   private droppedKey = '';
   // The tree's coordinates, in which the solver works (see treeBasis): six for each root body
   // (how it turns and moves), then one for each joint in the tree (how fast it turns).
@@ -1539,25 +1541,39 @@ export class Kinematics {
   // body, the 8258 Crane Truck's outrigger had its 7L beam as the root and the bent beam that
   // slides in the chassis hanging from it by a hinge, so a drag of the bent beam spun it on
   // the hinge.
+  //
+  // The bodies that a freed pin holds together again (see holdAgain) are placed together, the first
+  // one reached and then the others on it by their fast joints, before anything else that turns on
+  // any of them: so they are one branch, whose first body stands for them all (see whole), and its
+  // joints have no column (see makeBasis).
   private buildTree() {
     this.parentJoint = new Array(this.bodyCount).fill(-1);
+    const held = this.mech.joints.some((j) => j.fast);
     const visited = new Array(this.bodyCount).fill(false);
     const grow = (start: number) => {
       this.rootPoses.set(start, new Matrix4());
       visited[start] = true;
-      const queue = [start];
-      while (queue.length) {
-        const body = queue.shift()!;
-        this.order.push(body);
+      const queue: number[] = [];
+      const turningOn = (body: number, fast: boolean) => {
         this.mech.joints.forEach((j, index) => {
-          if (j.kind !== 'revolute') return;
+          if (j.kind !== 'revolute' || !!j.fast !== fast) return;
           const other = j.bodyA === body ? j.bodyB : j.bodyB === body ? j.bodyA : -1;
           if (other >= 0 && !visited[other]) {
             visited[other] = true;
             this.parentJoint[other] = index;
-            queue.push(other);
+            place(other);
           }
         });
+      };
+      const place = (body: number) => {
+        queue.push(body);
+        if (held) turningOn(body, true);
+      };
+      place(start);
+      while (queue.length) {
+        const body = queue.shift()!;
+        this.order.push(body);
+        turningOn(body, false);
       }
     };
     // The bodies not yet placed that a joint of this kind joins to one already placed.
@@ -1590,6 +1606,7 @@ export class Kinematics {
       this.columns += 6;
     }
     this.jointColumn = this.mech.joints.map((_, j) => (this.inTree(j) ? this.columns++ : -1));
+    this.fastColumns = new Set(this.mech.joints.flatMap((joint, j) => (joint.fast && this.inTree(j) ? [this.jointColumn[j]] : [])));
   }
 
   // An orthonormal basis for the motions the tree allows, as motion vectors: the rows of the
@@ -1649,7 +1666,7 @@ export class Kinematics {
     // beyond it, and stays among those bodies: far less work than taking every column against
     // every other, for a basis with the same span. Plain loops: this runs every step.
     const n = 6 * this.bodyCount;
-    const kept = (c: number) => (!only || only.has(c)) && (this.closingLoops || !this.droppedColumns.has(c));
+    const kept = (c: number) => (!only || only.has(c)) && !this.fastColumns.has(c) && (this.closingLoops || !this.droppedColumns.has(c));
     const columns: (Float64Array | undefined)[] = Array.from({ length: this.columns }, (_, c) => (kept(c) ? new Float64Array(n) : undefined));
     chains.forEach((chain, body) => {
       for (const { column, twist } of chain) {
@@ -1782,6 +1799,13 @@ export class Kinematics {
     if (j < 0) return null;
     const joint = this.mech.joints[j];
     return { parent: joint.bodyA === body ? joint.bodyB : joint.bodyA, joint: j };
+  }
+
+  // The body that stands for `body` in a drag: itself, or where friction pins that were freed hold it
+  // fast to others again (see holdAgain), the one of them that all of them move with.
+  whole(body: number): number {
+    for (let link = this.parentLink(body); link && this.mech.joints[link.joint].fast; link = this.parentLink(body)) body = link.parent;
+    return body;
   }
 
   // The upright joint a tyre's wheel steers on, for a tyre on the ground (see tyres.ts): of the
@@ -1988,9 +2012,9 @@ export class Kinematics {
   // differential's axle housing, round its half shafts), or a root (the frame).
   housing(body: number): number {
     const joint = this.mech.joints[this.parentJoint[body]];
-    let link = this.parentLink(body)!;
-    while (this.parentJoint[link.parent] >= 0 && onOneLine(joint, this.mech.joints[this.parentJoint[link.parent]])) link = this.parentLink(link.parent)!;
-    return link.parent;
+    let at = this.whole(this.parentLink(body)!.parent);
+    while (this.parentJoint[at] >= 0 && onOneLine(joint, this.mech.joints[this.parentJoint[at]])) at = this.whole(this.parentLink(at)!.parent);
+    return at;
   }
 
   // Whether a joint is in the tree that places the bodies.
@@ -2152,11 +2176,11 @@ export class Kinematics {
   turnsLikeAKnob(body: number): boolean {
     const link = this.parentLink(body);
     if (!link) return false;
-    if (this.parentJoint[link.parent] < 0 || !this.inLoop(link.joint) || this.fixedToFrame().has(link.parent)) return true;
+    if (this.parentJoint[this.whole(link.parent)] < 0 || !this.inLoop(link.joint) || this.fixedToFrame().has(link.parent)) return true;
     const own = this.mech.joints[link.joint];
     const d = axisOf(own.from, own.to);
     return this.mech.joints.every((j) => {
-      if (j.bodyA !== body && j.bodyB !== body) return true;
+      if (j.fast || (this.whole(j.bodyA) !== body && this.whole(j.bodyB) !== body)) return true;
       // A slide along the knob's own axis (a knob's shaft that may also slide in its hole) counts as a
       // revolute on that axis does.
       if ((j.kind !== 'revolute' && j.kind !== 'slide') || new Vector3().crossVectors(d, axisOf(j.from, j.to)).length() > 0.01) return false;
@@ -2404,7 +2428,7 @@ export class Kinematics {
     const runs = new Map<number, boolean>();
     for (const t of this.mech.treads) runs.set(t.body, (runs.get(t.body) ?? true) && t.roll !== undefined);
     for (const [body, all] of runs) {
-      if (!all || this.parentJoint[body] < 0 || this.frozen.has(body) || this.drag.held.has(body) || this.drag.heldToFrame.has(body)) continue;
+      if (!all || this.parentJoint[body] < 0 || this.mech.joints[this.parentJoint[body]].fast || this.frozen.has(body) || this.drag.held.has(body) || this.drag.heldToFrame.has(body)) continue;
       this.drag.heldToFrame.add(body);
       if (!stillPossible()) this.drag.heldToFrame.delete(body);
     }
@@ -3037,7 +3061,7 @@ export class Kinematics {
     // locking its differential as well. Only the rolling push: a hand on a single part keeps "a
     // planet gear before its differential".
     const planets = this.pushedToRoll ? new Set((this.mech.differentials ?? []).flatMap((d) => [d.casing, ...d.sides, ...d.satellites])) : new Set<number>();
-    const candidates = this.order.filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.frozen.has(b) && !wheels.has(b) && !pulleys.has(b) && !resting.has(b) && !planets.has(b));
+    const candidates = this.order.filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.mech.joints[this.parentJoint[b]].fast && !this.frozen.has(b) && !wheels.has(b) && !pulleys.has(b) && !resting.has(b) && !planets.has(b));
     // On a car standing on its tyres, what steers it first: turning a wheel rolls the car,
     // rather than steering it (a steered wheel turns, too, as it swings round its pivot). Then
     // friction pins, then the deepest parts; but with drivenLast (see chooseDragHolds), what a
