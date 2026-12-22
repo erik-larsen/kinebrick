@@ -1,0 +1,63 @@
+# The branch check on GitHub: how to take it in and use it
+
+The branch `claude/branch-checks` adds a workflow that checks every pushed branch on GitHub's machines. It runs the type check, all the tests and the function check of all the sets. It does not use the Mac mini or its memory pool.
+
+State on 21 December 2026: it is pushed to `claude/branch-checks`, it is not yet in `preview` or `main`, and one full run has passed.
+
+## What is on the branch
+
+The branch is `preview` at `5627d5464` with these new files. It changes no existing file.
+
+- `.github/workflows/branch-check.yml`: the workflow.
+- `scripts/branch-check.ts`: its helper. It splits the sets into shares and compares records.
+- `tests/branch-check.test.ts`: the test of the helper.
+- `docs/branch-check/README.md`: this file.
+
+## Take it in
+
+In your own branch or worktree:
+
+```bash
+git fetch origin && git merge origin/claude/branch-checks
+```
+
+Do not delete `claude/branch-checks` until it is merged.
+
+## What happens after the merge
+
+- **It starts to work at once.** Each push of a branch that holds the workflow starts a run. A push that changes only docs, media, the Markdown files at the top of the repository, `data/decisions.json` or `data/status-history.json` starts none.
+- **Sets that a change cannot affect are left out.** This is the check's own `--skip`.
+- **`[check all]` checks every set.** It works only in the message of the last commit pushed. A full run takes about 30 minutes.
+- **The result is on the run's summary page.** It names each function whose result differs from `preview` and each one that got worse. The run fails if a function got worse, a set could not be checked, or a test failed. The new records are kept for 7 days as the run's `records-…` files. The run commits nothing.
+
+To see the runs of a branch:
+
+```bash
+gh run list --workflow branch-check.yml --branch <branch>
+```
+
+## What `main` still needs
+
+`main` needs the workflow, the helper and the test too. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. Until `main` has the workflow, each new branch downloads the 183 set files from the LDraw site on its first run. Only the owner commits to `main`: stage the files there and offer a commit message.
+
+## What is proved
+
+The [first full run](https://github.com/erik-larsen/kinebrick/actions/runs/50957533861), of commit `c88d665f6`:
+
+- It checked all 186 sets and left none out.
+- All 1,227 functions have the same record as on the Mac mini, to the last digit. Only the times and the memory used differ.
+- Of the tests, 1,544 passed, 1 failed as expected and 1 was skipped.
+- It took 30 minutes. The 42082 alone took 26 of them.
+
+## What is not proved, and what it does not cover
+
+- A run that leaves sets out has not been seen on GitHub yet. The stored readings that it relies on are the same for 185 of the 186 sets. The 42099 will be checked again, because its hold changed after its record was made.
+- A full run uses up to 11 machines at a time. GitHub limits how many run together, so runs of several branches may wait. The limit was not looked up.
+- The viewer sweep, the Play rows, the locomotion test, the menu test and the frame rates are not in it. They still run on a Mac.
+
+## Keep these two in step
+
+Both are set at the top of the workflow file.
+
+- `NODE_VERSION` must be the Node version of the Mac that makes the stored records (26.13.0 now). The version is part of the check's code digest. With another version, no set is left out.
+- `LDRAW_COMMIT` is the commit of the [parts library copy](https://github.com/erik-larsen/ldraw) that the run reads. Change it when the Mac's library is updated.
