@@ -56,11 +56,18 @@
           "differential"
         ],
         "source": "book: step 1",
-        "control": [
-          "p594 3740",
+        "control": "p594 3740",
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the differential's casing p7 4143 with the drive shaft p0 73071 is held: it is listed to stay and is frozen while the wheel is turned, as a user freezes it in the viewer. The second bevel p21 4143 on its short axle behind the differential (step 2) seems only to steady it (inferred).",
+        "moves": [
           "p595 3740"
         ],
-        "note": "Today the rear wheels and the differential turn together as the tractor rolls; turning one rear wheel against the other isn't tried here. The second bevel p21 4143 on its short axle behind the differential (step 2) seems only to steady it (inferred)."
+        "stays": [
+          "p0 73071"
+        ],
+        "held": [
+          "p7 4143"
+        ],
+        "lifted": true
       },
       {
         "does": "The lever by the seat raises and lowers the three-point hitch and the cultivator on it: it turns a cross shaft whose 24-tooth gear drives an 8-tooth gear on a shaft below, whose two 8-tooth gears slide two toothed beams, which rock the hitch's drop links and lift the two lower links.",
@@ -133,10 +140,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "f306e4b69",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 22,
+    "date": "2026-12-22",
+    "seconds": 10,
     "counts": {
       "partly": 1,
       "works": 4,
@@ -242,7 +249,7 @@
         ],
         "cause": "loose-part",
         "detail": "p467 3736",
-        "seconds": 1.6
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -310,7 +317,7 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -318,35 +325,29 @@
           [
             1.5,
             -1.5
-          ],
-          [
-            1.5,
-            -1.5
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p595 3740": [
+              0.946,
+              0
+            ],
+            "p0 73071": [
+              2.81e-8,
+              6.25e-15
+            ]
+          }
         ],
         "back": [
           [
             [
               0,
-              0
+              0.35
             ],
             [
               0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.08
             ]
           ]
         ],
@@ -354,29 +355,15 @@
           [
             [
               0,
-              0
+              0.35
             ],
             [
               0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.08
             ]
           ]
         ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "seconds": 5.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -479,7 +466,7 @@
             0.08
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -545,7 +532,7 @@
           [],
           []
         ],
-        "seconds": 5.3
+        "seconds": 3.2
       },
       {
         "result": "skipped",
@@ -567,16 +554,16 @@
         ],
         "cause": "rigid-moves",
         "detail": "p564 3666",
-        "seconds": 3.9
+        "seconds": 2.1
       }
     ],
-    "peak": 421,
+    "peak": 486,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f2de6f26f3967e56fd0c43be21f8cc9664d585a10b72881040fbbd6c6c532972"
+      "readings": "8369e57042fe4752c0a1f73a991c15a67447a5567bfd2a08239b2d5b87f096a2"
     }
   }
 }
