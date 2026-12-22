@@ -51,16 +51,16 @@
         ]
       },
       {
-        "does": "The steering wheel in the cab turns with the steering.",
+        "does": "The steering wheel in the cab turns by hand on its own pin; it is not linked to the steering.",
         "mechanisms": [
-          "driven-detail: steering wheel"
+          "for-show: steering wheel"
         ],
-        "source": "book: step 6 of the dashboard fits the steering wheel by one pin (booklet 2 page 74, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646567.pdf#page=74); that it turns with the steering is inferred, and the booklet shows no link",
-        "control": "p1504 8110 - 32269",
-        "note": "worked by the gear on the cab roof, which steers (function 1). The steering wheel turns on its pin, and nothing in the file or the booklet links it to the steering",
-        "moves": [
-          "p1843 2741"
-        ]
+        "source": "book: step 6 of the dashboard fits the steering wheel by one pin (booklet 2 page 74, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646567.pdf#page=74), and the booklet shows no link from it to the steering",
+        "control": "p1843 2741",
+        "stays": [
+          "p1504 8110 - 32269"
+        ],
+        "note": "the gear on the cab roof p1504, which steers (function 1), must stay still while the steering wheel is turned"
       },
       {
         "does": "Rolling the truck turns the four-cylinder engine: both axles' differentials are linked by shafts with universal joints (permanent four-wheel drive), and the drive turns the crankshaft, so the pistons pump up and down.",
