@@ -56,7 +56,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 20 works, 9 par
 
 - The track's four 20-tooth wheels turn freely, and the rubber-linked track runs round them. (works)
 
-**2015, [42032 Compact Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42032-1)**
+**2015, [42032 Compact Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42032-1%20Compact%20Tracked%20Loader)**
 
 - The two tracks run round their wheels, so the loader rolls along. (works)
 
