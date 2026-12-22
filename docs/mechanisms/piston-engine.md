@@ -4,7 +4,7 @@ A crankshaft runs pistons up and down in their cylinders, a model engine. (Engin
 
 First appears in 1978, in [854 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=854-Go%20Kart) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The rear wheels work the engine as the kart rolls: the 24-tooth gear on the right rear axle drives an 8-tooth gear on a short axle, and two 24-tooth gears face to face with an axle 4 through their outer holes make a crankshaft, whose connecting rod pumps the piston up and down in the engine block behind the seat.
 
-Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 61 works, 9 partly, 1 skipped.
+Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 62 works, 7 partly, 1 no, 1 skipped.
 
 ## By decade
 
@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | 2 cylinders | 1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor) | 5 |
 | V4 | 1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car) | 4 |
 | V2 | 1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1) | 1 |
-| flat twin | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
+| flat twin | 1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1) | 1 |
 | 6 cylinders | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 3 |
 | V8 | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 15 |
 | inline 4 | 2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader) | 2 |
@@ -67,7 +67,7 @@ Each detail by the set it first appears in.
 
 **1988, [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane)**
 
-- *1 cylinder:* The propeller turns the engine's piston: the propeller's 24-tooth gear and the engine's 24-tooth gear are joined off-centre by an axle that works as a crank, and the connecting rod on it pushes the piston up and down in the engine block. (works)
+- *1 cylinder:* The propeller turns the engine's piston: the propeller's 24-tooth gear and the engine's 24-tooth gear are joined off-centre by an axle that works as a crank, and the connecting rod on it pushes the piston up and down in the engine block. (no)
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
@@ -93,7 +93,7 @@ Each detail by the set it first appears in.
 
 - *2 cylinders:* Turning the rear wheel works the two-cylinder engine: a 24-tooth gear on the rear wheel drives the chain to a 16-tooth gear on the swinging arm's pivot axle; a 24-tooth gear on that axle turns an 8-tooth gear on a 6-long axle, whose 14-tooth bevel gear turns the bevel gear on the crankshaft, so the two pistons go in and out of their cylinders on either side. (works)
 
-**1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
+**1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
 
 - *flat twin:* The propeller turns the flat-twin engine in the nose: its shaft is the crankshaft, and two connecting rods push the two pistons in and out of the white cylinders on either side. (works)
 
@@ -134,7 +134,7 @@ Each detail by the set it first appears in.
 
 - *4 cylinders:* The rear wheels drive through a differential, and the four pistons of the engine under the bonnet pump as the tractor rolls: a 12 tooth double bevel gear on the differential turns a shaft running forward, whose 16 tooth gear turns the crankshaft through a 16 tooth idler. (works)
 
-**2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
+**2009, [8256 Super Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8256-1)**
 
 - *1 cylinder:* Pushing the kart along turns the engine: the rear axle's 16 tooth gear turns the 16 tooth gear on the crankshaft, and the crank drives the connecting rod and pushes the piston up and down in its cylinder. (works)
 
@@ -208,7 +208,7 @@ Each detail by the set it first appears in.
 
 - *inline 4:* Pushing the hydroplane along on the two small wheels under its nose runs the inline four-cylinder engine: the wheels' axle carries a 20-tooth bevel gear that turns a 12-tooth bevel gear on the front of the crankshaft, so the four pistons go up and down. (works)
 
-**2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
+**2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1)**
 
 - *1 cylinder:* With a gear engaged, pushing the kart along runs its one-cylinder engine: the rear axle turns the engaged clutch gear, which drives a 16-tooth gear on one of two short shafts; one shaft drives the upper shaft through a pair of 16-tooth gears, the other through an 8-tooth gear on the upper shaft's 24-tooth gear, and the 24-tooth gear turns the 12-tooth bevel gear on the crankshaft, so the piston goes up and down. One gear runs the engine three times as fast as the other; in N the engine stays still. (works)
 
@@ -256,7 +256,7 @@ Each detail by the set it first appears in.
 
 - *6 cylinders:* Pushed along, the tractor's two rear axles drive the six cylinder engine under the bonnet: each axle has a differential, a shaft through universal joints runs forward to the crankshaft, and the six pistons run up and down. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
+**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
 
 - *2 cylinders:* Pushed along, the front wheels drive the two cylinder engine through a differential: a shaft runs back to the engine, where a 16 tooth gear and an idler turn the crankshaft and the two pistons move up and down. (works)
 
@@ -278,7 +278,7 @@ Each detail by the set it first appears in.
 
 **2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1)**
 
-- *straight 6:* All four wheels are driven: pushing the car along turns the wheels, which through the front and rear differentials, a centre differential, the gearbox and the range and D-N-R selectors turn the engine's crankshaft, so the six pistons of the straight-six engine pump up and down. (partly)
+- *straight 6:* All four wheels are driven: pushing the car along turns the wheels, which through the front and rear differentials, a centre differential, the gearbox and the range and D-N-R selectors turn the engine's crankshaft, so the six pistons of the straight-six engine pump up and down. (works)
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 
@@ -294,7 +294,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *V12:* Pushed along, all four wheels drive together through a differential on each axle, and in gear the V12 turns: its twelve pistons run up and down in their two banks. (partly)
+- *V12:* Pushed along, all four wheels drive together through a differential on each axle, and in gear the V12 turns: its twelve pistons run up and down in their two banks. (works)
 
 **2021, [42123 McLaren Senna GTR](https://erik-larsen.github.io/kinebrick/?model=42123-1%20McLaren%20Senna%20GTR)**
 

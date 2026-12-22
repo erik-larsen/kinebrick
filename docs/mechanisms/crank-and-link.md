@@ -4,14 +4,14 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 57 of the 186 surveyed sets, by 79 functions. Kinebrick: 46 works, 28 partly, 3 no, 1 skipped, 1 not checked.
+Used in 57 of the 186 surveyed sets, by 80 functions. Kinebrick: 47 works, 28 partly, 3 no, 1 skipped, 1 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
 | Sets | 1 of 9 | 6 of 18 | 6 of 32 | 9 of 23 | 28 of 83 | 7 of 21 |
-| Functions | 2 | 10 | 9 | 14 | 35 | 9 |
+| Functions | 2 | 10 | 9 | 15 | 35 | 9 |
 
 ## Details
 
@@ -41,7 +41,7 @@ Each detail by the set it first appears in.
 | canopy | 2012, [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1) | 1 |
 | ramp | 2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1) | 2 |
 | body panels | 2014, [42022 Hot Rod](https://erik-larsen.github.io/kinebrick/?model=42022-1%20Hot%20Rod) | 1 |
-| fork | 2015, [42032 Compact Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42032-1) | 1 |
+| fork | 2015, [42032 Compact Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42032-1%20Compact%20Tracked%20Loader) | 1 |
 | dump body | 2015, [42035 Mining Truck](https://erik-larsen.github.io/kinebrick/?model=42035-1%20Mining%20Truck) | 2 |
 | doors | 2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car) | 2 |
 | landing gear | 2016, [42044 Display Team Jet](https://erik-larsen.github.io/kinebrick/?model=42044-1%20Display%20Team%20Jet) | 4 |
@@ -103,18 +103,18 @@ Each detail by the set it first appears in.
 
 **1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
 
-- *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
+- *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (partly)
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
 - *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (partly)
 - Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
-- Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
+- Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (partly)
 
-**1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**
+**1992, [8828 Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8828-1)**
 
 - *loader arms:* The crank on the right side raises and lowers the loader arms with the bucket: it turns a worm, which turns a 24-tooth gear and, through a pair of bevel gears, a cross axle under the front of the chassis; two arms on that axle push the black arms up through a pair of black links. (works)
-- *bucket:* The crank on the left side tips the bucket: a crank arm on its axle pushes and pulls a pair of flex cables running forward along the arms to a lever between the arms' tips, which tips the bucket on its pivot through two black links. (works)
+- *bucket:* The crank on the left side tips the bucket: a crank arm on its axle pushes and pulls a pair of flex cables running forward along the arms to a lever between the arms' tips, which tips the bucket on its pivot through two black links. (partly)
 
 **1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
 
@@ -148,8 +148,9 @@ Each detail by the set it first appears in.
 
 **2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
 
-- *outriggers:* The two gears on top of the cab's back wall lower and raise the two outriggers, one on each side behind the front wheels: each gear turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground. (partly)
+- *outriggers:* The gear on top of the cab's back wall on the left (+x) side lowers and raises the left outrigger, behind the front wheel: it turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground. (works)
 - *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
+- *outriggers:* The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground. (works)
 
 **2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
 
@@ -171,7 +172,7 @@ Each detail by the set it first appears in.
 
 **2012, [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1)**
 
-- *canopy:* The black gear on the spine behind the cockpit opens the canopy: it turns a worm, which turns a small gear whose two arms push a long beam forward, tilting the canopy up on its hinge at the back of the cockpit. (partly)
+- *canopy:* The black gear on the spine behind the cockpit opens the canopy: it turns a worm, which turns a small gear whose two arms push a long beam forward, tilting the canopy up on its hinge at the back of the cockpit. (works)
 
 **2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
 
@@ -185,10 +186,10 @@ Each detail by the set it first appears in.
 
 - *body panels:* The black gear knob on the cab's side opens the body: turning it swings the blue side panels open and folds the black seat-back frame forward, through two long links; turned back, it closes them. (works)
 
-**2015, [42032 Compact Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42032-1)**
+**2015, [42032 Compact Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42032-1%20Compact%20Tracked%20Loader)**
 
 - *loader arms:* The gear-wheel knob at the back turns a worm, which turns a 24-tooth gear behind the cab; cranks on the gear's axle push links that raise and lower the two loader arms, carrying the bucket and the fork with them. The worm holds the arms wherever they're left. (works)
-- *bucket:* The upright lever on the left loader arm tilts the bucket: rocking it pushes a long white link along the arm to the bucket's back. (partly)
+- *bucket:* The upright lever on the left loader arm tilts the bucket: rocking it pushes a long white link along the arm to the bucket's back. (works)
 - *fork:* The upright lever on the right loader arm tilts the fork above the bucket up and down, through a long white link along the arm. (works)
 
 **2015, [42035 Mining Truck](https://erik-larsen.github.io/kinebrick/?model=42035-1%20Mining%20Truck)**
@@ -268,7 +269,7 @@ Each detail by the set it first appears in.
 
 - *landing gear:* The black gear low on the side of the trailer's front winds the landing gear's two legs, with their little wheels, down to the ground and back up. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
+**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
 
 - *mast tilt:* The lever on the side of the body tilts the mast forward and back. (works)
 

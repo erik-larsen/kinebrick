@@ -60,7 +60,13 @@
           "p211 4519",
           "p223 4519"
         ],
-        "note": "Only in a gear with D or R selected; in N the engine stands still. p2606 and p2608 are the left wheels, p2613 and p2611 the right."
+        "note": "Only in a gear with D or R selected; in N the engine stands still. The model is built in N (its driving ring p330 stands midway between its two click places), so the first step puts the D-N-R lever p377 in gear, the way that locks the gear p309 to the shaft. The other way locks nothing in this file: the ring's extension p334 stands 10 LDU short of the gear p335 it should turn with. p2606 and p2608 are the left wheels, p2613 and p2611 the right.",
+        "first": [
+          {
+            "control": "p377 6641",
+            "by": -0.4
+          }
+        ]
       },
       {
         "does": "Open differentials in the front and rear axles and a centre differential between them let every wheel turn at its own speed: with the engine held, turning one front wheel turns the other the opposite way.",
@@ -206,13 +212,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "ef7626ff4",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 171,
+    "date": "2026-12-22",
+    "seconds": 253,
     "counts": {
-      "works": 11,
-      "partly": 2,
+      "works": 12,
+      "partly": 1,
       "skipped": 2
     },
     "loose": [
@@ -296,7 +302,7 @@
             ]
           ]
         ],
-        "seconds": 26.7
+        "seconds": 14.5
       },
       {
         "result": "works",
@@ -338,34 +344,29 @@
             ]
           ]
         ],
-        "seconds": 24.6
+        "seconds": 12.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            18.85,
+            -5
           ]
-        ],
-        "still": [
-          "p242 3708",
-          "p211 4519",
-          "p223 4519"
         ],
         "rates": [
           {
             "p242 3708": [
-              0,
-              3.26e-29
+              0.145,
+              5.04e-13
             ],
             "p211 4519": [
               0,
-              4.05e-9
+              0.25
             ],
             "p223 4519": [
-              2.81e-8,
-              2.25e-7
+              0,
+              1.19
             ]
           }
         ],
@@ -393,12 +394,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p242 3708",
-        "seconds": 32.8
+        "seconds": 168.1
       },
       {
         "result": "works",
@@ -448,7 +444,7 @@
             ]
           ]
         ],
-        "seconds": 7.8
+        "seconds": 4.9
       },
       {
         "result": "partly",
@@ -534,7 +530,7 @@
               0.19
             ]
           ],
-          "seconds": 3.3
+          "seconds": 2
         }
       },
       {
@@ -601,7 +597,7 @@
             0.5
           ]
         ],
-        "seconds": 2.5
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -667,7 +663,7 @@
             0.5
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -709,7 +705,7 @@
             ]
           ]
         ],
-        "seconds": 6.1
+        "seconds": 3.4
       },
       {
         "result": "skipped",
@@ -830,7 +826,7 @@
             "for": "p1902 64782"
           }
         ],
-        "seconds": 35.3
+        "seconds": 25.3
       },
       {
         "result": "works",
@@ -883,7 +879,7 @@
             0
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -952,7 +948,7 @@
             0.1
           ]
         ],
-        "seconds": 2.8
+        "seconds": 2
       },
       {
         "result": "works",
@@ -1024,7 +1020,7 @@
             "for": "p2586 32739"
           }
         ],
-        "seconds": 9.6
+        "seconds": 6.2
       },
       {
         "result": "works",
@@ -1088,20 +1084,20 @@
             "for": "p2473 11212"
           }
         ],
-        "seconds": 10
+        "seconds": 6.7
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 3262,
+    "peak": 3201,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "f6e0e512d86ab4bdecef904b80d1268aec0639ae21e155cdb8736a24b86792d4",
       "plan": "one",
-      "readings": "0254bf6f8bdbc65831d39c7e4aaef7359f084ef989f88eb2b8200d2536d53356"
+      "readings": "632f400917fe522996244bc28d8fb4f9e01a96151648330376533db94832a40c"
     }
   }
 }
