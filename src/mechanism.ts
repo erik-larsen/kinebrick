@@ -837,6 +837,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
 
   // 5. The rest, between bodies.
   const treads = findTreads(cyls, bodyOf, roles);
+  // Before the rail wheels' middles are taken from them.
+  moveExactly(parts, treads);
   const riders = rails.length ? findRiders(treads) : [];
   const gears = findGears(cyls, bodyOf);
   const allMeshes = findMeshes(gears);
@@ -855,7 +857,9 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // A removed part rides along with what's nearest, as a loose part does, but isn't loose: it isn't there.
   for (let k = loose.length - 1; k >= 0; k--) if (parts[loose[k]].removed) loose.splice(k, 1);
   const detached = detachedParts(parts, connections, loose, touching ? touching(parts.map((p) => p.matrix), loose, true) : null);
-  treads.push(...trackTreads(loops, parts, joints));
+  const onTracks = trackTreads(loops, parts, joints);
+  moveExactly(parts, onTracks);
+  treads.push(...onTracks);
   // After chainHooks, as a string reads which parts are loose.
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
@@ -894,6 +898,6 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   }
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
-  moveExactly(parts, [...treads, ...gears]);
+  moveExactly(parts, gears);
   return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }
