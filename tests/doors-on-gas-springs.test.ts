@@ -23,17 +23,22 @@ const MOVES = [
 const NAME = '8466-1 4 X 4 Off-Roader.mpd';
 const has = existsSync('ldraw/parts') && existsSync(`omr/${NAME}`);
 
-// The 8466's two doors each hang on a shock absorber used as a gas spring, and leave the car and
-// every tyre where they are. Judged as the car's suspension, a door's motion lost a sliver of the
-// steering (5e-5 of it), and a drag, which holds the steering, took the other door along (0.12 rad
-// for 0.5). Such motions are kept whole (see freeMotionsOf).
-it.skipIf(!has)("a drag of one of the 8466's doors leaves the other still", async () => {
+// The 8466 with the seven moves made.
+async function offRoader() {
   const { text, applied, refused } = applyErrata(readFileSync(`omr/${NAME}`, 'utf-8'), { set: '8466-1', entries: MOVES } as unknown as Errata, true, null);
   expect(refused).toEqual([]);
   expect(applied).toHaveLength(7);
   const file = join(mkdtempSync(join(tmpdir(), 'kinebrick-')), NAME);
   writeFileSync(file, text);
-  const { mech } = await loadModel(file, true);
+  return loadModel(file, true);
+}
+
+// The 8466's two doors each hang on a shock absorber used as a gas spring, and leave the car and
+// every tyre where they are. Judged as the car's suspension, a door's motion lost a sliver of the
+// steering (5e-5 of it), and a drag, which holds the steering, took the other door along (0.12 rad
+// for 0.5). Such motions are kept whole (see freeMotionsOf).
+it.skipIf(!has)("a drag of one of the 8466's doors leaves the other still", async () => {
+  const { mech } = await offRoader();
   for (const [door, other] of [[134, 138], [138, 134]]) {
     const kin = new Kinematics(mech, { freeParts: 'wheels' });
     const jointOf = (part: number) => kin.parentLink(mech.bodyOf[part])!.joint;
@@ -44,6 +49,36 @@ it.skipIf(!has)("a drag of one of the 8466's doors leaves the other still", asyn
     for (let i = 0; i < 10; i++) went += kin.turnJoint(joint, door === 134 ? -0.05 : 0.05);
     expect(Math.abs(went)).toBeCloseTo(0.5, 3);
     expect(Math.abs(kin.jointAngles[jointOf(other)])).toBeLessThan(1e-4);
+    kin.letGoAfterDrag();
+  }
+}, 120000);
+
+// Steered where it stands, by the knob on its roof (p289) and by its steering wheel (p979), the car
+// stays where it is and all of it comes back. Its track rod's roll was dropped from the parked motions
+// part of the way (see freeMotionsOf), and the whole car then rolled with the steering: 2.2 LDU, with
+// up to 1.9 LDU left once steered back.
+it.skipIf(!has)('the 8466 stays where it stands as it is steered, and comes back', async () => {
+  const { mech, kin: loaded } = await offRoader();
+  for (const [part, way] of [[289, 0.32], [979, 0.18]]) {
+    const kin = new Kinematics(mech, { freeParts: 'wheels' });
+    kin.scrub = loaded.scrub;
+    const body = mech.bodyOf[part];
+    const joint = kin.parentLink(body)!.joint;
+    kin.drag.turning = { grabbed: body, joint };
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    const before = kin.poses.map((p) => p.clone());
+    const off = (b: number) => Math.hypot(...[12, 13, 14].map((k) => kin.poses[b].elements[k] - before[b].elements[k]));
+    let car = 0;
+    for (const step of [0.01, -0.01]) {
+      for (let i = 0; i < Math.round(way / 0.01); i++) {
+        kin.turnJoint(joint, step);
+        car = Math.max(car, off(0));
+      }
+      if (step > 0) expect(kin.jointAngles[joint]).toBeCloseTo(way, 3);
+    }
+    expect(kin.jointAngles[joint]).toBeCloseTo(0, 6);
+    expect(car).toBeLessThan(0.3);
+    expect(Math.max(...before.map((_, b) => off(b)))).toBeLessThan(0.05);
     kin.letGoAfterDrag();
   }
 }, 120000);

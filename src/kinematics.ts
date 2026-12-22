@@ -5109,7 +5109,17 @@ export class Kinematics {
     const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
     raw.onSprings = onSprings;
     raw.parked = parked;
-    const keptLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    const judgedLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    // Of those it drops, the ones that lift no tyre by more than the cut-off are put back, however
+    // little their tyres travel. Judged by its share alone, such a motion was kept while its travel
+    // was under the cut-off and dropped once over it: the 8466's track rod rolls on its ball joints,
+    // which steers the wheels a hair, more the further they are steered already. From 0.25 rad of its
+    // knob that roll was dropped, the whole car rolled to and fro with its steering, and it did not
+    // come back. Put back after the judging, not taken out before it: where none is dropped, every
+    // motion stays as it is to the last bit.
+    const dropped = orthonormalize(parked.map((m) => without(m, judgedLift)), 1e-6);
+    const unlifted = dropped.length ? mixes(dropped, leftStill(dotsWith(lift, dropped), dropped.length)) : [];
+    const keptLift = unlifted.length ? [...judgedLift, ...orthonormalize(unlifted)] : judgedLift;
     // And of those, exactly the ones that move no far tyre sideways (see Slip.far): a parked car is
     // steered about its kingpins, its contacts carried round them, but a trailer swinging on its hitch
     // while the truck stands drags its tyres sideways, which their grip doesn't let it do. Kept, it
@@ -7962,6 +7972,18 @@ function lineFromAbove(points: Vector3[]): { a: Vector3; dir: Vector3; far: numb
 // standing, slivers are 2.4e-5 at most (the 8466's doors), and what is left of any other is 0.33 or more.
 const ASIDE_SLIVER = 1e-3;
 
+// What counts as no travel, scrub or lift of a tyre, squared, for a motion of size 1 (see leastScrub):
+// 3.2e-5 LDU.
+const NO_SLIP = 1e-9;
+
+// The mixes of `k` orthonormal motions that these rows (each its product with every motion) leave
+// still, to within NO_SLIP.
+function leftStill(dots: number[][], k: number): number[][] {
+  const gram = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => dots.reduce((sum, r) => sum + r[i] * r[j], 0)));
+  const { values, vectors } = symmetricEigen(gram);
+  return vectors.filter((_, e) => values[e] <= NO_SLIP);
+}
+
 // Of orthonormal motions, the mixes in which the tyres scrub sideways by at most `limit` of how
 // far they travel, as orthonormal motions. Worked out in the motions' own coordinates:
 //   - mixes in which no tyre travels are kept only if no tyre scrubs (steering on its own);
@@ -7995,7 +8017,7 @@ function leastScrub(motions: number[][], slip: Slip, limit: number, usual = limi
   // Its road wheel, turned, tipped or pitched the car, which slid 690 LDU sideways for 0.166 rad where
   // rolling goes 5 LDU, and came back 3,692 LDU off, a working function on a false roll.
   const scale = Math.max(1, ...travelGram.map((row, i) => row[i]));
-  const tiny = 1e-9 * scale;
+  const tiny = NO_SLIP * scale;
 
   // Directions (in the motions' coordinates) with no travel, Z, and with unit travel, C.
   const { values: tv, vectors: tvecs } = symmetricEigen(travelGram);
