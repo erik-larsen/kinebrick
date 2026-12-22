@@ -191,3 +191,46 @@ export function hangsFrom(fixed: Vector3, hook: Vector3): boolean {
   const v = new Vector3().subVectors(hook, fixed);
   return v.length() > 0 && v.y / v.length() >= Math.cos(Math.PI / 6);
 }
+
+// The smallest round a rope goes round as a pulley, in LDU: a pin or an axle is 6 at most.
+const LEAST_RIM = 8;
+
+// The pulleys a rope goes round, told by the parts' shapes: each of its points between its ends that
+// lies on the rim of a part `ask` allows, by the point's index: the part, and the circle the rope
+// goes round there. guidesOf finds the points inside a part's connection point; a rope drawn round
+// a pulley lies outside of it, in its groove. On the rim: the part is round about an axis of one of
+// its own connection points, at least LEAST_RIM, the rope runs across that axis there, and the
+// point lies no farther out than the rim, the rope and ALIGN_TOLERANCE, nor less than half as far.
+// Of several parts, the one whose rim is nearest.
+export function rimsOf(rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], shapes: PartShapes, ask: (part: number) => boolean): Map<number, { part: number; circle: PathPoint }> {
+  const out = new Map<number, { part: number; circle: PathPoint }>();
+  const pts = rope.path.points;
+  const allowed = cyls.filter((c) => ask(c.part));
+  for (let k = 1; k < pts.length - 1; k++) {
+    const p = pts[k].center;
+    const run = new Vector3().subVectors(pts[k + 1].center, pts[k - 1].center).normalize();
+    const near = new Map<number, boolean>();
+    const isNear = (part: number) => {
+      if (!near.has(part)) {
+        const box = shapes.box(part, parts[part].matrix);
+        near.set(part, box !== null && box.distanceToPoint(p) <= rope.radius + ALIGN_TOLERANCE);
+      }
+      return near.get(part)!;
+    };
+    let nearest = Infinity;
+    for (const c of allowed) {
+      if (Math.abs(c.dir.dot(run)) > 0.5 || !isNear(c.part)) continue;
+      const o = new Vector3().subVectors(p, c.start);
+      const along = o.dot(c.dir);
+      const center = c.start.clone().addScaledVector(c.dir, along);
+      const radial = new Vector3().subVectors(p, center);
+      const off = radial.length();
+      const rim = shapes.round(c.part, parts[c.part].matrix, c.start, c.dir, along, rope.radius, SECTORS, 2 * rope.radius);
+      if (rim === null || rim < LEAST_RIM || off > rim + rope.radius + ALIGN_TOLERANCE || off < rim / 2 || Math.abs(off - rim) >= nearest) continue;
+      nearest = Math.abs(off - rim);
+      const turn = Math.sign(c.dir.dot(radial.clone().cross(run))) || 1;
+      out.set(k, { part: c.part, circle: { circle: true, center, axis: c.dir.clone(), radius: off, turn } });
+    }
+  }
+  return out;
+}

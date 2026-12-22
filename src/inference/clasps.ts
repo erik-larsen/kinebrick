@@ -24,8 +24,8 @@ interface Rail {
 // A straight beam's body is the square section along its length that its data gives it; bent and
 // other beams have none, but every beam has a block of 20 LDU round each of its holes.
 // The slide ends where a side has no block of the group left on it: past there nothing holds it.
-// Friction holds it where it is till something slides it (see Joint.springHeld): the 8416's fork
-// carriage goes up with the inner mast it is on, whose strings its file doesn't draw.
+// Friction holds it where it is till something slides it (see Joint.springHeld), unless a string
+// tied at both ends says where it stands (see letGoOnStrings): the 8416's fork carriage.
 // `bodies` gives each part's body by the connections so far; asked only if something may clasp.
 export function onBeams(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodies: () => number[]): Connection[] {
   const count = roles.length;
