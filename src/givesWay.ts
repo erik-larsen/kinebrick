@@ -2,10 +2,15 @@
 
 import type { Kinematics } from './kinematics.ts';
 
-// How finely the angle that clears a contact is looked for, and how far from where the part is (rad): a
-// drag's step moves a part no more than a few degrees, so what it meets needs no more.
+// The turns tried to clear a contact (rad): fine near where the part is, coarser further off. A drag's
+// step takes a part 5 LDU at most, 100 LDU from what it turns on; met 20 LDU from its own pin, the part
+// must turn 0.25 rad to be clear of that.
+const TURNS = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3];
+const MOST = TURNS[TURNS.length - 1];
+
+// How far a part that stands aside comes back in one step, and how much at a time (rad).
+const COMES_BACK = 0.08;
 const FINE = 0.01;
-const MOST = 0.08;
 
 // How far aside from where they would hang the parts that gave way stand now (joint -> rad), and the way
 // they went there: for each angle of the joint dragged, how far aside they stood. A new one for each step
@@ -86,7 +91,7 @@ function goneBack(kin: Kinematics, allowed: () => boolean, at: number): boolean 
 // The parts that stand aside turned back towards where they would hang, a little at a time, while it's clear.
 function comeBack(kin: Kinematics, allowed: () => boolean): boolean {
   for (const joint of kin.aside.turns.keys()) {
-    for (let turned = 0; turned < MOST - 1e-9 && kin.aside.turns.has(joint); turned += FINE) {
+    for (let turned = 0; turned < COMES_BACK - 1e-9 && kin.aside.turns.has(joint); turned += FINE) {
       const was = kin.aside.turns;
       const left = was.get(joint)!;
       const turns = new Map(was);
@@ -121,7 +126,7 @@ function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave:
     const tries = [];
     const carried = kin.stood ? kin.stood[joint] - kin.jointAngles[joint] : 0;
     if (Math.abs(carried) > 1e-12 && Math.abs(carried) < MOST) tries.push(carried);
-    for (let turn = FINE; turn < MOST + 1e-9; turn += FINE) tries.push(first * turn, -first * turn);
+    for (const turn of TURNS) tries.push(first * turn, -first * turn);
     let next = true; // whether another contact may still be gone on to: once, or the tries multiply
     for (const turn of tries) {
       setAside(kin, new Map(was).set(joint, already + turn));
