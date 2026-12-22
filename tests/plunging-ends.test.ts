@@ -98,3 +98,14 @@ for (const { set, end, arm, way, shocks, shorter, asked } of CASES) {
     });
   });
 }
+
+const arocs = omr.find((f) => f.startsWith('42043-1'));
+describe.skipIf(!arocs)("the 42043's shaft p2163", () => {
+  it('slides at its joint end p2029, which two drawn pieces of an air hose ride with', async () => {
+    const { mech } = await loadModel(`omr/${arocs}`, true);
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2029]);
+    expect(mech.roles[1510]).toBe('path');
+    const end = mech.couplings.find((c) => c.plunges?.part === 2029);
+    expect(end?.plunges?.body).toBe(mech.bodyOf[2163]);
+  });
+});
