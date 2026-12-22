@@ -48,7 +48,8 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
-import { KeptReadings, readingKey } from './readings.ts';
+import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
+import { ropesOf } from './inference/ropes.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
@@ -770,11 +771,18 @@ async function start() {
         slice();
         return;
       }
+      // A reading made ahead (see readAhead). Null: the page reads it itself when it needs it.
+      if (e.data.key !== undefined) {
+        aside.delete(e.data.key);
+        if (e.data.answer) keptReadings.keep(e.data.key, readingBack(e.data.answer, paths));
+        return;
+      }
       answers.get(e.data.ask)?.(e.data.pins, e.data.why);
       answers.delete(e.data.ask);
     };
     pinWorker.onerror = () => {
       pinWorker = null;
+      aside.clear();
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
@@ -825,8 +833,22 @@ async function start() {
   // end the part kept turning met.
   const freeClutches = (parts: number[]) => {
     for (const p of parts) freed.add(p);
-    keptReadings.clear();
+    // (The kept readings stay: the one this needs was read ahead, see readAhead.)
     readAsBuilt(new Map());
+  };
+  // Has the helper read the model as freeClutches will, with those clutches freed too, while the part
+  // kept turning is on its way to its end; kept for it when it comes (see readAside in readings.ts). Not
+  // a model with a rope, which is read from the parts' shapes: the helper has none.
+  const aside = new Set<string>(); // the keys of the readings asked for that haven't come
+  const readAhead = (clutches: number[]) => {
+    if (ropesOf(paths, roles).length) return;
+    const free = new Set([...freed, ...clutches]);
+    const key = keyOfReading(parts, free);
+    if (keptReadings.has(key) || aside.has(key)) return;
+    startPinWorker();
+    if (!pinWorker) return;
+    aside.add(key);
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptFor(free) : null), key });
   };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
@@ -1073,11 +1095,14 @@ async function start() {
 
   // Works out the mechanism from parts placed as given (unless it's known already), with
   // partObjects already there.
+  const isLoaded = (placed: PlacedPart[]) => !slid.size && placed.every((p, i) => p === startParts[i]);
+  // The key a reading of the parts so placed is kept by, with the pins `free` freed.
+  const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
   function read(placed: PlacedPart[], known?: Mechanism) {
     parts = placed;
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
-    const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
-    mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, freed, slid)}`, () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
+    const asLoaded = isLoaded(placed);
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, freed), () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -1667,6 +1692,8 @@ async function start() {
     pinsToShift,
     freePins,
     freeClutches,
+    readAhead,
+    readingAhead: () => aside.size > 0,
     slideOnAxle,
     unslideOnAxle,
     keepSlidHere,

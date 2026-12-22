@@ -42,20 +42,38 @@ export function drivenSide(kin: Kinematics, mech: Mechanism, part: number, body:
 // where nothing else can, so turned back it drives again. Bound again by reading the model afresh, the
 // gear would jump back on its axle by what it slipped. The hold ends when the part turns back, stops,
 // or is started again.
+//
+// The model read afresh with a clutch freed took 2.5 s in one frame on the 42054. So it is asked for as
+// the part starts (`ahead`), read beside the page, and an end met before it has come is waited at.
 export class HandSlip {
   private clutches: number[] = [];
+  private askedOf: Mechanism | null = null;
+  // Whether an end was met whose reading had not come yet.
+  waiting = false;
 
   get slipping(): boolean {
     return this.clutches.length > 0;
   }
 
-  // The drive of `body` met an end: whether it now slips. Clutches not freed yet are freed by `free`,
+  // Asks for the reading a slip of `body`'s drive would need (`ask`), once for each mechanism.
+  ahead(kin: Kinematics, mech: Mechanism, names: string[], body: number, ask: (parts: number[]) => void) {
+    if (this.askedOf === mech) return;
+    this.askedOf = mech;
+    const bound = slipClutchParts(kin, mech, names, body).filter((part) => !clutchFreed(mech, part));
+    if (bound.length) ask(bound);
+  }
+
+  // The drive of `body` met an end: whether it now slips, or waits to (`reading`: the reading asked for
+  // hasn't come; the caller tries again once it has). Clutches not freed yet are freed by `free`,
   // which reads the model afresh; those freed at an earlier end only need the hold (see hold): the
   // 42054 took 3.2 s to read, at every end of its cab motor.
-  meets(kin: Kinematics, mech: Mechanism, names: string[], body: number, free: (parts: number[]) => void): boolean {
+  meets(kin: Kinematics, mech: Mechanism, names: string[], body: number, free: (parts: number[]) => void, reading = false): boolean {
     if (this.slipping) return false;
-    this.clutches = slipClutchParts(kin, mech, names, body);
-    const bound = this.clutches.filter((part) => !clutchFreed(mech, part));
+    const clutches = slipClutchParts(kin, mech, names, body);
+    const bound = clutches.filter((part) => !clutchFreed(mech, part));
+    this.waiting = bound.length > 0 && reading;
+    if (this.waiting) return true;
+    this.clutches = clutches;
     if (bound.length) free(bound);
     return this.slipping;
   }
@@ -72,6 +90,7 @@ export class HandSlip {
   end(): boolean {
     const was = this.slipping;
     this.clutches = [];
+    this.waiting = false;
     return was;
   }
 }

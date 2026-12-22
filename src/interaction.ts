@@ -253,6 +253,8 @@ export interface InteractionSetup {
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
   freeClutches?: (parts: number[]) => void; // frees those clutches to slip, as friction pins are freed (see src/slip.ts)
+  readAhead?: (clutches: number[]) => void; // has the model read beside the page with those clutches freed too, for a slip to come (see HandSlip)
+  readingAhead?: () => boolean; // whether such a reading is still to come
   slideOnAxle?: (part: number) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked): whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
@@ -1784,6 +1786,8 @@ export function setUpInteraction(s: InteractionSetup) {
       runAir(motorAir, seconds);
       return false;
     }
+    // At an end where a clutch is to slip, until the reading that needs has come (see HandSlip).
+    if (handSlip.waiting && s.readingAhead?.()) return false;
     const body = s.mech.bodyOf[motorPart];
     const link = s.kin.parentLink(body);
     if (!link) {
@@ -1827,6 +1831,7 @@ export function setUpInteraction(s: InteractionSetup) {
         if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
         s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         handSlip.hold(s.kin, s.mech, body);
+        if (motorSlips && s.readAhead) handSlip.ahead(s.kin, s.mech, s.partNames.map(clutchName), body, s.readAhead);
         motorHeldIn = s.kin;
         heldAtStart = new Set(s.kin.drag.held);
       }
@@ -1889,7 +1894,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // By hand, a slip clutch on the path slips at the end, and the part turns on (see motorSlips). Not
       // where only the tyres' scrub holds it: that is raised, below.
       const atEnd = blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null;
-      if (atEnd && motorSlips && s.freeClutches && handSlip.meets(s.kin, s.mech, s.partNames.map(clutchName), body, s.freeClutches)) {
+      if (atEnd && motorSlips && s.freeClutches && handSlip.meets(s.kin, s.mech, s.partNames.map(clutchName), body, s.freeClutches, s.readingAhead?.())) {
         motorHeldIn = null;
         motorWhole = false;
         if (!motorInPieces) s.onMoved();

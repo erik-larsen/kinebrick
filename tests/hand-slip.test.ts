@@ -128,6 +128,33 @@ describe('a part kept turning by hand whose clutch slips', () => {
     expect(v.driven()).toBeLessThan(-0.6);
   }, 120_000);
 
+  // The reading a slip needs took 2.5 s in one frame. It is asked for as the part starts, for the
+  // clutches the slip will free; at an end met before it has come the part stands, and nothing is read
+  // on the page, and once it has come it slips.
+  it.skipIf(missing(XERION))('waits at its end for the reading asked for as it started (the 42054)', async () => {
+    const v = await viewer(XERION, 543, -0.5, 0.5);
+    const asked: number[][] = [];
+    let coming = false;
+    v.s.readAhead = (clutches) => (asked.push(clutches), (coming = true));
+    v.s.readingAhead = () => coming;
+    v.interaction.startMotor(543, v.s.camera.position, false);
+    await v.run(2);
+    expect(asked).toEqual([[385, 376]]);
+    await v.run(60);
+    const end = v.angle();
+    expect(Math.abs(end)).toBeCloseTo(0.5, 1);
+    await v.run(20);
+    expect(v.angle()).toBe(end);
+    expect(v.seen.readings).toBe(0);
+    coming = false;
+    await v.run(100, () => v.slipping());
+    expect(v.seen.readings).toBe(1);
+    expect([...v.freed].sort()).toEqual([376, 385]);
+    await v.run(20);
+    expect(Math.abs(v.angle() - end)).toBeGreaterThan(0.3);
+    expect(asked.length).toBe(1);
+  }, 120_000);
+
   // The 42054's cab motor (p543): each end read the model afresh (3.2 s), its clutches freed already.
   it.skipIf(missing(XERION))('reads the model afresh once, however often it slips (the 42054)', async () => {
     const v = await viewer(XERION, 543, -0.5, 0.5);
