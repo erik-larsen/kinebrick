@@ -13,6 +13,10 @@ import { holdPawls, stepsWorked } from './steps.ts';
 
 // How slowly a body may move, as a part of the fastest one's speed, and still count as moving.
 const MOVING = 1e-4;
+// How far a wheel on the ground is turned to see what goes with it, in radians, and how far a body
+// must have gone to count (see wentAlong).
+const WHEEL_TURN = 0.01;
+const WHEEL_WENT = 1e-6;
 
 // Of the bodies of `body`'s own model, those that go along with a drag of it. `moved` gives the
 // bodies that move against another body, or against the ground (null). Counted against the ground
@@ -32,7 +36,7 @@ export function goesAlong(kin: Kinematics, body: number, moved: (against: number
 // interaction.ts): the body, grabbed at `grab` (on it as built), turned or pushed on its joint, what
 // the drag doesn't need held.
 // Empty where it has no exact motion: a press then looks for friction pins to free, which this
-// doesn't. Nothing is moved.
+// doesn't. The model is left where it was.
 export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<number> {
   const { mech } = kin;
   const link = kin.parentLink(body);
@@ -52,6 +56,17 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<num
     }
     const motion = kin.jointMotion(link.joint, false);
     if (!motion) return new Set();
+    // A wheel on the ground (or a sprocket of a track on it) is turned a little and put back: which way its drive train goes is
+    // chosen only in the turn's first step (see Options.freeParts). By the motion alone, the 956's gear
+    // lever stood still, where a turn of a rear wheel carries it round with the shaft it rides on.
+    if (kin['wheelTurned'](link.joint)) {
+      const was = kin.snapshot();
+      const from = kin.poses.map((pose) => pose.clone());
+      const turned = kin.turnJoint(link.joint, WHEEL_TURN) || kin.turnJoint(link.joint, -WHEEL_TURN);
+      const went = turned ? wentAlong(kin, body, from, WHEEL_WENT) : new Set<number>();
+      kin.restore(was);
+      if (went.size) return went;
+    }
     return goesAlong(kin, body, (against) => {
       const speeds = mech.bodies.map((_, b) => Math.hypot(...[0, 1, 2, 3, 4, 5].map((k) => motion[6 * b + k] - (against === null ? 0 : motion[6 * against + k]))));
       const most = Math.max(...speeds);
