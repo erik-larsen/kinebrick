@@ -8,7 +8,12 @@
 import { Box3, type Matrix4, Vector3 } from 'three';
 import type { MeshBVH } from 'three-mesh-bvh';
 import { Collisions, connectedPairs, pairNumber, type PartMesh } from './collisions.ts';
+import type { Kinematics } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
+
+// The most steps of settling the hanging parts are given as released (the check's, and the viewer's as
+// loaded and at Reset): see Kinematics.weightSettle.
+export const HANG_RELEASE = 300;
 
 // One part's weight, where it acts (model coordinates as built), and how far it reaches from there.
 export function weigh(parts: { matrix: Matrix4 }[], shapes: PartMesh[][] | null): { weight: number; at: Vector3; reach: number }[] {
@@ -61,33 +66,56 @@ export function overlaps(a: PartMesh[], b: PartMesh[], bToA: Matrix4): boolean {
 }
 
 
+// Gives a solver the parts that hang by their weight (Kinematics.weights) and what friction holds them:
+// `hanging`, the parts by number; `parts`, each as placed when the solver was made; `shapes`, their
+// collision shapes. None hanging, and nothing weighs.
+export function hangOn(kin: Kinematics, parts: { name: string; matrix: Matrix4 }[], shapes: PartMesh[][] | null, hanging: number[]) {
+  const mech = kin.mech;
+  const weights = hanging.length ? weigh(parts, shapes) : [];
+  kin.weights = new Map(hanging.filter((p) => mech.bodyOf[p] >= 0).map((p) => [p, { weight: weights[p].weight, at: weights[p].at }]));
+  kin.weightFriction = hanging.length ? unreadFrictionJoints(mech, parts.map((p) => p.name)) : [];
+}
+
 // What stops a weight step (decision 755, stage 2), as the gravity trial asks it (gravityFalls): the
 // collision test as the check makes it, and the pairs of parts that touch as built, which that test
 // leaves out and a weight asks too (a part built resting on another would fall through it at the first
 // step). `built`: each part placed as built; `near`: the pairs that touch as built, from the model's
 // kept collision file, if it has one (else they are found); `loose`: parts that stop nothing. The
 // test given the parts placed now and the hanging parts: the first pair that meets, or null.
-export function weightStop(mech: Mechanism, parts: { matrix: Matrix4 }[], meshes: PartMesh[][], built: Matrix4[], near: [number, number][] | null, loose: Set<number>): (now: Matrix4[], group: number[]) => [number, number] | null {
+// `only`: the hanging bodies, where nothing else moves while the test is used (the viewer settling at
+// once, as loaded and at Reset): the rest is then taken as one body, so that only pairs with a hanging
+// part are looked at, which is quick with no kept file too.
+export function weightStop(mech: Mechanism, parts: { matrix: Matrix4 }[], meshes: PartMesh[][], built: Matrix4[], near: [number, number][] | null, loose: Set<number>, only?: Set<number>): (now: Matrix4[], group: number[]) => [number, number] | null {
   const connected = connectedPairs(mech);
-  const collisions = new Collisions(meshes, mech.bodyOf, connected, built, true);
+  const rest = only ? mech.bodies.findIndex((_, b) => !only.has(b)) : -1;
+  const bodyOf = only ? mech.bodyOf.map((b) => (only.has(b) ? b : rest)) : mech.bodyOf;
+  const collisions = new Collisions(meshes, bodyOf, connected, built, true);
   for (const key of collisions.faceToFace(mech, parts.map((p) => p.matrix)).keys()) connected.add(key);
-  const tested = collisions.candidates(mech.bodyOf, connected, built);
+  const tested = collisions.candidates(bodyOf, connected, built);
   const kept = near ? new Set(near.map(([a, b]) => pairNumber(a, b, parts.length))) : null;
   const touch = new Set(tested.filter(([a, b]) => (kept ? kept.has(pairNumber(a, b, parts.length)) : collisions.nearNow(a, b, built))).map(([a, b]) => pairNumber(a, b, parts.length)));
-  collisions.watch(mech.bodyOf, connected, built);
+  collisions.watch(bodyOf, connected, built);
   collisions.setNear(tested, touch, built);
   collisions.ignored = loose;
-  const touching = new Map<number, number[]>();
-  for (const [a, b] of tested) {
-    if (!touch.has(pairNumber(a, b, parts.length)) || loose.has(a) || loose.has(b)) continue;
+  const touching = restingPairs(tested.filter(([a, b]) => touch.has(pairNumber(a, b, parts.length)) && !loose.has(a) && !loose.has(b)), meshes, built);
+  return (now, group) => collisions.check(now) ?? restingStop(touching, meshes, now, group);
+}
+
+// Of the pairs of parts that touch as built, those whose shapes do not overlap there: for each part of
+// one, the parts it touches. The collision test leaves such pairs out; a weight must not take one part
+// through the other.
+export function restingPairs(touch: [number, number][], meshes: PartMesh[][], built: Matrix4[]): Map<number, number[]> {
+  const out = new Map<number, number[]>();
+  for (const [a, b] of touch) {
     if (overlaps(meshes[a], meshes[b], built[a].clone().invert().multiply(built[b]))) continue;
-    touching.set(a, [...(touching.get(a) ?? []), b]);
-    touching.set(b, [...(touching.get(b) ?? []), a]);
+    out.set(a, [...(out.get(a) ?? []), b]);
+    out.set(b, [...(out.get(b) ?? []), a]);
   }
-  return (now, group) => {
-    const hit = collisions.check(now);
-    if (hit) return hit;
-    for (const a of group) for (const b of touching.get(a) ?? []) if (overlaps(meshes[a], meshes[b], now[a].clone().invert().multiply(now[b]))) return [a, b];
-    return null;
-  };
+  return out;
+}
+
+// The first of those pairs, with a part of `group` in it, that overlaps with the parts placed `now`.
+export function restingStop(pairs: Map<number, number[]>, meshes: PartMesh[][], now: Matrix4[], group: number[]): [number, number] | null {
+  for (const a of group) for (const b of pairs.get(a) ?? []) if (overlaps(meshes[a], meshes[b], now[a].clone().invert().multiply(now[b]))) return [a, b];
+  return null;
 }
