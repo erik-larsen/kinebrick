@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 72 works, 28 partly, 21 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 75 works, 25 partly, 21 no, 2 skipped, 4 not checked.
 
 ## By decade
 
@@ -191,7 +191,7 @@ Each detail by the set it first appears in.
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
-- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (partly)
+- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (works)
 - *wheel-lift arm:* The wheel-lift arm hinges at the back of the deck, so it swings up and down as the cylinder works it, carrying the grey wheel forks. (works)
 - *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 - *locker doors:* The two side lockers behind the cab open: each door, with a handle, hinges up at its top edge. (no)
@@ -303,7 +303,7 @@ Each detail by the set it first appears in.
 **2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1)**
 
 - *legs:* The crane's two legs fold down from its base to stand on the ground, and lock there. (works)
-- *bonnet:* The bonnet tips up, giving access to the battery box. (partly)
+- *bonnet:* The bonnet tips up, giving access to the battery box. (works)
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
@@ -326,7 +326,7 @@ Each detail by the set it first appears in.
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (partly)
+- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (works)
 
 **2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1)**
 

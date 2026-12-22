@@ -175,14 +175,13 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "db5b47100",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 49,
+    "date": "2026-12-22",
+    "seconds": 27,
     "counts": {
-      "works": 5,
-      "partly": 2,
+      "works": 6,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -458,7 +457,7 @@
             1.2
           ]
         ],
-        "seconds": 5.1
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -680,7 +679,7 @@
           [],
           []
         ],
-        "seconds": 18.6
+        "seconds": 10.2
       },
       {
         "result": "works",
@@ -990,7 +989,7 @@
             0.18
           ]
         ],
-        "seconds": 5.2
+        "seconds": 3.5
       },
       {
         "result": "partly",
@@ -1077,7 +1076,7 @@
               0.03
             ]
           ],
-          "seconds": 4.5
+          "seconds": 2.3
         }
       },
       {
@@ -1146,7 +1145,7 @@
             null
           ]
         ],
-        "seconds": 8.3
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -1228,115 +1227,108 @@
             0.42
           ]
         ],
-        "seconds": 3.5
+        "seconds": 1.4
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The knob p1155 turns 0.05 and 0.04 rad and stops at a collision (parts 1135 and 1219 both ways), in the check and by hand in the viewer (3.3 degrees); the boom section moves 1 LDU. A boom that extends 1 LDU is not shown as working. With the contact halving of decision 723 the check counts it as working, because the section now moves just past its least motion; the sweep asks the check's rounded travel and does not meet the stop. Held until the collision is traced.",
-          "date": "2026-12-10"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.05,
-              -0.04
+        "result": "works",
+        "turned": [
+          [
+            0.23,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p1026 18946": [
+              1,
+              1.99e-13
+            ],
+            "p837 42108 - 35185": [
+              0.8,
+              1.82e-13
+            ],
+            "p925 23948": [
+              1.33,
+              4.52e-13
+            ],
+            "p1019 42108 - 35185": [
+              0.8,
+              9.12e-13
+            ],
+            "p959 2730": [
+              0,
+              20
+            ],
+            "p810 11954": [
+              0,
+              9.81e-14
+            ],
+            "p431 18939": [
+              0,
+              1.36e-14
             ]
-          ],
-          "rates": [
-            {
-              "p1026 18946": [
-                1,
-                0
-              ],
-              "p837 42108 - 35185": [
-                0.8,
-                3.28e-14
-              ],
-              "p925 23948": [
-                1.33,
-                6.56e-14
-              ],
-              "p1019 42108 - 35185": [
-                0.8,
-                9.84e-14
-              ],
-              "p959 2730": [
-                0,
-                20
-              ],
-              "p810 11954": [
-                0,
-                0
-              ],
-              "p431 18939": [
-                0,
-                4.76e-15
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              1135,
-              1219,
-              0.05,
-              0.05
+              0
             ],
             [
               0,
-              -1,
-              1135,
-              1219,
-              0.04,
-              0.04
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1135,
+            1219,
+            0.2,
+            0.23
           ],
-          "seconds": 1
-        }
+          [
+            0,
+            -1,
+            1135,
+            1219,
+            0.5,
+            1.5
+          ]
+        ],
+        "seconds": 1.9
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 2268,
+    "peak": 1441,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "d0d4191fda3bad63efc856ac01e87770f07a8b7924bda3458d493ef1a4b812cb",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "dde3c69efee5fedefaf2cd4b5fc2778e4738af6c6f0c5bb427601ad29d0cfb07",
+      "holds": "8e35e4d56f53ee93004793fc2b2bd4980390d5d7443b099fda8da090a04e6d5c",
       "plan": "one",
       "readings": "de2097aecf1c9b7453162e8f0599078911dfd9e61322b0fd3e22d7d6e7cbd563"
     }

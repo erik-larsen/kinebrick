@@ -273,14 +273,12 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "db5b47100",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 197,
+    "date": "2026-12-22",
+    "seconds": 117,
     "counts": {
-      "works": 11,
-      "partly": 1,
+      "works": 12,
       "skipped": 2,
       "no": 1
     },
@@ -433,7 +431,7 @@
             "p732 2851"
           ]
         ],
-        "seconds": 21.6
+        "seconds": 12
       },
       {
         "result": "works",
@@ -525,7 +523,7 @@
           [],
           []
         ],
-        "seconds": 31.4
+        "seconds": 17.1
       },
       {
         "result": "works",
@@ -583,7 +581,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -625,87 +623,80 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.7
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The bonnet tilts 0.15 rad and stops at a collision (parts 1140 and 1167), in the check and by hand in the viewer (8.7 degrees), where the real bonnet tilts forward over the engine. Both parts are in bodies that hang freely on the bonnet. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
-          "date": "2026-12-10"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.15,
+        "result": "works",
+        "turned": [
+          [
+            1.51,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p1074 3707": [
+              0.891,
+              28.3
+            ],
+            "p720 3705": [
+              0,
               0
             ]
-          ],
-          "rates": [
-            {
-              "p1074 3707": [
-                0,
-                28.3
-              ],
-              "p720 3705": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              1140,
-              1167,
-              0.15,
-              0.15
+              0
             ],
             [
               0,
-              -1,
-              502,
-              1129,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
               0,
               0
             ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1140,
+            1167,
+            0.16,
+            1.51
           ],
-          "seconds": 0.9
-        }
+          [
+            0,
+            -1,
+            502,
+            1129,
+            0,
+            0
+          ]
+        ],
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -769,7 +760,7 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -823,7 +814,7 @@
             ]
           ]
         ],
-        "seconds": 4.1
+        "seconds": 2.2
       },
       {
         "result": "skipped",
@@ -892,7 +883,7 @@
             "for": "p1719 2654"
           }
         ],
-        "seconds": 8.7
+        "seconds": 4.9
       },
       {
         "result": "works",
@@ -942,7 +933,7 @@
             ]
           ]
         ],
-        "seconds": 4.8
+        "seconds": 2.6
       },
       {
         "result": "skipped",
@@ -984,7 +975,7 @@
             ]
           }
         ],
-        "seconds": 14.2
+        "seconds": 8.6
       },
       {
         "result": "works",
@@ -1022,20 +1013,20 @@
             ]
           }
         ],
-        "seconds": 14
+        "seconds": 8.5
       },
       {
         "result": "works",
         "turned": [
           [
-            0.06,
+            0.1,
             -1.4
           ]
         ],
         "rates": [
           {
             "p1993 32183c02 against p1992 32181c05": [
-              0.00000148,
+              0.00000187,
               24
             ]
           }
@@ -1079,11 +1070,11 @@
             1,
             1992,
             2027,
-            0.06,
-            0.06
+            0.07,
+            0.1
           ]
         ],
-        "seconds": 75.2
+        "seconds": 46.6
       },
       {
         "result": "no",
@@ -1168,14 +1159,14 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 11.4
+        "seconds": 7.9
       }
     ],
-    "peak": 1943,
+    "peak": 1882,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "d0d4191fda3bad63efc856ac01e87770f07a8b7924bda3458d493ef1a4b812cb",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "e0cdecb70b6fa14bc17ea75cfc49ea932d93c63c35456730e34f6dee53fb8acf",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
       "readings": "4f0f54aa994c8b82d196ef7933817b800198882d2cfecaf14219a0d2ba90fd71"
     }
