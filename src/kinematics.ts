@@ -25,6 +25,7 @@ import { type Coupling, Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
+import { BALL_LINE } from './inference/shared.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, STUD, UP } from './constraints/equations.ts';
 import { gears, meshContact } from './constraints/gears.ts';
 import { holdRows, holds } from './constraints/holds.ts';
@@ -1043,6 +1044,13 @@ export class Kinematics {
   // each other ball on its socket's axis, free along it, so suspension can change how far apart
   // the sockets are (the 42000 Grand Prix Racer's). One end held, the shaft can't drift along its
   // own line. A shaft with a joint of its own keeps only the coupling of its turning.
+  //
+  // And a shaft that hangs on one joint that holds its middle, at one end, and at the other on a
+  // grooved ball tied by its turning only: the joint is its held end, and the ball is on its socket's
+  // axis (the 8880 Super Car's half shafts, a universal joint at the differential and a ball in the
+  // wheel's hub: its outer end stayed behind as the wheel went down, and the suspension ran into it).
+  // The joint that holds is a universal joint, or a ball joint at a ball's middle; the shaft may carry
+  // the ball or the socket. A shaft with both ends held is none of these (see plungingShafts).
   private hangingBalls() {
     const depth = (body: number): number => {
       const link = this.parentLink(body);
@@ -1050,6 +1058,16 @@ export class Kinematics {
     };
     const couplings = this.mech.couplings ?? [];
     for (let body = 1; body < this.bodyCount; body++) {
+      const ends = couplings.flatMap((c, i) => ((c.bodyA === body || c.bodyB === body) && c.ratio === undefined ? [i] : []));
+      if (ends.length === 2) {
+        const own = this.mech.joints.filter((j) => j.bodyA === body || j.bodyB === body);
+        const ballAt = (i: number) => own.filter((j) => j.kind === 'ball' && (j.bodyA === couplings[i].bodyA || j.bodyB === couplings[i].bodyA) && (j.bodyA === couplings[i].bodyB || j.bodyB === couplings[i].bodyB) && j.from.distanceTo(couplings[i].center) < BALL_LINE);
+        const holds = ends.map((i) => !couplings[i].turningOnly || ballAt(i).length > 0);
+        if (holds[0] !== holds[1] && own.length === ends.flatMap(ballAt).length) {
+          this.couplings[ends[holds[0] ? 1 : 0]].hangs = 'axis';
+          continue;
+        }
+      }
       if (this.parentLink(body) || this.mech.joints.some((j) => j.bodyA === body || j.bodyB === body)) continue;
       const balls = couplings.flatMap((c, i) => (c.bodyA === body || c.bodyB === body ? [i] : []));
       if (!balls.length || balls.some((i) => couplings[i].bodyA !== body || !couplings[i].turningOnly || couplings[i].ratio !== undefined)) continue;
