@@ -6,7 +6,10 @@
 # A set whose check can't have changed since its record was made is left out (the check's own --skip).
 # For that it needs the readings the record names, which data/readings keeps (npm run readings).
 # So a branch that changes one set's list or errata checks that set, and one that changes the solver
-# checks them all. To check every set whatever changed, put "[check all]" in the message of the last
+# checks them all. A set of which the branch itself changes something (its list or record, readings,
+# model file, errata, or kept pivots, pins or collisions) is never left out: the record the branch
+# stores is held against the one made here, and the run fails if a result differs.
+# To check every set whatever changed, put "[check all]" in the message of the last
 # commit pushed, or run it by hand (once this file is on main):
 #   gh workflow run branch-check.yml --ref <branch>
 #
@@ -21,16 +24,23 @@ name: Check every branch
 on:
   push:
     branches: ['**']
-    # Nothing here can change what the tests or the check find.
+    # Nothing here can change what the function check finds. Tests read some of the documents: a push
+    # of documents alone runs the tests by branch-check-documents.yml.
     paths-ignore: ['docs/**', 'media/**', '*.md', 'data/decisions.json', 'data/status-history.json']
   workflow_dispatch:
+  # By branch-check-documents.yml, with only: tests, to leave out the function check.
+  workflow_call:
+    inputs:
+      only:
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  # A newer push to the same branch replaces a run still going.
-  group: branch-check-${{ github.ref }}
+  # A newer push to the same branch replaces a run still going, of the same workflow only: called
+  # from another, `github.workflow` is that one's name.
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -47,8 +57,12 @@ jobs:
     timeout-minutes: 30
     outputs:
       shares: ${{ steps.shares.outputs.shares }}
+      changed: ${{ steps.changed.outputs.changed }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The whole history, to find where the branch left preview.
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ env.NODE_VERSION }}
@@ -71,6 +85,12 @@ jobs:
         run: |
           shares=$(npx tsx scripts/branch-check.ts shares 8)
           echo "shares=$shares" >> "$GITHUB_OUTPUT"
+      - name: Find the sets the branch itself changes
+        id: changed
+        run: |
+          changed=$(npx tsx scripts/branch-check.ts changed "$(git merge-base HEAD origin/preview)")
+          echo "Changed by the branch: ${changed:-none}"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
 
   tests:
     name: Tests ${{ matrix.part }} of 3
@@ -105,7 +125,7 @@ jobs:
   functions:
     name: Function check, share ${{ matrix.share }}
     needs: files
-    if: github.ref_name != 'main'
+    if: github.ref_name != 'main' && inputs.only != 'tests'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     strategy:
@@ -134,6 +154,7 @@ jobs:
         shell: bash
         env:
           SETS: ${{ matrix.sets }}
+          CHANGED: ${{ needs.files.outputs.changed }}
           KINEBRICK_READINGS: data/readings
           SKIP: ${{ !(github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check all]')) && '--skip' || '' }}
         # Each share keeps its own sets' records, the readings made anew and its log, whether or not a
@@ -141,7 +162,14 @@ jobs:
         run: |
           mkdir records
           code=0
-          npm run -s functions -- $SETS $SKIP --jobs 4 --limit 60 2>&1 | tee "records/share-${{ matrix.share }}.log" || code=$?
+          changed=() others=()
+          for set in $SETS; do
+            if [[ " $CHANGED " == *" $set "* ]]; then changed+=("$set"); else others+=("$set"); fi
+          done
+          # Never with no set named: that would check them all.
+          check() { npm run -s functions -- "$@" --jobs 4 --limit 60 2>&1 | tee -a "records/share-${{ matrix.share }}.log" || code=$?; }
+          if (( ${#changed[@]} )); then check "${changed[@]}"; fi
+          if (( ${#others[@]} )); then check "${others[@]}" $SKIP; fi
           for set in $SETS; do cp "data/sets/$set.json" records/; done
           git ls-files --others data/readings | xargs -r cp -t records/
           exit $code
@@ -156,7 +184,7 @@ jobs:
     name: Compare with preview
     needs: [files, functions]
     # Also when a share failed: what the others found is still worth reading.
-    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' }}
+    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' && inputs.only != 'tests' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
@@ -178,6 +206,7 @@ jobs:
         shell: bash
         env:
           SHARES: ${{ needs.files.outputs.shares }}
+          CHANGED: ${{ needs.files.outputs.changed }}
         # Against the commit where the branch left preview. On preview itself that is the commit
         # pushed, so preview is held against its own stored records.
         run: |
@@ -190,6 +219,8 @@ jobs:
             # A set that did not come back counts below as the same: its stored record is all there is.
             echo "Records came back for $(ls records/*.json | wc -l) of $(jq '[.[].sets | split(" ") | length] | add' <<< "$SHARES") sets."
             echo "$(cat records/*.log | grep -c "skipped, its check can't have changed" || true) sets left out, as their check can't have changed."
+            echo
+            npx tsx scripts/branch-check.ts stored records $CHANGED || code=$?
             echo
             npx tsx scripts/branch-check.ts compare "$base"
             echo
