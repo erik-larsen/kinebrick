@@ -37,6 +37,7 @@
 // A function works if all it asks for happens; a run partly works if the train moves but not
 // all the way, or leaves the track or its coupling on the way.
 
+import { basename } from 'node:path';
 import { Matrix4, Vector3 } from 'three';
 import { Collisions, connectedPairs, extentOf, INSET, layoutPairs, NEAR, PartMesh, underIt } from '../src/collisions.ts';
 import { railLift } from '../src/constraints/tyres.ts';
@@ -206,6 +207,12 @@ function forwardWay(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>[
   return 1;
 }
 
+// The layouts whose train can't couple to the far end of the cars it left, which "meet" would else be
+// listed for, by model, each with what stands in the way.
+const MEETS_NOT: Record<string, string> = {
+  '7725-Electric Passenger Train.mpd': "Its two driving cabs meet nose to nose, and its whole track is a circle, as the OMR file lays it: on the curve the headlamps on its inner side (p107 and p328, 50 LDU off the middle) touch with the magnets 8.5 LDU apart. (Each magnet reaches 6 LDU farther out than the lamps' studs, so on straight track the magnets should meet first; the layout has none.)",
+};
+
 export async function trainFunctions(file: string): Promise<TrainFunction[]> {
   const { parts, mech, kin, table } = await loadModel(file, true);
   const track = mech.track;
@@ -243,7 +250,7 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
         const left = new Set(train.map((r) => find(r.body)).filter((car) => !kept.has(car)));
         const place = track.near(rider.center, new Matrix4(), 400000) ? track.placeOf(400000)! : null;
         const loops = place !== null && [1, -1].every((dir) => loopLength(track, place.line, place.s, dir) !== null);
-        if (loops && farFaces(mech, kept, left, magnetsOf(mech.roles, worldCylinders(parts, table))).length) uncouplings.push({ kind: 'meet', does: `Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them ${UNCOUPLED_RUN} LDU on`, ...there });
+        if (loops && !MEETS_NOT[basename(file)] && farFaces(mech, kept, left, magnetsOf(mech.roles, worldCylinders(parts, table))).length) uncouplings.push({ kind: 'meet', does: `Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them ${UNCOUPLED_RUN} LDU on`, ...there });
       }
     } else functions.push({ kind: 'run', does: "Pushing the train's motor along runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled: none of its wheels turns, its motor rolling whole", control: name(motor!), wheelsets, push: true });
     const cars = draggedParts(mech, kin, train);

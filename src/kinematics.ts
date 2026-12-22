@@ -847,11 +847,11 @@ export class Kinematics {
       }
       this.closeLoops(-1);
     }
-    this.settingOnRails = false;
     // Being set on the rails isn't rolling or scrubbing: the readout starts from there.
     this.treadTravel.fill(0);
     this.treadScrub.fill(0);
     this.treadScrubRate.fill(0);
+    this.settingOnRails = false;
   }
 
   // ---------------------------------------------------------------------------
