@@ -115,7 +115,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 2 works, 1 partly, 3 no, 2 skipped |
 | [Oscillating chassis suspension](oscillating-chassis.md) | 2 | 2019 |  |  |  |  | 1 | 1 | 1 works, 1 not checked |
 | [Sprung live axle suspension](sprung-axle.md) | 6 | 2011 |  |  |  |  | 4 | 2 | 2 works, 2 no, 2 skipped |
-| [Telescopic fork suspension](telescopic-fork.md) | 3 | 1991 |  |  | 1 |  | 1 | 1 | 1 works, 1 partly, 1 no |
+| [Telescopic fork suspension](telescopic-fork.md) | 3 | 1991 |  |  | 1 |  | 1 | 1 | 2 works, 1 no |
 | [Telelever suspension](telelever.md) | 1 | 2017 |  |  |  |  | 1 |  | 1 works |
 | [Bogie suspension](bogie.md) | 5 | 2007 |  |  |  | 2 | 1 | 2 | 3 works, 2 skipped |
 | [Track suspension](track-suspension.md) | 1 | 2019 |  |  |  |  | 1 |  | 1 skipped |
