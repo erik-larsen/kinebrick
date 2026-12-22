@@ -36,6 +36,39 @@
         "date": "2026-12-17",
         "words": "The orchestrator checked the file's geometry (the gear's middle 14.2 LDU off its axle, at a round hole; 40.0 LDU from the 8-tooth gear when on the axle) and booklet 1 page 126, steps 857 and 858."
       }
+    },
+    {
+      "id": "luffing-gear-on-the-red-axle",
+      "what": "add",
+      "lines": [
+        "1 0 0 -379 100 0 1 0 -1 0 0 0 0 1 32270.dat"
+      ],
+      "evidence": "The two linear actuators that raise the boom are driven through two 20-tooth gears (18575, p2370 and p2373, at x -40 and 40, y -379, z 100). Step 684 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=12) puts a black 12-tooth double bevel gear on the red 8-long axle, and step 687's inset (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=13) shows it between the two tan gears. The file has the axle (3707, p2437, along z at x 0, y -379) and both tan gears, and nothing in the gap one gear wide between the beams on that axle (40490 at z 80, 32523 at z 120), so the two tan gears mesh with nothing and the actuators stand still. Added on the axle in that gap, 40 LDU from each tan gear, it meshes both. Its cross fits the axle as the file draws it, so its teeth, like those of the two tan gears, stand with one straight at the other gear (at 0 degrees on each): they are drawn 4 LDU into each other, as gears on unturned axles are; the real axle stands 15 degrees further.",
+      "signedOff": null
+    },
+    {
+      "id": "boom-foot-on-its-pivot",
+      "what": "move",
+      "file": "",
+      "line": "1 71 0 -980.803 -961.352 1 0 0 0 0.886 0.464 0 -0.464 0.886 42082 - boom.ldr",
+      "position": [
+        0,
+        -980.803,
+        -961.352
+      ],
+      "orientation": [
+        1,
+        0,
+        0,
+        0,
+        0.886113,
+        0.46347,
+        0,
+        -0.46347,
+        0.886113
+      ],
+      "evidence": "The main file places the boom (42082 - boom.ldr) from a point 1,200 LDU up from its pivot. The boom's own parts stand on a 10 LDU grid, on which the pivot belongs 40 LDU across from that point; as placed it is 39.374, so the boom's foot is 0.58 LDU to one side of the pivot (the axle joiner 60485, p2939, and the bevel gear 87407, p2940, both exactly on the turntable frame's pivot line at y -459, z 120). The bevel gear at the foot of the shaft up the boom (6589, p3051), whose axis must cross the pivot's, misses it by as much and does not mesh. Turned by 0.000522 rad (0.03 degrees) about the line's own point, the foot is 0.04 LDU from the pivot and the two gears mesh; the reading otherwise keeps its 675 joints and 536 bodies. The parts of the boom's tip, placed by their own lines within 430 LDU of that point, are then up to 0.22 LDU off against the boom. Rounding to three decimals does not explain it alone: 0.46347 would be written 0.463.",
+      "signedOff": null
     }
   ]
 }
