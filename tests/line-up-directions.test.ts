@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { HAIR, lineUpDirections, squareUpSlides } from '../src/inference/lineUp.ts';
+import { HAIR, LEFT_OVER, lineUpDirections, squareUpSlides } from '../src/inference/lineUp.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { Joint, Mechanism } from '../src/mechanism.ts';
 import { loadModel } from '../scripts/load-model.ts';
@@ -52,6 +52,29 @@ describe('joints drawn a hair off parallel or square', () => {
       expect(j.from.distanceTo(before[i][0])).toBe(0);
       expect(j.to.distanceTo(before[i][1])).toBe(0);
     });
+  });
+
+  // The solver leaves the bodies it moved up to 1.6e-5 off (the 9395, read afresh after its selector
+  // has moved): that is no hair of the file's.
+  it('leaves alone what is off by no more than the solver leaves it', () => {
+    const off = 1.6e-5;
+    expect(off).toBeLessThan(LEFT_OVER);
+    const joints = [joint('revolute', 0, 1, [0, 0, 0], [0, 0, 1]), joint('revolute', 1, 2, [50, 0, 0], [0, off, 1]), joint('slide', 2, 3, [50, 0, 0], [1, 0, off])];
+    const before = joints.map((j) => [j.from.clone(), j.to.clone()]);
+    lineUpDirections(joints);
+    squareUpSlides(joints);
+    joints.forEach((j, i) => {
+      expect(j.from.distanceTo(before[i][0])).toBe(0);
+      expect(j.to.distanceTo(before[i][1])).toBe(0);
+    });
+  });
+
+  it('puts all of them parallel, and square, where one is further off than that', () => {
+    const joints = [joint('revolute', 0, 1, [0, 0, 0], [0, 0, 1]), joint('revolute', 1, 2, [50, 0, 0], [0, 1.6e-5, 1]), joint('revolute', 2, 3, [90, 0, 0], [0, 2e-4, 1]), joint('slide', 2, 4, [50, 0, 0], [1, 0, 2e-4])];
+    lineUpDirections(joints);
+    squareUpSlides(joints);
+    for (const j of joints.slice(1, 3)) expect(new Vector3().crossVectors(axisOf(joints[0]), axisOf(j)).length()).toBeLessThan(1e-12);
+    expect(Math.abs(axisOf(joints[3]).dot(axisOf(joints[1])))).toBeLessThan(1e-12);
   });
 
   // Whether an exact free motion of the model, held in the hand, slides the shock absorber whose rod is `rod`.

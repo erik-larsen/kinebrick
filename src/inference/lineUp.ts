@@ -38,6 +38,15 @@ export function lineUpAxles(joints: Joint[]) {
 // same bound lineUpAxles takes for "parallel".)
 export const HAIR = 1e-3;
 
+// And how little off is no matter of the file's: the sine again, 0.0017 degrees. A model is read
+// afresh from where the solver has moved it, and the solver leaves its bodies up to 0.0009 degrees
+// off parallel. Lines no further off than this are left as they are.
+//
+// This is a guard, not a cure. In the 9395 Pick-Up Tow Truck, once its selector is moved, that much
+// locks the tow fork's linkage, which is free as built; put parallel, it is free again, but then the
+// solver throws the fork 0.07 radians over as the side gear is turned back.
+export const LEFT_OVER = 3e-5;
+
 // Turning joints whose axes are all but parallel (within HAIR) are put parallel, to the first
 // one's direction, each turned about its own middle. A model's file rounds the numbers of a
 // part's turn, so an axle that hangs between two arms may be drawn a hundredth of a degree off
@@ -45,24 +54,33 @@ export const HAIR = 1e-3;
 // nothing moves (the 8272 Snowmobile's ski wishbones: the axle that carries the shock absorber's
 // rod is 0.013 degrees off the wishbones' hinges, and neither the skis' arms nor the shock
 // absorbers had an exact motion).
+//
+// Only where one of those near parallel is further off than LEFT_OVER; then all of them are.
 export function lineUpDirections(joints: Joint[]) {
-  const directions: Vector3[] = [];
+  const groups: { like: Vector3; of: { joint: Joint; dir: Vector3; off: number }[] }[] = [];
   for (const joint of joints) {
     if (joint.kind !== 'revolute') continue;
     const dir = new Vector3().subVectors(joint.to, joint.from);
-    const length = dir.length();
-    if (length < 1e-9) continue;
+    if (dir.length() < 1e-9) continue;
     dir.normalize();
-    const like = directions.find((d) => new Vector3().crossVectors(d, dir).length() < HAIR);
-    if (!like) {
-      directions.push(dir);
-      continue;
+    const offFrom = (like: Vector3) => new Vector3().crossVectors(like, dir).length();
+    let group = groups.find((g) => offFrom(g.like) < HAIR);
+    if (!group) {
+      group = { like: dir, of: [] };
+      groups.push(group);
     }
-    if (new Vector3().crossVectors(like, dir).length() < 1e-12) continue;
-    const way = like.dot(dir) < 0 ? -1 : 1;
-    const middle = new Vector3().addVectors(joint.from, joint.to).multiplyScalar(0.5);
-    joint.from.copy(middle).addScaledVector(like, (-way * length) / 2);
-    joint.to.copy(middle).addScaledVector(like, (way * length) / 2);
+    group.of.push({ joint, dir, off: offFrom(group.like) });
+  }
+  for (const { like, of } of groups) {
+    if (!of.some((x) => x.off > LEFT_OVER)) continue;
+    for (const { joint, dir, off } of of) {
+      if (off < 1e-12) continue;
+      const length = joint.from.distanceTo(joint.to);
+      const way = like.dot(dir) < 0 ? -1 : 1;
+      const middle = new Vector3().addVectors(joint.from, joint.to).multiplyScalar(0.5);
+      joint.from.copy(middle).addScaledVector(like, (-way * length) / 2);
+      joint.to.copy(middle).addScaledVector(like, (way * length) / 2);
+    }
   }
 }
 
@@ -73,6 +91,8 @@ export function lineUpDirections(joints: Joint[]) {
 // absorbers, 0.012 degrees off once their pins are parallel; the 42037 Formula Off-Roader's two
 // front ones, 0.003 degrees off). After lineUpDirections, so that the pins it is squared to are
 // parallel already.
+//
+// Only where one of those turning joints is further off square than LEFT_OVER, as there.
 export function squareUpSlides(joints: Joint[]) {
   for (const slide of joints) {
     if (slide.kind !== 'slide') continue;
@@ -80,18 +100,17 @@ export function squareUpSlides(joints: Joint[]) {
     const length = dir.length();
     if (length < 1e-9) continue;
     dir.normalize();
-    let turned = false;
+    const axes: Vector3[] = [];
     for (const hinge of joints) {
       if (hinge.kind !== 'revolute' || ![hinge.bodyA, hinge.bodyB].some((b) => b === slide.bodyA || b === slide.bodyB)) continue;
       const axis = new Vector3().subVectors(hinge.to, hinge.from);
       if (axis.length() < 1e-9) continue;
       axis.normalize();
-      const off = dir.dot(axis);
-      if (Math.abs(off) >= HAIR || Math.abs(off) < 1e-12) continue;
-      dir.addScaledVector(axis, -off).normalize();
-      turned = true;
+      if (Math.abs(dir.dot(axis)) < HAIR) axes.push(axis);
     }
-    if (turned) slide.to.copy(slide.from).addScaledVector(dir, length);
+    if (!axes.some((axis) => Math.abs(dir.dot(axis)) > LEFT_OVER)) continue;
+    for (const axis of axes) dir.addScaledVector(axis, -dir.dot(axis)).normalize();
+    slide.to.copy(slide.from).addScaledVector(dir, length);
   }
 }
 
