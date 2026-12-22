@@ -1224,6 +1224,8 @@ export class Kinematics {
     const carrierOf = (k: number) => this.parentLink(this.mech.treads[k].body)?.parent ?? this.mech.treads[k].body;
     this.mech.treads.forEach((t, i) => {
       if (t.fixed || t.track !== undefined || this.contactTreads.includes(i)) return;
+      // (On a track only train wheels and train motors bear, as in findGround.)
+      if (this.mech.track && !['train wheel', 'train motor'].includes(this.mech.roles[t.part])) return;
       const ground = this.frameGrounds.get(this.frameOf[t.body]);
       const p = this.contactPoint(i);
       if (ground === undefined || !p) return;

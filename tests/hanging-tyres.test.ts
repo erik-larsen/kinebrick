@@ -51,4 +51,14 @@ describe('hanging tyres that bear', () => {
     expect(kin.hangingBears).toEqual([]);
     expect(kin.contactTreads).not.toContain(mech.treads.findIndex((t) => t.part === 4626));
   });
+
+  // On a track nothing but a train's own wheels and motors stands on the rails: the tyres of a road
+  // vehicle beside it (the 7735's, the 7823's) also come within 20 LDU of the lowest.
+  const layouts = [['7735', 'models/trains/7735-Freight Train.mpd', 467], ['7823', 'models/trains/7823-Container Crane Depot.mpd', 51]] as const;
+  for (const [set, model, tyre] of layouts) it.skipIf(!ready || !existsSync(model))(`the ${set}'s road tyres don't bear on the rails`, async () => {
+    const { mech, kin } = await loadModel(model, true);
+    expect(mech.roles[tyre]).toBe('tyre');
+    expect(mech.treads.some((t) => t.part === tyre)).toBe(true);
+    for (const i of [...kin.hangingBears, ...kin.contactTreads]) expect(['train wheel', 'train motor']).toContain(mech.roles[mech.treads[i].part]);
+  });
 });
