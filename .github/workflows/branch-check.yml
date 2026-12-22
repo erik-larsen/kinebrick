@@ -1,0 +1,233 @@
+# Checks every branch on GitHub's machines whenever it's pushed: the type check, all the tests (also
+# those that need the parts library and the sets' model files, which test.yml has to leave out), and
+# the function check of all the sets, split over eight machines. So a branch is checked without
+# taking the Mac's memory pool, and several branches can be checked at once.
+#
+# A set whose check can't have changed since its record was made is left out (the check's own --skip).
+# For that it needs the readings the record names, which data/readings keeps (npm run readings).
+# So a branch that changes one set's list or errata checks that set, and one that changes the solver
+# checks them all. A set of which the branch itself changes something (its list or record, readings,
+# model file, errata, or kept pivots, pins or collisions) is never left out: the record the branch
+# stores is held against the one made here, and the run fails if a result differs.
+# To check every set whatever changed, put "[check all]" in the message of the last
+# commit pushed, or run it by hand (once this file is on main):
+#   gh workflow run branch-check.yml --ref <branch>
+#
+# What it finds is on the run's summary page: what got worse against preview (npm run ratchet), and
+# every function whose result differs. The records are kept for a week as the run's "records" files;
+# nothing is committed. The frame rates and the viewer sweep aren't here: they need a graphics card.
+#
+# On main only the first job runs. It keeps the sets' model files in GitHub's cache, where every
+# branch can read them: a cache made on another branch can be read by that branch alone.
+name: Check every branch
+
+on:
+  push:
+    branches: ['**']
+    # Nothing here can change what the function check finds. Tests read some of the documents: a push
+    # of documents alone runs the tests by branch-check-documents.yml.
+    paths-ignore: ['docs/**', 'media/**', '*.md', 'data/decisions.json', 'data/status-history.json']
+  workflow_dispatch:
+  # By branch-check-documents.yml, with only: tests, to leave out the function check.
+  workflow_call:
+    inputs:
+      only:
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer push to the same branch replaces a run still going, of the same workflow only: called
+  # from another, `github.workflow` is that one's name.
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The Mac's version: another could give other last digits.
+  NODE_VERSION: 26.13.0
+  # The commit of the parts library to read (github.com/erik-larsen/ldraw, update 2026-09).
+  LDRAW_COMMIT: ddf19df14b52729201c6777a84f2835518224786
+
+jobs:
+  files:
+    name: Type check, and fetch the sets' files
+    # ARM machines, as the Mac is one. They're free for a public repository.
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    outputs:
+      shares: ${{ steps.shares.outputs.shares }}
+      changed: ${{ steps.changed.outputs.changed }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The whole history, to find where the branch left preview.
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npx tsc --noEmit -p .
+      - name: The sets' model files, from the cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: omr
+          key: omr-${{ hashFiles('models/technic-sets.csv') }}
+          # Else the files of an earlier list: only those that changed are downloaded.
+          restore-keys: omr-
+      - name: Download those not in the cache
+        run: npm run omr
+      - name: Share the sets out
+        id: shares
+        # In two steps, so that a missing file fails the job.
+        run: |
+          shares=$(npx tsx scripts/branch-check.ts shares 8)
+          echo "shares=$shares" >> "$GITHUB_OUTPUT"
+      - name: Find the sets the branch itself changes
+        id: changed
+        run: |
+          changed=$(npx tsx scripts/branch-check.ts changed "$(git merge-base HEAD origin/preview)")
+          echo "Changed by the branch: ${changed:-none}"
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  tests:
+    name: Tests ${{ matrix.part }} of 3
+    needs: files
+    if: github.ref_name != 'main'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: The parts library
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: erik-larsen/ldraw
+          ref: ${{ env.LDRAW_COMMIT }}
+          path: ldraw
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: omr
+          key: omr-${{ hashFiles('models/technic-sets.csv') }}
+          fail-on-cache-miss: true
+      - run: npm test -- --shard=${{ matrix.part }}/3 --maxWorkers=3
+
+  functions:
+    name: Function check, share ${{ matrix.share }}
+    needs: files
+    if: github.ref_name != 'main' && inputs.only != 'tests'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.files.outputs.shares) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: The parts library
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: erik-larsen/ldraw
+          ref: ${{ env.LDRAW_COMMIT }}
+          path: ldraw
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: omr
+          key: omr-${{ hashFiles('models/technic-sets.csv') }}
+          fail-on-cache-miss: true
+      - name: Check this share's sets
+        shell: bash
+        env:
+          SETS: ${{ matrix.sets }}
+          CHANGED: ${{ needs.files.outputs.changed }}
+          KINEBRICK_READINGS: data/readings
+          SKIP: ${{ !(github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check all]')) && '--skip' || '' }}
+        # Each share keeps its own sets' records, the readings made anew and its log, whether or not a
+        # set failed.
+        run: |
+          mkdir records
+          code=0
+          changed=() others=()
+          for set in $SETS; do
+            if [[ " $CHANGED " == *" $set "* ]]; then changed+=("$set"); else others+=("$set"); fi
+          done
+          # Never with no set named: that would check them all.
+          check() { npm run -s functions -- "$@" --jobs 4 --limit 60 2>&1 | tee -a "records/share-${{ matrix.share }}.log" || code=$?; }
+          if (( ${#changed[@]} )); then check "${changed[@]}"; fi
+          if (( ${#others[@]} )); then check "${others[@]}" $SKIP; fi
+          for set in $SETS; do cp "data/sets/$set.json" records/; done
+          git ls-files --others data/readings | xargs -r cp -t records/
+          exit $code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: records-${{ matrix.share }}
+          path: records
+          retention-days: 7
+
+  compare:
+    name: Compare with preview
+    needs: [files, functions]
+    # Also when a share failed: what the others found is still worth reading.
+    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' && inputs.only != 'tests' }}
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The whole history, to find where the branch left preview.
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: records-*
+          path: records
+          merge-multiple: true
+      - name: What got worse, and what differs
+        shell: bash
+        env:
+          SHARES: ${{ needs.files.outputs.shares }}
+          CHANGED: ${{ needs.files.outputs.changed }}
+        # Against the commit where the branch left preview. On preview itself that is the commit
+        # pushed, so preview is held against its own stored records.
+        run: |
+          cp records/*.json data/sets/
+          base=$(git merge-base HEAD origin/preview)
+          code=0
+          {
+            echo "### Function check"
+            echo
+            # A set that did not come back counts below as the same: its stored record is all there is.
+            echo "Records came back for $(ls records/*.json | wc -l) of $(jq '[.[].sets | split(" ") | length] | add' <<< "$SHARES") sets."
+            echo "$(cat records/*.log | grep -c "skipped, its check can't have changed" || true) sets left out, as their check can't have changed."
+            echo
+            npx tsx scripts/branch-check.ts stored records $CHANGED || code=$?
+            echo
+            npx tsx scripts/branch-check.ts compare "$base"
+            echo
+            echo '```'
+            npm run -s ratchet -- "$base" || code=$?
+            cat records/*.log | grep -E '^Failed, |timed out after' || true
+            echo '```'
+          } > summary.md
+          cat summary.md | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $code
