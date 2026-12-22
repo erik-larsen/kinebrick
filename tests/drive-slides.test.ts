@@ -226,3 +226,38 @@ describe.skipIf(!ready('omr/8868-1 Air Tech Claw Rig.mpd'))("the 8868's claw hea
     expect(angle).toBeLessThan(Math.PI / 180);
   });
 });
+
+// The crane's main boom: over a hundred joints move a little as its cylinder goes, and most can be
+// held still. What they are is searched for in the first steps, and once a step of the arm moves
+// nothing new it is solved with them held, not searched for again.
+describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's boom cylinder driven", async () => {
+  it('holds the joints it held at the step before, and searches no further once they are found', async () => {
+    const { mech } = await load('8110-1');
+    const kin = new Kinematics(mech);
+    // p2319, the boom's cylinder (47224), in its slide: its valve is fed only once the knob and the
+    // lever before it are set, so the slide is named here.
+    const joint = mech.joints.findIndex((x) => x.kind === 'slide' && x.range && [x.bodyA, x.bodyB].includes(mech.bodyOf[2319]));
+    const drives = [{ joint, way: 1 as const }];
+    const inner = kin as unknown as { slideDriveIn: (...a: unknown[]) => number[] | null; driveStill: { joints: number[]; movers: Set<number> } | null };
+    const solve = inner.slideDriveIn.bind(kin);
+    let solves = 0;
+    inner.slideDriveIn = (...a) => {
+      solves++;
+      return solve(...a);
+    };
+    const each: number[] = [];
+    for (let step = 0; step < 8; step++) {
+      solves = 0;
+      expect(kin.driveSlides(drives, 1).went[0]).toBeCloseTo(1, 2);
+      each.push(solves);
+    }
+    // Two a step: with nothing held, and with what was held.
+    expect(each.slice(-2)).toEqual([2, 2]);
+    expect(inner.driveStill!.joints.length).toBeGreaterThan(50);
+    // Those held stand still in the step's motion; those that move are the arm's, few.
+    const motion = kin.slideDriveMotion(drives)!;
+    const rate = (j: number) => Math.abs((kin as unknown as { anyJointRate: (m: number[], j: number) => number }).anyJointRate(motion, j));
+    for (const j of inner.driveStill!.joints) expect(rate(j)).toBeLessThan(1e-3);
+    expect(inner.driveStill!.movers.size).toBeLessThan(mech.joints.length / 20);
+  }, 120_000);
+});

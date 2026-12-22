@@ -4339,13 +4339,19 @@ export class Kinematics {
       // 8868's claw head, held at the first step only, swung 11.6 degrees over the stroke), and
       // the needless motion that is largest goes first (tried from the slowest, a joint that moved
       // most could no longer be held).
-      const kept = this.driveStill?.key === key ? this.driveStill.joints : [];
-      if (kept.length) {
+      // What moved at the last step and could not be held (`movers`: the crane's own arm, as its cylinder
+      // lifts it) moves again. Asked that nothing at all move but what is held, no step of a cylinder
+      // that moves anything was taken so, and every step searched afresh: 122 solves of up to 117 holds a
+      // step on the 8110 Unimog's crane, 1.3 s for each LDU of its stroke.
+      const last = this.driveStill?.key === key ? this.driveStill : null;
+      const kept = last?.joints ?? [];
+      if (last && kept.length) {
         const found = solve(kept);
-        if (found && !movingIn(found, kept).length) return found;
+        if (found && movingIn(found, kept).every((j) => last.movers.has(j))) return found;
       }
       const rates = new Map(movingIn(motion, kept).map((j) => [j, rate(motion, j)]));
-      const moving = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y).slice(0, DRIVE_STILL_TRIED);
+      const byRate = [...rates.keys()].sort((x, y) => rates.get(y)! - rates.get(x)! || x - y);
+      const moving = byRate.slice(0, DRIVE_STILL_TRIED);
       // A joint that only hangs (in no closed loop of joints but those through the driven slides:
       // what is beyond it hangs on it alone, the drive aside) first, after the last step's: gravity
       // keeps it still. Tried with the faster joints, the 8868's claw head (j116, on its arm, in a
@@ -4353,16 +4359,13 @@ export class Kinematics {
       // though it could alone, and swung up into the arm.
       const loops = this.findLoopJoints(driven);
       const hanging = moving.filter((j) => !loops.has(j));
-      const chosen: number[] = [];
-      let best = motion;
-      for (const j of [...kept, ...hanging, ...moving.filter((j) => loops.has(j))]) {
-        const found = solve([...chosen, j]);
-        if (found) {
-          chosen.push(j);
-          best = found;
-        }
-      }
-      this.driveStill = { key, joints: chosen };
+      const tried = [...kept, ...hanging, ...moving.filter((j) => loops.has(j))];
+      const { chosen, mix } = this.holdable(drives.map((d) => row(d.joint).map((x) => d.way * x)), tried, row);
+      const best = chosen.length ? combine(space, mix) : motion;
+      // What moves all the same is the next step's `movers`. Not those not tried yet (more moved than
+      // DRIVE_STILL_TRIED): the next step searches on for them.
+      const untried = new Set(byRate.slice(DRIVE_STILL_TRIED));
+      this.driveStill = { key, joints: chosen, movers: new Set(movingIn(best, chosen).filter((j) => !untried.has(j))) };
       return best;
     }
     return null;
@@ -4370,7 +4373,40 @@ export class Kinematics {
 
   // The joints a drive holds still (see slideDriveMotion), for the drives and air-held slides of
   // `key`.
-  private driveStill: { key: string; joints: number[] } | null = null;
+  private driveStill: { key: string; joints: number[]; movers: Set<number> } | null = null;
+
+  // Which of the joints `tried`, taken in turn, can be held still while the drive goes on, each beside
+  // those before it: `drives` the driven slides' rows (each to go at rate 1), `row` a joint's rate in each
+  // free motion. What solving for each in turn says (see slideDriveIn), from one basis of the rows
+  // held so far: a joint whose row is not in their span can be held, and the least-size mix changes by
+  // its own part of that row; one in their span can be if the mix leaves it still already. Solved afresh
+  // for each, a stroke's search took the cube of what it held for every joint it tried. Returns them,
+  // and that mix of the free motions.
+  private holdable(drives: number[][], tried: number[], row: (j: number) => number[]): { chosen: number[]; mix: number[] } {
+    const basis: number[][] = [];
+    let mix: number[] = new Array(drives[0]?.length ?? 0).fill(0);
+    let largest = 0;
+    // Adds a row the mix is to meet at `rate`: false where the rows before it already say otherwise.
+    const add = (r: number[], rate: number): boolean => {
+      const size = dot(r, r);
+      let own = r;
+      for (let pass = 0; pass < 2; pass++) for (const q of basis) {
+        const along = dot(own, q);
+        own = own.map((x, i) => x - along * q[i]);
+      }
+      const rest = dot(own, own);
+      const off = rate - dot(r, mix);
+      if (!(rest > 1e-9 * Math.max(largest, size))) return Math.abs(off) < 1e-3;
+      largest = Math.max(largest, size);
+      mix = mix.map((x, i) => x + (off / rest) * own[i]);
+      const length = Math.sqrt(rest);
+      basis.push(own.map((x) => x / length));
+      return true;
+    };
+    for (const r of drives) add(r, 1);
+    const chosen = tried.filter((j) => add(row(j), 0));
+    return { chosen, mix };
+  }
 
   // slideDriveMotion among `free` (orthonormal motions), with `held` joints still: the least-size
   // mix c of them whose driven slides go their ways at rate 1 and whose held joints don't turn or
