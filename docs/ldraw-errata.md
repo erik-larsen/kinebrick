@@ -568,6 +568,13 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-2) | gear-on-the-worm-half-bush-2 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 25 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8466-1](#8466-1-steering-shaft-upper) | steering-shaft-upper | moves `8466 - 8466x3.ldr` (in `8466 - 8466x1.ldr`) to -98.085 -160.438 -80, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-shaft-lower) | steering-shaft-lower | moves `8466 - 8466x4.ldr` (in `8466 - 8466x1.ldr`) to -219.989 0 0, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-cross-upper) | steering-cross-upper | moves `3326b.dat` (in `8466 - 8466x1.ldr`) to -98.085 -160.438 -80, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-wheel-turned) | steering-wheel-turned | moves `2741.dat` (in `8466 - 8466m2.ldr`) to 88 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-axle-turned) | steering-axle-turned | moves `4519.dat` (in `8466 - 8466m2.ldr`) to 60 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-joint-turned) | steering-joint-turned | moves `3712.dat` (in `8466 - 8466m2.ldr`) to 40 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-front-hub-right-turned) | front-hub-right-turned | moves `32496.dat` (in `8466 - 8466b.ldr`) to -20 -20 160, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -2383,6 +2390,104 @@ In `8285 - chassis3.ldr` (p613 32123b), the line
 ```
 
 is read with its part at 25 40 20.
+
+### 8466-1: steering-shaft-upper
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering shaft between the column and the row of 8 tooth gears (book pages 48 to 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=50). The column's end is seated by the frame (its axle p980 turns in the cross block p978, 0.000 LDU off) and so is the shaft's lower end (its cross p1144 is 0.000 LDU off the middle of the joint half p731); the shaft's upper cross p1145 is placed by hand, 4.7 LDU off the middle of the column's joint half p981, so the joint was not read as whole. This move turns the shaft's upper half 0.9 degrees onto the line between the two joints' middles, its joint half flush as drawn. The shaft was drawn 219.9 LDU long where the joints are 216.7 apart; the 3.2 LDU go into the connector p1140, where the two axles meet out of sight.
+
+In `8466 - 8466x1.ldr` (p1139 4519), the line
+
+```
+1 0 -94.137 -160.431 -82.586 0.572 0.61 0.549 -0.729 0.684 0 -0.375 -0.4 0.836 8466 - 8466x3.ldr
+```
+
+is read with its part at -98.085 -160.438 -80, turned to 0.5625 0.6188 0.549 -0.7403 0.6729 0 -0.3691 -0.4061 0.836.
+
+### 8466-1: steering-shaft-lower
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering shaft between the column and the row of 8 tooth gears (book pages 48 to 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=50). The column's end is seated by the frame (its axle p980 turns in the cross block p978, 0.000 LDU off) and so is the shaft's lower end (its cross p1144 is 0.000 LDU off the middle of the joint half p731); the shaft's upper cross p1145 is placed by hand, 4.7 LDU off the middle of the column's joint half p981, so the joint was not read as whole. This move turns the shaft's lower half onto the line between the two joints' middles; its cross moves 0.011 LDU.
+
+In `8466 - 8466x1.ldr` (p1142 3706), the line
+
+```
+1 0 -220 0 0 0.572 0.61 0.549 -0.729 0.684 0 -0.375 -0.4 0.836 8466 - 8466x4.ldr
+```
+
+is read with its part at -219.989 0 0, turned to 0.5625 0.6188 0.549 -0.7403 0.6729 0 -0.3691 -0.4061 0.836.
+
+### 8466-1: steering-cross-upper
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering shaft between the column and the row of 8 tooth gears (book pages 48 to 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=50). The column's end is seated by the frame (its axle p980 turns in the cross block p978, 0.000 LDU off) and so is the shaft's lower end (its cross p1144 is 0.000 LDU off the middle of the joint half p731); the shaft's upper cross p1145 is placed by hand, 4.7 LDU off the middle of the column's joint half p981, so the joint was not read as whole. This move brings the upper cross to 0.005 LDU from the middle of the column's joint half, its arms in both halves.
+
+In `8466 - 8466x1.ldr` (p1145 3326b), the line
+
+```
+1 7 -94.137 -160.431 -82.586 -0.549 0.306 0.778 0 0.93 -0.366 -0.836 -0.201 -0.51 3326b.dat
+```
+
+is read with its part at -98.085 -160.438 -80, turned to -0.549 0.4121 0.7277 0 0.8705 -0.493 -0.836 -0.2705 -0.4775.
+
+### 8466-1: steering-wheel-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering column's wheel, axle and joint half (book page 48, step 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48) sit on one axle that turns freely in the cross block, so the file's turn of it about its own line is a free choice; it is turned so that the joint half's arms meet the shaft's upper cross. This move turns the steering wheel with it.
+
+In `8466 - 8466m2.ldr` (p979 2741), the line
+
+```
+1 0 88 -40 -20 0 -1 0 0 0 -1 1 0 0 2741.dat
+```
+
+is read with its part at 88 -40 -20, turned to 0 -1 0 0.2705 0 -0.9627 0.9627 0 0.2704.
+
+### 8466-1: steering-axle-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering column's wheel, axle and joint half (book page 48, step 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48) sit on one axle that turns freely in the cross block, so the file's turn of it about its own line is a free choice; it is turned so that the joint half's arms meet the shaft's upper cross. This move turns the axle.
+
+In `8466 - 8466m2.ldr` (p980 4519), the line
+
+```
+1 0 60 -40 -20 1 0 0 0 0 -1 0 1 0 4519.dat
+```
+
+is read with its part at 60 -40 -20, turned to 1 0 0 0 0.2705 -0.9627 0 0.9627 0.2704.
+
+### 8466-1: steering-joint-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering column's wheel, axle and joint half (book page 48, step 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48) sit on one axle that turns freely in the cross block, so the file's turn of it about its own line is a free choice; it is turned so that the joint half's arms meet the shaft's upper cross. This move turns the joint half.
+
+In `8466 - 8466m2.ldr` (p981 3712), the line
+
+```
+1 7 40 -40 -20 0 0 1 1 0 0 0 1 0 3712.dat
+```
+
+is read with its part at 40 -40 -20, turned to 0 0 1 0.9627 0.2705 0 -0.2704 0.9627 0.
+
+### 8466-1: front-hub-right-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The right front hub 32496 (submodel 8466b) stands half a turn round about its axle from the other three: they stand at 120 degrees to their rims and it stands at -60, so its three pins miss the three holes of its rim p676, and the rim and its tyre were loose parts. Turned half a turn about its own axle, on which it turns freely, all three pins are in the holes, as at the other three wheels.
+
+In `8466 - 8466b.ldr` (p674 32496), the line
+
+```
+1 0 -20 -20 160 -0.5 0.866 0 0.866 0.5 0 0 0 -1 32496.dat
+```
+
+is read with its part at -20 -20 160, turned to 0.5 -0.866 0 -0.866 -0.5 0 0 0 -1.
 
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
