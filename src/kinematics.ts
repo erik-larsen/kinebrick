@@ -218,6 +218,12 @@ function upright(axis: Vector3): boolean {
 // compares with the rest.
 const PLAY_RATE = 1;
 const PLAY = 0.1;
+// How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
+// Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
+// files, every sliding spring moved 3 LDU and let home: where only the drawing's hair is in the way the
+// loops open by 0.0046 at most (the 42038 Arctic Truck's; the 8880 Super Car's left arms, the case it is
+// for, by 0.00004), and where a loop moves on its play alone, by 0.018 and more.
+const RETURN_OPENS = 0.01;
 // With loopPlay, the clearances of real parts, in LDU (estimates, 2026-11-16, not measured; see
 // loopBudgets): a pin or axle turning in a round hole, across it (RADIAL) and along it (AXIAL),
 // and a towball in its socket (BALL). KINEBRICK_PLAY_SCALE multiplies them all, to see how much
@@ -527,6 +533,14 @@ export interface KinematicsState {
 // How far past its axles' holes a plunging shaft must stand to be noted (LDU, see notePlunged): more
 // than the hair a built model's parts are out of place.
 const PLUNGE_HAIR = 0.1;
+
+// A step of springs' return on play (see Kinematics.returnOnPlay).
+interface Return {
+  motion: number[];
+  opens: number; // how far it opens the loops, for each LDU of the spring that slides furthest
+  keep: number; // the slide of the spring that asks most, held while the loops close
+  slides: number; // how far the motion slides that one
+}
 
 // One shaft of a universal joint (see findCouplings).
 export interface Shaft {
@@ -5745,15 +5759,91 @@ export class Kinematics {
   private settleKeys: Set<string> | null = null;
 
   private targetStepWhole(targets: Target[], allowed?: () => boolean): boolean {
-    const motion = this.targetMotion(targets);
-    if (!motion) return false;
+    const exact = this.targetMotion(targets);
+    const play = exact ? null : this.returnOnPlay(targets);
+    if (!exact && !play) return false;
     for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
       const state = this.snapshot();
-      this.advance(motion, share);
-      if (this.atLimit() === null && (!allowed || allowed())) return true;
+      const went = play ? this.stepOnPlay(play, share) : (this.advance(exact!, share), true);
+      if (went && this.atLimit() === null && (!allowed || allowed())) {
+        if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
+        return true;
+      }
       this.restore(state);
     }
     return false;
+  }
+
+  // A step of a spring's return on play (see returnOnPlay): whether it went, every loop within its play.
+  // The loops are left a hair open, and closing them may carry the spring along (the 42037 Formula
+  // Off-Roader's rear went 1.52 LDU in a step that asked 0.65): it is held while they close, as a drag's
+  // step on play holds its own joint. And it must have slid what the step asked, within a joint's play
+  // (PLAY): a loop that can stand only as it was built, or not at all, is no loop to come back through.
+  // The 42037's front springs are in such a one: every step along it closed back to the built place,
+  // 0.57 LDU further than asked, and a drag that forced them 1 LDU out saw them jump home in one frame.
+  private stepOnPlay(play: Return, share: number): boolean {
+    const from = this.slideOffset(play.keep);
+    this.advance(play.motion, share, play.keep);
+    this.closeFirmRows(play.keep);
+    return Math.abs(this.slideOffset(play.keep) - from - play.slides * share) <= PLAY && this.withinPlay();
+  }
+
+  // The furthest a spring's return on play has opened the loops, in LDU for each LDU of slide (see
+  // returnOnPlay): 0 where every step was exact. For whoever settles to read and set back to 0.
+  returnOpened = 0;
+
+  // The motion that brings springs back where no exact one does: a drawing's hair in a loop. The 8880
+  // Super Car's two left suspension arms are drawn 0.031 LDU off the mirror image of the right ones, so
+  // past 0.01 rad no motion keeps their loops to the solver's tolerance, and let go, they stayed 8.8 LDU
+  // out. The hand's drag takes up such a hair as play (see playMotion), and so does the return, if the
+  // loops open by at most RETURN_OPENS for each LDU of slide. More than that is a loop that moves only
+  // on its play, and play doesn't retrace: such a spring stays where it is (the check's shock-on-play).
+  // The targets must all be springs' slides.
+  private returnOnPlay(targets: Target[]): Return | null {
+    const slides = targets.map((t) => (t.key?.startsWith('j') ? Number(t.key.slice(1)) : -1));
+    if (!this.options.loopPlay || !targets.length || slides.includes(-1)) return null;
+    return this.nearOrigin((toModel) => {
+      const basis = this.treeBasis();
+      const rows = inBasis(targets.map((t) => t.row), basis);
+      const pull = (z: number[]) => rows.reduce((sum, row, k) => sum + targets[k].weight * targets[k].rate * dot(row, z), 0);
+      const { size } = this.measures(-1, basis);
+      const z = this.playMotion(pull, size, slides.flatMap((j) => [this.mech.joints[j].bodyA, this.mech.joints[j].bodyB]));
+      if (!z) return null;
+      const along = rows.map((row) => dot(row, z));
+      const opens = this.loopsOpenBy(z, basis) / Math.max(...along.map(Math.abs));
+      if (!(opens <= RETURN_OPENS)) return null;
+      // As far as the springs ask, by least squares.
+      const share = pull(z) / along.reduce((sum, x, k) => sum + targets[k].weight * x * x, 0);
+      const asks = targets.map((t) => t.weight * Math.abs(t.rate));
+      const k = asks.indexOf(Math.max(...asks));
+      return { motion: toModel(fromBasis(z.map((x) => x * share), basis)), opens, keep: slides[k], slides: along[k] * share };
+    });
+  }
+
+  // How fast a motion opens the loops: the length of the loops' rows applied to it, as playMotion counts it.
+  private loopsOpenBy(z: number[], basis: number[][]): number {
+    const play: number[] = [];
+    const rows = inBasis(this.buildEquations(null, { sideways: [], travel: [], lift: [], rise: [] }, true, null, play), basis);
+    return Math.hypot(...rows.map((row, i) => (play[i] ? play[i] * dot(row, z) : 0)));
+  }
+
+  // The motion that slides springs: an exact one, or failing that one their return may take, if a step
+  // of it goes (see stepOnPlay; the step is put back). Which shock absorbers a push works is asked with it.
+  springMotion(targets: Target[]): number[] | null {
+    const exact = this.targetMotion(targets);
+    if (exact) return exact;
+    const play = this.returnOnPlay(targets);
+    if (!play) return null;
+    const state = this.snapshot();
+    try {
+      for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
+        if (this.stepOnPlay(play, share)) return play.motion;
+        this.restore(state);
+      }
+      return null;
+    } finally {
+      this.restore(state);
+    }
   }
 
   // The motion targetStep takes, or null where none moves a target.

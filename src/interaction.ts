@@ -1403,7 +1403,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // it can't.
   // A spring row (decision 755, stage 1; see PanelRow.spring): each control in turn pushed, as the
   // check's spring row pushes it (checkSpring in scripts/check-functions.ts), the way its grab point
-  // goes as its own shock absorbers (those of `shockParts` an exact motion of its push slides) slide
+  // goes as its own shock absorbers (those of `shockParts` a motion of its push slides, see
+  // Kinematics.springMotion) slide
   // away from rest, each the way it has more room, until each has gone half its travel or met its end,
   // or the push stops; then let go, and the springs bring it back, a settling step a frame
   // (Kinematics.settleStep) until every spring is at rest or three frames move nothing; then the next
@@ -1463,10 +1464,10 @@ export function setUpInteraction(s: InteractionSetup) {
       const g = grab.clone().applyMatrix4(kin.poses[body]);
       const target = (sh: SpringRun['shocks'][number]) => ({ row: kin.slideRow(s.mech.joints[sh.joint]), rate: sh.way, weight: 1, key: `j${sh.joint}` });
       const mine = run.shocks.filter((sh) => {
-        const m = kin.targetMotion([target(sh)]);
+        const m = kin.springMotion([target(sh)]);
         return !!m && kin.pointVelocity(m, body, g).length() > 1e-6;
       });
-      const m = mine.length ? kin.targetMotion(mine.map(target)) : null;
+      const m = mine.length ? kin.springMotion(mine.map(target)) : null;
       const dir = m ? kin.pointVelocity(m, body, g) : new Vector3();
       if (dir.length() < 1e-6) {
         kin.letGoAfterDrag();

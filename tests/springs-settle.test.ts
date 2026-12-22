@@ -67,3 +67,42 @@ describe('springs settle', () => {
     expect(kin.settleStep(1 / 30)).toBe(0);
   });
 });
+
+// A drawing's hair in a spring's way (Kinematics.returnOnPlay). The 8880 Super Car's left suspension arms
+// are drawn 0.031 LDU off the mirror image of the right ones: swung out, no exact motion brought them back.
+const car = 'models/8880-Super Car.mpd';
+describe('springs come back past a hair in the drawing', () => {
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(car))("the 8880's front left arm, swung 0.1 rad either way and let go, comes home a little at a time", async () => {
+    const { mech } = await loadModel(car, true);
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    const arm = mech.bodyOf[105];
+    for (const way of [-1, 1]) {
+      const kin = new Kinematics(mech, { lifted: true });
+      const { joint } = kin.parentLink(arm)!;
+      kin.holdWhatTheDragDoesntNeed(arm, () => kin.jointMotion(joint, false) !== null, joint);
+      for (let i = 0; i < 20; i++) kin.turnJoint(joint, 0.005 * way, () => true);
+      kin.letGoAfterDrag();
+      const out = Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
+      expect(out).toBeGreaterThan(5);
+      expect(kin.targetMotion(kin.springTargets(1 / 30))).toBeNull(); // no exact motion: on play or not at all
+      let [steps, most] = [0, 0];
+      for (let went = 1; went > 0 && steps < 300; steps++) most = Math.max(most, (went = kin.settleStep(1 / 30)));
+      expect(steps).toBeLessThanOrEqual(40);
+      expect(most).toBeLessThan(out / 3); // no jump
+      for (const j of springs) expect(Math.abs(kin.slideOffset(j))).toBeLessThanOrEqual(SPRING_REST);
+      expect(kin.returnOpened).toBeGreaterThan(0);
+      expect(kin.returnOpened).toBeLessThan(1e-4);
+    }
+  }, 120000);
+
+  // The 42037 Formula Off-Roader's front springs are in loops that stand only as built: a step along
+  // them, small as its opening is, closes back to where it was or jumps there. No return for them.
+  const truck = 'omr/42037-1 Formula Off-Roader.mpd';
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(truck))("the 42037's front springs have no motion home, and don't jump there", async () => {
+    const { mech } = await loadModel(truck, true);
+    const kin = new Kinematics(mech, { lifted: true });
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    const slides = (j: number) => kin.springMotion([{ row: kin.slideRow(mech.joints[j]), rate: -1, weight: 1, key: `j${j}` }]) !== null;
+    expect(springs.map(slides)).toEqual([true, true, false, false]);
+  }, 120000);
+});

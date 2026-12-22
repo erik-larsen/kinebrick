@@ -272,6 +272,7 @@ interface Checked {
   pushed?: boolean[]; // for each control: whether it was worked by a push, as the viewer would, not a turn (see isPushed)
   springs?: Record<string, number>; // a spring row (see checkSpring): for each shock absorber in `moves`, the share of its travel it went from rest
   hung?: { drop: number; settled: number; tilt: number; tiltAt: number; unsettled: number; carried: number; stop?: boolean[] }; // a hangs row (see checkHangs): how far the hanging parts' centre of weight came down as released (LDU) and in how many steps, the most any named part tilted from its place of rest (degrees) and at which of the control's steps, how many steps were not at rest after their settling, the most what carries them turned (degrees), and which ways ended at a stop
+  returnOpens?: number; // a spring row: how far the springs' return on play opened the loops at most, in LDU for each LDU of slide (Kinematics.returnOnPlay); absent where every step was exact
   onPlayLoop?: { shock: string; opening: number; joint: string }[]; // a spring row: each named shock absorber no control's exact motion slides but a control's drag on play does (shock-on-play), how far that drag leaves its loop open (LDU), and the two parts of the joint most open
   settled?: number; // a spring row: the steps of settling (1/30 s each) until every spring was at rest, or SETTLE_STEPS where one was not
   movedBy?: string[][]; // for a function with several controls not worked together: for each control, the parts in `moves` it moved
@@ -1425,6 +1426,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // record naming it and how far the control's drag on play leaves its loop open. Not settled on play: play
   // doesn't retrace (the 8865's front arm, turned back, came to its stop with its shock absorber at
   // the other end). One that no motion moves, on play either, keeps its verdict (not-driven).
+  // A drawing's hair in a loop is not that: a spring whose return opens the loops by at most 0.01 LDU for
+  // each LDU it slides (RETURN_OPENS, see Kinematics.returnOnPlay) is its control's own, and comes back
+  // like any other (the orchestrator's ruling of 2026-12-21, later); the record's returnOpens says how far.
   const checkSpring = (fn: Fn): Checked => {
     const t0 = Date.now();
     const seconds = () => round((Date.now() - t0) / 1000);
@@ -1458,6 +1462,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const turned: [number, number][] = [];
     const stops: (Halt | null)[][] = [];
     let settledMost = 0;
+    let opened = 0; // how far a return on play opened the loops, for each LDU of slide (Kinematics.returnOpened)
     let notAtRest = false;
     let most = { ldu: 0, degrees: 0, part: -1, by: 0 };
     let apartMost = { ldu: 0, degrees: 0, part: -1, by: 0 };
@@ -1473,16 +1478,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       holdForPush(kin, body, grab);
       const g = () => grab.clone().applyMatrix4(kin.poses[body]);
       // Its own shock absorbers: those an exact motion of the push slides, the grabbed point moving.
+      const exact = shocks.map((_, k) => kin.targetMotion([target(k)]) !== null);
       const mine = shocks.map((_, k) => {
-        const m = kin.targetMotion([target(k)]);
+        const m = kin.springMotion([target(k)]);
         return !!m && kin.pointVelocity(m, body, g()).length() > 1e-6;
       });
-      mine.forEach((x, k) => x && (owned[k] = true));
-      const ks = mine.flatMap((x, k) => (x ? [k] : []));
+      let ks = mine.flatMap((x, k) => (x ? [k] : []));
       let length = 0;
       let halt: Halt | null = null;
       if (ks.length) {
-        const motion = kin.targetMotion(ks.map(target));
+        const motion = kin.springMotion(ks.map(target));
         const dir = motion ? kin.pointVelocity(motion, body, g()) : new Vector3();
         stopping = collide ? collisionsNow() : null;
         stoppedBy = null;
@@ -1499,6 +1504,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           }
         }
       } else halt = 'no motion';
+      // One that only a motion on play slides is its own only where the push goes: a push finds its ways
+      // by exact motions, and may have none (the 42038's axles), and then it is as it was, shock-on-play.
+      if (length === 0) ks = ks.filter((k) => exact[k]);
+      for (const k of ks) owned[k] = true;
       kin.letGoAfterDrag();
       for (const k of ks) {
         share[k] = Math.max(share[k], Math.abs(offset(k)) / travel[k].length);
@@ -1506,7 +1515,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       for (const st of (fn.stays ?? []).map(against)) if (moved(st, start, new Map())) forced.add(st.ref);
       let settled = 0;
+      kin.returnOpened = 0;
       while (settled < SETTLE_STEPS && kin.springTargets(1 / 30).length && kin.settleStep(1 / 30, mayGo) > 0) settled++;
+      opened = Math.max(opened, kin.returnOpened);
       if (kin.springTargets(1 / 30).length) notAtRest = true;
       settledMost = Math.max(settledMost, settled);
       const here = furthest(start);
@@ -1598,6 +1609,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       turned,
       springs,
       settled: settledMost,
+      ...(opened > 0 ? { returnOpens: Number(opened.toPrecision(2)) } : {}),
       back: [[[round(most.ldu), round(most.degrees)]]],
       torn: [[[round(apartMost.ldu), round(apartMost.degrees)]]],
       ...(stops.some((st) => st[0]) ? { stop: stops } : {}),
