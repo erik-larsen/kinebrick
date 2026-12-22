@@ -5146,7 +5146,17 @@ export class Kinematics {
     const left = orthonormalize(unparked.map((m) => without(m, rolling)), 1e-6);
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
-    const suspension = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
+    const sprung = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
+    // The motions a spring's slide makes that leave the car and every tyre where they are (a door on
+    // a shock absorber used as a gas spring) are kept whole. Judged with the rest they lost a sliver
+    // of what they share with the steering and the rolling, so the door alone was no longer quite
+    // free, and a drag of one of the 8466's doors, which holds the steering, took the other along.
+    // They are judged with the rest all the same, and put in afterwards: with them taken out first,
+    // the 42122 could slide sideways on its tyres, let off for the rise of a lean already free.
+    const tyreRows = [...frameStill, ...sideways, ...travel, ...lift, ...rise];
+    const settled = orthonormalize([...keptParked, ...rolling]);
+    const aside = springs.length && motions.length ? orthonormalize(mixes(motions, nullSpace(dotsWith(tyreRows, motions), motions.length)).map((m) => without(m, settled)), 1e-6) : [];
+    const suspension = aside.length ? [...aside, ...orthonormalize(sprung.map((m) => without(m, aside)), ASIDE_SLIVER)] : sprung;
     this.leastScrub = needs.least;
     if (needs.least > this.scrub) this.scrubNeeded = needs.least;
     // Joined again, the rolling motions are judged once more with the parked ones in. A parked
@@ -7946,6 +7956,11 @@ function lineFromAbove(points: Vector3[]): { a: Vector3; dir: Vector3; far: numb
   const dir = new Vector3(b.x - a.x, 0, b.z - a.z).normalize();
   return points.every((p) => Math.abs((p.x - a.x) * dir.z - (p.z - a.z) * dir.x) <= GROUND_TOLERANCE) ? { a, dir, far } : null;
 }
+
+// How much of a motion (of size 1) may be left once those kept whole are taken out of it, and still
+// be only the sliver that judging it lost of them (see freeMotionsOf). Of the 17 sets with such motions
+// standing, slivers are 2.4e-5 at most (the 8466's doors), and what is left of any other is 0.33 or more.
+const ASIDE_SLIVER = 1e-3;
 
 // Of orthonormal motions, the mixes in which the tyres scrub sideways by at most `limit` of how
 // far they travel, as orthonormal motions. Worked out in the motions' own coordinates:
