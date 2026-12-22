@@ -4,7 +4,7 @@ The motors are worked from a distance: infrared, a Bluetooth hub or an app. (Pow
 
 First appears in 2007, in [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1): The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket.
 
-Used in 11 of the 186 surveyed sets, by 21 functions. Kinebrick: 10 works, 9 partly, 2 not checked.
+Used in 11 of the 186 surveyed sets, by 21 functions. Kinebrick: 11 works, 8 partly, 2 not checked.
 
 ## By decade
 
@@ -34,13 +34,13 @@ Each detail by the set it first appears in.
 
 **2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1)**
 
-- Driving (remote, one stick): two Power Functions XL motors, one on each axle, each turn their axle's pinion into its differential, and the differential drives both portal hubs, so all four wheels drive. (works)
+- Driving (remote, one stick): two Power Functions XL motors, one on each axle, each turn their axle's pinion into its differential, and the differential drives both portal hubs, so all four wheels drive. (partly)
 - Steering (remote, other stick): the Power Functions servo turns a shaft running front and back under the chassis; through universal joints it turns a gear on each axle's steering rack, so the front and rear wheels steer together, the rear the opposite way (four-wheel steering, crab-free). (partly)
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- *IR:* The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (partly)
-- *IR:* The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (partly)
+- *IR:* The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (works)
+- *IR:* The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
 
 **2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
 
