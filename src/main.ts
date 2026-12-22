@@ -47,7 +47,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { inferMechanism, Joint, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
+import { inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingKey } from './readings.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -1445,8 +1445,10 @@ async function start() {
   // Works the mechanism out afresh from where everything now is, if gears now mesh that didn't
   // when it was last worked out, or no longer do (the 952 Tractor's harrow, lowered onto its
   // power take-off), or a changeover catch has swung its driving ring's fork nearer another of
-  // the ring's click-in positions, sliding the ring there.
-  function meshAfresh() {
+  // the ring's click-in positions, sliding the ring there. After a function's first step also if it
+  // left a joint open, as the check does (see jointLeftOpen): not after every drag, where each fresh
+  // reading would take the last gap for the model's own and the next would come on top of it.
+  function meshAfresh(firstStep = false) {
     const now = partsNow();
     const shifts = catchShifts(now, table, catches);
     // A catch's ring slid is read as a shift is, as built (see readAsBuilt); gears that now mesh,
@@ -1460,7 +1462,7 @@ async function start() {
       }
       readAsBuilt(moves);
     }
-    if (meshesChanged(mech, kin.poses)) readWhereItIs(partsNow());
+    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow());
   }
 
   // Where a sliding part is and how it slides, or null if it doesn't.
@@ -1613,11 +1615,11 @@ async function start() {
       const sense = interaction.turnSense(part, startCamera.position);
       if (sense !== null) keepTurn(part, angle * sense);
     },
-    onDragEnded: () => {
+    onDragEnded: (firstStep) => {
       // The air's drive read afresh where the drag left the levers (see AirPlay.again): a drive the
       // page's frames began during the drag, under its holds, stopped where it stood.
       airPlay?.again();
-      meshAfresh();
+      meshAfresh(firstStep);
       if (slid.size) afterSlide();
     },
     // Asked after each step of a part kept turning, with the parts placed as partsNow places them.
