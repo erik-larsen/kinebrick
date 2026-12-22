@@ -42,6 +42,13 @@ export const HAIR = 1e-3;
 // afresh from where the solver has moved it, and the solver leaves its bodies up to 0.0009 degrees
 // off parallel. Lines no further off than this are left as they are.
 //
+// The number is set between two measured ones, not derived: the most the solver was seen to leave,
+// 1.6e-5 (the 9395, after its selector's first step), and the smallest hair of a file's behind a
+// gain, 5.5e-5 (the 42037's two front shock absorbers). If the solver comes to leave more, or a
+// model is found that needs a smaller hair mended, measure both again: the axes this changes in
+// every set as built, and from where each listed first step leaves it. Should the two meet, no
+// bound can tell them apart, and what is the file's must be known from the model as built.
+//
 // This is a guard, not a cure. In the 9395 Pick-Up Tow Truck, once its selector is moved, that much
 // locks the tow fork's linkage, which is free as built; put parallel, it is free again, but then the
 // solver throws the fork 0.07 radians over as the side gear is turned back.
