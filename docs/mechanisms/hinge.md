@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 80 works, 22 partly, 19 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 81 works, 21 partly, 19 no, 2 skipped, 4 not checked.
 
 ## By decade
 
@@ -359,7 +359,7 @@ Each detail by the set it first appears in.
 - *bonnet:* The bonnet, with the grille, headlights and front wings, tips forward to show the engine. (partly)
 - *doors:* The cab doors swing open. (works)
 - *king pin:* The trailer swings on its king pin behind the tractor. (works)
-- *container doors:* The container's two end doors swing open, each once its lock bar is lifted. (partly)
+- *container doors:* The container's two end doors swing open, each once its lock bar is lifted: about 12 degrees on the trailer, where the front crane stands before them; wide with the container set down. (works)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
