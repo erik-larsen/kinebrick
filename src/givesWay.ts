@@ -129,7 +129,7 @@ function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave:
         kin.stopsGivenWay++;
         return true;
       }
-      const other = kin.met();
+      const other = kin.met?.();
       if (!next || !other || other.some((p) => kin.mech.bodyOf[p] === body)) continue;
       next = false;
       if (giveWay(kin, allowed, dragged, [...gave, joint])) return true;
