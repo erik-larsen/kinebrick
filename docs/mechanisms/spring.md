@@ -4,14 +4,14 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 54 of the 186 surveyed sets, by 63 functions. Kinebrick: 4 works, 2 partly, 1 no, 56 skipped.
+Used in 53 of the 186 surveyed sets, by 62 functions. Kinebrick: 6 works, 3 partly, 1 no, 52 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 1 of 9 | 4 of 18 | 11 of 32 | 7 of 23 | 23 of 83 | 8 of 21 |
-| Functions | 1 | 4 | 13 | 10 | 24 | 11 |
+| Sets | 1 of 9 | 4 of 18 | 11 of 32 | 7 of 23 | 22 of 83 | 8 of 21 |
+| Functions | 1 | 4 | 13 | 10 | 23 | 11 |
 
 ## Details
 
@@ -34,7 +34,6 @@ Each detail by the set it first appears in.
 | door struts | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
 | blaster frame | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
-| boom | 2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1) | 1 |
 | paddle return | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
 | track idler | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
 
@@ -54,7 +53,7 @@ Each detail by the set it first appears in.
 
 **1988, [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
@@ -70,7 +69,7 @@ Each detail by the set it first appears in.
 
 **1991, [8820 Mountain Rambler](https://erik-larsen.github.io/kinebrick/?model=8820-1%20Mountain%20Rambler)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
 **1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1)**
 
@@ -89,7 +88,7 @@ Each detail by the set it first appears in.
 
 - *roll cage:* The rubber band, looped round the two 3/4 pins on the chassis sides and under the black arm just in front of its axle, springs the cage's nose back up when it's let go. (skipped)
 
-**1998, [8209 Future F1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8209-1)**
+**1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1)**
 
 - *suspension:* The shock absorber's spring holds the rear end up, so the car stands on its rear wheels and springs back when pushed down. (skipped)
 
@@ -189,10 +188,6 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
-
-- *boom:* A shock absorber at the foot of the boom helps hold it up. (skipped)
-
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
 - *suspension:* Shock absorbers on each axle let the track units rise and fall. (skipped)
@@ -207,7 +202,7 @@ Each detail by the set it first appears in.
 
 **2018, [42077 Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42077-1)**
 
-- *suspension:* All four wheels have independent suspension: each hub rides on a pair of arms with a stiff yellow shock absorber, so each wheel can rise and fall on its own. (works)
+- *suspension:* All four wheels have independent suspension: each hub rides on a pair of arms with a stiff yellow shock absorber, so each wheel can rise and fall on its own. (partly)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
@@ -232,7 +227,7 @@ Each detail by the set it first appears in.
 
 **2020, [42101 Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42101-1)**
 
-- *suspension:* The shock absorber's spring pushes the rear wheels back down. (skipped)
+- *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 

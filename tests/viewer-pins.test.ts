@@ -36,8 +36,12 @@ describe("the viewer's friction pins for a drag", () => {
   });
   // A drag that went on play and stopped short asks only for pins that give it an exact motion
   // (the viewer's turnOwed, decision 331). The 42004 Mini Backhoe's knob, which a pin in the boom
-  // holds to play, gets that pin; the 8272 Snowmobile's ski arm on the ground, which moves only on
-  // play with its hinge pin free too, gets none, and keeps what it turned.
+  // holds to play, gets that pin, and so does the 8272 Snowmobile's ski arm on the ground: with its
+  // hinge pin free it turns exactly, since its axle and shock absorber are read parallel and square
+  // (see lineUpDirections and squareUpSlides; before, drawn a hair off, it moved only on play with
+  // the pin free too, and got none). The 8865 Test Car's front suspension arm, which moves only on
+  // play with every pin free (its two arms are tied twice, by a brick and by the hub), gets none,
+  // and keeps what it turned.
   const exactly = async (model: string, part: number) => {
     const loaded = await loadModel(model, true);
     const build = (freed: Set<number>) => loaded.read(loaded.parts, freed).mech;
@@ -48,9 +52,12 @@ describe("the viewer's friction pins for a drag", () => {
   it.skipIf(!existsSync(backhoe))("frees the boom's pin for the 42004 Mini Backhoe's knob stopped on play, as it then turns exactly", async () => {
     expect(await exactly(backhoe, 147)).toEqual([153]);
   });
-  it.skipIf(!existsSync(snowmobile))("frees no pin for the 8272 Snowmobile's right ski arm stopped on play, as it would still move only on play", async () => {
-    expect(await exactly(snowmobile, 9)).toEqual([]);
+  it.skipIf(!existsSync(snowmobile))("frees the hinge pin for the 8272 Snowmobile's right ski arm stopped on play, as it then turns exactly", async () => {
+    expect(await exactly(snowmobile, 9)).toEqual([24]);
   });
+  it("frees no pin for the 8865 Test Car's front suspension arm stopped on play, as it would still move only on play", async () => {
+    expect(await exactly('models/8865-Test Car.mpd', 37)).toEqual([]);
+  }, 60_000);
   // Its knobs turn its two valves' rotors (decision 562: the valves read by pieces), each held in its
   // place by its stiff hinge as a lever valve's is. A drag of the boom knob frees that hinge, its
   // valve's rotor p2060, and no other pin: the trial search once freed p348, which joins the
