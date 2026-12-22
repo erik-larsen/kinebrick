@@ -178,6 +178,10 @@ const DRIVE_STILL_TRIED = 24;
 // 312 times), and its steps tear it apart, however small. Gears may turn things far faster, so
 // joints geared to the one turned don't count.
 const WILD_RATE = 50;
+// Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
+// allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
+// its loops a little open, and a part free to spin then seems to turn others by a hair.
+const OPEN_LOOP_TOLERANCE = 1e-8;
 // How much faster the joints may turn in a drag's motion without the car moving on its
 // suspension than with it, for the motion without to be taken all the same (see jointMotion).
 const SUSPENSION_GAIN = 2;
@@ -6591,44 +6595,50 @@ export class Kinematics {
         if (TRACE) trace({ event: 'stopped', joint, turned, why: 'no motion' });
         break;
       }
-      const played = this.played;
-      const before = this.snapshot();
-      const step = Math.abs(angle - turned) < most ? angle - turned : Math.sign(angle) * most;
-      // How far each joint should turn in the step, and how far it has. Not a resting body's
-      // (see Rest): what it rests on may change in the step (a pin coming round under a push
+      // What a resting body rests on (see Rest) may change in a step (a pin coming round under a push
       // rod), and with it how fast it goes, as a dead point wouldn't.
       const resting = new Set((this.mech.rests ?? []).map((r) => r.body));
-      const predicted = this.mech.joints.map((j, k) => (j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) ? this.jointRate(motion, k) * step : 0));
-      // Nor, once the step is taken, a pin's (see findPins): it turns as it may, which needn't be
-      // as predicted.
+      // Nor does a pin (see findPins) count: it turns as it may, which needn't be as predicted.
       const pins = this.pins ??= this.findPins();
       // Nor a train coupling's swivel (see magnetCouplings): it turns as the magnets' meeting
       // asks, which closing the loops settles, not the step's first order.
       const couplings = this.couplingBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'coupling' ? [this.mech.bodyOf[i]] : [])));
       const checked = (j: Joint) => j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) && !pins.has(j.bodyA) && !pins.has(j.bodyB) && !couplings.has(j.bodyA) && !couplings.has(j.bodyB);
-      const largest = Math.max(...predicted.map(Math.abs));
+      // A joint that gears don't tie to this one, turning more than WILD_RATE times as fast: a dead
+      // point (the mechanism is near singular as read).
+      const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
+      const step = Math.abs(angle - turned) < most ? angle - turned : Math.sign(angle) * most;
       // How fast the fastest joint in a closed loop turns, for each turn of this one (at least
       // 1: this one). Dead points are linkages', and other joints' rates may change from step
       // to step for other reasons (a steered tractor's front wheels, as it rolls and scrubs).
       const loops = this.loopJoints ??= this.findLoopJoints();
       // Not a train coupling's swivel either (see magnetCouplings): its rate changes as the
       // cars' headings do, from step to step as a bogie crosses from a straight to a curve.
-      const ratio = Math.max(1, ...[...loops].filter((k) => !couplings.has(this.mech.joints[k].bodyA) && !couplings.has(this.mech.joints[k].bodyB)).map((k) => Math.abs(predicted[k] / step)));
-      // A joint that gears don't tie to this one, turning more than WILD_RATE times as fast: a dead
-      // point (the mechanism is near singular as read).
-      if (this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(predicted[k] / step) > WILD_RATE)) {
-        if (TRACE) trace({ event: 'stopped', joint, turned, why: 'wild' });
-        return stop(turned);
-      }
+      const counted = [...loops].map((k) => ({ j: this.mech.joints[k], k })).filter(({ j }) => j.kind === 'revolute' && ![resting, couplings].some((s) => s.has(j.bodyA) || s.has(j.bodyB)));
+      const ratioOf = (m: number[]) => Math.max(1, ...counted.map(({ k }) => Math.abs(this.jointRate(m, k))));
+      // Why a motion is taken for a dead point's, if it is: wild, or its joints' rates grown too much
+      // since the last step.
       // Not where this step or the last is on play (with loopPlay): a play motion is the one that
       // opens the loops least, and its rates, which change as the loops open, tell nothing of a
       // dead point (the 42079 Heavy Duty Forklift's mast tilt, stopped after one step).
       const last = this.lastStep;
-      const onPlay = this.options.loopPlay && (played || last?.played === true);
-      if (last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && ratio > DEAD_POINT_RATE * last.ratio && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k])) {
-        if (TRACE) trace({ event: 'stopped', joint, turned, why: 'rate' });
-        return stop(turned);
+      const onPlay = this.options.loopPlay && (this.played || last?.played === true);
+      const compared = last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k]);
+      const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
+      const why = deadBy(motion);
+      if (why) {
+        motion = this.calmMotion(joint, (m) => deadBy(m) !== null);
+        if (!motion) {
+          if (TRACE) trace({ event: 'stopped', joint, turned, why });
+          return stop(turned);
+        }
       }
+      const ratio = ratioOf(motion);
+      const played = this.played;
+      const before = this.snapshot();
+      // How far each joint should turn in the step, and how far it has. Not a resting body's.
+      const predicted = this.mech.joints.map((j, k) => (j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) ? this.jointRate(motion, k) * step : 0));
+      const largest = Math.max(...predicted.map(Math.abs));
       const gap = this.advance(motion, step, joint);
       if (this.options.loopPlay && played) this.closeFirmRows(joint);
       const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
@@ -6738,7 +6748,6 @@ export class Kinematics {
         ahead = null;
         continue;
       }
-      const wild = (m: number[]) => this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
       if (allowed && !allowed()) {
         // A step refused by `allowed` for a collision, once the drag has moved, closes on what it met:
         // undone and tried again at half the size, then half that (see `closing`), down to
@@ -6811,8 +6820,10 @@ export class Kinematics {
         this.gripped = false;
         ahead = this.jointMotion(joint);
       }
-      if (!ahead || wild(ahead)) {
-        if (TRACE) trace({ event: 'undone', joint, turned, why: ahead ? 'wild ahead' : 'no motion ahead' });
+      const found = ahead !== null;
+      if (ahead && wild(ahead)) ahead = this.calmMotion(joint, wild);
+      if (!ahead) {
+        if (TRACE) trace({ event: 'undone', joint, turned, why: found ? 'wild ahead' : 'no motion ahead' });
         this.restore(before);
         this.lastStep = lastStep;
         turned -= step;
@@ -6843,6 +6854,29 @@ export class Kinematics {
     if (ahead) keep(ahead);
     return turned;
   }
+
+  // Where the motion found to turn `joint` is a dead point's (`dead`: see turnJointNearOrigin), another
+  // chosen with the coarser cut (see OPEN_LOOP_TOLERANCE), or null if that is a dead point's too. The 42004
+  // Mini Backhoe's boom has a long pin (p165) free to spin in its three holes. Its spin seemed to turn
+  // other pins by 1.4e-4 of its own turn, most likely as the loops stood up to 4.7e-4 LDU open, and so
+  // it was spun 46,000 times as fast as the knob to undo what the knob must turn there: a dead point,
+  // both ways, where the real boom swings on.
+  private calmMotion(joint: number, dead: (motion: number[]) => boolean): number[] | null {
+    // On play there is no exact motion, and one not chosen by the tiers has no cut.
+    if (this.played || !this.stepByTiers) return null;
+    const search = this.lastSearch;
+    this.openLoopCut = true;
+    this.gripped = false;
+    try {
+      const motion = this.jointMotion(joint, false);
+      return motion && !dead(motion) ? motion : null;
+    } finally {
+      // Never taken for the usual search's answer.
+      this.openLoopCut = false;
+      this.lastSearch = search;
+    }
+  }
+  private openLoopCut = false;
 
   // Whether the last turn of `joint` stopped at a dead point (see turnJoint), and nothing has
   // moved since.
@@ -7506,7 +7540,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, JSON.stringify(this.options)].join('|'),
+      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
     };
@@ -7849,7 +7883,7 @@ export class Kinematics {
   // that a search can be reused whether or not holds are being chosen (see jointMotionNearOrigin).
   private motionChoices(joint: number, all: number[][], rate: (z: number[]) => number, size: (z: number[]) => number[], tiers?: Tier[]): { motion: number[] | null; parked: number[] | null } {
     const basis = this.treeBasis();
-    const smallest = (motions: number[][]) => (tiers ? leastTurning(motions, rate, tiers) : smallestTurning(motions, rate, size));
+    const smallest = (motions: number[][]) => (tiers ? leastTurning(motions, rate, tiers, null, 1, this.openLoopCut ? OPEN_LOOP_TOLERANCE : undefined) : smallestTurning(motions, rate, size));
     // The motions that leave the frame (body 0) where it is: the mixes with no frame part. Where the
     // model stands on a ground body (see groundBody), that body too: what turns neither (a boom, the
     // steering) is parked; what can only slew the superstructure or swing the undercarriage round
