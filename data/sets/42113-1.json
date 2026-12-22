@@ -14,15 +14,26 @@
     "instructions": "omr/instructions/42113-1/ (scans of the four books' pages; the functions are shown on pages 333-335: the finished model in both modes, the four motor functions and the four red selector buttons with their stickers)",
     "functions": [
       {
-        "does": "The motor in the fuselage, run from the hub, drives whichever function is selected by four red push buttons on the fuselage sides (two each side, behind the wing): each button slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor.",
+        "does": "The motor in the fuselage, run from the hub, drives whichever function is selected by four red levers on the fuselage sides (two each side, behind the wing): each lever, turned, slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor.",
         "mechanisms": [
           "electric-motor",
           "remote-control",
           "function-selector: 4 functions"
         ],
         "source": "book: pages 333-335 (the four functions with the motor icon, and the four buttons with their stickers: rotors, landing gear, nacelle tilt, ramp), steps 10-22 (the hub and motor in the fuselage), the wing base gearbox (pages around 150-200)",
-        "control": "p769 22169",
-        "note": "the buttons are p591, p594, p944 and p955 (42113 - 51149); which button is which function is read from the stickers on page 335 (upper left pair: rotors and landing gear; lower pair: nacelle tilt and ramp) and is unsure. Each function below is worked by the motor with its button pushed in"
+        "control": [
+          "p591 42113 - 51149",
+          "p594 42113 - 51149",
+          "p944 42113 - 51149",
+          "p955 42113 - 51149"
+        ],
+        "note": "the levers are p591, p594, p944 and p955 (42113 - 51149), and each must slide its own driving ring; which one is which function is read from the stickers on page 335 (upper left pair: rotors and landing gear; lower pair: nacelle tilt and ramp) and is unsure. Each function below is worked by the motor with its lever turned",
+        "moves": [
+          "p929 18947",
+          "p932 18947",
+          "p931 18947",
+          "p930 18947"
+        ]
       },
       {
         "does": "With the rotor button pushed in, the motor spins both three-bladed rotors together, in opposite directions, through shafts out along the wing and up into the nacelles.",
@@ -147,10 +158,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "f49b4a4a8",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 91,
+    "date": "2026-12-22",
+    "seconds": 48,
     "counts": {
       "works": 2,
       "partly": 5,
@@ -168,14 +179,127 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            -0.5
+          ],
+          [
+            0.5,
+            -0.5
           ]
         ],
         "rates": [
-          {}
+          {
+            "p929 18947": [
+              0,
+              0
+            ],
+            "p932 18947": [
+              0,
+              0
+            ],
+            "p931 18947": [
+              0,
+              0
+            ],
+            "p930 18947": [
+              0,
+              0
+            ]
+          },
+          {
+            "p929 18947": [
+              0,
+              0
+            ],
+            "p932 18947": [
+              0,
+              0
+            ],
+            "p931 18947": [
+              0,
+              0
+            ],
+            "p930 18947": [
+              0,
+              0
+            ]
+          },
+          {
+            "p929 18947": [
+              0,
+              0
+            ],
+            "p932 18947": [
+              0,
+              0
+            ],
+            "p931 18947": [
+              0,
+              0
+            ],
+            "p930 18947": [
+              0,
+              0
+            ]
+          },
+          {
+            "p929 18947": [
+              0,
+              0
+            ],
+            "p932 18947": [
+              0,
+              0
+            ],
+            "p931 18947": [
+              0,
+              0
+            ],
+            "p930 18947": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
           [
             [
               0,
@@ -197,9 +321,137 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
-        "seconds": 5.4
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [
+            "p929 18947"
+          ],
+          [
+            "p932 18947"
+          ],
+          [
+            "p931 18947"
+          ],
+          [
+            "p930 18947"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            278,
+            591,
+            0.5,
+            0.5
+          ],
+          [
+            0,
+            -1,
+            272,
+            591,
+            0.5,
+            0.5
+          ],
+          [
+            1,
+            1,
+            267,
+            594,
+            0.5,
+            0.5
+          ],
+          [
+            1,
+            -1,
+            279,
+            594,
+            0.5,
+            0.5
+          ],
+          [
+            2,
+            1,
+            941,
+            944,
+            0.5,
+            0.5
+          ],
+          [
+            2,
+            -1,
+            707,
+            944,
+            0.5,
+            0.5
+          ],
+          [
+            3,
+            1,
+            717,
+            955,
+            0.5,
+            0.5
+          ],
+          [
+            3,
+            -1,
+            952,
+            955,
+            0.5,
+            0.5
+          ]
+        ],
+        "seconds": 3.5
       },
       {
         "result": "partly",
@@ -254,7 +506,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1729 57585",
-        "seconds": 5.2
+        "seconds": 2.7
       },
       {
         "result": "partly",
@@ -319,7 +571,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p1335 99010",
-        "seconds": 4.7
+        "seconds": 2.4
       },
       {
         "result": "partly",
@@ -387,7 +639,7 @@
         ],
         "cause": "not-driven",
         "detail": "p882 92693c01",
-        "seconds": 12.2
+        "seconds": 6.6
       },
       {
         "result": "partly",
@@ -447,7 +699,7 @@
         ],
         "cause": "not-driven",
         "detail": "p974 92693c01",
-        "seconds": 4.6
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -617,7 +869,7 @@
           [],
           []
         ],
-        "seconds": 28.3
+        "seconds": 14
       },
       {
         "result": "partly",
@@ -774,7 +1026,7 @@
             0.11
           ]
         ],
-        "seconds": 18.5
+        "seconds": 9.7
       },
       {
         "result": "no",
@@ -824,16 +1076,16 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 9.3
+        "seconds": 4.9
       }
     ],
-    "peak": 1065,
+    "peak": 1095,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "dd4ceadfdc5f9722edb2a3fa4926ee3fb37760229ae9b879ae39679a07fa189c"
+      "readings": "8123a4616f5568d657727317f31f41001069144164fa0a3662940bfe891ca09a"
     }
   }
 }
