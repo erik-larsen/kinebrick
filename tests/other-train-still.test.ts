@@ -25,7 +25,9 @@ it.skipIf(!existsSync(layout) || !existsSync('ldraw/parts'))("the test layout's 
   // About 6,390 LDU on, where a curve ends, it nearly jams on its own rails: there its left cars once
   // slid 54 LDU in one step, and it stopped 40 LDU later, about 200 short of them.
   let turned = 0;
+  Kinematics.othersKeptStill = 0;
   for (let i = 0; i < 1180; i++) turned += k.turnJoint(joint, -0.25);
   expect(turned).toBeCloseTo(-295, 6);
+  expect(Kinematics.othersKeptStill).toBeGreaterThan(0); // counted, for the check's records
   left.forEach((part, i) => expect(at(part).distanceTo(before[i])).toBeLessThan(0.1));
 }, 300_000);

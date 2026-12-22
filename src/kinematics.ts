@@ -7644,6 +7644,9 @@ export class Kinematics {
     });
     return rolls ? lead.flatMap((g, b) => (b > 0 && g !== own ? [b] : [])) : null;
   }
+  // How often a motion was chosen again so, over every Kinematics: a check sets it to 0 as a function
+  // begins and keeps it in the function's record (see `keptStill` in scripts/train-checks.ts).
+  static othersKeptStill = 0;
   private groupsByJoints(): number[] {
     const lead = this.mech.bodies.map((_, i) => i);
     const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
@@ -7714,6 +7717,7 @@ export class Kinematics {
         const chosen = this.motionChoices(joint, motions, rate, size, tiers);
         const others = chosen.motion ? this.otherTrainRolls(chosen.motion, joint, basis, rateOf) : null;
         if (!others) return chosen;
+        Kinematics.othersKeptStill++;
         const rows = others.map((b) => basis.slice(6 * b, 6 * b + 6)).flat();
         return this.motionChoices(joint, orthonormalize(mixes(motions, nullSpace(dotsWith(rows, motions), motions.length))), rate, size, tiers);
       };

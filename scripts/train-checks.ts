@@ -112,6 +112,7 @@ export interface TrainChecked {
   placeOff?: number; // an uncoupling's: the furthest any part of either side ended from its place on its car (LDU)
   met?: number; // a coupling again's: how far apart the two magnets were as they coupled (LDU)
   magnets?: string; // a meeting's: the two magnets that met ("p11 2959c01 to p289 2959c01")
+  keptStill?: number; // how often the solver chose a motion again so as to leave another train, or cars left standing, still (see otherTrainRolls in src/kinematics.ts): where it isn't 0, their standing still is partly the solver's doing
   swung?: number; // a coupling again's: how far the free magnet swung on its holder to meet the other (LDU)
 }
 
@@ -321,6 +322,7 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
   // The flanged wheelsets and their play, once for the model as built (see train-play.ts).
   let flanged: Wheelset[] | null = null;
   for (const fn of functions) {
+    Kinematics.othersKeptStill = 0;
     // Each function on the model as loaded, afresh.
     const { parts, mech, kin } = await loadModel(model, true, undefined, shapes);
     flanged ??= await flangedWheelsets(mech, parts, parts.map((p) => p.matrix), shapesOfParts(mech, parts, shapes), ALIGN_TOLERANCE);
@@ -390,6 +392,7 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
     } catch (err) {
       checked.push({ result: 'error', why: [(err as Error).message] });
     }
+    checked[checked.length - 1].keptStill = Kinematics.othersKeptStill;
   }
   // (What is known of a function not working, in place of the check's reasons.)
   checked.forEach((c, k) => {
