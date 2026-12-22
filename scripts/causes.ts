@@ -57,6 +57,9 @@ export const CAUSES = {
   'hang-not-back': { owner: 'solver', says: 'The hanging parts do not come back to where they hung' },
   'hang-carrier-still': { owner: 'function lists', says: 'What carries the hanging parts hardly tilts as the control moves: nothing proved' },
   'shock-on-play': { owner: 'inference', says: 'The loop the shock absorber is in moves only on play' },
+  'no-end': { owner: 'function lists', says: 'A slip row whose control meets no end either way' },
+  'no-slip': { owner: 'solver', says: 'At the end, the drive stops with the driven side: no clutch slips' },
+  'slip-short': { owner: 'solver', says: 'A clutch slips one way only, or slips and does not drive again' },
   unknown: { owner: 'check', says: 'None of the above' },
 } as const;
 export type Cause = keyof typeof CAUSES;

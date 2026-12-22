@@ -226,14 +226,14 @@
     ]
   },
   "generated": {
-    "commit": "e064e1aa6",
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
     "date": "2026-12-21",
-    "seconds": 22,
+    "seconds": 41,
     "counts": {
       "works": 8,
       "no": 1,
-      "partly": 1,
+      "skipped": 1,
       "not checked": 2
     },
     "loose": [
@@ -318,7 +318,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 2.1
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -340,11 +340,11 @@
             ],
             "p6 94925": [
               1.67,
-              9.78e-15
+              9.79e-15
             ],
             "p111 62520": [
               1.67,
-              1.54e-15
+              1.58e-15
             ],
             "p113 92695": [
               1.67,
@@ -408,7 +408,7 @@
             0.8
           ]
         ],
-        "seconds": 1.8
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -438,11 +438,11 @@
             ],
             "p107 32269": [
               1,
-              0
+              9.47e-15
             ],
             "p862 62520": [
               1,
-              0
+              9.47e-15
             ],
             "p866 92696": [
               0.00476,
@@ -454,11 +454,11 @@
             ],
             "p323 64782": [
               0,
-              8.02e-36
+              5e-36
             ],
             "p112 92696": [
               0,
-              1.6e-35
+              9.99e-36
             ]
           }
         ],
@@ -492,7 +492,7 @@
             "limit"
           ]
         ],
-        "seconds": 1.6
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -558,7 +558,7 @@
             0.5
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -580,7 +580,7 @@
             ],
             "p323 64782": [
               0,
-              3.91e-36
+              3.24e-36
             ]
           }
         ],
@@ -608,7 +608,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -658,7 +658,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 2.4
       },
       {
         "result": "no",
@@ -774,86 +774,11 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 5.3
+        "seconds": 9.8
       },
       {
-        "result": "partly",
-        "pushed": [
-          true,
-          true
-        ],
-        "turned": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "springs": {
-          "p202 4254 against p201 4255": 0,
-          "p315 4254 against p314 4255": 0,
-          "p139 4254 against p138 4255": 0,
-          "p141 4254 against p140 4255": 0
-        },
-        "settled": 0,
-        "back": [
-          [
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion"
-          ],
-          [
-            "no motion"
-          ]
-        ],
-        "onPlayLoop": [
-          {
-            "shock": "p202 4254 against p201 4255",
-            "opening": 0,
-            "joint": "p29 64178 and p268 32526"
-          },
-          {
-            "shock": "p315 4254 against p314 4255",
-            "opening": 0,
-            "joint": "p29 64178 and p268 32526"
-          },
-          {
-            "shock": "p139 4254 against p138 4255",
-            "opening": 0,
-            "joint": "p29 64178 and p209 92910"
-          },
-          {
-            "shock": "p141 4254 against p140 4255",
-            "opening": 0,
-            "joint": "p29 64178 and p209 92910"
-          }
-        ],
-        "why": [
-          "p202 4254 against p201 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p268 32526",
-          "p315 4254 against p314 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p268 32526",
-          "p139 4254 against p138 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p209 92910",
-          "p141 4254 against p140 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p209 92910"
-        ],
-        "cause": "shock-on-play",
-        "detail": "p202 4254 against p201 4255",
-        "seconds": 0.4
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -1127,7 +1052,7 @@
             1.24
           ]
         ],
-        "seconds": 5.9
+        "seconds": 11.5
       },
       {
         "result": "not checked",
@@ -1168,20 +1093,20 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 1260,
+    "peak": 1213,
     "replay": {
-      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "bbb831f160f13a15c5c056e544e2ca32758d62fbc066529ffb96dd11ed695c8f"
+      "readings": "f9cea793d44d247f1ba9a4e761ada056ec0bf20e496e33e021c4597d68628805"
     }
   }
 }

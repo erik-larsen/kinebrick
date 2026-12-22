@@ -43,6 +43,24 @@ export function withoutSlidesOnCouplers(joints: Joint[]): Joint[] {
   });
 }
 
+// A plate that rests on a tile slides along it (the corrections' fit of a plate's underside on a
+// tile's plain top: see sectionFit in fits.ts), as an outrigger slides out on its tiles. Where the
+// plate's body also turns on the tile's body, the plate only rests there: the hinge holds it, and
+// a slide along the tile would lock the hinge, as the two fit only where the model was built (the
+// 4544 Car Transport Wagon's flap: its plate lies on a tile of the ramp, along the hinge's own
+// line, and with the hinge's friction freed the flap could not turn). Such a slide is taken out
+// of `connections`. One that is the only joint between its two bodies stays (the 855 Mobile
+// Crane's outriggers, the 856 Bulldozer's).
+export function dropTileSlidesBesideHinges(connections: Connection[], bodyOf: number[]): void {
+  const between = (c: Connection, a: number, b: number) => (bodyOf[c.male] === a && bodyOf[c.female] === b) || (bodyOf[c.male] === b && bodyOf[c.female] === a);
+  for (let i = connections.length - 1; i >= 0; i--) {
+    const c = connections[i];
+    if (!c.onTile || c.kind !== 'slide') continue;
+    const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
+    if (a !== b && connections.some((h) => h.kind === 'revolute' && between(h, a, b))) connections.splice(i, 1);
+  }
+}
+
 // How far a slide's male part may slide from where it is, relative to the female: for as long
 // as they still overlap by `overlap`, as a plate may overhang the end of its row of tiles, and
 // a piston's skirt come out of the bottom of its cylinder.
