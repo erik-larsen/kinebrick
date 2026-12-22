@@ -211,7 +211,7 @@ Each detail by the set it first appears in.
 
 **2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
 
-- With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (partly)
+- With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (works)
 
 **2017, [42060 Roadwork Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42060-1)**
 
