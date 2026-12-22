@@ -130,7 +130,7 @@
         ]
       },
       {
-        "does": "The black hood over the hub tilts forward once the long axle pin at the front bumper is pulled out, giving access to the hub's batteries.",
+        "does": "The black hood over the hub lifts up at the windscreen once the long axle at the front bumper is pulled out and the grille is tipped forward, giving access to the hub's batteries.",
         "mechanisms": [
           "hinge: hood",
           "catch: pin"
@@ -138,9 +138,20 @@
         "source": "book: page 438 (bottom, 1 and 2)",
         "control": "p2928 64782",
         "moves": [
-          "p2766 32525"
+          "p2928 64782"
         ],
-        "note": "which side the hood hinges on is read from the page 438 picture and the model's bonnet hinge axles p2926 and p2927; the owner should check"
+        "note": "Page 438: picture 1 pulls the axle p2956 with its two half bushes out of the bumper; in picture 2 the grille has tipped forward and down and the hood stands up at the windscreen. The first steps do the two. The hood's side pieces (p2766 and its body) hang on the hood's hinge axle as a body of their own: in the picture they are up as well, and the check does not show them rising.",
+        "first": [
+          {
+            "control": "p2956 32073",
+            "by": -80,
+            "slide": true
+          },
+          {
+            "control": "p2650 24119",
+            "by": 1.2
+          }
+        ]
       }
     ],
     "questions": [
@@ -153,15 +164,13 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "4a50e050a",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 76,
+    "date": "2026-12-22",
+    "seconds": 52,
     "counts": {
-      "works": 4,
-      "partly": 2,
-      "no": 1
+      "works": 5,
+      "partly": 2
     },
     "loose": [
       "p428 23816c02",
@@ -181,6 +190,9 @@
       "p2444 15712",
       "p2445 3024",
       "p2446 15712",
+      "p2956 32073",
+      "p2957 32123b",
+      "p2958 32123b",
       "p4619 92912",
       "p4625 92912"
     ],
@@ -267,7 +279,7 @@
             ]
           ]
         ],
-        "seconds": 14.4
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -321,7 +333,7 @@
             ]
           ]
         ],
-        "seconds": 3.5
+        "seconds": 1.6
       },
       {
         "result": "partly",
@@ -432,7 +444,7 @@
             1.86
           ]
         ],
-        "seconds": 43.7
+        "seconds": 24.9
       },
       {
         "result": "partly",
@@ -501,7 +513,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p2038 32140",
-        "seconds": 4.2
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -567,7 +579,7 @@
             0.2
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -633,24 +645,21 @@
             0.37
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.1
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.45
           ]
-        ],
-        "still": [
-          "p2766 32525"
         ],
         "rates": [
           {
-            "p2766 32525": [
-              0,
-              0
+            "p2928 64782": [
+              1,
+              120
             ]
           }
         ],
@@ -684,11 +693,6 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p2766 32525",
         "collisionStops": [
           [
             0,
@@ -701,22 +705,22 @@
           [
             0,
             -1,
-            2650,
-            2947,
-            0,
-            0
+            2928,
+            2951,
+            1.45,
+            1.45
           ]
         ],
-        "seconds": 2.5
+        "seconds": 10.5
       }
     ],
-    "peak": 1404,
+    "peak": 1647,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "e8a27154ca18b49f472c866ebdb323c976813737e470b7c1e7d12551926e2b4c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "71a88b59f697eb6dddf5efb49bab41b046423de2222dd0f467ee7250343bf4f3"
+      "readings": "69865427f49144d34ac89956cb62302e451ebe711609893868fb23eb904014b1"
     }
   }
 }
