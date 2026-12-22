@@ -45,7 +45,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { rollsAlong, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { rollsAlong, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -501,7 +501,7 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
   // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second.
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number } | null = null;
+  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -1602,7 +1602,7 @@ export function setUpInteraction(s: InteractionSetup) {
     let speeds: Vector3[] = [];
     const canMove = possibleWithScrub(
       () => {
-        directions = pointDirections(body, g);
+        directions = sparingDirections(s.kin, body, g);
         wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
         speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
         s.kin.letGoAfterDrag();
@@ -1958,7 +1958,7 @@ export function setUpInteraction(s: InteractionSetup) {
     for (let attempt = 0; attempt < 2 && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
-        holdForPush(s.kin, body, push.grabStart);
+        holdForPush(s.kin, body, push.grabStart, true);
         motorHeldIn = s.kin;
       }
       stuck = false;
@@ -1984,6 +1984,7 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         moved += step;
         motorMoved = true;
+        push.triedBack = false;
       }
     }
     if (stuck) {
@@ -1996,6 +1997,17 @@ export function setUpInteraction(s: InteractionSetup) {
         // says why, whatever stopped it.
         const at = onScreen(motorPart);
         if (ranInto || !raiseScrub(at.x, at.y)) {
+          // Not before it has tried the other way too: a part that starts at an end, pushed on into it,
+          // stopped there where its first step was a whole one, refused (a first frame of 25 ms or more),
+          // and played where it was shorter and still allowed (the 8810's swinging arm, its row steady
+          // or not by the frame's length alone; gate 757).
+          if (!push.triedBack) {
+            reverseMotor();
+            motorReversed = false;
+            push.triedBack = true;
+            s.onMoved();
+            return;
+          }
           setMotor(-1);
           showMessage(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`, at.x, at.y);
         }

@@ -2631,10 +2631,15 @@ export class Kinematics {
       // input still: the user set the steering, and a roll must not turn it back (the orchestrator's
       // ruling of 2026-12-18). Where the drag can't go so, they're let go, as before. See steeringInput.
       if (this.contactTreads.length > 0 && !this.options.lifted && this.dragRolls()) {
-        const bodies = new Set(this.steeringHeldInRoll(grabbed));
+        const roots = this.steeringRootsInRoll(grabbed);
+        const bodies = new Set([...this.steeringHeldInRoll(grabbed), ...roots]);
         const input = [...this.steeringInput(grabbed), ...bodies].filter((b, i, all) => all.indexOf(b) === i && !this.frozen.has(b) && !this.drag.held.has(b));
         for (const b of input) this.drag.held.add(b);
-        if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
+        for (const b of roots) this.drag.carried.set(b, this.frameOf[b]);
+        if (input.length && !stillPossible()) {
+          for (const b of input) this.drag.held.delete(b);
+          for (const b of roots) this.drag.carried.delete(b);
+        }
         else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
       }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
@@ -2753,6 +2758,18 @@ export class Kinematics {
     if (Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
     return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+  }
+
+  // And the steering's roots (see steeringRoots), each held whole against its model's frame, where the
+  // model has no steering body and no input to hold: the 42063 BMW R 1200 GS's fork (b38, b40), steered
+  // 17.7 degrees with the bike lifted, set down and rolled, went back to 5.8 (0.1 of scrub) in five
+  // frames, though held it rolls round the curve it is set to. Not where the drag works them.
+  steeringRootsInRoll(grabbed: number): number[] {
+    if (Kinematics.steeringBodiesHeld === 'off' || this.mech.rails?.length || this.steeringBodies().size > 0) return [];
+    const roots = this.steeringRoots();
+    if (!roots.length) return [];
+    const driven = this.gearedTo(grabbed, true);
+    return roots.some((b) => b === grabbed || driven.has(b)) ? [] : roots;
   }
 
   steeringInput(grabbed: number): number[] {
@@ -3016,19 +3033,47 @@ export class Kinematics {
   }
   private keptSteeringHung: Set<number> | null = null;
   private steeringAsBuilt(): Set<number> {
-    {
-      // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
-      // cars on its rails, closing the loops, which asks for these again).
-      const now = this.snapshot();
-      this.jointAngles = this.mech.joints.map(() => 0);
-      for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
-      this.updatePoses();
-      try {
-        return this.findSteeringBodies();
-      } finally {
-        this.restore(now);
-      }
+    return this.asBuilt(() => this.findSteeringBodies());
+  }
+  // As built: every joint at 0, every root where it was built (not reset, which sets a layout's
+  // cars on its rails, closing the loops, which asks for these again).
+  private asBuilt<T>(find: () => T): T {
+    const now = this.snapshot();
+    this.jointAngles = this.mech.joints.map(() => 0);
+    for (const root of this.rootPoses.keys()) this.rootPoses.set(root, new Matrix4());
+    this.updatePoses();
+    try {
+      return find();
+    } finally {
+      this.restore(now);
     }
+  }
+
+  // The bodies that steer and turn on no joint of the tree: a fork hung on ball joints alone (the
+  // 42063's, a ball at the frame and one on its suspension arm, its two halves sliding in each other).
+  // findSteeringBodies goes by each body's own joint, so it finds none of them. A root that a ball joint
+  // joins to the rest, no frame, mount or tyre, whose every turn against its frame is down to the tyres'
+  // turning about the upright. Found once, on the model as built, as the steering bodies are.
+  private keptSteeringRoots: number[] | null = null;
+  steeringRoots(): number[] {
+    if (!this.keptSteeringRoots) {
+      const tyred = new Set(this.mech.treads.map((t) => t.body));
+      const balls = new Set(this.mech.joints.flatMap((j) => (j.kind === 'ball' ? [j.bodyA, j.bodyB] : [])));
+      const roots = [...this.rootPoses.keys()].filter((b) => balls.has(b) && this.parentJoint[b] < 0 && !this.frames.includes(b) && !this.mounts.has(b) && !tyred.has(b));
+      this.keptSteeringRoots = roots.length ? this.asBuilt(() => this.findSteeringRoots(roots)) : [];
+    }
+    return this.keptSteeringRoots;
+  }
+  private findSteeringRoots(roots: number[]): number[] {
+    const { motions, headings } = this.headingMotions();
+    if (!headings.length) return [];
+    const most = Math.max(...motions.map((w) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0)));
+    return roots.filter((b) => {
+      const f = this.frameOf[b];
+      const rows = [0, 1, 2].map((k) => motions.map((w) => w[3 * b + k] - w[3 * f + k]));
+      const size = Math.hypot(...rows.flat());
+      return size > 1e-6 * most && Math.hypot(...rows.flatMap((row) => beyond(row, headings))) < 1e-6 * size;
+    });
   }
 
   // The kept steering bodies' parts, to hand to a solver of the mechanism read afresh.
@@ -3047,7 +3092,10 @@ export class Kinematics {
   // tyres it stands on lifted off the ground and not turning on their axles, so that steering
   // doesn't roll them. A model lifted (see Options.lifted) stands on none: its steering is what
   // turns any of its tyres so, as held in the hand.
-  private findSteeringBodies(): Set<number> {
+  // The free motions with each tyre held on what carries it, off the ground and on the springs (each
+  // body's turning), and how fast each tyre turns about the upright against its frame in them, made
+  // orthonormal: what steers does so in these alone.
+  private headingMotions(): { treads: number[]; motions: Float64Array[]; headings: number[][] } {
     const standing = this.options.lifted ? this.mech.treads.map((_, i) => i) : this.contactTreads;
     const treads = [...new Set(standing.map((i) => this.mech.treads[i].body))];
     const [contact, held, toFrame] = [this.contactTreads, this.drag.held, this.drag.heldToFrame];
@@ -3070,7 +3118,6 @@ export class Kinematics {
       [this.scrubNeeded, this.leastScrub, this.slipRows] = [scrubNeeded, leastScrub, slipRows];
       this.springsHeld = false;
     }
-    const axes = this.jointAxes();
     // How fast each tyre turns about the upright against the frame, in each motion; those rows
     // made orthonormal.
     const heading = treads.map((b) => motions.map((w) => { const f = this.frameOf[b]; return DOWN.x * (w[3 * b] - w[3 * f]) + DOWN.y * (w[3 * b + 1] - w[3 * f + 1]) + DOWN.z * (w[3 * b + 2] - w[3 * f + 2]); }));
@@ -3080,6 +3127,12 @@ export class Kinematics {
     // whole heading, and five free bodies counted as steering from a drag's second step on.
     const most = Math.max(0, ...motions.map((w) => w.reduce((m, x) => Math.max(m, Math.abs(x)), 0)));
     const headings = orthonormalize(this.options.freeParts === 'off' ? heading : heading.filter((r) => Math.hypot(...r) > 1e-6 * most));
+    return { treads, motions, headings };
+  }
+
+  private findSteeringBodies(): Set<number> {
+    const { treads, motions, headings } = this.headingMotions();
+    const axes = this.jointAxes();
     const steering = new Set<number>();
     if (headings.length === 0) return steering;
     for (const body of this.order) {
@@ -3089,12 +3142,7 @@ export class Kinematics {
       const rates = motions.map((w) => this.rateIn(w, axes, j));
       const size = Math.hypot(...rates);
       if (size < 1e-6) continue;
-      const left = rates.slice();
-      for (const h of headings) {
-        const d = left.reduce((sum, x, i) => sum + x * h[i], 0);
-        for (let i = 0; i < left.length; i++) left[i] -= d * h[i];
-      }
-      if (Math.hypot(...left) < 1e-6 * size) steering.add(body);
+      if (Math.hypot(...beyond(rates, headings)) < 1e-6 * size) steering.add(body);
     }
     // Not a gear that only idles on the steering: riding on a steering body and carrying none of
     // its own, it turns against its shaft just as the steering does, with the tyres held, but
@@ -8271,7 +8319,13 @@ export class Kinematics {
   // that a search can be reused whether or not holds are being chosen (see jointMotionNearOrigin).
   private motionChoices(joint: number, all: number[][], rate: (z: number[]) => number, size: (z: number[]) => number[], tiers?: Tier[]): { motion: number[] | null; parked: number[] | null } {
     const basis = this.treeBasis();
-    const smallest = (motions: number[][]) => (tiers ? leastTurning(motions, rate, tiers) : smallestTurning(motions, rate, size));
+    // Asked to turn the joint at a rate of 1, one that doesn't is none: where every motion left turns it
+    // only by rounding (4e-17), scaled up by as much it came out as no motion at all, zeros, taken for a
+    // way to go. The step then moved nothing, its joints counted as strayed and were held for the drag,
+    // and what holds the joint was never asked to give way (the 42063 BMW's pistons, at the top dead
+    // centre they are built at, with its fork steered: see turnJointGivingWay).
+    const thatTurns = (z: number[] | null) => (z && Math.abs(rate(z)) > 0.5 ? z : null);
+    const smallest = (motions: number[][]) => thatTurns(tiers ? leastTurning(motions, rate, tiers) : smallestTurning(motions, rate, size));
     // The motions that leave the frame (body 0) where it is: the mixes with no frame part. Where the
     // model stands on a ground body (see groundBody), that body too: what turns neither (a boom, the
     // steering) is parked; what can only slew the superstructure or swing the undercarriage round
@@ -8800,6 +8854,16 @@ export class Kinematics {
 // ---------------------------------------------------------------------------
 // Helpers
 
+
+// What is left of a row beyond what the orthonormal rows `of` reach.
+function beyond(row: number[], of: number[][]): number[] {
+  const left = row.slice();
+  for (const h of of) {
+    const d = left.reduce((sum, x, i) => sum + x * h[i], 0);
+    for (let i = 0; i < left.length; i++) left[i] -= d * h[i];
+  }
+  return left;
+}
 
 // Whether two joints turn about one line (to within half a degree and an LDU, as built).
 function onOneLine(a: Joint, b: Joint): boolean {
