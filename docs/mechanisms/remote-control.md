@@ -4,7 +4,7 @@ The motors are worked from a distance: infrared, a Bluetooth hub or an app. (Pow
 
 First appears in 2007, in [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1): The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket.
 
-Used in 11 of the 186 surveyed sets, by 21 functions. Kinebrick: 9 works, 10 partly, 2 not checked.
+Used in 11 of the 186 surveyed sets, by 21 functions. Kinebrick: 11 works, 8 partly, 2 not checked.
 
 ## By decade
 
@@ -39,8 +39,8 @@ Each detail by the set it first appears in.
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- *IR:* The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (partly)
-- *IR:* The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (partly)
+- *IR:* The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (works)
+- *IR:* The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
 
 **2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
 
