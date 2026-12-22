@@ -9,6 +9,7 @@ State on 22 December 2026: it is not yet in `preview` or `main`. One full run ha
 The branch is `preview` at `5627d5464` with these new files. Of the existing files it changes only `package.json`, which gains the command.
 
 - `.github/workflows/branch-check.yml`: the workflow.
+- `.github/workflows/branch-check-documents.yml`: the workflow for a push of documents alone. It calls the first one without the sets.
 - `scripts/branch-check.ts`: its helper. It splits the sets into shares, finds the sets a branch changes and compares records.
 - `scripts/stored-readings.ts`: the command `npm run readings`, described below.
 - `data/readings/`: the readings that the stored records name, one file a set, 2.9 MB in all.
@@ -27,7 +28,8 @@ Do not delete `claude/branch-checks` until it is merged.
 
 ## What happens after the merge
 
-- **It starts to work at once.** Each push of a branch that holds the workflow starts a run. A push that changes only docs, media, the Markdown files at the top of the repository, `data/decisions.json` or `data/status-history.json` starts none.
+- **It starts to work at once.** Each push of a branch that holds the workflow starts a run. A push that changes only media, `data/decisions.json` or `data/status-history.json` starts none.
+- **A push of documents alone runs the type check and the tests, without the sets.** That is a push that changes only files in `docs` and the Markdown files at the top of the repository. No set's check reads them, but two test files do. Such a push does not stop a check of the sets still going on the branch.
 - **Sets that a change cannot affect are left out.** This is the check's own `--skip`. It reads a set's models again and compares each reading with those made when the set's record was stored.
 - **A set that the branch itself changes is never left out.** That is a set of which the branch changed something since it left `preview`: its file in `data/sets` (its list or its record), its readings, its model file, its errata, or its kept pivots, pins or collisions. A branch that stores a set's new record would otherwise have just that set left out, because the record agrees with the reading. The summary names these sets and holds the record that the branch stores against the one GitHub made. The run fails if a function's result differs. A function with the same result and other figures, more than 0.01 apart, or other words is named.
 - **`[check all]` checks every set.** It works only in the message of the last commit pushed, and only if the push changes a file that the check looks at: a push of an empty commit starts no run. A full run takes about 30 minutes.
@@ -45,7 +47,7 @@ Run `npm run readings` before the commit, on the machine that made the records, 
 
 ## What `main` still needs
 
-`main` needs the workflow, the helper and the test too. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. Until `main` has the workflow, each new branch downloads the 183 set files from the LDraw site on its first run. Only the owner commits to `main`: stage the files there and offer a commit message.
+`main` needs the two workflows, the helper and the test too. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. Until `main` has the workflow, each new branch downloads the 183 set files from the LDraw site on its first run. Only the owner commits to `main`: stage the files there and offer a commit message.
 
 ## What is proved
 

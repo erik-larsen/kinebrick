@@ -24,16 +24,23 @@ name: Check every branch
 on:
   push:
     branches: ['**']
-    # Nothing here can change what the tests or the check find.
+    # Nothing here can change what the function check finds. Tests read some of the documents: a push
+    # of documents alone runs the tests by branch-check-documents.yml.
     paths-ignore: ['docs/**', 'media/**', '*.md', 'data/decisions.json', 'data/status-history.json']
   workflow_dispatch:
+  # By branch-check-documents.yml, with only: tests, to leave out the function check.
+  workflow_call:
+    inputs:
+      only:
+        type: string
 
 permissions:
   contents: read
 
 concurrency:
-  # A newer push to the same branch replaces a run still going.
-  group: branch-check-${{ github.ref }}
+  # A newer push to the same branch replaces a run still going, of the same workflow only: called
+  # from another, `github.workflow` is that one's name.
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -118,7 +125,7 @@ jobs:
   functions:
     name: Function check, share ${{ matrix.share }}
     needs: files
-    if: github.ref_name != 'main'
+    if: github.ref_name != 'main' && inputs.only != 'tests'
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     strategy:
@@ -177,7 +184,7 @@ jobs:
     name: Compare with preview
     needs: [files, functions]
     # Also when a share failed: what the others found is still worth reading.
-    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' }}
+    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' && inputs.only != 'tests' }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:
