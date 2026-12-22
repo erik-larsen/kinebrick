@@ -38,7 +38,8 @@ import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
-import { hangingJoints, loneJoints } from './lone.ts';
+import { type Aside, mayStand, NONE_ASIDE } from './givesWay.ts';
+import { hangingJoints, loneJoints, tieGraph } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
@@ -506,6 +507,7 @@ export interface KinematicsState {
   // valves' levers stand, and a lever's place is in jointAngles. Absent, a restore leaves them as
   // they are.
   airHeld?: [number, number][];
+  aside?: Aside; // the parts that gave way (see mayStand); absent, none
 }
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
@@ -1728,7 +1730,7 @@ export class Kinematics {
   }
 
   // Rebuilds every body's pose from the root poses and joint angles.
-  private updatePoses() {
+  updatePoses() {
     this.basis = null;
     this.basisClose = null;
     this.basisSmall = null;
@@ -5407,6 +5409,27 @@ export class Kinematics {
   // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
   // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
   stopsGivenWay = 0;
+  // The two parts that the last `allowed` found meeting, or null: set by whoever tests the collisions (the
+  // viewer, the function check). Without it nothing gives way (see mayStand).
+  met: (() => [number, number] | null) | null = null;
+  // The parts that gave way where something met them, and how far aside they stand now.
+  aside: Aside = NONE_ASIDE;
+  private hangingKept: Map<number, number> | null = null;
+  // The bodies that only hang: on one revolute joint that turns freely (not stiff, no places it clicks
+  // into), and tied to nothing else (see tieGraph). Each with that joint.
+  hangingParts(): Map<number, number> {
+    if (this.hangingKept) return this.hangingKept;
+    const { from, to, jointOf } = tieGraph(this.mech, this.frames, this.mech.treads.map((t) => t.body));
+    const ties = this.mech.bodies.map(() => 0);
+    for (const b of [...from, ...to]) if (b < ties.length) ties[b]++;
+    const out = new Map<number, number>();
+    this.mech.joints.forEach((j, k) => {
+      const free = j.kind === 'revolute' && !j.stiff && !j.turnPlaces && jointOf.includes(k);
+      const body = this.parentLink(j.bodyB)?.joint === k ? j.bodyB : this.parentLink(j.bodyA)?.joint === k ? j.bodyA : -1;
+      if (free && body > 0 && ties[body] === 1) out.set(body, k);
+    });
+    return (this.hangingKept = out);
+  }
   // How many times the free-parts rule has taken a drag again from where it began (see takeAgainOnce).
   retakes = 0;
   // Told each time the model is put back where it was (see restore): a step undone (halved, wild ahead,
@@ -5437,7 +5460,9 @@ export class Kinematics {
   // the truck at a dead point.)
   private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
-    const asked = allowed ? () => (allowed() ? true : ((refused = true), false)) : undefined;
+    // What only hangs gives way before the step is refused (see mayStand).
+    const from = this.jointAngles[joint];
+    const asked = allowed ? () => (mayStand(this, allowed, joint, from) ? true : ((refused = true), false)) : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
     while (this.drag.heldJoints.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
       // Stopped by `allowed` (a collision, the floor): a part the rule holds may be what meets, turned
@@ -6499,7 +6524,7 @@ export class Kinematics {
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
     for (const [root, pose] of this.rootPoses) roots.set(root, pose.clone());
-    return { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld] };
+    return { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld], aside: this.aside };
   }
 
   // Everything where it was in `state`, the air-held slides too: a drive drops a slide at its end
@@ -6514,6 +6539,7 @@ export class Kinematics {
     this.treadTravel = state.treadTravel.slice();
     this.treadScrub = state.treadScrub.slice();
     if (state.airHeld) this.airHeld = new Map(state.airHeld);
+    this.aside = state.aside ?? NONE_ASIDE;
     this.updatePoses();
     this.onRestore?.();
   }
