@@ -5,12 +5,14 @@ import { Vector3 } from 'three';
 import type { Joint } from '../mechanism.ts';
 import { BALL_LINE } from './shared.ts';
 
+// How near a point or another axle must be to a turning joint's axis to count as on it, in LDU.
+export const AXLE_LINE = 0.1;
+
 // Turning joints whose axes are parallel and all but on one line (within AXLE_LINE) are put on
 // one line, the first one's: a model built by hand may set two half axles a hair apart (an
 // official tractor's are 0.02 LDU apart), and an assembly hung on both (its hitch) would
 // otherwise be held fast, as if on two axles side by side.
 export function lineUpAxles(joints: Joint[]) {
-  const AXLE_LINE = 0.1; // LDU
   const lines: { from: Vector3; dir: Vector3 }[] = [];
   for (const joint of joints) {
     if (joint.kind !== 'revolute') continue;
