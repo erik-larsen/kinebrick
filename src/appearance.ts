@@ -8,8 +8,8 @@
 //                a drag. With Play hints on (playHints), the same glow with Hints off too, but only
 //                while no button is pressed and nothing plays, and the parts of the Mechanisms
 //                card's row under the pointer (rowParts); and faintly, or not at all, the body under
-//                the pointer that wouldn't move (hoverGlow). A yellow or a light part is lit by
-//                being drawn darker (see glowOn)
+//                the pointer that wouldn't move (hoverGlow). On a yellow part the
+//                glow is white, and a white part turns yellowish (see glowOn)
 //   outline      with Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
@@ -32,24 +32,37 @@ const GLOW_STRENGTH = { part: 0.55, body: 0.15, piece: 0.4, carried: 0.12 };
 // The most a change of the glow may take the page, in ms: half a frame at 60 a second.
 export const GLOW_MS = 8;
 export type Glow = keyof typeof GLOW_STRENGTH;
-// A part whose own colour is near the glow's (yellow, white, tan, orange) hardly changes by it. Where
+// A part whose own colour is near the glow's (yellow, white, tan, orange) hardly changes by it: where
 // the glow a part is lit with ('piece') changes none of its red, green and blue by GLOW_SEEN (of 255),
-// each glow is drawn the other way: the part darker, its brightest of the three by GLOW_DARKER, about
-// what the glow changes a dark part by. Seen in the viewer: 34 on the 8258's yellow boom, 94 on dark parts.
+// the part is lit with white light instead, and turns paler. That changes the darkest of the three
+// most: by GLOW_CHANGE, about what the glow changes a dark part by (seen in the viewer: 94), but to
+// no more than PALEST, so that no part looks white. A part too light for that (white, clear, chrome)
+// takes a yellow tint, as under a yellow lamp: its blue goes down by as much.
 const GLOW_SEEN = 60;
-const GLOW_DARKER = { part: 110, body: 54, piece: 94, carried: 48 };
+const GLOW_CHANGE = { part: 110, body: 54, piece: 94, carried: 48 };
+const PALEST = 205;
+const WHITE = new Color(1, 1, 1);
 
 // A colour's red, green and blue as the screen shows them, of 255.
 const shown = (colour: Color) => colour.clone().convertLinearToSRGB().toArray().map((x) => 255 * Math.min(1, x));
+// How much light the screen shows as x, of 255.
+const lightOf = (x: number) => new Color().setRGB(x / 255, 0, 0, SRGBColorSpace).r;
 
-// The colour and the glow's strength that light a part of this colour.
-export function glowOn(colour: Color, glow: Glow): { colour: Color; strength: number } {
+// What lights a part of this colour: the colour it is drawn in, and the light it gives off.
+export function glowOn(colour: Color, glow: Glow): { colour: Color; light: Color; strength: number } {
   const own = shown(colour);
   const lit = shown(colour.clone().add(HOVER_GLOW.clone().multiplyScalar(GLOW_STRENGTH.piece)));
-  if (Math.max(...own.map((x, k) => lit[k] - x)) >= GLOW_SEEN) return { colour: colour.clone(), strength: GLOW_STRENGTH[glow] };
-  const top = Math.max(...own);
-  const darker = own.map((x) => (x * (top - GLOW_DARKER[glow])) / top / 255);
-  return { colour: new Color().setRGB(darker[0], darker[1], darker[2], SRGBColorSpace), strength: 0 };
+  if (Math.max(...own.map((x, k) => lit[k] - x)) >= GLOW_SEEN) return { colour: colour.clone(), light: HOVER_GLOW, strength: GLOW_STRENGTH[glow] };
+  const darkest = Math.min(...own);
+  const room = PALEST - darkest;
+  if (room >= GLOW_SEEN) {
+    // Where PALEST holds the strong glow back, the faint one is held back in proportion.
+    const change = Math.min(room, (GLOW_CHANGE[glow] * Math.min(room, GLOW_CHANGE.piece)) / GLOW_CHANGE.piece);
+    return { colour: colour.clone(), light: WHITE, strength: lightOf(darkest + change) - lightOf(darkest) };
+  }
+  const [red, green, blue] = own;
+  const less = GLOW_CHANGE[glow];
+  return { colour: new Color().setRGB(red / 255, (green - less / 7) / 255, (blue - less) / 255, SRGBColorSpace), light: WHITE, strength: 0 };
 }
 // How solid a part outside the drivetrain focus is drawn.
 const FADED_OPACITY = 0.12;
@@ -234,9 +247,9 @@ export class Appearance {
     let copy = this.glowCache.get(key);
     if (!copy) {
       const lit = material.clone();
-      const { colour, strength } = glowOn(material.color, glow);
+      const { colour, light, strength } = glowOn(material.color, glow);
       lit.color = colour;
-      lit.emissive = HOVER_GLOW;
+      lit.emissive = light;
       lit.emissiveIntensity = strength;
       copy = lit;
       this.glowCache.set(key, copy);

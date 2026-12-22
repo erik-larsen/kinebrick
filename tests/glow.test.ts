@@ -5,7 +5,7 @@
 // one. Without the feel, the glow is as before: the part brightly, the rest of its body faintly.
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { BoxGeometry, Color, Mesh, MeshStandardMaterial, Object3D } from 'three';
+import { BoxGeometry, Color, Mesh, MeshStandardMaterial, Object3D, SRGBColorSpace } from 'three';
 import { Appearance, glowOn } from '../src/appearance.ts';
 
 // Eight parts: 0 and 1 the frame; 2 and 3 a door on a hinge (body 1); 4 a gear on the door's far
@@ -190,30 +190,43 @@ describe('the glow on the colours the packed sets use', () => {
       if (used.has(code) && code !== '16' && code !== '24') colours.set(name, value);
     }
   }
-  const glowing = new Color(0xffd23f);
   const rgb = (c: Color) => c.clone().convertLinearToSRGB().toArray().map((x) => 255 * Math.min(1, x));
-  // The most any of a colour's red, green and blue changes when it is lit, and which way.
-  function change(value: string, glow: 'piece' | 'carried') {
-    const own = new Color(value);
-    const { colour, strength } = glowOn(own, glow);
-    const lit = rgb(colour.add(glowing.clone().multiplyScalar(strength)));
-    return rgb(own).map((x, k) => lit[k] - x).reduce((most, x) => (Math.abs(x) > Math.abs(most) ? x : most), 0);
-  }
+  const lit = (own: Color, glow: 'piece' | 'carried') => {
+    const { colour, light, strength } = glowOn(own, glow);
+    return rgb(colour.add(light.clone().multiplyScalar(strength)));
+  };
+  // The most any of a colour's red, green and blue changes when it is lit.
+  const change = (own: Color, glow: 'piece' | 'carried') => Math.max(...rgb(own).map((x, k) => Math.abs(lit(own, glow)[k] - x)));
 
-  it('changes every one of them enough to be seen', () => {
+  it('changes every one of them, and any other colour, by 60 of 255 or more, and the faint glow by less', () => {
     expect(colours.size).toBeGreaterThan(30);
-    for (const [name, value] of colours) {
-      expect(Math.abs(change(value, 'piece')), name).toBeGreaterThanOrEqual(59.5);
-      expect(Math.abs(change(value, 'carried')), name).toBeGreaterThanOrEqual(20);
-      expect(Math.abs(change(value, 'carried')), name).toBeLessThan(Math.abs(change(value, 'piece')));
-      expect(Math.sign(change(value, 'carried')), name).toBe(Math.sign(change(value, 'piece')));
+    const all = [...colours].map(([name, value]) => ({ name, own: new Color(value) }));
+    for (let r = 0; r <= 255; r += 15) for (let g = 0; g <= 255; g += 15) for (let b = 0; b <= 255; b += 15) {
+      all.push({ name: `${r} ${g} ${b}`, own: new Color().setRGB(r / 255, g / 255, b / 255, SRGBColorSpace) });
+    }
+    for (const { name, own } of all) {
+      const strong = change(own, 'piece');
+      const faint = change(own, 'carried');
+      expect(strong, name).toBeGreaterThanOrEqual(59.99);
+      expect(faint, name).toBeGreaterThanOrEqual(20);
+      expect(faint / strong, name).toBeLessThan(0.65);
     }
   });
 
-  it('makes yellow and light parts darker, by as much as it lightens a dark one, and the others lighter', () => {
-    const darker = [...colours].filter(([, value]) => change(value, 'piece') < 0).map(([name]) => name);
-    expect(darker).toEqual(expect.arrayContaining(['Yellow', 'White', 'Tan', 'Orange']));
-    for (const name of ['Black', 'Red', 'Blue', 'Light_Bluish_Grey', 'Dark_Bluish_Grey']) expect(darker).not.toContain(name);
-    expect(change(colours.get('Yellow')!, 'piece')).toBeCloseTo(-94, 0);
+  it('makes yellow, orange, gold and tan paler, but never near white, and gives white a yellow tint', () => {
+    const of = (name: string) => new Color(colours.get(name)!);
+    for (const name of ['Yellow', 'Trans_Yellow', 'Orange', 'Metallic_Gold', 'Chrome_Gold', 'Tan']) {
+      const own = rgb(of(name));
+      const now = lit(of(name), 'piece');
+      now.forEach((x, k) => expect(x, name).toBeGreaterThanOrEqual(own[k] - 0.01)); // lighter, as a dark part is
+      expect(Math.min(...now), name).toBeLessThanOrEqual(205.01);
+      expect(change(of(name), 'carried') / change(of(name), 'piece'), name).toBeCloseTo(48 / 94, 2);
+    }
+    expect(change(of('Yellow'), 'piece')).toBeCloseTo(94, 0);
+    for (const name of ['White', 'Trans_Clear', 'Chrome_Silver']) {
+      const [r, g, b] = lit(of(name), 'piece');
+      expect(r, name).toBeGreaterThan(g);
+      expect(g - b, name).toBeGreaterThan(60);
+    }
   });
 });
