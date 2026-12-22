@@ -1,0 +1,54 @@
+# Runs the type check and all the tests, but not the function check of the sets, when a push changes
+# only documents. The workflow "Check every branch" (branch-check.yml) leaves such a push out, as no
+# set's check reads a document; but tests do: that the pages in docs/mechanisms and the README's
+# table of sets are up to date.
+#
+# A workflow of its own, not a part of that one, so that a push of documents doesn't take the place
+# of a check of the sets still going on the same branch.
+name: Check a push of documents
+
+on:
+  push:
+    branches: ['**', '!main']
+    paths: ['docs/**', '*.md']
+
+permissions:
+  contents: read
+
+jobs:
+  what:
+    name: Only documents?
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 5
+    outputs:
+      only: ${{ steps.what.outputs.only }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - name: Whether anything else changed, which the other workflow checks
+        id: what
+        env:
+          BEFORE: ${{ github.event.before }}
+          BRANCH: ${{ github.ref_name }}
+        # The paths left out are those that branch-check.yml ignores. In doubt, the tests are run.
+        run: |
+          if [[ "$BEFORE" =~ ^0+$ ]]; then
+            # A new branch: against the commit before the first that no other branch has.
+            first=$(git rev-list --topo-order --reverse HEAD --not --exclude="origin/$BRANCH" --remotes=origin | head -1 || true)
+            BEFORE=${first:+$first^}
+          fi
+          only=true
+          if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}"; then
+            git diff --quiet "$BEFORE" HEAD -- . ':(exclude)docs' ':(exclude)media' ':(exclude,glob)*.md' ':(exclude)data/decisions.json' ':(exclude)data/status-history.json' || only=false
+          fi
+          echo "Only documents: $only"
+          echo "only=$only" >> "$GITHUB_OUTPUT"
+
+  check:
+    name: Without the sets
+    needs: what
+    if: needs.what.outputs.only == 'true'
+    uses: ./.github/workflows/branch-check.yml
+    with:
+      only: tests

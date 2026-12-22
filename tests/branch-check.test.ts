@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apart, detailTable, largestGap, shareOut } from '../scripts/branch-check.ts';
+import { againstStored, apart, changedSets, detailTable, largestGap, shareOut } from '../scripts/branch-check.ts';
 
 describe('shareOut, the sets split over machines', () => {
   it('gives each share about the same work, every set in one share', () => {
@@ -62,5 +62,46 @@ describe('detailTable, the functions with the same result and other details', ()
 
   it('counts those past the most it names', () => {
     expect(detailTable(details, 1).split('\n').slice(2)).toEqual(['| 42076-1 | 2 | 12 | yes |', '', 'And 3 more.']);
+  });
+});
+
+describe('changedSets, the sets a branch itself changes', () => {
+  const sets = [
+    { name: '8416-1', models: ['omr/8416-1 Forklift.mpd'], readings: 'abc' },
+    { name: '42072-1', models: ['omr/42072-1 WHACK!.mpd'], readings: 'def' },
+    { name: '858-1', models: ['models/858-Auto Engines-V-6 Engine.mpd', 'models/858-Auto Engines-Boxer Engine.mpd'] },
+  ];
+
+  it('are those with a changed file of their own, each kind of file by itself', () => {
+    const files = ['data/sets/8416-1.json', 'data/readings/abc.json.gz', 'omr/8416-1 Forklift.mpd', 'data/errata/8416-1.json', 'data/pivots/8416-1 Forklift.json', 'data/pins/8416-1 Forklift.json', 'data/collisions/8416-1 Forklift.json'];
+    for (const file of files) expect(changedSets([file], sets), file).toEqual(['8416-1']);
+  });
+
+  it('take in a set by any of its models', () => {
+    expect(changedSets(['models/858-Auto Engines-Boxer Engine.mpd', 'data/sets/42072-1.json'], sets)).toEqual(['42072-1', '858-1']);
+  });
+
+  it('leave out the others: the code, what all sets share, and readings no record names', () => {
+    expect(changedSets(['src/kinematics.ts', 'data/roles.json', 'data/collisions/library.json', 'data/readings/undefined0.json.gz', 'data/sets/416-1.json'], sets)).toEqual([]);
+  });
+});
+
+describe('againstStored, the record a branch stores held against the one just made', () => {
+  it('finds nothing in the same record, whatever the run took and within rounding', () => {
+    expect(againstStored('8416-1', [{ result: 'works', turned: [1.5], seconds: 3 } as never], [{ result: 'works', turned: [1.51], seconds: 9 } as never])).toEqual({ results: [], details: [] });
+  });
+
+  it('names a function whose result differs, or that only one of them has', () => {
+    expect(againstStored('8416-1', [{ result: 'works' }, { result: 'works' }], [{ result: 'partly' }]).results).toEqual(['| 8416-1 | 1 | works | partly |', '| 8416-1 | 2 | works | not there |']);
+  });
+
+  it('names a function with the same result and other figures or words apart from its result', () => {
+    expect(againstStored('8416-1', [{ result: 'partly', turned: [1.5] } as never, { result: 'no', cause: 'loose-part' } as never], [{ result: 'partly', turned: [0.17] } as never, { result: 'no', cause: 'not-driven' } as never])).toEqual({
+      results: [],
+      details: [
+        { set: '8416-1', number: 1, gap: 1.33, more: false },
+        { set: '8416-1', number: 2, gap: 0, more: true },
+      ],
+    });
   });
 });
