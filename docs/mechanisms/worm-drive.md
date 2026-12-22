@@ -4,7 +4,7 @@ A worm turns a gear, slowly, and holds it where it's left. (Drivetrain.)
 
 First appears in 1986, in [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor): The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.
 
-Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 58 works, 23 partly, 2 skipped.
+Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 57 works, 24 partly, 2 skipped.
 
 ## By decade
 
@@ -58,21 +58,21 @@ Each detail by the set it first appears in.
 
 **1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
 
-- One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (partly)
-- The other handwheel at the back of the counter-jib swings the arm that hangs from the jib's tip: its worm turns a 24-tooth gear on an 8-long axle, whose two levers push a Flex System cable to a crank on the jib's pivot, and from there a long cable along the jib pushes the lever at the top of the arm, swinging the arm (and the hook hanging from it) in and out. (partly)
+- One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
+- The other handwheel at the back of the counter-jib swings the arm that hangs from the jib's tip: its worm turns a 24-tooth gear on an 8-long axle, whose two levers push a Flex System cable to a crank on the jib's pivot, and from there a long cable along the jib pushes the lever at the top of the arm, swinging the arm (and the hook hanging from it) in and out. (works)
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
 - The small crank low on the right side retracts and lowers the landing gear: a worm turns the long shaft under the floor, which swings the nose wheel's leg through a bevel pair at the front and the two main wheels' legs through a crown gear on the rear axle. (works)
 - The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (partly)
 
-**1992, [8828 Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8828-1)**
+**1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**
 
 - The crank on the right side raises and lowers the loader arms with the bucket: it turns a worm, which turns a 24-tooth gear and, through a pair of bevel gears, a cross axle under the front of the chassis; two arms on that axle push the black arms up through a pair of black links. (works)
 
 **2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
 
-- The crank at the back raises and lowers the forks: through a 20- and a 12-tooth double bevel gear and a pair of 16-tooth gears it turns a long shaft forward under the cab, then bevel gears and two universal joints carry the drive up the mast to a worm, which turns a 24-tooth crown gear on a cross axle whose two 16-tooth gears climb the racks on the inner mast. The inner mast rises, and strings over the pulleys at its top lift the fork carriage up it at the same time. (works)
+- The crank at the back raises and lowers the forks: through a 20- and a 12-tooth double bevel gear and a pair of 16-tooth gears it turns a long shaft forward under the cab, then bevel gears and two universal joints carry the drive up the mast to a worm, which turns a 24-tooth crown gear on a cross axle whose two 16-tooth gears climb the racks on the inner mast. The inner mast rises, and strings over the pulleys at its top lift the fork carriage up it at the same time. (partly)
 
 **2005, [8418 Mini Loader](https://erik-larsen.github.io/kinebrick/?model=8418-1%20Mini%20Loader)**
 
@@ -211,7 +211,7 @@ Each detail by the set it first appears in.
 
 **2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
 
-- With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (works)
+- With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (partly)
 
 **2017, [42060 Roadwork Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42060-1)**
 
@@ -255,7 +255,7 @@ Each detail by the set it first appears in.
 
 **2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1)**
 
-- The 12 tooth gear on the end of the long axle at the back of the boom's mount raises and lowers the boom: a worm on that axle turns the 24 tooth gear on the boom's pivot, and holds the boom wherever it's left. (works)
+- The 12 tooth gear on the end of the long axle at the back of the boom's mount raises and lowers the boom: a worm on that axle turns the 24 tooth gear on the boom's pivot, and holds the boom wherever it's left. (partly)
 
 **2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
 

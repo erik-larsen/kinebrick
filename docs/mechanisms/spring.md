@@ -23,7 +23,7 @@ Each detail by the set it first appears in.
 | suspension | 1981, [8845 Dune Buggy](https://erik-larsen.github.io/kinebrick/?model=8845-Dune%20Buggy) | 42 |
 | cultivator tines | 1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor) | 1 |
 | stand | 1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) | 1 |
-| landing gear | 1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1) | 1 |
+| landing gear | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
 | roll cage | 1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery) | 1 |
 | head | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
 | arms | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
@@ -76,7 +76,7 @@ Each detail by the set it first appears in.
 - *suspension:* The shock absorbers' springs, two front and two rear, hold the bike up and push the wheels back down. (skipped)
 - *stand:* Two rubber bands between the stand's levers and two dark levers on the frame hold the stand up or down. (skipped)
 
-**1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
+**1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
 
 - *landing gear:* The shock absorber's spring holds the main landing gear down and springs it back. (skipped)
 

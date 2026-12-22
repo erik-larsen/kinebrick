@@ -4,7 +4,7 @@ One arm carries the rear wheel, both rear wheels or the whole rear unit, pivotin
 
 First appears in 1988, in [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster): The rear wheels ride on a swinging arm: two 1x6 bricks pivot on the long axle under the seat and are joined at the back by an axle that pushes the shock absorber up against the roll bar, so the back wheels can rise and fall together.
 
-Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 13 works, 2 partly, 1 no.
+Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 12 works, 2 partly, 2 no.
 
 ## By decade
 
@@ -20,8 +20,8 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | rear | 1988, [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster) | 11 |
-| main landing gear | 1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1) | 1 |
-| rear end | 1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1) | 1 |
+| main landing gear | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
+| rear end | 1998, [8209 Future F1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8209-1) | 1 |
 | rear axle | 2018, [42075 First Responder](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42075-1) | 2 |
 | rear unit | 2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1) | 1 |
 
@@ -47,13 +47,13 @@ Each detail by the set it first appears in.
 
 - *rear:* The rear wheel rides on a swinging arm: a 1x10 brick and a triangular liftarm on each side pivot on the 8-long axle that carries the chain's front gear, and two long shock absorbers run from the rear of the arm up to an axle under the seat, so the rear wheel can rise and fall while the chain stays taut. (partly)
 
-**1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
+**1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
 
 - *main landing gear:* The main landing gear is sprung: the two legs swing together on their pivots, joined by a cross axle under the fuselage, and the shock absorber between that axle and the fuselage shortens as they swing. (works)
 
-**1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1)**
+**1998, [8209 Future F1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8209-1)**
 
-- *rear end:* The rear end is sprung: the rear wheels, the dark 5-hole side beams they hang on and the rear wing on its two red L-shaped uprights swing together on the two half pins at the front of those side beams, where they meet the cockpit's L-frames; as the rear swings, the shock absorber between the bottom of the wing uprights and the top of the cockpit's L-frames slides in and out. (works)
+- *rear end:* The rear end is sprung: the rear wheels, the dark 5-hole side beams they hang on and the rear wing on its two red L-shaped uprights swing together on the two half pins at the front of those side beams, where they meet the cockpit's L-frames; as the rear swings, the shock absorber between the bottom of the wing uprights and the top of the cockpit's L-frames slides in and out. (no)
 
 **2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 

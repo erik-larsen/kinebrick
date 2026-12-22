@@ -105,7 +105,7 @@
           "p11 3705",
           "p469 2876"
         ],
-        "note": "Unsure whether the holder p462 2908 stays still while the rotor spins above it on the ball, or turns with it."
+        "note": "Unsure whether the holder p462 2908 stays still while the rotor spins above it on the ball, or turns with it. The first cable (p149 to p151) goes round a quarter turn, and a cable that is bent passes no push here, so the bellcrank and the holder stay still."
       },
       {
         "does": "Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder.",
@@ -114,16 +114,16 @@
           "crank-and-link"
         ],
         "source": "book: steps 1-6 (shaft with toggle joints and ball arm), 13 and 16 (stick and second cable), 26 (rotor holder); cover arrows at the blade tips. Which way of the stick works which cable is inferred from the model",
-        "control": "p159 3705",
+        "control": "p11 3705",
         "moves": [
-          "p11 3705",
           "p27 2736",
           "p462 2908"
         ],
         "stays": [
           "p38 2736 against p11 3705",
           "p469 2876"
-        ]
+        ],
+        "note": "The control is the long shaft p11: the stick p159 can only tip fore and aft on its own hinge (function 5), and pushed left or right it carries the shaft round with it."
       },
       {
         "does": "A pawl rests on the winch crank's 16-tooth gear, so the hook stays where it is wound to.",
@@ -155,13 +155,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "6241107b1",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 10,
+    "date": "2026-12-22",
+    "seconds": 4,
     "counts": {
-      "partly": 4,
-      "works": 3,
+      "partly": 3,
+      "works": 4,
       "skipped": 1
     },
     "loose": [
@@ -215,15 +215,15 @@
           {
             "p460 2906": [
               1,
-              1.18e-13
+              1.08e-13
             ],
             "p372 3707": [
               1.71,
-              9.33e-13
+              7.43e-13
             ],
             "p490 2711": [
               1.71,
-              1.07e-12
+              1.05e-12
             ],
             "p408 2738": [
               0,
@@ -271,7 +271,7 @@
         ],
         "cause": "loose-part",
         "detail": "p460 2906",
-        "seconds": 1.6
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -317,7 +317,7 @@
             ],
             "p193 3706": [
               5.62e-8,
-              2.07e-14
+              1.98e-14
             ],
             "p408 2738": [
               5.62e-8,
@@ -372,7 +372,7 @@
             0.5
           ]
         ],
-        "seconds": 1.2
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -386,7 +386,7 @@
           {
             "p193 3706": [
               1,
-              1.01e-13
+              1.03e-13
             ],
             "p468 70278 against p408 2738": [
               0,
@@ -427,7 +427,7 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -496,7 +496,7 @@
         ],
         "cause": "not-driven",
         "detail": "p242 3705",
-        "seconds": 0.4
+        "seconds": 0.1
       },
       {
         "result": "partly",
@@ -592,45 +592,33 @@
             0.4
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.37,
-            -0.4
+            0.73,
+            -0.9
           ]
-        ],
-        "still": [
-          "p11 3705",
-          "p27 2736",
-          "p462 2908"
-        ],
-        "moved": [
-          "p38 2736 against p11 3705"
         ],
         "rates": [
           {
-            "p11 3705": [
-              0,
-              0
-            ],
             "p27 2736": [
-              0,
-              0
+              1,
+              8
             ],
             "p462 2908": [
-              0,
-              0
+              0.448,
+              0.000272
             ],
             "p38 2736 against p11 3705": [
-              1,
-              30
+              1.4e-7,
+              1.66e-13
             ],
             "p469 2876": [
               0,
-              0
+              9.16e-51
             ]
           }
         ],
@@ -664,30 +652,25 @@
             "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p11 3705",
         "collisionStops": [
           [
             0,
             1,
-            31,
+            46,
             149,
-            0.37,
-            0.37
+            0.73,
+            0.73
           ],
           [
             0,
             -1,
-            36,
-            264,
-            0.4,
-            0.4
+            46,
+            159,
+            0.9,
+            0.9
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -809,16 +792,16 @@
           [],
           []
         ],
-        "seconds": 3.6
+        "seconds": 1.4
       }
     ],
-    "peak": 634,
+    "peak": 639,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3114da3c96feb83c55daafd32c6f7e849e36f4f364ae63a40499121a45a07b45"
+      "readings": "33927d6f3837908b7ed1a8491a54972d9fe375eb7d8b0b4bf73ab1f32fcea1bb"
     }
   }
 }

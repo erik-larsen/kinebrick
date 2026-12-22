@@ -166,11 +166,11 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own axle pin; there's no drive. (works)
 
-**1992, [8828 Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8828-1)**
+**1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**
 
 - The four wheels roll freely; nothing drives them. The front wheels are on fixed pins, the rear wheels on the steering arms. (works)
 
-**1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
+**1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
 
 - The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering. (works)
 
