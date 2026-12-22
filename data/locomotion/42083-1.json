@@ -1,11 +1,11 @@
 {
   "set": "42083-1",
-  "commit": "11e0a0b28",
-  "date": "2026-12-19T23:36:21.500Z",
-  "load": 4.3,
+  "commit": "a26bbaf7f",
+  "date": "2026-12-22T00:47:33.612Z",
+  "load": 15.1,
   "model": "42083-1 Bugatti Chiron",
   "opened": "file",
-  "loadSeconds": 3.3,
+  "loadSeconds": 3.8,
   "ground": {
     "wheels": [
       3517,
@@ -48,7 +48,7 @@
     "part": 3517,
     "wheelTurned": 13.7,
     "caughtUp": true,
-    "travel": 1393.6,
+    "travel": 1393.7,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +59,13 @@
   "motor": {
     "part": 3517,
     "started": true,
-    "seconds": 5.9,
+    "seconds": 7.7,
     "verdict": "passes",
     "tread": 3523,
-    "rolled": 685.7,
+    "rolled": 705.6,
     "turn": 640.9,
-    "travel": 685.7,
-    "least": 514.3,
+    "travel": 705.6,
+    "least": 529.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,18 +78,36 @@
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at b08b6b578"
+      "notPlayed": "turned no ground wheel at 11e0a0b28"
+    },
+    {
+      "name": "Piston engine: W16",
+      "drives": true,
+      "seconds": 2.5,
+      "verdict": "passes",
+      "tread": 3520,
+      "rolled": 375.7,
+      "halfTurn": 320.5,
+      "travel": 375.7,
+      "least": 281.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Differential",
       "drives": true,
-      "seconds": 1.6,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 3523,
-      "rolled": 329.9,
+      "rolled": 322.4,
       "halfTurn": 320.5,
-      "travel": 329.9,
-      "least": 247.4,
+      "travel": 322.4,
+      "least": 241.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,10 +119,14 @@
     {
       "name": "Hinge: doors",
       "drives": false,
-      "notPlayed": "turned no ground wheel at b08b6b578"
+      "notPlayed": "turned no ground wheel at 11e0a0b28"
+    },
+    {
+      "name": "Function selector: drive, neutral, reverse",
+      "drives": false
     }
   ],
-  "seconds": 134.2,
+  "seconds": 171.1,
   "passes": true,
   "fails": []
 }

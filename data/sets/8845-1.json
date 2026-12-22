@@ -61,7 +61,17 @@
           "spring: suspension"
         ],
         "source": "book: step 9; back cover photo",
-        "skip": "only matters under load; the arms' swing is the function above"
+        "control": [
+          "p0 3702",
+          "p1 3702"
+        ],
+        "lifted": true,
+        "moves": [
+          "p106 4254 against p105 4255",
+          "p104 4254 against p103 4255"
+        ],
+        "springBack": true,
+        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two trailing arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
       },
       {
         "does": "Pushed along, all four wheels roll freely: the front ones on axle pins in the steering arms, the rear ones on axles in the trailing arms.",
@@ -93,11 +103,10 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
     "date": "2026-12-21",
-    "seconds": 4,
+    "seconds": 6,
     "counts": {
       "no": 1,
       "works": 3,
@@ -136,7 +145,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -272,7 +281,7 @@
             "p103 4255 against p104 4254"
           ]
         ],
-        "seconds": 0.6
+        "seconds": 1
       },
       {
         "result": "skipped",
@@ -394,20 +403,20 @@
           [],
           []
         ],
-        "seconds": 1.2
+        "seconds": 2
       },
       {
         "result": "works",
-        "seconds": 1.3
+        "seconds": 2.2
       }
     ],
-    "peak": 356,
+    "peak": 342,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "96f49fa1ee362be7d458fe1e272b10b020c8c98967f7b68dc89a44883875ed5c"
+      "readings": "e7307f8371e9a85a08df450d84e5b1fd81ed11b44ad7b46f9c2610fe7e59a5fb"
     }
   }
 }

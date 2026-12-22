@@ -114,13 +114,12 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "f11e91838",
+    "commit": "3d83638ab",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 9,
+    "seconds": 7,
     "counts": {
-      "works": 8,
-      "partly": 1
+      "works": 9
     },
     "loose": [],
     "functions": [
@@ -209,7 +208,7 @@
             0.1
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -386,21 +385,18 @@
         "seconds": 0.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0,
-            -0.8
+            1.5,
+            -0.03
           ]
-        ],
-        "still": [
-          "p80 4275b against p81 4531"
         ],
         "rates": [
           {
             "p80 4275b against p81 4531": [
-              0,
-              0
+              1,
+              30.3
             ],
             "p51 3665a": [
               0,
@@ -437,32 +433,34 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
-        "judged": [
-          0
+        "freed": 2,
+        "shiftPressed": [
+          80,
+          81
         ],
-        "cause": "part-fixed",
-        "detail": "p80 4275b against p81 4531",
         "collisionStops": [
           [
             0,
-            1,
-            91,
-            102,
-            0,
-            0
-          ],
-          [
-            0,
             -1,
-            96,
-            158,
-            0.8,
-            0.8
+            77,
+            83,
+            0.03,
+            0.03
           ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p80 4275b",
+            "for": "p80 4275b"
+          },
+          {
+            "pin": "p81 4531",
+            "for": "p80 4275b"
+          }
         ],
         "seconds": 0.1
       },
@@ -599,7 +597,7 @@
             "for": "p140 2873 against p139 4315"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -734,16 +732,16 @@
             "for": "p154 2923 against p153 4531"
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       }
     ],
-    "peak": 449,
+    "peak": 534,
     "replay": {
-      "code": "43a86716a4cb48247fb5e7ac6c4eca88c3f46b9f1e8ee10e08c245f01e419321",
+      "code": "9955a0c45e44cfe069f896148b0b6c8a70734f4a9a1de58a90f889eea3fc6bf2",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "66a25bde1afa28b1ca87d0976ba47e868a0cb7b32b4b90da1d6681231f22a5c4"
+      "readings": "98fb2f88ace3317252fa189cbaf240613a9dadb4059d46f0e59cb5435e27c8fd"
     }
   }
 }
