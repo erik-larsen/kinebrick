@@ -688,6 +688,13 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42110-1](#42110-1-front-driver-at-z-minus-177-on-its-hub-axis) | front-driver-at-z-minus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 -177.81 | Signed off by Erik, 2026-11-18 |
 | [42110-1](#42110-1-front-driver-at-z-plus-177-on-its-hub-axis) | front-driver-at-z-plus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 177.81 | Signed off by Erik, 2026-11-18 |
+| [42110-1](#42110-1-forward-ring-extension-against-its-gear) | forward-ring-extension-against-its-gear | moves `35186.dat` (in `42110 - frontgearbox.ldr`) to -30 -80 -60 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-hub-at-x-plus-203-as-at-the-front) | rear-hub-at-x-plus-203-as-at-the-front | moves `42110 - 92909.dat` (in `42110 - rearaxle.ldr`) to 207.81 20.812 0 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-hub-at-x-minus-203-as-at-the-front) | rear-hub-at-x-minus-203-as-at-the-front | moves `42110 - 92909.dat` (in `42110 - rearaxle.ldr`) to -207.81 20.812 0 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-rim-at-x-plus-203-with-its-hub) | rear-rim-at-x-plus-203-with-its-hub | moves `42110 - 49294.dat` (in `42110 - chassis.ldr`) to 207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-tyre-at-x-plus-203-with-its-hub) | rear-tyre-at-x-plus-203-with-its-hub | moves `56907.dat` (in `42110 - chassis.ldr`) to 207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-tyre-at-x-minus-203-with-its-hub) | rear-tyre-at-x-minus-203-with-its-hub | moves `56907.dat` (in `42110 - chassis.ldr`) to -207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-rim-at-x-minus-203-with-its-hub) | rear-rim-at-x-minus-203-with-its-hub | moves `42110 - 49294.dat` (in `42110 - chassis.ldr`) to -207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
@@ -4079,6 +4086,104 @@ In `42110 - frontaxle.ldr`, the line
 ```
 
 is read with its part at -40 -17.188 177.81.
+
+### 42110-1: forward-ring-extension-against-its-gear
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The gearbox has two driving rings 18947, each with a yellow extension 35186 between it and the clutch gear on its far side. The extension of the HI-LO ring (p326) stands 40 LDU from its ring and 20 from its gear, against it. The D-N-R ring's (p334) stands 30 from its ring p330 and 30 from its gear p335 18946, a gap of 10, so it is joined to the shaft and to no gear, and the ring locks nothing on that side: with Drive selected the engine turns no wheel. The booklet pushes the gear and the extension onto the axle together (page 132, step 235, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=132). Moved 10 LDU against the gear, as its twin stands.
+
+In `42110 - frontgearbox.ldr` (p334 35186), the line
+
+```
+1 14 -30 -80 -50 1 0 0 0 1 0 0 0 1 35186.dat
+```
+
+is read with its part at -30 -80 -60.
+
+### 42110-1: rear-hub-at-x-plus-203-as-at-the-front
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rear wheel hub p512 (92909) on the +x side stands 26.00 LDU from its knuckle p509 (23801) along the wheel's axis; the same two parts at the front stand 30.00 apart, left and right (207.81 against 177.81). The booklet puts them together alike, the hub pushed fully in (page 16, step 20, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=16; page 19, step 24, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=19). Drawn 4 LDU too far in, the hub does not meet the drive shaft's outer joint (32494), so the shaft turns free, the centre differential gives way to it, and pushing the car in Drive does not turn the engine (function 3). Moved 4 LDU outward, to stand as at the front. No pair of near parts comes or goes.
+
+In `42110 - rearaxle.ldr` (p512 42110 - 92909), the line
+
+```
+1 72 203.81 20.812 0 0 0 -1 0 1 0 1 0 0 42110 - 92909.dat
+```
+
+is read with its part at 207.81 20.812 0.
+
+### 42110-1: rear-hub-at-x-minus-203-as-at-the-front
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rear wheel hub p519 (92909) on the -x side stands 26.00 LDU from its knuckle p516 (23801) along the wheel's axis; the same two parts at the front stand 30.00 apart, left and right (207.81 against 177.81). The booklet puts them together alike, the hub pushed fully in (page 16, step 20, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=16; page 19, step 24, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=19). Drawn 4 LDU too far in, the hub does not meet the drive shaft's outer joint (32494), so the shaft turns free, the centre differential gives way to it, and pushing the car in Drive does not turn the engine (function 3). Moved 4 LDU outward, to stand as at the front. No pair of near parts comes or goes.
+
+In `42110 - rearaxle.ldr` (p519 42110 - 92909), the line
+
+```
+1 72 -203.81 20.812 0 0 0 1 0 1 0 -1 0 0 42110 - 92909.dat
+```
+
+is read with its part at -207.81 20.812 0.
+
+### 42110-1: rear-rim-at-x-plus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rim on the rear hub p512, moved 4 LDU outward with it (see rear-hub-at-x-plus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2608 42110 - 49294), the line
+
+```
+1 0 203.81 -19.188 -100 0 0 -1 0 -1 0 -1 0 0 42110 - 49294.dat
+```
+
+is read with its part at 207.81 -19.188 -100.
+
+### 42110-1: rear-tyre-at-x-plus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The tyre on the rear hub p512, moved 4 LDU outward with it (see rear-hub-at-x-plus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2609 56907), the line
+
+```
+1 256 203.81 -19.188 -100 0 0 -1 0 -1 0 -1 0 0 56907.dat
+```
+
+is read with its part at 207.81 -19.188 -100.
+
+### 42110-1: rear-tyre-at-x-minus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The tyre on the rear hub p519, moved 4 LDU outward with it (see rear-hub-at-x-minus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2610 56907), the line
+
+```
+1 256 -203.81 -19.188 -100 0 0 1 0 -1 0 1 0 0 56907.dat
+```
+
+is read with its part at -207.81 -19.188 -100.
+
+### 42110-1: rear-rim-at-x-minus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rim on the rear hub p519, moved 4 LDU outward with it (see rear-hub-at-x-minus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2611 42110 - 49294), the line
+
+```
+1 0 -203.81 -19.188 -100 0 0 1 0 -1 0 1 0 0 42110 - 49294.dat
+```
+
+is read with its part at -207.81 -19.188 -100.
 
 ### 42111-1: rear-shock-cylinder-on-the-rods-axis
 
