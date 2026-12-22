@@ -18,6 +18,7 @@ import {
   TubeGeometry,
   Object3D,
   PerspectiveCamera,
+  Quaternion,
   Scene,
   SphereGeometry,
   Vector3,
@@ -61,7 +62,8 @@ import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
 import { turnedBefore } from './turned-before.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
-import { type Panel, type PanelRow, panelName } from './panel-rows.ts';
+import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
+import { controlsInTurn, type InTurn } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -1533,6 +1535,8 @@ async function start() {
   const mechanismsCard = mechanisms && playable(mechanisms, OPTIONS.includes('paneltest')).length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = () => {};
+  let cardMoved = () => {}; // notes what a row of several controls has moved (see playInTurn)
+  let playing: InTurn | null = null; // the row of several controls playing, if one is
   let undoCardSettings = () => {}; // puts back what the Mechanisms card set (see cardSet), at Reset
   let resetModel = (_stay = false) => {}; // the model back as loaded, the camera where it is (see reset)
   // Under it, the Stats card: the model's counts and the readout (see index.html). Both cards
@@ -1638,7 +1642,10 @@ async function start() {
     kin,
     appearance,
     partTitle,
-    onMoved: showPoses,
+    onMoved: () => {
+      showPoses();
+      cardMoved();
+    },
     onFreezeChanged: showFrozen,
     onMotorChanged: () => showMotor(),
     onTurned: (part, angle) => {
@@ -1720,7 +1727,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps };
+  const viewerApi = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -1933,6 +1940,19 @@ async function start() {
   // turned control within a degree or so (radians).
   const BACK_RING = 1e-6;
   const { BACK_TURN } = firstSteps;
+  // The parts a row holds while its control is worked, frozen; those it held for the control before, let go.
+  const holdForRow = (parts: number[]) => {
+    const bodies = new Set(parts.map((part) => mech.bodyOf[part]));
+    const letGo = cardSet.frozen.filter((part) => !bodies.has(mech.bodyOf[part]));
+    for (const part of letGo) if (kin.isFrozen(mech.bodyOf[part])) kin.toggleFreeze(mech.bodyOf[part]);
+    cardSet.frozen = cardSet.frozen.filter((part) => !letGo.includes(part));
+    for (const part of parts) {
+      if (kin.isFrozen(mech.bodyOf[part])) continue;
+      kin.toggleFreeze(mech.bodyOf[part]);
+      cardSet.frozen.push(part);
+    }
+    if (letGo.length || parts.length) showFrozen();
+  };
   // A row's lift and held parts at once; its first steps then, as the sweep does them (see
   // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
   // else null.
@@ -1985,13 +2005,7 @@ async function start() {
       rowLifts = false;
       cardSet.lifted = true;
     }
-    for (const part of row.held ?? []) {
-      const body = mech.bodyOf[part];
-      if (kin.isFrozen(body)) continue;
-      kin.toggleFreeze(body);
-      cardSet.frozen.push(part);
-      showFrozen();
-    }
+    holdForRow(row.held ?? []);
     const first = row.first?.length && !cardSet.prepared.has(row.n) ? row.first : [];
     if (!back.undo.length && !first.length) return null;
     if (first.length) cardSet.prepared.add(row.n);
@@ -2129,11 +2143,64 @@ async function start() {
     stoodAt = null;
     cardSet.undone++;
   };
+  // A row of several controls (see row-controls.ts), each worked there and back, in turn: the row's note
+  // says which.
+  // A part's place as seen from another (-1: the frame's first part, which stays its own part where the
+  // mechanism is read afresh), and how far one place is from another, in LDU or degrees.
+  const placeSeen = (part: number, against: number) => {
+    const at = (i: number) => kin.poses[mech.bodyOf[i]].clone().multiply(partObjects[i].userData.startMatrix);
+    return at(against < 0 ? mech.bodies[0].parts[0] : against).invert().multiply(at(part));
+  };
+  const apart = (a: Matrix4, b: Matrix4) => {
+    const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
+    return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
+  };
+  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string) => void, next: (text: string, on: boolean) => void): string | null => {
+    const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
+    const note = () => `Control ${inTurn.place()} of ${controls.length}: ${controls[inTurn.place() - 1].ref}`;
+    const work = (c: RowControl): string | null =>
+      interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
+    const done = () => {
+      if (playing !== inTurn) return;
+      const c = inTurn.next();
+      holdForRow(c.held ?? []);
+      const why = (text: string | null) => {
+        if (text === null) return;
+        interaction.stopMotor();
+        next(text, text.endsWith('…'));
+      };
+      next(note(), true);
+      if (kin.parentLink(mech.bodyOf[c.part])) return why(work(c));
+      // Friction pins hold it: they are freed first, as for a row's first control.
+      why('Finding the pins that hold it…');
+      const ask = interaction.askMotor();
+      pinsToFree(c.part).then((pins) => {
+        if (!interaction.stillAsked(ask)) return;
+        if (pins.length) freePins(pins);
+        next(note(), true);
+        why(work(c));
+      });
+    };
+    cardMoved = () => {
+      if (playing !== inTurn || !interaction.turningOnce()) return;
+      inTurn.look();
+      // The first control shows all there is: it plays on, as a row of one control does.
+      if (inTurn.firstShowsAll()) {
+        playing = null;
+        interaction.dropRound();
+        tell('');
+      }
+    };
+    const why = work(controls[0]);
+    if (why === null) tell(note());
+    return why;
+  };
   if (mechanismsCard && mechanisms) {
     showMechanisms = mechanismsPanel(mechanismsCard.$children, mechanisms, {
       // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
-      start: (row, tell) => {
+      start: (row, tell, next) => {
+        playing = null;
         const go = () => {
           // A free-wheels row's other wheels turn with the first where the model's own motion rolls none
           // of them: lifted (see PanelRow.wheels). On the ground the first wheel alone is turned, as before,
@@ -2154,6 +2221,7 @@ async function start() {
           // A spring row (see PanelRow.spring): its controls pushed and let go in turn, the springs
           // bringing them back; only with the Springs option.
           if (row.spring) return settings.springs ? interaction.startSpring([row.control, ...row.others.map((ref) => Number(/^p(\d+)/.exec(String(ref))?.[1]))].filter((p) => Number.isInteger(p)), row.moves.map(([part]) => part)) : 'The springs are off: tick Springs in the options to play this row';
+          if (row.controls) return playInTurn(row, row.controls, together.length > 1 ? together : [], tell, next);
           if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
@@ -2163,8 +2231,9 @@ async function start() {
             // What the row before had set could not be put back: the row says so, and does not start.
             if (typeof ready === 'string') return tell(ready);
             if (ready === false || !interaction.stillAsked(ask)) return;
+            tell('');
             const why = go();
-            tell(why && !interaction.motorRunning() ? why : '');
+            if (why && !interaction.motorRunning()) tell(why);
           });
           return text;
         };

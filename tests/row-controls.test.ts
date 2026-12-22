@@ -1,0 +1,101 @@
+// A card row of several controls, each worked there and back in turn (src/row-controls.ts): which of its
+// controls play, on one row of each kind. Each control is turned here as the motor turns it, with no
+// collision test and no page.
+import { existsSync, readFileSync } from 'node:fs';
+import { Matrix4, Quaternion, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import { type PanelRow, panelsOf } from '../src/panel-rows.ts';
+import { controlsInTurn, legOver, newRound, room } from '../src/row-controls.ts';
+
+const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
+
+// A row as the card would have it, whatever the panel test says of it.
+function rowOf(set: string, n: number): { row: PanelRow; file: string } {
+  const record = read(`data/sets/${set}.json`);
+  const viewer = { functions: record.curated.functions.map((_: unknown, i: number) => ({ function: i + 1, verdict: 'shown' })) };
+  for (const [file, panel] of panelsOf(set, record, viewer, [], read('data/mechanisms.json').kinds, 'all')) {
+    const row = panel.rows.find((r) => r.n === n);
+    if (row) return { row, file };
+  }
+  throw new Error(`${set} has no row ${n}`);
+}
+
+describe('one control there and back', () => {
+  const play = (reach: [number, number], step: number, stopAt = Infinity) => {
+    const round = newRound(reach);
+    const places: number[] = [];
+    let way = Math.sign(step);
+    for (let i = 0; i < 1000 && round.leg < 3; i++) {
+      const asked = room(round, way * Math.abs(step));
+      const went = Math.sign(asked) * Math.min(Math.abs(asked), Math.max(0, stopAt - way * round.at));
+      if (legOver(round, went, went !== asked)) {
+        places.push(Math.round(round.at * 1e6) / 1e6);
+        way = -way;
+      }
+    }
+    return places;
+  };
+  it('goes to its end one way, to its end the other way, and back', () => {
+    expect(play([-0.5, 1.5], 0.4)).toEqual([1.5, -0.5, 0]);
+    expect(play([-0.5, 1.5], -0.4)).toEqual([-0.5, 1.5, 0]);
+  });
+  it('turns back where it meets something before its end', () => {
+    expect(play([-1.5, 1.5], 0.4, 1)).toEqual([1, -1, 0]);
+  });
+  it('built at one end of its travel, goes to the other and back', () => {
+    expect(play([0, 1.5], 0.4)).toEqual([1.5, 0, 0]);
+  });
+});
+
+// The controls a row plays, by number in its list: those of the first round.
+async function played(set: string, n: number) {
+  const { row, file } = rowOf(set, n);
+  const model = await loadModel(file, true);
+  const { kin: loaded, parts } = model;
+  // Its friction pins freed, as Play frees them.
+  const mech = row.shift ? model.read(parts, new Set(row.shift)).mech : model.mech;
+  const kin = new Kinematics(mech, { lifted: !!row.lifted });
+  kin.scrub = loaded.scrub;
+  const at = (i: number) => kin.poses[mech.bodyOf[i]].clone().multiply(parts[i].matrix);
+  const placeOf = (part: number, against: number) => at(against < 0 ? mech.bodies[0].parts[0] : against).invert().multiply(at(part));
+  const far = (a: Matrix4, b: Matrix4) => {
+    const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
+    return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
+  };
+  const controls = row.controls!;
+  const inTurn = controlsInTurn(controls, placeOf, far);
+  for (let c = controls[0]; inTurn.account().rounds === 0; c = inTurn.next()) {
+    kin.frozen = new Set((c.held ?? []).map((p) => mech.bodyOf[p]));
+    const body = mech.bodyOf[c.part];
+    const joint = kin.parentLink(body)!.joint;
+    const round = newRound(c.reach);
+    let way = c.way ?? 1;
+    for (let i = 0; i < 500 && round.leg < 3; i++) {
+      kin.drag.turning = { grabbed: body, joint };
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      const asked = room(round, way * 0.1);
+      const went = asked ? kin.turnJoint(joint, asked, () => true) : 0;
+      kin.letGoAfterDrag();
+      inTurn.look();
+      if (legOver(round, went, Math.abs(went - asked) > 1e-9)) way = -way;
+    }
+    if (inTurn.firstShowsAll()) return [1];
+  }
+  return inTurn.account().played.map((part) => controls.findIndex((c) => c.part === part) + 1);
+}
+
+describe.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))('which controls of a row play', () => {
+  const rows: [string, number, string, number[]][] = [
+    ['42053-1', 8, 'each moves a listed part of its own', [1, 2]],
+    ['8012-1', 6, 'twelve leg joints, each its own', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]],
+    ['8063-1', 8, 'two gears that move the same parts', [1]],
+    ['42123-1', 3, 'no listed parts: two doors', [1, 2]],
+    ['42032-1', 4, 'no listed parts: two tracks that go round together', [1]],
+    ['8859-1', 3, 'no listed parts: two wheels that go round together', [1]],
+  ];
+  it.each(rows)('%s function %i: %s', async (set, n, _, expected) => {
+    expect(await played(set, n)).toEqual(expected);
+  }, 300_000);
+});

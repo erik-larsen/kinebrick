@@ -13,8 +13,9 @@ import type { Panel, PanelRow } from './panel-rows.ts';
 export type PanelHooks = {
   // Keep the row's control moving (the motor), after what its stage asks first (its first steps,
   // held parts, the model lifted; see PanelRow); a reason if it can't, or what it waits for, ending
-  // in "…" (`tell` says later).
-  start: (row: PanelRow, tell: (text: string) => void) => string | null;
+  // in "…" (`tell` says later). A row of several controls goes on from one to the next by itself (see
+  // PanelRow.controls): `next` is called as it does, with the row's note, and whether it still goes on.
+  start: (row: PanelRow, tell: (text: string) => void, next: (text: string, on: boolean) => void) => string | null;
   pause: (paused: boolean) => void;
   // Ends the motor at once and for good, playing or paused (another row's Play, see below).
   stop: () => void;
@@ -64,8 +65,10 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     button.textContent = PLAY;
     button.title = button.ariaLabel = `Play: ${row.name}`;
     button.onclick = () => {
-      for (const other of rows) tell(other, '');
-      if (playing && same(playing.row, row)) {
+      const pausing = playing !== null && same(playing.row, row);
+      // A row of several controls, paused or set going again, keeps its note: which of them plays.
+      for (const other of rows) if (!pausing || other !== row || !row.controls) tell(other, '');
+      if (pausing) {
         hooks.pause(!hooks.paused());
         return;
       }
@@ -75,7 +78,14 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       // when the bed was played, and the bed did not rise).
       if (hooks.running() || asked) hooks.stop();
       asked = row;
-      const why = hooks.start(row, (text) => tell(row, text));
+      const next = (text: string, on: boolean) => {
+        playing = null;
+        asked = on ? row : null;
+        tell(row, text);
+        // While the control before still runs, the next one's start updates the card.
+        if (!hooks.running()) update();
+      };
+      const why = hooks.start(row, (text) => tell(row, text), next);
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless it waits for something (friction pins being looked for, its first
@@ -89,7 +99,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = row.name;
-    name.title = row.others.length ? `${row.does}\n\nAlso worked by ${row.others.join(', ')}: ▶ works ${`p${row.control}`}.` : row.does;
+    name.title = row.others.length ? `${row.does}\n\nWorked by p${row.control} or ${row.others.join(', ')}: ▶ works each in turn that has something more to show.` : row.does;
     name.onclick = () => hooks.aim([row.control, ...row.moves.map(([part]) => part)]);
     const note = document.createElement('div');
     note.className = 'note';
