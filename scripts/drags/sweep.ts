@@ -260,6 +260,16 @@ if (args[0] === '--judge') {
   // the machine has room, but each browser's times and waits then share it.
   const jobs = Math.max(1, jobsAt >= 0 ? Number(args[jobsAt + 1]) : 3);
   const all = readdirSync('data/sets').filter((f) => f.endsWith('.json')).map((f) => f.replace(/\.json$/, ''));
+  // A set named must be swept or said not to be (20 December 2026: three names with no record in
+  // data/sets, train layouts', were left out, the run said "0 sets to sweep" and ended well).
+  const unknown = named.filter((s) => !all.includes(s));
+  if (unknown.length) {
+    console.error(`no set's record for ${unknown.join(', ')} in data/sets: nothing swept`);
+    process.exit(1);
+  }
+  const nothing = named.filter((s) => worksIn(s) === 0);
+  for (const s of nothing) console.error(`${s}: NOT SWEPT: no function that the check found to work`);
+  if (nothing.length) process.exitCode = 1;
   const counts = partCounts();
   // Sets named go in the order named; else the slowest first (decision 389's step 9), as the check
   // orders its sets: the time of each set's last sweep, from its record, and a set never swept
@@ -275,7 +285,7 @@ if (args[0] === '--judge') {
     }
   };
   const slowestFirst = (a: string, b: string) => sweptFor(b) - sweptFor(a) || (counts.get(b) ?? 0) - (counts.get(a) ?? 0) || a.localeCompare(b);
-  const sets = (named.length ? [...named.filter((s) => all.includes(s)), ...(thenAll ? all.filter((s) => !named.includes(s)).sort(slowestFirst) : [])] : all.sort(slowestFirst))
+  const sets = (named.length ? [...named, ...(thenAll ? all.filter((s) => !named.includes(s)).sort(slowestFirst) : [])] : all.sort(slowestFirst))
     .filter((s) => worksIn(s) > 0)
     .filter((s) => !only || [...only].some((o) => o.startsWith(`${s} `)))
     .filter((s) => {
@@ -283,6 +293,7 @@ if (args[0] === '--judge') {
       const rec = JSON.parse(readFileSync(outFile(s), 'utf-8'));
       return rec.commit !== commit || (rec.part ?? 'A and B') !== part;
     });
+  for (const s of named) if (!sets.includes(s) && !nothing.includes(s)) console.log(`${s}: not swept again: ${only ? 'not in KB_SWEEP_ONLY, or ' : ''}its record is of this commit (--force sweeps it)`);
   console.log(`${sets.length} sets to sweep, ${jobs} at a time`);
   for (const set of sets) {
     const differs = modeDiffers(set);
@@ -923,7 +934,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const askedAll = asked + (r.past !== null ? beyond : 0);
         // But not where the check went the whole way and the turn ended within a hair of its travel (see
         // fellShort in drag.ts).
-        const fellShort = turnFellShort(went, askedAll, checkTurned, g.stop?.[ci]?.[wi] ?? null);
+        const fellShort = turnFellShort(went, askedAll, checkTurned, g.stop?.[ci]?.[wi] ?? null, asked);
         const stops = fellShort ? seen : [];
         const passed = fellShort ? [] : seen;
         stops.forEach((s) => stopsA.add(s));
@@ -1572,7 +1583,7 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
   const stopped = [...stoppedA, ...byHandStops.map((b) => b.control as string)];
   if (!stopped.length) return line;
   const kinds: string[] = fn.mechanisms ?? [];
-  const { kinds: endlessOnes, endless } = endlessKinds(kinds);
+  const { kinds: endlessOnes, endless } = endlessKinds(kinds, fn.moves);
   const words = [...new Set(((fn.does as string).match(ENDLESS_WORDS) ?? []).map((w) => w.toLowerCase()))];
   const stopsJudged = stopped.map((control) => {
     const hand = byHandStops.find((b) => b.control === control);
@@ -1583,7 +1594,7 @@ function judge(key: string, fn: any, line: Record<string, any>): Record<string, 
     // (endlessPart, decision 282): a lever at the end of its travel stands.
     // A ground stop (a part would go below the ground) is named as one, not as two parts that met.
     const ground = hand ? hand.stops.some((x: string) => x.startsWith('ground')) : ways.some((a) => a.stops.some((x: string) => x.startsWith('ground')));
-    if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
+    if (endless && endlessPart(control.split(' ').slice(1).join(' '))) return { control, judged: 'not shown', ...(hand ? { byHand: true } : {}), ...(ground ? { ground: true } : {}), why: `turns without end (kinds ${endlessOnes.join(', ') || kinds.join(', ')}; the text says: ${words.join(', ') || 'nothing more'}), but ${ground ? 'the ground' : 'a collision'} stops it at ${at}` };
     if (short) return { control, judged: 'to compare with the booklet', ...(hand ? { byHand: true } : {}), why: `a travel of ${SHORT} rad or less each way, stopped at ${at}` };
     return { control, judged: 'stands', ...(hand ? { byHand: true } : {}), why: `stopped at ${at}; kinds ${kinds.join(', ') || 'none'}` };
   });
