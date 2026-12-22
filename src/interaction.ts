@@ -223,7 +223,7 @@ export interface InteractionSetup {
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
   onTurned: (part: number, angle: number) => void; // called after a drag turns a part like a knob, by `angle` radians about its joint
-  onDragEnded: () => void; // called after any drag
+  onDragEnded: (firstStep?: boolean) => void; // called after any drag; `firstStep` after a control turned as a function's first step (see first-steps.ts)
   shiftDue?: () => boolean; // whether a changeover catch now holds its driving ring at another click-in place than the one it's in (then onDragEnded shifts it)
   onMotionStarted: () => void; // called as a drag that moves the mechanism, or a part kept turning or moving, starts
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't

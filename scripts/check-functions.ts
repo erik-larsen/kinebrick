@@ -80,7 +80,7 @@ import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
-import { Joint, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
+import { Joint, jointLeftOpen, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
 import { AirPlay } from '../src/airPlay.ts';
@@ -1628,8 +1628,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         }
         if (shifts.size) shiftTo(shifts);
         // Otherwise, if it brought gears together or apart (the 952's harrow lowered onto its
-        // power take-off), the mechanism is worked out afresh from where everything now is.
-        else if (meshesChanged(mech, kin.poses)) use(loaded.read(readNow(), freed, slid));
+        // power take-off) or left a joint open, the mechanism is worked out afresh from where
+        // everything now is.
+        else if (meshesChanged(mech, kin.poses) || jointLeftOpen(mech, kin.poses)) use(loaded.read(readNow(), freed, slid));
       }
       // A control the controls worked first left with no motion (a gearbox's lever shifted, so
       // that the control now drives what friction pins hold: the 42039 Race Car's engine cover):

@@ -1,8 +1,32 @@
 // Joints: how bodies may move against each other, from the connections between them.
 
-import { Vector3 } from 'three';
-import type { Connection, Joint } from '../mechanism.ts';
+import { type Matrix4, Vector3 } from 'three';
+import type { Connection, Joint, Mechanism } from '../mechanism.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE } from './shared.ts';
+
+// Whether a step that went on play left a joint open, with each body moved by its pose: the joint's
+// two bodies stand more than LEFT_OPEN apart at it. The mechanism then wants working out afresh from
+// where everything now is, as where gears came together (see meshesChanged): worked on with the gap,
+// the 9395 Pick-Up Tow Truck's winch stuck after 0.08 radian (its selector, worked first, leaves a
+// pin 0.33 LDU off its hole). Not where a joint stands further open than a fit is read
+// (AXIS_TOLERANCE): read afresh, that joint would be lost. Slides aren't looked at.
+const LEFT_OPEN = 0.01;
+export function jointLeftOpen(mech: Mechanism, poses: Matrix4[]): boolean {
+  let widest = 0;
+  for (const j of mech.joints) {
+    if (j.kind === 'slide') continue;
+    const middle = j.from.clone().add(j.to).multiplyScalar(0.5);
+    const apart = middle.clone().applyMatrix4(poses[j.bodyA]).sub(middle.applyMatrix4(poses[j.bodyB]));
+    // Along a hinge's axis its two bodies may stand anywhere.
+    const along = new Vector3().subVectors(j.to, j.from);
+    if (along.lengthSq() > 1e-18) {
+      along.normalize().transformDirection(poses[j.bodyA]);
+      apart.addScaledVector(along, -apart.dot(along));
+    }
+    widest = Math.max(widest, apart.length());
+  }
+  return widest > LEFT_OPEN && widest < AXIS_TOLERANCE;
+}
 
 // A part pinned to two arms that turn on one body, all on parallel axes (a steering rack
 // pinned to both steering arms), is the coupler of a four-bar linkage: that sets its path, a

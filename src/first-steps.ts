@@ -163,6 +163,6 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   }
   // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
   const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
-  k.setup.onDragEnded();
+  k.setup.onDragEnded(true);
   return done;
 }
