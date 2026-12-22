@@ -10,8 +10,8 @@ import { type TrainFunction, trainFunctions } from './train-checks.ts';
 for (const set of process.argv.slice(2)) {
   const file = `data/trains/${set}.json`;
   const record = JSON.parse(readFileSync(file, 'utf-8'));
-  const found = (await trainFunctions(record.curated.model)).filter((f) => f.kind === 'uncouple' || f.kind === 'couple');
-  const listed = (record.curated.functions as TrainFunction[]).filter((f) => f.kind !== 'uncouple' && f.kind !== 'couple');
+  const found = (await trainFunctions(record.curated.model)).filter((f) => ['uncouple', 'couple', 'meet'].includes(f.kind));
+  const listed = (record.curated.functions as TrainFunction[]).filter((f) => !['uncouple', 'couple', 'meet'].includes(f.kind));
   record.curated.functions = [...listed, ...found];
   writeFileSync(file, JSON.stringify(record, null, 2) + '\n');
   console.log(`${set}: ${found.length ? found.map((f) => `${f.kind} ${f.coupling}`).join('; ') : 'no uncoupling'}`);

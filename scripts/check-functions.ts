@@ -285,6 +285,7 @@ interface Checked {
   judged?: number[]; // for a function that doesn't work: for each control, which way (0 or 1, as in `turned`) its cause was judged from, so that --causes judges it so too
   freed?: number; // how many friction pins were freed for its control, which had no motion (see pinsToFree)
   freedFor?: { pin: string; for: string }[]; // each pin freed, and the part it was freed for: the control, a part in `moves`, or the control after its first steps (decision 304)
+  keptStill?: number; // on a train layout: as in a train's own functions (see train-checks.ts)
   onPlay?: number; // how far its drags went on play, all ways together (radians, or LDU for a push; see Kinematics.onPlay): a record, read beside `turned`
   pivoted?: { slide: number; rise: number; tyre: string }; // a steered tyre on the ground pivoted about its steering axis, sliding and rising this much at most (LDU for each radian of the control; see Kinematics.pivoted): used, not needed, so read beside the result
   cause?: Cause; // for a function that doesn't work: why (see causes.ts)
@@ -2690,6 +2691,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     kin.onPlay = 0;
     kin.scrub = modelScrub;
     scrubRaised = 0;
+    Kinematics.othersKeptStill = 0;
     try {
       found = checkOne(fn, priors[i]);
       if (scrubRaised > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, scrub: scrubRaised };
@@ -2699,6 +2701,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     } catch (err) {
       found = { result: 'error', cause: 'bad-reference', why: [(err as Error).message] };
     }
+    if (kin.mech.track) found = { ...found, keptStill: Kinematics.othersKeptStill };
     const seconds = Math.round((Date.now() - started) / 100) / 10;
     if (process.env.KINEBRICK_TIMES === '1') console.error(`function ${i + 1}: ${found.result}, ${seconds} s`);
     // The working set's counts for this function (decision 266), then reset: printed only when
