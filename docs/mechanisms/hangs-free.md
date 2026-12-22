@@ -23,7 +23,7 @@ Each detail by the set it first appears in.
 | claw | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 1 |
 | foot | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
 | fork | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 1 |
-| chain | 2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1) | 1 |
+| chain | 2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) | 1 |
 | grab | 2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1) | 1 |
 | tailgate | 2014, [42023 Construction Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42023-1) | 2 |
 | basket | 2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1) | 1 |
@@ -57,7 +57,7 @@ Each detail by the set it first appears in.
 
 - *fork:* The fork hangs from the jib's end and stays level as the crane moves, carrying the tan load. (partly)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - *chain:* A short chain hangs from the trailer's drawbar. (skipped)
 

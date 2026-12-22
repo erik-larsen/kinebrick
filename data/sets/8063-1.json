@@ -149,8 +149,10 @@
           "p101 3650c",
           "p541 32140",
           "p542 32140",
-          "p13 32009",
-          "p184 32009"
+          "p545 6629",
+          "p548 6629",
+          "p555 40490",
+          "p557 40490"
         ],
         "stays": [
           "p355 3743"
@@ -229,13 +231,12 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "aca64ddda",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 85,
+    "date": "2026-12-22",
+    "seconds": 36,
     "counts": {
-      "works": 8,
-      "partly": 1,
+      "works": 9,
       "not checked": 1,
       "skipped": 2
     },
@@ -337,7 +338,7 @@
             1.48
           ]
         ],
-        "seconds": 3.4
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -379,7 +380,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -525,7 +526,7 @@
             "p259 2852"
           ]
         ],
-        "seconds": 10.5
+        "seconds": 4.7
       },
       {
         "result": "works",
@@ -591,7 +592,7 @@
           [],
           []
         ],
-        "seconds": 14.5
+        "seconds": 6.3
       },
       {
         "result": "works",
@@ -661,7 +662,7 @@
             0.67
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -761,19 +762,15 @@
             "p65 3706 against p0 32278"
           ]
         ],
-        "seconds": 14.6
+        "seconds": 6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p13 32009",
-          "p184 32009"
         ],
         "rates": [
           {
@@ -793,13 +790,21 @@
               0.0417,
               0
             ],
-            "p13 32009": [
-              0,
-              1.01e-62
+            "p545 6629": [
+              0.061,
+              8.79
             ],
-            "p184 32009": [
-              0,
-              0
+            "p548 6629": [
+              0.061,
+              8.79
+            ],
+            "p555 40490": [
+              0.0224,
+              3.91
+            ],
+            "p557 40490": [
+              0.0224,
+              3.91
             ],
             "p355 3743": [
               0,
@@ -838,16 +843,7 @@
             ]
           ]
         ],
-        "why": [
-          "p13 32009 is fixed to p9 44294 by a rigid connection",
-          "p184 32009 is fixed to p9 44294 by a rigid connection"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p13 32009",
-        "seconds": 4
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -1011,7 +1007,7 @@
             0.25
           ]
         ],
-        "seconds": 4.8
+        "seconds": 2
       },
       {
         "result": "not checked",
@@ -1133,7 +1129,7 @@
           [],
           []
         ],
-        "seconds": 28.3
+        "seconds": 12.1
       },
       {
         "result": "skipped",
@@ -1144,13 +1140,13 @@
         "seconds": 0
       }
     ],
-    "peak": 880,
+    "peak": 846,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "223a3d5b94ba7caa6e996db05f5c4252da839e44f6b736dc3fbdeec01bdf081e"
+      "readings": "bbcdf230126dda0ad3bf45aa7ca34641633b7460e43ee64f4b2ff6901c60b1e6"
     }
   }
 }

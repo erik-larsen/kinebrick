@@ -4,7 +4,7 @@ Lift arms raise and lower a tractor's implement on two lower links and a top lin
 
 First appears in 1977, in [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The tall lever beside the seat, linked by a short rod at its foot to the hitch, raises and lowers the three-point hitch and the harrow hung on it: the lower arms pivot on the rear axle line and the top link on an axle above it.
 
-Used in 7 of the 186 surveyed sets, by 8 functions. Kinebrick: 6 works, 1 partly, 1 not checked.
+Used in 7 of the 186 surveyed sets, by 8 functions. Kinebrick: 7 works, 1 not checked.
 
 ## By decade
 
@@ -42,9 +42,9 @@ Each detail by the set it first appears in.
 - The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up. (works)
 - *sprayer:* The sprayer hangs on the hitch's two lower links and its top link, so it stays upright as the hitch rises. (not checked)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
-- The black knob behind the cab raises and lowers the rear three-point linkage: it turns a vertical worm, which turns a 24 tooth crown gear on a cross axle; bent liftarms on that axle lift the lower links through two long beams. (partly)
+- The black knob behind the cab raises and lowers the rear three-point linkage: it turns a vertical worm, which turns a 24 tooth crown gear on a cross axle; bent liftarms on that axle lift the lower links through two long beams. (works)
 
 **2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1)**
 

@@ -72,7 +72,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - *steering wheel:* The steering wheel in the cab turns on an axle pin but isn't joined to the steering. (works)
 

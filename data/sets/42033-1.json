@@ -53,6 +53,10 @@
           "p115 2815"
         ],
         "moves": [
+          "p113 2815",
+          "p115 2815"
+        ],
+        "stays": [
           "p111 3706"
         ]
       },
@@ -84,14 +88,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "aca64ddda",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 2,
+    "date": "2026-12-22",
+    "seconds": 1,
     "counts": {
-      "works": 3,
-      "skipped": 1,
-      "partly": 1
+      "works": 4,
+      "skipped": 1
     },
     "loose": [],
     "functions": [
@@ -191,14 +194,14 @@
             "p120 56145 against p12 12799"
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.2
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -209,17 +212,30 @@
             -1.5
           ]
         ],
-        "still": [
-          "p111 3706"
-        ],
         "rates": [
           {
+            "p113 2815": [
+              1,
+              1.42e-13
+            ],
+            "p115 2815": [
+              0,
+              0
+            ],
             "p111 3706": [
               0,
               0
             ]
           },
           {
+            "p113 2815": [
+              0,
+              0
+            ],
+            "p115 2815": [
+              1,
+              1.42e-13
+            ],
             "p111 3706": [
               0,
               0
@@ -271,16 +287,14 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p113 2815"
+          ],
+          [
+            "p115 2815"
+          ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p111 3706",
-        "seconds": 0.1
+        "seconds": 0
       },
       {
         "result": "works",
@@ -332,7 +346,7 @@
             null
           ]
         ],
-        "freed": 1,
+        "freed": 2,
         "collisionStops": [
           [
             0,
@@ -346,6 +360,10 @@
         "freedFor": [
           {
             "pin": "p37 47994",
+            "for": "p110 92279"
+          },
+          {
+            "pin": "p110 92279",
             "for": "p110 92279"
           }
         ],
@@ -394,13 +412,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 339,
+    "peak": 317,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e65baff415cc91868328155211752312bcddbd5d8085c2593c8c7af83e27d9ba"
+      "readings": "f14e1e30ff8cb4472f06fdc51ffc271bc4b1eb624dc67d8fdc2bb324182b1990"
     }
   }
 }

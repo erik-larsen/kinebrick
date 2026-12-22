@@ -13,38 +13,38 @@
     "instructions": "omr/instructions/42064-1-1.pdf (bag 1 builds the helicopter and the submarine, bags 2-3 the ship, steps up to 256; pages 202-203 show every function, with the knobs on the bridge roof marked A and B and the knob behind the bridge marked C)",
     "functions": [
       {
-        "does": "Knob A, the left of the two black gears on the bridge roof, raises and lowers the crane's yellow boom: its shaft runs down through a universal joint and bevel gears to a shaft under the deck, back to the crane, and up through the turntable's middle to a worm, which turns a 24 tooth gear on the boom's pivot.",
+        "does": "Knob A, the left of the two black gears on the bridge roof, raises and lowers the crane's yellow boom: its shaft runs down through a universal joint and bevel gears to three 16 tooth gears under the deck and a shaft back to the crane, and up through the turntable's middle to a worm, which turns a 24 tooth gear on the boom's pivot.",
         "mechanisms": [
           "worm-drive"
         ],
         "source": "book: pages 202-203 (the bridge roof picture with knobs A and B; the crane drawn at three heights, with the arrow at the gear on its pivot marked A)",
-        "control": "p999 32270",
+        "control": "p1000 32270",
         "moves": [
-          "p255 32270",
+          "p350 94925",
+          "p248 32270",
           "p214 4716",
           "p218 3648b",
           "p1114 59807"
         ],
         "stays": [
           "p224 99010",
-          "p1000 32270"
+          "p999 32270"
         ]
       },
       {
-        "does": "Knob B, the right of the two black gears on the bridge roof, slews the crane round on its turntable: its shaft runs down through a universal joint and bevel gears to three 16 tooth gears under the deck and a shaft back to the crane, where a 12 tooth gear turns the turntable.",
+        "does": "Knob B, the right of the two black gears on the bridge roof, slews the crane round on its turntable: its shaft runs down through a universal joint and bevel gears to a shaft under the deck, back to the crane, where a 12 tooth gear turns the turntable.",
         "mechanisms": [
           "turntable: crane"
         ],
         "source": "book: pages 202-203 (the bridge roof picture with knob B; the crane picture marked B, with the arrow round its base)",
-        "control": "p1000 32270",
+        "control": "p999 32270",
         "moves": [
-          "p350 94925",
-          "p248 32270",
+          "p255 32270",
           "p224 99010",
           "p1114 59807"
         ],
         "stays": [
-          "p999 32270"
+          "p1000 32270"
         ]
       },
       {
@@ -157,13 +157,13 @@
     ]
   },
   "generated": {
-    "commit": "dde29f6ff",
+    "commit": "aca64ddda",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 17,
+    "seconds": 14,
     "counts": {
-      "partly": 3,
-      "works": 5,
+      "works": 6,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [],
@@ -176,111 +176,38 @@
     },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p214 4716"
-        ],
-        "moved": [
-          "p224 99010"
-        ],
-        "rates": [
-          {
-            "p255 32270": [
-              0.6,
-              0
-            ],
-            "p214 4716": [
-              0,
-              0
-            ],
-            "p218 3648b": [
-              0.257,
-              10.3
-            ],
-            "p1114 59807": [
-              0.257,
-              23
-            ],
-            "p224 99010": [
-              0.257,
-              2.12e-14
-            ],
-            "p1000 32270": [
-              0,
-              0
-            ]
-          }
-        ],
-        "expected": [
-          {
-            "p255 32270": 0.6
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p214 4716",
-        "seconds": 1.4
-      },
-      {
-        "result": "partly",
-        "turned": [
-          [
-            5.29,
-            -18.85
-          ]
-        ],
-        "still": [
-          "p224 99010"
-        ],
         "rates": [
           {
             "p350 94925": [
               0.6,
-              3.3e-14
+              0
             ],
             "p248 32270": [
               0.6,
-              9.44e-14
+              0
             ],
-            "p224 99010": [
-              0.0000194,
-              8.85e-15
+            "p214 4716": [
+              0.6,
+              0
+            ],
+            "p218 3648b": [
+              0.025,
+              0.000774
             ],
             "p1114 59807": [
               0.025,
               1.5
+            ],
+            "p224 99010": [
+              0.0000194,
+              0
             ],
             "p999 32270": [
               0.0000753,
@@ -318,36 +245,79 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            null
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "too-little",
-        "detail": "p224 99010",
-        "collisionStops": [
-          [
-            0,
-            1,
-            1114,
-            1186,
-            0.99,
-            5.29
-          ]
-        ],
-        "seconds": 7.4
+        "seconds": 1.7
       },
       {
         "result": "works",
         "turned": [
           [
-            0.2,
-            -0.2
+            1.5,
+            -1.5
           ]
+        ],
+        "rates": [
+          {
+            "p255 32270": [
+              0.6,
+              0
+            ],
+            "p224 99010": [
+              0.257,
+              0
+            ],
+            "p1114 59807": [
+              0.257,
+              23
+            ],
+            "p1000 32270": [
+              0,
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "p255 32270": 0.6
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.1
+      },
+      {
+        "result": "partly",
+        "turned": [
+          [
+            0.06,
+            -0.06
+          ]
+        ],
+        "still": [
+          "p17 11946",
+          "p18 11947",
+          "p33 32184"
         ],
         "rates": [
           {
@@ -356,15 +326,15 @@
               0
             ],
             "p17 11946": [
-              2.04,
-              45.6
+              0,
+              0
             ],
             "p18 11947": [
-              2.04,
-              45.6
+              0,
+              0
             ],
             "p33 32184": [
-              1.89,
+              0,
               0
             ],
             "p999 32270": [
@@ -412,25 +382,30 @@
             "limit"
           ]
         ],
+        "judged": [
+          0
+        ],
+        "cause": "not-driven",
+        "detail": "p17 11946",
         "collisionStops": [
           [
             0,
             1,
-            18,
-            70,
-            0.2,
-            0.2
+            12,
+            24,
+            0.06,
+            0.06
           ],
           [
             0,
             -1,
-            17,
-            59,
-            0.2,
-            0.2
+            13,
+            24,
+            0.06,
+            0.06
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -574,7 +549,7 @@
           [],
           []
         ],
-        "seconds": 4.4
+        "seconds": 6
       },
       {
         "result": "partly",
@@ -636,7 +611,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p1253 6536",
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -697,7 +672,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -762,7 +737,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -815,20 +790,20 @@
             0.48
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1247,
+    "peak": 1296,
     "replay": {
-      "code": "4dc23d7effa020c6ee57bfe8863805968e2b5c4dbdb1a41fe2e569c962e8a149",
+      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "dd7b085583cbcd9e1be26120ea0dd600694683f6600ac39202168b5c498f5e0d"
+      "readings": "5c9fbe4225ab41a86a44a76f75cd9d36a8d7e66a47724b5d8edfbe87fcf033d7"
     }
   }
 }
