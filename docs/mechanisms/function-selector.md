@@ -188,7 +188,7 @@ Each detail by the set it first appears in.
 
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
-- *4 functions:* The motor in the fuselage, run from the hub, drives whichever function is selected by four red push buttons on the fuselage sides (two each side, behind the wing): each button slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor. (works)
+- *4 functions:* The motor in the fuselage, run from the hub, drives whichever function is selected by four red levers on the fuselage sides (two each side, behind the wing): each lever, turned, slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor. (works)
 - With the rotor button pushed in, the motor spins both three-bladed rotors together, in opposite directions, through shafts out along the wing and up into the nacelles. (partly)
 - With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. (partly)
 - With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (partly)

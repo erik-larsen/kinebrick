@@ -92,15 +92,23 @@
       {
         "does": "The rear wheels ride on their own suspension arms with shock absorbers.",
         "mechanisms": [
-          "double-wishbone: rear",
-          "spring: suspension"
+          "double-wishbone: rear"
         ],
-        "source": "inferred: steps 9-25 build arms and two shock absorbers around the rear hubs; the book doesn't show them moving and it isn't clear whether the arms are meant to swing",
+        "source": "book: steps 7 to 14, pages 15 to 19 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6355017.pdf#page=15), build two pairs of arms on each side, the hub carriers and the two shock absorbers; the book does not show them moving",
         "control": [
-          "p44 42125 - 92909",
-          "p50 42125 - 92909"
+          "p43 11950",
+          "p49 11950"
         ],
-        "note": "Unsure whether the rear has working suspension; see the report."
+        "note": "each side is worked at its hub carrier: its arms must swing against the frame and its shock absorber must shorten. lifted: the text has the wheel ride on its arms, so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "moves": [
+          "p33 32524",
+          "p34 32524",
+          "p54 4254 against p3050 4255",
+          "p35 32524",
+          "p36 32524",
+          "p57 4254 against p3052 4255"
+        ],
+        "lifted": true
       },
       {
         "does": "The two doors swing up and forward on hinges at their front edges (butterfly doors).",
@@ -489,7 +497,7 @@
               100
             ],
             "p413 4254 against p414 4255": [
-              9.03e-8,
+              9.03e-08,
               43.6
             ]
           },
@@ -581,17 +589,67 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.31,
+            -0.01
           ],
           [
-            1.5,
-            -1.5
+            0.01,
+            -0.31
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p33 32524": [
+              1,
+              60
+            ],
+            "p34 32524": [
+              1,
+              60
+            ],
+            "p54 4254 against p3050 4255": [
+              1.09e-06,
+              68.1
+            ],
+            "p35 32524": [
+              0,
+              0
+            ],
+            "p36 32524": [
+              0,
+              0
+            ],
+            "p57 4254 against p3052 4255": [
+              0,
+              0
+            ]
+          },
+          {
+            "p33 32524": [
+              0,
+              0
+            ],
+            "p34 32524": [
+              0,
+              0
+            ],
+            "p54 4254 against p3050 4255": [
+              0,
+              0
+            ],
+            "p35 32524": [
+              1,
+              60
+            ],
+            "p36 32524": [
+              1,
+              60
+            ],
+            "p57 4254 against p3052 4255": [
+              1.5e-06,
+              68.1
+            ]
+          }
         ],
         "back": [
           [
@@ -638,10 +696,67 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p33 32524",
+            "p34 32524",
+            "p54 4254 against p3050 4255"
+          ],
+          [
+            "p35 32524",
+            "p36 32524",
+            "p57 4254 against p3052 4255"
+          ]
         ],
-        "seconds": 20.9
+        "seconds": 20.9,
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true,
+          true
+        ],
+        "freed": 8,
+        "freedFor": [
+          {
+            "pin": "p41 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p42 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p47 42125 - 42924",
+            "for": "p35 32524"
+          },
+          {
+            "pin": "p48 42125 - 42924",
+            "for": "p35 32524"
+          },
+          {
+            "pin": "p53 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p55 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p56 42125 - 42924",
+            "for": "p35 32524"
+          },
+          {
+            "pin": "p58 42125 - 42924",
+            "for": "p35 32524"
+          }
+        ]
       },
       {
         "result": "works",

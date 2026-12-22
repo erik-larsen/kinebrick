@@ -22,11 +22,17 @@
           "function-selector: 3 functions"
         ],
         "source": "book 1: steps 19-32 (the gearbox; step 30's inset circles the two change-over catches), function page book 2 p28",
-        "control": "p295 32270",
-        "moves": [
-          "p237 6590"
+        "control": [
+          "p295 32270",
+          "p239 87083",
+          "p240 87083"
         ],
-        "note": "the levers are p239 87083 and p240 87083 (with their red catches p308 6641 and p307 6641); which lever position gives which function is worked out from the gears, not stated in the book"
+        "moves": [
+          "p237 6590",
+          "p244 6539",
+          "p278 6539"
+        ],
+        "note": "worked at the knob, which must turn the gearbox (p237 6590), and at the two levers, p239 87083 and p240 87083 (with their red catches p308 6641 and p307 6641): each must slide its driving ring, p244 6539 and p278 6539. What the knob then drives is functions 2 to 4. Which lever position gives which function is worked out from the gears, not stated in the book"
       },
       {
         "does": "With the rear lever's ring on its back gear, the knob raises and lowers the boom: a shaft along the middle of the superstructure turns a 20-tooth bevel that spins the big linear actuator under the boom.",
@@ -140,10 +146,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5e2f21f0e",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 54,
+    "date": "2026-12-22",
+    "seconds": 32,
     "counts": {
       "works": 5,
       "partly": 1
@@ -193,6 +199,14 @@
           [
             1.5,
             -1.5
+          ],
+          [
+            0.78,
+            -0.5
+          ],
+          [
+            0.5,
+            -0.5
           ]
         ],
         "rates": [
@@ -200,10 +214,74 @@
             "p237 6590": [
               1,
               4.26e-14
+            ],
+            "p244 6539": [
+              1.67,
+              3.32e-14
+            ],
+            "p278 6539": [
+              1.67,
+              1.89e-14
+            ]
+          },
+          {
+            "p237 6590": [
+              0,
+              0
+            ],
+            "p244 6539": [
+              0,
+              0
+            ],
+            "p278 6539": [
+              0,
+              0
+            ]
+          },
+          {
+            "p237 6590": [
+              0,
+              0
+            ],
+            "p244 6539": [
+              0,
+              0
+            ],
+            "p278 6539": [
+              0,
+              0
             ]
           }
         ],
+        "expected": [
+          {
+            "p244 6539": 1.67,
+            "p278 6539": 1.67
+          },
+          {},
+          {}
+        ],
         "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
           [
             [
               0,
@@ -225,9 +303,90 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
-        "seconds": 3.1
+        "stop": [
+          [
+            null,
+            null
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [
+            "p237 6590",
+            "p244 6539",
+            "p278 6539"
+          ],
+          [
+            "p244 6539"
+          ],
+          [
+            "p278 6539"
+          ]
+        ],
+        "collisionStops": [
+          [
+            1,
+            1,
+            226,
+            308,
+            0.78,
+            0.78
+          ],
+          [
+            1,
+            -1,
+            226,
+            308,
+            0.5,
+            0.5
+          ],
+          [
+            2,
+            1,
+            304,
+            307,
+            0.5,
+            0.5
+          ],
+          [
+            2,
+            -1,
+            306,
+            307,
+            0.5,
+            0.5
+          ]
+        ],
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -286,7 +445,7 @@
             ]
           ]
         ],
-        "seconds": 6.2
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -345,7 +504,7 @@
             ]
           ]
         ],
-        "seconds": 6
+        "seconds": 3.7
       },
       {
         "result": "partly",
@@ -448,7 +607,7 @@
             1.2
           ]
         ],
-        "seconds": 3.4
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -493,7 +652,7 @@
         "pushed": [
           true
         ],
-        "seconds": 23.9
+        "seconds": 13.6
       },
       {
         "result": "works",
@@ -611,16 +770,16 @@
           [],
           []
         ],
-        "seconds": 9
+        "seconds": 4.8
       }
     ],
-    "peak": 883,
+    "peak": 871,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "be4c4ef63302418ae01469d7403d5df3ef9b34eafd55da5c5321443c7f40c23d"
+      "readings": "ec43772486003dda9defcafea9eafb959ed570e7d8ce85f6ad930e5e5292355c"
     }
   }
 }

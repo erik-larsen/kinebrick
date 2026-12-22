@@ -99,7 +99,21 @@
         "control": [
           "p3522 42083 - 37383p01",
           "p3519 42083 - 37383p01"
-        ]
+        ],
+        "moves": [
+          "p3525 42083 - 37383p01",
+          "p3516 42083 - 37383p01"
+        ],
+        "stays": [
+          "p218 62821",
+          "p1012 62821"
+        ],
+        "held": [
+          "p218 62821",
+          "p1012 62821"
+        ],
+        "lifted": true,
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); each axle's differential casing (p218 62821 and p1012 62821) is held: it is listed to stay and is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
         "does": "The speed key raises and lowers the rear wing: its long axle goes into a hole behind the left rear wheel, into the shaft under the wing, and turning the key swings the wing up on its arms or folds it down flat.",
@@ -305,11 +319,11 @@
           {
             "p1039 42083 - 23801": [
               0.23,
-              0.00000664
+              6.64e-06
             ],
             "p1046 42083 - 23801": [
               0.229,
-              0.0000145
+              1.45e-05
             ],
             "p1119 64781": [
               0,
@@ -622,8 +636,42 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p3525 42083 - 37383p01": [
+              1,
+              1.89e-14
+            ],
+            "p3516 42083 - 37383p01": [
+              0,
+              0
+            ],
+            "p218 62821": [
+              0,
+              6.05e-13
+            ],
+            "p1012 62821": [
+              0,
+              0
+            ]
+          },
+          {
+            "p3525 42083 - 37383p01": [
+              0,
+              0
+            ],
+            "p3516 42083 - 37383p01": [
+              1,
+              0
+            ],
+            "p218 62821": [
+              0,
+              0
+            ],
+            "p1012 62821": [
+              0,
+              6.91e-13
+            ]
+          }
         ],
         "back": [
           [
@@ -670,8 +718,12 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p3525 42083 - 37383p01"
+          ],
+          [
+            "p3516 42083 - 37383p01"
+          ]
         ],
         "seconds": 42.2,
         "peak": 1719

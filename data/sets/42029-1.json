@@ -76,7 +76,18 @@
           "differential"
         ],
         "source": "book 1: the rear axle steps",
-        "control": "p1143 45982"
+        "control": "p1143 45982",
+        "moves": [
+          "p1144 45982"
+        ],
+        "stays": [
+          "p457 62821"
+        ],
+        "held": [
+          "p457 62821"
+        ],
+        "lifted": true,
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the differential's casing p457 62821 is held: it is listed to stay and is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
         "does": "The yellow lever inside the cab, on the right behind the seat, works a gearbox under the cab: it slides the driving ring between two clutch gears, choosing whether the black gear low on the right side drives the winch at the front (position 1) or tips the bed (position 2).",
@@ -420,7 +431,16 @@
           ]
         ],
         "rates": [
-          {}
+          {
+            "p1144 45982": [
+              1,
+              1.53e-13
+            ],
+            "p457 62821": [
+              0,
+              5.78e-13
+            ]
+          }
         ],
         "back": [
           [

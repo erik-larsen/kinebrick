@@ -199,8 +199,14 @@
           "multi-axle-steering"
         ],
         "source": "book: pages 334-335 (G, H, I); pages 91-92 (the three positions); step 88 (page 58); inferred: which part is the knob",
-        "control": "p250 6628",
-        "note": "check with the steering knob: in each mode, turning the knob should turn the rear hubs p145 and p148 42054 - 23801 opposite, not at all, or alongside the front hubs p480 and p484"
+        "control": "p1345 42054 - 18575",
+        "note": "worked by the steering knob in the mode the file is drawn in: the rear hubs p145 and p148 must turn as well as the front hubs p480 and p484. In each mode, turning the knob should turn the rear hubs opposite, not at all, or alongside the front hubs; the selector is the red knob p250 6628 on its lever p244 32062",
+        "moves": [
+          "p145 42054 - 23801",
+          "p148 42054 - 23801",
+          "p480 42054 - 23801",
+          "p484 42054 - 23801"
+        ]
       },
       {
         "does": "The four wheels roll freely; there is no drive to them.",
@@ -231,13 +237,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "7762b6da2",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 261,
+    "date": "2026-12-22",
+    "seconds": 172,
     "counts": {
-      "works": 11,
-      "partly": 3
+      "works": 10,
+      "partly": 4
     },
     "loose": [
       "p592 44294",
@@ -314,7 +320,7 @@
             ]
           ]
         ],
-        "seconds": 6.8
+        "seconds": 4.6
       },
       {
         "result": "partly",
@@ -362,7 +368,7 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 3
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -433,7 +439,7 @@
             1.44
           ]
         ],
-        "seconds": 15.9
+        "seconds": 9.1
       },
       {
         "result": "works",
@@ -483,7 +489,7 @@
             ]
           ]
         ],
-        "seconds": 108.2
+        "seconds": 70.8
       },
       {
         "result": "works",
@@ -529,7 +535,7 @@
             ]
           ]
         ],
-        "seconds": 26.7
+        "seconds": 17
       },
       {
         "result": "works",
@@ -571,7 +577,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -625,7 +631,7 @@
             ]
           ]
         ],
-        "seconds": 4
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -691,7 +697,7 @@
             0.4
           ]
         ],
-        "seconds": 1.8
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -771,7 +777,7 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 18
+        "seconds": 11.6
       },
       {
         "result": "works",
@@ -918,7 +924,7 @@
             "for": "p1776 32524"
           }
         ],
-        "seconds": 31
+        "seconds": 21.3
       },
       {
         "result": "partly",
@@ -1015,18 +1021,41 @@
             0.07
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0,
+            -0.07
           ]
         ],
+        "still": [
+          "p145 42054 - 23801",
+          "p148 42054 - 23801",
+          "p480 42054 - 23801",
+          "p484 42054 - 23801"
+        ],
         "rates": [
-          {}
+          {
+            "p145 42054 - 23801": [
+              0,
+              0
+            ],
+            "p148 42054 - 23801": [
+              0,
+              0
+            ],
+            "p480 42054 - 23801": [
+              0,
+              0
+            ],
+            "p484 42054 - 23801": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -1052,7 +1081,36 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "part-fixed",
+        "detail": "p145 42054 - 23801",
+        "collisionStops": [
+          [
+            0,
+            1,
+            702,
+            1354,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            302,
+            1354,
+            0.07,
+            0.07
+          ]
+        ],
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -1170,7 +1228,7 @@
           [],
           []
         ],
-        "seconds": 32.8
+        "seconds": 25.2
       },
       {
         "result": "partly",
@@ -1237,17 +1295,17 @@
               0.04
             ]
           ],
-          "seconds": 1.5
+          "seconds": 1.2
         }
       }
     ],
-    "peak": 1471,
+    "peak": 1749,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "a91a7cd71c903db9cd69b20cb25f85b4a11f027b7078931d042dc8940cddc22c",
       "plan": "one",
-      "readings": "0506ad9f22f7c537e2dd19064bc0af33d61275ebf0096ed9d42029c282bf8548"
+      "readings": "9314942d7047d4f641ca925f7870888320714a9ea89d7cb7bf63a7c47fc0f9be"
     }
   }
 }

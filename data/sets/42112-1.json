@@ -51,13 +51,29 @@
         "control": [
           "p688 56145",
           "p690 56145",
+          "p692 56145",
+          "p694 56145",
+          "p700 56145",
+          "p702 56145"
+        ],
+        "moves": [
           "p696 56145",
           "p698 56145",
           "p692 56145",
           "p694 56145",
           "p700 56145",
           "p702 56145"
-        ]
+        ],
+        "stays": [
+          "p249 62821",
+          "p255 62821"
+        ],
+        "held": [
+          "p249 62821",
+          "p255 62821"
+        ],
+        "lifted": true,
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); each rear axle's differential casing (p249 62821 and p255 62821) is held: it is listed to stay and is frozen while the wheel is turned, as a user freezes it in the viewer. The four front wheels need only turn themselves."
       },
       {
         "does": "Rolling the truck turns the small engine under the cab: the rear differentials drive a shaft running forward under the chassis, whose 16 tooth gear at the front drives an idler and then a camshaft that pumps four pistons up and down.",
@@ -193,10 +209,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "b5d9fe734",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 160,
+    "date": "2026-12-22",
+    "seconds": 58,
     "counts": {
       "works": 7,
       "partly": 1,
@@ -437,7 +453,7 @@
             0.7
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -465,47 +481,215 @@
           [
             1.5,
             -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
           ]
         ],
         "rates": [
-          {},
-          {},
-          {},
-          {},
-          {},
-          {},
-          {},
-          {}
+          {
+            "p696 56145": [
+              1,
+              0
+            ],
+            "p698 56145": [
+              0,
+              0
+            ],
+            "p692 56145": [
+              0,
+              0
+            ],
+            "p694 56145": [
+              0,
+              0
+            ],
+            "p700 56145": [
+              0,
+              0
+            ],
+            "p702 56145": [
+              0,
+              0
+            ],
+            "p249 62821": [
+              2.81e-8,
+              4.96e-13
+            ],
+            "p255 62821": [
+              0,
+              0
+            ]
+          },
+          {
+            "p696 56145": [
+              0,
+              0
+            ],
+            "p698 56145": [
+              1,
+              0
+            ],
+            "p692 56145": [
+              0,
+              0
+            ],
+            "p694 56145": [
+              0,
+              0
+            ],
+            "p700 56145": [
+              0,
+              0
+            ],
+            "p702 56145": [
+              0,
+              0
+            ],
+            "p249 62821": [
+              0,
+              0
+            ],
+            "p255 62821": [
+              2.81e-8,
+              1.99e-13
+            ]
+          },
+          {
+            "p696 56145": [
+              0,
+              0
+            ],
+            "p698 56145": [
+              0,
+              0
+            ],
+            "p692 56145": [
+              1,
+              0
+            ],
+            "p694 56145": [
+              0,
+              0
+            ],
+            "p700 56145": [
+              0,
+              0
+            ],
+            "p702 56145": [
+              0,
+              0
+            ],
+            "p249 62821": [
+              0,
+              0
+            ],
+            "p255 62821": [
+              0,
+              0
+            ]
+          },
+          {
+            "p696 56145": [
+              0,
+              0
+            ],
+            "p698 56145": [
+              0,
+              0
+            ],
+            "p692 56145": [
+              0,
+              0
+            ],
+            "p694 56145": [
+              1,
+              0
+            ],
+            "p700 56145": [
+              0,
+              0
+            ],
+            "p702 56145": [
+              0,
+              0
+            ],
+            "p249 62821": [
+              0,
+              0
+            ],
+            "p255 62821": [
+              0,
+              0
+            ]
+          },
+          {
+            "p696 56145": [
+              0,
+              0
+            ],
+            "p698 56145": [
+              0,
+              0
+            ],
+            "p692 56145": [
+              0,
+              0
+            ],
+            "p694 56145": [
+              0,
+              0
+            ],
+            "p700 56145": [
+              1,
+              0
+            ],
+            "p702 56145": [
+              0,
+              0
+            ],
+            "p249 62821": [
+              0,
+              0
+            ],
+            "p255 62821": [
+              0,
+              0
+            ]
+          },
+          {
+            "p696 56145": [
+              0,
+              0
+            ],
+            "p698 56145": [
+              0,
+              0
+            ],
+            "p692 56145": [
+              0,
+              0
+            ],
+            "p694 56145": [
+              0,
+              0
+            ],
+            "p700 56145": [
+              0,
+              0
+            ],
+            "p702 56145": [
+              1,
+              0
+            ],
+            "p249 62821": [
+              0,
+              0
+            ],
+            "p255 62821": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
           [
             [
               0,
@@ -627,39 +811,29 @@
               0,
               0
             ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
           ]
         ],
         "movedBy": [
-          [],
-          [],
-          [],
-          [],
-          [],
-          [],
-          [],
-          []
+          [
+            "p696 56145"
+          ],
+          [
+            "p698 56145"
+          ],
+          [
+            "p692 56145"
+          ],
+          [
+            "p694 56145"
+          ],
+          [
+            "p700 56145"
+          ],
+          [
+            "p702 56145"
+          ]
         ],
-        "seconds": 60.7
+        "seconds": 4.9
       },
       {
         "result": "works",
@@ -734,7 +908,7 @@
             ]
           ]
         ],
-        "seconds": 41.1
+        "seconds": 22.1
       },
       {
         "result": "works",
@@ -800,7 +974,7 @@
             0.5
           ]
         ],
-        "seconds": 1
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -895,7 +1069,7 @@
             0.48
           ]
         ],
-        "seconds": 28.5
+        "seconds": 14.7
       },
       {
         "result": "works",
@@ -992,7 +1166,7 @@
             0.94
           ]
         ],
-        "seconds": 21.3
+        "seconds": 11.8
       },
       {
         "result": "works",
@@ -1062,7 +1236,7 @@
             0.28
           ]
         ],
-        "seconds": 1
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -1136,16 +1310,16 @@
             0.85
           ]
         ],
-        "seconds": 1
+        "seconds": 0.7
       }
     ],
-    "peak": 860,
+    "peak": 796,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "102c630f587b10ebdeac36a2669ceb33de15e046e61605f8c1d8f5b486d48477"
+      "readings": "d453827859b9a9325aa1dd4c126173f3954cf594232f4e9e0fa2421d7b105d49"
     }
   }
 }

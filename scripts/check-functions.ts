@@ -1401,6 +1401,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // while the row stood unchecked.
   const checkRigid = (fn: Fn): Checked => {
     const t0 = Date.now();
+    // Lifted only where its own list says so, not as the function before it left the model (the 8841's
+    // function 5, after a lifted one, was pushed off the floor).
+    lifted = fn.lifted === true;
     const why: string[] = [];
     const movedRefs: string[] = [];
     for (const s of (fn.stays ?? []).map(against)) {
