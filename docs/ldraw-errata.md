@@ -659,6 +659,9 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42038-1](#42038-1-rear-left-tread-on-its-unit) | rear-left-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to -165 161.666 300.4165 | Signed off by Erik, 2026-11-18 |
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
+| [42040-1](#42040-1-joiner-on-the-crank) | joiner-on-the-crank | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42040-1](#42040-1-left-aileron-axle-on-its-line) | left-aileron-axle-on-its-line | moves `42040 - tailside.ldr` (in `42040 - tail.ldr`) to -40 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42040-1](#42040-1-right-aileron-axle-on-its-line) | right-aileron-axle-on-its-line | moves `42040 - tailside2.ldr` (in `42040 - tail.ldr`) to 80 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42042-1](#42042-1-left-tread-on-its-wheels) | left-tread-on-its-wheels | moves `42042 - technicChainTread38Closed-1.ldr` to -210 -70 60 | Signed off by Erik, 2026-11-18 |
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
@@ -3688,6 +3691,46 @@ In the main model, the line
 ```
 
 is read with its part at -160 -211.6552 -70.6371.
+
+### 42040-1: joiner-on-the-crank
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The booklet puts a red axle joiner on the crankshaft's rear end (book 1, page 15, step 11, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=15), and pushes the axle with stop p147 through its half bush into it (page 24, step 10, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=24; page 25 shows the half bush still against the fork, as the file has it). The file lacks the joiner: the axle p147 and the crank p80 meet end to end with nothing holding them, so the wheels do not turn the engine (function 1). Between the half bush p149 and the crank's body there are 40 LDU, the joiner's length. Added there, on the crank's axis, turned as the half bush.
+
+Added to the main model:
+
+```
+1 4 -120 -216.8909 -170.4976 1 0 0 0 0.9986 0.0523 0 -0.0523 0.9986 59443.dat
+```
+
+### 42040-1: left-aileron-axle-on-its-line
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The aileron's axle is two axles joined end to end: p403 3705 in the tail submodel and p504 3707 in the main model. The file has the first 0.016 LDU off the second's line (-284.2110, 73.3707 against -284.2232, 73.3607), so their bearings are not on one line and the axle does not turn (function 6). The other line of this submodel is off by the same amount (-286.3030, 33.4267 against -286.3166, 33.4155). The cause is rounding: tail.ldr is placed with its tilt of 3 degrees written to four decimals (0.0523), and this submodel stands 320 LDU out from its middle. Both sides are off alike. Moved by that amount onto the main model's line.
+
+In `42040 - tail.ldr`, the line
+
+```
+1 0 -40 0 -320 0 0 -1 0 1 0 1 0 0 42040 - tailside.ldr
+```
+
+is read with its part at -40 -0.0117 -320.0106.
+
+### 42040-1: right-aileron-axle-on-its-line
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The aileron's axle is two axles joined end to end: p439 3705 in the tail submodel and p503 3707 in the main model. The file has the first 0.016 LDU off the second's line (-284.2110, 73.3707 against -284.2232, 73.3607), so their bearings are not on one line and the axle does not turn (function 6). The other line of this submodel is off by the same amount (-286.3030, 33.4267 against -286.3166, 33.4155). The cause is rounding: tail.ldr is placed with its tilt of 3 degrees written to four decimals (0.0523), and this submodel stands 320 LDU out from its middle. Both sides are off alike. Moved by that amount onto the main model's line.
+
+In `42040 - tail.ldr`, the line
+
+```
+1 4 80 0 -320 0 0 1 0 -1 0 1 0 0 42040 - tailside2.ldr
+```
+
+is read with its part at 80 -0.0117 -320.0106.
 
 ### 42042-1: left-tread-on-its-wheels
 

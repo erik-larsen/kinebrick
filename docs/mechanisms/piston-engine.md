@@ -4,7 +4,7 @@ A crankshaft runs pistons up and down in their cylinders, a model engine. (Engin
 
 First appears in 1978, in [854 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=854-Go%20Kart) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The rear wheels work the engine as the kart rolls: the 24-tooth gear on the right rear axle drives an 8-tooth gear on a short axle, and two 24-tooth gears face to face with an axle 4 through their outer holes make a crankshaft, whose connecting rod pumps the piston up and down in the engine block behind the seat.
 
-Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 62 works, 7 partly, 1 no, 1 skipped.
+Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 61 works, 8 partly, 1 no, 1 skipped.
 
 ## By decade
 
@@ -193,7 +193,7 @@ Each detail by the set it first appears in.
 
 **2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
 
-- Pushed along on the little wheels under its floats, the plane turns its propeller and engine: the front wheels' cross axle drives a 12 tooth bevel gear, a vertical shaft carries the turn up through the nose, and 12 tooth bevel gears at the top turn the crankshaft behind the propeller, so the pistons pump. (partly)
+- Pushed along on the little wheels under its floats, the plane turns its propeller and engine: the front wheels' cross axle drives a 12 tooth bevel gear, a vertical shaft carries the turn up through the nose, and 12 tooth bevel gears at the top turn the crankshaft behind the propeller, so the pistons pump. (works)
 - The propeller turns the engine's crankshaft, and the pistons pump up and down in their cylinders. (works)
 
 **2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
@@ -278,7 +278,7 @@ Each detail by the set it first appears in.
 
 **2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1)**
 
-- *straight 6:* All four wheels are driven: pushing the car along turns the wheels, which through the front and rear differentials, a centre differential, the gearbox and the range and D-N-R selectors turn the engine's crankshaft, so the six pistons of the straight-six engine pump up and down. (works)
+- *straight 6:* All four wheels are driven: pushing the car along turns the wheels, which through the front and rear differentials, a centre differential, the gearbox and the range and D-N-R selectors turn the engine's crankshaft, so the six pistons of the straight-six engine pump up and down. (partly)
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 
@@ -294,7 +294,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *V12:* Pushed along, all four wheels drive together through a differential on each axle, and in gear the V12 turns: its twelve pistons run up and down in their two banks. (works)
+- *V12:* Pushed along, all four wheels drive together through a differential on each axle, and in gear the V12 turns: its twelve pistons run up and down in their two banks. (partly)
 
 **2021, [42123 McLaren Senna GTR](https://erik-larsen.github.io/kinebrick/?model=42123-1%20McLaren%20Senna%20GTR)**
 

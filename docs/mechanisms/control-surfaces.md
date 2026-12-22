@@ -43,7 +43,7 @@ Each detail by the set it first appears in.
 
 **2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
 
-- *ailerons:* The red joystick on top behind the wing, tilted side to side, works the ailerons: its column turns knob wheels that turn the axles along the wing, and the axles tip the ailerons at the wing tips, one up and one down. (partly)
+- *ailerons:* The red joystick on top behind the wing, tilted side to side, works the ailerons: its column turns knob wheels that turn the axles along the wing, and the axles tip the ailerons at the wing tips, one up and one down. (works)
 - *elevator:* Tilted forward and back, the joystick works the elevator: a steering link under it pulls a lever at the tail, which tips the tailplane. (works)
 
 **2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
