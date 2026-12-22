@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Matrix4, Vector3 } from 'three';
 import { Kinematics, type Options } from '../src/kinematics.ts';
-import { pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 
 // A drag's working set where the frame moves (decision 393). The 9397 Logging Truck rolled by a rear
 // wheel: its set's ring goes by the tree path between each row's bodies, so the set is a small part
@@ -94,6 +94,34 @@ describe('a push on the working set', () => {
 // ahead of the turntable it swings on, keep that swing out, and they roll at -1.000 with it off too. Searched on the set alone (W and a
 // ring of one joint), they turned at -1.007 with the rule off and the model ended 18.5 LDU from where
 // full has it; searched on W and the whole-chain ring, it ends where full does.
+// A push's set is made from its motion, not from what the step's closing moved (see setFromPush): the
+// 8110's rear axle beam p608, pushed with the model off the floor, moves some 40 of 728 columns. Its set
+// held 720, and a step on it took as long as in full.
+describe("a push on the 8110's axle", () => {
+  const unimog = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
+  it.skipIf(!existsSync(unimog))('goes on the columns it moves, searched on those and their ring, and ends where it ends in full', async () => {
+    const loaded = await loadModel(unimog, true);
+    const run = (workingSet: boolean) => {
+      const kin = new Kinematics(loaded.mech, { lifted: true, freeParts: 'wheels', workingSet });
+      const body = loaded.mech.bodyOf[608];
+      const grab = new Vector3().setFromMatrixPosition(loaded.parts[608].matrix);
+      holdForPush(kin, body, grab.clone());
+      const dir = wayOnJoint(kin, body, grab)!;
+      const { pushSmall, pushFull } = Kinematics.wsShared;
+      for (let i = 0; i < 6; i++) expect(pushStep(kin, body, grab, dir, 1, () => kin.atLimit() === null)).toBe('moved');
+      const at = loaded.parts.map((p, i) => new Vector3().setFromMatrixPosition(kin.poses[loaded.mech.bodyOf[i]].clone().multiply(p.matrix)));
+      return { at, ws: kin.ws, small: Kinematics.wsShared.pushSmall - pushSmall, full: Kinematics.wsShared.pushFull - pushFull };
+    };
+    const set = run(true);
+    const full = run(false);
+    expect([set.small, set.full]).toEqual([4, 2]);
+    expect(set.ws!.columns.size).toBeLessThan(150);
+    // The narrow search still stands: at each step both were asked, it chose as the wide one did.
+    expect(set.ws!.narrow!.columns.size).toBeLessThan(set.ws!.search!.size / 2);
+    for (let i = 0; i < set.at.length; i++) expect(set.at[i].distanceTo(full.at[i])).toBeLessThan(1e-4);
+  }, 300_000);
+});
+
 describe("the working set's wide search", () => {
   const backhoe = 'omr/42004-1 Mini Backhoe.mpd';
   const rolled = async (workingSet: boolean, freeParts: Options['freeParts'] = 'wheels') => {

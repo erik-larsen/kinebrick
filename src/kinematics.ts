@@ -4627,19 +4627,25 @@ export class Kinematics {
   // The set for `key` from a step in full: its motion, and how far apart it left the loops.
   private learnDriveSet(key: string, motion: number[], gap: number) {
     if (!this.options.workingSet) return;
-    const rates = new Map<number, number>();
-    this.mech.joints.forEach((_, j) => {
-      if (this.jointColumn[j] >= 0) rates.set(this.jointColumn[j], Math.abs(this.anyJointRate(motion, j)));
-    });
-    for (const [root, first] of this.rootColumn) for (let k = 0; k < 6; k++) rates.set(first + k, Math.max(...motion.slice(6 * root, 6 * root + 6).map(Math.abs)));
-    const fastest = Math.max(...rates.values());
-    const w = new Set([...rates].flatMap(([c, r]) => (r > EPSILON * fastest ? [c] : [])));
+    const w = this.columnsMovedBy(motion);
     const was = this.driveSets.get(key);
     const first = was && !was.confirmed ? was : null;
     if (first) for (const c of first.w) w.add(c);
     // Few keys are met in a drive (its slides dropped one by one, a slide held at its end).
     if (this.driveSets.size >= 8 && !was) this.driveSets.clear();
     this.driveSets.set(key, { drag: this.drag, joint: -1, columns: w, ring: new Set(), turned: 0, confirmed: first !== null, w, search: null, gap: Math.max(DRIVE_GAP, gap, first?.gap ?? 0) });
+  }
+
+  // The tree's columns a motion moves, by more than EPSILON of its fastest: a joint's turning or
+  // sliding, a root's all six if it moves at all.
+  private columnsMovedBy(motion: number[]): Set<number> {
+    const rates = new Map<number, number>();
+    this.mech.joints.forEach((_, j) => {
+      if (this.jointColumn[j] >= 0) rates.set(this.jointColumn[j], Math.abs(this.anyJointRate(motion, j)));
+    });
+    for (const [root, first] of this.rootColumn) for (let k = 0; k < 6; k++) rates.set(first + k, Math.max(...motion.slice(6 * root, 6 * root + 6).map(Math.abs)));
+    const fastest = Math.max(...rates.values());
+    return new Set([...rates].flatMap(([c, r]) => (r > EPSILON * fastest ? [c] : [])));
   }
 
   // `work` done on a drive's working set; the drag's own set, if there is one, is put back after it.
@@ -5513,7 +5519,11 @@ export class Kinematics {
   // A lone joint's set (see loneGrab) has `lone`: its far side, what the drag grabbed and its test,
   // the model as the set was made (the tyres on the ground and the slides the air holds), and
   // whether the drag's holds were chosen as today's (in compare mode, or once the set gave way).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean; gap?: number; narrow?: { columns: Set<number>; steps: number; next: number } } | null = null;
+  // The last push step's motion, and how far apart it left the loops; null where it went on play or in
+  // pieces. A push's set is made from it (see setFromPush), and has `gap`, how far apart a step on it may
+  // leave them, and `narrow` (see searchNarrow).
+  private pushed: { motion: number[]; gap: number } | null = null;
   private wsActive = false;
   private stepping = 0; // within a turn, a push step or a push's aim (see jointMotion)
   // Confirmed working sets kept for a new drag of the same control (decision 642, B(i)), by joint:
@@ -5522,7 +5532,7 @@ export class Kinematics {
   // make and confirm it; its fall-backs are those of any set. Kept by this Kinematics only: a
   // reading of the model afresh (a pin freed, a shift of a selector, clutch or switch, a slide
   // asked, the model lifted or set down) makes a new one, with none kept.
-  private keptSets = new Map<number, { key: string; columns: Set<number>; ring: Set<number>; w: Set<number>; search: Set<number> | null }>();
+  private keptSets = new Map<number, { key: string; columns: Set<number>; ring: Set<number>; w: Set<number>; search: Set<number> | null; gap?: number }>();
   private wsSearching = false; // in a search for a step's motion (see jointMotion), on ws.search
   private basisSearch: number[][] | null = null; // the basis of the set's search columns
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
@@ -5854,6 +5864,7 @@ export class Kinematics {
     const was = this.ws;
     const lone = was?.lone && was.drag === this.drag && was.joint === joint ? was.lone : undefined;
     if (lone && this.wsExcluded(was!)) this.leaveLone(was!);
+    if (was?.gap !== undefined) this.ws = null; // a push's (see setFromPush)
     // A drag with no set yet: the set kept from an earlier drag of the same control, where all it
     // depends on is the same (see keptSets).
     if (!(this.ws && this.ws.drag === this.drag && this.ws.joint === joint)) this.takeKeptSet(joint);
@@ -5937,14 +5948,14 @@ export class Kinematics {
   private keepSet() {
     const ws = this.ws;
     if (!this.options.keptSets || !ws || !ws.confirmed || ws.drag !== this.drag) return;
-    this.keptSets.set(ws.joint, { key: this.keptSetKey(ws.joint), columns: new Set(ws.columns), ring: new Set(ws.ring), w: new Set(ws.w), search: ws.search ? new Set(ws.search) : null });
+    this.keptSets.set(ws.joint, { key: this.keptSetKey(ws.joint), columns: new Set(ws.columns), ring: new Set(ws.ring), w: new Set(ws.w), search: ws.search ? new Set(ws.search) : null, gap: ws.gap });
   }
 
   // The kept set for `joint`, made the drag's own where its key is the same.
-  private takeKeptSet(joint: number) {
+  private takeKeptSet(joint: number, push = false) {
     const kept = this.options.keptSets ? this.keptSets.get(joint) : undefined;
-    if (!kept || kept.key !== this.keptSetKey(joint)) return;
-    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null, kept: true };
+    if (!kept || kept.key !== this.keptSetKey(joint) || (kept.gap !== undefined && !push)) return;
+    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null, kept: true, ...(kept.gap === undefined ? {} : { gap: kept.gap, narrow: { columns: new Set([...kept.w, ...kept.ring]), steps: 0, next: 1 } }) };
     this.wsStats.kept++;
   }
 
@@ -6121,9 +6132,9 @@ export class Kinematics {
   // ring restores that choice, all of them do. Of 32 functions that the check turns on a set,
   // searched on the set, 22 came further from the full calculation than under the rules before
   // decision 393; searched wide, 5, by 0.01 to 0.46 more.
-  private makeWorkingSet(joint: number, before: KinematicsState, turned: number, first: Set<number> | null): Kinematics['ws'] {
+  private makeWorkingSet(joint: number, before: KinematicsState, turned: number, first: Set<number> | null, moved: Set<number> | null = null): Kinematics['ws'] {
     if (Math.abs(turned) < 1e-12) return null;
-    const w = this.turnedColumns(before, turned);
+    const w = moved ?? this.turnedColumns(before, turned);
     if (first) for (const c of first) w.add(c);
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
     const rows = [...this.buildEquations(null, slip, true), ...slip.sideways, ...slip.travel, ...slip.lift, ...slip.rise, ...this.springRows()];
@@ -6764,7 +6775,7 @@ export class Kinematics {
     const lone = was?.lone && was.drag === this.drag && was.joint === joint ? was.lone : undefined;
     if (lone && this.wsExcluded(was!)) this.leaveLone(was!);
     // A drag with no set yet: the set kept from an earlier drag of the same control (see keptSets).
-    if (!(this.ws && this.ws.drag === this.drag && this.ws.joint === joint)) this.takeKeptSet(joint);
+    if (!(this.ws && this.ws.drag === this.drag && this.ws.joint === joint)) this.takeKeptSet(joint, true);
     const ws = this.ws;
     const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
     if (ours && ws!.confirmed && !this.wsExcluded(ws!)) {
@@ -6785,7 +6796,7 @@ export class Kinematics {
         this.basisSearch = null;
       }
       const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
-      const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : null;
+      const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : ws!.gap !== undefined ? (!this.pushed || this.pushed.gap > ws!.gap ? 'gap' : null) : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : null;
       if (!why && !this.options.workingSetCompare) {
         this.wsStats.small++;
         this.wsStats.pushSmall++;
@@ -6814,10 +6825,64 @@ export class Kinematics {
     if (lone && this.backToLone(lone, joint)) return how;
     if (how === 'moved') {
       const turned = this.jointAngles[joint] - before.jointAngles[joint];
-      this.ws = this.makeWorkingSet(joint, before, Math.max(Math.abs(turned), EPSILON), ours && !ws!.confirmed ? ws!.w : null);
+      this.ws = this.setFromPush(this.makeWorkingSet(joint, before, Math.max(Math.abs(turned), EPSILON), ours && !ws!.confirmed ? ws!.w : null, this.pushed && this.columnsMovedBy((this.pushed as { motion: number[] }).motion)));
       this.keepSet();
     }
     return how;
+  }
+
+  // A push's set, made from the last step's motion (`pushed`): what that moved, not what the step did.
+  // Closing the loops of the whole model spreads a hair over all of it: of the 8110 Unimog's 728 columns
+  // a push on an axle moves some 40 and the set held 720, so its steps on the set took 3 s, as in
+  // full. The loops are closed on what the motion moves alone; the ring, which nothing on the set moves then,
+  // says no more whether its neighbours had to: how far apart the step leaves the loops does (`gap`).
+  private setFromPush(ws: Kinematics['ws']): Kinematics['ws'] {
+    if (!ws || !this.pushed) return ws;
+    ws.columns = new Set(ws.w);
+    ws.gap = Math.max(DRIVE_GAP, this.pushed.gap);
+    if (ws.confirmed) ws.narrow = { columns: new Set([...ws.w, ...ws.ring]), steps: 0, next: 1 };
+    return ws;
+  }
+
+  // A push step's motion on its set: `search` on the set's wide columns (ws.search; decision 403, as the
+  // tiers' choice can depend on columns that end up not moving), or on W and its ring alone (`narrow`)
+  // where that has chosen the same. Both are asked at the set's 1st, 2nd, 4th, 8th step and so on, and
+  // the wide one's motion taken; once they differ, the wide one is asked at every step. Of the 8110's
+  // columns the wide search takes 682 to 689, and was most of a step.
+  private searchNarrow(search: () => number[] | null): number[] | null {
+    const ws = this.wsActive ? this.ws : null;
+    if (!ws?.narrow || !ws.search) return search();
+    const { search: wide, narrow } = ws;
+    const onNarrow = () => {
+      ws.search = narrow.columns;
+      this.basisSearch = null;
+      try {
+        return search();
+      } finally {
+        ws.search = wide;
+        this.basisSearch = null;
+      }
+    };
+    narrow.steps++;
+    if (narrow.steps < narrow.next) return onNarrow();
+    narrow.next *= 2;
+    const small = onNarrow();
+    const motion = search();
+    const most = motion ? Math.max(...motion.map(Math.abs)) : 0;
+    if (!motion || !small || motion.some((x, i) => Math.abs(x - small[i]) > 1e-6 * most)) ws.narrow = undefined;
+    return motion;
+  }
+
+  // A push step taken with its loops closed on the columns its motion moves (see setFromPush), or on
+  // the whole model where that leaves them open. On a set, as the set has it.
+  private advanceOnMoved(motion: number[], step: number, joint: number): number {
+    if (this.wsActive || !this.options.workingSet || !this.options.wsPush) return this.advance(motion, step, joint);
+    const before = this.stepState();
+    const w = this.columnsMovedBy(motion);
+    const gap = this.onDriveSet({ drag: this.drag, joint, columns: w, ring: new Set(), turned: 0, confirmed: true, w, search: null }, () => this.advance(motion, step, joint));
+    if (gap <= DRIVE_GAP) return gap;
+    this.restoreStepState(before);
+    return this.advance(motion, step, joint);
   }
 
   private pushStepByTiersWhole(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
@@ -6830,7 +6895,7 @@ export class Kinematics {
     this.wsSearching = true;
     let motion: number[] | null = null;
     try {
-      motion = this.nearOrigin((toModel) => {
+      motion = this.searchNarrow(() => this.nearOrigin((toModel) => {
         const basis = this.treeBasis();
         const [usual, suspension] = this.freeMotionsApart();
         const { turning, rateOf, size } = this.measures(joint, basis);
@@ -6877,7 +6942,7 @@ export class Kinematics {
           return null;
         }
         return toModel(fromBasis(z, basis));
-      });
+      }));
     } finally {
       this.wsSearching = searching;
     }
@@ -6907,7 +6972,8 @@ export class Kinematics {
     // let an axle slide 130 LDU out of place. Only a step on play, or one from where play left
     // the loops open, is judged by the budgets.
     const openBefore = this.options.loopPlay && !played && this.loopsOpen();
-    const gap = this.advance(motion, step, joint);
+    const gap = played ? this.advance(motion, step, joint) : this.advanceOnMoved(motion, step, joint);
+    this.pushed = played ? null : { motion, gap };
     if (this.options.loopPlay && played) this.closeFirmRows(joint);
     const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
     // A step on play must still move the point pushed at least half the step the way pushed, as a
@@ -6932,6 +6998,7 @@ export class Kinematics {
           return how;
         }
       }
+      this.pushed = null;
       return 'moved';
     }
     if (!allowed()) {
