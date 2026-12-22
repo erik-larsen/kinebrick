@@ -104,7 +104,11 @@
         ],
         "stays": [
           "p212 48168"
-        ]
+        ],
+        "held": [
+          "p187 32270"
+        ],
+        "note": "The rear knob p187, which slews the crane (function 4), is held still. On the real model that knob's gear train and its friction keep the crane from slewing while the front knob turns; here nothing resists, and the front knob would slew the crane instead of lifting its arm. The booklet does not show a hand holding it."
       },
       {
         "does": "The gear knob at the top of the red arm folds the black jib up and down: it turns a worm inside the arm, which drives an 8-tooth gear and a linkage to the jib.",
@@ -211,15 +215,14 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "1519806ab",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 27,
+    "date": "2026-12-22",
+    "seconds": 24,
     "counts": {
-      "works": 6,
+      "works": 7,
       "no": 1,
-      "partly": 3,
+      "partly": 2,
       "not checked": 1,
       "skipped": 1
     },
@@ -314,7 +317,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.4
       },
       {
         "result": "no",
@@ -344,7 +347,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -396,7 +399,7 @@
             null
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.6
       },
       {
         "result": "partly",
@@ -461,19 +464,16 @@
             ]
           ],
           "onPlay": 6,
-          "seconds": 5.9
+          "seconds": 5.3
         }
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "moved": [
-          "p212 48168"
         ],
         "rates": [
           {
@@ -490,16 +490,16 @@
               0
             ],
             "p446 3650c": [
-              1,
-              40
+              0.0417,
+              2.66e-13
             ],
             "p455 32525": [
-              1,
-              21.4
+              0.0521,
+              3.13
             ],
             "p212 48168": [
-              1,
-              3.91e-14
+              0,
+              0
             ]
           }
         ],
@@ -527,12 +527,18 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p473 2780",
+            "for": "p184 32270"
+          },
+          {
+            "pin": "p474 2780",
+            "for": "p184 32270"
+          }
         ],
-        "cause": "stay-forced",
-        "detail": "p212 48168",
-        "seconds": 1.2
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -586,7 +592,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.3
       },
       {
         "result": "not checked",
@@ -664,7 +670,7 @@
             0
           ]
         ],
-        "seconds": 1
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -735,7 +741,7 @@
               0
             ]
           ],
-          "seconds": 1.1
+          "seconds": 0.8
         }
       },
       {
@@ -810,7 +816,7 @@
             0.2
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -980,20 +986,20 @@
           [],
           []
         ],
-        "seconds": 10.4
+        "seconds": 8.7
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 798,
+    "peak": 701,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "325c30fe06a2257e65cc8153b6bb7c8b369efe4be4cb9791bf08739a434c6e1c",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "19bc70414b1843c44136036d5f23e6cf5cad21178a9936c0028b334ca1401372",
       "plan": "one",
-      "readings": "eb8b587d163fcc507b434b12f4c25f69cc81bd721d71705f7ca6a641892b0f75"
+      "readings": "27da13dfa750e7b58063a31a2102bfd5090a988c03eba8aa89512a151bdec925"
     }
   }
 }
