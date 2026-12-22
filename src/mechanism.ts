@@ -30,6 +30,7 @@ import { clipPins, fixPins, pinOf, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
+import { onBeams } from './inference/clasps.ts';
 import { guidedRacks, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
 import { restingParts } from './inference/rests.ts';
 import { decorations, figureSubmodels, rideAlong } from './inference/rideAlong.ts';
@@ -694,6 +695,13 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   connections.push(...bushesOnFourStuds(roles, cyls, connections));
   connections.push(...onAxleTips(roles, cyls, connections));
   connections.push(...looseFits(roles, cyls, connections, frictionRigid, freed));
+  // A loose group that clasps a beam slides along it; and then a rack still loose on the teeth of a
+  // gear the group carries slides past that gear (the 42076's crane), as guidedRacks has it above.
+  const clasps = onBeams(roles, cyls, connections, () => groupIntoBodies(parts.length, frameRoles, connections));
+  if (clasps.length) {
+    connections.push(...clasps);
+    connections.push(...guidedRacks(parts.length, cyls, connections, new Set(), onGear));
+  }
   // Loose parts hanging on a string, or hooked to a chain, are held by it; the rest ride along
   // with what's nearest.
   // A second model in the file stands on its own, never loose (see secondModels).
