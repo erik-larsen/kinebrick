@@ -118,7 +118,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Telescopic fork suspension](telescopic-fork.md) | 3 | 1991 |  |  | 1 |  | 1 | 1 | 1 works, 1 partly, 1 no |
 | [Telelever suspension](telelever.md) | 1 | 2017 |  |  |  |  | 1 |  | 1 works |
 | [Bogie suspension](bogie.md) | 5 | 2007 |  |  |  | 2 | 1 | 2 | 3 works, 2 skipped |
-| [Track suspension](track-suspension.md) | 1 | 2019 |  |  |  |  | 1 |  | 1 skipped |
+| [Track suspension](track-suspension.md) | 1 | 2019 |  |  |  |  | 1 |  | 1 partly |
 
 ### Drivetrain
 
@@ -194,7 +194,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Ratchet](ratchet.md) | 7 | 1978 | 1 | 1 | 2 | 2 | 1 |  | 7 skipped |
 | [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 1 works, 1 partly, 4 skipped |
 | [Catch](catch.md) | 14 | 1998 |  |  | 2 | 2 | 8 | 2 | 8 works, 2 partly, 5 no, 4 skipped |
-| [Spring](spring.md) | 54 | 1978 | 1 | 4 | 11 | 7 | 23 | 8 | 7 works, 2 partly, 1 no, 53 skipped |
+| [Spring](spring.md) | 54 | 1978 | 1 | 4 | 11 | 7 | 23 | 8 | 14 works, 16 partly, 1 no, 32 skipped |
 
 ### Simple motions
 

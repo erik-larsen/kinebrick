@@ -62,8 +62,12 @@
           "spring: suspension"
         ],
         "source": "inferred: from the model file",
-        "control": "p3 4254",
-        "skip": "a spring only matters under gravity or force"
+        "control": "p45 32271",
+        "lifted": true,
+        "moves": [
+          "p3 4254 against p198 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The four wheels roll freely; there's no drive.",
@@ -87,14 +91,14 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 2,
+    "date": "2026-12-21",
+    "seconds": 3,
     "counts": {
       "works": 3,
       "pivoted": 1,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p199 41837"
@@ -211,7 +215,7 @@
           "rise": 0.42,
           "tyre": "p191 55976"
         },
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -290,7 +294,53 @@
         "seconds": 0.1
       },
       {
-        "result": "skipped",
+        "result": "partly",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p3 4254 against p198 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p3 4254 against p198 4255",
+            "opening": 0,
+            "joint": "p3 4254 and p198 4255"
+          }
+        ],
+        "why": [
+          "p3 4254 against p198 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p3 4254 and p198 4255"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p3 4254 against p198 4255",
         "seconds": 0
       },
       {
@@ -409,16 +459,16 @@
           [],
           []
         ],
-        "seconds": 0.7
+        "seconds": 1.3
       }
     ],
-    "peak": 349,
+    "peak": 350,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "47e25bcce33e04988304dcbc710b9075d75d9914eb46e3de823a21de0dfcb188"
+      "readings": "53e7ee44ae03dacb865715380173cc78f29a7d883c257112ae71aa439b6a32b2"
     }
   }
 }

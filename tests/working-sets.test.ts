@@ -24,8 +24,8 @@ describe('the Working sets menu', () => {
     }
   });
 
-  it('holds back a set that works in full but is below the bar of 10 frames a second (the 42129)', () => {
-    const s = statusOfSet('42129-1');
+  it('holds back a set that works in full but is below the bar of 10 frames a second (the 9397)', () => {
+    const s = statusOfSet('9397-1');
     expect(s.share).toBe(1);
     expect(s.slow.below.length).toBeGreaterThan(0);
     expect(s.bucket).toBe(3);

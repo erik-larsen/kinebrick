@@ -79,7 +79,12 @@
           "spring: landing gear"
         ],
         "source": "book: step 3",
-        "skip": "springs only matter under gravity or force"
+        "control": "p148 4261",
+        "lifted": true,
+        "moves": [
+          "p22 4254 against p21 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering.",
@@ -102,14 +107,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
+    "date": "2026-12-21",
     "seconds": 2,
     "counts": {
-      "works": 3,
-      "partly": 1,
-      "skipped": 1
+      "works": 4,
+      "partly": 1
     },
     "loose": [
       "p126 342",
@@ -374,7 +378,36 @@
         "seconds": 0.1
       },
       {
-        "result": "skipped",
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            4,
+            0
+          ]
+        ],
+        "springs": {
+          "p22 4254 against p21 4255": 0.54
+        },
+        "settled": 33,
+        "back": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
         "seconds": 0
       },
       {
@@ -493,16 +526,16 @@
           [],
           []
         ],
-        "seconds": 1
+        "seconds": 1.1
       }
     ],
-    "peak": 343,
+    "peak": 372,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b7a27c9a5eeb37cbedb8fede832bd7d01d13c8196b560ec10874e0af1f9ec6d0"
+      "readings": "4ad89021b829b051e688b5a1455f56df5c08e75c4eac630c3dd08183909d2540"
     }
   }
 }

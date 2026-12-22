@@ -71,7 +71,13 @@
           "spring: suspension"
         ],
         "source": "book: step 15",
-        "skip": "springs only matter under gravity or force"
+        "control": "p86 3701",
+        "lifted": true,
+        "moves": [
+          "p201 4254 against p200 4255",
+          "p203 4254 against p202 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "Pushed along, the four wheels roll freely; the right rear wheel turns on its own half-shaft, free of the engine.",
@@ -108,14 +114,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 2,
+    "date": "2026-12-21",
+    "seconds": 4,
     "counts": {
       "partly": 3,
-      "works": 2,
-      "skipped": 1,
+      "works": 3,
       "not back": 1,
       "torn": 1,
       "pivoted": 1
@@ -375,11 +380,41 @@
         "pushed": [
           true
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            32,
+            0
+          ]
+        ],
+        "springs": {
+          "p201 4254 against p200 4255": 0.51,
+          "p203 4254 against p202 4255": 0.51
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.04,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.04,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -604,20 +639,20 @@
           "rise": 3.9,
           "tyre": "p209 2857"
         },
-        "seconds": 0.6
+        "seconds": 1.3
       },
       {
         "result": "works",
         "seconds": 0.1
       }
     ],
-    "peak": 334,
+    "peak": 356,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1919c1fb573ad7121d000afc5aea144435305956f54537782e058cc4e2a5d612"
+      "readings": "e4380af5a6cf2007af02b19a8abd74693c86078c90bdc9e324a15b9bd4e11415"
     }
   }
 }

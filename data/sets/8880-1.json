@@ -165,7 +165,24 @@
           "spring: suspension"
         ],
         "source": "book: step 24",
-        "skip": "springs only matter under gravity or force"
+        "control": [
+          "p105 2738",
+          "p121 2738",
+          "p113 2738",
+          "p129 2738"
+        ],
+        "lifted": true,
+        "moves": [
+          "p658 2910 against p657 2909",
+          "p660 2910 against p659 2909",
+          "p646 2910 against p645 2909",
+          "p648 2910 against p647 2909",
+          "p654 2910 against p653 2909",
+          "p656 2910 against p655 2909",
+          "p650 2910 against p649 2909",
+          "p652 2910 against p651 2909"
+        ],
+        "springBack": true
       },
       {
         "does": "The whole rear body, from the roof back to the tail, lifts as one hatch on two axles behind the cockpit, showing the V8.",
@@ -233,15 +250,17 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 120,
+    "date": "2026-12-21",
+    "seconds": 134,
     "counts": {
       "works": 6,
       "no": 4,
-      "skipped": 2,
-      "partly": 1
+      "partly": 2,
+      "not back": 1,
+      "torn": 1,
+      "skipped": 1
     },
     "loose": [],
     "functions": [
@@ -461,7 +480,7 @@
             "p320 6573"
           ]
         ],
-        "seconds": 29.2
+        "seconds": 30.9
       },
       {
         "result": "works",
@@ -685,7 +704,7 @@
             "p771 2851"
           ]
         ],
-        "seconds": 40.2
+        "seconds": 43.6
       },
       {
         "result": "no",
@@ -741,7 +760,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 6539",
-        "seconds": 2.4
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -807,7 +826,7 @@
             ]
           ]
         ],
-        "seconds": 9
+        "seconds": 10
       },
       {
         "result": "works",
@@ -866,7 +885,7 @@
             ]
           ]
         ],
-        "seconds": 8.9
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -945,7 +964,7 @@
             1.2
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.3
       },
       {
         "result": "no",
@@ -1060,7 +1079,7 @@
             0
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "no",
@@ -1175,11 +1194,86 @@
             0
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            0
+          ]
+        ],
+        "springs": {
+          "p658 2910 against p657 2909": 0.03,
+          "p660 2910 against p659 2909": 0.03,
+          "p646 2910 against p645 2909": 0.03,
+          "p648 2910 against p647 2909": 0.03,
+          "p654 2910 against p653 2909": 0.03,
+          "p656 2910 against p655 2909": 0.03,
+          "p650 2910 against p649 2909": 0.03,
+          "p652 2910 against p651 2909": 0.03
+        },
+        "settled": 22,
+        "back": [
+          [
+            [
+              2.2,
+              1.29
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              2.2,
+              1.29
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "strayed": [
+          "p436 6628"
+        ],
+        "why": [
+          "p658 2910 against p657 2909, p660 2910 against p659 2909, p646 2910 against p645 2909, p648 2910 against p647 2909, p654 2910 against p653 2909, p656 2910 against p655 2909, p650 2910 against p649 2909, p652 2910 against p651 2909 went less than half its travel from rest, short of its end",
+          "not every spring was at rest after 300 steps",
+          "p436 6628 was left 2.2 LDU, 1.29 degrees from where it was"
+        ],
+        "cause": "stopped-early",
+        "detail": "p658 2910 against p657 2909",
+        "seconds": 2.3
       },
       {
         "result": "no",
@@ -1254,7 +1348,7 @@
             "for": "p1238 3702"
           }
         ],
-        "seconds": 18.4
+        "seconds": 22.3
       },
       {
         "result": "skipped",
@@ -1409,7 +1503,7 @@
               "for": "p1126 3031"
             }
           ],
-          "seconds": 4.8
+          "seconds": 5.7
         }
       },
       {
@@ -1470,16 +1564,16 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 3.9
       }
     ],
-    "peak": 859,
+    "peak": 849,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "593e88161686636481d0d96d66674e79853a40521cb49a318cd593179dc3d962",
       "plan": "one",
-      "readings": "76d7a4153fb4acf2d61156f338db77c152b63f2d917b6bba499dd0a7b79ec98b"
+      "readings": "b5629a62a75340260283c57a227f66eb19865a3d13cfbe6d62babfc2f43d9d31"
     }
   }
 }

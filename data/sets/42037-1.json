@@ -122,7 +122,20 @@
           "spring: suspension"
         ],
         "source": "book: front module step 26, rear module steps",
-        "skip": "springs only matter under force; the suspension moves freely without them"
+        "control": [
+          "p58 57515",
+          "p72 57515",
+          "p229 32063",
+          "p241 32063"
+        ],
+        "lifted": true,
+        "moves": [
+          "p96 4254 against p496 4255",
+          "p97 4254 against p498 4255",
+          "p290 4254 against p289 4255",
+          "p292 4254 against p291 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The steering wheel in front of the seat turns freely; it isn't linked to the steering.",
@@ -140,13 +153,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 29,
+    "date": "2026-12-21",
+    "seconds": 42,
     "counts": {
       "works": 6,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p210 6587",
@@ -242,7 +255,7 @@
             ]
           ]
         ],
-        "seconds": 11.6
+        "seconds": 13.8
       },
       {
         "result": "works",
@@ -260,7 +273,7 @@
             ],
             "p225 62821": [
               0.284,
-              4.82e-13
+              4.87e-13
             ]
           }
         ],
@@ -291,7 +304,7 @@
         "pushed": [
           true
         ],
-        "seconds": 1.9
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -385,7 +398,7 @@
             1.18
           ]
         ],
-        "seconds": 3
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -561,7 +574,7 @@
           }
         ],
         "onPlay": 1.33,
-        "seconds": 8.9
+        "seconds": 12.2
       },
       {
         "result": "works",
@@ -695,11 +708,90 @@
             0.1
           ]
         ],
-        "seconds": 2.1
+        "seconds": 3.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            18,
+            0
+          ]
+        ],
+        "springs": {
+          "p96 4254 against p496 4255": 0,
+          "p97 4254 against p498 4255": 0,
+          "p290 4254 against p289 4255": 0.52,
+          "p292 4254 against p291 4255": 0.52
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.03,
+              0.02
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.03,
+              0.02
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p96 4254 against p496 4255",
+            "opening": 0,
+            "joint": "p96 4254 and p496 4255"
+          },
+          {
+            "shock": "p97 4254 against p498 4255",
+            "opening": 0,
+            "joint": "p96 4254 and p496 4255"
+          }
+        ],
+        "why": [
+          "p96 4254 against p496 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p96 4254 and p496 4255",
+          "p97 4254 against p498 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p96 4254 and p496 4255"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p96 4254 against p496 4255",
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -736,16 +828,16 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.8
       }
     ],
-    "peak": 883,
+    "peak": 915,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "5bc5988396458a60128932303cd5a13c65e6b0cbb2cdc9730265e45d18871bd1"
+      "readings": "b89f17da92ba16144a8b2294f0cba86e9d692e5603b65bf0adc357f4829592ec"
     }
   }
 }

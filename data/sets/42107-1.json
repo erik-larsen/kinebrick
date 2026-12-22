@@ -81,8 +81,12 @@
           "spring: suspension"
         ],
         "source": "book: page 120 bottom-left inset",
-        "control": "p284 4254",
-        "skip": "a spring only matters under gravity or force"
+        "control": "p262 40490",
+        "lifted": true,
+        "moves": [
+          "p284 4254 against p640 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The handlebars steer: they turn the front fork with the front wheel on the steering head.",
@@ -161,14 +165,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 8,
+    "date": "2026-12-21",
+    "seconds": 9,
     "counts": {
-      "works": 4,
+      "works": 5,
       "partly": 2,
-      "skipped": 1,
       "no": 1,
       "not checked": 1
     },
@@ -247,7 +250,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -333,7 +336,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p379 88516",
-        "seconds": 2
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -396,11 +399,40 @@
         "pushed": [
           true
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            14,
+            0
+          ]
+        ],
+        "springs": {
+          "p284 4254 against p640 4255": 0.52
+        },
+        "settled": 13,
+        "back": [
+          [
+            [
+              0.05,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.05,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -493,7 +525,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "no",
@@ -573,7 +605,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.7
       },
       {
         "result": "partly",
@@ -653,20 +685,20 @@
             0.38
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 822,
+    "peak": 698,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "da4fde1d86710d331694fe01093e4add1ba1c1adebcd7b1f963aa95710bee677"
+      "readings": "c3a4f4d8d0c3bdcfa748d0accd95e67039f4e996505b07bcc57d6b4f0c0d4fe8"
     }
   }
 }

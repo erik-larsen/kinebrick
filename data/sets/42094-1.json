@@ -136,7 +136,16 @@
           "spring: track idler"
         ],
         "source": "book: steps 179-180 (the shock absorbers in the track frames)",
-        "skip": "a spring only matters under force"
+        "control": [
+          "p1193 40490",
+          "p1271 40490"
+        ],
+        "lifted": true,
+        "moves": [
+          "p1200 4254 against p1201 4255",
+          "p1278 4254 against p1279 4255"
+        ],
+        "springBack": true
       }
     ],
     "questions": [
@@ -146,13 +155,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
+    "date": "2026-12-21",
     "seconds": 17,
     "counts": {
       "works": 7,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p105 30395",
@@ -259,7 +268,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 3
       },
       {
         "result": "works",
@@ -377,7 +386,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -519,7 +528,7 @@
             "for": "p1064 32270"
           }
         ],
-        "seconds": 3.6
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -643,7 +652,7 @@
             0.05
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1
       },
       {
         "result": "works",
@@ -709,20 +718,68 @@
           [],
           []
         ],
-        "seconds": 3.5
+        "seconds": 3.7
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p1200 4254 against p1201 4255": 0.29,
+          "p1278 4254 against p1279 4255": 0.29
+        },
+        "settled": 29,
+        "back": [
+          [
+            [
+              0.05,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.05,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p1200 4254 against p1201 4255, p1278 4254 against p1279 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p1200 4254 against p1201 4255",
+        "seconds": 0.8
       }
     ],
-    "peak": 1215,
+    "peak": 1195,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b05dbf02fa96867a175017fe5b0f17e62373d4f3882cb0d0ab028ca1c3ea9243"
+      "readings": "34f012b344edbf9cfb70afa91fa7f203ff060568c790202cadc20897b93eaa21"
     }
   }
 }

@@ -86,12 +86,17 @@
         ],
         "source": "book: steps 19, 22 and 23",
         "control": [
-          "p224 2909",
-          "p226 2909",
-          "p161 2909",
-          "p235 2909"
+          "p225 2910",
+          "p167 2730"
         ],
-        "skip": "springs only matter under gravity or force"
+        "lifted": true,
+        "moves": [
+          "p225 2910 against p224 2909",
+          "p227 2910 against p226 2909",
+          "p162 2910 against p161 2909",
+          "p236 2910 against p235 2909"
+        ],
+        "springBack": true
       },
       {
         "does": "Turning the rear wheel works the two-cylinder engine: a 24-tooth gear on the rear wheel drives the chain to a 16-tooth gear on the swinging arm's pivot axle; a 24-tooth gear on that axle turns an 8-tooth gear on a 6-long axle, whose 14-tooth bevel gear turns the bevel gear on the crankshaft, so the two pistons go in and out of their cylinders on either side.",
@@ -160,15 +165,15 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 3,
+    "date": "2026-12-21",
+    "seconds": 7,
     "counts": {
       "partly": 2,
-      "works": 3,
-      "skipped": 2,
-      "no": 1
+      "works": 4,
+      "no": 1,
+      "skipped": 1
     },
     "loose": [
       "p177 4265a"
@@ -271,7 +276,7 @@
         ],
         "cause": "not-driven",
         "detail": "p73 3705",
-        "seconds": 0.3
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -339,7 +344,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -434,11 +439,48 @@
         ],
         "cause": "stay-forced",
         "detail": "p141 3706",
-        "seconds": 0.3
+        "seconds": 0.6
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            21,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "springs": {
+          "p225 2910 against p224 2909": 0.5,
+          "p227 2910 against p226 2909": 0.5,
+          "p162 2910 against p161 2909": 0.51,
+          "p236 2910 against p235 2909": 0.51
+        },
+        "settled": 35,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -518,7 +560,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 2
       },
       {
         "result": "works",
@@ -555,7 +597,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1.3
       },
       {
         "result": "no",
@@ -643,20 +685,20 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 352,
+    "peak": 326,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f71ed1d96d1f12f5a45f8ac11496e0632193653ecac2e1774f0787679bcf7e51"
+      "readings": "d9f1a70f10395f729db05813b0375d42e7eaf2470d5ced732d794c4de9501852"
     }
   }
 }

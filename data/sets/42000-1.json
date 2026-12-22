@@ -150,7 +150,20 @@
           "spring: suspension"
         ],
         "source": "book 2 and 3",
-        "skip": "the springs only push back under the model's weight"
+        "control": [
+          "p591 32294",
+          "p600 32294",
+          "p278 32294",
+          "p291 32294"
+        ],
+        "lifted": true,
+        "moves": [
+          "p565 4254 against p566 4255",
+          "p583 4254 against p582 4255",
+          "p464 4254 against p466 4255",
+          "p459 4254 against p460 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The front wheels roll freely.",
@@ -171,17 +184,16 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 115,
+    "date": "2026-12-21",
+    "seconds": 86,
     "counts": {
       "works": 6,
       "not back": 2,
       "torn": 1,
-      "partly": 1,
-      "moved whole": 1,
-      "skipped": 1
+      "partly": 2,
+      "moved whole": 1
     },
     "loose": [
       "p461 22977",
@@ -312,7 +324,7 @@
             1.1
           ]
         ],
-        "seconds": 5.1
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -377,7 +389,7 @@
             ]
           ]
         ],
-        "seconds": 16.5
+        "seconds": 11.3
       },
       {
         "result": "works",
@@ -443,7 +455,7 @@
             "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 44.7
+        "seconds": 33.7
       },
       {
         "result": "partly",
@@ -532,7 +544,7 @@
             "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 14.6
+        "seconds": 10.3
       },
       {
         "result": "works",
@@ -560,7 +572,7 @@
           {
             "p559 32056": [
               1.76,
-              2.38e-13
+              3.01e-13
             ],
             "p566 4255": [
               0.0726,
@@ -666,7 +678,7 @@
             0.07
           ]
         ],
-        "seconds": 6
+        "seconds": 4.4
       },
       {
         "result": "works",
@@ -684,7 +696,7 @@
           {
             "p298 87083": [
               2.7,
-              1.21e-12
+              2.29e-12
             ],
             "p464 4254": [
               0.163,
@@ -692,7 +704,7 @@
             ],
             "p304 87083": [
               0.377,
-              1.18e-12
+              1.42e-13
             ],
             "p459 4254": [
               0.00288,
@@ -702,7 +714,7 @@
           {
             "p298 87083": [
               0.454,
-              2.01e-13
+              0
             ],
             "p464 4254": [
               0.00419,
@@ -710,7 +722,7 @@
             ],
             "p304 87083": [
               2.7,
-              1.42e-13
+              2.84e-13
             ],
             "p459 4254": [
               0.163,
@@ -790,11 +802,77 @@
             "p459 4254"
           ]
         ],
-        "seconds": 6.9
+        "seconds": 5.2
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            7,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            7,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p565 4254 against p566 4255": 0.28,
+          "p583 4254 against p582 4255": 0.28,
+          "p464 4254 against p466 4255": 0.46,
+          "p459 4254 against p460 4255": 0.48
+        },
+        "settled": 13,
+        "back": [
+          [
+            [
+              0.01,
+              0.14
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.01,
+              0.14
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p565 4254 against p566 4255, p583 4254 against p582 4255, p464 4254 against p466 4255, p459 4254 against p460 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p565 4254 against p566 4255",
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -860,16 +938,16 @@
           [],
           []
         ],
-        "seconds": 18.7
+        "seconds": 13.6
       }
     ],
-    "peak": 1006,
+    "peak": 989,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b87e1af934b050c72c83136abf3c1b99790fc38043f5b957d7bb36f0d7b3cabb"
+      "readings": "7c5336f44c23d9388de995e74344b51c1db6c084b1f93e7987826bb13bb937b3"
     }
   }
 }

@@ -60,7 +60,16 @@
           "spring: suspension"
         ],
         "source": "book: steps 21-22",
-        "skip": "the springs only push back under the model's weight"
+        "control": [
+          "p8 15459",
+          "p9 15459"
+        ],
+        "lifted": true,
+        "moves": [
+          "p158 4254 against p159 4255",
+          "p160 4254 against p161 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "Each ski pivots on its mount, so its tip can tilt up and down over bumps.",
@@ -106,14 +115,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 2,
+    "date": "2026-12-21",
+    "seconds": 3,
     "counts": {
       "no": 2,
-      "partly": 1,
-      "skipped": 1,
+      "partly": 2,
       "works": 2
     },
     "loose": [],
@@ -340,11 +348,72 @@
         ],
         "cause": "not-driven",
         "detail": "p11 15459 against p8 15459",
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p158 4254 against p159 4255": 0,
+          "p160 4254 against p161 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p158 4254 against p159 4255",
+            "opening": 0,
+            "joint": "p8 15459 and p18 15461"
+          },
+          {
+            "shock": "p160 4254 against p161 4255",
+            "opening": 0,
+            "joint": "p8 15459 and p18 15461"
+          }
+        ],
+        "why": [
+          "p158 4254 against p159 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p8 15459 and p18 15461",
+          "p160 4254 against p161 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p8 15459 and p18 15461"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p158 4254 against p159 4255",
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -572,7 +641,7 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.9
       },
       {
         "result": "no",
@@ -588,16 +657,16 @@
         ],
         "cause": "rigid-moves",
         "detail": "p51 32009",
-        "seconds": 0.2
+        "seconds": 0.5
       }
     ],
-    "peak": 370,
+    "peak": 355,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f643b33d5bc3ac458b78e87f51ad242c119d488118ba8170a7a2e26e3d46b2dd"
+      "readings": "3c10c207d76f038a943eba1c56c6625edc31578fc9def9970d5a46d273d8058b"
     }
   }
 }

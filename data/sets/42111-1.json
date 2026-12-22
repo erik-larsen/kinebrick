@@ -107,10 +107,15 @@
         ],
         "source": "book: page 228 top-left inset",
         "control": [
-          "p430 4255",
-          "p436 4255"
+          "p276 15459",
+          "p279 15459"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "lifted": true,
+        "moves": [
+          "p431 4254 against p430 4255",
+          "p437 4254 against p436 4255"
+        ],
+        "springBack": true
       },
       {
         "does": "The rear axle is sprung: the whole rear axle with its differential swings on a ball joint at the front of the drive shaft, held by two shock absorbers.",
@@ -136,11 +141,13 @@
           "spring: suspension"
         ],
         "source": "inferred: as above",
-        "control": [
-          "p101 4255",
-          "p105 4255"
+        "control": "p0 92910",
+        "lifted": true,
+        "moves": [
+          "p102 4254 against p101 4255",
+          "p106 4254 against p105 4255"
         ],
-        "skip": "a spring only matters under gravity or force"
+        "springBack": true
       },
       {
         "does": "The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger.",
@@ -199,13 +206,13 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "e064e1aa6",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 28,
+    "date": "2026-12-21",
+    "seconds": 37,
     "counts": {
       "works": 7,
-      "skipped": 2,
+      "partly": 2,
       "no": 1
     },
     "loose": [
@@ -323,7 +330,7 @@
             0.66
           ]
         ],
-        "seconds": 3.2
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -497,7 +504,7 @@
             "p443 18946"
           ]
         ],
-        "seconds": 12.1
+        "seconds": 13.9
       },
       {
         "result": "works",
@@ -539,7 +546,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 2
       },
       {
         "result": "works",
@@ -697,11 +704,72 @@
             0.23
           ]
         ],
-        "seconds": 2
+        "seconds": 2.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p431 4254 against p430 4255": 0,
+          "p437 4254 against p436 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p431 4254 against p430 4255",
+            "opening": 0,
+            "joint": "p298 15460 and p304 15459"
+          },
+          {
+            "shock": "p437 4254 against p436 4255",
+            "opening": 0,
+            "joint": "p297 15460 and p305 15459"
+          }
+        ],
+        "why": [
+          "p431 4254 against p430 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p298 15460 and p304 15459",
+          "p437 4254 against p436 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p297 15460 and p305 15459"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p431 4254 against p430 4255",
+        "seconds": 0.6
       },
       {
         "result": "no",
@@ -784,11 +852,64 @@
             "for": "p0 92910"
           }
         ],
-        "seconds": 1.5
+        "seconds": 2.7
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p102 4254 against p101 4255": 0,
+          "p106 4254 against p105 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p102 4254 against p101 4255",
+            "opening": 0.65,
+            "joint": "p105 4255 and p106 4254"
+          },
+          {
+            "shock": "p106 4254 against p105 4255",
+            "opening": 0.65,
+            "joint": "p105 4255 and p106 4254"
+          }
+        ],
+        "why": [
+          "p102 4254 against p101 4255 moves only on play: a step on play leaves its loop open 0.65 LDU, at the joint of p105 4255 and p106 4254",
+          "p106 4254 against p105 4255 moves only on play: a step on play leaves its loop open 0.65 LDU, at the joint of p105 4255 and p106 4254"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p102 4254 against p101 4255",
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -850,7 +971,7 @@
             0.06
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -923,7 +1044,7 @@
             0
           ]
         ],
-        "seconds": 2.5
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -1016,16 +1137,16 @@
             "for": "p328 2825"
           }
         ],
-        "seconds": 2.5
+        "seconds": 3.6
       }
     ],
-    "peak": 1054,
+    "peak": 1032,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "7eb4abdf52c21d86ec6a1776194c527038d78297b99c8e7d2ae8dfa0cf1f7977",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "33efbf60d3ad6b7c894997d4092ce3271fa61313366c956b926a644f144f775c"
+      "readings": "807c089643f7bdc9cb003df964a0af46d8e18738f7bbe0bcfda8c2574d12c7e2"
     }
   }
 }
