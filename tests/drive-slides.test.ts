@@ -226,3 +226,61 @@ describe.skipIf(!ready('omr/8868-1 Air Tech Claw Rig.mpd'))("the 8868's claw hea
     expect(angle).toBeLessThan(Math.PI / 180);
   });
 });
+
+// The crane's main boom: over a hundred joints move a little as its cylinder goes, and most can be
+// held still. What they are is searched for in the first steps, and once a step of the arm moves
+// nothing new it is solved with them held, not searched for again.
+describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's boom cylinder driven", async () => {
+  it('holds the joints it held at the step before, and searches no further once they are found', async () => {
+    const { mech } = await load('8110-1');
+    const kin = new Kinematics(mech);
+    // p2319, the boom's cylinder (47224), in its slide: its valve is fed only once the knob and the
+    // lever before it are set, so the slide is named here.
+    const joint = mech.joints.findIndex((x) => x.kind === 'slide' && x.range && [x.bodyA, x.bodyB].includes(mech.bodyOf[2319]));
+    const drives = [{ joint, way: 1 as const }];
+    const inner = kin as unknown as { slideDriveIn: (...a: unknown[]) => number[] | null; driveStill: { joints: number[]; movers: Set<number> } | null };
+    const solve = inner.slideDriveIn.bind(kin);
+    let solves = 0;
+    inner.slideDriveIn = (...a) => {
+      solves++;
+      return solve(...a);
+    };
+    const each: number[] = [];
+    for (let step = 0; step < 8; step++) {
+      solves = 0;
+      expect(kin.driveSlides(drives, 1).went[0]).toBeCloseTo(1, 2);
+      each.push(solves);
+    }
+    // Two a step: with nothing held, and with what was held.
+    expect(each.slice(-2)).toEqual([2, 2]);
+    expect(inner.driveStill!.joints.length).toBeGreaterThan(50);
+    // Those held stand still in the step's motion; those that move are the arm's, few.
+    const motion = kin.slideDriveMotion(drives)!;
+    const rate = (j: number) => Math.abs((kin as unknown as { anyJointRate: (m: number[], j: number) => number }).anyJointRate(motion, j));
+    for (const j of inner.driveStill!.joints) expect(rate(j)).toBeLessThan(1e-3);
+    expect(inner.driveStill!.movers.size).toBeLessThan(mech.joints.length / 20);
+  }, 120_000);
+  // Its working set (see driveSets in kinematics.ts): two steps in full, the rest on the few columns the arm
+  // moves; and the truck, which the full steps' closing moved a hair more at each, stays put.
+  it('is worked in full for two steps, then on the joints it moves, as far as in full, the truck still', async () => {
+    const { mech, parts } = await load('8110-1');
+    const joint = mech.joints.findIndex((x) => x.kind === 'slide' && x.range && [x.bodyA, x.bodyB].includes(mech.bodyOf[2319]));
+    const run = (workingSet: boolean) => {
+      const kin = new Kinematics(mech, { workingSet });
+      const { airSmall, airFull } = kin.wsStats;
+      let went = 0;
+      for (let step = 0; step < 6; step++) went += kin.driveSlides([{ joint, way: -1 }], 1).went[0];
+      const at = parts.map((p, i) => new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix)));
+      return { went, at, small: kin.wsStats.airSmall - airSmall, full: kin.wsStats.airFull - airFull };
+    };
+    const onSet = run(true);
+    const inFull = run(false);
+    expect([onSet.small, onSet.full]).toEqual([4, 2]);
+    expect([inFull.small, inFull.full]).toEqual([0, 6]);
+    expect(onSet.went).toBeCloseTo(inFull.went, 2);
+    for (let i = 0; i < parts.length; i++) expect(onSet.at[i].distanceTo(inFull.at[i])).toBeLessThan(0.1);
+    // p2080, a pin in the truck's bed.
+    const built = new Vector3().setFromMatrixPosition(parts[2080].matrix);
+    expect(onSet.at[2080].distanceTo(built)).toBeLessThan(1e-3);
+  }, 120_000);
+});

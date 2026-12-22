@@ -778,6 +778,7 @@ export class Collisions {
     const near = new Set(this.candidates(bodyOf, connected, partMatrices).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
     this.skip = new Set([...near, ...joined]);
     this.groups = groupsOf(bodyOf, this.skip, n);
+    this.clearAt = null; // other groups may stand in contact there
     // Each body's frame for check's search: the placement of its first part, as now.
     this.bodyOf = bodyOf;
     this.frameOf = new Map();
@@ -976,13 +977,41 @@ export class Collisions {
     return true;
   }
 
+  // Where each body stood (its frame's part, see frameOf) when a check last found nothing in contact,
+  // turned round; and how many groups' relative places checks have worked out.
+  private clearAt: Map<number, Matrix4> | null = null;
+  placed = 0;
+
+  // Which bodies have moved together since a check last found nothing in contact: a number for each,
+  // the same for two that made the same movement (to TOGETHER). How such two sit to each other hasn't
+  // changed. Null before the first such check.
+  private movedTogether(partMatrices: Matrix4[]): Map<number, number> | null {
+    if (!this.clearAt) return null;
+    const movements: Matrix4[] = [];
+    const of = new Map<number, number>();
+    for (const [body, was] of this.clearAt) {
+      const moved = partMatrices[this.frameOf.get(body)!].clone().multiply(was);
+      let k = movements.findIndex((m) => sameMatrix(m, moved, TOGETHER));
+      if (k < 0) k = movements.push(moved) - 1;
+      of.set(body, k);
+    }
+    return of;
+  }
+
+  // The first pair of watched parts that overlap, placed as `partMatrices` says, or null. Two bodies
+  // that moved together since a check last found nothing are passed over without working out how
+  // they sit to each other: a drag moves few of a big model's bodies apart (a push on the 8110's axle,
+  // some 40 joints of 728), and working that out for all its 231,000 pairs was most of a check.
   check(partMatrices: Matrix4[]): [number, number] | null {
+    const together = this.movedTogether(partMatrices);
     // Each part's box in model coordinates, worked out when first needed.
     const boxes: (Box3 | undefined)[] = [];
     const boxOf = (i: number) => (boxes[i] ??= this.shapes[i].box.clone().applyMatrix4(partMatrices[i]));
     const n = this.shapes.length;
     const found: number[] = [];
     for (const group of this.groups) {
+      if (together && group.lastClear && together.get(this.bodyOf[group.a]) === together.get(this.bodyOf[group.b])) continue;
+      this.placed++;
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
       if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
       this.sidesOf(group);
@@ -1015,6 +1044,7 @@ export class Collisions {
       }
       group.lastClear = relative;
     }
+    this.clearAt = new Map([...this.frameOf].map(([body, part]) => [body, partMatrices[part].clone().invert()]));
     return null;
   }
 
@@ -1035,7 +1065,11 @@ export class Collisions {
   }
 }
 
-function sameMatrix(a: Matrix4, b: Matrix4): boolean {
-  for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i] - b.elements[i]) > 1e-9) return false;
+// How alike the movements of two bodies are that moved together (see Collisions.movedTogether). Finer
+// than sameMatrix's own measure, as each check without contact starts from where the last one ended.
+const TOGETHER = 1e-10;
+
+function sameMatrix(a: Matrix4, b: Matrix4, by = 1e-9): boolean {
+  for (let i = 0; i < 16; i++) if (Math.abs(a.elements[i] - b.elements[i]) > by) return false;
   return true;
 }
