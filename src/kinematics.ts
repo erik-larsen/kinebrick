@@ -21,10 +21,11 @@
 // through those, such as a piston, is a root of its own.
 
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { Joint, Mechanism, StringLine } from './mechanism.ts';
+import { type Coupling, Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
+import { BALL_LINE } from './inference/shared.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, STUD, UP } from './constraints/equations.ts';
 import { gears, meshContact } from './constraints/gears.ts';
 import { holdRows, holds } from './constraints/holds.ts';
@@ -510,8 +511,12 @@ export interface KinematicsState {
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
 // travels (see Kinematics.freeMotions).
+// How far past its axles' holes a plunging shaft must stand to be noted (LDU, see notePlunged): more
+// than the hair a built model's parts are out of place.
+const PLUNGE_HAIR = 0.1;
+
 // One shaft of a universal joint (see findCouplings).
-interface Shaft {
+export interface Shaft {
   body: number;
   joint: number; // the joint it turns on, or -1 for a shaft that floats between two joints
   mount: number; // the body it turns in (the frame, for a floating shaft)
@@ -760,7 +765,8 @@ export class Kinematics {
   // on that axis nearest the middle (model coordinates, at the start).
   // `hangs`, for a grooved ball on a shaft that hangs on nothing else (see hangingBalls): held at
   // its place in its socket ('point'), or on its socket's axis ('axis').
-  couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis' }[] = [];
+  // `plunges`, for the end where a shaft slides along itself (see Coupling.plunges).
+  couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis'; plunges?: Coupling['plunges'] }[] = [];
   // For each string (see Mechanism.strings): its free length at the start, and where its hook
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
   strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
@@ -1013,7 +1019,10 @@ export class Kinematics {
         }
         const j = this.mech.joints[best];
         const d = axisOf(j.from, j.to);
-        const near = j.from.clone().addScaledVector(d, new Vector3().subVectors(c.center, j.from).dot(d));
+        // For a plunging end that was a ball joint, the ball's own middle, as that joint held it (the
+        // hub's axis may miss it by a hair): so what holds the end is what held it before, less the
+        // hold along the shaft.
+        const near = c.plunges?.ball ? c.center.clone() : j.from.clone().addScaledVector(d, new Vector3().subVectors(c.center, j.from).dot(d));
         // Which way is away from the joint's middle: towards the end part, or if that's at the
         // middle itself (a grooved ball), towards the joint the shaft turns on.
         let along = new Vector3().subVectors(end, c.center).dot(d);
@@ -1021,7 +1030,7 @@ export class Kinematics {
         const away = along >= 0 ? 1 : -1;
         return { body, joint: best, mount: j.bodyA === body ? j.bodyB : j.bodyA, axis: d, away, near };
       });
-      this.couplings.push({ shafts, turningOnly: c.turningOnly === true });
+      this.couplings.push({ shafts, turningOnly: c.turningOnly === true, ...(c.plunges ? { plunges: c.plunges } : {}) });
     }
     this.hangingBalls();
   }
@@ -1035,6 +1044,13 @@ export class Kinematics {
   // each other ball on its socket's axis, free along it, so suspension can change how far apart
   // the sockets are (the 42000 Grand Prix Racer's). One end held, the shaft can't drift along its
   // own line. A shaft with a joint of its own keeps only the coupling of its turning.
+  //
+  // And a shaft that hangs on one joint that holds its middle, at one end, and at the other on a
+  // grooved ball tied by its turning only: the joint is its held end, and the ball is on its socket's
+  // axis (the 8880 Super Car's half shafts, a universal joint at the differential and a ball in the
+  // wheel's hub: its outer end stayed behind as the wheel went down, and the suspension ran into it).
+  // The joint that holds is a universal joint, or a ball joint at a ball's middle; the shaft may carry
+  // the ball or the socket. A shaft with both ends held is none of these (see plungingShafts).
   private hangingBalls() {
     const depth = (body: number): number => {
       const link = this.parentLink(body);
@@ -1042,6 +1058,22 @@ export class Kinematics {
     };
     const couplings = this.mech.couplings ?? [];
     for (let body = 1; body < this.bodyCount; body++) {
+      const ends = couplings.flatMap((c, i) => (c.bodyA === body || c.bodyB === body ? [i] : []));
+      if (ends.length === 2 && ends.every((i) => couplings[i].ratio === undefined)) {
+        const across = (i: number) => (couplings[i].bodyA === body ? couplings[i].bodyB : couplings[i].bodyA);
+        const own = this.mech.joints.filter((j) => j.bodyA === body || j.bodyB === body);
+        const ballAt = (i: number) => own.filter((j) => j.kind === 'ball' && (j.bodyA === across(i) || j.bodyB === across(i)) && j.from.distanceTo(couplings[i].center) < BALL_LINE);
+        const holds = ends.map((i) => !couplings[i].turningOnly || ballAt(i).length > 0);
+        // The body at the held end must itself be held: the frame, or one with a joint of its own that
+        // isn't a ball at a shaft's end. Two shafts joined by a universal joint, each with a loose ball
+        // at its outer end, would otherwise both count, and the pair could slide along itself.
+        const holder = across(ends[holds[0] ? 0 : 1]);
+        const placed = holder === 0 || this.mech.joints.some((j) => (j.bodyA === holder || j.bodyB === holder) && !(j.kind === 'ball' && couplings.some((c) => (c.bodyA === holder || c.bodyB === holder) && j.from.distanceTo(c.center) < BALL_LINE)));
+        if (holds[0] !== holds[1] && own.length === ends.flatMap(ballAt).length && placed) {
+          this.couplings[ends[holds[0] ? 1 : 0]].hangs = 'axis';
+          continue;
+        }
+      }
       if (this.parentLink(body) || this.mech.joints.some((j) => j.bodyA === body || j.bodyB === body)) continue;
       const balls = couplings.flatMap((c, i) => (c.bodyA === body || c.bodyB === body ? [i] : []));
       if (!balls.length || balls.some((i) => couplings[i].bodyA !== body || !couplings[i].turningOnly || couplings[i].ratio !== undefined)) continue;
@@ -1057,6 +1089,40 @@ export class Kinematics {
   // Whether a body is a linear actuator's input or piston, which its screw turns or slides.
   private screwed(body: number): boolean {
     return (this.mech.screws ?? []).some((s) => s.input === body || s.piston === body);
+  }
+
+  // Where a plunging end is now (see plunging in constraints/couplings.ts): the shaft's line, the
+  // joint's middle on the other shaft, the point of the shaft's line beside it, how far they were
+  // built apart across the line (as the other shaft's mount carries it), and how much longer the
+  // shaft has become between its joints (less than 0, shorter).
+  plungeAt(shafts: Shaft[], body: number) {
+    const shaft = shafts.find((sh) => sh.body === body)!;
+    const other = shafts.find((sh) => sh !== shaft)!;
+    const line = this.shaftAxis(shaft);
+    const end = shaft.near.clone().applyMatrix4(this.poses[shaft.body]);
+    const middle = other.near.clone().applyMatrix4(this.poses[other.body]);
+    const slid = middle.clone().sub(end).dot(line);
+    const beside = end.addScaledVector(line, slid);
+    const built = other.near.clone().sub(shaft.near);
+    const first = built.dot(shaft.axis);
+    built.addScaledVector(shaft.axis, -first).applyMatrix4(new Matrix4().extractRotation(this.poses[other.mount]));
+    return { shaft, other, line, beside, middle, built, longer: -shaft.away * (slid - first) };
+  }
+
+  // For each plunging end, its coupling and how much longer its shaft has become.
+  plunged(): { coupling: number; longer: number }[] {
+    return this.couplings.flatMap(({ shafts, plunges }, coupling) => (plunges ? [{ coupling, longer: this.plungeAt(shafts, plunges.body).longer }] : []));
+  }
+
+  // The shafts that stand further along themselves than their axles' holes give (see
+  // Coupling.plunges), added to `past`: for each end part, the most it is past. Nothing stops them
+  // there; the check records it.
+  notePlunged(past: Map<number, number>) {
+    for (const { coupling, longer } of this.plunged()) {
+      const room = this.couplings[coupling].plunges!;
+      const over = Math.max(longer - room.longer, -longer - room.shorter);
+      if (over > PLUNGE_HAIR) past.set(room.part, Math.max(past.get(room.part) ?? 0, over));
+    }
   }
 
   // A shaft's axis now (the joint it turns on, or for a floating shaft its own axis), in model
