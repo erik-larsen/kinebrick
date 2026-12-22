@@ -108,7 +108,7 @@ import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
 import { digestOf } from './value-digest.ts';
 import { keepReadings, type Reading, sameReadings } from './readings.ts';
-import { standsWrong } from './standing.ts';
+import { type Standing, standingOf, standsWorse, standsWrong } from './standing.ts';
 
 const SETS_DIR = join('data', 'sets');
 // How far a control is turned each way (radians), or pushed (LDU) if it slides.
@@ -331,6 +331,8 @@ async function check(set: { curated: { model: string; functions: Fn[]; airPairin
   const loose: string[] = [];
   const airPast: string[] = [];
   const airTraced: string[] = [];
+  // How each of its models stands on the ground (see standing.ts).
+  const standing: Standing[] = [];
   // The errata applied to its models, and those refused (see src/errata.ts).
   const errata = { applied: [] as string[], refused: [] as string[] };
   // Each model's readings, for a later check to tell whether this one can have changed (see Kept).
@@ -344,11 +346,12 @@ async function check(set: { curated: { model: string; functions: Fn[]; airPairin
     loose.push(...found.loose.map((p) => (m === model ? p : `${p} in ${m}`)));
     airPast.push(...found.airPast.map((p) => (m === model ? p : `${p} in ${m}`)));
     airTraced.push(...found.airTraced.map((p) => (m === model ? p : `${p} in ${m}`)));
+    standing.push(found.standing);
     errata.applied.push(...found.errata.applied);
     errata.refused.push(...found.errata.refused);
     readings.push(found.readings);
   }
-  return { counts: countsOf(checked), loose, ...(airPast.length ? { airPast } : {}), ...(airTraced.length ? { airTraced } : {}), ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
+  return { counts: countsOf(checked), loose, standing, ...(airPast.length ? { airPast } : {}), ...(airTraced.length ? { airTraced } : {}), ...(errata.applied.length || errata.refused.length ? { errata } : {}), functions: checked, readings };
 }
 
 // Whether a function that left a part not back came back torn (a part left more than BACK LDU
@@ -620,6 +623,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const plungedPast = new Map<number, number>();
   // Why the model, on the ground, doesn't stand as its file draws it, if so (see standing.ts).
   const wrongStand = standsWrong(asLoaded.mech, asLoaded.kin, name);
+  const standing = standingOf(model, asLoaded.mech, asLoaded.kin, name);
   // An air-held slide (see Kinematics.airWhy) by its cylinder's part.
   const airCylinderName = (j: number) => {
     const { bodyA, bodyB } = mech.joints[j];
@@ -2240,7 +2244,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // findAirLines): one line a port, read only.
   // A port no hose reaches takes its valve from the set's pairing, if it has one (decision 525).
   const airTraced = pairTraces(mech.airTraces ?? [], pairings, parts).map((t: AirTrace) => `${name(t.cylinder)} ${t.port} port (${t.stroke}): ${t.valve !== undefined ? `${name(t.valve)} ${t.nozzle ?? 'outlet not read'}` : t.pump !== undefined ? `pump ${name(t.pump)}` : `not traced, ${t.why}`}${t.via.length ? ` via ${t.via.map(name).join(', ')}` : ''}${t.offBy ? ` (a hose end ${t.offBy} LDU outside its nozzle, joined within the reach)` : ''}${t.paired ? ` (paired in the set's data, no hose: ${t.paired})` : ''}`);
-  return { checked, loose: mech.loose.map(name), airPast, airTraced, errata: loaded.errata, readings: { model, inputs, log } };
+  return { checked, loose: mech.loose.map(name), airPast, airTraced, standing, errata: loaded.errata, readings: { model, inputs, log } };
 }
 
 // One control's share of a function's check (see checkModel's workWay), as data: what a process
@@ -2650,6 +2654,7 @@ async function main() {
       if ('functions' in found && data.generated) data.generated = { ...data.generated, causes: commit, functions: found.functions };
     } else {
       if ('functions' in found) for (const line of changes(data.curated.functions, data.generated?.functions ?? [], found.functions)) console.log(`${data.set}: ${proposed ? 'with proposed errata: ' : ''}${line}`);
+      if ('standing' in found) for (const line of standsWorse(data.generated?.standing, found.standing)) console.log(`${data.set}: worse: ${line}`);
       if ('airPast' in found && found.airPast?.length) console.log(`${data.set}: pneumatic pistons built past their stroke (erratum candidates): ${found.airPast.join('; ')}`);
       if ('errata' in found && found.errata) console.log(`${data.set}: errata applied: ${found.errata.applied.join(', ') || 'none'}${found.errata.refused.length ? `; refused: ${found.errata.refused.join('; ')}` : ''}`);
       // A track drawn link by link isn't read as a track: the set's results say so (see unread-tracks.ts).
@@ -2764,6 +2769,7 @@ async function main() {
     const processes: (Process | null)[] = [];
     const loose = new Map<string, string[]>(); // each model's loose parts
     const airPast = new Map<string, string[]>(); // each model's pneumatic pistons built past their stroke
+    const stands = new Map<string, Standing[]>(); // how each model stands
     const airTraced = new Map<string, string[]>(); // each model's cylinder ports followed back to their valves
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
     const functionDone = () => {
@@ -2772,7 +2778,7 @@ async function main() {
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
       const past = models.flatMap((m) => airPast.get(m) ?? []);
       const traced = models.flatMap((m) => airTraced.get(m) ?? []);
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
+      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
     };
     // Checks function i in a process (its control `way` only, if given): its entry, or null if the
     // process failed.
@@ -2788,6 +2794,7 @@ async function main() {
       processes.push(found.readings ? { only: i, way, readings: found.readings } : null);
       loose.set(modelOf(functions[i]), found.loose);
       if (found.airPast?.length) airPast.set(modelOf(functions[i]), found.airPast);
+      if (found.standing) stands.set(modelOf(functions[i]), found.standing);
       if (found.airTraced?.length) airTraced.set(modelOf(functions[i]), found.airTraced);
       if (found.errata) errata.set(modelOf(functions[i]), found.errata);
       const peak = (found as { peak?: number }).peak;

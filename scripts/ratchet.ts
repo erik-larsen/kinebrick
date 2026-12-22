@@ -2,7 +2,8 @@
 // function check results as they are now, in data/sets/, with what they were at a commit, and
 // lists every function that got worse: a result that fell (works to partly or no, partly to no),
 // a part that now moves by the wrong amount, or a way worked that no longer comes back. Fails if
-// any did. What got better is counted too.
+// any did. What got better is counted too. So is a model that stands worse than it did: a wheel off
+// the ground, or tipped further (see standing.ts).
 // (Coming back is counted by the ways worked that leave a part out of place, from `back`, not by
 // the parts the check names in `strayed`: it names the one part left furthest each way, and where
 // two parts are left as far as each other to the eighth decimal, as the 9394's are, which one it
@@ -14,6 +15,7 @@
 import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { standsWorse } from './standing.ts';
 
 const SETS_DIR = 'data/sets';
 const ref = process.argv[2] ?? 'HEAD';
@@ -51,6 +53,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   totals.before += old.filter((c) => c.result === 'works').length;
   // A set that timed out or failed where it had results has lost them all.
   if (old.length && !is.length) worse.push(`${now.set}: no results now (it had ${old.length} functions' before)`);
+  for (const line of standsWorse(was?.generated?.standing, now.generated?.standing)) worse.push(`${now.set}: ${line}`);
   is.forEach((c, i) => {
     const b = old[i];
     // Only functions checked both times compare (not skipped, or new).

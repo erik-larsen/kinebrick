@@ -49,3 +49,62 @@ export function standsWrong(mech: Mechanism, kin: Kinematics, nameOf: (part: num
   }
   return null;
 }
+
+// How a model stands once it has settled on the ground, kept with its set's record, so that a change
+// shows: the parts that touch the ground (wheels, and the parts a track's run ends on), and how far
+// each of the file's models is tipped from the way it is drawn. A model kept still, or lifted, has none.
+// standsWrong says whether a model stands wrong whatever it did before; this says that it stands
+// another way than it did. The 8466 4x4 Off-Roader passed a whole check as "0 worse" while it lay
+// tipped 116 degrees on its two front wheels: the function that rolls it was partly before and after
+// (22 December 2026).
+export interface Standing {
+  model: string;
+  ground: string[]; // a part named twice touches it twice (a track's run on one part, at both its ends)
+  tipped: number[]; // degrees, one for each model in the file that stands on the ground
+}
+
+export function standingOf(model: string, mech: Mechanism, kin: Kinematics, nameOf: (part: number) => string): Standing {
+  const parts = kin.contactTreads.map((i) => mech.treads[i].part).sort((a, b) => a - b);
+  const tipped = kin.frames
+    .filter((frame) => kin.frameGrounds.has(frame))
+    .map((frame) => {
+      const up = new Vector3(0, 1, 0).transformDirection(kin.startPoses[frame]).y;
+      return Math.round((Math.acos(Math.max(-1, Math.min(1, up))) * 1800) / Math.PI) / 10;
+    });
+  return { model, ground: parts.map(nameOf), tipped };
+}
+
+const TIPPED_MORE = 1; // degrees: a model tipped this much further than it was stands worse
+
+// What stands worse than it did, one line for each model: a wheel that has left the ground, or a tip
+// that has grown. A wheel gained, or a tip that has shrunk, is a difference (see standsOtherwise), not
+// worse. A model with no record of before is passed over.
+export function standsWorse(was: Standing[] | undefined, now: Standing[] | undefined): string[] {
+  return (now ?? []).flatMap((n) => {
+    const b = (was ?? []).find((x) => x.model === n.model);
+    if (!b) return [];
+    const still = [...n.ground];
+    const left = b.ground.filter((p) => {
+      const at = still.indexOf(p);
+      if (at >= 0) still.splice(at, 1);
+      return at < 0;
+    });
+    const [tipBefore, tipNow] = [Math.max(0, ...b.tipped), Math.max(0, ...n.tipped)];
+    const lines = [
+      ...(left.length ? [`${left.join(', ')} no longer on the ground`] : []),
+      ...(tipNow - tipBefore > TIPPED_MORE ? [`tipped ${tipNow} degrees, was ${tipBefore}`] : []),
+    ];
+    return lines.length ? [`${n.model} stands worse: ${lines.join('; ')}`] : [];
+  });
+}
+
+// What the branch check says of a set's models that stand in any other way than they did, worse or not:
+// a row of its table for each, with what touched the ground and the tip, before and now.
+export function standsOtherwise(set: string, was: Standing[], now: Standing[]): string[] {
+  const said = (s: Standing | undefined) => (s ? `${s.ground.join(', ') || 'nothing on the ground'}; tipped ${s.tipped.join(', ') || '0'}` : 'not there');
+  const models = [...new Set([...was, ...now].map((s) => s.model))];
+  return models.flatMap((model) => {
+    const [b, n] = [was.find((s) => s.model === model), now.find((s) => s.model === model)];
+    return JSON.stringify(b) === JSON.stringify(n) ? [] : [`| ${set} | ${model} | ${said(b)} | ${said(n)} |`];
+  });
+}
