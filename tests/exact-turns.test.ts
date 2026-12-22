@@ -55,6 +55,26 @@ describe('a part under rounded turns', () => {
 });
 
 // Not packed with the site: skipped where omr/ is not there.
+const DIGGER = 'omr/42055-1 Bucket Wheel Excavator.mpd';
+describe.skipIf(!existsSync(DIGGER) || !existsSync('ldraw/parts'))('the 42055 Bucket Wheel Excavator', () => {
+  it('has its tracks\' wheels on their axles, not where a link of the track goes', async () => {
+    const { mech } = await loadModel(DIGGER, true);
+    const beside = mech.loops.flatMap((loop, track) => {
+      if (loop.depth === null) return [];
+      const own = mech.treads.filter((t) => t.track === track && !t.roll);
+      return loop.wheels.map((w, i) => {
+        const { from, to } = mech.joints[w.joint];
+        const dir = new Vector3().subVectors(to, from).normalize();
+        const off = new Vector3().subVectors(own[i].center, from);
+        return off.addScaledVector(dir, -off.dot(dir)).length();
+      });
+    });
+    expect(beside.length).toBeGreaterThan(3);
+    // Gone with the track's first link, one stood 0.53 LDU beside its axle; left as the file has it, 0.29.
+    expect(Math.max(...beside)).toBeLessThan(0.02);
+  });
+});
+
 const RALLY = 'omr/42077-1 Rally Car.mpd';
 describe.skipIf(!existsSync(RALLY) || !existsSync('ldraw/parts'))('the 42077 Rally Car', () => {
   it('has its wheels on their axles', async () => {

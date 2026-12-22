@@ -1,6 +1,6 @@
 // Where bodies meet, measured with the file's rounded turns made exact.
 
-import { Vector3 } from 'three';
+import { type Matrix4, Vector3 } from 'three';
 import type { ConnectionTable } from '../connections.ts';
 import type { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
@@ -65,17 +65,26 @@ export function measureExactly(parts: PlacedPart[], table: ConnectionTable, cyls
   }
 }
 
-// Gears and treads found where the file has their parts, put where their axles now are (see
+// The small turn from where the file has a part to where it is with its rounded turn made exact, or null.
+function exactShift(p: PlacedPart | undefined): Matrix4 | null {
+  return p?.hair ? p.matrix.clone().multiply(p.hair).multiply(p.matrix.clone().invert()) : null;
+}
+
+// A point that goes with a part to where the part is exactly.
+export function movedWith(p: PlacedPart | undefined, at: Vector3): Vector3 {
+  const shift = exactShift(p);
+  return shift ? at.clone().applyMatrix4(shift) : at.clone();
+}
+
+// Gears and tyres found where the file has their parts, put where their axles now are (see
 // measureExactly): left behind, a wheel up to 0.13 LDU beside its axle rolls off its centre, and the 42077
 // Rally Car's crankshaft came back 0.8 LDU round from a roll there and back. Which gears mesh, and
-// everything else read from them, is settled before this.
-export function moveExactly(parts: PlacedPart[], round: { part: number; center: Vector3; axis: Vector3; roll?: { center: Vector3 } }[]) {
-  for (const r of new Set(round)) {
-    const p = parts[r.part];
-    if (!p?.hair) continue;
-    const shift = p.matrix.clone().multiply(p.hair).multiply(p.matrix.clone().invert());
+// everything else read from them, is settled before this. (A track's wheels: see trackTreads.)
+export function moveExactly(parts: PlacedPart[], round: { part: number; center: Vector3; axis: Vector3 }[]) {
+  for (const r of round) {
+    const shift = exactShift(parts[r.part]);
+    if (!shift) continue;
     r.center = r.center.clone().applyMatrix4(shift);
     r.axis = r.axis.clone().transformDirection(shift);
-    if (r.roll) r.roll.center = r.roll.center.clone().applyMatrix4(shift);
   }
 }
