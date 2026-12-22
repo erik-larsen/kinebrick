@@ -155,6 +155,19 @@ describe('an arm caught between two bodies that go alike', () => {
     expect(read([...short, ...swinging(-20), ...swinging(20), ...pinned]).mech.caught).toHaveLength(1);
   });
 
+  it('takes a wall that turns on a pin of the rod for the rod itself', () => {
+    // A short beam on a pin of the rod either side of the arm's hole over that pin: round there, it pushes the
+    // same however it is turned.
+    const swinging = (x: number) => [beam(BEAM_2, x, -20, 50, alongZ), pin(FREE_PIN, x, -30, 40)];
+    const { mech } = read([...linkage, ...swinging(-20), ...swinging(20)]);
+    expect(mech.caught).toHaveLength(1);
+    const on = mech.bodyOf[linkage.indexOf(rod)];
+    expect(mech.caught![0].rods).toEqual([on, on]);
+    const { turned, went } = turnArm(mech, 0.2);
+    expect(turned).toBeCloseTo(0.2, 6);
+    expect(went).toBeCloseTo(40 * Math.sin(0.2), 2);
+  });
+
   it('is not found where what stands between them turns on no joint', () => {
     expect(read([...frame, ...rocker(-20), ...rocker(20), rod, arm[0]]).mech.caught).toBeUndefined();
   });

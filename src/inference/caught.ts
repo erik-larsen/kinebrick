@@ -38,9 +38,9 @@ const lengthOf = (c: WorldCylinder) => c.secs.reduce((sum, s) => sum + s.length,
 // for caughtArms, which asks the solver.
 //
 // Or the walls are of two bodies that both have a joint with one and the same other, not the frame: the
-// 42062's two steerings, whose arm stands between two levers of the tie rod, or between two bushes on
-// pins that turn in it. caughtArms asks whether the two go alike. There the arm may be a beam that lies
-// between them all along, so its hole need not be the last.
+// 42062's truck, whose steering arm lies between two levers of the tie rod. caughtArms asks whether the
+// two go alike. There the arm may be a beam that lies between them all along, so its hole need not be the
+// last.
 export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: number[], joints: Joint[], loose: number[]): Caught[] {
   const isLoose = new Set(loose);
   const ends = cyls.filter((c) => bodyOf[c.part] !== 0 && !isLoose.has(c.part) && lengthOf(c) >= 5 && c.secs.every((s) => s.radius >= 5 && s.radius <= 9));
@@ -63,6 +63,17 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
   const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
   const joinedTo = (body: number) => jointsOf(body).map((j) => (j.bodyA === body ? j.bodyB : j.bodyA));
   const onOneRod = (a: number, b: number) => joinedTo(a).some((c) => c !== 0 && c !== b && joinedTo(b).includes(c));
+  // The body a wall is of. One that does nothing but turn on its own hole's line, a bush on a pin, pushes
+  // the same however it is turned: it is a wall of what it turns in.
+  const wallOf = new Map(holes.map((h) => {
+    const body = bodyOf[h.part];
+    const [only, ...more] = jointsOf(body);
+    if (!only || more.length || only.kind !== 'revolute') return [h, body];
+    const off = middleOf(h).sub(only.from);
+    const line = only.to.clone().sub(only.from).normalize();
+    const turns = line.clone().cross(h.dir).length() < ANGLE_TOLERANCE && off.addScaledVector(line, -off.dot(line)).length() < AXIS_TOLERANCE;
+    return [h, turns ? joinedTo(body)[0] : body];
+  }));
   const found: Caught[] = [];
   for (const end of ends) {
     const last = !inARow(end);
@@ -72,12 +83,12 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
       const [x, y, z] = cellOf(end.start.clone().addScaledVector(end.dir, Math.min(t, lengthOf(end))));
       for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const h of grid.get([x + i, y + j, z + k].join()) ?? []) near.add(h);
     }
-    const others = [...near].filter((h) => bodyOf[h.part] !== arm);
+    const others = [...near].filter((h) => bodyOf[h.part] !== arm && wallOf.get(h) !== arm && wallOf.get(h) !== 0);
     // The pair of walls the end stands most squarely between, for each body or two.
     const best = new Map<string, { place: Caught; off: number }>();
     for (const one of others) {
       for (const other of others) {
-        const rods: Caught['rods'] = [bodyOf[one.part], bodyOf[other.part]];
+        const rods: Caught['rods'] = [wallOf.get(one)!, wallOf.get(other)!];
         if (one.part >= other.part || (rods[0] === rods[1] && !last)) continue;
         if (String(parts[one.part].within ?? '') !== String(parts[other.part].within ?? '')) continue;
         const at = between(end, one, other);

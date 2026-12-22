@@ -325,7 +325,7 @@ export interface Rest {
 // joins them (see mayBeCaught). In model coordinates, as built.
 export interface Caught {
   arm: number; // the arm's body
-  rods: [number, number]; // the body of each wall: one body's twice, or two that go alike
+  rods: [number, number]; // the body of each wall: one body's twice, or two that go alike (a wall that turns on its own line is of what it turns in)
   parts: number[]; // the arm's part between the walls, and any that turns on it there
   walls: [number, number]; // the two parts it stands between
   at: Vector3; // the arm's point between them
