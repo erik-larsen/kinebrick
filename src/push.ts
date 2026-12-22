@@ -4,6 +4,7 @@
 // viewer would (scripts/check-functions.ts), so both use the steps here.
 
 import { Vector2, Vector3 } from 'three';
+import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
 import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
@@ -201,7 +202,13 @@ export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vect
     if (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1') kin.countFree(g);
   }
   try {
-    return pushStepCounted(kin, body, grab, dir, step, allowed);
+    const joint = kin.parentLink(body)?.joint ?? -1;
+    const from = kin.jointAngles[joint] ?? 0;
+    const way = dir.toArray().map((x) => x * step);
+    const gives = !noWayHere(kin, body, way);
+    const how = pushStepCounted(kin, body, grab, dir, step, () => mayStand(kin, allowed, joint, from, gives));
+    if (how === 'blocked' && gives) noteNoWay(kin, body, way);
+    return how;
   } finally {
     if (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1') kin.countFree(at());
   }

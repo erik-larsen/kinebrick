@@ -565,6 +565,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // The limit that last refused a step (see mayGo): what checkByLever says stopped a drive.
   let limitBy: [number, number] | null = null;
   const mayGo = () => {
+    kin.met = null;
     const limit = kin.atLimit();
     if (limit !== null) {
       limitBy = limit;
@@ -574,6 +575,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const now = matricesNow();
     const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
+    // What only hangs gives way there (see mayStand), as in the viewer.
+    kin.met = () => hit;
     return hit === null;
   };
   // The parts' shapes, read with the model (see partShapes), one for each part: if they don't
