@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { againstStored, apart, changedSets, detailTable, largestGap, shareOut } from '../scripts/branch-check.ts';
+
+describe('shareOut, the sets split over machines', () => {
+  it('gives each share about the same work, every set in one share', () => {
+    const sets = [
+      { name: 'a', seconds: 100 },
+      { name: 'b', seconds: 60 },
+      { name: 'c', seconds: 50 },
+      { name: 'd', seconds: 10 },
+    ];
+    expect(shareOut(sets, 2)).toEqual([['a', 'd'], ['b', 'c']]);
+  });
+
+  it('leaves out a share with nothing in it', () => {
+    expect(shareOut([{ name: 'a', seconds: 5 }], 3)).toEqual([['a']]);
+  });
+});
+
+describe('apart, how far two records differ', () => {
+  it('is 0 for the same record, whatever the run took', () => {
+    expect(apart({ result: 'works', turned: [[1.5, -1.5]], seconds: 3, peak: 300 }, { result: 'works', turned: [[1.5, -1.5]], seconds: 9 })).toBe(0);
+  });
+
+  it('is the largest difference between two numbers', () => {
+    expect(apart({ turned: [[1.5, -1.5]] }, { turned: [[1.25, -1]] })).toBe(0.5);
+  });
+
+  it('is Infinity where a word or an entry differs', () => {
+    expect(apart({ result: 'works' }, { result: 'partly' })).toBe(Infinity);
+    expect(apart({ still: ['p1'] }, {})).toBe(Infinity);
+    expect(apart({ result: 'works' }, undefined)).toBe(Infinity);
+  });
+});
+
+describe('largestGap, the largest difference between two numbers', () => {
+  it('is found also where a word or an entry differs', () => {
+    expect(largestGap({ cause: 'a', turned: [[1.5, -1.5]] }, { cause: 'b', turned: [[1.25, -1]], still: ['p1'] })).toBe(0.5);
+  });
+
+  it('leaves out what the run took', () => {
+    expect(largestGap({ seconds: 3, back: 1 }, { seconds: 90, back: 1 })).toBe(0);
+  });
+});
+
+describe('detailTable, the functions with the same result and other details', () => {
+  const details = [
+    { set: '8416-1', number: 3, gap: 0, more: true },
+    { set: '42079-1', number: 4, gap: 0.7999999999999972, more: false },
+    { set: '42079-1', number: 2, gap: 0.7999999999999972, more: false },
+    { set: '42076-1', number: 2, gap: 12, more: true },
+  ];
+
+  it('names each, the largest difference first', () => {
+    expect(detailTable(details, 40).split('\n').slice(2)).toEqual([
+      '| 42076-1 | 2 | 12 | yes |',
+      '| 42079-1 | 2 | 0.8 |  |',
+      '| 42079-1 | 4 | 0.8 |  |',
+      '| 8416-1 | 3 | 0 | yes |',
+    ]);
+  });
+
+  it('counts those past the most it names', () => {
+    expect(detailTable(details, 1).split('\n').slice(2)).toEqual(['| 42076-1 | 2 | 12 | yes |', '', 'And 3 more.']);
+  });
+});
+
+describe('changedSets, the sets a branch itself changes', () => {
+  const sets = [
+    { name: '8416-1', models: ['omr/8416-1 Forklift.mpd'], readings: 'abc' },
+    { name: '42072-1', models: ['omr/42072-1 WHACK!.mpd'], readings: 'def' },
+    { name: '858-1', models: ['models/858-Auto Engines-V-6 Engine.mpd', 'models/858-Auto Engines-Boxer Engine.mpd'] },
+  ];
+
+  it('are those with a changed file of their own, each kind of file by itself', () => {
+    const files = ['data/sets/8416-1.json', 'data/readings/abc.json.gz', 'omr/8416-1 Forklift.mpd', 'data/errata/8416-1.json', 'data/pivots/8416-1 Forklift.json', 'data/pins/8416-1 Forklift.json', 'data/collisions/8416-1 Forklift.json'];
+    for (const file of files) expect(changedSets([file], sets), file).toEqual(['8416-1']);
+  });
+
+  it('take in a set by any of its models', () => {
+    expect(changedSets(['models/858-Auto Engines-Boxer Engine.mpd', 'data/sets/42072-1.json'], sets)).toEqual(['42072-1', '858-1']);
+  });
+
+  it('leave out the others: the code, what all sets share, and readings no record names', () => {
+    expect(changedSets(['src/kinematics.ts', 'data/roles.json', 'data/collisions/library.json', 'data/readings/undefined0.json.gz', 'data/sets/416-1.json'], sets)).toEqual([]);
+  });
+});
+
+describe('againstStored, the record a branch stores held against the one just made', () => {
+  it('finds nothing in the same record, whatever the run took and within rounding', () => {
+    expect(againstStored('8416-1', [{ result: 'works', turned: [1.5], seconds: 3 } as never], [{ result: 'works', turned: [1.51], seconds: 9 } as never])).toEqual({ results: [], details: [] });
+  });
+
+  it('names a function whose result differs, or that only one of them has', () => {
+    expect(againstStored('8416-1', [{ result: 'works' }, { result: 'works' }], [{ result: 'partly' }]).results).toEqual(['| 8416-1 | 1 | works | partly |', '| 8416-1 | 2 | works | not there |']);
+  });
+
+  it('names a function with the same result and other figures or words apart from its result', () => {
+    expect(againstStored('8416-1', [{ result: 'partly', turned: [1.5] } as never, { result: 'no', cause: 'loose-part' } as never], [{ result: 'partly', turned: [0.17] } as never, { result: 'no', cause: 'not-driven' } as never])).toEqual({
+      results: [],
+      details: [
+        { set: '8416-1', number: 1, gap: 1.33, more: false },
+        { set: '8416-1', number: 2, gap: 0, more: true },
+      ],
+    });
+  });
+});

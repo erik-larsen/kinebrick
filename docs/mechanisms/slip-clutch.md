@@ -20,6 +20,8 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | rubber bands | 1989, [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set) | 2 |
+| blade | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 1 |
+| ripper | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 1 |
 
 ## Sets
 
@@ -31,8 +33,8 @@ Each detail by the set it first appears in.
 
 - One M motor raises and lowers the blade: an 8 tooth gear on its shaft drives a 24 tooth clutch gear, then 16 tooth gears up and forward to a worm at the front, which turns the 24 tooth gear on a cross axle; bent liftarms on that axle pull the blade up through links on both sides, and the long yellow push arms pivot on the frame. (works)
 - The other M motor raises and lowers the ripper at the back: an 8 tooth gear on its shaft drives a 24 tooth clutch gear whose shaft runs back through a universal joint to a worm, which turns a 24 tooth gear that swings the ripper's parallel arms up and down. (partly)
-- The blade's 24 tooth clutch gear slips when the blade reaches the end of its travel, so its M motor can keep running without breaking anything. (works)
-- The ripper's 24 tooth clutch gear slips when the ripper reaches the end of its travel, so its M motor can keep running without breaking anything. (skipped)
+- *blade:* The blade's 24 tooth clutch gear slips when the blade reaches the end of its travel, so its M motor can keep running without breaking anything. (works)
+- *ripper:* The ripper's 24 tooth clutch gear slips when the ripper reaches the end of its travel, so its M motor can keep running without breaking anything. (skipped)
 
 **2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1)**
 
