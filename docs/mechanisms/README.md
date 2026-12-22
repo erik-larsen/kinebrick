@@ -112,7 +112,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Trailing arm suspension](trailing-arm.md) | 1 | 1981 |  | 1 |  |  |  |  | 1 works |
 | [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 18 works, 5 partly, 3 no, 1 skipped |
 | [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 4 works |
-| [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 2 works, 1 partly, 3 no, 2 skipped |
+| [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 3 works, 1 partly, 2 no, 2 skipped |
 | [Oscillating chassis suspension](oscillating-chassis.md) | 2 | 2019 |  |  |  |  | 1 | 1 | 1 works, 1 not checked |
 | [Sprung live axle suspension](sprung-axle.md) | 6 | 2011 |  |  |  |  | 4 | 2 | 2 works, 1 partly, 1 no, 2 skipped |
 | [Telescopic fork suspension](telescopic-fork.md) | 3 | 1991 |  |  | 1 |  | 1 | 1 | 1 works, 1 partly, 1 no |
@@ -127,7 +127,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Differential](differential.md) | 47 | 1981 |  | 3 | 4 | 6 | 25 | 9 | 65 works, 13 partly, 1 skipped |
 | [Differential lock](differential-lock.md) | 1 | 2021 |  |  |  |  |  | 1 | 1 works |
 | [Planetary hub](planetary-hub.md) | 3 | 2019 |  |  |  |  | 1 | 2 | 4 works, 1 partly |
-| [Portal axle](portal-axle.md) | 5 | 2011 |  |  |  |  | 3 | 2 | 4 works, 1 partly, 1 no |
+| [Portal axle](portal-axle.md) | 5 | 2011 |  |  |  |  | 3 | 2 | 5 works, 1 partly |
 | [Chain drive](chain-drive.md) | 10 | 1981 |  | 2 | 2 |  | 4 | 2 | 10 works, 1 partly |
 | [Belt drive](belt-drive.md) | 7 | 1980 |  | 3 | 3 |  | 1 |  | 9 works, 3 partly |
 | [Crawler tracks](crawler-tracks.md) | 22 | 1979 | 1 | 1 | 1 | 4 | 13 | 2 | 18 works, 11 partly |
