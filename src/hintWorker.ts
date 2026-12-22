@@ -1,4 +1,4 @@
-// The viewer's helper for the rollover hint (see hint.ts), run beside the page so that no search
+// The viewer's helper for the play hints (see hint.ts), run beside the page so that no search
 // ever holds up a frame. The page sends two kinds of message:
 //   { mech }        the mechanism as the page read it, once for each reading
 //   HintQuestion    which bodies a drag of `body` would move, with the model as it now stands:

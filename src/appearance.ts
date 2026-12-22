@@ -5,9 +5,9 @@
 //                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
 //                body glows evenly, as one piece, and what a drag of it carries (carried) more
 //                faintly. With Hints off, no part changes colour or brightness for the pointer or
-//                a drag. With Hover hint on (hoverHint), the same glow with Hints off too, but only
-//                while no button is pressed, and the parts of the Mechanisms card's row under the
-//                pointer (rowParts)
+//                a drag. With Play hints on (playHints), the same glow with Hints off too, but only
+//                while no button is pressed and nothing plays, and the parts of the Mechanisms
+//                card's row under the pointer (rowParts)
 //   outline      with Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
@@ -47,11 +47,12 @@ export class Appearance {
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
   carried: Set<number> | null = null;
-  // The Hover hint option (see src/hint.ts): the glow of the pointer's body and of what a drag of it
+  // The Play hints option (see src/hint.ts): the glow of the pointer's body and of what a drag of it
   // would move, with Hints off too, while a mouse or pen is over the model with no button pressed
-  // (hovering); and the parts of the card's row under the pointer.
-  hoverHint = false;
+  // (hovering) and no part is kept turning (playing); and the parts of the card's row under the pointer.
+  playHints = false;
   hovering = false;
+  playing = false;
   rowParts: Set<number> | null = null;
   // Whether what a drag carries glows. Off once a change of the glow has proved slow (see
   // noteGlowTime): then the body under the pointer glows alone.
@@ -138,7 +139,7 @@ export class Appearance {
     const start = performance.now();
     // Fill, with a yellow glow on the hovered part and a fainter one on the rest of its body
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
-    const hinting = this.hoverHint && this.hovering;
+    const hinting = this.playHints && this.hovering && !this.playing;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
       const glow: Glow | null = this.rowParts?.has(part)

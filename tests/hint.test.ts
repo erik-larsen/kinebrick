@@ -1,4 +1,4 @@
-// The rollover hint (src/hint.ts): what it says a drag would move is what a small turn moves, the
+// The play hints (src/hint.ts): what it says a drag would move is what a small turn moves, the
 // helper's copy of the mechanism gives the same answers, and the page's side asks one question at a
 // time, keeps the answers that still hold, and stops asking where they come too late.
 import { Vector3 } from 'three';

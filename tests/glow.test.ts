@@ -109,10 +109,10 @@ describe('the glow with Hints off (decision 695)', () => {
   });
 });
 
-describe('the hover hint, with Hints off', () => {
+describe('the play hints, with Hints off', () => {
   it("lights the pointer's body and what a drag of it would move, only while the pointer hovers", () => {
     const { appearance, glow } = scene(false);
-    appearance.hoverHint = true;
+    appearance.playHints = true;
     appearance.hoveredPart = 3;
     appearance.carried = new Set([1, 2]);
     appearance.update();
@@ -124,11 +124,14 @@ describe('the hover hint, with Hints off', () => {
     expect(g[4]).toBeGreaterThan(0);
     expect(g[4]).toBeLessThan(g[3]);
     expect([g[0], g[1], g[5]]).toEqual([0, 0, 0]);
+    appearance.playing = true; // a part is kept turning
+    appearance.update();
+    expect(glow().every((x) => x === 0)).toBe(true);
   });
 
   it("lights a card row's parts, and no others", () => {
     const { appearance, glow } = scene(false);
-    appearance.hoverHint = true;
+    appearance.playHints = true;
     appearance.rowParts = new Set([4, 5]);
     appearance.update();
     const g = glow();
@@ -139,7 +142,7 @@ describe('the hover hint, with Hints off', () => {
 
   it('leaves off what goes along once most changes of the glow are slow', () => {
     const { appearance, glow } = scene(false);
-    appearance.hoverHint = appearance.hovering = true;
+    appearance.playHints = appearance.hovering = true;
     appearance.hoveredPart = 3;
     appearance.carried = new Set([1, 2]);
     for (const ms of [30, 30, 30, 30, 1, 1, 1, 1, 1, 1]) appearance.noteGlowTime(ms);

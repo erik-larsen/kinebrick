@@ -22,7 +22,7 @@ export type PanelHooks = {
   paused: () => boolean;
   motorPart: () => number;
   aim: (parts: number[]) => void;
-  // The row the pointer is on, or null as it leaves the row or plays it (the Hover hint option);
+  // The row the pointer is on, or null as it leaves the row or plays it (the Play hints option);
   // and the row now playing, or null.
   hover: (row: PanelRow | null) => void;
   playing: (row: PanelRow | null) => void;

@@ -156,8 +156,8 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                one of a frozen part come with `hints` (decision 695).
 //                An address written before the options were joined still works: `symbols`
 //                and `status` both mean `warnings`
-//   hoverhint    what would move lights up with the pointer on a part, or on a row of the Mechanisms
-//                card, and no button pressed (see hint.ts)
+//   noplayhints  Play hints off. On, what would move lights up with the pointer on a part, or on a row
+//                of the Mechanisms card, and no button pressed (see hint.ts)
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
 //   onebyone     each part drawn by its own objects, as before the parts were drawn in batches
@@ -173,10 +173,11 @@ const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === '
 // address and does nothing. The drag scripts and the viewer sweep open the viewer with
 // option=plain, so every stored verdict is made without it.
 const FEEL = !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-// Whether the Hover hint option is on unless chosen otherwise. The address says only what isn't as
-// here: option=hoverhint turns it on, or, were it on, option=nohoverhint off.
-const HOVER_HINT = false;
-const HOVER_HINT_OPTION = HOVER_HINT ? 'nohoverhint' : 'hoverhint';
+// Whether the Play hints option is on unless chosen otherwise (Erik, 2026-12-21: on). The address
+// says only what isn't as here: option=noplayhints turns it off, or, were it off, option=playhints on.
+// option=plain, which the drag scripts and the viewer sweep open the viewer with, starts without it.
+const PLAY_HINTS = true;
+const PLAY_HINTS_OPTION = PLAY_HINTS ? 'noplayhints' : 'playhints';
 // ?holds has a drag that turns a joint choose its motion by holds, as before least motion (see
 // leastTurning in kinematics.ts).
 if (params.has('holds')) experiments.leastMotion = false;
@@ -961,12 +962,12 @@ async function start() {
   // of a drag, and the frozen, kept-turning and collision outlines (see Appearance.hints); off
   // unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
   appearance.hints = OPTIONS.includes('hints');
-  // A change of the hover hint's glow is timed: the new looks, and the batches drawn anew for them.
+  // A change of the play hints' glow is timed: the new looks, and the batches drawn anew for them.
   glowDrawn = (ms) => {
-    if (appearance.updateMs && appearance.hoverHint && (appearance.hovering || appearance.rowParts)) appearance.noteGlowTime(appearance.updateMs + ms);
+    if (appearance.updateMs && appearance.playHints && (appearance.hovering || appearance.rowParts)) appearance.noteGlowTime(appearance.updateMs + ms);
     appearance.updateMs = 0;
   };
-  appearance.hoverHint = OPTIONS.includes(HOVER_HINT_OPTION) !== HOVER_HINT;
+  appearance.playHints = OPTIONS.includes(PLAY_HINTS_OPTION) !== PLAY_HINTS && !OPTIONS.includes('plain');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
   // turning or moving) has moved against the frame, and where each was against the frame as it
@@ -1559,7 +1560,7 @@ async function start() {
     focus: focusOn,
     warnings: appearance.drawWarnings,
     hints: appearance.hints,
-    hoverHint: appearance.hoverHint,
+    playHints: appearance.playHints,
     scrub,
     lifted,
   };
@@ -1602,10 +1603,10 @@ async function start() {
     appearance.update();
     keepOption('hints', on);
   });
-  gui.add(settings, 'hoverHint').name('Hover hint').onChange((on: boolean) => {
-    appearance.hoverHint = on;
+  gui.add(settings, 'playHints').name('Play hints').onChange((on: boolean) => {
+    appearance.playHints = on;
     appearance.update();
-    keepOption(HOVER_HINT_OPTION, on !== HOVER_HINT);
+    keepOption(PLAY_HINTS_OPTION, on !== PLAY_HINTS);
   });
 
   // Frozen parts get a cyan outline, and "Unfreeze all" (in the options panel,
@@ -1805,13 +1806,15 @@ async function start() {
     if (pins.size) freePins([...pins]);
   };
   // What the row now playing has moved so far, by part, since a reading of the mechanism makes the
-  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started.
+  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only once
+  // a mouse or pen has been on a row: on a touch screen no row ever lights.
   const ROW_LOOK_MS = 250;
+  let rowHovered = false;
   let playingRow: PanelRow | null = null;
   let watched: { row: PanelRow; kin: Kinematics; from: Matrix4[]; next: number } | null = null;
   const rowMoved = new Map<number, Set<number>>(); // by the row's place in the list
   const watchRow = () => {
-    if (!playingRow || !appearance.hoverHint) return;
+    if (!playingRow || !rowHovered || !appearance.playHints) return;
     const now = performance.now();
     if (watched?.row !== playingRow || watched.kin !== kin) watched = { row: playingRow, kin, from: kin.poses.map((pose) => pose.clone()), next: now + ROW_LOOK_MS };
     if (now < watched.next) return;
@@ -1907,6 +1910,11 @@ async function start() {
   showMotor = () => {
     const chosen = interaction.motorRunning();
     const paused = interaction.motorPaused();
+    // While a part is kept turning, the play hints are off (see Appearance.playing).
+    if (appearance.playing !== (chosen && !paused)) {
+      appearance.playing = chosen && !paused;
+      if (appearance.playHints && appearance.hovering) appearance.update();
+    }
     pauseButton.disabled = !chosen;
     reverseButton.disabled = !chosen;
     // With no part chosen the button is greyed out and shows its play mark: nothing is moving.
@@ -2038,11 +2046,11 @@ async function start() {
     cardSet.prepared.clear();
     cardSet.undone++;
   };
-  // With Hover hint on, the row of the card under the pointer lights the parts its list names, or,
+  // With Play hints on, the row of the card under the pointer lights the parts its list names, or,
   // once it has played, all that it moved (see watchRow). Not while a mechanism plays.
   const lightRow = (row: PanelRow | null) => {
-    const playing = interaction.motorRunning() && !interaction.motorPaused();
-    const lit = row && appearance.hoverHint && !playing ? (rowMoved.get(row.n) ?? rowParts(mech, row)) : null;
+    if (row) rowHovered = true;
+    const lit = row && appearance.playHints && !appearance.playing ? (rowMoved.get(row.n) ?? rowParts(mech, row)) : null;
     if (lit === appearance.rowParts) return;
     appearance.rowParts = lit;
     appearance.update();

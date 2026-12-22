@@ -423,7 +423,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
   // What a drag of each body carries (decision 632, the glow), kept so that a second hover shows it
-  // at once: with the feel on, the bodies a drag's first step moved; with Hover hint on, found beside
+  // at once: with the feel on, the bodies a drag's first step moved; with Play hints on, found beside
   // the page before any drag (see src/hint.ts), as on a large model that takes a second.
   const carried = new Carried();
   const asker = s.startHintHelper
@@ -722,7 +722,7 @@ export function setUpInteraction(s: InteractionSetup) {
   const REST_MS = 120;
   let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
-  // With Hover hint on: asks what a drag of the part under the pointer would move, once the pointer
+  // With Play hints on: asks what a drag of the part under the pointer would move, once the pointer
   // has rested on its body. Not while something moves, nor for a part that jumps from place to place
   // (a gearbox's ring, a lever), which isn't dragged.
   function askSoon(hit: { part: number; point: Vector3 } | null) {
@@ -733,7 +733,7 @@ export function setUpInteraction(s: InteractionSetup) {
     clearTimeout(resting?.timer);
     asker?.forget();
     resting = null;
-    if (!hit || !s.appearance.hoverHint || !s.appearance.hovering || !s.appearance.faint) return;
+    if (!hit || !s.appearance.playHints || !s.appearance.hovering || !s.appearance.faint) return;
     const timer = setTimeout(() => {
       const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
       if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
@@ -750,11 +750,11 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(part);
     // Nothing hovers on a touch screen, nor while a button is pressed (see Appearance.hovering).
     const hovering = e.pointerType !== 'touch' && e.buttons === 0;
-    const changed = s.appearance.hoverHint && hovering !== s.appearance.hovering;
+    const changed = s.appearance.playHints && hovering !== s.appearance.hovering;
     s.appearance.hovering = hovering;
     if (part !== s.appearance.hoveredPart || changed) {
       s.appearance.hoveredPart = part;
-      if (s.feel || s.appearance.hoverHint) s.appearance.carried = carriedOf(part);
+      if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
       s.appearance.update();
     }
     askSoon(hit);

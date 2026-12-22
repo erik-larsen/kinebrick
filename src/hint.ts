@@ -1,6 +1,6 @@
-// The rollover hint: with no button pressed, the pointer over a part lights what a drag of it
-// would move, and the pointer over a row of the Mechanisms card what that row works (the Hover
-// hint option). The search for what a drag would move takes about a tenth of a second on a
+// The play hints: with no button pressed, the pointer over a part lights what a drag of it
+// would move, and the pointer over a row of the Mechanisms card what that row works (the Play
+// hints option). The search for what a drag would move takes about a tenth of a second on a
 // middle-sized set, so it runs beside the page (see hintWorker.ts), and each answer is kept.
 
 import { Matrix4, Vector3 } from 'three';
@@ -198,7 +198,7 @@ export class HintAsker {
       this.helper.postMessage(question);
       this.asked = { mech: kin.mech, when: this.carried.when(kin), body };
     } catch (err) {
-      console.warn('No hover hint:', err);
+      console.warn('No play hints:', err);
       this.stop();
     }
   }
