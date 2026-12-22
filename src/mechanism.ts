@@ -293,7 +293,7 @@ export interface Mechanism {
   kickers?: Kicker[]; // intermittent drives (see findKickers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
   rests: Rest[]; // parts resting on others under gravity: push rods on a camshaft, rockers on the rods
-  caught?: Caught[]; // arms' ends caught between two walls of another body (see caughtArms); only where there are some
+  caught?: Caught[]; // arms' ends caught between two walls (see caughtArms); only where there are some
   mayCatch?: Caught[]; // while a model is read: the places an arm's end may be caught, before the test of need
   centers?: Vector3[]; // each body's middle as built: the mean of its parts' origins
   rails?: Rail[]; // a train track's centreline, piece by piece (see findRails)
@@ -321,11 +321,11 @@ export interface Rest {
   on: RestContact[]; // the ways it may rest
 }
 
-// An arm's end standing between two walls of another body, which it pushes one way or the other,
-// with no pin that joins them (see mayBeCaught). In model coordinates, as built.
+// An arm's end standing between two walls, which it pushes one way or the other, with no pin that
+// joins them (see mayBeCaught). In model coordinates, as built.
 export interface Caught {
   arm: number; // the arm's body
-  rod: number; // the body whose walls stand either side of it
+  rods: [number, number]; // the body of each wall: one body's twice, or two that go alike
   parts: number[]; // the arm's part between the walls, and any that turns on it there
   walls: [number, number]; // the two parts it stands between
   at: Vector3; // the arm's point between them

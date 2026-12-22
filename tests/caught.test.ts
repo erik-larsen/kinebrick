@@ -59,7 +59,8 @@ describe('an arm caught between two walls of a rod', () => {
     expect(mech.caught).toHaveLength(1);
     const [place] = mech.caught!;
     expect(place.arm).toBe(mech.bodyOf[linkage.indexOf(arm[0])]);
-    expect(place.rod).toBe(mech.bodyOf[linkage.indexOf(rod)]);
+    const on = mech.bodyOf[linkage.indexOf(rod)];
+    expect(place.rods).toEqual([on, on]);
     expect([...place.walls].sort((a, b) => a - b)).toEqual([left, right]);
     expect(Math.abs(place.across.x)).toBeCloseTo(1, 6);
     expect(mech).not.toHaveProperty('mayCatch');
@@ -112,5 +113,49 @@ describe('an arm caught between two walls of a rod', () => {
     const { mech } = read([...caught, beam(BEAM_7, -60, 0, 40, alongX), pin(FREE_PIN, 0, -10, 40), pin(FREE_PIN, -120, -10, 40)]);
     expect(new Kinematics(mech).freeMotions()).toHaveLength(1);
     expect(mech.caught).toBeUndefined();
+  });
+});
+
+// As the 42062's two steerings have it: the two walls are two levers of the rod, which swing alike. The
+// arm lies between them, from the frame to under the rod.
+describe('an arm caught between two bodies that go alike', () => {
+  const levers = [...frame, ...rocker(-20), ...rocker(20), rod, ...arm];
+  const armBeam = levers.indexOf(arm[0]);
+
+  it('is found, and pushes them both ways', () => {
+    const { mech } = read(levers);
+    expect(mech.caught).toHaveLength(1);
+    const [{ arm: on, rods, walls }] = mech.caught!;
+    expect(on).toBe(mech.bodyOf[armBeam]);
+    expect([...walls].sort((a, b) => a - b)).toEqual([levers.indexOf(rocker(-20)[0]), levers.indexOf(rocker(20)[0])]);
+    expect(rods).toEqual(walls.map((wall) => mech.bodyOf[wall]));
+    expect(new Set(rods).size).toBe(2);
+    expect(new Kinematics(mech).freeMotions()).toHaveLength(1);
+    for (const way of [1, -1]) {
+      const { turned, went } = turnArm(mech, way * 0.3);
+      expect(turned).toBeCloseTo(way * 0.3, 6);
+      expect(went).toBeCloseTo(40 * Math.sin(0.3), 2);
+    }
+  });
+
+  it('is not found where no rod joins the two', () => {
+    // The rod in two halves, one on each lever.
+    const halves = [beam(BEAM_7, -80, -40, 40, alongX), beam(BEAM_7, 80, -40, 40, alongX)];
+    const { mech } = read([...frame, ...rocker(-20), ...rocker(20), ...halves, ...arm]);
+    expect(mech.caught).toBeUndefined();
+  });
+
+  it('is not found where the two do not go alike', () => {
+    // Two beams that each swing on a pin of the rod, a stud past the end of a shorter arm.
+    const swinging = (x: number) => [beam(BEAM_3, x, -20, 20, alongZ), pin(FREE_PIN, x, -30, 40)];
+    const short = [...linkage.slice(0, -2), beam(BEAM_3, 0, -20, 0, alongZ), arm[1]];
+    expect(read([...short, ...swinging(-20), ...swinging(20)]).mech.caught).toBeUndefined();
+    // Pinned to the frame too, they go alike.
+    const pinned = [-20, 20].map((x) => pin(FREE_PIN, x, -10, 0));
+    expect(read([...short, ...swinging(-20), ...swinging(20), ...pinned]).mech.caught).toHaveLength(1);
+  });
+
+  it('is not found where what stands between them turns on no joint', () => {
+    expect(read([...frame, ...rocker(-20), ...rocker(20), rod, arm[0]]).mech.caught).toBeUndefined();
   });
 });

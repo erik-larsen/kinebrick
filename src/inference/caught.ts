@@ -1,4 +1,4 @@
-// An arm's end caught between two walls of another body, which it pushes one way or the other.
+// An arm's end caught between two walls, which it pushes one way or the other.
 
 import { Vector3 } from 'three';
 import { Kinematics, nullSpace } from '../kinematics.ts';
@@ -31,9 +31,16 @@ const lengthOf = (c: WorldCylinder) => c.secs.reduce((sum, s) => sum + s.length,
 //
 // The two walls are two parts, of one submodel: a part's own two sides are a hole or a fork, which
 // the connections read, and a wall that came with another submodel is a load, not the mechanism (the
-// 42062's container, in a grab whose claw stands beside it). Neither body is the frame or loose, no
-// joint joins the two, and they don't turn on one line of the same body (two parts of the 42113's
-// nose, on one axle). Whether a place is needed is for caughtArms, which asks the solver.
+// 42062's container, in a grab whose claw stands beside it). The arm turns on a joint of its own (a
+// drive shaft that passes between a wheel's two suspension arms, as in the 8466, has only its
+// couplings). Neither body is the frame or loose, no joint joins the two, and they don't turn on one
+// line of the same body (two parts of the 42113's nose, on one axle). Whether a place is needed is
+// for caughtArms, which asks the solver.
+//
+// Or the walls are of two bodies that both have a joint with one and the same other, not the frame: the
+// 42062's two steerings, whose arm stands between two levers of the tie rod, or between two bushes on
+// pins that turn in it. caughtArms asks whether the two go alike. There the arm may be a beam that lies
+// between them all along, so its hole need not be the last.
 export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: number[], joints: Joint[], loose: number[]): Caught[] {
   const isLoose = new Set(loose);
   const ends = cyls.filter((c) => bodyOf[c.part] !== 0 && !isLoose.has(c.part) && lengthOf(c) >= 5 && c.secs.every((s) => s.radius >= 5 && s.radius <= 9));
@@ -54,9 +61,11 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
     grid.set(key, [...(grid.get(key) ?? []), h]);
   }
   const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
+  const joinedTo = (body: number) => jointsOf(body).map((j) => (j.bodyA === body ? j.bodyB : j.bodyA));
+  const onOneRod = (a: number, b: number) => joinedTo(a).some((c) => c !== 0 && c !== b && joinedTo(b).includes(c));
   const found: Caught[] = [];
   for (const end of ends) {
-    if (inARow(end)) continue;
+    const last = !inARow(end);
     const arm = bodyOf[end.part];
     const near = new Set<WorldCylinder>();
     for (let t = 0; t <= lengthOf(end) + CELL; t += CELL) {
@@ -64,12 +73,12 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
       for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const h of grid.get([x + i, y + j, z + k].join()) ?? []) near.add(h);
     }
     const others = [...near].filter((h) => bodyOf[h.part] !== arm);
-    // The pair of walls the end stands most squarely between, for each body.
-    const best = new Map<number, { place: Caught; off: number }>();
+    // The pair of walls the end stands most squarely between, for each body or two.
+    const best = new Map<string, { place: Caught; off: number }>();
     for (const one of others) {
       for (const other of others) {
-        const rod = bodyOf[one.part];
-        if (one.part >= other.part || bodyOf[other.part] !== rod) continue;
+        const rods: Caught['rods'] = [bodyOf[one.part], bodyOf[other.part]];
+        if (one.part >= other.part || (rods[0] === rods[1] && !last)) continue;
         if (String(parts[one.part].within ?? '') !== String(parts[other.part].within ?? '')) continue;
         const at = between(end, one, other);
         // The way from the arm's point to each hole's line, square to the hole.
@@ -81,18 +90,19 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
         if (toOne.dot(toOther) > OPPOSITE * toOne.length() * toOther.length()) continue;
         const across = toOne.clone().sub(toOther).normalize();
         const ends = wallEnds(at, across, [one, other], holes, end);
-        if (roomOf(ends) < LEAST_BESIDE) continue;
+        if (roomOf(ends) < LEAST_BESIDE || (rods[0] !== rods[1] && !onOneRod(...rods))) continue;
         const off = Math.abs(middleOf(one).add(middleOf(other)).multiplyScalar(0.5).sub(at).dot(one.dir));
-        if (off < (best.get(rod)?.off ?? Infinity)) best.set(rod, { off, place: { arm, rod, parts: [end.part], walls: [one.part, other.part], at, across, ends } });
+        if (off < (best.get(String(rods))?.off ?? Infinity)) best.set(String(rods), { off, place: { arm, rods, parts: [end.part], walls: [one.part, other.part], at, across, ends } });
       }
     }
     for (const { place } of best.values()) {
-      const [ofArm, ofRod] = [jointsOf(arm), jointsOf(place.rod)];
-      if (ofArm.some((j) => j.bodyA === place.rod || j.bodyB === place.rod) || onOneLine(arm, place.rod, ofArm, ofRod)) continue;
+      const ofArm = jointsOf(arm);
+      if (!ofArm.some((j) => j.kind === 'revolute')) continue;
+      if (place.rods.some((rod) => joinedTo(arm).includes(rod) || onOneLine(arm, rod, ofArm, jointsOf(rod)))) continue;
       // One tie for an arm and a rod, where the arm has the most room along the walls: two would keep the
       // arm from turning against the rod. A sleeve that turns on the arm's pin, between the same walls, goes
       // with the body that has the pin (the 42064's round beam ends on the pins of its steering arms).
-      const same = found.find((f) => f.rod === place.rod && (f.arm === arm || (f.at.distanceTo(place.at) < HALF_BEAM && ofArm.some((j) => j.bodyA === f.arm || j.bodyB === f.arm))));
+      const same = found.find((f) => String(f.rods) === String(place.rods) && (f.arm === arm || (f.at.distanceTo(place.at) < HALF_BEAM && ofArm.some((j) => j.bodyA === f.arm || j.bodyB === f.arm))));
       if (!same) {
         found.push(place);
         continue;
@@ -161,7 +171,8 @@ function wallEnds(at: Vector3, across: Vector3, walls: WorldCylinder[], holes: W
 }
 
 // Of the places an arm's end may be caught (see mayBeCaught), those the mechanism needs: where the
-// arm can go across the walls with the other body still, and the other body with the arm still. Where
+// arm can go across the walls with the walls still, and the walls with the arm still, and where walls of
+// two bodies always go alike. Where
 // something drives the two together already, a second tie would only fight the first.
 export function caughtArms(mech: Mechanism, places: Caught[]): Caught[] {
   if (!places.length) return [];
@@ -170,15 +181,20 @@ export function caughtArms(mech: Mechanism, places: Caught[]): Caught[] {
   const six = [0, 1, 2, 3, 4, 5];
   // How a body goes in each motion, against the frame.
   const rows = (body: number) => six.map((k) => motions.map((m) => m[6 * body + k] - m[k]));
-  const goes = (body: number, still: number, { at, across }: Caught) => {
-    const own = rows(body);
+  // Whether a body can go across the walls, or go otherwise than a second, with some bodies still.
+  const goes = (body: number, still: number[], { at, across }: Caught, than = 0) => {
+    const second = rows(than);
+    const own = rows(body).map((row, k) => row.map((x, i) => x - second[k][i]));
     // The speed across the walls of the body's point at `at` (a body's first three numbers turn it, the
     // last three move the model's origin with it).
-    const speeds = nullSpace(rows(still), motions.length).map((c) => {
+    const speeds = nullSpace(still.flatMap(rows), motions.length).map((c) => {
       const [wx, wy, wz, vx, vy, vz] = own.map((row) => row.reduce((sum, x, i) => sum + x * c[i], 0));
       return new Vector3(wx, wy, wz).cross(at).add(new Vector3(vx, vy, vz)).dot(across);
     });
     return speeds.some((s) => Math.abs(s) > 1e-4);
   };
-  return places.filter((place) => goes(place.arm, place.rod, place) && goes(place.rod, place.arm, place));
+  return places.filter((place) => {
+    const { arm, rods } = place;
+    return (rods[0] === rods[1] || !goes(rods[0], [], place, rods[1])) && goes(arm, rods, place) && goes(rods[0], [arm], place);
+  });
 }

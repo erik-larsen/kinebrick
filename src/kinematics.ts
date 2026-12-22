@@ -2179,9 +2179,12 @@ export class Kinematics {
       if (!onTeeth && nearest) return nearest;
     }
     // An arm's end caught between two walls that has gone past the end of one: it no longer pushes them.
-    for (const { arm, rod, parts, walls, at, ends } of this.mech.caught ?? []) {
-      const gone = at.clone().applyMatrix4(this.poses[arm]).applyMatrix4(this.poses[rod].clone().invert()).sub(at);
-      if (ends.some(({ dir, from, to }) => gone.dot(dir) < from - LIMIT_TOLERANCE || gone.dot(dir) > to + LIMIT_TOLERANCE)) return [parts[0], walls[0]];
+    for (const { arm, rods, parts, walls, at, ends } of this.mech.caught ?? []) {
+      const past = rods.findIndex((rod) => {
+        const gone = at.clone().applyMatrix4(this.poses[arm]).applyMatrix4(this.poses[rod].clone().invert()).sub(at);
+        return ends.some(({ dir, from, to }) => gone.dot(dir) < from - LIMIT_TOLERANCE || gone.dot(dir) > to + LIMIT_TOLERANCE);
+      });
+      if (past >= 0) return [parts[0], walls[past]];
     }
     return null;
   }
@@ -2667,7 +2670,7 @@ export class Kinematics {
     for (const g of mech.gears) tied.add(g.body);
     for (const c of mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
     for (const r of mech.rests ?? []) tied.add(r.body);
-    for (const c of mech.caught ?? []) tied.add(c.arm).add(c.rod);
+    for (const c of mech.caught ?? []) for (const b of [c.arm, ...c.rods]) tied.add(b);
     for (const t of mech.treads) tied.add(t.body);
     const next = new Map<number, number[]>();
     mech.joints.forEach((j, k) => {
@@ -2757,7 +2760,7 @@ export class Kinematics {
     for (const g of this.mech.gears) tied.add(g.body);
     for (const c of this.mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
     for (const r of this.mech.rests ?? []) tied.add(r.body);
-    for (const c of this.mech.caught ?? []) tied.add(c.arm).add(c.rod);
+    for (const c of this.mech.caught ?? []) for (const b of [c.arm, ...c.rods]) tied.add(b);
     const treads = new Set(this.mech.treads.map((tr) => tr.body));
     const next = new Map<number, [number, number][]>();
     this.mech.joints.forEach((j, k) => {
@@ -3505,7 +3508,7 @@ export class Kinematics {
     for (const s of mech.strings ?? []) tie([...[s.drum, ...s.pulleys].flatMap((w) => (w ? [w.body, w.mount] : [])), ...(s.start ? [s.start.body] : []), s.end.body, ...(s.hook ? [s.hook.body] : [])]);
     for (const screw of mech.screws ?? []) tie([screw.input, screw.piston]);
     for (const rest of mech.rests ?? []) tie([rest.body, ...rest.on.map((o) => o.body)]);
-    for (const { arm, rod } of mech.caught ?? []) tie([arm, rod]);
+    for (const { arm, rods } of mech.caught ?? []) tie([arm, ...rods]);
     const reached = new Set<number>([grabbed, ...this.drag.together, ...this.contactTreads.map((i) => mech.treads[i].body)]);
     const queue = [...reached];
     while (queue.length) {
@@ -3545,7 +3548,7 @@ export class Kinematics {
     for (const { shafts } of this.couplings) ties.push(shafts.flatMap((sh) => [sh.body, sh.mount]));
     for (const screw of this.mech.screws ?? []) ties.push([screw.input, screw.piston]);
     for (const rest of this.mech.rests ?? []) ties.push([rest.body, ...rest.on.map((c) => c.body)]);
-    for (const { arm, rod } of this.mech.caught ?? []) ties.push([arm, rod]);
+    for (const { arm, rods } of this.mech.caught ?? []) ties.push([arm, ...rods]);
     for (const loop of this.mech.loops ?? []) ties.push([...loop.wheels.flatMap((w) => [w.body, w.mount]), ...(loop.hooks ?? []).map((h) => this.mech.joints[h.joint].bodyB)]);
     for (const st of this.mech.strings ?? []) {
       const wheels = [...(st.drum ? [st.drum] : []), ...st.pulleys];
