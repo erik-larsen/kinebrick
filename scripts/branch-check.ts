@@ -7,8 +7,9 @@
 //       Fails if a set's model file isn't there, so that a failed download is seen at once.
 //   npx tsx scripts/branch-check.ts compare <commit>
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
-//       Markdown, how many are the same to the last digit, how many differ only in figures, and
-//       each one whose result differs. It judges nothing: npm run ratchet says what got worse.
+//       Markdown, how many are the same to the last digit, each one whose result differs, and each
+//       one that has the same result with other details, the largest difference first (at most 40).
+//       It judges nothing: npm run ratchet says what got worse.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -18,6 +19,8 @@ import { fileURLToPath } from 'node:url';
 const SETS_DIR = 'data/sets';
 // What a record holds of the run and not of the model: these differ from run to run.
 const OF_THE_RUN = ['seconds', 'peak'];
+// So many functions with the same result and other details are named on the summary page.
+const MOST_DETAILS = 40;
 
 export interface Work {
   name: string;
@@ -54,6 +57,37 @@ export function apart(a: unknown, b: unknown): number {
   return most;
 }
 
+// The largest difference between two numbers at the same place in both records. Unlike apart, it
+// passes over words, parts and missing entries.
+export function largestGap(a: unknown, b: unknown): number {
+  if (typeof a === 'number' && typeof b === 'number') return Math.abs(a - b);
+  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return 0;
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>];
+  let most = 0;
+  for (const key of Object.keys(x)) {
+    if (key in y && !OF_THE_RUN.includes(key)) most = Math.max(most, largestGap(x[key], y[key]));
+  }
+  return most;
+}
+
+// A function with the same result as before but another record.
+export interface Detail {
+  set: string;
+  number: number;
+  gap: number;
+  // More than numbers differ: a word, a part or an entry.
+  more: boolean;
+}
+
+// The table of those functions, the largest difference first, at most `most` of them.
+export function detailTable(details: Detail[], most: number): string {
+  const sorted = [...details].sort((a, b) => b.gap - a.gap || (a.set < b.set ? -1 : a.set > b.set ? 1 : a.number - b.number));
+  const lines = ['| Set | Function | Largest difference between two numbers | Also a word, a part or an entry |', '| --- | --- | --- | --- |'];
+  for (const d of sorted.slice(0, most)) lines.push(`| ${d.set} | ${d.number} | ${Number(d.gap.toPrecision(3))} | ${d.more ? 'yes' : ''} |`);
+  if (sorted.length > most) lines.push('', `And ${sorted.length - most} more.`);
+  return lines.join('\n');
+}
+
 function setFiles(): string[] {
   return readdirSync(SETS_DIR).filter((f) => f.endsWith('.json')).sort();
 }
@@ -78,8 +112,7 @@ function printShares(count: number) {
 
 function printCompared(commit: string) {
   let same = 0;
-  let figures = 0;
-  let largest = 0;
+  const details: Detail[] = [];
   const others: string[] = [];
   for (const file of setFiles()) {
     const now = JSON.parse(readFileSync(join(SETS_DIR, file), 'utf-8'));
@@ -95,14 +128,12 @@ function printCompared(commit: string) {
       const far = apart(is[i], old[i]);
       if (is[i]?.result !== old[i]?.result) others.push(`| ${now.set} | ${i + 1} | ${old[i]?.result ?? 'not there'} | ${is[i]?.result ?? 'not there'} |`);
       else if (far === 0) same++;
-      else {
-        figures++;
-        if (far !== Infinity) largest = Math.max(largest, far);
-      }
+      else details.push({ set: now.set, number: i + 1, gap: largestGap(is[i], old[i]), more: far === Infinity });
     }
   }
-  console.log(`Against ${commit.slice(0, 9)}: ${same} functions are the same to the last digit, ${figures} have the same result with other details (the largest difference between two numbers is ${largest}), and ${others.length} differ in result.`);
+  console.log(`Against ${commit.slice(0, 9)}: ${same} functions are the same to the last digit, ${details.length} have the same result with other details, and ${others.length} differ in result.`);
   if (others.length) console.log(`\n| Set | Function | Before | Now |\n| --- | --- | --- | --- |\n${others.join('\n')}`);
+  if (details.length) console.log(`\nThe same result with other details:\n\n${detailTable(details, MOST_DETAILS)}`);
 }
 
 function main() {
