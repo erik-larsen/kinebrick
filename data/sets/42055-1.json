@@ -218,14 +218,13 @@
     ]
   },
   "generated": {
-    "commit": "3d1eb7796",
+    "commit": "0bd7d4830",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 625,
+    "seconds": 395,
     "counts": {
       "skipped": 1,
-      "works": 8,
-      "partly": 1
+      "works": 9
     },
     "loose": [
       "p306 30367c",
@@ -418,8 +417,7 @@
     },
     "functions": [
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "works",
@@ -480,24 +478,22 @@
         "why": [
           "p3250 6641, worked first, went -0.51 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat"
         ],
-        "seconds": 40.5
+        "seconds": 14.9,
+        "peak": 2251
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            3.4,
-            -10.6
+            15.3,
+            -15.3
           ]
-        ],
-        "still": [
-          "p418 64178 against p1175 18939"
         ],
         "rates": [
           {
             "p418 64178 against p1175 18939": [
               0.00114,
-              2.79e-36
+              9.15e-37
             ]
           }
         ],
@@ -529,36 +525,8 @@
           "p3250 6641, worked first, went -0.51 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat",
           "p3241 6641, worked first, went 0.51 of 1, stopped by p3241 6641.dat against p3242 32316.dat; its catch shifted p3126 18947.dat"
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "too-little",
-        "detail": "p418 64178 against p1175 18939",
-        "collisionStops": [
-          [
-            0,
-            1,
-            2254,
-            2457,
-            2.88,
-            3.4
-          ],
-          [
-            0,
-            -1,
-            2254,
-            2440,
-            1.97,
-            10.6
-          ]
-        ],
-        "seconds": 307.7
+        "seconds": 220.1,
+        "peak": 2309
       },
       {
         "result": "works",
@@ -620,7 +588,8 @@
           "p3250 6641, worked first, went 0.51 of 1, stopped by p3250 6641.dat against p3251 32316.dat; its catch shifted p3151 18947.dat",
           "p3259 6641, worked first, went 0.51 of 1, stopped by p3259 6641.dat against p3260 32316.dat; its catch shifted p3127 18947.dat"
         ],
-        "seconds": 52.7
+        "seconds": 31,
+        "peak": 1844
       },
       {
         "result": "works",
@@ -674,7 +643,8 @@
             ]
           ]
         ],
-        "seconds": 25.2
+        "seconds": 14.2,
+        "peak": 1515
       },
       {
         "result": "works",
@@ -740,7 +710,8 @@
             0.5
           ]
         ],
-        "seconds": 3.5
+        "seconds": 3.3,
+        "peak": 1001
       },
       {
         "result": "works",
@@ -804,7 +775,8 @@
             "limit"
           ]
         ],
-        "seconds": 52.6
+        "seconds": 21.6,
+        "peak": 1356
       },
       {
         "result": "works",
@@ -818,14 +790,14 @@
           {
             "p13 32072": [
               1,
-              2.13e-13
+              1.83e-13
             ],
             "p51 32072": [
               1,
               0
             ],
             "p49 87761": [
-              4.52e-8,
+              9.03e-8,
               15.3
             ],
             "p294 56145": [
@@ -894,7 +866,8 @@
             0.93
           ]
         ],
-        "seconds": 13.2
+        "seconds": 7.7,
+        "peak": 1142
       },
       {
         "result": "works",
@@ -971,7 +944,8 @@
             1.2
           ]
         ],
-        "seconds": 14.3
+        "seconds": 9.1,
+        "peak": 978
       },
       {
         "result": "works",
@@ -1089,16 +1063,16 @@
           [],
           []
         ],
-        "seconds": 106.3
+        "seconds": 36.5,
+        "peak": 1351
       }
     ],
-    "peak": 2179,
     "replay": {
       "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "09c9a14d028f27fba20164271d36d7741a141df43797683ec7d05742ad1ae0e0"
+      "plan": "functions",
+      "readings": "7ce21ab5652073b8470d1d8df3adde45f732c1012e01846c11aca018e7cd69eb"
     }
   }
 }
