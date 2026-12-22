@@ -118,6 +118,7 @@ describe("a push on the 8110's axle", () => {
     expect(set.ws!.columns.size).toBeLessThan(150);
     // The narrow search still stands: at each step both were asked, it chose as the wide one did.
     expect(set.ws!.narrow!.columns.size).toBeLessThan(set.ws!.search!.size / 2);
+    expect(set.ws!.narrow!.push).not.toBeNull();
     for (let i = 0; i < set.at.length; i++) expect(set.at[i].distanceTo(full.at[i])).toBeLessThan(1e-4);
   }, 300_000);
 });

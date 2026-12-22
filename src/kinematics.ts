@@ -590,6 +590,15 @@ class Drag {
   }
 }
 
+// A working set's narrow search (see searchNarrow): the columns it takes, and for a push's motion and
+// its aim how many times it was asked and when it is next compared with the wide one (null: they differed).
+interface NarrowSearch {
+  columns: Set<number>;
+  push: { steps: number; next: number } | null;
+  aim: { steps: number; next: number } | null;
+}
+const narrowSearch = (ws: { w: Set<number>; ring: Set<number> }): NarrowSearch => ({ columns: new Set([...ws.w, ...ws.ring]), push: { steps: 0, next: 1 }, aim: { steps: 0, next: 1 } });
+
 export class Kinematics {
   // Each body's pose: from its starting position (model coordinates) to where it is now.
   poses: Matrix4[] = [];
@@ -5519,7 +5528,7 @@ export class Kinematics {
   // A lone joint's set (see loneGrab) has `lone`: its far side, what the drag grabbed and its test,
   // the model as the set was made (the tyres on the ground and the slides the air holds), and
   // whether the drag's holds were chosen as today's (in compare mode, or once the set gave way).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean; gap?: number; narrow?: { columns: Set<number>; steps: number; next: number } } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean; gap?: number; narrow?: NarrowSearch } | null = null;
   // The last push step's motion, and how far apart it left the loops; null where it went on play or in
   // pieces. A push's set is made from it (see setFromPush), and has `gap`, how far apart a step on it may
   // leave them, and `narrow` (see searchNarrow).
@@ -5532,7 +5541,7 @@ export class Kinematics {
   // make and confirm it; its fall-backs are those of any set. Kept by this Kinematics only: a
   // reading of the model afresh (a pin freed, a shift of a selector, clutch or switch, a slide
   // asked, the model lifted or set down) makes a new one, with none kept.
-  private keptSets = new Map<number, { key: string; columns: Set<number>; ring: Set<number>; w: Set<number>; search: Set<number> | null; gap?: number }>();
+  private keptSets = new Map<number, { key: string; columns: Set<number>; ring: Set<number>; w: Set<number>; search: Set<number> | null; gap?: number; narrow?: NarrowSearch }>();
   private wsSearching = false; // in a search for a step's motion (see jointMotion), on ws.search
   private basisSearch: number[][] | null = null; // the basis of the set's search columns
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
@@ -5948,14 +5957,14 @@ export class Kinematics {
   private keepSet() {
     const ws = this.ws;
     if (!this.options.keptSets || !ws || !ws.confirmed || ws.drag !== this.drag) return;
-    this.keptSets.set(ws.joint, { key: this.keptSetKey(ws.joint), columns: new Set(ws.columns), ring: new Set(ws.ring), w: new Set(ws.w), search: ws.search ? new Set(ws.search) : null, gap: ws.gap });
+    this.keptSets.set(ws.joint, { key: this.keptSetKey(ws.joint), columns: new Set(ws.columns), ring: new Set(ws.ring), w: new Set(ws.w), search: ws.search ? new Set(ws.search) : null, gap: ws.gap, narrow: ws.narrow });
   }
 
   // The kept set for `joint`, made the drag's own where its key is the same.
   private takeKeptSet(joint: number, push = false) {
     const kept = this.options.keptSets ? this.keptSets.get(joint) : undefined;
     if (!kept || kept.key !== this.keptSetKey(joint) || (kept.gap !== undefined && !push)) return;
-    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null, kept: true, ...(kept.gap === undefined ? {} : { gap: kept.gap, narrow: { columns: new Set([...kept.w, ...kept.ring]), steps: 0, next: 1 } }) };
+    this.ws = { drag: this.drag, joint, columns: new Set(kept.columns), ring: new Set(kept.ring), turned: 0, confirmed: true, w: new Set(kept.w), search: kept.search ? new Set(kept.search) : null, kept: true, ...(kept.gap === undefined ? {} : { gap: kept.gap, narrow: kept.narrow }) };
     this.wsStats.kept++;
   }
 
@@ -6840,7 +6849,7 @@ export class Kinematics {
     if (!ws || !this.pushed) return ws;
     ws.columns = new Set(ws.w);
     ws.gap = Math.max(DRIVE_GAP, this.pushed.gap);
-    if (ws.confirmed) ws.narrow = { columns: new Set([...ws.w, ...ws.ring]), steps: 0, next: 1 };
+    if (ws.confirmed) ws.narrow = narrowSearch(ws);
     return ws;
   }
 
@@ -6848,10 +6857,12 @@ export class Kinematics {
   // tiers' choice can depend on columns that end up not moving), or on W and its ring alone (`narrow`)
   // where that has chosen the same. Both are asked at the set's 1st, 2nd, 4th, 8th step and so on, and
   // the wide one's motion taken; once they differ, the wide one is asked at every step. Of the 8110's
-  // columns the wide search takes 682 to 689, and was most of a step.
-  private searchNarrow(search: () => number[] | null): number[] | null {
+  // columns the wide search takes 682 to 689, and was most of a step. A push's aim (see
+  // jointMotionForAim) is searched so too, with a count of its own. A kept set (see keptSets) keeps both.
+  private searchNarrow(what: 'push' | 'aim', search: () => number[] | null): number[] | null {
     const ws = this.wsActive ? this.ws : null;
-    if (!ws?.narrow || !ws.search) return search();
+    const asked = ws?.narrow?.[what];
+    if (!ws?.narrow || !asked || !ws.search) return search();
     const { search: wide, narrow } = ws;
     const onNarrow = () => {
       ws.search = narrow.columns;
@@ -6863,13 +6874,13 @@ export class Kinematics {
         this.basisSearch = null;
       }
     };
-    narrow.steps++;
-    if (narrow.steps < narrow.next) return onNarrow();
-    narrow.next *= 2;
+    asked.steps++;
+    if (asked.steps < asked.next) return onNarrow();
+    asked.next *= 2;
     const small = onNarrow();
     const motion = search();
     const most = motion ? Math.max(...motion.map(Math.abs)) : 0;
-    if (!motion || !small || motion.some((x, i) => Math.abs(x - small[i]) > 1e-6 * most)) ws.narrow = undefined;
+    if (!motion || !small || motion.some((x, i) => Math.abs(x - small[i]) > 1e-6 * most)) narrow[what] = null;
     return motion;
   }
 
@@ -6895,7 +6906,7 @@ export class Kinematics {
     this.wsSearching = true;
     let motion: number[] | null = null;
     try {
-      motion = this.searchNarrow(() => this.nearOrigin((toModel) => {
+      motion = this.searchNarrow('push', () => this.nearOrigin((toModel) => {
         const basis = this.treeBasis();
         const [usual, suspension] = this.freeMotionsApart();
         const { turning, rateOf, size } = this.measures(joint, basis);
@@ -7126,7 +7137,7 @@ export class Kinematics {
     const usable = this.options.wsPush && this.options.workingSet && ws !== null && ws.drag === this.drag && ws.joint === joint && ws.confirmed && !this.wsExcluded(ws);
     this.stepping++;
     try {
-      return usable ? this.onSet(() => this.jointMotion(joint, false)) : this.jointMotion(joint, false);
+      return usable ? this.onSet(() => this.searchNarrow('aim', () => this.jointMotion(joint, false))) : this.jointMotion(joint, false);
     } finally {
       this.stepping--;
     }
