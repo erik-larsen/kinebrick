@@ -31,6 +31,7 @@ import { throughOutputs } from './inference/motors.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
 import { guidedRacks, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
+import { caughtArms, mayBeCaught } from './inference/caught.ts';
 import { restingParts } from './inference/rests.ts';
 import { decorations, figureSubmodels, rideAlong } from './inference/rideAlong.ts';
 import { slidesAsked } from './inference/slideOnDemand.ts';
@@ -292,6 +293,8 @@ export interface Mechanism {
   kickers?: Kicker[]; // intermittent drives (see findKickers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
   rests: Rest[]; // parts resting on others under gravity: push rods on a camshaft, rockers on the rods
+  caught?: Caught[]; // arms' ends caught between two walls of another body (see caughtArms); only where there are some
+  mayCatch?: Caught[]; // while a model is read: the places an arm's end may be caught, before the test of need
   centers?: Vector3[]; // each body's middle as built: the mean of its parts' origins
   rails?: Rail[]; // a train track's centreline, piece by piece (see findRails)
   riders?: Rider[]; // pairs of train wheels on the rails (see findRiders)
@@ -316,6 +319,18 @@ export interface Screw {
 export interface Rest {
   body: number; // the body that rests
   on: RestContact[]; // the ways it may rest
+}
+
+// An arm's end standing between two walls of another body, which it pushes one way or the other,
+// with no pin that joins them (see mayBeCaught). In model coordinates, as built.
+export interface Caught {
+  arm: number; // the arm's body
+  rod: number; // the body whose walls stand either side of it
+  parts: number[]; // the arm's part between the walls, and any that turns on it there
+  walls: [number, number]; // the two parts it stands between
+  at: Vector3; // the arm's point between them
+  across: Vector3; // the way from one wall to the other
+  ends: { dir: Vector3; from: number; to: number }[]; // how far that point may go along the walls, two ways in them, before the arm's end leaves one
 }
 
 // One way a body may rest: a flat face of it, facing down, on a shape of another body. All in
@@ -433,7 +448,11 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   // had 2.5 LDU of arc against the straight line over the travel: the hitch moved only on play, and
   // its pose wandered, a step at a time, till a toggle joint met a pin mid travel.
   const onGear = racksWithNoExactSlide(guided);
-  return { mech: onGear.size ? build(guide, freed, onGear) : guided, pivots };
+  mech = onGear.size ? build(guide, freed, onGear) : guided;
+  // The arms' ends caught between two walls, of the places the last reading found (see caughtArms).
+  const { mayCatch, ...read } = mech;
+  const caught = caughtArms(read, mayCatch ?? []);
+  return { mech: caught.length ? { ...read, caught } : read, pivots };
 }
 
 // The friction pins that hold a linear actuator's slide still (see inferMechanism), with the
@@ -887,5 +906,6 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   }
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
+  const mayCatch = mayBeCaught(parts, cyls, bodyOf, joints, loose);
+  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, ...(mayCatch.length ? { mayCatch } : {}), centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

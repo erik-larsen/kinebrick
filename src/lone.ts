@@ -50,6 +50,7 @@ export function tieGraph(mech: Mechanism, frames: number[], treadBodies: number[
     for (const b of bodies) tie(bodies[0] ?? s.end.body, b);
   }
   for (const r of mech.rests) for (const on of r.on) tie(r.body, on.body);
+  for (const c of mech.caught ?? []) tie(c.arm, c.rod);
   for (const s of mech.screws) tie(s.input, s.piston);
   for (const s of mech.steppers ?? []) {
     tie(s.wheel, s.pawl);
