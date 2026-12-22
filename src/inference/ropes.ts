@@ -112,13 +112,23 @@ export function ropesOf(paths: PlacedPath[], roleList: Record<string, string>): 
   return ropes;
 }
 
+// A drum a rope is wound on: its body, the joint it turns on and what carries it, its own round
+// radius where the rope's end lies, and the circle the rope would be wound round there.
+export interface Drum {
+  body: number;
+  joint: number;
+  mount: number;
+  rim: number;
+  circle: PathPoint;
+}
+
 // The drum an end of a rope lies at, if one: of the turning joints, the body turning on it (not
 // the frame) whose own round parts reach the end (see the file's head). With the circle the rope
 // would be wound round there: on the axle at the end, as far out as the end, about the axle the
 // way the rope leaves it (towards `next`). Null if none does, or if more than one body does. Not a
 // body in `hung` (what hangs on a rope, a hook block's sheave say, doesn't wind it).
-export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, hung: Set<number>, sectors = SECTORS): { body: number; joint: number; mount: number; circle: PathPoint } | null {
-  const found: { body: number; joint: number; mount: number; circle: PathPoint }[] = [];
+export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, hung: Set<number>, sectors = SECTORS): Drum | null {
+  const found: Drum[] = [];
   joints.forEach((j, ji) => {
     if (j.kind !== 'revolute') return;
     const dir = new Vector3().subVectors(j.to, j.from).normalize();
@@ -142,10 +152,39 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
       const radial = new Vector3().subVectors(end, center);
       const leaving = new Vector3().subVectors(next, end);
       const turn = Math.sign(dir.dot(radial.clone().cross(leaving))) || 1;
-      found.push({ body, joint: ji, mount, circle: { circle: true, center, axis: dir.clone(), radius: off, turn } });
+      found.push({ body, joint: ji, mount, rim: R, circle: { circle: true, center, axis: dir.clone(), radius: off, turn } });
     }
   });
   return found.length === 1 ? found[0] : null;
+}
+
+// How many of a rope's points, from its drum on, are its turns round the drum, and the circle it
+// leaves the drum by.
+// The wound points: the plain points from the end on, each no farther from the drum's axle
+// than twice the farthest before it, or twice the drum's own rim, up to the rope's first circle. The 42042's twenty
+// turns all lie 15 LDU out, and its first pulley's circle comes next. The 42108 Mobile
+// Crane's rope is tied on its drum with a knot that reaches 24 LDU out, then wound in four
+// layers, 10.5, 13.5, 16.5 and 19.5 LDU out (170 points); the point after them, on its way
+// to the boom, lies 88 LDU out. The 42070 Tow Truck's end lies in its reel, 5 LDU off the axle, its
+// turns 16 LDU out round the reel's rim of 10. The rope leaves the drum at the last of them.
+// The circle: on the axle beside the last wound point, as far out as that point, about the axle the
+// way the rope leaves it there (as drumAt has it). The very end can't say which way it is wound (the
+// last turn's chord crosses the axle).
+export function leavesDrum(points: PathPoint[], { circle, rim }: Drum): { turns: number; circle: PathPoint } {
+  const { axis } = circle;
+  const off = (q: PathPoint) => {
+    const o = q.center.clone().sub(circle.center);
+    return o.addScaledVector(axis, -o.dot(axis)).length();
+  };
+  let turns = 1;
+  let farthest = Math.max(off(points[0]), rim);
+  while (turns < points.length - 1 && !points[turns].circle && off(points[turns]) <= 2 * farthest) farthest = Math.max(farthest, off(points[turns++]));
+  const leave = points[turns - 1].center;
+  const center = circle.center.clone().addScaledVector(axis, leave.clone().sub(circle.center).dot(axis));
+  const radial = leave.clone().sub(center);
+  const leaving = points[turns].center.clone().sub(leave);
+  const turn = Math.sign(axis.dot(radial.clone().cross(leaving))) || 1;
+  return { turns, circle: { circle: true, center, axis: axis.clone(), radius: radial.length(), turn } };
 }
 
 // The guides a rope runs through (decision 471): each of its points, between its ends, that lies
@@ -196,14 +235,14 @@ export function hangsFrom(fixed: Vector3, hook: Vector3): boolean {
 const LEAST_RIM = 8;
 
 // The pulleys a rope goes round, told by the parts' shapes: each of its points between its ends that
-// lies on the rim of a part `ask` allows, by the point's index: the part, and the circle the rope
-// goes round there. guidesOf finds the points inside a part's connection point; a rope drawn round
+// lies on the rim of a part `ask` allows, by the point's index: the part, the circle the rope
+// goes round there, and how far the point is off the rim. guidesOf finds the points inside a part's connection point; a rope drawn round
 // a pulley lies outside of it, in its groove. On the rim: the part is round about an axis of one of
 // its own connection points, at least LEAST_RIM, the rope runs across that axis there, and the
-// point lies no farther out than the rim, the rope and ALIGN_TOLERANCE, nor less than half as far.
-// Of several parts, the one whose rim is nearest.
-export function rimsOf(rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], shapes: PartShapes, ask: (part: number) => boolean): Map<number, { part: number; circle: PathPoint }> {
-  const out = new Map<number, { part: number; circle: PathPoint }>();
+// point lies no farther out than the rim, the rope and `reach`, nor less than half as far. Of
+// several parts, the one whose rim is nearest.
+export function rimsOf(rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], shapes: PartShapes, ask: (part: number) => boolean, reach = ALIGN_TOLERANCE): Map<number, { part: number; circle: PathPoint; off: number }> {
+  const out = new Map<number, { part: number; circle: PathPoint; off: number }>();
   const pts = rope.path.points;
   const allowed = cyls.filter((c) => ask(c.part));
   for (let k = 1; k < pts.length - 1; k++) {
@@ -213,7 +252,7 @@ export function rimsOf(rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], s
     const isNear = (part: number) => {
       if (!near.has(part)) {
         const box = shapes.box(part, parts[part].matrix);
-        near.set(part, box !== null && box.distanceToPoint(p) <= rope.radius + ALIGN_TOLERANCE);
+        near.set(part, box !== null && box.distanceToPoint(p) <= rope.radius + reach);
       }
       return near.get(part)!;
     };
@@ -226,10 +265,10 @@ export function rimsOf(rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], s
       const radial = new Vector3().subVectors(p, center);
       const off = radial.length();
       const rim = shapes.round(c.part, parts[c.part].matrix, c.start, c.dir, along, rope.radius, SECTORS, 2 * rope.radius);
-      if (rim === null || rim < LEAST_RIM || off > rim + rope.radius + ALIGN_TOLERANCE || off < rim / 2 || Math.abs(off - rim) >= nearest) continue;
+      if (rim === null || rim < LEAST_RIM || off > rim + rope.radius + reach || off < rim / 2 || Math.abs(off - rim) >= nearest) continue;
       nearest = Math.abs(off - rim);
       const turn = Math.sign(c.dir.dot(radial.clone().cross(run))) || 1;
-      out.set(k, { part: c.part, circle: { circle: true, center, axis: c.dir.clone(), radius: off, turn } });
+      out.set(k, { part: c.part, off: nearest, circle: { circle: true, center, axis: c.dir.clone(), radius: off, turn } });
     }
   }
   return out;
