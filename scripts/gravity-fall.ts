@@ -297,6 +297,7 @@ export function gravityFalls(mech: Mechanism, parts: { name: string; matrix: Mat
   for (const c of mech.couplings) tied.push([c.bodyA, c.bodyB]);
   for (const s of mech.screws) tied.push([s.input, s.piston]);
   for (const r of mech.rests) for (const c of r.on) tied.push([r.body, c.body]);
+  for (const c of mech.caught ?? []) tied.push([c.arm, c.rod]);
   for (const l of mech.loops) for (const w of l.wheels) tied.push([l.wheels[0].body, w.body]);
   for (const s of mech.strings) {
     const on = [s.drum?.body, s.start?.body, s.end.body, s.hook?.body, ...s.pulleys.map((p) => p.body)].filter((b): b is number => b !== undefined);

@@ -103,12 +103,13 @@
     ]
   },
   "generated": {
-    "commit": "aafffbb70",
+    "commit": "e846f1ce9",
     "freeParts": "wheels",
     "date": "2026-12-22",
     "seconds": 5,
     "counts": {
-      "works": 3,
+      "partly": 1,
+      "works": 2,
       "no": 1,
       "skipped": 1
     },
@@ -118,90 +119,97 @@
     ],
     "functions": [
       {
-        "result": "works",
-        "turned": [
-          [
-            0.06,
-            -0.06
-          ]
-        ],
-        "rates": [
-          {
-            "p60 40490": [
-              0.537,
-              42.2
-            ],
-            "p293 99012": [
-              0.384,
-              7.67
-            ],
-            "p316 99012": [
-              0.354,
-              7.08
-            ],
-            "p161 32278": [
-              0,
-              3.16e-36
-            ],
-            "p236 32278": [
-              0,
-              3.2e-36
-            ],
-            "p128 4519": [
-              0,
-              2.46e-37
+        "result": "partly",
+        "hold": {
+          "reason": "The booklet (page 96, lower left) shows the crossbar shift and both rudders turn well past what happens here: the control turns 0.06 rad each way and stops (parts 37/60 and 46/60), and the check judges it by its rates. The crossbar p60 lies on the frame's two cross blocks p37 and p46 and is held only by its two link rods' ball joints and the arm, so nothing keeps it level: pushed 2.5 LDU sideways it tips 0.005 rad and one end goes 0.4 LDU into the block under it. The real bar slides along the blocks.",
+          "date": "2026-12-22"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.06,
+              -0.06
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0.05,
-              0.02
-            ],
-            [
-              0.05,
-              0.02
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.05,
-              0.02
-            ],
-            [
-              0.05,
-              0.02
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            37,
-            60,
-            0.06,
-            0.06
           ],
-          [
-            0,
-            -1,
-            46,
-            60,
-            0.06,
-            0.06
-          ]
-        ],
-        "seconds": 0.2
+          "rates": [
+            {
+              "p60 40490": [
+                0.537,
+                42.2
+              ],
+              "p293 99012": [
+                0.384,
+                7.67
+              ],
+              "p316 99012": [
+                0.354,
+                7.08
+              ],
+              "p161 32278": [
+                0,
+                3.16e-36
+              ],
+              "p236 32278": [
+                0,
+                3.2e-36
+              ],
+              "p128 4519": [
+                0,
+                2.46e-37
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0.05,
+                0.02
+              ],
+              [
+                0.05,
+                0.02
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0.05,
+                0.02
+              ],
+              [
+                0.05,
+                0.02
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              37,
+              60,
+              0.06,
+              0.06
+            ],
+            [
+              0,
+              -1,
+              46,
+              60,
+              0.06,
+              0.06
+            ]
+          ],
+          "seconds": 0.2
+        }
       },
       {
         "result": "works",
@@ -331,7 +339,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.9
       },
       {
         "result": "no",
@@ -406,11 +414,11 @@
         "seconds": 0
       }
     ],
-    "peak": 426,
+    "peak": 424,
     "replay": {
       "code": "8d2ca436b2fe2184083d7d022ff394478dd464b239f4074ceb1282eed14463a6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "37f9a32b22d04287fbe3f594ae9b2ffd8a0b6803cd14f34f0ddca86a70a0cc85",
       "plan": "one",
       "readings": "7487c61d2c2ddbc4bcd1b6028b62da641e886477196db171bfc1ce4fe7bbae30"
     }

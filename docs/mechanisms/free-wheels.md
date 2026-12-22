@@ -275,7 +275,7 @@ Each detail by the set it first appears in.
 - The front wheels roll freely. (works)
 - The trailer's four wheels roll freely. (works)
 
-**2009, [8256 Super Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8256-1)**
+**2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
 
 - The wheels roll freely: the two rear wheels together on their 7-long axle, the two front wheels each on its own axle pin in its steering arm. (works)
 
@@ -388,7 +388,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely on their own 12-long axle; there's no steering. (works)
 
-**2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1)**
+**2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
 
 - The four wheels roll; the rear wheels share one axle (made of two 7-long axles joined by the driving ring's joiner), and the front wheels turn on their hubs. (works)
 
