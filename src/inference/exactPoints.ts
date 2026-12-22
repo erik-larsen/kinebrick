@@ -3,7 +3,7 @@
 import { type Matrix4, Vector3 } from 'three';
 import type { ConnectionTable } from '../connections.ts';
 import type { PlacedPart } from '../ldr.ts';
-import type { Connection } from '../mechanism.ts';
+import type { Connection, Joint } from '../mechanism.ts';
 import { worldCylinders, type WorldCylinder } from './shared.ts';
 
 // A file's turns are rounded to three decimals, and stretch what they place by a hair (see exactTurn
@@ -65,6 +65,10 @@ export function measureExactly(parts: PlacedPart[], table: ConnectionTable, cyls
   }
 }
 
+// How near an axle's line a gear or tyre stands on it, as the file has them: in LDU, and as the sine of the
+// angle between their axes.
+const ON_AXLE = 0.01;
+
 // The small turn from where the file has a part to where it is with its rounded turn made exact, or null.
 function exactShift(p: PlacedPart | undefined): Matrix4 | null {
   return p?.hair ? p.matrix.clone().multiply(p.hair).multiply(p.matrix.clone().invert()) : null;
@@ -77,11 +81,38 @@ export function movedWith(p: PlacedPart | undefined, at: Vector3): Vector3 {
 }
 
 // Gears and tyres found where the file has their parts, put where their axles now are (see
-// measureExactly): left behind, a wheel up to 0.13 LDU beside its axle rolls off its centre, and the 42077
-// Rally Car's crankshaft came back 0.8 LDU round from a roll there and back. Which gears mesh, and
-// everything else read from them, is settled before this. (A track's wheels: see trackTreads.)
-export function moveExactly(parts: PlacedPart[], round: { part: number; center: Vector3; axis: Vector3 }[]) {
+// measureExactly). One that stands on an axle its body turns on, as the file has them, goes with the
+// part the axle was read from and stays on it: its own part's rounding is another, and gone with that,
+// the 42081 Volvo Wheel Loader's rear tyres stood 0.001 LDU beside their axles, so rolling lifted
+// the loader, and turning a knob rolled it 3,587 times as fast instead. Any other goes with its own
+// part. Left behind, a wheel up to 0.13 LDU beside its axle rolls off its centre, and the 42077 Rally
+// Car's crankshaft came back 0.8 LDU round from a roll there and back. Which gears mesh, and everything
+// else read from them, is settled before this. (A track's wheels: see trackTreads.)
+export function moveExactly(parts: PlacedPart[], joints: Joint[], round: { part: number; body: number; center: Vector3; axis: Vector3 }[]) {
+  if (!parts.some((p) => p.hair)) return;
+  const turning = joints.filter((j) => j.kind === 'revolute' && j.read);
   for (const r of round) {
+    let axle: Joint | null = null;
+    let nearest = ON_AXLE;
+    for (const j of turning) {
+      if (j.bodyA !== r.body && j.bodyB !== r.body) continue;
+      // The axle where the file has it.
+      const back = exactShift(parts[j.read!.part])?.invert();
+      const from = back ? j.from.clone().applyMatrix4(back) : j.from;
+      const to = back ? j.to.clone().applyMatrix4(back) : j.to;
+      const dir = new Vector3().subVectors(to, from).normalize();
+      if (new Vector3().crossVectors(dir, r.axis).length() > ON_AXLE) continue;
+      const off = new Vector3().subVectors(r.center, from);
+      const beside = off.addScaledVector(dir, -off.dot(dir)).length();
+      if (beside < nearest) [axle, nearest] = [j, beside];
+    }
+    if (axle) {
+      const dir = new Vector3().subVectors(axle.to, axle.from).normalize();
+      const at = movedWith(parts[axle.read!.part], r.center);
+      r.center = axle.from.clone().addScaledVector(dir, at.sub(axle.from).dot(dir));
+      r.axis = dir.dot(r.axis) < 0 ? dir.negate() : dir;
+      continue;
+    }
     const shift = exactShift(parts[r.part]);
     if (!shift) continue;
     r.center = r.center.clone().applyMatrix4(shift);

@@ -55,6 +55,26 @@ describe('a part under rounded turns', () => {
 });
 
 // Not packed with the site: skipped where omr/ is not there.
+const LOADER = 'omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd';
+describe.skipIf(!existsSync(LOADER) || !existsSync('ldraw/parts'))('the 42081 wheel loader', () => {
+  it('has its tyres exactly on their axles, whose parts are rounded otherwise', async () => {
+    const { mech, kin } = await loadModel(LOADER, true);
+    expect(kin.contactTreads.length).toBe(4);
+    for (const i of kin.contactTreads) {
+      const t = mech.treads[i];
+      const on = mech.joints.filter((j) => j.kind === 'revolute' && (j.bodyA === t.body || j.bodyB === t.body));
+      expect(on.length).toBeGreaterThan(0);
+      for (const j of on) {
+        const dir = new Vector3().subVectors(j.to, j.from).normalize();
+        const off = new Vector3().subVectors(t.center, j.from);
+        // Each gone with its own part, two stood 0.001 LDU beside them, and rolling lifted the loader.
+        expect(off.addScaledVector(dir, -off.dot(dir)).length()).toBeLessThan(1e-9);
+      }
+    }
+  });
+});
+
+// Not packed with the site: skipped where omr/ is not there.
 const DIGGER = 'omr/42055-1 Bucket Wheel Excavator.mpd';
 describe.skipIf(!existsSync(DIGGER) || !existsSync('ldraw/parts'))('the 42055 Bucket Wheel Excavator', () => {
   it('has its tracks\' wheels on their axles, not where a link of the track goes', async () => {
