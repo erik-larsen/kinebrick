@@ -86,6 +86,10 @@ export const DEFAULT_SCRUB = 0.1;
 // model allows (the viewer's Tyre scrub option, and the check, see raiseScrub there); and how far
 // over what the motion needs it's raised.
 export const MAX_SCRUB = 30;
+
+// How much more scrub (a share, as Kinematics.scrub) wheels turned together may need than the first of
+// them alone, before the model stands in a corner (see Kinematics.turnedWith).
+const CORNER_SCRUB = 0.01;
 // chooseHolds' blocks: the first one's length, and the longest (see there).
 const HOLDS_BLOCK = 8;
 const HOLDS_BLOCK_MOST = 256;
@@ -3822,6 +3826,32 @@ export class Kinematics {
       return drive.length === 1 ? drive[0] : null;
     }
     return null;
+  }
+
+  // Of wheels a row turns together (`bodies`, `grabbed` the first), those to turn with `grabbed` as the
+  // model now stands: all of them straight ahead; in a corner, where all of them stand on the ground,
+  // none, as each goes round at its own speed and the rolling turns them with the first. Turned as
+  // fast as each other there, their tyres scrub: the 8258's four rear wheels, played after its
+  // steering row, needed 25% with the steering knob turned 1.5 rad and 58% at full lock, where the
+  // first alone needs 6% and 32%, and the row did not start (orchestrator's order of 22 December 2026).
+  turnedWith(grabbed: number, bodies: number[]): number[] {
+    const others = bodies.filter((b) => b !== grabbed);
+    const stands = (b: number) => this.contactTreads.some((i) => this.mech.treads[i].body === b);
+    const joint = this.parentLink(grabbed)?.joint;
+    if (!others.length || joint === undefined || this.options.lifted || ![grabbed, ...others].every(stands)) return others;
+    const scrub = this.scrub;
+    const least = (together: number[]) => {
+      this.letGoAfterDrag();
+      if (together.length) this.turnTogether(grabbed, together);
+      return this.jointMotion(joint) === null ? Infinity : this.leastScrub;
+    };
+    this.scrub = 1;
+    try {
+      return least(others) > least([]) + CORNER_SCRUB ? [] : others;
+    } finally {
+      this.scrub = scrub;
+      this.letGoAfterDrag();
+    }
   }
 
   // How fast `drive` (see togetherAcross) turns on its joint for each radian `grabbed` turns on its own,
@@ -8369,8 +8399,40 @@ export class Kinematics {
   // as little as puts its tyres on the ground back where they touched it at the start (least
   // squares, since four tyres on a frame that can't twist may not all fit). Moving it all as
   // one opens no joint. A car held still (steering it, or frozen) isn't moved.
+  //
+  // A hook on a string is not tipped with it: it goes with what it hangs from, and hangs plumb there, on
+  // as much string as before (see strings.ts). Tipped with the model, the 8258's hook stood 0.066 LDU
+  // out of plumb after a step of 0.05 rad round a curve, where a step may leave 0.001, so the step was
+  // refused: with its steering turned 1.2 rad or more, the truck could not roll at all.
   private settle() {
+    const hooks = (this.mech.strings ?? []).flatMap((s, i) => (s.hook && this.strings[i]?.hookOffset && this.rootPoses.has(s.hook.body) ? [{ s, h: s.hook.pulley + 1, body: s.hook.body }] : []));
+    const hanging = ({ s, h }: (typeof hooks)[number]) => {
+      const { circles, bodies, layout } = this.stringNow(s);
+      return { from: hungFrom(circles, h), center: circles[h].center.clone(), heading: headingOf(this.poses[bodies[h - 1]]), length: layout.length };
+    };
+    const before = hooks.map((k) => ({ ...hanging(k), pose: this.rootPoses.get(k.body)!.clone() }));
     for (const f of this.frames) this.settleFrame(f);
+    hooks.forEach((k, i) => {
+      const was = before[i];
+      const pose = this.rootPoses.get(k.body)!;
+      if (pose.equals(was.pose)) return; // not settled
+      const now = hanging(k);
+      const turn = new Matrix4().makeRotationY(now.heading - was.heading);
+      const center = was.center.clone().sub(was.from).applyMatrix4(turn).add(now.from);
+      pose.copy(was.pose).premultiply(new Matrix4().makeTranslation(-was.center.x, -was.center.y, -was.center.z)).premultiply(turn).premultiply(new Matrix4().makeTranslation(center.x, center.y, center.z));
+      this.updatePoses();
+      // Up or down to the string's length: by how much it lengthens for a small way down.
+      for (let round = 0; round < 3; round++) {
+        const off = hanging(k).length - was.length;
+        if (Math.abs(off) < LOOP_TOLERANCE) break;
+        const small = 1e-3;
+        pose.premultiply(new Matrix4().makeTranslation(0, small, 0));
+        this.updatePoses();
+        const rate = (hanging(k).length - was.length - off) / small;
+        pose.premultiply(new Matrix4().makeTranslation(0, (Math.abs(rate) > 0.1 ? -off / rate : 0) - small, 0));
+        this.updatePoses();
+      }
+    });
   }
 
   // Settles one model on its own tyres (see settle and frames), moving only the roots in it.

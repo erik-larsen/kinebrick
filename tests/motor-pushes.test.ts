@@ -134,3 +134,70 @@ describe('a part kept moving by a push', () => {
     expect(pointDirections(kin, forks, g)).toBe(1);
   }, 60_000);
 });
+
+// The 8258's V8 row (the four rear wheels p4027 to p4030 turned together) and its Free wheels row (p4023)
+// played after its steering row (the knob p1450), which leaves the truck steered: neither started in
+// nine tries of nine (22 December 2026).
+const CRANE_TRUCK = 'omr/8258-1 Crane Truck.mpd';
+const REAR = [4027, 4028, 4029, 4030];
+describe('a wheel turned on a model left steered (the 8258)', () => {
+  const steered = async (by: number) => {
+    const v = await viewer(CRANE_TRUCK);
+    v.s.kin = new Kinematics(v.mech, { lifted: false });
+    v.s.kin.scrub = 0.1;
+    const knob = v.s.kin.parentLink(v.mech.bodyOf[1450])!.joint;
+    if (by) {
+      v.s.kin.holdWhatTheDragDoesntNeed(v.mech.bodyOf[1450], () => v.s.kin.jointMotion(knob) !== null, knob);
+      expect(v.s.kin.turnJoint(knob, by)).toBeCloseTo(by, 6);
+      v.s.kin.letGoAfterDrag();
+    }
+    const angle = (part: number) => v.s.kin.jointAngles[v.s.kin.parentLink(v.mech.bodyOf[part])!.joint];
+    return { ...v, knob, angle };
+  };
+
+  it.skipIf(missing(CRANE_TRUCK))('rolls on round its curve, its steering as left, the hook of its crane hanging plumb', async () => {
+    const { s, mech, knob, angle } = await steered(1.6);
+    const [body, hook] = [mech.bodyOf[4023], mech.strings[0].hook!.body];
+    const joint = s.kin.parentLink(body)!.joint;
+    const set = s.kin.jointAngles[knob];
+    const line = mech.strings[0];
+    const length = s.kin.stringNow(line).layout.length;
+    s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(joint) !== null, joint);
+    let went = 0;
+    for (let i = 0; i < 20; i++) went += s.kin.turnJoint(joint, 0.05);
+    expect(went).toBeCloseTo(1, 6);
+    // Turned with the truck about the upright, and never tipped.
+    expect(Math.abs(Math.atan2(-s.kin.poses[0].elements[2], s.kin.poses[0].elements[0]))).toBeGreaterThan(0.05);
+    expect(s.kin.poses[hook].elements[5]).toBeCloseTo(1, 9);
+    expect(s.kin.stringNow(line).layout.length).toBeCloseTo(length, 3);
+    expect(s.kin.jointAngles[knob]).toBeCloseTo(set, 3);
+    expect(Math.abs(angle(6))).toBeGreaterThan(0.5); // the engine's shaft
+  }, 120_000);
+
+  it.skipIf(missing(CRANE_TRUCK))('has its rear wheels turned together straight ahead, and by the first of them in a corner', async () => {
+    const others = REAR.slice(1);
+    for (const [by, together] of [[0, 3], [1.6, 0]]) {
+      const { s, mech, interaction, seenFrom, run, angle } = await steered(by);
+      expect(s.kin.turnedWith(mech.bodyOf[REAR[0]], REAR.map((p) => mech.bodyOf[p])).length).toBe(together);
+      const from = [...REAR, 6].map(angle);
+      expect(interaction.startMotor(REAR[0], seenFrom, false, undefined, false, 1, others, false, true)).toBeNull();
+      await run(20, () => {}, 1 / 20);
+      expect(interaction.motorRunning()).toBe(true);
+      // Every wheel, and the engine's shaft.
+      [...REAR, 6].forEach((p, i) => expect(Math.abs(angle(p) - from[i])).toBeGreaterThan(0.1));
+    }
+  }, 120_000);
+
+  it.skipIf(missing(CRANE_TRUCK))('has more scrub allowed where it needs it, and is not told of a worm where it can have none', async () => {
+    const { s, interaction, seenFrom } = await steered(2.4);
+    expect(interaction.startMotor(REAR[0], seenFrom, false, undefined, false, 1, REAR.slice(1), false, true)).toMatch(/^This part can't turn: its tyres would scrub/);
+    const asked: number[] = [];
+    s.allowScrub = (needed) => {
+      asked.push(needed);
+      s.kin.scrub = needed + 0.02;
+      return Math.round(100 * s.kin.scrub);
+    };
+    expect(interaction.startMotor(REAR[0], seenFrom, false, undefined, false, 1, REAR.slice(1), false, true)).toBeNull();
+    expect(asked.length).toBeGreaterThan(0);
+  }, 120_000);
+});

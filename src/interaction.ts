@@ -1368,21 +1368,30 @@ export function setUpInteraction(s: InteractionSetup) {
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
-    const togetherBodies = together.map((p) => s.mech.bodyOf[p]).filter((b) => b !== body);
-    // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
+    // Wheels turned together, only straight ahead (see Kinematics.turnedWith).
+    const asked = together.map((p) => s.mech.bodyOf[p]).filter((b) => b !== body);
+    const togetherBodies = asked.length ? s.kin.turnedWith(body, [body, ...asked]) : [];
+    // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion. Only where it is
+    // why: without the drag's holds, the part would turn. Most models with a worm have one held, and
+    // taken for the reason wherever one was, the 8258's engine row after its steering row said "a worm
+    // gear can only be turned from the worm" where its tyres needed more scrub.
     possibleWithScrub(
       () => {
         if (togetherBodies.length) s.kin.turnTogether(body, togetherBodies);
         wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
         canTurn = s.kin.jointMotion(link.joint) !== null;
         s.kin.letGoAfterDrag();
+        if (!canTurn && wormLocked) {
+          if (togetherBodies.length) s.kin.turnTogether(body, togetherBodies);
+          wormLocked = s.kin.jointMotion(link.joint) !== null;
+          s.kin.letGoAfterDrag();
+        }
         return canTurn || wormLocked;
       },
       at.x,
       at.y,
     );
     if (!canTurn) {
-      wormLocked &&= s.kin.jointMotion(link.joint) !== null;
       // Held by the air in a cylinder: the valve frees it, never a friction pin.
       const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.jointMotion(link.joint) !== null);
       if (air.length) return `This part can't turn: ${airHeldWhy(air)}`;
@@ -1594,17 +1603,21 @@ export function setUpInteraction(s: InteractionSetup) {
     let directions = 0;
     let wormLocked = false;
     let speeds: Vector3[] = [];
+    const speedsNow = () => s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
+    const some = (vs: Vector3[]) => vs.some((v) => v.length() >= 1e-9);
     const canMove = possibleWithScrub(
       () => {
         directions = sparingDirections(s.kin, body, g);
         wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
-        speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
+        speeds = speedsNow();
         s.kin.letGoAfterDrag();
-        return wormLocked || (directions > 0 && speeds.some((v) => v.length() >= 1e-9));
+        // A worm held is why only where the part would move without the holds (see startMotor).
+        if (!some(speeds)) wormLocked &&= some(speedsNow());
+        return wormLocked || (directions > 0 && some(speeds));
       },
       at.x,
       at.y,
-    ) && directions > 0 && speeds.some((v) => v.length() >= 1e-9);
+    ) && directions > 0 && some(speeds);
     if (!canMove) {
       const air = wormLocked ? [] : s.kin.airWhy(() => s.kin.freeMotions().some((m) => s.kin.pointVelocity(m, body, g).length() >= 1e-9));
       const why = wormLocked ? lockedWhy(body) : air.length ? airHeldWhy(air) : s.kin.frameFixed() && body === 0 ? 'the model has no means of locomotion' : whyStuck();
