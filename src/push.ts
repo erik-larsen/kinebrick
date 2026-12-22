@@ -74,12 +74,30 @@ export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: V
 // Counted under them, they may be none: the holds a train's push chose on the straight it started
 // on hold its bogies on the curve it has come to, and leave it no way to go (the 7730's 12V motor,
 // kept moving in the viewer, stopped after 190 LDU with nothing said). Returns the number of ways.
-export function holdForPush(kin: Kinematics, body: number, grab: Vector3): number {
+// `sparing`: for a part kept moving, see sparingDirections.
+export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparing = false): number {
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
-  const directions = pointDirections(kin, body, now());
+  const directions = sparing ? sparingDirections(kin, body, now()) : pointDirections(kin, body, now());
   if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
   return directions;
+}
+
+// In how many directions a part kept moving is to be free to go: with the slides that springs hold still
+// (see Joint.springHeld) where it can go at all so, for then the push works no spring; else every one. A
+// handlebar hung on ball joints goes two ways, steering and riding down on the suspension, and a push
+// aimed away from the camera took some of each: the 42063 BMW's, played with its front suspension left
+// half in, steered and pumped the suspension between 1.8 and 10.2 LDU of its travel. An arm that is the
+// suspension goes only with its spring, and does. Nothing is held when this is asked (see holdForPush).
+export function sparingDirections(kin: Kinematics, body: number, g: Vector3): number {
+  kin.drag.springs = true;
+  try {
+    const sparing = pointDirections(kin, body, g);
+    if (sparing > 0) return sparing;
+  } finally {
+    kin.drag.springs = false;
+  }
+  return pointDirections(kin, body, g);
 }
 
 // The way the point `g` (where it is now) on a body goes as the body's own joint turns, against

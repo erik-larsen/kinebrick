@@ -68,3 +68,50 @@ describe('a roll holds the steering bodies', () => {
     expect(Math.abs(after - set)).toBeGreaterThan(1 * deg);
   });
 });
+
+// The 42063 BMW R 1200 GS's fork hangs on ball joints alone, on no joint of its own (see
+// Kinematics.steeringRoots): steered with the bike lifted, set down and rolled by its rear wheel, it went
+// back to 5.8 degrees in five frames (gate 757's switching test: its steering row, then its engine row).
+const bike = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
+describe('a roll holds a fork that hangs on ball joints', () => {
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(bike))('the 42063 BMW, steered 17 degrees, keeps its steering and rolls round the curve, its engine working', async () => {
+    const { mech } = await loadModel(bike, true);
+    const kin = new Kinematics(mech, { lifted: true });
+    const [bars, piston] = [mech.bodyOf[418], mech.bodyOf[67]];
+    expect(kin.steeringRoots().sort()).toEqual([mech.bodyOf[345], bars].sort());
+    const against = (k: Kinematics, b: number) => k.poses[0].clone().invert().multiply(k.poses[b]);
+    const apart = (a: number[], b: number[]) => Math.max(...a.map((x, i) => Math.abs(x - b[i]) * (i >= 12 ? 1 : 20)));
+    const degrees = (k: Kinematics) => {
+      const e = against(k, bars).elements;
+      return Math.acos(Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)) / deg;
+    };
+    // Steered: of the free motions, on the springs, the one that turns the bars.
+    kin.drag.springs = true;
+    for (let i = 0; i < 100 && degrees(kin) < 17; i++) {
+      const motions = kin.freeMotions();
+      const speed = (m: number[]) => Math.hypot(m[6 * bars] - m[0], m[6 * bars + 1] - m[1], m[6 * bars + 2] - m[2]);
+      const m = motions.reduce((a, b) => (speed(b) > speed(a) ? b : a));
+      const about = m[6 * bars + 1] < 0 ? -1 : 1;
+      kin.advance(m, (about * deg) / 2 / speed(m));
+    }
+    const down = new Kinematics(mech, { lifted: false });
+    down.poseAs(kin.poses, kin.jointAngles);
+    expect(degrees(down)).toBeGreaterThan(17);
+    const set = against(down, bars).elements.slice();
+    const wheel = mech.bodyOf[334];
+    const joint = down.parentLink(wheel)!.joint;
+    down.holdWhatTheDragDoesntNeed(wheel, () => down.jointMotion(joint) !== null, joint);
+    const built = against(down, piston).elements.slice();
+    let rolled = 0;
+    let pumped = 0;
+    for (let i = 0; i < 40; i++) {
+      rolled += down.turnJoint(joint, 0.105);
+      pumped = Math.max(pumped, apart(built, against(down, piston).elements));
+    }
+    expect(rolled).toBeCloseTo(4.2, 6);
+    expect(apart(set, against(down, bars).elements)).toBeLessThan(0.01);
+    expect(pumped).toBeGreaterThan(5);
+    const e = down.poses[0].elements;
+    expect(Math.abs(Math.atan2(e[8], e[10])) / deg).toBeGreaterThan(10);
+  }, 60_000);
+});
