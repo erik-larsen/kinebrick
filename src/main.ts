@@ -59,6 +59,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
+import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { type Panel, type PanelRow, panelName } from './panel-rows.ts';
@@ -835,8 +836,7 @@ async function start() {
     showFreed();
     readAsBuilt(new Map());
   };
-  // Lets friction pins that rows freed hold again where their parts now stand (see `holding`), with
-  // the same parts frozen.
+  // Lets friction pins that rows freed hold again where their parts now stand (see `holding`).
   const holdPins = (pins: number[]) => {
     if (!pins.length) return;
     for (const pin of pins) {
@@ -845,10 +845,7 @@ async function start() {
       holding.add(pin);
     }
     showFreed();
-    const frozen = kin.frozenBodies().map((body) => mech.bodies[body].parts[0]);
     readAsBuilt(new Map());
-    for (const part of frozen) if (!kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
-    if (frozen.length) showFrozen();
   };
   // A slip clutch slipping (decision 755, stage 4; see src/slip.ts): its parts freed as a friction
   // pin is, the mechanism worked out afresh, until Reset. Not kept in the address: it slipped at an
@@ -1109,6 +1106,7 @@ async function start() {
   // Works out the mechanism from parts placed as given (unless it's known already), with
   // partObjects already there.
   function read(placed: PlacedPart[], known?: Mechanism) {
+    const wasMech = mech;
     parts = placed;
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
     const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
@@ -1119,6 +1117,8 @@ async function start() {
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
+    // What is frozen stays frozen too, except at Reset, which puts everything back.
+    const frozenIn = kin && placed !== startParts && kin.frozenBodies().length ? { mech: wasMech, kin } : null;
     before = [];
     // Each loose part's box as placed, from its shape: a tread resting on one isn't settled (see
     // Mechanism.looseBoxes).
@@ -1158,6 +1158,7 @@ async function start() {
     });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
+    if (frozenIn) keepFrozen(frozenIn, { mech, kin }, cardSet.frozen);
     kin.scrub = scrub / 100;
     airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
     airPlay?.set(kin);
@@ -1171,6 +1172,7 @@ async function start() {
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
+    if (frozenIn) showFrozen();
     appearance.update();
 
     const showAxes = axes.visible;
@@ -1385,8 +1387,10 @@ async function start() {
     const back = frame.clone().invert();
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
+    const partsBefore = parts;
     read(now);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
+    if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
     kin.carry(moved);
     if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
@@ -1973,7 +1977,7 @@ async function start() {
   rowPlaying = () => (interaction.lastAsked() === cardSet.asked ? cardSet.row : -1);
   // The model as it stood on the ground when a row lifted it: where it cannot stand as the lifted row
   // left it (see prepareRow), it is set down so.
-  let stoodAt: { mech: Mechanism; poses: Matrix4[]; angles: number[] } | null = null;
+  let stoodAt: Stood | null = null;
   // How far off the ground, in LDU, a wheel the model stands on may be when it is set down. Steering
   // alone moves a front wheel by up to 2.1 (the 42037), which the car settles by as it goes; a hitch or a
   // pivoting track unit by 7 to 98 (the 42069, 42038 and 851), which would tip the whole model at once.
@@ -2012,7 +2016,10 @@ async function start() {
           if (!stands()) {
             if (stoodAt) {
               poseAsBefore(stoodAt.mech, stoodAt.poses, stoodAt.angles);
+              stoodAt = null;
               showPoses();
+              // Gears that came into mesh while it was lifted are out of it again, or the other way round.
+              if (meshesChanged(mech, kin.poses)) readWhereItIs(partsNow());
             }
             cannotStand = !stands();
           }
@@ -2028,7 +2035,7 @@ async function start() {
     }
     cardSet.row = row.n;
     if (row.lifted && !lifted) {
-      stoodAt = { mech, poses: kin.poses.map((pose) => pose.clone()), angles: [...kin.jointAngles] };
+      stoodAt = { mech, poses: kin.poses.map((pose) => pose.clone()), angles: [...kin.jointAngles], before: [...before] };
       rowLifts = true;
       liftedControl.setValue(true);
       rowLifts = false;
