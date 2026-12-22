@@ -111,7 +111,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Swing arm suspension](swing-arm.md) | 16 | 1988 |  | 1 | 6 | 1 | 5 | 3 | 13 works, 2 partly, 1 no |
 | [Trailing arm suspension](trailing-arm.md) | 1 | 1981 |  | 1 |  |  |  |  | 1 works |
 | [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 15 works, 6 partly, 5 no, 1 skipped |
-| [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 4 works |
+| [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 3 works, 1 no |
 | [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 2 works, 1 partly, 3 no, 2 skipped |
 | [Oscillating chassis suspension](oscillating-chassis.md) | 2 | 2019 |  |  |  |  | 1 | 1 | 1 works, 1 not checked |
 | [Sprung live axle suspension](sprung-axle.md) | 6 | 2011 |  |  |  |  | 4 | 2 | 2 works, 2 no, 2 skipped |
