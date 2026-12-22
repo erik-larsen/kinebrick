@@ -18,6 +18,10 @@ const ON_FLOOR = 0.5; // LDU: a wheel drawn this near its model's lowest is draw
 const LIFTED = 2; // LDU: a wheel drawn on the floor and now higher than this has left it
 const MOST_TIPPED = 45; // degrees
 
+// What it doesn't see: a model that tips less than 45 degrees the wrong way, with every wheel its file
+// draws on the floor still within 2 LDU of it. A round part that lies flat (the 8824's p190, on an
+// upright axle) has no lowest point, and is left out.
+//
 // Why the model doesn't stand as drawn, or null if it does: a wheel drawn on the floor is up in the
 // air, or the model lies on its side or its roof. `nameOf` names a part.
 export function standsWrong(mech: Mechanism, kin: Kinematics, nameOf: (part: number) => string): string | null {
