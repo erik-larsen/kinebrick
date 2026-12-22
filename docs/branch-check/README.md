@@ -2,7 +2,7 @@
 
 The branch `claude/branch-checks` adds a workflow that checks every pushed branch on GitHub's machines. It runs the type check, all the tests and the function check of all the sets. It does not use the Mac mini or its memory pool.
 
-State on 21 December 2026: it is pushed to `claude/branch-checks`, it is not yet in `preview` or `main`, and one full run has passed.
+State on 22 December 2026: it is not yet in `preview` or `main`. One full run has passed, and one run that left sets out.
 
 ## What is on the branch
 
@@ -55,9 +55,15 @@ The [first full run](https://github.com/erik-larsen/kinebrick/actions/runs/50957
 - Of the tests, 1,544 passed, 1 failed as expected and 1 was skipped.
 - It took 30 minutes. The 42082 alone took 26 of them.
 
+The [first run that left sets out](https://github.com/erik-larsen/kinebrick/actions/runs/50973181855), of commit `710ace377` (22 December 2026), which changes nothing the check reads:
+
+- It left out 117 of the 186 sets and checked 69. Records came back for all 186, and all 1,227 functions have the same record as before.
+- The 42099 was checked because its hold changed after its record was made.
+- The other 68 were checked although nothing in them had changed: see below.
+
 ## What is not proved, and what it does not cover
 
-- A run that leaves sets out has not been seen on GitHub yet. The stored readings that it relies on are the same for 185 of the 186 sets. The 42099 will be checked again, because its hold changed after its record was made.
+- **Not every set that could be left out is.** For 68 sets the check's `--skip` could not make one of the stored readings again, on the Mac as well as on GitHub. The cause: a collision test shrinks the parts' shapes in place, and later readings take the size of a loose part from the shrunk shape; `--skip` tests no collisions and gets another size. It errs on the safe side: such a set is checked. With a mend on trial, the 8 of the 68 tried so far are all left out. The mend is not in this branch.
 - A full run uses up to 11 machines at a time. GitHub limits how many run together, so runs of several branches may wait. The limit was not looked up.
 - The viewer sweep, the Play rows, the locomotion test, the menu test and the frame rates are not in it. They still run on a Mac.
 
