@@ -74,7 +74,7 @@ export function findJoints(connections: Connection[], bodyOf: number[]): Joint[]
       if (c.springHeld) existing.springHeld = true;
       if (c.asked) existing.asked = true;
     } else {
-      joints.push({ kind, bodyA: Math.min(a, b), bodyB: Math.max(a, b), from: c.from.clone(), to: c.to.clone(), stiff: c.stiff === true, ...(c.motor ? { motor: true } : {}), ...(c.turns ? { turns: true } : {}), ...(c.springHeld ? { springHeld: true } : {}), ...(c.asked ? { asked: true } : {}) });
+      joints.push({ kind, bodyA: Math.min(a, b), bodyB: Math.max(a, b), from: c.from.clone(), to: c.to.clone(), read: { part: c.male }, stiff: c.stiff === true, ...(c.motor ? { motor: true } : {}), ...(c.turns ? { turns: true } : {}), ...(c.springHeld ? { springHeld: true } : {}), ...(c.asked ? { asked: true } : {}) });
     }
   }
 

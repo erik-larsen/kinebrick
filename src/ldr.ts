@@ -17,6 +17,7 @@ export interface PlacedPart {
   // exactTurn): matrix x hair is that place. The part's own, so it holds wherever the part is moved.
   // Not given where nothing is rounded.
   hair?: Matrix4;
+  built?: Matrix4; // its matrix as the file has it, kept where the part is moved
   submodel?: string; // the submodel it's in (the innermost one), if not the main model
   within?: string[]; // the submodels it's in, outermost (the one the main model places) first, if not the main model itself
   path?: PlacedPath; // the path it's a link (or segment) of, if a path's submodel placed it
@@ -691,7 +692,7 @@ export function parseModel(
         place(pieceLines.slice(0, 1), matrix, partColor, submodel, depth + 1, true, null, within, gone);
         (ownPieces.some((piece) => piece.trim() === PIECES_LAST) ? last : after).push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
       } else if (ownPieces) place(ownPieces, matrix, partColor, submodel, depth + 1, true, null, within, gone);
-      else parts.push({ name, color: partColor, matrix, ...hairOf(matrix, exact), ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
+      else parts.push({ name, color: partColor, matrix, built: matrix.clone(), ...hairOf(matrix, exact), ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
     }
     const drawnHere = submodel && !pieces ? shapeLines.get(submodel)! : [];
     if (drawnHere.length) shapes.push({ submodel: submodel!, lines: drawnHere, color, matrix: placement, nearPart: parts.length > first ? first : -1, ...(path ? { path } : {}) });

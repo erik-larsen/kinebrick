@@ -20,9 +20,9 @@ import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
-import { measureExactly } from './inference/exactPoints.ts';
+import { measureExactly, moveExactly } from './inference/exactPoints.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
-import { lineUpAxles, lineUpBalls, lineUpDirections, squareUpSlides } from './inference/lineUp.ts';
+import { lineUpAxles, lineUpBalls, straighten } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
@@ -94,6 +94,7 @@ export interface Joint {
   bodyB: number;
   from: Vector3; // the axis, as a segment covering every connection behind this joint (for a
   to: Vector3; //   ball, both are its centre)
+  read?: { part: number }; // the part its line was read from (its male end's)
   stiff: boolean; // turns on a friction pin or in a motor, so a drag turns it only if nothing else can move
   motor?: boolean; // turns in a motor
   // A slide joint: how far bodyB may slide relative to bodyA from where it starts (along
@@ -830,8 +831,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
     joints.push(...findJoints(bracePinned, bodyOf));
   }
   // Directions first (parallel, then square), then places: lineUpAxles asks for parallel axes.
-  lineUpDirections(joints);
-  squareUpSlides(joints);
+  straighten(joints, parts);
   lineUpAxles(joints);
   lineUpBalls(joints);
 
@@ -894,5 +894,6 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   }
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
+  moveExactly(parts, [...treads, ...gears]);
   return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

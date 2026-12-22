@@ -1,8 +1,9 @@
 // Joints built a hair out of line, put on one line: axles on axles, balls on the axes they turn
 // about. And joints drawn a hair off parallel or off square, put parallel or square.
 
-import { Vector3 } from 'three';
+import { type Matrix4, Vector3 } from 'three';
 import type { Joint } from '../mechanism.ts';
+import type { PlacedPart } from '../ldr.ts';
 import { BALL_LINE } from './shared.ts';
 
 // Turning joints whose axes are parallel and all but on one line (within AXLE_LINE) are put on
@@ -38,21 +39,37 @@ export function lineUpAxles(joints: Joint[]) {
 // same bound lineUpAxles takes for "parallel".)
 export const HAIR = 1e-3;
 
-// And how little off is no matter of the file's: the sine again, 0.0017 degrees. A model is read
-// afresh from where the solver has moved it, and the solver leaves its bodies up to 0.0009 degrees
-// off parallel. Lines no further off than this are left as they are.
-//
-// The number is set between two measured ones, not derived: the most the solver was seen to leave,
-// 1.6e-5 (the 9395, after its selector's first step), and the smallest hair of a file's behind a
-// gain, 5.5e-5 (the 42037's two front shock absorbers). If the solver comes to leave more, or a
-// model is found that needs a smaller hair mended, measure both again: the axes this changes in
-// every set as built, and from where each listed first step leaves it. Should the two meet, no
-// bound can tell them apart, and what is the file's must be known from the model as built.
-//
-// This is a guard, not a cure. In the 9395 Pick-Up Tow Truck, once its selector is moved, that much
-// locks the tow fork's linkage, which is free as built; put parallel, it is free again, but then the
-// solver throws the fork 0.07 radians over as the side gear is turned back.
-export const LEFT_OVER = 3e-5;
+// The two rules below, by where the file has the parts. A model is read afresh from where the solver has
+// moved it, as after a gearbox's lever has shifted, and the solver leaves its bodies up to 1.6e-5 off
+// (the 9395 Pick-Up Tow Truck, after its selector's first step). That can't be told from the file's own
+// hairs, which go down to 2.7e-5 (the 42037 Formula Off-Roader's two front shock absorbers): put
+// parallel too, it locked the 9395's tow fork, which is free as built. So each joint's line is taken back
+// to where the file has the part it was read from, the hairs are found and mended there, and only what
+// was mended there is turned here.
+export function straighten(joints: Joint[], parts: PlacedPart[]) {
+  // From where a part is to where the file has it, or back; null where it hasn't moved.
+  const since = (j: Joint, back: boolean): Matrix4 | null => {
+    const part = j.read && parts[j.read.part];
+    if (!part?.built || part.built.equals(part.matrix)) return null;
+    const [to, from] = back ? [part.matrix, part.built] : [part.built, part.matrix];
+    return to.clone().multiply(from.clone().invert());
+  };
+  const turned = (dir: Vector3, by: Matrix4 | null) => (by ? dir.transformDirection(by) : dir);
+  const lineOf = (j: Joint) => new Vector3().subVectors(j.to, j.from).normalize();
+  const drawn = joints.map((j) => ({ ...j, from: new Vector3(), to: turned(lineOf(j), since(j, false)) }));
+  const before = drawn.map(lineOf);
+  lineUpDirections(drawn);
+  squareUpSlides(drawn);
+  joints.forEach((j, i) => {
+    const mended = lineOf(drawn[i]);
+    if (mended.distanceTo(before[i]) < 1e-12) return;
+    const dir = turned(mended, since(j, true));
+    const length = j.from.distanceTo(j.to);
+    // A turning joint about its own middle, a slide about its start.
+    if (j.kind === 'revolute') j.from.add(j.to).multiplyScalar(0.5).addScaledVector(dir, -length / 2);
+    j.to.copy(j.from).addScaledVector(dir, length);
+  });
+}
 
 // Turning joints whose axes are all but parallel (within HAIR) are put parallel, to the first
 // one's direction, each turned about its own middle. A model's file rounds the numbers of a
@@ -61,8 +78,6 @@ export const LEFT_OVER = 3e-5;
 // nothing moves (the 8272 Snowmobile's ski wishbones: the axle that carries the shock absorber's
 // rod is 0.013 degrees off the wishbones' hinges, and neither the skis' arms nor the shock
 // absorbers had an exact motion).
-//
-// Only where one of those near parallel is further off than LEFT_OVER; then all of them are.
 export function lineUpDirections(joints: Joint[]) {
   const groups: { like: Vector3; of: { joint: Joint; dir: Vector3; off: number }[] }[] = [];
   for (const joint of joints) {
@@ -79,7 +94,6 @@ export function lineUpDirections(joints: Joint[]) {
     group.of.push({ joint, dir, off: offFrom(group.like) });
   }
   for (const { like, of } of groups) {
-    if (!of.some((x) => x.off > LEFT_OVER)) continue;
     for (const { joint, dir, off } of of) {
       if (off < 1e-12) continue;
       const length = joint.from.distanceTo(joint.to);
@@ -98,8 +112,6 @@ export function lineUpDirections(joints: Joint[]) {
 // absorbers, 0.012 degrees off once their pins are parallel; the 42037 Formula Off-Roader's two
 // front ones, 0.003 degrees off). After lineUpDirections, so that the pins it is squared to are
 // parallel already.
-//
-// Only where one of those turning joints is further off square than LEFT_OVER, as there.
 export function squareUpSlides(joints: Joint[]) {
   for (const slide of joints) {
     if (slide.kind !== 'slide') continue;
@@ -115,7 +127,6 @@ export function squareUpSlides(joints: Joint[]) {
       axis.normalize();
       if (Math.abs(dir.dot(axis)) < HAIR) axes.push(axis);
     }
-    if (!axes.some((axis) => Math.abs(dir.dot(axis)) > LEFT_OVER)) continue;
     for (const axis of axes) dir.addScaledVector(axis, -dir.dot(axis)).normalize();
     slide.to.copy(slide.from).addScaledVector(dir, length);
   }

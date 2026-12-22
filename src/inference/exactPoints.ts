@@ -64,3 +64,18 @@ export function measureExactly(parts: PlacedPart[], table: ConnectionTable, cyls
     if (shifts[j.partB]) j.axisB = j.axisB.clone().transformDirection(shifts[j.partB]!);
   }
 }
+
+// Gears and treads found where the file has their parts, put where their axles now are (see
+// measureExactly): left behind, a wheel up to 0.13 LDU beside its axle rolls off its centre, and the 42077
+// Rally Car's crankshaft came back 0.8 LDU round from a roll there and back. Which gears mesh, and
+// everything else read from them, is settled before this.
+export function moveExactly(parts: PlacedPart[], round: { part: number; center: Vector3; axis: Vector3; roll?: { center: Vector3 } }[]) {
+  for (const r of new Set(round)) {
+    const p = parts[r.part];
+    if (!p?.hair) continue;
+    const shift = p.matrix.clone().multiply(p.hair).multiply(p.matrix.clone().invert());
+    r.center = r.center.clone().applyMatrix4(shift);
+    r.axis = r.axis.clone().transformDirection(shift);
+    if (r.roll) r.roll.center = r.roll.center.clone().applyMatrix4(shift);
+  }
+}

@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { HAIR, LEFT_OVER, lineUpDirections, squareUpSlides } from '../src/inference/lineUp.ts';
+import { HAIR, lineUpDirections, squareUpSlides, straighten } from '../src/inference/lineUp.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import type { PlacedPart } from '../src/ldr.ts';
 import type { Joint, Mechanism } from '../src/mechanism.ts';
 import { loadModel } from '../scripts/load-model.ts';
 
@@ -55,26 +56,28 @@ describe('joints drawn a hair off parallel or square', () => {
   });
 
   // The solver leaves the bodies it moved up to 1.6e-5 off (the 9395, read afresh after its selector
-  // has moved): that is no hair of the file's.
-  it('leaves alone what is off by no more than the solver leaves it', () => {
-    const off = 1.6e-5;
-    expect(off).toBeLessThan(LEFT_OVER);
-    const joints = [joint('revolute', 0, 1, [0, 0, 0], [0, 0, 1]), joint('revolute', 1, 2, [50, 0, 0], [0, off, 1]), joint('slide', 2, 3, [50, 0, 0], [1, 0, off])];
+  // has moved): that is no hair of the file's, which is told by where the file has the parts.
+  const read = (kind: Joint['kind'], bodyA: number, part: number, at: [number, number, number], axis: [number, number, number]): Joint => ({ ...joint(kind, bodyA, part, at, axis), read: { part } });
+  const placed = (built: Matrix4, moved: Matrix4): PlacedPart => ({ name: 'x.dat', color: 0, matrix: moved.clone().multiply(built), built });
+  const still = () => new Matrix4();
+  const tilt = (by: number) => new Matrix4().makeRotationX(by);
+
+  it('leaves alone what stands off only since the solver moved it', () => {
+    const joints = [read('revolute', 0, 1, [0, 0, 0], [0, 0, 1]), read('revolute', 1, 2, [50, 0, 0], [0, -Math.sin(1.6e-5), Math.cos(1.6e-5)])];
     const before = joints.map((j) => [j.from.clone(), j.to.clone()]);
-    lineUpDirections(joints);
-    squareUpSlides(joints);
+    straighten(joints, [placed(still(), still()), placed(still(), still()), placed(still(), tilt(1.6e-5))]);
     joints.forEach((j, i) => {
       expect(j.from.distanceTo(before[i][0])).toBe(0);
       expect(j.to.distanceTo(before[i][1])).toBe(0);
     });
   });
 
-  it('puts all of them parallel, and square, where one is further off than that', () => {
-    const joints = [joint('revolute', 0, 1, [0, 0, 0], [0, 0, 1]), joint('revolute', 1, 2, [50, 0, 0], [0, 1.6e-5, 1]), joint('revolute', 2, 3, [90, 0, 0], [0, 2e-4, 1]), joint('slide', 2, 4, [50, 0, 0], [1, 0, 2e-4])];
-    lineUpDirections(joints);
-    squareUpSlides(joints);
-    for (const j of joints.slice(1, 3)) expect(new Vector3().crossVectors(axisOf(joints[0]), axisOf(j)).length()).toBeLessThan(1e-12);
-    expect(Math.abs(axisOf(joints[3]).dot(axisOf(joints[1])))).toBeLessThan(1e-12);
+  it("mends the file's hair where the parts have moved since, and leaves what the move left", () => {
+    // The file has part 2 off by 2.7e-5; the solver has turned it by 1.6e-5 more.
+    const off = 2.7e-5 + 1.6e-5;
+    const joints = [read('revolute', 0, 1, [0, 0, 0], [0, 0, 1]), read('revolute', 1, 2, [50, 0, 0], [0, -Math.sin(off), Math.cos(off)])];
+    straighten(joints, [placed(still(), still()), placed(still(), still()), placed(tilt(2.7e-5), tilt(1.6e-5))]);
+    expect(new Vector3().crossVectors(axisOf(joints[0]), axisOf(joints[1])).length()).toBeCloseTo(1.6e-5, 9);
   });
 
   // Whether an exact free motion of the model, held in the hand, slides the shock absorber whose rod is `rod`.

@@ -57,6 +57,20 @@ describe('a part under rounded turns', () => {
 // Not packed with the site: skipped where omr/ is not there.
 const RALLY = 'omr/42077-1 Rally Car.mpd';
 describe.skipIf(!existsSync(RALLY) || !existsSync('ldraw/parts'))('the 42077 Rally Car', () => {
+  it('has its wheels on their axles', async () => {
+    const { mech } = await loadModel(RALLY, true);
+    const beside = (r: { body: number; center: Vector3; axis: Vector3 }) => {
+      const on = mech.joints.filter((j) => j.kind === 'revolute' && (j.bodyA === r.body || j.bodyB === r.body)).map((j) => {
+        const dir = new Vector3().subVectors(j.to, j.from).normalize();
+        const off = new Vector3().subVectors(r.center, j.from);
+        return new Vector3().crossVectors(dir, r.axis).length() > 1e-3 ? Infinity : off.addScaledVector(dir, -off.dot(dir)).length();
+      });
+      return Math.min(...on);
+    };
+    // Left where the file has them, a wheel stood 0.13 LDU beside its axle.
+    for (const t of mech.treads) expect(beside(t)).toBeLessThan(1e-3);
+  });
+
   it('has an exact motion of its front shock absorbers (p578, p579)', async () => {
     const { mech } = await loadModel(RALLY, true);
     const motions = new Kinematics(mech, { lifted: true }).freeMotions();
