@@ -2,8 +2,10 @@ import { existsSync } from 'node:fs';
 import { BoxGeometry, Group, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { afterAll, describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { AirPlay } from '../src/airPlay.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import { pointDirections, sparingDirections } from '../src/push.ts';
 
 // Parts the viewer's motor keeps moving by pushing them (startPush and runPush in src/interaction.ts), on
 // a page of stand-ins: what two rows of the Mechanisms card did in gate 757's tests.
@@ -78,6 +80,7 @@ async function viewer(file: string) {
 
 const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
+const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
 describe('a part kept moving by a push', () => {
@@ -117,5 +120,17 @@ describe('a part kept moving by a push', () => {
     });
     expect(steered).toBeGreaterThan(20);
     expect(slid).toBeLessThan(0.05);
+  }, 60_000);
+
+  // The 8285's wheel forks (p2060) tilt on their shock absorber: held still, it left the push only the
+  // whole truck to roll along, which it did, the forks as built.
+  it.skipIf(missing(TOW_TRUCK))('works its own spring rather than roll the whole model (the 8285)', async () => {
+    const { mech, parts } = await loadModel(TOW_TRUCK, true);
+    const kin = new Kinematics(mech, { lifted: false });
+    new AirPlay(mech, parts).set(kin); // the air shut in its cylinders, as in the viewer
+    const [forks, g] = [mech.bodyOf[2060], new Vector3(-120, -182, 672.4)];
+    expect(sparingDirections(kin, forks, g)).toBe(2);
+    kin.drag.springs = true;
+    expect(pointDirections(kin, forks, g)).toBe(1);
   }, 60_000);
 });

@@ -88,16 +88,27 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparin
 // handlebar hung on ball joints goes two ways, steering and riding down on the suspension, and a push
 // aimed away from the camera took some of each: the 42063 BMW's, played with its front suspension left
 // half in, steered and pumped the suspension between 1.8 and 10.2 LDU of its travel. An arm that is the
-// suspension goes only with its spring, and does. Nothing is held when this is asked (see holdForPush).
+// suspension goes only with its spring, and does; so too where it goes without only by carrying the
+// whole model along (the 8285's wheel forks, which tilt on their shock absorber: with it still, pushing
+// them rolled the truck). Nothing is held when this is asked (see holdForPush).
 export function sparingDirections(kin: Kinematics, body: number, g: Vector3): number {
+  let sparing = 0;
+  let onFrame = false;
   kin.drag.springs = true;
   try {
-    const sparing = pointDirections(kin, body, g);
-    if (sparing > 0) return sparing;
+    sparing = pointDirections(kin, body, g);
+    onFrame = sparing > 0 && movesOnFrame(kin, body, g);
   } finally {
     kin.drag.springs = false;
   }
-  return pointDirections(kin, body, g);
+  return sparing > 0 && (onFrame || !movesOnFrame(kin, body, g)) ? sparing : pointDirections(kin, body, g);
+}
+
+// Whether the point can move against the model's frame, not only with it.
+function movesOnFrame(kin: Kinematics, body: number, g: Vector3): boolean {
+  const at = (e: number[]) => new Vector3(e[3], e[4], e[5]).add(new Vector3(e[0], e[1], e[2]).cross(g));
+  const frame = kin.freeMotionsOfBody(0).map(at);
+  return kin.freeMotionsOfBody(body).some((e, i) => at(e).distanceTo(frame[i]) > 1e-6);
 }
 
 // The way the point `g` (where it is now) on a body goes as the body's own joint turns, against
