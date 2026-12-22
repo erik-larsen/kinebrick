@@ -61,6 +61,22 @@ export function keepIfOnControl(k: any, part: number, controls: number[]) {
   if (staysWhereSlid(k.mech, part, controls)) k.setup.keepSlidHere(part);
 }
 
+// A row's held parts, frozen again just before its motor starts (`start`), and what `start` gives.
+// They are frozen as the row is prepared, but a frozen body belongs to the solver it was frozen in:
+// where friction pins are freed after that, or a first step slides a part, the mechanism is worked
+// out afresh and nothing in it is frozen. The 8273's function 5 (its knob p187 held) slewed the
+// crane instead of lifting the arm, and the 8012's function 3 did not move. By part, since the
+// bodies are numbered afresh too. `frozen` is the card's own list of what it froze, to let go later.
+export function startHeld<T>(k: any, held: number[], frozen: number[], start: () => T): T {
+  for (const part of held) {
+    const body = k.mech.bodyOf[part];
+    if (k.kin.isFrozen(body)) continue;
+    k.kin.toggleFreeze(body);
+    if (!frozen.includes(part)) frozen.push(part);
+  }
+  return start();
+}
+
 // Whether a control has no joint of its own as read and is not a driving ring: friction pins hold
 // it (the 42000's catch p246, held by its lever's pins), and a user presses Shift on it first.
 export function heldByPins(k: any, part: number): boolean {

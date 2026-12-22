@@ -2109,7 +2109,13 @@ async function start() {
       // A control that friction pins hold to the frame (a door, a bonnet, a posable seat) has
       // them freed first, as a press frees them (see freeIfHeld in interaction.ts); then it plays.
       start: (row, tell) => {
+        // The row's held parts are frozen again first, where freeing pins let them go (see startHeld).
         const go = () => {
+          const why = firstSteps.startHeld(viewerApi, row.held ?? [], cardSet.frozen, play);
+          if (row.held?.length) showFrozen();
+          return why;
+        };
+        const play = () => {
           // A free-wheels row's other wheels turn with the first where the model's own motion rolls none
           // of them: lifted (see PanelRow.wheels). On the ground the first wheel alone is turned, as before,
           // and the rolling turns the wheels in contact: turning with it the wheels that do not touch
