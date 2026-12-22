@@ -43,6 +43,38 @@ describe('largestGap, the largest difference between two numbers', () => {
   });
 });
 
+// A stop is recorded as its control, its way, the two parts that met, and how far the control had
+// turned there and in all.
+describe('part numbers in a record', () => {
+  it('are names, not sizes: another pair met at a stop, the 8012 Super Battle Droid function 1', () => {
+    const before = { collisionStops: [[0, 1, 55, 98, 1.04, 1.04], [0, -1, 3854, 3865, 0, 0]] };
+    const now = { collisionStops: [[0, 1, 55, 98, 1.1, 1.1], [0, -1, 75, 80, 0.2, 0.2]] };
+    expect(apart(before, now)).toBe(Infinity);
+    expect(largestGap(before, now)).toBeCloseTo(0.2, 9);
+  });
+
+  it('are not set against another way where a stop is gone from the list, the 8012 function 3', () => {
+    const before = { collisionStops: [[0, -1, 3854, 3865, 0, 0], [3, -1, 2442, 3092, 0.3, 0.3]] };
+    const now = { collisionStops: [[3, -1, 2442, 3092, 0.3, 0.3]] };
+    expect(apart(before, now)).toBe(Infinity);
+    expect(largestGap(before, now)).toBe(0);
+  });
+
+  it('leave how far the control turned to the same stop a number', () => {
+    expect(apart({ collisionStops: [[0, 1, 38, 2374, 0.7, 0.7]] }, { collisionStops: [[0, 1, 38, 2374, 0.8, 0.8]] })).toBeCloseTo(0.1, 9);
+  });
+
+  it('are names for the pins freed with Shift too', () => {
+    expect(apart({ shiftPressed: [3792, 3793] }, { shiftPressed: [3455, 3793] })).toBe(Infinity);
+    expect(largestGap({ shiftPressed: [3792, 3793] }, { shiftPressed: [3455, 3793] })).toBe(0);
+  });
+
+  it('are the same in the same record, two stops of one way with it', () => {
+    const record = { collisionStops: [[0, 1, 24, 28, 0.47, 0.47], [0, 1, 36, 40, 0.6, 0.6]], shiftPressed: [3792] };
+    expect(apart(record, structuredClone(record))).toBe(0);
+  });
+});
+
 describe('detailTable, the functions with the same result and other details', () => {
   const details = [
     { set: '8416-1', number: 3, gap: 0, more: true },
