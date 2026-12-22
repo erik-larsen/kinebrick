@@ -3,7 +3,7 @@
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
-import { findConnections } from './fits.ts';
+import { findConnections, turnsStiffly } from './fits.ts';
 import { clipPins } from './pins.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, TOLERANCE_EDGE, type WorldCylinder } from './shared.ts';
 import { anchorsOf } from './trains.ts';
@@ -31,8 +31,7 @@ export function looseFits(roles: string[], cyls: WorldCylinder[], connections: C
   clipPins(found, roles, frictionRigid, freed);
   for (const c of found) {
     if (c.kind !== 'revolute' || roles[c.male] !== 'friction pin') continue;
-    if (frictionRigid && !freed.has(c.male)) [c.kind, c.held] = ['rigid', true];
-    else c.stiff = true;
+    turnsStiffly(c, frictionRigid, freed.has(c.male));
   }
   return found;
 }

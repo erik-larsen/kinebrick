@@ -680,7 +680,7 @@ export class Collisions {
   // constructor's `later` and collisionWorker.ts): meanwhile nothing is watched, and `check` finds
   // nothing. `last` is the mechanism to watch for once they come.
   waiting = false;
-  private last: { bodyOf: number[]; connected: Set<string>; partMatrices: Matrix4[] } | null = null;
+  private last: { bodyOf: number[]; connected: Set<string>; partMatrices: Matrix4[]; whole: number[] } | null = null;
   // Parts that never stop a motion: the model's loose parts (Mechanism.loose) and those that ride on
   // a part hanging on a string (Mechanism.riding; see neverStops in mechanism.ts). Where a loose part
   // sits against the mechanism is a guess (it rides along with what's nearest), so its meeting
@@ -706,11 +706,11 @@ export class Collisions {
   }
 
   // The pairs to test for nearness: on different bodies, not connected, their boxes meeting.
-  candidates(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[]): [number, number][] {
+  candidates(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf): [number, number][] {
     return meetingPairs(
       this.shapes.map((s) => s.box),
       partMatrices,
-      (a, b) => bodyOf[a] !== bodyOf[b] && !connected.has(`${a},${b}`),
+      (a, b) => whole[a] !== whole[b] && !connected.has(`${a},${b}`),
     );
   }
 
@@ -724,7 +724,7 @@ export class Collisions {
     const n = this.shapes.length;
     for (const [a, b] of tested) this.known.set(pairNumber(a, b, n), { near: near.has(pairNumber(a, b, n)), relative: partMatrices[a].clone().invert().multiply(partMatrices[b]) });
     this.waiting = false;
-    if (this.last) this.watch(this.last.bodyOf, this.last.connected, now);
+    if (this.last) this.watch(this.last.bodyOf, this.last.connected, now, this.last.whole);
   }
 
   // The shapes, as plain arrays, for finding the near pairs beside the page (collisionWorker.ts).
@@ -759,9 +759,11 @@ export class Collisions {
 
   // Works out which pairs of parts to watch, for a mechanism worked out afresh (after a shift).
   // Same arguments as the constructor. Until the near pairs are known (see setNear), it only
-  // remembers them.
-  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[]) {
-    this.last = { bodyOf, connected, partMatrices };
+  // remembers them. `whole`, where given: the body each part moves with, where friction pins that
+  // were freed hold bodies fast to each other again (see Kinematics.whole): not tested against each
+  // other.
+  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf) {
+    this.last = { bodyOf, connected, partMatrices, whole };
     if (this.waiting) return;
     // What the groups watched until now have built, kept (see built).
     const satBefore = this.satNow();
@@ -775,9 +777,9 @@ export class Collisions {
     this.built = before;
     const n = this.shapes.length;
     const joined = new Set([...connected].map((key) => key.split(',').map(Number)).map(([a, b]) => pairNumber(a, b, n)));
-    const near = new Set(this.candidates(bodyOf, connected, partMatrices).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
+    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
     this.skip = new Set([...near, ...joined]);
-    this.groups = groupsOf(bodyOf, this.skip, n);
+    this.groups = groupsOf(bodyOf, this.skip, n).filter((g) => whole[g.a] !== whole[g.b]);
     this.clearAt = null; // other groups may stand in contact there
     // Each body's frame for check's search: the placement of its first part, as now.
     this.bodyOf = bodyOf;
