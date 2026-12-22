@@ -50,11 +50,14 @@ const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
 // two crank angles each time, where its valves could both be shut (the 858's, unsteady).
-const SAMPLE_MS = 370;
+// Nor evenly apart: a crank that turns 2.78 times a second stood within 10 degrees of the same place at
+// every 370 ms (the 42063's pistons, seen not to move in one run of two, on gate 757's tree too).
+const SAMPLE_MS = 370; // in the mean
+const SAMPLE_GAPS = [0, -80, 80, -40, 40]; // ms, added in turn
 const RPM = 60;
 const ANSWER_MS = 120_000;
 const ROW_LIMIT_S = Number(process.env.KB_PANEL_ROW_S ?? 240);
-const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
+const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS + Math.min(...SAMPLE_GAPS)} to ${SAMPLE_MS + Math.max(...SAMPLE_GAPS)} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
 const outDir = process.env.KB_PANEL_OUT || 'data/panel';
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const args = process.argv.slice(3);
@@ -170,7 +173,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   const started = Date.now();
   let air: AirAccount | null = null;
   for (let t = 0; ; t++) {
-    await wait(v, SAMPLE_MS);
+    await wait(v, SAMPLE_MS + SAMPLE_GAPS[t % SAMPLE_GAPS.length]);
     if (measured < 0) {
       const output = (await timed(v.page.evaluate(`window.kinebrick.interaction.motorPart()`))) as number;
       if (output >= 0) [measured, control] = [output, await watch(v, output, -1)];
