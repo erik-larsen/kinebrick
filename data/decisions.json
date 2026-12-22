@@ -5,9 +5,9 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 789,
-      "partly": 212,
-      "no": 65,
+      "works": 802,
+      "partly": 209,
+      "no": 60,
       "functions": 1227
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -34,6 +34,20 @@
       "what": "You told Claude on 21 December that the account has one free reset of its usage limits, to be used by 24 December at 23:59 Pacific time (25 December, 02:59 Eastern), and doubled limits until 3 January at 16:00 Pacific. Only you can use the reset, in the app; Claude cannot. Claude's advice: a reset gives the most when the week's figures are at their highest, so use it late, at the latest on the evening of 24 December Eastern, or earlier on the day a figure nears 90%. On 21 December at 15:45 Eastern the week stands at 31% for Fable and 19% for all models. Claude reminds you on 24 December if it is still open.",
       "reply": "Reset used",
       "since": "2026-12-21"
+    },
+    {
+      "id": "play-hints-yellow",
+      "kind": "For your look",
+      "title": "Play hints on yellow parts: the orchestrator chose a paler glow; say if you want otherwise",
+      "what": "With Play hints on, a part that will move is lit: its colour is made lighter. On yellow parts that hardly showed (the 8258's yellow boom changed by about 34 of 255, a dark part by 94). On 22 December the orchestrator first ruled that colours near the glow's own are made darker; built, the lit yellow turned olive and read as shaded, not lit. The third worker then proposed a paler glow: the part is lit as with white light, so yellow turns pale yellow, and white or chrome parts, which cannot get lighter, take a yellow tint. It is one sign for every colour and costs no frames. An outline round the part was estimated and dropped: it would take the 42100 from about 50 frames a second to 35 to 40. The orchestrator chose the paler glow, and it is being built. Two pictures were sent to you in the orchestrator's conversation on 22 December: play-hints-boom-compare.png (not lit, lighter as before, olive) and play-hints-boom-paler-mockup.png (not lit, olive, paler; the paler column is calculated, not yet from the viewer). Nothing waits on you; say so if you want another sign.",
+      "asked": "2026-12-22"
+    },
+    {
+      "id": "look-only-pass-card",
+      "kind": "Your click",
+      "title": "The look-only pass: start its card",
+      "what": "You asked on 21 December for a pass in which a session on Opus 5.6 opens about ten sets in the viewer and only looks. Gate 757 is closed, so it can start. The app did not let Claude start it by itself, because the turn in which the gate closed was begun by a background task and not by a message of yours. A card named \"Look-only pass: ten sets in the viewer\" stands in the orchestrator's conversation, from 22 December; it expires after a week. Click it, or tell the orchestrator \"start the look-only pass\". It first prepares from the booklets, and opens the viewer only when the orchestrator passes it the viewer's turn. The ten sets: 8840, 8448, 8209, 8820, 42101, 42066, 42107, 8855, 42063, 8273.",
+      "asked": "2026-12-22"
     },
     {
       "id": "lan-test-runners",
@@ -98,9 +112,13 @@
   ],
   "coming": [
     {
-      "title": "A row change no longer resets the model (your report on the 8258)",
-      "what": "You reported on 18 December that on the 8258, Play on the turntable and then on the lower boom put the turntable back. The cause is general: when one card row follows another that had set something (a first step, a lift, a held part), the card puts the whole model back as loaded. A mend is built (branch claude/row-switch-keeps), and in the viewer your case works with it: the crane stays at 19.9 degrees when the lower boom's row follows the turntable's. But it is not merged: in the gate of 20 December, with it in, about 26 rows in ten sets did not move when played right after a row that had set something. On 21 December the worker mended two causes of those losses (a selector turned back too far; a lift taken off with a part below the ground). The proof in the viewer is owed and comes in the worker's next turn on the machine; then it goes into a gate. Until then, preview and the site keep the reset.",
-      "when": "After the worker's viewer proof"
+      "title": "Play hints: the rollover hint (your request of 21 December)",
+      "what": "With the pointer over a part, the piece you would grab lights up and, more faintly, everything that would move with it; with the pointer over a row of the Mechanisms card, the part you work and the parts that row moves light up. Built on the branch claude/rollover-hint by the third worker, with 48 unit tests passing; an option of its own named Play hints, on by default, as you chose. Not yet seen in the viewer. Open: whether the 8110 gets the hint at all (an answer takes 2 to 3 seconds there on a loaded machine), and the frame rate with the pointer moving, both measured in its viewer turn after the gate of 21 to 22 December. It then goes into a gate with a sweep of the sets, since it changes the pointer's path. State on 22 December: the branch passed GitHub's check; its proof in the viewer (the frame rate with the option on and off on a small model, the 8258 and the 42100) starts now that gate 757 is closed.",
+      "when": "After its viewer turn and a gate"
+    },
+    {
+      "title": "A look-only pass of about ten sets (your word of 21 December)",
+      "what": "You asked on 21 December for a pass in which a session on Opus 5.6 opens about ten sets in the viewer and only looks: it works each function as a person would and writes down what looks wrong, changing nothing. It starts now that gate 757 is closed, on the sets that gate changed most. Its findings are a list for the orchestrator to check, not verdicts."
     },
     {
       "title": "Your walkthrough of 12 December: what is still open",
@@ -1857,6 +1875,27 @@
     {
       "date": "2026-12-21",
       "what": "\"Start a second worker\": started at 15:46 Eastern on Opus 5.6 at high effort, in a folder of its own. Its two tasks need only Node: the walk of every gear-like part of the 186 sets for parts the reading does not know, and the eleven locked shock absorbers that are not yet traced (42129, 42069, 42077, 42063). It changes no code or data without a plan that Claude has ruled on."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "The rollover hint. You asked: \"mechanism rollover hinter - via cursor over the model and via hover over item in mechanism list - highlights the mechanism that will move (if this is low perf cost to do)\". A third worker measured the cost, Claude accepted its design (the search runs in a helper beside the page; the page pays 3 to 10 ms for the change of the glow), and it is built on a branch. On where it sits you answered: \"make it a new option, play hints, and on by default\". So it is an option of its own named Play hints, on by default, and it works with Hints on or off. It is not on preview yet: it waits for its turn in the viewer and a gate."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "\"go with the worker recommended: spring functions show their verdict but do not count towards green until the springs stage is finished\": you overruled Claude's ruling that a suspension which does not spring back takes its set off the Working sets menu. So the 42063, the 42094 and the 8261 stay on the menu. A function tested by the spring rule shows its verdict on the status page and in the counts, and is left out of the rule for green by one constant, which comes out when Claude declares the springs stage finished in a decision."
+    },
+    {
+      "date": "2026-12-21",
+      "what": "The branch check on GitHub. You had a workflow built that checks every pushed branch on GitHub's machines (the type check, all the tests, the function check of all 186 sets, in about 30 minutes) and put it on main yourself on the evening of 21 December; main's run passed. Claude read it and found it sound, told all five working sessions to merge it into their branches, and changed the rule for a branch's proof: a branch is ready for a gate when its run on GitHub has ended and its summary has been read. The full tests and whole checks of sets for proof no longer run on the Mac; the sweep, the Play rows, locomotion, the menu test and frame rates still do. You asked Claude to look at the first run that leaves sets out: its summary should say how many sets were left out and that records came back for all 186."
+    },
+    {
+      "date": "2026-12-22",
+      "n": "757",
+      "what": "Gate 757 closed: 802 of 1,227 functions work in preview (789 before), 209 partly, 60 do not. Seventeen branches and the branch check are merged: the springs, the weight and the slip clutches of the dynamics plan, the row-change mend for your report on the 8258, and eleven reading and list branches. Every Play row was played: 761 of 784 play (721 before). 50 sets are green (49); the 8209 joined the Working sets menu. Three things are named as not done: the viewer's slip by hand is switched off after the sweep found three faults in it (the solver owner mends it); the 8110's outer arm row is too slow to play; the 9395's function 5 turns less than before, with its mend in the next gate."
+    },
+    {
+      "date": "2026-12-22",
+      "what": "A row change no longer resets the model (your report on the 8258 of 18 December): the mend is in preview with gate 757. When one card row follows another that had set something, the later row keeps it. A new test plays every pair of rows of each packed model one after the other: 142 switches, one failing (the 42063, a real fault of the steering that the solver owner has mended on its branch for the next gate)."
     }
   ]
 }

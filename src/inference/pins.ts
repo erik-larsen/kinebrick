@@ -4,8 +4,15 @@ import type { Connection } from '../mechanism.ts';
 
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
 // with doesn't matter, so it's locked to one (the one it goes furthest into, or the first in
-// the model), saving a body that only spins to no purpose. A friction pin's other joints are
-// stiff, or, if `frictionRigid`, rigid too (marked `held`, so inferMechanism knows), but for the
+// the model), saving a body that only spins to no purpose. But for a pin with a stud end (a half
+// pin): what sits on that stud is fixed to the pin, so there it does matter. Such a pin is
+// locked, of the parts it turns in, to one that is fixed to the stud's part by something other
+// than this pin, where there is one: locked to another, the pin would tie that part to the
+// stud's (the 8209 Future F1's rear end swings on two half pins, each through a rear side beam
+// and a frame of the cockpit; a plate sits on the stud end of each and on a second half pin of
+// the cockpit; locked to the rear beam, the lower part number, each pin tied the rear end to the
+// cockpit through the plate, and the model read as one body with its shock absorber still).
+// A friction pin's other joints are stiff, or, if `frictionRigid`, rigid too (marked `held`, so inferMechanism knows), but for the
 // pins in `freed` (see pinsToFree).
 // `swinging`: the parts of shock absorbers (their cylinders and rods). A shock absorber's end swings
 // on its pin as the suspension works, so a friction pin through it is locked to another part
@@ -20,6 +27,22 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
     const length = (c: Connection) => c.from.distanceTo(c.to);
     const swings = (c: Connection) => swinging.has(c.female);
     turning.sort((a, b) => Number(swings(a)) - Number(swings(b)) || length(b) - length(a) || a.female - b.female);
+    // A pin with a stud end: first the parts fixed to the stud's part without this pin.
+    const studIn = connections.find((c) => c.male === pin && c.kind === 'stud')?.female;
+    if (studIn !== undefined && turning.length > 1) {
+      const leader = new Map<number, number>();
+      const find = (i: number): number => {
+        const l = leader.get(i) ?? i;
+        if (l === i) return i;
+        const top = find(l);
+        leader.set(i, top);
+        return top;
+      };
+      for (const c of connections) if (c.male !== pin && c.female !== pin && (c.kind === 'rigid' || c.kind === 'stud')) leader.set(find(c.male), find(c.female));
+      const withStud = (c: Connection) => find(c.female) === find(studIn);
+      // (A stable sort: among those fixed to the stud's part, and among the others, the order above stays.)
+      turning.sort((a, b) => Number(withStud(b)) - Number(withStud(a)));
+    }
     turning[0].kind = 'rigid';
     if (role !== 'friction pin') return;
     for (const c of turning.slice(1)) {
@@ -54,6 +77,21 @@ export function clipPins(connections: Connection[], roles: string[], frictionRig
     }
     if (frictionRigid && !freed.has(c.female)) [c.kind, c.held] = ['rigid', true];
     else c.stiff = true;
+  }
+}
+
+// The clutch gears (decision 755, stage 4): the 24 tooth gear whose teeth slip on its hub under load
+// (76019, and 76244, the same with a dark stone centre; role "gear"). Its fit on its axle is rigid,
+// as any gear's, until a slip frees it: its part in `freed` (see slipClutchParts in src/slip.ts),
+// and it turns on its axle, stiffly. Not by the friction-pin rule (`frictionRigid`): a reading that
+// frees every friction pin keeps it rigid, so nothing that frees friction pins frees it, and a drag
+// that meets no stop reads the model as before.
+export const CLUTCH_GEARS = new Set(['76019.dat', '76244.dat']);
+export function clutchGears(connections: Connection[], names: string[], freed: Set<number>) {
+  for (const c of connections) {
+    if (c.kind !== 'rigid' || !CLUTCH_GEARS.has(names[c.female]) || !freed.has(c.female)) continue;
+    c.kind = 'revolute';
+    c.stiff = true;
   }
 }
 
