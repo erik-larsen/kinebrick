@@ -1,11 +1,11 @@
 {
   "set": "42037-1",
-  "commit": "25f57a96c",
-  "date": "2026-12-21T14:44:21.331Z",
-  "load": 2.2,
+  "commit": "a26bbaf7f",
+  "date": "2026-12-22T00:33:46.269Z",
+  "load": 14.4,
   "model": "42037-1 Formula Off-Roader",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       489,
@@ -23,21 +23,19 @@
     "way": 1,
     "strokeLdu": 1048.6,
     "caughtUp": true,
-    "travel": 607.7,
+    "travel": 648.6,
     "least": 524.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
-    "stops": [
-      "p66 11949.dat / p89 11478.dat ×22"
-    ],
+    "stops": [],
     "back": {
       "part": 418,
       "way": -1,
       "strokeLdu": 1048.6,
       "caughtUp": true,
-      "travel": 801.3,
+      "travel": 660.9,
       "least": 524.3,
       "standingBody": 0,
       "behind": [],
@@ -54,22 +52,26 @@
   "motor": {
     "part": 489,
     "started": true,
-    "seconds": 5.7,
+    "seconds": 16.8,
     "verdict": "not judged",
-    "tread": 491,
-    "rolled": 187.8,
+    "tread": 495,
+    "rolled": 54,
     "turn": 642.9,
-    "travel": 187.8,
-    "least": 140.8,
-    "share": 1,
+    "travel": 38.3,
+    "least": 40.5,
+    "share": 0.71,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 187.8 of a turn, 642.9 LDU, in 5.7 s",
-    "said": "Stopped: it's jammed",
+    "why": "rolled 54 of a turn, 642.9 LDU, in 16.8 s",
+    "said": "Stopped: its tyres would scrub 93%, more than the 30% Tyre scrub can allow",
     "passes": false,
-    "stops": []
+    "stops": [
+      "p66 11949.dat / p88 11478.dat ×8",
+      "p49 32526.dat / p91 2739a.dat ×7",
+      "p76 11949.dat / p85 11478.dat ×2"
+    ]
   },
   "rows": [
     {
@@ -77,11 +79,11 @@
       "drives": true,
       "seconds": 3.1,
       "verdict": "passes",
-      "tread": 493,
-      "rolled": 374.9,
+      "tread": 489,
+      "rolled": 377,
       "halfTurn": 321.4,
-      "travel": 374.9,
-      "least": 281.1,
+      "travel": 377,
+      "least": 282.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -92,25 +94,26 @@
     },
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 25f57a96c"
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at 25f57a96c"
     },
     {
       "name": "Double wishbone suspension: front",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at 25f57a96c"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at 25f57a96c"
     }
   ],
-  "seconds": 41.6,
+  "seconds": 60.2,
   "passes": false,
   "fails": [
     "wheel",

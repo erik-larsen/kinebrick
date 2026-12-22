@@ -39,10 +39,10 @@
 // string, a chain, a hose or any other path. Without shapes (a model
 // made by hand in a test), every part weighs 1 at its origin.
 
-import { Box3, Matrix4, Vector3 } from 'three';
-import type { MeshBVH } from 'three-mesh-bvh';
+import { Matrix4, Vector3 } from 'three';
 import { Collisions, connectedPairs, pairNumber, type PartMesh } from '../src/collisions.ts';
 import { Kinematics, nullSpace } from '../src/kinematics.ts';
+import { overlaps, UNREAD_FRICTION, weigh } from '../src/weigh.ts';
 import { mixes, orthonormalize } from '../src/linalg.ts';
 import type { Mechanism } from '../src/mechanism.ts';
 
@@ -64,11 +64,8 @@ export const REST = 2;
 export const TIP_TURN = 0.1;
 export const TIP_DROP = 0.02;
 
-// Pins with friction that the reading takes as turning freely: the axle pins with friction (the
-// 43093's role was tried and left out, with the 32054's: see docs/plan.md, the entries on "the
-// 43093's role"), their long forms, the half pin, and the two connectors with four friction pins.
-// Here they hold, as on the built model; `holds` counts them, so the report can say how many.
-export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
+// The pins with friction that the reading takes as turning freely: see UNREAD_FRICTION in src/weigh.ts.
+export { UNREAD_FRICTION } from '../src/weigh.ts';
 
 export type Kind = 'falls' | 'settles' | 'tips' | 'geared' | 'band or hose' | 'the model settles';
 
@@ -100,21 +97,6 @@ export interface Falls {
 
 type Row = (motion: number[]) => number;
 
-// One part's weight, where it acts (model coordinates as built), and how far it reaches from there.
-function weigh(parts: { matrix: Matrix4 }[], shapes: PartMesh[][] | null): { weight: number; at: Vector3; reach: number }[] {
-  return parts.map((p, i) => {
-    if (!shapes) return { weight: 1, at: new Vector3().setFromMatrixPosition(p.matrix), reach: 10 };
-    const box = new Box3();
-    for (const m of shapes[i] ?? []) {
-      m.geometry.computeBoundingBox();
-      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
-    }
-    if (box.isEmpty()) return { weight: 0, at: new Vector3().setFromMatrixPosition(p.matrix), reach: 0 };
-    const size = box.getSize(new Vector3());
-    return { weight: size.x * size.y * size.z, at: box.getCenter(new Vector3()).applyMatrix4(p.matrix), reach: size.length() / 2 };
-  });
-}
-
 // A body moved for a time `s` at a steady turning rate `w` and a steady speed `v` of the point at
 // the origin (a motion vector's six numbers for it): a turn about a line, with a slide along it.
 function moved(w: Vector3, v: Vector3, s: number): Matrix4 {
@@ -127,19 +109,6 @@ function moved(w: Vector3, v: Vector3, s: number): Matrix4 {
     .makeTranslation(c.x + along.x, c.y + along.y, c.z + along.z)
     .multiply(new Matrix4().makeRotationAxis(u, rate * s))
     .multiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z));
-}
-
-// Whether two parts' collision shapes overlap, b placed relative to a as `bToA` says: the collision
-// test's own question (Collisions.overlap), asked here of pairs it does not watch.
-function overlaps(a: PartMesh[], b: PartMesh[], bToA: Matrix4): boolean {
-  for (const ma of a) {
-    const aMeshInverse = ma.matrix.clone().invert();
-    for (const mb of b) {
-      const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
-      if ((ma.geometry.boundsTree as MeshBVH).intersectsGeometry(mb.geometry, toA)) return true;
-    }
-  }
-  return false;
 }
 
 // The bodies of `mech` that would fall. `parts` are its parts as placed; `shapes` each part's
