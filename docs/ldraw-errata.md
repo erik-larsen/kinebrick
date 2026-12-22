@@ -690,6 +690,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42110-1](#42110-1-front-driver-at-z-plus-177-on-its-hub-axis) | front-driver-at-z-plus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 177.81 | Signed off by Erik, 2026-11-18 |
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
+| [42113-1](#42113-1-bevel-gear-on-the-rotor-shaft) | bevel-gear-on-the-rotor-shaft | adds 1 line to the main model | Proposed, not applied until signed off |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 | [42114-1](#42114-1-torque-limiter-placed) | torque-limiter-placed | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-21 |
 
@@ -4108,6 +4109,18 @@ In the main model (p326 18575), the line
 ```
 
 is read with its part at 20 0 184.
+
+### 42113-1: bevel-gear-on-the-rotor-shaft
+
+Proposed, not applied until signed off.
+
+The 12 tooth bevel gear on the shaft that drives both rotors is missing. The booklet's step 162 (page 131, https://lego.brickinstructions.com/en/lego_instructions/set/42113) takes one tan 12 tooth bevel gear and one yellow axle 9, and pushes the axle through the white frame and through the gear, which sits against the grey 12 tooth gear of step 161 (page 130; p632). The file's wingbase.ldr has that axle (line 1139, p633) with no gear on it, and p632 meshes with p757 below it but drives nothing. The gear is taken to be a 6589, the tan 12 tooth bevel the file has four of in the nacelles; the step shows no 1:1 picture of it. Its place: on the axle's line, teeth towards p632, its middle 17 LDU from where the two axes cross, as far as the nacelles' own pair of these gears sit from theirs (lines 2455 and 2473), and on the side of p632 towards the middle of the axle, as the drawings of steps 162 and 165 show. As built from line 2473's orientation. Read so, it meshes with p632 (bevel). Confidence: high that a gear is missing, medium-high for the part and its side.
+
+Added to the main model:
+
+```
+1 19 -3 -140 100 0 0 -1 0 -1 0 -1 0 0 6589.dat
+```
 
 ### 42114-1: front-shaft-axle-a-stud-back
 
