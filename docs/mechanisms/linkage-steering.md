@@ -98,7 +98,7 @@ Each detail by the set it first appears in.
 
 - The gear on top at the back of the cab roof steers the front wheels: a shaft runs down the back of the cab to an 8 tooth gear and a 24 tooth gear, whose arm works the steering links. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - *rear wheels:* The grey exhaust stack on top at the back steers the rear wheels. (works)
 

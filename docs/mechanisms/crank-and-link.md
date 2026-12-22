@@ -268,7 +268,7 @@ Each detail by the set it first appears in.
 
 - *landing gear:* The black gear low on the side of the trailer's front winds the landing gear's two legs, with their little wheels, down to the ground and back up. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - *mast tilt:* The lever on the side of the body tilts the mast forward and back. (works)
 

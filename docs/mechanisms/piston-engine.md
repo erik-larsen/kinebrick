@@ -256,7 +256,7 @@ Each detail by the set it first appears in.
 
 - *6 cylinders:* Pushed along, the tractor's two rear axles drive the six cylinder engine under the bonnet: each axle has a differential, a shaft through universal joints runs forward to the crankshaft, and the six pistons run up and down. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - *2 cylinders:* Pushed along, the front wheels drive the two cylinder engine through a differential: a shaft runs back to the engine, where a 16 tooth gear and an idler turn the crankshaft and the two pistons move up and down. (works)
 

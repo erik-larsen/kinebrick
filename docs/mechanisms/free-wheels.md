@@ -492,7 +492,7 @@ Each detail by the set it first appears in.
 - The front wheels roll freely; they aren't driven. (works)
 - The trailer's four wheels roll freely. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - The rear wheels roll freely; they aren't driven. (works)
 

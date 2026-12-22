@@ -124,7 +124,7 @@ Each detail by the set it first appears in.
 
 - *rack:* The black gear on the crane's carriage, at the top of the red gantry, raises and lowers the tall black rack, with the arm at its foot, through the slot in the gantry: an 8 tooth gear behind it climbs the rack. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - *mast:* Turning the orange beacon on the cab roof raises and lowers the forks: its upright shaft turns bevel gears and an 8 tooth gear under the floor, and a shaft with two universal joints runs forward into the mast, where a rack lifts the inner mast and a string over a pulley at its top lifts the fork carriage further. (works)
 
