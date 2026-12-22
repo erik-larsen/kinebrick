@@ -169,9 +169,10 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
 // meshes another rack too: two racks on one gear, both in a linkage (the 856 Bulldozer's
 // bucket), can't both be kept exactly in step, since the model's rounded-off positions leave
 // them a hair apart, and taking up the slip of each would wrench the linkage until it couldn't
-// move at all.
+// move at all. A rack kept on its gear by its mesh alone has no slide joint: see rolledSlip.
 function rackSlip(solver: Kinematics, contact: { a: Gear; b: Gear; pitchPoint: Vector3; across: Vector3 }): number {
   const { a, b, pitchPoint, across } = contact;
+  if (!b.radius && solver.mech.racksOnGear?.includes(b.part)) return rolledSlip(solver, a, b);
   const racks = new Set(solver.mech.meshes.filter((m) => m.kind === 'rack' && solver.mech.gears[m.gearA].body === a.body).map((m) => solver.mech.gears[m.gearB].body));
   if (racks.size > 1) return 0;
   const link = solver.parentLink(a.body);
@@ -189,4 +190,20 @@ function rackSlip(solver: Kinematics, contact: { a: Gear; b: Gear; pitchPoint: V
   const along = axisOf(s.from, s.to).transformDirection(solver.poses[s.bodyA]).dot(across);
   const slid = (s.bodyB === b.body ? 1 : -1) * solver.slideOffset(slide) * along;
   return turned - slid;
+}
+
+// The slip of a rack kept on its gear by its mesh alone (see Mechanism.racksOnGear), which swings
+// as it goes: read in the rack's own frame, where the gear rolls along it. How far the gear's middle
+// has gone along the rack, less how far its turn against the rack takes it. Read from where the
+// two are, so to a whole turn of the gear: a step's slip is far less than half of one.
+function rolledSlip(solver: Kinematics, a: Gear, b: Gear): number {
+  const onRack = solver.poses[b.body].clone().invert().multiply(solver.poses[a.body]);
+  const toward = b.face!.clone().addScaledVector(a.axis, -b.face!.dot(a.axis)).normalize();
+  const gone = a.center.clone().applyMatrix4(onRack).sub(a.center).dot(b.axis);
+  const out = toward.clone().transformDirection(onRack);
+  const turned = Math.atan2(new Vector3().crossVectors(toward, out).dot(a.axis), toward.dot(out));
+  const teeth = -a.radius * new Vector3().crossVectors(a.axis, toward).dot(b.axis);
+  const round = 2 * Math.PI * a.radius;
+  const slip = gone + turned * teeth;
+  return slip - round * Math.round(slip / round);
 }
