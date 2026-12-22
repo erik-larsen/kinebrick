@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, omrToPack, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, omrToPack, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -53,6 +53,24 @@ describe('the Working sets menu', () => {
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).bucket).toBe(4);
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
+  });
+
+  it('does not count spring functions towards green until the springs stage is finished (Erik, 21 December 2026)', () => {
+    expect(SPRINGS_COUNT_TOWARDS_GREEN).toBe(false);
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    const set = (spring: string, other: string) => ({ set: 'x-1', curated: { model: 'x', functions: [{}, { springBack: true }] }, generated: { functions: [{ result: other }, { result: spring }] } });
+    const bucket = (r: ReturnType<typeof set>, springsCount?: boolean) => statusOf(r, sweep, null, undefined, undefined, springsCount).bucket;
+    // Its only function that does not work is a spring row: green, and not once springs count.
+    for (const spring of ['partly', 'no']) {
+      expect(bucket(set(spring, 'works'))).toBe(4);
+      expect(bucket(set(spring, 'works'), true)).toBe(2);
+    }
+    // Its verdict still shows, in the counts and the share.
+    expect(statusOf(set('partly', 'works'), sweep, null)).toMatchObject({ works: 1, partly: 1, share: 0.5 });
+    // Any other function counts as before, and a spring row that works makes nothing green.
+    expect(bucket(set('works', 'partly'))).toBe(2);
+    expect(bucket(set('works', 'not checked'))).toBe(3);
+    expect(bucket(set('works', 'not checked'), true)).toBe(4);
   });
 
   it('holds a set back that stands on tyres or tracks and fails the locomotion gate, or was not tested by it', () => {

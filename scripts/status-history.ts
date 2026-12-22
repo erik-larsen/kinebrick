@@ -7,6 +7,7 @@
 
 import { execSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { bucketOf } from './green.ts';
 
 const SETS_DIR = 'data/sets';
 const FILE = 'data/status-history.json';
@@ -35,8 +36,10 @@ const git = (args: string, input?: string) => execSync(`git ${args}`, { input: i
 export function setState(text: string): SetState {
   let results: { result?: string }[];
   let unreadTracks = false;
+  let listed: { springBack?: boolean }[] = [];
   try {
-    const generated = JSON.parse(text).generated;
+    const { generated, curated } = JSON.parse(text);
+    listed = curated?.functions ?? [];
     results = generated?.functions ?? [];
     unreadTracks = Boolean(generated?.unreadTracks);
   } catch {
@@ -45,11 +48,8 @@ export function setState(text: string): SetState {
   if (results.length === 0) return null;
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const functions = [count('works'), count('partly'), count('no')];
-  const checked = functions[0] + functions[1] + functions[2];
-  const share = checked ? functions[0] / checked : null;
   // A set with a track that isn't read as a track is never in the "all work" bucket (see unread-tracks.ts).
-  const bucket = share === null ? 5 : share >= 1 ? (unreadTracks ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
-  return { bucket, functions };
+  return { bucket: bucketOf(results, listed, unreadTracks), functions };
 }
 
 // The texts of files at a commit, read in one go.
