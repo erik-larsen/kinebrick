@@ -73,50 +73,88 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
     "date": "2026-12-21",
     "seconds": 1,
     "counts": {
-      "no": 1,
+      "works": 2,
       "skipped": 1,
-      "works": 1,
       "not checked": 1
     },
     "loose": [],
     "functions": [
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.1,
+            -0.5
           ]
         ],
-        "still": [
-          "p46 32193",
-          "p45 32193",
-          "p25 32073",
-          "p11 4254 against p10 4255"
-        ],
         "rates": [
-          {}
+          {
+            "p46 32193": [
+              1,
+              60
+            ],
+            "p45 32193": [
+              1,
+              60
+            ],
+            "p25 32073": [
+              1,
+              126
+            ],
+            "p11 4254 against p10 4255": [
+              0,
+              35
+            ],
+            "p47 32193": [
+              0,
+              0
+            ],
+            "p48 32193": [
+              0,
+              0
+            ],
+            "p22 6589": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
         "torn": [
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
-        "why": [
-          "p6 32056 is part of the frame"
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0
+        "seconds": 0.1
       },
       {
         "result": "skipped",
@@ -238,20 +276,20 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.7
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 257,
+    "peak": 263,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "adb80a0d78154a65b16b181e1089f2ec386cf9d3f954e801c740c810958cad96"
+      "readings": "d2e8e58a6eb07b3278320c7631ee9024debb9f56bbcd0de8c78fa2626d5b3fe1"
     }
   }
 }

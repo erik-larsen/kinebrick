@@ -92,14 +92,13 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "14c7db8aa",
     "freeParts": "wheels",
     "date": "2026-12-21",
-    "seconds": 8,
+    "seconds": 14,
     "counts": {
-      "no": 3,
-      "works": 1
+      "works": 2,
+      "no": 2
     },
     "loose": [
       "p572 2698p01",
@@ -125,35 +124,63 @@
     ],
     "functions": [
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            1.5,
+            -1.5
           ]
         ],
-        "still": [
-          "p90 3648a",
-          "p91 3705",
-          "p95 3652"
-        ],
         "rates": [
-          {}
+          {
+            "p90 3648a": [
+              1,
+              0
+            ],
+            "p91 3705": [
+              1,
+              16
+            ],
+            "p95 3652": [
+              2.81e-8,
+              8.47
+            ],
+            "p144 3705": [
+              0,
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "p95 3652": 8.47
+          }
         ],
         "back": [
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
         "torn": [
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
-        "why": [
-          "p428 8855-2742c01 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.2
+        "seconds": 1.3
       },
       {
         "result": "no",
@@ -239,7 +266,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.3
+        "seconds": 1.8
       },
       {
         "result": "no",
@@ -340,7 +367,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 1.1
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -458,16 +485,16 @@
           [],
           []
         ],
-        "seconds": 4.9
+        "seconds": 7.8
       }
     ],
-    "peak": 568,
+    "peak": 508,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d96dacf46149fb1a74144378a2ee48881a282dc0ef0e13a1d81da7963c9ecf7f"
+      "readings": "3c80bbe741abcbe6f818503189b6a679573c28cb2220f073bb6480b49a9358fc"
     }
   }
 }

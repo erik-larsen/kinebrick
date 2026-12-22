@@ -4,7 +4,7 @@ One arm carries the rear wheel, both rear wheels or the whole rear unit, pivotin
 
 First appears in 1988, in [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster): The rear wheels ride on a swinging arm: two 1x6 bricks pivot on the long axle under the seat and are joined at the back by an axle that pushes the shock absorber up against the roll bar, so the back wheels can rise and fall together.
 
-Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 12 works, 2 partly, 2 no.
+Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 13 works, 2 partly, 1 no.
 
 ## By decade
 
@@ -53,7 +53,7 @@ Each detail by the set it first appears in.
 
 **1998, [8209 Future F1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8209-1)**
 
-- *rear end:* The rear end is sprung: the rear wheels, the dark 5-hole side beams they hang on and the rear wing on its two red L-shaped uprights swing together on the two half pins at the front of those side beams, where they meet the cockpit's L-frames; as the rear swings, the shock absorber between the bottom of the wing uprights and the top of the cockpit's L-frames slides in and out. (no)
+- *rear end:* The rear end is sprung: the rear wheels, the dark 5-hole side beams they hang on and the rear wing on its two red L-shaped uprights swing together on the two half pins at the front of those side beams, where they meet the cockpit's L-frames; as the rear swings, the shock absorber between the bottom of the wing uprights and the top of the cockpit's L-frames slides in and out. (works)
 
 **2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 
