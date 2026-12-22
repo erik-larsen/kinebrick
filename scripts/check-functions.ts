@@ -283,6 +283,7 @@ interface Checked {
   freedFor?: { pin: string; for: string }[]; // each pin freed, and the part it was freed for: the control, a part in `moves`, or the control after its first steps (decision 304)
   onPlay?: number; // how far its drags went on play, all ways together (radians, or LDU for a push; see Kinematics.onPlay): a record, read beside `turned`
   pivoted?: { slide: number; rise: number; tyre: string }; // a steered tyre on the ground pivoted about its steering axis, sliding and rising this much at most (LDU for each radian of the control; see Kinematics.pivoted): used, not needed, so read beside the result
+  plungedPast?: Record<string, number>; // each drive shaft's sliding end that went further along than its axles' holes give, and by how much at most (LDU; see Kinematics.notePlunged): a record, nothing stops it there
   cause?: Cause; // for a function that doesn't work: why (see causes.ts)
   detail?: string; // the part the cause is about
   air?: { place: 'down' | 'up'; drove: Record<string, number>; stopped: Record<string, string>; movedParts: string[] }[]; // a function worked by a valve's lever (see checkByLever): for each place, how far each driven cylinder went (LDU, + out, - in), why each stopped, and the listed parts it moved
@@ -652,6 +653,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     return n;
   };
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
+  // The plunging shafts' ends past what their axles' holes give, over the function being checked (see Kinematics.notePlunged).
+  const plungedPast = new Map<number, number>();
   // An air-held slide (see Kinematics.airWhy) by its cylinder's part.
   const airCylinderName = (j: number) => {
     const { bodyA, bodyB } = mech.joints[j];
@@ -2294,6 +2297,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // way that closes on a contact ends part of a step on (see Kinematics.turnJoint), and what
         // that moved must come home too. (Worked back only from 0.01 rad on, the 42110's bonnet,
         // 0.008 rad to its stop, was left there, 2.35 LDU out.)
+        kin.notePlunged(plungedPast);
         const there = kin.snapshot();
         const away = (x: number) => Math.abs(x) > 1e-9;
         if (measured.pushed) {
@@ -2464,7 +2468,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // title), not its joint: a wheel and a lever both turn on a revolute joint, and the 8063's lever
     // is a connector turning on its own axle. A function with several controls or ways of which only
     // some are stopped so is at most partly too: one stopped wheel is one the user sees stop.
-    const endless = endlessKinds(fn.mechanisms).endless;
+    const endless = endlessKinds(fn.mechanisms, fn.moves).endless;
     const controlRefs = [fn.control!].flat();
     const withCollisions = <T extends { result?: Result; cause?: Cause; detail?: string }>(r: T): T => {
       if (!collisionStops.length) return r;
@@ -2533,12 +2537,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let found: Checked;
     kin.pivoted = null;
     kin.onPlay = 0;
+    plungedPast.clear();
     kin.scrub = modelScrub;
     scrubRaised = 0;
     try {
       found = checkOne(fn, priors[i]);
       if (scrubRaised > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, scrub: scrubRaised };
       if (kin.onPlay > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, onPlay: round(kin.onPlay) };
+      if (plungedPast.size && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, plungedPast: Object.fromEntries([...plungedPast].map(([i, ldu]) => [name(i), round(ldu)])) };
       const p = kin.pivoted as { slide: number; rise: number; tread: number } | null;
       if (p && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, pivoted: { slide: round(p.slide), rise: round(p.rise), tyre: name(mech.treads[p.tread].part) } };
     } catch (err) {
@@ -3177,11 +3183,12 @@ async function main() {
             const ways = shares.map((c) => c!.way!);
             const combined = combineWays(fn, ways, ways.flatMap((w) => w.why), Math.max(0, ...ways.map((w) => w.freed)), null);
             // The pivot that slid or rose most, the first of equals, as one process keeps it.
+            const past = shares.reduce<Record<string, number>>((most, c) => (Object.entries(c!.plungedPast ?? {}).forEach(([end, ldu]) => (most[end] = Math.max(most[end] ?? 0, ldu))), most), {});
             const pivoted = shares.reduce<Checked['pivoted']>((most, c) => (c!.pivoted && (!most || Math.max(c!.pivoted.slide, c!.pivoted.rise) > Math.max(most.slide, most.rise)) ? c!.pivoted : most), undefined);
             const seconds = Math.round(shares.reduce((sum, c) => sum + (c!.seconds ?? 0), 0) * 10) / 10;
             const collisionStops = shares.flatMap((c) => c!.collisionStops ?? []);
             const peak = Math.max(0, ...shares.map((c) => c!.peak ?? 0));
-            checked[i] = combined ? { ...combined, ...(pivoted ? { pivoted } : {}), ...(collisionStops.length ? { collisionStops } : {}), seconds, ...(peak ? { peak } : {}) } : ((await run(i)) ?? checked[i]);
+            checked[i] = combined ? { ...combined, ...(pivoted ? { pivoted } : {}), ...(Object.keys(past).length ? { plungedPast: past } : {}), ...(collisionStops.length ? { collisionStops } : {}), seconds, ...(peak ? { peak } : {}) } : ((await run(i)) ?? checked[i]);
           } else {
             // A control that failed as one process would have failed the function there too.
             const error = shares.find((c) => c && !c.way);

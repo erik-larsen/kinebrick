@@ -2,7 +2,8 @@ import { existsSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { Kinematics } from '../src/kinematics.ts';
+import { cleanNulls, Kinematics } from '../src/kinematics.ts';
+import { nullSpace, orthonormalize } from '../src/linalg.ts';
 import { holdForPush } from '../src/push.ts';
 
 // A press's holds worked from the last answer's null space (Kinematics.holdNull, the orchestrator's
@@ -41,4 +42,25 @@ describe('the holds from the last null space', () => {
       }
     }, 120_000);
   }
+
+  // A motion that moves a row by less than the null space's tolerance (RANK_TOLERANCE, 1e-6) passes as
+  // one the rows allow, though the same rows with a few holds more, taken apart afresh, may rule it
+  // out: such a null space isn't grown from (see cleanNulls). The size, 2.8e-7, is the 7745 train's, on
+  // the train branch, where its car jammed on a curve on such a motion's word.
+  it('a null space with a motion its rows barely allow is not grown from', () => {
+    const rows = (slight: number) => [[1, 0, 0, 0], [1, slight, 0, 0]];
+    const motions = (slight: number) => orthonormalize(nullSpace(rows(slight), 4));
+    const same = (m: number[][]) => ({ motions: m, onSprings: m, parked: m });
+    expect(motions(2.8e-7).length).toBe(3); // (it passes: were it ruled out, this would show nothing)
+    expect(cleanNulls(same(motions(2.8e-7)), rows(2.8e-7), [], [])).toBe(false);
+    expect(cleanNulls(same(motions(0)), rows(0), [], [])).toBe(true);
+    // Each of the three against its own rows: the springs' bind the second, and with what stands still the third.
+    const [spring, frame] = [[[0, 0, 1, 0]], [[0, 0, 0, 1]]];
+    const free = motions(0);
+    const onSprings = orthonormalize(nullSpace([...rows(0), ...spring], 4));
+    const parked = orthonormalize(nullSpace([...rows(0), ...spring, ...frame], 4));
+    expect(cleanNulls({ motions: free, onSprings, parked }, rows(0), spring, frame)).toBe(true);
+    expect(cleanNulls({ motions: free, onSprings: free, parked }, rows(0), spring, frame)).toBe(false);
+    expect(cleanNulls({ motions: free, onSprings, parked: onSprings }, rows(0), spring, frame)).toBe(false);
+  });
 });

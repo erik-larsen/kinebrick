@@ -760,10 +760,18 @@ async function start() {
       return;
     }
     pinWorker.onmessage = (e: MessageEvent) => {
-      // The helper asks what loose parts touch as built (see pinWorker.ts): from the shapes here.
+      // The helper asks what loose parts touch as built (see pinWorker.ts): from the shapes here, in
+      // slices as the collision test's trees are built (see prepareCollisions), so the page stays live.
       if (e.data.need) {
-        const said = touching(startParts.map((p) => p.matrix), e.data.need, true);
-        pinWorker?.postMessage({ touches: [...said], retry: e.data.retry });
+        const { need, retry } = e.data;
+        const worker = pinWorker;
+        const built = startParts.map((p) => p.matrix);
+        const slice = () => {
+          if (!worker || pinWorker !== worker) return;
+          if (touching.prepare && !touching.prepare(built, need, PREPARE_SLICE)) setTimeout(slice, 0);
+          else worker.postMessage({ touches: [...touching(built, need, true)], retry });
+        };
+        slice();
         return;
       }
       answers.get(e.data.ask)?.(e.data.pins, e.data.why);

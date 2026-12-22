@@ -24,6 +24,7 @@ import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
+import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
@@ -382,6 +383,12 @@ export interface Coupling {
   // planetary wheel hub's driving shaft and its hub (see reductions). 1 if not given, as for
   // every universal joint and grooved ball.
   ratio?: number;
+  // One end of a plunging shaft (see plungingShafts in inference/plunge.ts): the shaft, the end part
+  // that slides, and how much shorter and longer (LDU) the shaft gets before its axles meet the
+  // floors of their holes or are out of them. The shaft's line passes the joint's middle, and the
+  // shaft is free along it: `shorter` and `longer` are for the record and stop nothing.
+  // `ball`: the end was held by a ball joint, and it is the ball's own middle that stays on the line.
+  plunges?: { body: number; part: number; shorter: number; longer: number; ball?: boolean };
 }
 
 // Whether inferMechanism first tries friction pins as rigid (on unless KINEBRICK_FRICTION_RIGID=0).
@@ -850,6 +857,12 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   lineUpBalls(joints);
 
   // 5. The rest, between bodies.
+  const biggest = (model: number[]) => {
+    const count = new Map<number, number>();
+    for (const i of model) count.set(bodyOf[i], (count.get(bodyOf[i]) ?? 0) + 1);
+    return [...count].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
+  };
+  const frames = [0, ...models.map(biggest)];
   const treads = findTreads(cyls, bodyOf, roles);
   const riders = rails.length ? findRiders(treads) : [];
   const gears = findGears(cyls, bodyOf);
@@ -860,6 +873,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // lineUpBalls has put it.
   dropBallsInBearings(joints, joined, roles, bodyOf);
   const couplings = findCouplings(joined, joints, parts, roles, bodyOf);
+  plungingShafts(couplings, joined, joints, connections, cyls, roles, bodyOf, frames);
   couplings.push(...crankWebs(joints));
   couplings.push(...reductions(parts, table, bodyOf, (name) => libraryName(name, table)));
   const loops = findLoops(parts, roles, bodyOf, joints, table, paths);
@@ -874,12 +888,6 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
   const centers = bodyCenters(bodies, parts);
-  const biggest = (model: number[]) => {
-    const count = new Map<number, number>();
-    for (const i of model) count.set(bodyOf[i], (count.get(bodyOf[i]) ?? 0) + 1);
-    return [...count].reduce((a, b) => (b[1] > a[1] ? b : a))[0];
-  };
-  const frames = [0, ...models.map(biggest)];
   const steppers = findSteppers(gears, meshes, joints, frames, (i) => libraryName(parts[i].name, table).replace(/^.* - /, ''));
   const baseName = (i: number) => libraryName(parts[i].name, table).replace(/^.* - /, '');
   // A body that carries a changeover catch, rotary or swinging (see findCatches in shift.ts).

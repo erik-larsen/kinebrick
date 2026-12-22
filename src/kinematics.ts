@@ -21,10 +21,11 @@
 // through those, such as a piston, is a root of its own.
 
 import { Matrix4, Quaternion, Vector3 } from 'three';
-import { Band, Joint, Mechanism, StringLine } from './mechanism.ts';
+import { Band, type Coupling, Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
+import { BALL_LINE } from './inference/shared.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, STUD, UP } from './constraints/equations.ts';
 import { gears, meshContact } from './constraints/gears.ts';
 import { holdRows, holds } from './constraints/holds.ts';
@@ -237,6 +238,22 @@ const NULL_KEPT = 4;
 const NULL_STILL = 1e-8;
 const NULL_MOVED = 1e-4;
 type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[][] };
+
+// Whether null spaces taken apart afresh may be grown from (see grownNull): each of their motions
+// leaves every row it came from still to within NULL_STILL. One that moves a row by more, though less
+// than RANK_TOLERANCE, is a motion the rows barely allow, which the same rows with a few holds more,
+// taken apart afresh, may rule out; a grown null space would keep it. The 7745 train's car, 180 LDU
+// along its curve: a motion that moved one row by 2.8e-7 was kept through the holds, two bodies more
+// (48 and 49) were held on its word, and the car went no further (2026-12-20).
+export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number[][], frameStill: number[][]): boolean {
+  const sparse = (list: number[][]) => list.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
+  const stays = (motions: number[][], list: (readonly [number, number])[][]) => list.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
+  const all = sparse(rows);
+  const onSprings = spaces.onSprings === spaces.motions && spaces.parked === spaces.motions ? null : sparse(springs);
+  if (!stays(spaces.motions, all)) return false;
+  if (!onSprings) return true;
+  return stays(spaces.onSprings, [...all, ...onSprings]) && stays(spaces.parked, [...all, ...onSprings, ...sparse(frameStill)]);
+}
 
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
 // the motions of n's span that h leaves still. A = (H·N)ᵀ, k by h's count, is taken apart by
@@ -477,6 +494,10 @@ const HANGING_SMALL = 10;
 const SCRUB_WEIGHT = 100;
 // What a free clutch gear's turning on its shaft costs, against a body's (see leastTiers' turns, Options.freeClutch).
 const FREE_CLUTCH_WEIGHT = 0.01;
+// How fast a steering body must turn, for each radian of a control that reaches it through links, for the
+// control to work the steering (see linkedToSteering). The 42022's knuckles go 0.57, the 42122's 1; the
+// 42077's tilting tail, whose links reach them too, 0.003.
+const LINK_STEERS = 0.05;
 // Experimental, within least motion: whether its friction tier is sparse (see leastTiers).
 // Sparse passes one more of the tests, but loses functions in the function check, and takes
 // longer.
@@ -503,8 +524,12 @@ export interface KinematicsState {
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
 // travels (see Kinematics.freeMotions).
+// How far past its axles' holes a plunging shaft must stand to be noted (LDU, see notePlunged): more
+// than the hair a built model's parts are out of place.
+const PLUNGE_HAIR = 0.1;
+
 // One shaft of a universal joint (see findCouplings).
-interface Shaft {
+export interface Shaft {
   body: number;
   joint: number; // the joint it turns on, or -1 for a shaft that floats between two joints
   mount: number; // the body it turns in (the frame, for a floating shaft)
@@ -769,7 +794,8 @@ export class Kinematics {
   // on that axis nearest the middle (model coordinates, at the start).
   // `hangs`, for a grooved ball on a shaft that hangs on nothing else (see hangingBalls): held at
   // its place in its socket ('point'), or on its socket's axis ('axis').
-  couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis' }[] = [];
+  // `plunges`, for the end where a shaft slides along itself (see Coupling.plunges).
+  couplings: { shafts: Shaft[]; turningOnly: boolean; hangs?: 'point' | 'axis'; plunges?: Coupling['plunges'] }[] = [];
   // For each string (see Mechanism.strings): its free length at the start, and where its hook
   // hung then, relative to the middle of the two pulleys it hangs from (model coordinates).
   strings: { length: number; hookOffset: Vector3 | null; hookHeading?: number }[] = [];
@@ -1022,7 +1048,10 @@ export class Kinematics {
         }
         const j = this.mech.joints[best];
         const d = axisOf(j.from, j.to);
-        const near = j.from.clone().addScaledVector(d, new Vector3().subVectors(c.center, j.from).dot(d));
+        // For a plunging end that was a ball joint, the ball's own middle, as that joint held it (the
+        // hub's axis may miss it by a hair): so what holds the end is what held it before, less the
+        // hold along the shaft.
+        const near = c.plunges?.ball ? c.center.clone() : j.from.clone().addScaledVector(d, new Vector3().subVectors(c.center, j.from).dot(d));
         // Which way is away from the joint's middle: towards the end part, or if that's at the
         // middle itself (a grooved ball), towards the joint the shaft turns on.
         let along = new Vector3().subVectors(end, c.center).dot(d);
@@ -1030,7 +1059,7 @@ export class Kinematics {
         const away = along >= 0 ? 1 : -1;
         return { body, joint: best, mount: j.bodyA === body ? j.bodyB : j.bodyA, axis: d, away, near };
       });
-      this.couplings.push({ shafts, turningOnly: c.turningOnly === true });
+      this.couplings.push({ shafts, turningOnly: c.turningOnly === true, ...(c.plunges ? { plunges: c.plunges } : {}) });
     }
     this.hangingBalls();
   }
@@ -1044,6 +1073,13 @@ export class Kinematics {
   // each other ball on its socket's axis, free along it, so suspension can change how far apart
   // the sockets are (the 42000 Grand Prix Racer's). One end held, the shaft can't drift along its
   // own line. A shaft with a joint of its own keeps only the coupling of its turning.
+  //
+  // And a shaft that hangs on one joint that holds its middle, at one end, and at the other on a
+  // grooved ball tied by its turning only: the joint is its held end, and the ball is on its socket's
+  // axis (the 8880 Super Car's half shafts, a universal joint at the differential and a ball in the
+  // wheel's hub: its outer end stayed behind as the wheel went down, and the suspension ran into it).
+  // The joint that holds is a universal joint, or a ball joint at a ball's middle; the shaft may carry
+  // the ball or the socket. A shaft with both ends held is none of these (see plungingShafts).
   private hangingBalls() {
     const depth = (body: number): number => {
       const link = this.parentLink(body);
@@ -1051,6 +1087,22 @@ export class Kinematics {
     };
     const couplings = this.mech.couplings ?? [];
     for (let body = 1; body < this.bodyCount; body++) {
+      const ends = couplings.flatMap((c, i) => (c.bodyA === body || c.bodyB === body ? [i] : []));
+      if (ends.length === 2 && ends.every((i) => couplings[i].ratio === undefined)) {
+        const across = (i: number) => (couplings[i].bodyA === body ? couplings[i].bodyB : couplings[i].bodyA);
+        const own = this.mech.joints.filter((j) => j.bodyA === body || j.bodyB === body);
+        const ballAt = (i: number) => own.filter((j) => j.kind === 'ball' && (j.bodyA === across(i) || j.bodyB === across(i)) && j.from.distanceTo(couplings[i].center) < BALL_LINE);
+        const holds = ends.map((i) => !couplings[i].turningOnly || ballAt(i).length > 0);
+        // The body at the held end must itself be held: the frame, or one with a joint of its own that
+        // isn't a ball at a shaft's end. Two shafts joined by a universal joint, each with a loose ball
+        // at its outer end, would otherwise both count, and the pair could slide along itself.
+        const holder = across(ends[holds[0] ? 0 : 1]);
+        const placed = holder === 0 || this.mech.joints.some((j) => (j.bodyA === holder || j.bodyB === holder) && !(j.kind === 'ball' && couplings.some((c) => (c.bodyA === holder || c.bodyB === holder) && j.from.distanceTo(c.center) < BALL_LINE)));
+        if (holds[0] !== holds[1] && own.length === ends.flatMap(ballAt).length && placed) {
+          this.couplings[ends[holds[0] ? 1 : 0]].hangs = 'axis';
+          continue;
+        }
+      }
       if (this.parentLink(body) || this.mech.joints.some((j) => j.bodyA === body || j.bodyB === body)) continue;
       const balls = couplings.flatMap((c, i) => (c.bodyA === body || c.bodyB === body ? [i] : []));
       if (!balls.length || balls.some((i) => couplings[i].bodyA !== body || !couplings[i].turningOnly || couplings[i].ratio !== undefined)) continue;
@@ -1066,6 +1118,40 @@ export class Kinematics {
   // Whether a body is a linear actuator's input or piston, which its screw turns or slides.
   private screwed(body: number): boolean {
     return (this.mech.screws ?? []).some((s) => s.input === body || s.piston === body);
+  }
+
+  // Where a plunging end is now (see plunging in constraints/couplings.ts): the shaft's line, the
+  // joint's middle on the other shaft, the point of the shaft's line beside it, how far they were
+  // built apart across the line (as the other shaft's mount carries it), and how much longer the
+  // shaft has become between its joints (less than 0, shorter).
+  plungeAt(shafts: Shaft[], body: number) {
+    const shaft = shafts.find((sh) => sh.body === body)!;
+    const other = shafts.find((sh) => sh !== shaft)!;
+    const line = this.shaftAxis(shaft);
+    const end = shaft.near.clone().applyMatrix4(this.poses[shaft.body]);
+    const middle = other.near.clone().applyMatrix4(this.poses[other.body]);
+    const slid = middle.clone().sub(end).dot(line);
+    const beside = end.addScaledVector(line, slid);
+    const built = other.near.clone().sub(shaft.near);
+    const first = built.dot(shaft.axis);
+    built.addScaledVector(shaft.axis, -first).applyMatrix4(new Matrix4().extractRotation(this.poses[other.mount]));
+    return { shaft, other, line, beside, middle, built, longer: -shaft.away * (slid - first) };
+  }
+
+  // For each plunging end, its coupling and how much longer its shaft has become.
+  plunged(): { coupling: number; longer: number }[] {
+    return this.couplings.flatMap(({ shafts, plunges }, coupling) => (plunges ? [{ coupling, longer: this.plungeAt(shafts, plunges.body).longer }] : []));
+  }
+
+  // The shafts that stand further along themselves than their axles' holes give (see
+  // Coupling.plunges), added to `past`: for each end part, the most it is past. Nothing stops them
+  // there; the check records it.
+  notePlunged(past: Map<number, number>) {
+    for (const { coupling, longer } of this.plunged()) {
+      const room = this.couplings[coupling].plunges!;
+      const over = Math.max(longer - room.longer, -longer - room.shorter);
+      if (over > PLUNGE_HAIR) past.set(room.part, Math.max(past.get(room.part) ?? 0, over));
+    }
   }
 
   // A shaft's axis now (the joint it turns on, or for a floating shaft its own axis), in model
@@ -1877,6 +1963,63 @@ export class Kinematics {
     return steering.has(grabbed) || [...this.gearedTo(grabbed, true)].some((b) => steering.has(b)) || this.mech.treads.some((t) => t.body === grabbed);
   }
 
+  // Whether a drag of `grabbed` works the steering: one of the bodies it turns through gears (see
+  // gearedTo) is a steering body, or works one through links (see linkedToSteering). Asked for the steering
+  // kept still (see leastTiers) and its input held in a roll (see steeringInput), not for a steered tyre's
+  // pivoting on the ground (dragSteers goes by gears alone): pivoting for the 42122 Jeep Wrangler's knob,
+  // whose steering goes only on play, its hubs turned 0.21 for each radian of the knob, not 0.95.
+  private worksSteering(grabbed: number, steering: Set<number>): boolean {
+    return [...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && steering.has(b)) || this.linkedToSteering(grabbed, steering);
+  }
+
+  // Whether a body `grabbed` turns through gears works a steering body through links alone, and turning
+  // `grabbed` turns the steering when nothing keeps it still. A link: a body with no gear and no tyre,
+  // joined to just two others, neither of them a frame. The 42022 Hot Rod's knob turns a short arm through
+  // its gears, whose steering link (p61) pushes an arm on the knuckle: taken for a drag that leaves the
+  // steering alone, the steering was kept still (see leastTiers), and the arm on the knuckle, free on its
+  // pin, swung 4.8 radians for each of the knob's, taking the link into the chassis: the knob's Play stalled
+  // on its first frame in 59 starts of 120. The motion is asked because a chain of links alone also joins
+  // what steers nothing: the 42004's exhaust stack to its articulated frame, the 8270's outriggers.
+  // Not from a wheel, which rolls. Asked once for each body (see linkAsked), lifted or not as this is.
+  linkedToSteering(grabbed: number, steering: Set<number>): boolean {
+    const known = this.linkAsked.get(grabbed);
+    if (known !== undefined) return known;
+    const { joints, treads, gears } = this.mech;
+    const tyred = new Set(treads.map((t) => t.body));
+    const geared = this.gearedTo(grabbed, true);
+    const gearOn = new Set(gears.map((g) => g.body));
+    const standing = new Set([0, ...this.frames]);
+    const joined = (b: number) => new Set(joints.flatMap((j) => (j.bodyA === b ? [j.bodyB] : j.bodyB === b ? [j.bodyA] : [])));
+    const link = (b: number) => !geared.has(b) && !steering.has(b) && !standing.has(b) && !tyred.has(b) && !gearOn.has(b) && joined(b).size === 2;
+    const chained = () => {
+      for (const start of geared) {
+        if (standing.has(start) || tyred.has(start)) continue;
+        for (const first of joined(start)) {
+          let [from, at] = [start, first];
+          for (let n = 0; n < this.bodyCount && link(at); n++) [from, at] = [at, [...joined(at)].find((o) => o !== from)!];
+          if (from !== start && steering.has(at)) return true;
+        }
+      }
+      return false;
+    };
+    const turnsIt = () => {
+      const joint = this.parentLink(grabbed)?.joint;
+      if (joint === undefined) return false;
+      const kin = new Kinematics(this.mech, this.options);
+      kin.keptSteering = new Set();
+      kin.linkAsked.set(grabbed, false);
+      kin.holdWhatTheDragDoesntNeed(grabbed, () => kin.jointMotion(joint) !== null, joint);
+      const z = kin.jointMotion(joint);
+      const turned = z ? Math.abs(kin.jointRate(z, joint)) : 0;
+      return turned > 0 && [...steering].some((b) => this.parentJoint[b] >= 0 && Math.abs(kin.jointRate(z!, this.parentJoint[b])) > LINK_STEERS * turned);
+    };
+    const works = steering.size > 0 && !steering.has(grabbed) && !tyred.has(grabbed) && chained() && turnsIt();
+    this.linkAsked.set(grabbed, works);
+    return works;
+  }
+  // What linkedToSteering answered, for each body asked.
+  private linkAsked = new Map<number, boolean>();
+
   // A drag's steps that pivot a steered tyre on the ground about its steering axis (see
   // steeringPivot and tyres.ts): the most its contact was carried sideways and up or down, in LDU
   // for each radian of the dragged joint, and the tyre. The function check stores it with the
@@ -2523,7 +2666,7 @@ export class Kinematics {
   steeringInput(grabbed: number): number[] {
     const steering = this.steeringBodies();
     const driven = this.gearedTo(grabbed, true);
-    if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
+    if (this.worksSteering(grabbed, steering)) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
     const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b);
     const seeds = new Set(steering);
@@ -5000,12 +5143,12 @@ export class Kinematics {
     const raw: Partial<NullSpaces> = {};
     if (free.length === 0) {
       const out = this.freeMotionsOf(rows, sideways, travel, lift, rise, springs, frameStill, q, known, raw, far);
-      if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+      if (keep && (known || cleanNulls(raw as NullSpaces, rows, springs, frameStill))) this.nullKeep(key, tied, raw as NullSpaces, !!known);
       return out;
     }
     const on = (list: number[][]) => list.map((row) => tied.map((c) => row[c]));
     const [usual, suspension] = this.freeMotionsOf(on(rows), on(sideways), on(travel), on(lift), on(rise), on(springs), on(frameStill), tied.length, known, raw, on(far));
-    if (keep) this.nullKeep(key, tied, raw as NullSpaces, !!known);
+    if (keep && (known || cleanNulls(raw as NullSpaces, on(rows), on(springs), on(frameStill)))) this.nullKeep(key, tied, raw as NullSpaces, !!known);
     const back = (z: number[]) => {
       const out = new Array(q).fill(0);
       tied.forEach((c, i) => (out[c] = z[i]));
@@ -7872,7 +8015,7 @@ export class Kinematics {
     // function has it stay. A drag about the upright (the 42053's slewing, which turns all its
     // tyres round together) still keeps it.
     const rocks = steers && this.options.lifted && this.drag.steering!.has(grabbed) && Math.abs(axisOf(this.mech.joints[joint].from, this.mech.joints[joint].to).transformDirection(this.poses[this.mech.joints[joint].bodyA]).dot(DOWN)) < LEVEL_AXIS;
-    const keepSteering = steers && !rocks && (grabbed < 0 || ![...this.gearedTo(grabbed, true)].some((b) => b !== grabbed && this.drag.steering!.has(b)));
+    const keepSteering = steers && !rocks && !this.worksSteering(grabbed, this.drag.steering!);
     const steeringBodies = keepSteering ? [...this.drag.steering!].filter((b) => b !== grabbed && this.parentJoint[b] >= 0) : [];
     // Each by its joint's turning, but a body that turns on a shaft, on the shaft's own line, by its
     // own turning about that line against what the shaft turns in (its housing): as the hand holds
