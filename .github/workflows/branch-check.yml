@@ -4,6 +4,7 @@
 # taking the Mac's memory pool, and several branches can be checked at once.
 #
 # A set whose check can't have changed since its record was made is left out (the check's own --skip).
+# For that it needs the readings the record names, which data/readings keeps (npm run readings).
 # So a branch that changes one set's list or errata checks that set, and one that changes the solver
 # checks them all. To check every set whatever changed, put "[check all]" in the message of the last
 # commit pushed, or run it by hand (once this file is on main):
@@ -133,13 +134,16 @@ jobs:
         shell: bash
         env:
           SETS: ${{ matrix.sets }}
+          KINEBRICK_READINGS: data/readings
           SKIP: ${{ !(github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check all]')) && '--skip' || '' }}
-        # Each share keeps its own sets' records and its log, whether or not a set failed.
+        # Each share keeps its own sets' records, the readings made anew and its log, whether or not a
+        # set failed.
         run: |
           mkdir records
           code=0
           npm run -s functions -- $SETS $SKIP --jobs 4 --limit 60 2>&1 | tee "records/share-${{ matrix.share }}.log" || code=$?
           for set in $SETS; do cp "data/sets/$set.json" records/; done
+          git ls-files --others data/readings | xargs -r cp -t records/
           exit $code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ !cancelled() }}
