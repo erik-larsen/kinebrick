@@ -5842,6 +5842,7 @@ export class Kinematics {
       gripped: this.gripped,
       stepByTiers: this.stepByTiers,
       endReached: this.endReached,
+      moving: this.moving,
       scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as const,
       drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
       piece: this.piece ? { most: this.piece.most, turnHeld: new Set(this.piece.turnHeld) } : null,
@@ -5851,6 +5852,9 @@ export class Kinematics {
   private restoreStepState(s: ReturnType<Kinematics['stepState']>) {
     this.restore(s.state);
     [this.deadPoint, this.lastStep, this.onPlay, this.aheadKept, this.played, this.gripped, this.stepByTiers, this.endReached] = [s.deadPoint, s.lastStep, s.onPlay, s.aheadKept, s.played, s.gripped, s.stepByTiers, s.endReached];
+    // The drag is as much under way as it was (restore clears it): a turn taken again from here closes
+    // in on a contact within its first step.
+    this.moving = s.moving;
     [this.scrubNeeded, this.leastScrub, this.slipRows] = s.scrub;
     Object.assign(this.drag, { ...s.drag, held: new Set(s.drag.held), heldToFrame: new Set(s.drag.heldToFrame) });
     if (this.piece && s.piece) this.piece = { most: s.piece.most, turnHeld: new Set(s.piece.turnHeld) };

@@ -52,6 +52,33 @@ describe('the working set where the frame moves', () => {
 // moving as the viewer's motor pushes a part (runPush in interaction.ts: its holds, then steps of
 // 1 LDU, each aimed the way its hinge now carries the point), goes on the set after its first two
 // steps and ends where the same push in full ends.
+// A turn on the set that ends short is undone and taken again in full, from a drag still under way: a
+// contact within its first step is closed in on by halves, as it is without the set. The undoing forgot
+// that the drag was under way (see Kinematics.moving), and the turn ended where it began: the 42076's
+// function 2 read 0.33 rad where it meets p177 at 0.36.
+describe('a turn on the set, taken again in full', () => {
+  const truck = 'omr/9397-1 Logging Truck.mpd';
+  it.skipIf(!existsSync(truck))('closes in on what stops it, as it does without the set', async () => {
+    const loaded = await loadModel(truck, true);
+    const body = loaded.mech.bodyOf[1450];
+    const met = (workingSet: boolean) => {
+      const kin = new Kinematics(loaded.mech, { workingSet });
+      kin.scrub = loaded.kin.scrub;
+      const joint = kin.parentLink(body)!.joint;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      for (let i = 0; i < 4; i++) expect(kin.turnJoint(joint, 0.05)).toBeCloseTo(0.05, 9);
+      const begun = kin.jointAngles[joint];
+      Kinematics.wsShared.small = 0;
+      const turned = kin.turnJoint(joint, 0.05, () => Math.abs(kin.jointAngles[joint] - begun) < 0.01);
+      return { turned, back: kin.wsStats.fallback.short };
+    };
+    const set = met(true);
+    expect(set.back).toBeGreaterThan(0); // it was taken again
+    expect(set.turned).toBeGreaterThan(0.005);
+    expect(set.turned).toBeCloseTo(met(false).turned, 6);
+  }, 300_000);
+});
+
 describe('a push on the working set', () => {
   const porsche = 'omr/42056-1 Porsche 911 GT3 RS.mpd';
   const pushed = async (wsPush: boolean) => {
