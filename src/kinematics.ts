@@ -2296,6 +2296,7 @@ export class Kinematics {
   // Two parts that have gone past the end of their travel, or null if none have: a slide
   // joint slid past either end (a plate run off its row of tiles), or a gear run off the end of
   // a rack's teeth.
+  // A settling step doesn't count a slide that was past its end before it and is no further now (see pastBefore).
   atLimit(): [number, number] | null {
     for (let j = 0; j < this.mech.joints.length; j++) {
       const { range, sliding, turnStops, stopParts } = this.mech.joints[j];
@@ -2306,7 +2307,7 @@ export class Kinematics {
       }
       if (!range || !sliding) continue;
       const offset = this.slideOffset(j);
-      if (offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) return sliding;
+      if ((offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) && !this.noFurther(j)) return sliding;
     }
     // A gear on a rack (or on a row of racks): where it touches must be within the teeth of
     // one of them.
@@ -5810,20 +5811,66 @@ export class Kinematics {
   // The targets (by key) the settling's working set was made with (see targetStep).
   private settleKeys: Set<string> | null = null;
 
+  // A slide a step carries past its end is held there, as a drag holds it (see endHeld), and the step
+  // chosen again; where none is left so, the step goes as far as the slide lets it. Refused for it, the
+  // 42037 Formula Off-Roader on the ground stood with its front springs a third of their way out: the
+  // axles its front arms turn on have 1 LDU of end play, and the springs' way home took one past it. A
+  // slide past its end already (a spring the drag drew out a hair too far) stops only a step that takes
+  // it further: any step was refused before, also the one that brought it back.
   private targetStepWhole(targets: Target[], allowed?: () => boolean): boolean {
-    const exact = this.targetMotion(targets);
-    const play = exact ? null : this.returnOnPlay(targets);
-    if (!exact && !play) return false;
-    for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
+    const driven = new Set(targets.map((t) => (t.key?.startsWith('j') ? Number(t.key.slice(1)) : -1)));
+    const heldWas = this.endHeld;
+    this.endHeld = new Set();
+    this.pastBefore = new Map(this.slidesPastEnds().map((j) => [j, this.pastEnd(j)]));
+    try {
+      let first: { exact: number[] | null; play: Return | null } | null = null;
+      for (;;) {
+        const exact = this.targetMotion(targets);
+        const play = exact ? null : this.returnOnPlay(targets);
+        if (!exact && !play) break;
+        first ??= { exact, play };
+        const past = this.targetShares(exact, play, 1, allowed);
+        if (past === true) return true;
+        const out = past.filter((j) => !driven.has(j) && !this.endHeld.has(j));
+        if (!out.length) return this.targetShares(exact, play, 4, allowed, 0.5) === true;
+        for (const j of out) this.endHeld.add(j);
+      }
+      this.endHeld = new Set();
+      return first !== null && this.targetShares(first.exact, first.play, 4, allowed, 0.5) === true;
+    } finally {
+      this.endHeld = heldWas;
+      this.pastBefore = null;
+    }
+  }
+  // Each slide past its end as the settling's step began, and by how far (see targetStepWhole).
+  private pastBefore: Map<number, number> | null = null;
+  // How far a slide is past the nearer end of its travel, in LDU (negative within it).
+  private pastEnd(joint: number): number {
+    const [from, to] = this.mech.joints[joint].range!;
+    const offset = this.slideOffset(joint);
+    return Math.max(from - offset, offset - to);
+  }
+  // Whether a slide past its end was so as the settling's step began, and is no further past it now.
+  private noFurther(joint: number): boolean {
+    const was = this.pastBefore?.get(joint);
+    return was !== undefined && this.pastEnd(joint) <= was + LIMIT_TOLERANCE;
+  }
+
+  // A target's motion taken whole or in smaller shares, from `share` halved until `tries` are done (the
+  // whole one counts as the first): true where one went, else the slides the last took past their ends.
+  private targetShares(exact: number[] | null, play: Return | null, tries: number, allowed?: () => boolean, share = 1): true | number[] {
+    let past: number[] = [];
+    for (let n = share === 1 ? 0 : 1; n < tries; n++, share /= 2) {
       const state = this.snapshot();
       const went = play ? this.stepOnPlay(play, share) : (this.advance(exact!, share), true);
+      past = this.slidesPastEnds().filter((j) => !this.noFurther(j));
       if (went && this.atLimit() === null && (!allowed || allowed())) {
         if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
         return true;
       }
       this.restore(state);
     }
-    return false;
+    return past;
   }
 
   // A step of a spring's return on play (see returnOnPlay): whether it went, every loop within its play.

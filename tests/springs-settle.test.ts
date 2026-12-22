@@ -107,4 +107,26 @@ describe('springs come back past a hair in the drawing', () => {
     const exact = (j: number) => kin.targetMotion([{ row: kin.slideRow(mech.joints[j]), rate: -1, weight: 1, key: `j${j}` }]) !== null;
     expect(springs.map(exact)).toEqual([true, true, true, true]);
   }, 120000);
+
+  // Dragged by hand, a front arm (p58, p72) brings all four springs along on the ground, the one across
+  // from it drawn out to its end, and the axles the arms turn on slide in their 1 LDU of end play. The
+  // springs' way home was refused where it took such an axle past its end, or while a spring stood past
+  // its own: the truck stayed with its springs up to 5.7 LDU in (22 December 2026).
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(truck))("the 42037's springs come home after a front arm is dragged, also with a slide at or past its end", async () => {
+    const { mech, kin: built } = await loadModel(truck, true);
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    for (const lifted of [true, false]) for (const part of [58, 72]) for (const way of [1, -1]) {
+      const kin = new Kinematics(mech, { lifted });
+      kin.scrub = built.scrub;
+      const body = mech.bodyOf[part];
+      const joint = kin.parentLink(body)!.joint;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      for (let i = 0; i < 10; i++) if (!kin.turnJoint(joint, way * 0.02)) break;
+      kin.letGoAfterDrag();
+      const off = () => Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
+      expect(off()).toBeGreaterThan(1);
+      for (let i = 0; i < 300; i++) if (!kin.settleStep(1 / 30, () => kin.atLimit() === null)) break;
+      expect(off(), `p${part} ${way} ${lifted ? 'lifted' : 'on the ground'}`).toBeLessThan(0.05);
+    }
+  }, 120000);
 });
