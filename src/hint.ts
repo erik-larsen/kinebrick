@@ -17,6 +17,10 @@ const MOVING = 1e-4;
 // must have gone to count (see wentAlong).
 const WHEEL_TURN = 0.01;
 const WHEEL_WENT = 1e-6;
+// The most the search may have taken, in ms, for such a turn to follow it: the turn takes one to six
+// times as long. On the 8110 the search takes about 2 seconds and the turn 10, for 4 bodies more
+// beside 28: there the search's answer is given.
+const WHEEL_SEARCH = 400;
 
 // Of the bodies of `body`'s own model, those that go along with a drag of it. `moved` gives the
 // bodies that move against another body, or against the ground (null). Counted against the ground
@@ -44,6 +48,7 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<num
   const rolls = kin.contactTreads.length > 0 && !kin.options.lifted && body === kin.standingBody(0);
   if (!link || rolls || kin.isFrozen(body)) return new Set();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+  const start = performance.now();
   const putSlidesBack = letGoOwnSlides(mech, body);
   try {
     holdPawls(kin, stepsWorked(kin, body));
@@ -59,7 +64,7 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<num
     // A wheel on the ground (or a sprocket of a track on it) is turned a little and put back: which way its drive train goes is
     // chosen only in the turn's first step (see Options.freeParts). By the motion alone, the 956's gear
     // lever stood still, where a turn of a rear wheel carries it round with the shaft it rides on.
-    if (kin['wheelTurned'](link.joint)) {
+    if (kin['wheelTurned'](link.joint) && performance.now() - start < WHEEL_SEARCH) {
       const was = kin.snapshot();
       const from = kin.poses.map((pose) => pose.clone());
       const turned = kin.turnJoint(link.joint, WHEEL_TURN) || kin.turnJoint(link.joint, -WHEEL_TURN);
