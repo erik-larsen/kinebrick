@@ -91,15 +91,23 @@
       {
         "does": "The rear wheels ride on their own suspension arms with shock absorbers.",
         "mechanisms": [
-          "double-wishbone: rear",
-          "spring: suspension"
+          "double-wishbone: rear"
         ],
-        "source": "inferred: steps 9-25 build arms and two shock absorbers around the rear hubs; the book doesn't show them moving and it isn't clear whether the arms are meant to swing",
+        "source": "book: steps 7 to 14, pages 15 to 19 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6355017.pdf#page=15), build two pairs of arms on each side, the hub carriers and the two shock absorbers; the book does not show them moving",
         "control": [
-          "p44 42125 - 92909",
-          "p50 42125 - 92909"
+          "p43 11950",
+          "p49 11950"
         ],
-        "note": "Unsure whether the rear has working suspension; see the report."
+        "note": "each side is worked at its hub carrier: its arms must swing against the frame and its shock absorber must shorten. lifted: the text has the wheel ride on its arms, so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "moves": [
+          "p33 32524",
+          "p34 32524",
+          "p54 4254 against p3050 4255",
+          "p35 32524",
+          "p36 32524",
+          "p57 4254 against p3052 4255"
+        ],
+        "lifted": true
       },
       {
         "does": "The two doors swing up and forward on hinges at their front edges (butterfly doors).",
@@ -131,10 +139,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "d3d0c3cc3",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 144,
+    "date": "2026-12-22",
+    "seconds": 70,
     "counts": {
       "works": 6,
       "partly": 1,
@@ -295,7 +303,7 @@
             1.29
           ]
         ],
-        "seconds": 13.6
+        "seconds": 6.8
       },
       {
         "result": "works",
@@ -411,7 +419,7 @@
             "p181 2851 against p150 2850b"
           ]
         ],
-        "seconds": 34.8
+        "seconds": 15.9
       },
       {
         "result": "works",
@@ -453,7 +461,7 @@
             ]
           ]
         ],
-        "seconds": 4.4
+        "seconds": 2.5
       },
       {
         "result": "partly",
@@ -654,7 +662,7 @@
             0.3
           ]
         ],
-        "seconds": 14
+        "seconds": 6.5
       },
       {
         "result": "skipped",
@@ -664,67 +672,174 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.31,
+            -0.01
           ],
           [
-            1.5,
-            -1.5
+            0.01,
+            -0.31
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p33 32524": [
+              1,
+              60
+            ],
+            "p34 32524": [
+              1,
+              60
+            ],
+            "p54 4254 against p3050 4255": [
+              0.00000109,
+              68.1
+            ],
+            "p35 32524": [
+              0,
+              0
+            ],
+            "p36 32524": [
+              0,
+              0
+            ],
+            "p57 4254 against p3052 4255": [
+              0,
+              0
+            ]
+          },
+          {
+            "p33 32524": [
+              0,
+              0
+            ],
+            "p34 32524": [
+              0,
+              0
+            ],
+            "p54 4254 against p3050 4255": [
+              0,
+              0
+            ],
+            "p35 32524": [
+              1,
+              60
+            ],
+            "p36 32524": [
+              1,
+              60
+            ],
+            "p57 4254 against p3052 4255": [
+              0.0000015,
+              68.1
+            ]
+          }
         ],
         "back": [
           [
             [
-              0.14,
-              0.06
+              0,
+              0
             ],
             [
-              0.15,
-              0.06
+              0,
+              0
             ]
           ],
           [
             [
-              0.15,
-              0.06
+              0,
+              0
             ],
             [
-              0.14,
-              0.06
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.02,
-              0.06
+              0,
+              0
             ],
             [
-              0.02,
-              0.06
+              0,
+              0
             ]
           ],
           [
             [
-              0.02,
-              0.06
+              0,
+              0
             ],
             [
-              0.02,
-              0.06
+              0,
+              0
             ]
           ]
         ],
-        "movedBy": [
-          [],
-          []
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "seconds": 34.2
+        "pushed": [
+          true,
+          true
+        ],
+        "freed": 8,
+        "movedBy": [
+          [
+            "p33 32524",
+            "p34 32524",
+            "p54 4254 against p3050 4255"
+          ],
+          [
+            "p35 32524",
+            "p36 32524",
+            "p57 4254 against p3052 4255"
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p41 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p42 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p47 42125 - 42924",
+            "for": "p35 32524"
+          },
+          {
+            "pin": "p48 42125 - 42924",
+            "for": "p35 32524"
+          },
+          {
+            "pin": "p53 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p55 42125 - 42924",
+            "for": "p43 11950"
+          },
+          {
+            "pin": "p56 42125 - 42924",
+            "for": "p35 32524"
+          },
+          {
+            "pin": "p58 42125 - 42924",
+            "for": "p35 32524"
+          }
+        ],
+        "seconds": 18.6
       },
       {
         "result": "works",
@@ -838,7 +953,7 @@
             0.02
           ]
         ],
-        "seconds": 8
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -904,16 +1019,16 @@
           [],
           []
         ],
-        "seconds": 30.3
+        "seconds": 13.4
       }
     ],
-    "peak": 1252,
+    "peak": 1165,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "836adec294fc19569a3e2c65d463d6925b13a6641fb2452fedcc906b62b342eb"
+      "readings": "e846d0a82f5f0a8427c69c4b1295b5691a31787b13c4ab00c6db75c30d557cb1"
     }
   }
 }
