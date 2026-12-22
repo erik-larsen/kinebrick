@@ -48,6 +48,7 @@ export { acrossDirections, nullSpace };
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
 const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, tyres, rails, loops, strings];
 
+const OTHER_TRAIN_ROLLS = 0.001; // a wheel of another train turning this fast (for each radian of the control's) rolls it (see otherTrainRolls)
 const RAIL_TOLERANCE = 4; // on a train layout (see findGround): GROUND_TOLERANCE elsewhere
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
@@ -7625,6 +7626,32 @@ export class Kinematics {
     return true;
   }
 
+  // On a track, whether a motion that turns `joint` rolls a train, or cars left standing, that no chain
+  // of joints links to it: then the bodies not linked to it, else null. Nothing here lets one train
+  // drive another, so no such motion is real. Where the train nearly jams on its own rails, the free
+  // motions hold a false one: the other train rolling, which costs nothing, with a hair of this
+  // train's own motion in it; scaled up until the joint turns as asked, it sent the test layout's
+  // standing cars 115 LDU along their track in one step, 167 times as fast as the train that came
+  // round to them. (The check for wild rates leaves a track's wheels out: see trainWheelBodies.)
+  private otherTrainRolls(motion: number[], joint: number, basis: number[][], rateOf: (z: number[], i: number) => number): number[] | null {
+    if (!this.mech.track || !this.mech.riders?.length) return null;
+    const lead = (this.jointGroups ??= this.groupsByJoints());
+    const { bodyA, bodyB } = this.mech.joints[joint];
+    const own = lead[bodyA === 0 ? bodyB : bodyA];
+    const rolls = this.mech.riders.some((r) => {
+      const wheel = lead[r.body] === own ? -1 : this.mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === r.body || j.bodyB === r.body));
+      return wheel >= 0 && Math.abs(this.basisJointRate(motion, wheel, basis, rateOf)) > OTHER_TRAIN_ROLLS;
+    });
+    return rolls ? lead.flatMap((g, b) => (b > 0 && g !== own ? [b] : [])) : null;
+  }
+  private groupsByJoints(): number[] {
+    const lead = this.mech.bodies.map((_, i) => i);
+    const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
+    for (const j of this.mech.joints) if (j.bodyA !== 0 && j.bodyB !== 0) lead[find(j.bodyA)] = find(j.bodyB);
+    return lead.map((_, i) => find(i));
+  }
+  private jointGroups?: number[]; // for each body, the lead of the bodies joints link it to (see otherTrainRolls)
+
   private jointMotionNearOrigin(joint: number, play: boolean): number[] | null {
     // Chosen in the tree basis's coordinates (see freeMotionsInBasis), each motion's bodies'
     // turning read off the basis's rows as they're needed, and only the motion chosen turned
@@ -7683,8 +7710,15 @@ export class Kinematics {
     else {
       const gripped = this.gripped;
       this.gripped = false;
-      const plainChoices = this.motionChoices(joint, usual, rate, size, tiers);
-      choices = { plain: plainChoices, any: suspension.length ? this.motionChoices(joint, orthonormalize([...usual, ...suspension]), rate, size, tiers) : plainChoices };
+      const choose = (motions: number[][]) => {
+        const chosen = this.motionChoices(joint, motions, rate, size, tiers);
+        const others = chosen.motion ? this.otherTrainRolls(chosen.motion, joint, basis, rateOf) : null;
+        if (!others) return chosen;
+        const rows = others.map((b) => basis.slice(6 * b, 6 * b + 6)).flat();
+        return this.motionChoices(joint, orthonormalize(mixes(motions, nullSpace(dotsWith(rows, motions), motions.length))), rate, size, tiers);
+      };
+      const plainChoices = choose(usual);
+      choices = { plain: plainChoices, any: suspension.length ? choose(orthonormalize([...usual, ...suspension])) : plainChoices };
       const found = { scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as [number | null, number, number[][]], gripped: this.gripped };
       this.gripped = gripped || found.gripped;
       // Compared only where a reuse would have taken the search (see above): one that chose the
