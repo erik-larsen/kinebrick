@@ -73,13 +73,12 @@
         "source": "book: book 2 page 33 (arrows show the knob turning and the canopy front lifting) and page 55 (bottom right)",
         "control": "p354 32270",
         "moves": [
-          "p352 4716",
-          "p348 3647",
-          "p381 32525",
+          "p352 4716 against p72 32278",
+          "p348 3647 against p72 32278",
+          "p381 32525 against p72 32278",
           "p390 32140 against p72 32278"
         ],
         "stays": [
-          "p72 32278",
           "p315 41239 against p72 32278"
         ]
       },
@@ -117,14 +116,12 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "ef7626ff4",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 17,
+    "date": "2026-12-22",
+    "seconds": 9,
     "counts": {
-      "works": 4,
-      "partly": 1
+      "works": 5
     },
     "loose": [
       "p421 9394 - ls50",
@@ -258,7 +255,7 @@
             1.4
           ]
         ],
-        "seconds": 3.7
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -348,40 +345,33 @@
             0.17
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.06,
             -0.7
           ]
         ],
-        "moved": [
-          "p72 32278"
-        ],
         "rates": [
           {
-            "p352 4716": [
-              1.02,
-              37.7
+            "p352 4716 against p72 32278": [
+              1,
+              2.71e-12
             ],
-            "p348 3647": [
-              0.314,
-              40.7
+            "p348 3647 against p72 32278": [
+              0.125,
+              2.77e-12
             ],
-            "p381 32525": [
-              0.186,
-              18.6
+            "p381 32525 against p72 32278": [
+              0.00331,
+              7.52
             ],
             "p390 32140 against p72 32278": [
               0.189,
               11.3
-            ],
-            "p72 32278": [
-              0.189,
-              88.6
             ],
             "p315 41239 against p72 32278": [
               6.02e-8,
@@ -419,11 +409,6 @@
             "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "stay-forced",
-        "detail": "p72 32278",
         "collisionStops": [
           [
             0,
@@ -442,7 +427,7 @@
             0.7
           ]
         ],
-        "seconds": 4
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -535,7 +520,7 @@
             0.5
           ]
         ],
-        "seconds": 2
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -627,16 +612,16 @@
           [],
           []
         ],
-        "seconds": 3
+        "seconds": 2.1
       }
     ],
-    "peak": 801,
+    "peak": 799,
     "replay": {
       "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "bbf680b8f797f5d58f4dbe7cc56fd2450da575041abdddffc0d8a2106ece4217"
+      "readings": "b8237890f990cde0bc63112e8e1440479e64d995c01ab36450fd3868d2ece79f"
     }
   }
 }
