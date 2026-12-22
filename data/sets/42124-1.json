@@ -142,14 +142,14 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 12,
+    "date": "2026-12-22",
+    "seconds": 7,
     "counts": {
       "no": 1,
-      "works": 5,
-      "skipped": 2
+      "works": 6,
+      "partly": 1
     },
     "loose": [
       "p1 23816c01",
@@ -242,7 +242,7 @@
             0
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -296,7 +296,7 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -338,7 +338,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -436,11 +436,72 @@
             "p343 15460"
           ]
         ],
-        "seconds": 1.8
+        "seconds": 0.9
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p359 4254 against p983 4255": 0,
+          "p361 4254 against p985 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p359 4254 against p983 4255",
+            "opening": 0,
+            "joint": "p326 42124 - 31794 and p347 15461"
+          },
+          {
+            "shock": "p361 4254 against p985 4255",
+            "opening": 0,
+            "joint": "p264 59426 and p355 42124 - 44874"
+          }
+        ],
+        "why": [
+          "p359 4254 against p983 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p326 42124 - 31794 and p347 15461",
+          "p361 4254 against p985 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p264 59426 and p355 42124 - 44874"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p359 4254 against p983 4255",
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -492,11 +553,41 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            10,
+            0
+          ]
+        ],
+        "springs": {
+          "p423 4254 against p987 4255": 0.53,
+          "p440 4254 against p989 4255": 0.53
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -562,16 +653,16 @@
           [],
           []
         ],
-        "seconds": 3.9
+        "seconds": 2.4
       }
     ],
-    "peak": 616,
+    "peak": 657,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0c31d721f13e3c3922a446ccd894eb0a8051a25e3d8de1b267a3621481c053cc"
+      "readings": "40af3e5357815305304504096c36d82dfb50dd14dbd5f464de354693174b2604"
     }
   }
 }

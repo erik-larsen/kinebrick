@@ -102,14 +102,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "5d0a5a0e9",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 6,
+    "date": "2026-12-22",
+    "seconds": 3,
     "counts": {
       "no": 1,
-      "works": 3,
-      "skipped": 1
+      "works": 4
     },
     "loose": [],
     "functions": [
@@ -144,7 +143,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.1
+        "seconds": 0
       },
       {
         "result": "works",
@@ -280,11 +279,46 @@
             "p103 4255 against p104 4254"
           ]
         ],
-        "seconds": 1
+        "seconds": 0.5
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            22,
+            0
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "springs": {
+          "p106 4254 against p105 4255": 0.52,
+          "p104 4254 against p103 4255": 0.52
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.03,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.03,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -402,20 +436,20 @@
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 0.9
       },
       {
         "result": "works",
-        "seconds": 2.2
+        "seconds": 1
       }
     ],
-    "peak": 342,
+    "peak": 287,
     "replay": {
       "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e7307f8371e9a85a08df450d84e5b1fd81ed11b44ad7b46f9c2610fe7e59a5fb"
+      "readings": "4406d84848f025f89898204c649ab146b5ab994a22d0789d03040fd3c7abe5ee"
     }
   }
 }
