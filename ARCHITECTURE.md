@@ -565,6 +565,7 @@ Gears keep that rate steady, and linkages change it gently, except near a dead p
 - **After it:** the part comes back towards where it hung, as far as it's clear.
 - **On the way back** the parts retrace the way they came. Pushed over the top of what it met, a part hangs on its other side, and the drag back would take it round the wrong way.
 - **Not the part that is dragged**, nor one that clicks into places, nor a pawl on a lobe of the wheel it steps round.
+- **Once at a stop:** where nothing can give way, the search is some tens of collision tests. The drag remembers the place (`noWayHere`), so a hand that holds it at that stop does not start the search again at each frame. Where what is met does not hang, there is no search at all.
 
 `KINEBRICK_LOOP_PLAY=0` turns play as an amount off. Play is then a rate, as before: at most 1 LDU of opening for each radian the joint turns, and steps on it may leave the loops up to 0.1 LDU apart.
 
