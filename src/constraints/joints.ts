@@ -3,7 +3,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import type { Joint } from '../mechanism.ts';
 import type { Kinematics } from '../kinematics.ts';
-import { BodyRow, addPointVelocity, acrossDirections, axisOf, STUD, type Equations } from './equations.ts';
+import { BodyRow, addPointVelocity, acrossDirections, axisOf, pointOnB, STUD, type Equations } from './equations.ts';
 
 export function joints(solver: Kinematics, eq: Equations) {
   const { n, add, gaps, skipTree } = eq;
@@ -14,13 +14,15 @@ export function joints(solver: Kinematics, eq: Equations) {
   //   ball      the same at the ball's centre
   solver.mech.joints.forEach((joint, index) => {
     if (skipTree && solver.inTree(index)) return;
+    // (A joint made later holds nothing where its bodies were built, see setOnRails.)
+    if (joint.onB && solver.settingOnRails) return;
     const poseA = solver.poses[joint.bodyA];
     const c = joint.from.clone().applyMatrix4(poseA);
     const d = joint.kind === 'ball' ? new Vector3(0, 1, 0) : axisOf(joint.from, joint.to).transformDirection(poseA);
     // How far the joint has come apart, if it's not in the tree (else it can't have).
     const closesLoop = !solver.inTree(index);
     const loose = gaps && closesLoop;
-    const gap = loose ? joint.from.clone().applyMatrix4(solver.poses[joint.bodyB]).sub(c) : new Vector3();
+    const gap = loose ? pointOnB(joint).clone().applyMatrix4(solver.poses[joint.bodyB]).sub(c) : new Vector3();
     const twist = loose ? misalignment(solver, joint) : new Vector3();
 
     const pointRow = (dir: Vector3) => {
