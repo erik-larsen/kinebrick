@@ -108,6 +108,7 @@ import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
 import { digestOf } from './value-digest.ts';
 import { keepReadings, type Reading, sameReadings } from './readings.ts';
+import { standsWrong } from './standing.ts';
 
 const SETS_DIR = join('data', 'sets');
 // How far a control is turned each way (radians), or pushed (LDU) if it slides.
@@ -617,6 +618,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
   // The plunging shafts' ends past what their axles' holes give, over the function being checked (see Kinematics.notePlunged).
   const plungedPast = new Map<number, number>();
+  // Why the model, on the ground, doesn't stand as its file draws it, if so (see standing.ts).
+  const wrongStand = standsWrong(asLoaded.mech, asLoaded.kin, name);
   // An air-held slide (see Kinematics.airWhy) by its cylinder's part.
   const airCylinderName = (j: number) => {
     const { bodyA, bodyB } = mech.joints[j];
@@ -1376,6 +1379,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const checkOne = (fn: Fn, prior?: Checked): Checked => {
     const known = withoutChecking(fn);
     if (known) return known;
+    // On the ground, a model that doesn't stand as its file draws it says nothing about the function.
+    if (wrongStand && !fn.lifted) return { result: 'not checked', why: [wrongStand] };
     if (rigidRow(fn)) return causesOnly ? (prior ?? { result: 'not checked' }) : checkRigid(fn);
     lifted = fn.lifted === true;
     // With --causes, only a function that didn't work is looked at, and nothing is dragged.
