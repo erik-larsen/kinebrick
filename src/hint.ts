@@ -149,21 +149,25 @@ export function revive(x: any): any {
 // Kinematics.keepSteeringParts), or null where it finds its own.
 export type HintQuestion = { body: number; grab: Vector3; state: KinematicsState; frozen: number[]; scrub: number; options: Options; steering: number[] | null };
 export type HintAnswer = { moves: Set<number>; ms: number };
-type Helper = { postMessage: (message: any) => void; onmessage: ((e: MessageEvent) => void) | null; onerror: ((e: any) => void) | null };
+type Helper = { postMessage: (message: any) => void; terminate: () => void; onmessage: ((e: MessageEvent) => void) | null; onerror: ((e: any) => void) | null };
 
 // An answer that takes the helper longer than this comes too late to be a hint, in ms; after
 // SLOW_ANSWERS of them, no more is asked for this model.
 export const SLOW_ANSWER = 2000;
 export const SLOW_ANSWERS = 3;
+// How long after its last answer the helper is stopped, in ms, to give its memory back (about 500 MB
+// on the 8110). The next question starts it again.
+export const HELPER_IDLE = 60_000;
 
 // The page's side of the helper: one question at a time, and of those that come meanwhile only the
-// latest waits. The helper is started at the first question.
+// latest waits. The helper is started at the first question, and again at the first after a stop.
 export class HintAsker {
   private helper: Helper | null = null;
   private sent: Mechanism | null = null; // the mechanism the helper has
   private asked: { mech: Mechanism; when: string; body: number } | null = null;
   private waiting: { body: number; grab: Vector3 } | null = null;
   private slow = 0;
+  private idle: ReturnType<typeof setTimeout> | undefined;
   stopped = false; // no more is asked: its answers were too slow, or it failed
   private start: () => Helper;
   private now: () => { kin: Kinematics; steering: number[] | null };
@@ -187,6 +191,7 @@ export class HintAsker {
     }
     const { kin, steering } = this.now();
     if (this.carried.of(kin).has(body)) return;
+    clearTimeout(this.idle);
     try {
       if (!this.helper) {
         this.helper = this.start();
@@ -213,12 +218,21 @@ export class HintAsker {
     this.stopped = true;
     this.asked = null;
     this.waiting = null;
+    this.stopHelper();
+  }
+
+  private stopHelper() {
+    clearTimeout(this.idle);
+    this.helper?.terminate();
+    this.helper = null;
+    this.sent = null;
   }
 
   private answer({ moves, ms }: HintAnswer) {
     const { asked } = this;
     this.asked = null;
     if (!asked) return;
+    this.idle = setTimeout(() => this.stopHelper(), HELPER_IDLE);
     const { kin } = this.now();
     // An answer for a mechanism since read afresh, or for other parts frozen, is let go; and one a
     // drag has given meanwhile stays.

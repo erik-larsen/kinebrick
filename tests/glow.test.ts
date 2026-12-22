@@ -4,14 +4,15 @@
 // bodies its first step moved, see src/interaction.ts) glows more faintly; a loop's links glow as
 // one. Without the feel, the glow is as before: the part brightly, the rest of its body faintly.
 import { describe, expect, it } from 'vitest';
-import { BoxGeometry, Mesh, MeshStandardMaterial, Object3D } from 'three';
-import { Appearance } from '../src/appearance.ts';
+import { readdirSync, readFileSync } from 'node:fs';
+import { BoxGeometry, Color, Mesh, MeshStandardMaterial, Object3D } from 'three';
+import { Appearance, glowOn } from '../src/appearance.ts';
 
 // Eight parts: 0 and 1 the frame; 2 and 3 a door on a hinge (body 1); 4 a gear on the door's far
 // side, carried by it (body 2); 5 a part of another body (3), which the door's drag leaves still;
 // 6 and 7 two links of a chain round the gear's body.
 function scene(hints = true) {
-  const plain = new MeshStandardMaterial();
+  const plain = new MeshStandardMaterial({ color: 0x1b2a34 }); // black, as LDraw draws it
   const parts = Array.from({ length: 8 }, () => new Object3D().add(new Mesh(new BoxGeometry(), plain)));
   const mech = { bodies: [{ name: 'frame' }, { name: 'door' }, { name: 'gear' }, { name: 'other' }], bodyOf: [0, 0, 1, 1, 2, 3, 2, 0], loose: [], loops: [{ links: [6, 7], wheels: [{ body: 2 }] }] };
   const appearance = new Appearance(parts, mech as never, { set: () => {} } as never);
@@ -160,5 +161,59 @@ describe('the play hints, with Hints off', () => {
     appearance.updateMs = 1000;
     for (let k = 0; k < 5; k++) appearance.update();
     expect(appearance.updateMs).toBe(1000);
+  });
+
+  it("shows by the strength of the pointer's own glow whether it would move", () => {
+    const { appearance, glow } = scene(false);
+    appearance.playHints = appearance.hovering = true;
+    appearance.hoveredPart = 3;
+    appearance.update();
+    const strong = glow()[3];
+    appearance.hoverGlow = 'carried'; // nothing moves as it stands
+    appearance.update();
+    expect(glow()[3]).toBeGreaterThan(0);
+    expect(glow()[3]).toBeLessThan(strong);
+    expect(glow()[2]).toBe(glow()[3]); // its whole body
+    appearance.hoverGlow = null; // a part of the frame
+    appearance.update();
+    expect(glow().every((x) => x === 0)).toBe(true);
+  });
+});
+
+describe('the glow on the colours the packed sets use', () => {
+  // Each colour a packed model gives a part, by the definitions the file brings.
+  const colours = new Map<string, string>();
+  for (const file of readdirSync('packed').filter((f) => f.endsWith('.mpd'))) {
+    const text = readFileSync(`packed/${file}`, 'utf-8');
+    const used = new Set([...text.matchAll(/^\s*1\s+(\d+)\s/gm)].map((m) => m[1]));
+    for (const [, name, code, value] of text.matchAll(/^0 !COLOUR (\S+)\s+CODE\s+(\d+)\s+VALUE\s+(#\w{6})/gm)) {
+      if (used.has(code) && code !== '16' && code !== '24') colours.set(name, value);
+    }
+  }
+  const glowing = new Color(0xffd23f);
+  const rgb = (c: Color) => c.clone().convertLinearToSRGB().toArray().map((x) => 255 * Math.min(1, x));
+  // The most any of a colour's red, green and blue changes when it is lit, and which way.
+  function change(value: string, glow: 'piece' | 'carried') {
+    const own = new Color(value);
+    const { colour, strength } = glowOn(own, glow);
+    const lit = rgb(colour.add(glowing.clone().multiplyScalar(strength)));
+    return rgb(own).map((x, k) => lit[k] - x).reduce((most, x) => (Math.abs(x) > Math.abs(most) ? x : most), 0);
+  }
+
+  it('changes every one of them enough to be seen', () => {
+    expect(colours.size).toBeGreaterThan(30);
+    for (const [name, value] of colours) {
+      expect(Math.abs(change(value, 'piece')), name).toBeGreaterThanOrEqual(59.5);
+      expect(Math.abs(change(value, 'carried')), name).toBeGreaterThanOrEqual(20);
+      expect(Math.abs(change(value, 'carried')), name).toBeLessThan(Math.abs(change(value, 'piece')));
+      expect(Math.sign(change(value, 'carried')), name).toBe(Math.sign(change(value, 'piece')));
+    }
+  });
+
+  it('makes yellow and light parts darker, by as much as it lightens a dark one, and the others lighter', () => {
+    const darker = [...colours].filter(([, value]) => change(value, 'piece') < 0).map(([name]) => name);
+    expect(darker).toEqual(expect.arrayContaining(['Yellow', 'White', 'Tan', 'Orange']));
+    for (const name of ['Black', 'Red', 'Blue', 'Light_Bluish_Grey', 'Dark_Bluish_Grey']) expect(darker).not.toContain(name);
+    expect(change(colours.get('Yellow')!, 'piece')).toBeCloseTo(-94, 0);
   });
 });

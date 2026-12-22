@@ -2,9 +2,9 @@
 // helper's copy of the mechanism gives the same answers, and the page's side asks one question at a
 // time, keeps the answers that still hold, and stops asking where they come too late.
 import { Vector3 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { Carried, HintAsker, revive, rowParts, SLOW_ANSWER, SLOW_ANSWERS, wentAlong, wouldMove } from '../src/hint.ts';
+import { Carried, HELPER_IDLE, HintAsker, revive, rowParts, SLOW_ANSWER, SLOW_ANSWERS, wentAlong, wouldMove } from '../src/hint.ts';
 import { Kinematics } from '../src/kinematics.ts';
 
 const chassis = await loadModel('models/956-Auto Chassis.mpd', false);
@@ -113,7 +113,8 @@ describe('asking the helper', () => {
   // A helper that answers when told to.
   function asking() {
     const sent: any[] = [];
-    const helper = { postMessage: (m: any) => sent.push(m), onmessage: null as any, onerror: null as any };
+    let stops = 0;
+    const helper = { postMessage: (m: any) => sent.push(m), onmessage: null as any, onerror: null as any, terminate: () => stops++ };
     const carried = new Carried();
     const state = { kin: solver(chassis), steering: null };
     let shown = 0;
@@ -121,7 +122,7 @@ describe('asking the helper', () => {
     const asker = new HintAsker(() => (started++, helper), () => state, carried, () => shown++);
     const answer = (ms = 1) => helper.onmessage({ data: { moves: new Set([1]), ms } });
     const bodies = () => sent.filter((m) => m.body !== undefined).map((m) => m.body);
-    return { asker, answer, sent, bodies, carried, state, shown: () => shown, started: () => started };
+    return { asker, answer, sent, bodies, carried, state, shown: () => shown, started: () => started, stops: () => stops };
   }
   const at = new Vector3();
 
@@ -171,7 +172,32 @@ describe('asking the helper', () => {
       t.answer(SLOW_ANSWER + 1);
     }
     expect(t.asker.stopped).toBe(true);
+    expect(t.stops()).toBe(1);
     t.asker.ask(20, at);
     expect(t.bodies()).toEqual([1, 2, 3]);
+  });
+
+  it('stops it a minute after its last answer, never while it is asked, and starts it again at the next question', () => {
+    vi.useFakeTimers();
+    try {
+      const t = asking();
+      t.asker.ask(1, at);
+      vi.advanceTimersByTime(2 * HELPER_IDLE); // still at work
+      expect(t.stops()).toBe(0);
+      t.answer();
+      vi.advanceTimersByTime(HELPER_IDLE - 1);
+      t.asker.ask(2, at); // a question begins the minute afresh
+      t.answer();
+      vi.advanceTimersByTime(HELPER_IDLE - 1);
+      expect(t.stops()).toBe(0);
+      vi.advanceTimersByTime(1);
+      expect(t.stops()).toBe(1);
+      t.asker.ask(3, at);
+      expect(t.started()).toBe(2);
+      expect(t.sent.filter((m) => m.mech).length).toBe(2); // the mechanism is sent again
+      expect(t.bodies()).toEqual([1, 2, 3]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

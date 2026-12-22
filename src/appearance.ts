@@ -7,7 +7,9 @@
 //                faintly. With Hints off, no part changes colour or brightness for the pointer or
 //                a drag. With Play hints on (playHints), the same glow with Hints off too, but only
 //                while no button is pressed and nothing plays, and the parts of the Mechanisms
-//                card's row under the pointer (rowParts)
+//                card's row under the pointer (rowParts); and faintly, or not at all, the body under
+//                the pointer that wouldn't move (hoverGlow). A yellow or a light part is lit by
+//                being drawn darker (see glowOn)
 //   outline      with Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
@@ -16,7 +18,7 @@
 //                a part kept turning has none either)
 //   see-through  with drivetrain focus, the parts the last drag or spin didn't move
 
-import { Box3, Color, LineSegments, Material, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
+import { Box3, Color, LineSegments, Material, Mesh, MeshStandardMaterial, Object3D, SRGBColorSpace, Vector3 } from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Mechanism } from './mechanism.ts';
 import { Outlines } from './outlines.ts';
@@ -29,7 +31,26 @@ const HOVER_GLOW = new Color(0xffd23f);
 const GLOW_STRENGTH = { part: 0.55, body: 0.15, piece: 0.4, carried: 0.12 };
 // The most a change of the glow may take the page, in ms: half a frame at 60 a second.
 export const GLOW_MS = 8;
-type Glow = keyof typeof GLOW_STRENGTH;
+export type Glow = keyof typeof GLOW_STRENGTH;
+// A part whose own colour is near the glow's (yellow, white, tan, orange) hardly changes by it. Where
+// the glow a part is lit with ('piece') changes none of its red, green and blue by GLOW_SEEN (of 255),
+// each glow is drawn the other way: the part darker, its brightest of the three by GLOW_DARKER, about
+// what the glow changes a dark part by. Seen in the viewer: 34 on the 8258's yellow boom, 94 on dark parts.
+const GLOW_SEEN = 60;
+const GLOW_DARKER = { part: 110, body: 54, piece: 94, carried: 48 };
+
+// A colour's red, green and blue as the screen shows them, of 255.
+const shown = (colour: Color) => colour.clone().convertLinearToSRGB().toArray().map((x) => 255 * Math.min(1, x));
+
+// The colour and the glow's strength that light a part of this colour.
+export function glowOn(colour: Color, glow: Glow): { colour: Color; strength: number } {
+  const own = shown(colour);
+  const lit = shown(colour.clone().add(HOVER_GLOW.clone().multiplyScalar(GLOW_STRENGTH.piece)));
+  if (Math.max(...own.map((x, k) => lit[k] - x)) >= GLOW_SEEN) return { colour: colour.clone(), strength: GLOW_STRENGTH[glow] };
+  const top = Math.max(...own);
+  const darker = own.map((x) => (x * (top - GLOW_DARKER[glow])) / top / 255);
+  return { colour: new Color().setRGB(darker[0], darker[1], darker[2], SRGBColorSpace), strength: 0 };
+}
 // How solid a part outside the drivetrain focus is drawn.
 const FADED_OPACITY = 0.12;
 
@@ -51,6 +72,9 @@ export class Appearance {
   // would move, with Hints off too, while a mouse or pen is over the model with no button pressed
   // (hovering) and no part is kept turning (playing); and the parts of the card's row under the pointer.
   playHints = false;
+  // How the pointer's body glows then: 'piece' where a drag moves it as it stands, 'carried' (faintly)
+  // where nothing moves until something is freed, null where it never moves (the frame).
+  hoverGlow: 'piece' | 'carried' | null = 'piece';
   hovering = false;
   playing = false;
   rowParts: Set<number> | null = null;
@@ -150,7 +174,7 @@ export class Appearance {
         ? null
         : this.evenGlow || hinting
         ? group === hoveredGroup
-          ? 'piece'
+          ? hinting ? this.hoverGlow : 'piece'
           : hoveredGroup >= 0 && this.faint && this.carried && this.among(this.carried, part)
             ? 'carried'
             : null
@@ -203,15 +227,17 @@ export class Appearance {
     this.blockedTimer = setTimeout(() => this.outlines.set('blocked', []), 700);
   }
 
-  // A copy of the material that glows yellow, as strongly as GLOW_STRENGTH says for `glow`. Copies are cached.
+  // A copy of the material that glows as `glow` says (see glowOn). Copies are cached.
   private glowing(material: Material, glow: Glow | null): Material {
     if (!glow || !(material instanceof MeshStandardMaterial)) return material;
     const key = material.uuid + glow;
     let copy = this.glowCache.get(key);
     if (!copy) {
       const lit = material.clone();
+      const { colour, strength } = glowOn(material.color, glow);
+      lit.color = colour;
       lit.emissive = HOVER_GLOW;
-      lit.emissiveIntensity = GLOW_STRENGTH[glow];
+      lit.emissiveIntensity = strength;
       copy = lit;
       this.glowCache.set(key, copy);
     }

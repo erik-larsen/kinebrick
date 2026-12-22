@@ -453,6 +453,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const now = carriedOf(s.appearance.hoveredPart);
         if (!now || now === s.appearance.carried) return;
         s.appearance.carried = now;
+        s.appearance.hoverGlow = hoverGlow(s.appearance.hoveredPart);
         s.appearance.update();
       })
     : null;
@@ -757,6 +758,17 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
+  // How the body under the pointer glows with Play hints on (see Appearance.hoverGlow). Strongly until
+  // it is known not to move: that nothing would move as it stands is the helper's answer (it can't
+  // tell whether freeing friction pins would help: that is a search of its own, made by a press).
+  function hoverGlow(part: number): 'piece' | 'carried' | null {
+    if (part < 0 || s.mech.loops[loopOfLink(part)]) return carriedOf(part)?.size === 0 ? 'carried' : 'piece';
+    const body = s.mech.bodyOf[part];
+    if (s.clicks?.(part) || rollingWay(body)) return 'piece'; // it jumps from place to place, or rolls the model
+    if (!s.kin.parentLink(body)) return null;
+    return s.kin.isFrozen(body) || carriedOf(part)?.size === 0 ? 'carried' : 'piece';
+  }
+
   // How long the pointer rests on a body before what a drag of it would move is asked for, in ms.
   const REST_MS = 120;
   let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -794,6 +806,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if (part !== s.appearance.hoveredPart || changed) {
       s.appearance.hoveredPart = part;
       if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
+      if (s.appearance.playHints) s.appearance.hoverGlow = hoverGlow(part);
       s.appearance.update();
     }
     askSoon(hit);
