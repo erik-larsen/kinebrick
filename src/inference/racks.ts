@@ -3,7 +3,7 @@
 import { Vector3 } from 'three';
 import { Kinematics, nullSpace } from '../kinematics.ts';
 import type { Connection, Mechanism } from '../mechanism.ts';
-import { findGears, rackMesh } from './gears.ts';
+import { findGears, findMeshes, rackMesh } from './gears.ts';
 import { axialOverlap, AXIS_TOLERANCE, axleStops, findLooseParts, type WorldCylinder } from './shared.ts';
 
 // Racks that need guiding: a rack that can still move with its gear held still, held by
@@ -58,6 +58,29 @@ export function guidedRacks(count: number, cyls: WorldCylinder[], connections: C
       guided.push({ male: rack.part, female: mount, kind: 'slide', from, to: from.clone().add(rack.axis), rackGuide: true });
       break;
     }
+  }
+  return guided;
+}
+
+// A ring with inward teeth held by nothing but the gears inside it, such as the 42055 Bucket Wheel
+// Excavator's bucket wheel, whose two rings of four 24121 each run on six pinions, turns about its
+// own axis on the part one of those gears' axles turns in: the gears round it keep its middle where
+// it is. Read as loose parts, it rode with whatever was nearest and could not turn. Only a ring still
+// loose; one on a turntable or pins has its joint already.
+export function guidedRings(count: number, cyls: WorldCylinder[], connections: Connection[]): Connection[] {
+  const loose = new Set(findLooseParts(count, connections));
+  if (loose.size === 0) return [];
+  const gears = findGears(cyls, Array.from({ length: count }, (_, i) => i));
+  if (!gears.some((g) => g.internal && loose.has(g.part))) return [];
+  const guided: Connection[] = [];
+  for (const mesh of findMeshes(gears)) {
+    if (mesh.kind !== 'internal') continue;
+    const [ring, gear] = [gears[mesh.gearA], gears[mesh.gearB]];
+    if (!loose.has(ring.part) || loose.has(gear.part) || guided.some((c) => c.male === ring.part)) continue;
+    const [mount] = mountsOf(gear.part, connections, gear.axis);
+    if (mount === undefined) continue;
+    const from = ring.center.clone();
+    guided.push({ male: ring.part, female: mount, kind: 'revolute', from, to: from.clone().add(ring.axis) });
   }
   return guided;
 }
