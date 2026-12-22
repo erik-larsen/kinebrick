@@ -8300,17 +8300,7 @@ export class Kinematics {
           this.closingFollowers = new Set();
           for (const b of mountsHeld) this.drag.held.delete(b);
         }
-        // A hook on a string hangs plumb (see constraints/strings.ts), so tipping the whole model as one
-        // to settle it leaves the hook askew: it's hung straight again where that opens more than a step
-        // may leave open. Else the step was refused, and so was every one after it: the 8258's crane
-        // truck, steered 65 degrees or more at its knob, was rolled by none of its wheels (the first
-        // roll sets it down on its steered wheels, which left its hook 0.0013 LDU off or more). Not
-        // where the step left loops open before (on play).
-        // It stands until the model's weight carries the hook. The sets with a hook on a string, 22 December
-        // 2026: 855, 8258, 8270, 8273, 8285, 8856, 9391, 9396, 42038, 42042, 42052, 42069, 42075, 42092, 42108.
-        const hung = this.mech.strings?.some((s) => s.hook) && !this.loopsOpen();
         this.settle();
-        if (hung && this.loopsOpen()) gap = this.closeLoops(keep);
         return gap;
       });
     } finally {
@@ -8325,8 +8315,42 @@ export class Kinematics {
   // as little as puts its tyres on the ground back where they touched it at the start (least
   // squares, since four tyres on a frame that can't twist may not all fit). Moving it all as
   // one opens no joint. A car held still (steering it, or frozen) isn't moved.
+  //
+  // A hook on a string is not tipped with it: it goes with what it hangs from, and hangs plumb there, on
+  // as much string as before (see strings.ts). Tipped with the model, the 8258's hook stood 0.066 LDU
+  // out of plumb after a step of 0.05 rad round a curve, where a step may leave 0.001, so the step was
+  // refused: with its steering turned 1.2 rad or more, the truck could not roll at all.
+  // It stands until the model's weight carries the hook. The sets with a hook on a string, 22 December
+  // 2026: 855, 8258, 8270, 8273, 8285, 8856, 9391, 9396, 42038, 42042, 42052, 42069, 42075, 42092, 42108.
   private settle() {
+    const hooks = (this.mech.strings ?? []).flatMap((s, i) => (s.hook && this.strings[i]?.hookOffset && this.rootPoses.has(s.hook.body) ? [{ s, h: s.hook.pulley + 1, body: s.hook.body }] : []));
+    const hanging = ({ s, h }: (typeof hooks)[number]) => {
+      const { circles, bodies, layout } = this.stringNow(s);
+      return { from: hungFrom(circles, h), center: circles[h].center.clone(), heading: headingOf(this.poses[bodies[h - 1]]), length: layout.length };
+    };
+    const before = hooks.map((k) => ({ ...hanging(k), pose: this.rootPoses.get(k.body)!.clone() }));
     for (const f of this.frames) this.settleFrame(f);
+    hooks.forEach((k, i) => {
+      const was = before[i];
+      const pose = this.rootPoses.get(k.body)!;
+      if (pose.equals(was.pose)) return; // not settled
+      const now = hanging(k);
+      const turn = new Matrix4().makeRotationY(now.heading - was.heading);
+      const center = was.center.clone().sub(was.from).applyMatrix4(turn).add(now.from);
+      pose.copy(was.pose).premultiply(new Matrix4().makeTranslation(-was.center.x, -was.center.y, -was.center.z)).premultiply(turn).premultiply(new Matrix4().makeTranslation(center.x, center.y, center.z));
+      this.updatePoses();
+      // Up or down to the string's length: by how much it lengthens for a small way down.
+      for (let round = 0; round < 3; round++) {
+        const off = hanging(k).length - was.length;
+        if (Math.abs(off) < LOOP_TOLERANCE) break;
+        const small = 1e-3;
+        pose.premultiply(new Matrix4().makeTranslation(0, small, 0));
+        this.updatePoses();
+        const rate = (hanging(k).length - was.length - off) / small;
+        pose.premultiply(new Matrix4().makeTranslation(0, (Math.abs(rate) > 0.1 ? -off / rate : 0) - small, 0));
+        this.updatePoses();
+      }
+    });
   }
 
   // Settles one model on its own tyres (see settle and frames), moving only the roots in it.
