@@ -55,7 +55,6 @@ describe('ropes drawn with no wind round a drum', () => {
 describe('the ropes of the sets, read from their ends', () => {
   const crane = 'omr/8270-1 Rough Terrain Crane.mpd';
   const rescue = 'omr/8856-1 Whirlwind Rescue.mpd';
-  const tow = 'omr/42070-1 6x6 All Terrain Tow Truck.mpd';
 
   it.skipIf(!existsSync(crane))("8270: the rope in two pieces through the boom tip, wound on the drum's 2585, its hook p57 hanging", async () => {
     const { mech } = await loadModel(crane, true);
@@ -75,10 +74,5 @@ describe('the ropes of the sets, read from their ends', () => {
     expect(read.length).toBe(1);
     expect(read[0].drum!.body).toBe(mech.bodyOf[195]);
     expect(read[0].hook!.body).toBe(mech.bodyOf[468]);
-  });
-
-  it.skipIf(!existsSync(tow))('42070: the rope tied to the boom at its far end is left out, as it would hold the drum', async () => {
-    const { mech } = await loadModel(tow, true);
-    expect(mech.strings.filter((s) => s.pieces)).toEqual([]);
   });
 });

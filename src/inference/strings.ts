@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { drumAt, guidesOf, hangsFrom, type PartShapes, rimsOf, type Rope } from './ropes.ts';
+import { type Drum, drumAt, guidesOf, hangsFrom, leavesDrum, type PartShapes, rimsOf, type Rope } from './ropes.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
@@ -23,9 +23,10 @@ const GUIDE_REACH = 15;
 // A rope drawn with no circle (see ropes.ts, decision 466) is a string too, where one of its ends
 // lies at a drum (drumAt) and the other hangs what's there (hangingParts): it's turned to start at
 // its drum, with the circle it's wound round there, and goes straight to its hook. One with a drum
-// at both ends, or tied at its other end to anything not hanging on it, is left out: tied to the
-// boom, it would hold the drum still. One with a drum at neither end is a string only where it is
-// tied at both and goes over a pulley (see tiedRope).
+// at both ends is left out. So is one tied at its other end to anything not hanging on it (tied to
+// the boom, it would hold the drum still), unless a hook hangs in a loop of it on the way (see
+// loopedRope). One with a drum at neither end is a string only where it is tied at both and goes over
+// a pulley (see tiedRope).
 export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number[], joints: Joint[], paths: PlacedPath[], hanging: Set<number>, loose: number[], ropes: Rope[] = [], cyls: WorldCylinder[] = [], shapes: PartShapes | null = null): StringLine[] {
   const at = parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix));
   const nearestTo = (p: Vector3) => parts.reduce((best, _, i) => (roles[i] !== 'path' && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
@@ -43,6 +44,8 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         if (ends[0] && ends[1]) return [];
         const drum = (ends[0] ?? ends[1])!;
         const looseSet = new Set(loose);
+        const far = nearestTo(pts[ends[0] ? pts.length - 1 : 0].center);
+        if (far >= 0 && !hanging.has(far) && !looseSet.has(far)) return loopedRope(rope, drum, !ends[0], far, parts, bodyOf, joints, looseSet, hanging, cyls, shapes) ?? [];
         const guides = guidesOf(rope, cyls, (part) => looseSet.has(part) || hungBodies.has(bodyOf[part]) || bodyOf[part] === drum.body, drum.circle);
         if (!guides) return [];
         const index = (k: number) => (ends[0] ? k : pts.length - 1 - k);
@@ -87,11 +90,9 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         // drawn as plain points to and fro across it, 15 LDU out, with no circle. Such a rope (a path
         // with a rope's radius, see pathOf in ldr.ts) is asked at both ends as a rope with no circle
         // is (drumAt in ropes.ts, from the parts' shapes). A drum at one end only is its drum: the
-        // path is taken from there, and the points wound on the drum (see below) give way to one
-        // circle, where the rope leaves the drum for its first pulley. The very end can't say which way it is wound
-        // (the last turn's chord crosses the axle), so the circle is worked out at the last wound
-        // point, towards the point after it. The drawn path is kept as the string's piece, for
-        // whoever draws it.
+        // path is taken from there, and the points wound on the drum give way to one circle, where
+        // the rope leaves the drum for its first pulley (see leavesDrum). The drawn path is kept as
+        // the string's piece, for whoever draws it.
         let pieces: PlacedPath[] | undefined;
         if (farDrum && !drum && shapes && drawn.radius) {
           const rope: Rope = { path: drawn, pieces: [drawn], radius: drawn.radius, joins: [] };
@@ -104,28 +105,8 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
             const end = (ends[0] ?? ends[1])!;
             // Taken from its other end, the rope goes round each of its circles the other way.
             const ordered = ends[0] ? [...pts] : [...pts].reverse().map((q) => (q.circle ? { ...q, turn: -q.turn } : q));
-            const off = (q: PathPoint) => {
-              const o = q.center.clone().sub(end.circle.center);
-              return o.addScaledVector(end.circle.axis, -o.dot(end.circle.axis)).length();
-            };
-            // The wound points: the plain points from the end on, each no farther from the drum's axle
-            // than twice the farthest before it, up to the rope's first circle. The 42042's twenty
-            // turns all lie 15 LDU out, and its first pulley's circle comes next. The 42108 Mobile
-            // Crane's rope is tied on its drum with a knot that reaches 24 LDU out, then wound in four
-            // layers, 10.5, 13.5, 16.5 and 19.5 LDU out (170 points); the point after them, on its way
-            // to the boom, lies 88 LDU out. The rope leaves the drum at the last of them.
-            let turns = 1;
-            let farthest = off(ordered[0]);
-            while (turns < ordered.length - 1 && !ordered[turns].circle && off(ordered[turns]) <= 2 * farthest) farthest = Math.max(farthest, off(ordered[turns++]));
-            // The circle the rope is wound round: on the axle beside the last wound point, as far out
-            // as that point, about the axle the way the rope leaves it there (as drumAt has it).
-            const leave = ordered[turns - 1].center;
-            const axis = end.circle.axis;
-            const center = end.circle.center.clone().addScaledVector(axis, leave.clone().sub(end.circle.center).dot(axis));
-            const radial = leave.clone().sub(center);
-            const leaving = ordered[turns].center.clone().sub(leave);
-            const turn = Math.sign(axis.dot(radial.clone().cross(leaving))) || 1;
-            path = { ...drawn, points: [{ circle: true, center, axis: axis.clone(), radius: radial.length(), turn }, ...ordered.slice(turns)] };
+            const { turns, circle } = leavesDrum(ordered, end);
+            path = { ...drawn, points: [circle, ...ordered.slice(turns)] };
             drum = { body: end.body, joint: end.joint, mount: end.mount, point: 0 };
             pieces = [drawn];
           }
@@ -211,21 +192,78 @@ function tiedRope(rope: Rope, tied: number[], parts: PlacedPart[], bodyOf: numbe
     // One pulley, drawn with several points round it, is one circle.
     if (part === last && rims.has(k - 1)) continue;
     last = part;
-    const body = bodyOf[part];
-    const joint = joints.findIndex((j) => {
-      if (j.kind !== 'revolute' || (j.bodyA !== body && j.bodyB !== body)) return false;
-      const dir = new Vector3().subVectors(j.to, j.from).normalize();
-      const off = new Vector3().subVectors(circle.center, j.from);
-      return Math.abs(dir.dot(circle.axis)) > 0.99 && off.addScaledVector(dir, -off.dot(dir)).length() < ALIGN_TOLERANCE;
-    });
-    // One that turns in nothing is a guide, that the string slides round.
-    const mount = joint < 0 ? body : joints[joint].bodyA === body ? joints[joint].bodyB : joints[joint].bodyA;
-    pulleys.push({ body, joint, mount, point: points.length });
+    pulleys.push(pulleyOn(bodyOf[part], circle, joints, points.length));
     points.push(circle);
   }
   if (!pulleys.some((w) => !ends.includes(w.mount))) return null;
   points.push(pts[pts.length - 1]);
   return [{ path: { ...rope.path, points }, drum: null, start: { body: ends[0], at: pts[0].center.clone() }, pulleys, end: { body: ends[1], at: pts[pts.length - 1].center.clone() }, hook: null, pieces: rope.pieces }];
+}
+
+// The pulley a string goes round by a circle on a body, as the string's point `point`: the joint the
+// body turns on about the circle's middle. One that turns in nothing is a guide, that the string
+// slides round (joint -1).
+function pulleyOn(body: number, circle: PathPoint, joints: Joint[], point: number): LoopWheel {
+  const joint = joints.findIndex((j) => {
+    if (j.kind !== 'revolute' || (j.bodyA !== body && j.bodyB !== body)) return false;
+    const dir = new Vector3().subVectors(j.to, j.from).normalize();
+    const off = new Vector3().subVectors(circle.center, j.from);
+    return Math.abs(dir.dot(circle.axis)) > 0.99 && off.addScaledVector(dir, -off.dot(dir)).length() < ALIGN_TOLERANCE;
+  });
+  const mount = joint < 0 ? body : joints[joint].bodyA === body ? joints[joint].bodyB : joints[joint].bodyA;
+  return { body, joint, mount, point };
+}
+
+// A rope wound on a drum at one end and tied at the other to something that doesn't hang on it, with
+// a hook block hanging in a loop of it on the way (its wheel among `hanging`, see hangingParts): the
+// 42082 Rough Terrain Crane's, from its winch over the boom's tip, down round the block's wheel and
+// back up to a pin on the boom, and the 42070 Tow Truck's. The block goes up half as fast as the
+// drum winds. `far` is the part it is tied to; `reversed`, that the drum is at the path's last
+// point. Null if nothing hangs in it: it would hold the drum still.
+//
+// Its way: the pulleys on whose rims it lies (rimsOf, to GUIDE_REACH: LDCad's points are what its
+// curve is drawn through or by, up to 12 LDU off the rim in these two), and the points inside a
+// connection point (guidesOf). Of the block's wheel, drawn with several points, the one nearest its
+// rim.
+//
+// Its limit: a real rope only pulls. The solver keeps the rope's length, so read this way it also
+// pushes: the hook goes down with the rope even where something would hold it up.
+function loopedRope(drawn: Rope, drum: Drum, reversed: boolean, far: number, parts: PlacedPart[], bodyOf: number[], joints: Joint[], loose: Set<number>, hanging: Set<number>, cyls: WorldCylinder[], shapes: PartShapes): StringLine[] | null {
+  const pts = reversed ? [...drawn.path.points].reverse() : drawn.path.points;
+  const rope: Rope = { ...drawn, path: { ...drawn.path, points: pts }, joins: reversed ? drawn.joins.map((k) => pts.length - 1 - k) : drawn.joins };
+  const { turns, circle: wound } = leavesDrum(pts, drum);
+  const rims = rimsOf(rope, parts, cyls, shapes, (part) => bodyOf[part] !== drum.body && (hanging.has(part) || !loose.has(part)), GUIDE_REACH);
+  const guides = guidesOf(rope, cyls, (part) => loose.has(part) || hanging.has(part) || bodyOf[part] === drum.body, drum.circle);
+  if (!guides) return null;
+  const points: PathPoint[] = [wound];
+  const pulleys: LoopWheel[] = [];
+  let hung = -1; // the block's pulley
+  let last = -1; // the part the point before lies on
+  let off = 0; // and how far off its rim
+  for (let k = turns; k < pts.length - 1; k++) {
+    const rim = rims.get(k);
+    const part = rim?.part ?? guides.get(k) ?? -1;
+    const again = part === last;
+    last = part;
+    if (part < 0) continue;
+    if (rim && again) {
+      // The same wheel: one circle, by the point nearest its rim.
+      if (rim.off < off) [points[points.length - 1], off] = [rim.circle, rim.off];
+      continue;
+    }
+    if (hanging.has(part)) {
+      if (hung >= 0) return null; // through two blocks, or twice through one: not read
+      hung = pulleys.length;
+    }
+    off = rim?.off ?? 0;
+    const circle = rim?.circle ?? { ...pts[k], circle: true, radius: 0, turn: 1 };
+    pulleys.push(rim ? pulleyOn(bodyOf[part], circle, joints, points.length) : { body: bodyOf[part], joint: -1, mount: bodyOf[part], point: points.length });
+    points.push(circle);
+  }
+  if (hung < 0) return null;
+  const end = pts[pts.length - 1];
+  points.push(end);
+  return [{ path: { ...drawn.path, points }, drum: { body: drum.body, joint: drum.joint, mount: drum.mount, point: 0 }, start: null, pulleys, end: { body: bodyOf[far], at: end.center.clone() }, hook: { body: pulleys[hung].mount, pulley: hung }, pieces: drawn.pieces }];
 }
 
 // A part that clasps a beam stands where it is by friction (see onBeams), unless a string tied at
@@ -248,7 +286,9 @@ export function letGoOnStrings(strings: StringLine[], clasps: Connection[], body
 // (by origin, as above), if its other end lies at a drum (`atDrum`, see drumAt, by the bodies so
 // far) and the group hangs on it, as hangsFrom has it: the straight line from the rope's last
 // guide (see guidesOf), else its drum end, within 30 degrees of plumb.
-export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], shapes: PartShapes | null = null, atDrum: (end: Vector3, next: Vector3, rope: Rope) => { body: number; circle: PathPoint } | null = () => null, cyls: WorldCylinder[] = [], drumParts: (body: number) => Set<number> = () => new Set()): Set<number> {
+// Or, where that other end is tied to something not loose, the loose group with a wheel the rope goes
+// round on its way (see loopedRope), if the rope runs down to it on both sides, as plumb.
+export function hangingParts(parts: PlacedPart[], connections: Connection[], loose: number[], paths: PlacedPath[], ropes: Rope[] = [], shapes: PartShapes | null = null, atDrum: (end: Vector3, next: Vector3, rope: Rope) => Drum | null = () => null, cyls: WorldCylinder[] = [], drumParts: (body: number) => Set<number> = () => new Set()): Set<number> {
   const strings = paths.filter((p) => !p.looped && p.points.some((q) => q.circle));
   // Not the circles of a knot at its end (LSynth ties a rope to its hook so).
   const circles = strings.flatMap((p) => p.points.slice(1, -1).filter((q) => q.circle && q.center.distanceTo(p.points[p.points.length - 1].center) >= 20));
@@ -276,9 +316,17 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
       const pts = rope.path.points;
       for (const [hookEnd, drumEnd] of [[pts.length - 1, 0], [0, pts.length - 1]]) {
         const hook = nearestPart(pts[hookEnd].center);
-        if (hook < 0 || !isLoose.has(hook)) continue;
+        if (hook < 0) continue;
         const drum = atDrum(pts[drumEnd].center, pts[drumEnd ? drumEnd - 1 : 1].center, rope);
         if (drum === null) continue;
+        if (!isLoose.has(hook)) {
+          const { turns } = leavesDrum(drumEnd ? [...pts].reverse() : pts, drum);
+          const block = [...rimsOf(rope, parts, cyls, shapes, (part) => isLoose.has(part), GUIDE_REACH)].filter(([k]) => (drumEnd ? pts.length - 1 - k : k) >= turns);
+          if (!block.length) continue;
+          const [first, last] = [block[0][0], block[block.length - 1][0]];
+          if (hangsFrom(pts[first - 1].center, pts[first].center) && hangsFrom(pts[last + 1].center, pts[last].center)) for (const [, { part }] of block) groups.add(find(part));
+          continue;
+        }
         // Its guides: on no loose part (the hook and what hangs with it among them), nor the drum,
         // nor its winding.
         const guides = guidesOf(rope, cyls, (part) => isLoose.has(part) || drumParts(drum.body).has(part), drum.circle);
