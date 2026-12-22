@@ -4,6 +4,11 @@
 // out so its hood can tilt. Most such parts in a model are only play, a bush or two short of
 // held, so a slide is read only for a part a function's `first` step, or the viewer's user,
 // names; nowhere else, so no other reading changes.
+//
+// A pin may be asked too, one that turns in every hole it stands in (the 42095's long pins with a
+// stop bush, which hold its blue top down): it is pulled along its own line, for as long as it is
+// in a hole. A pin held by friction is not. Only a list's first step pulls a pin; the viewer's
+// Shift, which asks through the same function, does not (see slideOnAxle in main.ts).
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
@@ -19,11 +24,13 @@ const GRIP_ROLES = new Set(['bush', 'toothed bush']);
 // on two lines would hold it fast, see groupIntoBodies): each connection by which its group is
 // carried, an axle in a round hole, becomes a slide that turns, held where it is built (see
 // Joint.springHeld), with the travel for which the axle stays in the hole. Its grips' ties are
-// dropped. Returns the parts whose slide was made, and why each other one can't slide.
-export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinder[], connections: Connection[], asked: Set<number>): { slid: number[]; why: Map<number, string> } {
+// dropped. Returns the parts whose slide was made, those of them that are pins pulled, and why
+// each other one can't slide.
+export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinder[], connections: Connection[], asked: Set<number>): { slid: number[]; pulled: number[]; why: Map<number, string> } {
   const slid: number[] = [];
+  const pulled: number[] = [];
   const why = new Map<number, string>();
-  if (!asked.size) return { slid, why };
+  if (!asked.size) return { slid, pulled, why };
   const byPart = new Map<number, WorldCylinder[]>();
   for (const c of cyls) (byPart.get(c.part) ?? byPart.set(c.part, []).get(c.part)!).push(c);
   const grip = (p: number) => GRIPS.has(names[p]) || GRIP_ROLES.has(roles[p]);
@@ -42,7 +49,7 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
   // Whether a turning connection's male slides in its hole: its sections there are all a smooth
   // shaft (axle-shaped, or round no wider than an axle: the middle of an axle with a stop), no pin's
   // ridge or collar, and it is an axle (it has an axle-shaped section somewhere).
-  const slides = (c: Connection) => {
+  const axleSlides = (c: Connection) => {
     if (c.kind !== 'revolute') return false;
     const d = lineOf(c);
     if (!d || !isShaft(c.male)) return false;
@@ -81,10 +88,18 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
         }
       }
     };
+    // Whether a tie lets the asked part out: an axle in a round hole, or, where no axle carries it,
+    // the part itself standing in a hole that it turns in.
+    let pull = false;
+    const slides = (c: Connection) => axleSlides(c) || (pull && c.male === part && c.kind === 'revolute' && !c.stiff && lineOf(c) !== null);
     const fixed = (c: Connection) => (c.kind === 'rigid' || c.kind === 'stud') && !gripTie(c);
     grow(fixed);
     const out = () => connections.filter((c) => group.has(c.male) !== group.has(c.female) && !gripTie(c));
-    const first = out().find((c) => slides(c));
+    let first = out().find((c) => slides(c));
+    if (!first) {
+      pull = true;
+      first = out().find((c) => slides(c));
+    }
     if (!first) {
       why.set(part, 'not carried by an axle in a round hole');
       continue;
@@ -127,6 +142,7 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
       if (gripTie(c) && group.has(c.male) !== group.has(c.female)) connections.splice(k, 1);
     }
     slid.push(part);
+    if (pull) pulled.push(part);
   }
-  return { slid, why };
+  return { slid, pulled, why };
 }
