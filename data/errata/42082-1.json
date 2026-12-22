@@ -44,7 +44,11 @@
         "1 0 0 -379 100 0 1 0 -1 0 0 0 0 1 32270.dat"
       ],
       "evidence": "The two linear actuators that raise the boom are driven through two 20-tooth gears (18575, p2370 and p2373, at x -40 and 40, y -379, z 100). Step 684 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=12) puts a black 12-tooth double bevel gear on the red 8-long axle, and step 687's inset (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=13) shows it between the two tan gears. The file has the axle (3707, p2437, along z at x 0, y -379) and both tan gears, and nothing in the gap one gear wide between the beams on that axle (40490 at z 80, 32523 at z 120), so the two tan gears mesh with nothing and the actuators stand still. Added on the axle in that gap, 40 LDU from each tan gear, it meshes both. Its cross fits the axle as the file draws it, so its teeth, like those of the two tan gears, stand with one straight at the other gear (at 0 degrees on each): they are drawn 4 LDU into each other, as gears on unturned axles are; the real axle stands 15 degrees further.",
-      "signedOff": null
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-22",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. On the red 8L axle that runs along z at x 0, y -379 the file has a beam at z 80, a beam at z 120, a tan 20-tooth gear at z 180 and a connector at z 220, and nothing in the gap at z 100, which lies in the plane of the two tan 20-tooth gears at x -40 and 40. Step 684 on page 12 of book 1 lists a 12-tooth gear with the red axle, and the inset of step 687 on page 13, rendered large from the PDF on disk, shows a black 12-tooth gear on that axle between the two tan gears. The gear is added at 0, -379, 100 with its axis along z, 40 LDU from each tan gear's axis, which is the distance at which 12 and 20 teeth mesh."
+      }
     },
     {
       "id": "boom-foot-on-its-pivot",
@@ -68,7 +72,11 @@
         0.885648
       ],
       "evidence": "The main file places the boom (42082 - boom.ldr) from a point 1,200 LDU up from its pivot. The boom's own parts stand on a 10 LDU grid, on which the pivot belongs 40 LDU across from that point; as placed it is 39.42, so the boom's foot is 0.58 LDU to one side of the pivot (the axle joiner 60485, p2939, and the bevel gear 87407, p2940, both exactly on the turntable frame's pivot line at y -459, z 120). The bevel gear at the foot of the shaft up the boom (6589, p3051), whose axis must cross the pivot's, misses it by as much and does not mesh. Turned by 0.00048 rad (0.03 degrees) about the line's own point, the shaft's axis crosses the pivot (0.000 LDU off) and the two gears mesh; the reading keeps its other joints and bodies. The parts of the boom's tip, placed by their own lines within 430 LDU of that point, are then up to 0.21 LDU off against the boom. It is the rounding of the line: 0.885648 and 0.464357 are written 0.886 and 0.464, and over 1,173 LDU that is the 0.58.",
-      "signedOff": null
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-22",
+        "words": "Accepted under decision 424, on my own measure from the file. The main file places the boom's sub-model with a turn written to three decimals, cosine 0.886 and sine 0.464. The foot's hole lies 1,200 LDU along the boom and 40 across from the line's point, so that rounding puts it 0.60 LDU off its pivot at y -459, z 120, and the bevel gear at the shaft's foot does not mesh. With cosine 0.885648 and sine 0.464357 the foot stands on the pivot to 0.001 LDU. That this is what the author's program held: the line's place is 1200.6667 LDU from the pivot, which is the root of 1200 squared plus 40 squared; the two numbers round to exactly those in the file; and the boom tip's own pins in the main file stand at the same angle, 27.668 degrees. The place is kept and the turn is written to six decimals."
+      }
     }
   ]
 }

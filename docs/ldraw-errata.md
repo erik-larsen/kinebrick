@@ -683,6 +683,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [42082-1](#42082-1-luffing-gear-on-the-red-axle) | luffing-gear-on-the-red-axle | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42082-1](#42082-1-boom-foot-on-its-pivot) | boom-foot-on-its-pivot | moves `42082 - boom.ldr` to 0 -980.803 -961.352, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42083-1](#42083-1-twelve-tooth-gear-beside-the-blue-gear) | twelve-tooth-gear-beside-the-blue-gear | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-18 |
@@ -4024,6 +4026,32 @@ In `42082 - boom2.ldr` (p3070 24505), the line
 ```
 
 is read with its part at 20 -20 -60.
+
+### 42082-1: luffing-gear-on-the-red-axle
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The two linear actuators that raise the boom are driven through two 20-tooth gears (18575, p2370 and p2373, at x -40 and 40, y -379, z 100). Step 684 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=12) puts a black 12-tooth double bevel gear on the red 8-long axle, and step 687's inset (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=13) shows it between the two tan gears. The file has the axle (3707, p2437, along z at x 0, y -379) and both tan gears, and nothing in the gap one gear wide between the beams on that axle (40490 at z 80, 32523 at z 120), so the two tan gears mesh with nothing and the actuators stand still. Added on the axle in that gap, 40 LDU from each tan gear, it meshes both. Its cross fits the axle as the file draws it, so its teeth, like those of the two tan gears, stand with one straight at the other gear (at 0 degrees on each): they are drawn 4 LDU into each other, as gears on unturned axles are; the real axle stands 15 degrees further.
+
+Added to the main model:
+
+```
+1 0 0 -379 100 0 1 0 -1 0 0 0 0 1 32270.dat
+```
+
+### 42082-1: boom-foot-on-its-pivot
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The main file places the boom (42082 - boom.ldr) from a point 1,200 LDU up from its pivot. The boom's own parts stand on a 10 LDU grid, on which the pivot belongs 40 LDU across from that point; as placed it is 39.42, so the boom's foot is 0.58 LDU to one side of the pivot (the axle joiner 60485, p2939, and the bevel gear 87407, p2940, both exactly on the turntable frame's pivot line at y -459, z 120). The bevel gear at the foot of the shaft up the boom (6589, p3051), whose axis must cross the pivot's, misses it by as much and does not mesh. Turned by 0.00048 rad (0.03 degrees) about the line's own point, the shaft's axis crosses the pivot (0.000 LDU off) and the two gears mesh; the reading keeps its other joints and bodies. The parts of the boom's tip, placed by their own lines within 430 LDU of that point, are then up to 0.21 LDU off against the boom. It is the rounding of the line: 0.885648 and 0.464357 are written 0.886 and 0.464, and over 1,173 LDU that is the 0.58.
+
+In the main model, the line
+
+```
+1 71 0 -980.803 -961.352 1 0 0 0 0.886 0.464 0 -0.464 0.886 42082 - boom.ldr
+```
+
+is read with its part at 0 -980.803 -961.352, turned to 1 0 0 0 0.885648 0.464357 0 -0.464357 0.885648.
 
 ### 42083-1: speed-key-in-its-hole
 
