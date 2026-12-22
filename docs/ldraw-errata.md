@@ -656,6 +656,15 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
+| [42055-1](#42055-1-bucket-in-line-1) | bucket-in-line-1 | moves `32073.dat` (in `42055 - diggerbucketring.ldr`) to 40 141.421 141.421, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-2) | bucket-in-line-2 | moves `3713.dat` (in `42055 - diggerbucketring.ldr`) to 20 141.421 141.421, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-3) | bucket-in-line-3 | moves `32054.dat` (in `42055 - diggerbucketring.ldr`) to 20 100 173.205, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-4) | bucket-in-line-4 | moves `43857.dat` (in `42055 - diggerbucketring.ldr`) to 20 109.953 174.174, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-5) | bucket-in-line-5 | moves `6558.dat` (in `42055 - diggerbucketring.ldr`) to 40 119.906 175.142, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-6) | bucket-in-line-6 | moves `11214.dat` (in `42055 - diggerbucketring.ldr`) to 60 100 173.205, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-7) | bucket-in-line-7 | moves `43857.dat` (in `42055 - diggerbucketring.ldr`) to 60 109.953 174.174, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-8) | bucket-in-line-8 | moves `3713.dat` (in `42055 - diggerbucketring.ldr`) to 60 141.421 141.421, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-9) | bucket-in-line-9 | moves `42055 - 24120.dat` (in `42055 - diggerbucketring.ldr`) to 40 130.664 158.282, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [42063-1](#42063-1-front-tyre-on-its-rim) | front-tyre-on-its-rim | moves `11957.dat` (in `42063 - frontfork.ldr`) to 40 -20 -140 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42063-1](#42063-1-rear-tyre-on-its-rim) | rear-tyre-on-its-rim | moves `11957.dat` (in `42063 - bike.ldr`) to 0 27.823 298.023 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
@@ -3628,6 +3637,132 @@ In the main model (p586 3673), the line
 ```
 
 is read as not there. The part keeps its number.
+
+### 42055-1: bucket-in-line-1
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its axle from x 18 to 40, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2460 32073), the line
+
+```
+1 14 18 141.421 141.421 1 0 0 0 0.707 0.707 0 -0.707 0.707 32073.dat
+```
+
+is read with its part at 40 141.421 141.421, turned to 1 0 0 0 0.707 0.707 0 -0.707 0.707.
+
+### 42055-1: bucket-in-line-2
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its bush from x -2 to 20, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2461 3713), the line
+
+```
+1 4 -2 141.421 141.421 0 0 -1 0.707 -0.707 0 -0.707 -0.707 0 3713.dat
+```
+
+is read with its part at 20 141.421 141.421, turned to 0 0 -1 0.707 -0.707 0 -0.707 -0.707 0.
+
+### 42055-1: bucket-in-line-3
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its outer pin from x -2 to 20, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2462 32054), the line
+
+```
+1 71 -2 100 173.205 -1 0 0 0 -0.097 0.995 0 0.995 0.097 32054.dat
+```
+
+is read with its part at 20 100 173.205, turned to -1 0 0 0 -0.097 0.995 0 0.995 0.097.
+
+### 42055-1: bucket-in-line-4
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its beam from x -2 to 20, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2463 43857), the line
+
+```
+1 14 -2 109.953 174.174 0 1 0 -0.097 0 0.995 0.995 0 0.097 43857.dat
+```
+
+is read with its part at 20 109.953 174.174, turned to 0 1 0 -0.097 0 0.995 0.995 0 0.097.
+
+### 42055-1: bucket-in-line-5
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its pin in the bucket from x 18 to 40, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2464 6558), the line
+
+```
+1 1 18 119.906 175.142 1 0 0 0 -0.995 0.097 0 -0.097 -0.995 6558.dat
+```
+
+is read with its part at 40 119.906 175.142, turned to 1 0 0 0 -0.995 0.097 0 -0.097 -0.995.
+
+### 42055-1: bucket-in-line-6
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its inner pin from x 38 to 60, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2465 11214), the line
+
+```
+1 72 38 100 173.205 -1 0 0 0 0.995 0.097 0 0.097 -0.995 11214.dat
+```
+
+is read with its part at 60 100 173.205, turned to -1 0 0 0 0.995 0.097 0 0.097 -0.995.
+
+### 42055-1: bucket-in-line-7
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its beam from x 38 to 60, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2466 43857), the line
+
+```
+1 14 38 109.953 174.174 0 1 0 -0.097 0 0.995 0.995 0 0.097 43857.dat
+```
+
+is read with its part at 60 109.953 174.174, turned to 0 1 0 -0.097 0 0.995 0.995 0 0.097.
+
+### 42055-1: bucket-in-line-8
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its bush from x 38 to 60, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2467 3713), the line
+
+```
+1 4 38 141.421 141.421 0 0 1 0.707 0.707 0 -0.707 0.707 0 3713.dat
+```
+
+is read with its part at 60 141.421 141.421, turned to 0 0 1 0.707 0.707 0 -0.707 0.707 0.
+
+### 42055-1: bucket-in-line-9
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its bucket from x 18 to 40, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2468 42055 - 24120), the line
+
+```
+1 14 18 130.664 158.282 1 0 0 0 -0.538 -0.843 0 0.843 -0.538 42055 - 24120.dat
+```
+
+is read with its part at 40 130.664 158.282, turned to 1 0 0 0 -0.538 -0.843 0 0.843 -0.538.
 
 ### 42063-1: front-tyre-on-its-rim
 

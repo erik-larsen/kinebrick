@@ -13,6 +13,11 @@ import { BALL_LINE, rigidGroups, type WorldCylinder } from './shared.ts';
 // other end). Where both turn in bearings of their own, on axes through the ball (a drive shaft
 // joined at an angle to another, as an official bucket wheel excavator's are), the joint would
 // tie them a second way, which shafts built a hair out of line can't keep: they locked.
+// But one ball stays for a part such a shaft turns in, where that part hangs on a single hinge and
+// has nothing else but the shafts: it is then the balls that keep it from swinging. That excavator's
+// three upright shafts turn, at the top, in one row of connectors on the axle at the boom's pivot;
+// with every ball gone, its motor swung that row round and turned neither the slewing ring nor
+// the tracks. One ball holds it; a second would lock it again.
 export function dropBallsInBearings(joints: Joint[], joined: { partA: number; partB: number; center: Vector3 }[], roles: string[], bodyOf: number[]) {
   const turnsThrough = (body: number, center: Vector3) =>
     joints.some((j) => {
@@ -21,12 +26,24 @@ export function dropBallsInBearings(joints: Joint[], joined: { partA: number; pa
       const rel = new Vector3().subVectors(center, j.from);
       return rel.addScaledVector(dir, -rel.dot(dir)).length() < BALL_LINE;
     });
+  const shafts = new Set(joined.flatMap(({ partA, partB }) => [bodyOf[partA], bodyOf[partB]]));
+  const otherEnd = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
+  const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
+  const hangsOnOneHinge = (body: number) => {
+    const own = jointsOf(body).filter((j) => !shafts.has(otherEnd(j, body)));
+    return own.length === 1 && own[0].kind === 'revolute';
+  };
+  const held = new Set<number>(); // the parts so hung that a ball kept holds already
   for (const { partA, partB, center } of joined) {
     if (roles[partA] !== 'nudged ball') continue;
     const [a, b] = [bodyOf[partA], bodyOf[partB]];
     if (!turnsThrough(a, center) || !turnsThrough(b, center)) continue;
     const k = joints.findIndex((j) => j.kind === 'ball' && [j.bodyA, j.bodyB].includes(a) && [j.bodyA, j.bodyB].includes(b) && j.from.distanceTo(center) < BALL_LINE);
-    if (k >= 0) joints.splice(k, 1);
+    if (k < 0) continue;
+    const housings = [a, b].flatMap((shaft) => jointsOf(shaft).filter((j) => j.kind === 'revolute').map((j) => otherEnd(j, shaft)));
+    const hung = housings.filter((h) => !shafts.has(h) && !held.has(h) && hangsOnOneHinge(h));
+    if (hung.length) for (const h of hung) held.add(h);
+    else joints.splice(k, 1);
   }
 }
 
