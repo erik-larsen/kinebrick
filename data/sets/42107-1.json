@@ -158,16 +158,14 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "187158cb7",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 10,
+    "date": "2026-12-22",
+    "seconds": 5,
     "counts": {
-      "works": 4,
+      "works": 5,
       "partly": 2,
       "skipped": 1,
-      "no": 1,
       "not checked": 1
     },
     "loose": [
@@ -245,7 +243,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -262,15 +260,15 @@
           {
             "p288 23948": [
               1.52,
-              3.92e-13
+              3.6e-13
             ],
             "p289 94925": [
               1.52,
-              3.95e-13
+              3.8e-13
             ],
             "p185 2854": [
               1.52,
-              8.97e-13
+              6.59e-13
             ],
             "p190 2851": [
               5.62e-8,
@@ -290,7 +288,7 @@
             ],
             "p379 88516": [
               1,
-              8.26e-13
+              7.68e-10
             ]
           }
         ],
@@ -305,7 +303,7 @@
         "back": [
           [
             [
-              0.03,
+              0.02,
               0
             ],
             [
@@ -331,7 +329,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p379 88516",
-        "seconds": 2.5
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -394,7 +392,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.5
+        "seconds": 0.2
       },
       {
         "result": "skipped",
@@ -404,8 +402,8 @@
         "result": "works",
         "turned": [
           [
-            0.49,
-            -0.49
+            0.5,
+            -0.5
           ]
         ],
         "rates": [
@@ -416,7 +414,7 @@
             ],
             "p372 44294": [
               1,
-              4.5e-13
+              9.7e-13
             ],
             "p379 88516": [
               1,
@@ -467,18 +465,18 @@
           [
             0,
             1,
-            371,
             410,
-            0.49,
-            0.49
+            642,
+            0.5,
+            0.5
           ],
           [
             0,
             -1,
-            376,
             414,
-            0.49,
-            0.49
+            643,
+            0.5,
+            0.5
           ]
         ],
         "freedFor": [
@@ -491,50 +489,67 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
-          ],
-          [
-            0,
-            0
+            20,
+            -1
           ]
         ],
-        "still": [
-          "p372 44294",
-          "p379 88516"
-        ],
         "rates": [
-          {},
-          {}
+          {
+            "p372 44294": [
+              0,
+              1
+            ],
+            "p379 88516": [
+              0,
+              1
+            ],
+            "p340 15462": [
+              0,
+              0
+            ],
+            "p247 35189": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
-          [],
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
         "torn": [
-          [],
-          []
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
         ],
-        "why": [
-          "p408 32039 is part of the frame",
-          "p419 32039 is part of the frame"
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
         ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.9
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -554,7 +569,7 @@
               0.01
             ],
             [
-              0.08,
+              0.07,
               0.01
             ]
           ]
@@ -571,7 +586,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -651,20 +666,20 @@
             0.38
           ]
         ],
-        "seconds": 1.8
+        "seconds": 0.8
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 820,
+    "peak": 855,
     "replay": {
-      "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
+      "code": "49c6ea61ec5400aa55c0e353e5e8d08324b092135969684bc98686945f4d9222",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "da4fde1d86710d331694fe01093e4add1ba1c1adebcd7b1f963aa95710bee677"
+      "readings": "4ff86beb779c775052d035dedc8b1d4019d366f83266dbe25e7d8f066287ad5c"
     }
   }
 }

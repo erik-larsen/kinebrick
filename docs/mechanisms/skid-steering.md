@@ -4,7 +4,7 @@ The tracks or wheels on each side are driven separately, so the machine turns by
 
 First appears in 2007, in [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1): With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot.
 
-Used in 5 of the 186 surveyed sets, by 5 functions. Kinebrick: 3 works, 1 partly, 1 not checked.
+Used in 5 of the 186 surveyed sets, by 5 functions. Kinebrick: 4 works, 1 not checked.
 
 ## By decade
 
@@ -29,7 +29,7 @@ Used in 5 of the 186 surveyed sets, by 5 functions. Kinebrick: 3 works, 1 partly
 
 **2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1)**
 
-- With both tracks driven the same way the excavator drives forwards or back; driven opposite ways it turns on the spot. (partly)
+- With both tracks driven the same way the excavator drives forwards or back; driven opposite ways it turns on the spot. (works)
 
 **2021, [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1)**
 
