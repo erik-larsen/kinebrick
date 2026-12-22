@@ -5,7 +5,7 @@
 
 import type { Vector3 } from 'three';
 import { Kinematics } from '../kinematics.ts';
-import { combine, nullSpace } from '../linalg.ts';
+import { mixes, nullSpace } from '../linalg.ts';
 import { pinOf } from './pins.ts';
 import { type Mechanism, motorOutput } from '../mechanism.ts';
 
@@ -142,7 +142,7 @@ function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (
   // if the part still moves.
   for (const group of groups) {
     const rows = group.flatMap((pin) => pins.get(pin)!.flatMap(([a, b]) => [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * a + k] - m[6 * b + k]))));
-    const held = nullSpace(rows, motions.length).map((amounts) => scaled(combine(motions, amounts)));
+    const held = mixes(motions, nullSpace(rows, motions.length)).map(scaled);
     if (held.some(movesPart)) motions = held;
   }
   return turning.filter((p) => motions.some((m) => movesPart(m) && turns(m, p))).sort((x, y) => x - y);

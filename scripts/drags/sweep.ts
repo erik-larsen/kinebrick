@@ -76,7 +76,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
@@ -1081,7 +1081,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     };
     if (isMotor) {
       const before = await v.where(watch);
-      await v.page.evaluate(() => { (window as any).sweepAngles = [...(window as any).kinebrick.kin.jointAngles]; });
+      await v.page.evaluate(turnsFromHere);
       await v.page.keyboard.down('Control');
       // The motor's run is the frame window, from the Ctrl-click to the pause.
       await v.framesOpen();
@@ -1094,9 +1094,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       // it drives turns on its joint (the 42113's motor, which read 0 so).
       const outputNow = (pause: boolean) => v.page.evaluate((pause) => {
         const k = (window as any).kinebrick;
-        const part = k.interaction.motorPart();
-        const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
-        const turned = link ? Math.abs(k.kin.jointAngles[link.joint] - (window as any).sweepAngles[link.joint]) : 0;
+        const turned = Math.abs((window as any).sweepTurned(k.interaction.motorPart()) ?? 0);
         if (pause) k.interaction.pauseMotor(true);
         return turned;
       }, pause);
@@ -1397,6 +1395,7 @@ async function runMotor(v: Viewer, control: number, way: number, asked: number, 
     (window as any).sweepBefore = k.matrices().map((m: any) => m.clone());
   });
   // Stopped in the page as it comes that far, not only when a poll finds it there (see watchMotor).
+  await v.page.evaluate(turnsFromHere);
   await v.page.evaluate(watchMotor, { asked });
   await v.page.evaluate(({ control, way }) => {
     const k = (window as any).kinebrick;
@@ -1408,8 +1407,7 @@ async function runMotor(v: Viewer, control: number, way: number, asked: number, 
     await v.page.waitForTimeout(SETTLE_POLL);
     ({ went, ended } = await v.page.evaluate(() => {
       const w = window as any;
-      const joint = w.sweepJoint ?? -1;
-      return { went: joint >= 0 ? w.kinebrick.kin.jointAngles[joint] - w.sweepSnap.jointAngles[joint] : 0, ended: !!w.sweepEnded };
+      return { went: w.sweepTurned(w.sweepOutput ?? -1) ?? 0, ended: !!w.sweepEnded };
     }));
   }
   const ms = Date.now() - t0;

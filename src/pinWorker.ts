@@ -14,6 +14,8 @@
 //       if freeing pins wouldn't let it move). Where the pins that pinsToFree names don't let it
 //       move, they're found by trying them in the model as read (see pinsByTrial): a build each.
 //       With `exact`, only pins that give it an exact motion (see pinsForDrag).
+//   { reading: ReadingAsked, key: string }  the model read as the page would read it now with those
+//       parts freed (see readAside): the answer is { key, answer }, `answer` null if it can't be sent
 // Messages are answered in the order they come, so a question sent before the model is built
 // waits until it is.
 //
@@ -30,6 +32,7 @@ import { inferMechanism, Mechanism } from './mechanism.ts';
 import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
 import { pinsForDrag, pinsForShift } from './pinSearch.ts';
+import { readAside } from './readings.ts';
 import { Vector3 } from 'three';
 import type { PlacedPart } from './ldr.ts';
 
@@ -82,6 +85,9 @@ function answer(message: any) {
     applyCarriers(parts, carriers);
     allFree = inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching);
     model = { parts, table, roles, paths };
+  } else if (message.reading) {
+    const read = model && readAside(message.reading, model, touching);
+    if (!missing.size) self.postMessage({ key: message.key, answer: read });
   } else if (message.ask !== undefined) {
     const m = model;
     if (message.shift) {
