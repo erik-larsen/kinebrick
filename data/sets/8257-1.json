@@ -164,10 +164,10 @@
     ]
   },
   "generated": {
-    "commit": "2b0d80b47",
+    "commit": "dba6c9fec",
     "freeParts": "wheels",
-    "date": "2026-12-19",
-    "seconds": 15,
+    "date": "2026-12-22",
+    "seconds": 31,
     "counts": {
       "partly": 1,
       "works": 5,
@@ -480,7 +480,7 @@
             0.07
           ]
         ],
-        "seconds": 2
+        "seconds": 4.6
       },
       {
         "result": "works",
@@ -550,7 +550,7 @@
             1.35
           ]
         ],
-        "seconds": 2.1
+        "seconds": 4.3
       },
       {
         "result": "no",
@@ -628,7 +628,7 @@
             0
           ]
         ],
-        "seconds": 0.9
+        "seconds": 2
       },
       {
         "result": "works",
@@ -698,7 +698,7 @@
             0.1
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -790,7 +790,7 @@
           [],
           []
         ],
-        "seconds": 5.2
+        "seconds": 11
       },
       {
         "result": "works",
@@ -860,7 +860,7 @@
             1.35
           ]
         ],
-        "seconds": 2
+        "seconds": 4.4
       },
       {
         "result": "no",
@@ -914,36 +914,31 @@
             ]
           ]
         ],
+        "why": [
+          "p184 2698 against p112 32018 is held by friction pins the control doesn't reach: with p46 2780, p50 2780, p126 6558 freed it is loose, and the control leaves it still"
+        ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "pushed": [
-          true
-        ],
-        "freed": 3,
         "judged": [
           0
         ],
         "cause": "loose-part",
         "detail": "p184 2698",
-        "freedFor": [
-          {
-            "pin": "p46 2780",
-            "for": "p184 2698 against p112 32018"
-          },
-          {
-            "pin": "p50 2780",
-            "for": "p184 2698 against p112 32018"
-          },
-          {
-            "pin": "p126 6558",
-            "for": "p184 2698 against p112 32018"
-          }
+        "collisionStops": [
+          [
+            0,
+            -1,
+            87,
+            100,
+            0,
+            0
+          ]
         ],
-        "seconds": 1
+        "seconds": 2
       },
       {
         "result": "works",
@@ -1005,7 +1000,7 @@
             0.1
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -1016,13 +1011,13 @@
         "seconds": 0
       }
     ],
-    "peak": 776,
+    "peak": 549,
     "replay": {
-      "code": "912a42ee750ac1e7888d35d9f5d37a01e482afa37a57886275c739660a204d2b",
+      "code": "e41d1af8283c026d19964cddbd23887b8773c7f5e0164374e582b64204d70a6b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "fca98076c54a4e0441051d91b4bcaea00fef9a10cb655bc26f4e72a345608cd0"
+      "readings": "04e761b6faf62e28b5e2aed8e788635b86eb3216daa45353ddd10136b020df6f"
     }
   }
 }
