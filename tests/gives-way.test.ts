@@ -106,6 +106,29 @@ describe('a part that only hangs gives way where it is met', () => {
     }
   });
 
+  it('looks once for a way to turn, not at each frame that a hand holds the drag at the stop', () => {
+    const { kin, joint } = setUp([]);
+    // Nothing the hanging beam does clears it: the arm may not pass 0.2 rad, and the beam is said to meet.
+    const frame = (way: number) => {
+      let n = 0;
+      const went = kin.turnJoint(joint, way * 0.025, () => {
+        n++;
+        const clear = Math.abs(kin.jointAngles[joint]) < 0.2;
+        kin.met = () => (clear ? null : [HANGS, 0]);
+        return clear;
+      });
+      return { n, went };
+    };
+    while (Math.abs(frame(1).went) > 1e-12);
+    const held = [frame(1), frame(1)];
+    for (const f of held) {
+      expect(Math.abs(f.went)).toBeLessThan(1e-12);
+      expect(f.n).toBeLessThan(20);
+    }
+    // Back, it goes as ever.
+    expect(frame(-1).went).toBeCloseTo(-0.025, 6);
+  });
+
   it('asks the collision test no more often where what is met does not hang', () => {
     // A stop of the arm itself: with the parts that hang known, and with none known.
     const asks = (none: boolean) => {

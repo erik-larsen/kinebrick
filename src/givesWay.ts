@@ -60,6 +60,29 @@ export function meetsHanging(kin: Kinematics): boolean {
   return !!met && met.some((part) => kin.hangingParts().has(kin.mech.bodyOf[part]));
 }
 
+// Where nothing could give way: the drag, what was dragged (a joint turned or a body pushed), which way,
+// and the joints' angles there. A hand that holds the drag at that stop asks again at each frame, and the
+// search is some tens of collision tests (60 ms on the 42054 Claas Xerion), so it isn't made twice.
+export interface NoWay {
+  drag: object;
+  what: number;
+  way: number[];
+  angles: number[];
+}
+
+// Whether nothing gave way here already in this drag, for a step the same way and no shorter.
+export function noWayHere(kin: Kinematics, what: number, way: number[]): boolean {
+  const was = kin.noWay;
+  if (!was || was.drag !== kin.drag || was.what !== what) return false;
+  const [long, wasLong] = [Math.hypot(...way), Math.hypot(...was.way)];
+  const along = way.reduce((sum, x, i) => sum + x * was.way[i], 0);
+  return long > 0.999 * wasLong && along > 0.99 * long * wasLong && was.angles.every((a, j) => Math.abs(a - kin.jointAngles[j]) < 1e-9);
+}
+
+export function noteNoWay(kin: Kinematics, what: number, way: number[]) {
+  kin.noWay = { drag: kin.drag, what, way, angles: kin.jointAngles.slice() };
+}
+
 // Turns the parts that stand aside so that they stand `turns` aside.
 function setAside(kin: Kinematics, turns: Map<number, number>) {
   for (const joint of new Set([...kin.aside.turns.keys(), ...turns.keys()])) kin.jointAngles[joint] += (turns.get(joint) ?? 0) - (kin.aside.turns.get(joint) ?? 0);

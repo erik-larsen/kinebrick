@@ -38,7 +38,7 @@ import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
-import { type Aside, mayStand, meetsHanging, NONE_ASIDE } from './givesWay.ts';
+import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere } from './givesWay.ts';
 import { hangingJoints, loneJoints, tieGraph } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
@@ -5414,6 +5414,7 @@ export class Kinematics {
   met: (() => [number, number] | null) | null = null;
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
+  noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)
   stood: number[] | null = null; // the joints' angles where the model last stood, before the step under way
   private hangingKept: Map<number, number> | null = null;
   // The bodies that only hang: on one revolute joint that turns freely (not stiff, no places it clicks
@@ -5572,8 +5573,10 @@ export class Kinematics {
     }
     this.takeAgainLoosened(joint, asked, maxStep);
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
-    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12) {
-      turned += this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
+    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
+      const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
+      if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [Math.sign(angle)]);
+      turned += more;
     }
     return turned;
   }
