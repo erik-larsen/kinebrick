@@ -50,14 +50,13 @@
           "p47 3706",
           "p54 3705",
           "p55 3647",
-          "p40 2856",
-          "p96 3738",
-          "p201 3703",
-          "p134 8074 - 4185a"
+          "p96 3738 against p0 3710",
+          "p201 3703 against p0 3710",
+          "p134 8074 - 4185a against p0 3710"
         ],
         "stays": [
-          "p0 3710",
-          "p35 3738"
+          "p40 2856 against p0 3710",
+          "p35 3738 against p0 3710"
         ]
       },
       {
@@ -114,14 +113,14 @@
     ]
   },
   "generated": {
-    "commit": "7b4c87732",
-    "uncommitted": true,
+    "commit": "ef7626ff4",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 3,
+    "date": "2026-12-22",
+    "seconds": 2,
     "counts": {
-      "partly": 4,
-      "skipped": 1
+      "partly": 3,
+      "skipped": 1,
+      "works": 1
     },
     "loose": [
       "p63 342",
@@ -216,28 +215,19 @@
         ],
         "cause": "not-driven",
         "detail": "p231 8074 - 4185a",
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p96 3738",
-          "p201 3703",
-          "p134 8074 - 4185a"
-        ],
-        "moved": [
-          "p0 3710",
-          "p35 3738"
         ],
         "rates": [
           {
@@ -253,29 +243,25 @@
               1.14,
               11.4
             ],
-            "p40 2856": [
+            "p96 3738 against p0 3710": [
               0.143,
-              0
+              17.1
             ],
-            "p96 3738": [
-              0,
-              4.42e-36
-            ],
-            "p201 3703": [
-              0,
-              4.89e-7
-            ],
-            "p134 8074 - 4185a": [
-              0,
-              0
-            ],
-            "p0 3710": [
+            "p201 3703 against p0 3710": [
               0.143,
-              19.4
+              21.2
             ],
-            "p35 3738": [
+            "p134 8074 - 4185a against p0 3710": [
               0.143,
-              11.4
+              39.7
+            ],
+            "p40 2856 against p0 3710": [
+              2.81e-8,
+              7.48e-15
+            ],
+            "p35 3738 against p0 3710": [
+              2.81e-8,
+              2.89e-14
             ]
           }
         ],
@@ -303,15 +289,7 @@
             ]
           ]
         ],
-        "why": [
-          "p96 3738 is fixed to p109 3895 by studs"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p96 3738",
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -402,7 +380,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p177 3708",
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -493,16 +471,16 @@
         ],
         "cause": "part-fixed",
         "detail": "p223 3705",
-        "seconds": 0.4
+        "seconds": 0.2
       }
     ],
-    "peak": 339,
+    "peak": 341,
     "replay": {
       "code": "3808cb358ea64da841a262f7f67b332a7d0047733b3567d42b376944d33ec8bc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "dea0454e7c0644a61abe0134f2d5090b37e015d5e13e8bd930b81567eb5c0b40"
+      "readings": "38847a238117fc3c6e22ca0156c76880541eac1c318a548277dd8f89ffd9e046"
     }
   }
 }
