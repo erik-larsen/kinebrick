@@ -559,12 +559,12 @@ Gears keep that rate steady, and linkages change it gently, except near a dead p
 - **No dead point by rate:** a step on play doesn't stop the turn for its rates changing, as an exact step near a dead point does. A play motion's rates change as the loops open, and tell nothing of a dead point.
 - **What the check records:** how far each function's drags went on play (`onPlay`), as a record beside `turned`. It doesn't change the result.
 
-**What only hangs gives way** (`src/givesWay.ts`). A step that puts two parts into each other is refused, unless one of them only hangs: a body on one joint that turns freely, tied to nothing else (`hangingParts`). A hand on the real model would push such a part aside, so it is turned on its own joint until it is clear, and the drag goes on:
+**What only hangs gives way** (`src/givesWay.ts`). A step that puts two parts into each other is refused, unless one of them only hangs: a body on one joint that turns freely, tied to nothing else (`hangingParts`). A hand on the real model would push such a part aside, so it is turned on its own joint until it is clear, and the drag goes on. In a turn this comes last, where letting go the free parts' holds has not freed the turn:
 
 - **Which way:** first at the angle it had on its carrier before the step, as if carried along; else the nearest angle to either side that is clear, up to 0.3 radians. Each angle tried must pass the whole test a step must (collisions, ground, ends of travel), so the part is never put into a third one. If another part that only hangs is in the way there, that one gives way too.
 - **After it:** the part comes back towards where it hung, as far as it's clear.
 - **On the way back** the parts retrace the way they came. Pushed over the top of what it met, a part hangs on its other side, and the drag back would take it round the wrong way.
-- **Not the part that is dragged**, nor one that clicks into places.
+- **Not the part that is dragged**, nor one that clicks into places, nor a pawl on a lobe of the wheel it steps round.
 
 `KINEBRICK_LOOP_PLAY=0` turns play as an amount off. Play is then a rate, as before: at most 1 LDU of opening for each radian the joint turns, and steps on it may leave the loops up to 0.1 LDU apart.
 

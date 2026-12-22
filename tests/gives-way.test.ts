@@ -124,6 +124,12 @@ describe('a part that only hangs gives way where it is met', () => {
     expect(turned).toBeLessThan(0.1);
   });
 
+  it('does not give way as a pawl on a lobe of its wheel, which that contact steps round', () => {
+    const { kin, turn } = setUp([post(1, 40, 110)]);
+    kin.mech = { ...kin.mech, pinWheels: [{ wheel: 0, wheelPart: 0, lobes: 1, lobeBodies: [0] }] };
+    expect(turn(0.5)).toBeLessThan(0.3);
+  });
+
   it('is put back with the rest by a snapshot', () => {
     const { kin, turn, aside } = setUp([post(1, 40, 110)]);
     const built = kin.snapshot();
