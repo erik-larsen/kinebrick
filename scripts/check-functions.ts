@@ -845,6 +845,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     for (let b: number | undefined = body; b !== undefined; b = kin.parentLink(b)?.parent) if (b === below) return kin.parentLink(below)!.parent;
     return below;
   };
+  // Whether a body hangs on another alone: no joint leads from it to a frame but through that one.
+  const ridesOn = (body: number, on: number) => {
+    const seen = new Set([on, body]);
+    for (const b of seen) {
+      if (b === on) continue;
+      if (kin.frames.includes(b)) return false;
+      for (const j of mech.joints) {
+        if (j.bodyA === b) seen.add(j.bodyB);
+        else if (j.bodyB === b) seen.add(j.bodyA);
+      }
+    }
+    return true;
+  };
   // The slide a control with no turning joint of its own slides on: a body that is the root of a
   // tree of its own, held to the rest by a slide (see buildTree), as an outrigger's beam slides in
   // a chassis. -1 if it has none.
@@ -852,12 +865,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // (revolutes), such as what hangs from it turning on its pins (a telescopic fork's shock rod,
   // with the wheel's axle holder on it: the 8838's and the 42036's). A body that also hangs on
   // something else in another way (the 42063's handlebars, on a fork top that rides the legs and
-  // hangs on a ball), or slides two ways, is pushed at a point, as any other.
+  // hangs on a ball), or slides two ways, is pushed at a point, as any other. A slide that carries
+  // something riding on the body alone doesn't count: the rack in the 42076's crane carriage.
   const slideOf = (body: number) => {
     if (kin.frames.includes(body) || kin.parentLink(body)) return -1;
     const own = mech.joints.flatMap((j, k) => (j.bodyA === body || j.bodyB === body ? [k] : []));
-    const slides = own.filter((k) => mech.joints[k].kind === 'slide');
-    return slides.length === 1 && own.every((k) => k === slides[0] || mech.joints[k].kind === 'revolute') ? slides[0] : -1;
+    const slides = own.filter((k) => mech.joints[k].kind === 'slide' && !ridesOn(mech.joints[k].bodyA === body ? mech.joints[k].bodyB : mech.joints[k].bodyA, body));
+    return slides.length === 1 && own.every((k) => k === slides[0] || mech.joints[k].kind === 'revolute' || mech.joints[k].kind === 'slide' && ridesOn(mech.joints[k].bodyA === body ? mech.joints[k].bodyB : mech.joints[k].bodyA, body)) ? slides[0] : -1;
   };
   // A control that slides (see slideOf) pushed along its slide by `amount` LDU, as a drag of it in
   // the viewer pushes it, each step the way the slide now points: how far it slid along it
