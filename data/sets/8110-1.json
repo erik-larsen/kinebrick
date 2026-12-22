@@ -55,9 +55,12 @@
         "mechanisms": [
           "driven-detail: steering wheel"
         ],
-        "source": "inferred: the book fits it in the dashboard; unsure whether it's linked to the steering",
-        "control": "p1843 2741",
-        "note": "unsure whether the steering wheel is linked to the steering or only turns freely"
+        "source": "book: step 6 of the dashboard fits the steering wheel by one pin (booklet 2 page 74, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4646567.pdf#page=74); that it turns with the steering is inferred, and the booklet shows no link",
+        "control": "p1504 8110 - 32269",
+        "note": "worked by the gear on the cab roof, which steers (function 1). The steering wheel turns on its pin, and nothing in the file or the booklet links it to the steering",
+        "moves": [
+          "p1843 2741"
+        ]
       },
       {
         "does": "Rolling the truck turns the four-cylinder engine: both axles' differentials are linked by shafts with universal joints (permanent four-wheel drive), and the drive turns the crankshaft, so the pistons pump up and down.",
@@ -340,7 +343,7 @@
         ],
         "source": "book: book 5 page 44 (bottom right); book 5 pages 17-20 (the grab)",
         "control": "p4045 4695",
-        "note": "worked in the set with a valve after pumping; the jaw parts aren't identified",
+        "note": "worked in the set with a valve after pumping; the jaws are the two bodies the cylinder joins, p3146 32348 and p3160 32348",
         "first": [
           {
             "control": "p4042 4695",
@@ -357,7 +360,12 @@
           "by": "orchestrator (decision 424)",
           "date": "2026-12-04",
           "words": "decision 574: the valve's lever as the control, as decision 559 rules the form"
-        }
+        },
+        "moves": [
+          "p3166 2944 against p3164 2947a",
+          "p3146 32348 against p2324 40490",
+          "p3160 32348 against p2324 40490"
+        ]
       },
       {
         "does": "The black gears at the two sides of the crane's subframe swing the striped stabiliser legs down to the ground or up for driving.",
@@ -368,6 +376,10 @@
         "control": [
           "p2102 32270",
           "p2104 32270"
+        ],
+        "moves": [
+          "p2112 32524",
+          "p2120 32524"
         ]
       },
       {
@@ -436,13 +448,14 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "a3c950aae",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 1435,
+    "date": "2026-12-22",
+    "seconds": 1438,
     "counts": {
-      "works": 14,
-      "pivoted": 1,
+      "works": 13,
+      "pivoted": 2,
+      "partly": 1,
       "no": 2,
       "not back": 2,
       "torn": 2,
@@ -576,46 +589,88 @@
           "rise": 3.32,
           "tyre": "p1441 92912"
         },
-        "seconds": 94.7,
-        "peak": 1805
+        "seconds": 56.5,
+        "peak": 2132
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.86,
+            -0.86
           ]
         ],
+        "still": [
+          "p1843 2741"
+        ],
         "rates": [
-          {}
+          {
+            "p1843 2741": [
+              0,
+              9.06e-14
+            ]
+          }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.07,
+              0.05
             ],
             [
-              0,
-              0
+              0.07,
+              0.05
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.07,
+              0.05
             ],
             [
-              0,
-              0
+              0.07,
+              0.05
             ]
           ]
         ],
-        "seconds": 16.8,
-        "peak": 2129
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          0
+        ],
+        "cause": "not-driven",
+        "detail": "p1843 2741",
+        "collisionStops": [
+          [
+            0,
+            1,
+            955,
+            1053,
+            0.86,
+            0.86
+          ],
+          [
+            0,
+            -1,
+            954,
+            1055,
+            0.86,
+            0.86
+          ]
+        ],
+        "pivoted": {
+          "slide": 3.95,
+          "rise": 3.32,
+          "tyre": "p1441 92912"
+        },
+        "seconds": 59.1,
+        "peak": 2177
       },
       {
         "result": "works",
@@ -873,8 +928,8 @@
             "p1136 2851"
           ]
         ],
-        "seconds": 181.3,
-        "peak": 2440
+        "seconds": 138.4,
+        "peak": 2665
       },
       {
         "result": "works",
@@ -916,8 +971,8 @@
             ]
           ]
         ],
-        "seconds": 37.5,
-        "peak": 2031
+        "seconds": 61.6,
+        "peak": 2011
       },
       {
         "result": "no",
@@ -1002,8 +1057,8 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 37,
-        "peak": 1017
+        "seconds": 46.4,
+        "peak": 989
       },
       {
         "result": "works",
@@ -1045,8 +1100,8 @@
             ]
           ]
         ],
-        "seconds": 27.2,
-        "peak": 2121
+        "seconds": 28.6,
+        "peak": 2028
       },
       {
         "result": "works",
@@ -1104,8 +1159,8 @@
             ]
           ]
         ],
-        "seconds": 45.6,
-        "peak": 4355
+        "seconds": 95.3,
+        "peak": 3231
       },
       {
         "result": "works",
@@ -1171,8 +1226,8 @@
             ]
           ]
         ],
-        "seconds": 162.3,
-        "peak": 3866
+        "seconds": 136.6,
+        "peak": 4287
       },
       {
         "result": "works",
@@ -1254,8 +1309,8 @@
           ]
         ],
         "onPlay": 1.46,
-        "seconds": 139.7,
-        "peak": 3687
+        "seconds": 122.5,
+        "peak": 3579
       },
       {
         "result": "works",
@@ -1329,8 +1384,8 @@
           ]
         ],
         "onPlay": 1.46,
-        "seconds": 140.2,
-        "peak": 3683
+        "seconds": 154.2,
+        "peak": 3581
       },
       {
         "result": "works",
@@ -1366,8 +1421,8 @@
             ]
           }
         ],
-        "seconds": 90,
-        "peak": 2076
+        "seconds": 59.3,
+        "peak": 2216
       },
       {
         "result": "works",
@@ -1403,8 +1458,8 @@
             ]
           }
         ],
-        "seconds": 133.3,
-        "peak": 2112
+        "seconds": 114.5,
+        "peak": 2359
       },
       {
         "result": "works",
@@ -1423,7 +1478,11 @@
             "stopped": {
               "p3164 2947a": "blocked: p3154 32556 meets p3156 32065"
             },
-            "movedParts": []
+            "movedParts": [
+              "p3166 2944 against p3164 2947a",
+              "p3146 32348 against p2324 40490",
+              "p3160 32348 against p2324 40490"
+            ]
           },
           {
             "place": "up",
@@ -1433,11 +1492,15 @@
             "stopped": {
               "p3164 2947a": "end"
             },
-            "movedParts": []
+            "movedParts": [
+              "p3166 2944 against p3164 2947a",
+              "p3146 32348 against p2324 40490",
+              "p3160 32348 against p2324 40490"
+            ]
           }
         ],
-        "seconds": 106.9,
-        "peak": 2454
+        "seconds": 77.2,
+        "peak": 2256
       },
       {
         "result": "works",
@@ -1452,8 +1515,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p2112 32524": [
+              0.174,
+              75.8
+            ],
+            "p2120 32524": [
+              0,
+              7.06e-12
+            ]
+          },
+          {
+            "p2112 32524": [
+              0,
+              1.8e-11
+            ],
+            "p2120 32524": [
+              0.174,
+              75.8
+            ]
+          }
         ],
         "back": [
           [
@@ -1514,8 +1595,12 @@
           true
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p2112 32524"
+          ],
+          [
+            "p2120 32524"
+          ]
         ],
         "collisionStops": [
           [
@@ -1551,8 +1636,8 @@
             0
           ]
         ],
-        "seconds": 89.8,
-        "peak": 2332
+        "seconds": 115.5,
+        "peak": 1997
       },
       {
         "result": "no",
@@ -1620,8 +1705,8 @@
         ],
         "cause": "not-driven",
         "detail": "p1761 32278",
-        "seconds": 27.8,
-        "peak": 990
+        "seconds": 26.1,
+        "peak": 1094
       },
       {
         "result": "skipped"
@@ -1666,8 +1751,8 @@
             ]
           ]
         ],
-        "seconds": 41,
-        "peak": 2145
+        "seconds": 78.2,
+        "peak": 1820
       }
     ],
     "replay": {
@@ -1675,7 +1760,7 @@
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "4ef22cfd023d695db805788c936c241a8d4fa1382d6a1c3c98acdca929338a3d"
+      "readings": "c3a9e2bd38f7b1b165d8fbbdd2aeba23804ea366c33b59d1c31d4b124da399ce"
     }
   }
 }
