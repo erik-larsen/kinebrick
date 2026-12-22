@@ -5294,10 +5294,21 @@ export class Kinematics {
     // allows, for how far they roll).
     // (With springs held, `rest` left out the suspension; the rest of every motion, here.)
     const unparked = springs.length ? orthonormalize(motions.map((m) => without(m, keptParked)), 1e-6) : rest;
-    const left = orthonormalize(unparked.map((m) => without(m, rolling)), 1e-6);
+    // With springs held, the motions that move no tyre at all (no lift, sideways, travel or rise) are
+    // kept as they are, and taken out of the rest before it is judged: a part on a spring of its own,
+    // not the car on its suspension. Judged with the rest, such a motion carries the scrub of the parked
+    // or rolling motion that was taken out of it, and may be dropped for that: the 8448 Super Car's rear
+    // deck, on its shock absorber, could then tip only with the front suspension mixed in, and with the
+    // car steered to its end the front hubs (p365, p381) turned 3.5 degrees.
+    const kept = orthonormalize([...keptParked, ...rolling]);
+    const offTyres = springs.length
+      ? orthonormalize(orthonormalize(mixes(motions, nullSpace(dotsWith([...lift, ...sideways, ...travel, ...rise], motions), motions.length))).map((m) => without(m, kept)), 1e-6)
+      : [];
+    const left = orthonormalize(unparked.map((m) => without(m, offTyres.length ? orthonormalize([...rolling, ...offTyres]) : rolling)), 1e-6);
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
-    const suspension = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
+    const judged = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
+    const suspension = offTyres.length ? orthonormalize([...offTyres, ...judged]) : judged;
     this.leastScrub = needs.least;
     if (needs.least > this.scrub) this.scrubNeeded = needs.least;
     // Joined again, the rolling motions are judged once more with the parked ones in. A parked
@@ -5309,9 +5320,8 @@ export class Kinematics {
     // rolled. So of the joined motions, every one in which no tyre travels is kept, as before; of
     // those in which tyres travel, only those whose scrub, with the best of the others mixed in,
     // is within what rolling allows. Behind a switch, for now (see Options.scrubJoined).
-    const joined = orthonormalize([...keptParked, ...rolling]);
-    if (!this.options.scrubJoined) return [joined, suspension];
-    return [leastScrub(joined, scrubbing, this.scrub, usual, { least: 0 }, needs.least * needs.least, true), suspension];
+    if (!this.options.scrubJoined) return [kept, suspension];
+    return [leastScrub(kept, scrubbing, this.scrub, usual, { least: 0 }, needs.least * needs.least, true), suspension];
   }
 
   // How fast each body turns (3 numbers per body) under a motion in the tree basis's coordinates
