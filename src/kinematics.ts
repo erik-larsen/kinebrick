@@ -8330,6 +8330,8 @@ export class Kinematics {
         // truck, steered 65 degrees or more at its knob, was rolled by none of its wheels (the first
         // roll sets it down on its steered wheels, which left its hook 0.0013 LDU off or more). Not
         // where the step left loops open before (on play).
+        // It stands until the model's weight carries the hook. The sets with a hook on a string, 22 December
+        // 2026: 855, 8258, 8270, 8273, 8285, 8856, 9391, 9396, 42038, 42042, 42052, 42069, 42075, 42092, 42108.
         const hung = this.mech.strings?.some((s) => s.hook) && !this.loopsOpen();
         this.settle();
         if (hung && this.loopsOpen()) gap = this.closeLoops(keep);

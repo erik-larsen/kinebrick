@@ -19,6 +19,8 @@ export type PanelHooks = {
   // Ends the motor at once and for good, playing or paused (another row's Play, see below).
   stop: () => void;
   running: () => boolean;
+  // Why the motor stopped by itself; null while it runs, or where it was stopped by hand.
+  ended: () => string | null;
   paused: () => boolean;
   motorPart: () => number;
   aim: (parts: number[]) => void;
@@ -124,7 +126,12 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       playing = { row: asked, part: hooks.motorPart() };
       asked = null;
     }
-    if (playing && (!running || hooks.motorPart() !== playing.part)) playing = null;
+    if (playing && (!running || hooks.motorPart() !== playing.part)) {
+      // A row that ends by itself says why.
+      const why = running ? null : hooks.ended();
+      if (why) tell(playing.row, why);
+      playing = null;
+    }
     for (const [row, button] of buttons) {
       // A row asked for and still waiting (its first steps, the mechanism read afresh) is marked too.
       const shared = playing ? same(playing.row, row) : !!asked && same(asked, row);

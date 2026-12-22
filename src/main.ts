@@ -1922,7 +1922,7 @@ async function start() {
   // How near its place as loaded a control put back must stand: a ring on its click-in place, a
   // turned control within a degree or so (radians).
   const BACK_RING = 1e-6;
-  const BACK_TURN = 0.02;
+  const { BACK_TURN } = firstSteps;
   // A row's lift and held parts at once; its first steps then, as the sweep does them (see
   // first-steps.ts): a promise where there are steps (false where Reset or another row came first),
   // else null.
@@ -2006,9 +2006,13 @@ async function start() {
         since = performance.now();
       }
     };
-    // A part slid on its axle back where it was built: asked to slide again first, where its step
-    // had left it read where it stood (keepSlidHere). Whether it went.
-    const unslide = (part: number) => (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
+    // A part slid on its axle back where it was built: turned back to its angle as loaded first (see
+    // uprightSteps in first-steps.ts), and asked to slide again, where its step had left it read
+    // where it stood (keepSlidHere). Whether it went.
+    const unslide = async (part: number): Promise<boolean> => {
+      if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE)))) return false;
+      return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
+    };
     // The earlier row's first steps that this row does not set itself, undone one after another:
     // each control back to its place as loaded.
     const putBack = async (i: number): Promise<boolean | string> => {
@@ -2023,7 +2027,7 @@ async function start() {
         return `p${done.control}, which the row played before had set, cannot go back to its place from here: Reset puts the model back`;
       };
       if (done.slide) {
-        if (!unslide(done.control)) return cannot();
+        if (!(await unslide(done.control))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
         if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
@@ -2031,7 +2035,13 @@ async function start() {
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
     };
-    const step = async (i: number): Promise<boolean> => {
+    // A slide this row needs that did not come about: the row says so and does not start (it would
+    // work another function than its own), and the next Play, of any row, tries again.
+    const cannotSlide = (part: number, how: string) => {
+      cardSet.row = -1;
+      return `p${part}, which this row slides first, ${how}: Reset puts the model back`;
+    };
+    const step = async (i: number): Promise<boolean | string> => {
       await nextFrame();
       if (cardSet.undone !== undone) return false;
       const f = first[i];
@@ -2039,14 +2049,23 @@ async function start() {
       // A step is counted from its control's place as loaded (see stepOffset in first-steps.ts): a
       // part the card slid before goes back where it was built first.
       const before = cardSet.steps.find((s) => s.control === f.control);
-      if (f.slide && before?.slide) unslide(f.control);
+      if (f.slide && before?.slide) {
+        const went = await unslide(f.control);
+        if (cardSet.undone !== undone) return false;
+        if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
+      }
       if (!before) cardSet.steps.push({ control: f.control, slide: !!f.slide });
       if (f.slide) {
+        // Tilted by a row's motor or by hand, and never slid: upright first, all the same.
+        if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE)))) return false;
         const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, true);
-        let went: number | null = null;
-        const all = (function* () { went = yield* slid; })();
+        let gone: { went: number; atEnd: boolean } | null = null;
+        const all = (function* () { gone = yield* slid; })();
         if (!(await runInFrames(all))) return false;
-        if (went !== null) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
+        const slide = gone as { went: number; atEnd: boolean } | null;
+        if (slide) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
+        const far = Math.abs(f.by ?? 0);
+        if (!slide || (!slide.atEnd && slide.went < far - firstSteps.SLIDE_SHORT)) return cannotSlide(f.control, slide ? `went ${Math.round(slide.went)} of ${far} LDU` : 'cannot slide from here');
       } else {
         // A control friction pins hold, with no joint of its own: a user presses Shift on it first.
         if (firstSteps.heldByPins(viewerApi, f.control)) {
@@ -2157,6 +2176,7 @@ async function start() {
       pause: (paused) => interaction.pauseMotor(paused),
       stop: () => interaction.stopMotor(),
       running: () => interaction.motorRunning(),
+      ended: () => interaction.motorEnded(),
       paused: () => interaction.motorPaused(),
       motorPart: () => interaction.motorPart(),
       aim: aimAt,

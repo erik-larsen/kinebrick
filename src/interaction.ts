@@ -1274,7 +1274,17 @@ export function setUpInteraction(s: InteractionSetup) {
   // ---------------------------------------------------------------------------
   // Motor: a part kept turning
 
+  // Why the part kept moving stopped by itself; null while one moves, or where it was stopped by hand.
+  let motorEnded: string | null = null;
+  // Stops it by itself, with its reason, which a row of the Mechanisms card shows under its name (a
+  // row that ended without a word looked as if Play had done nothing, 22 December 2026).
+  function endMotor(why: string) {
+    motorEnded = why;
+    setMotor(-1);
+  }
+
   function setMotor(part: number) {
+    if (part >= 0) motorEnded = null;
     if (part !== motorPart) bindSlipping();
     // With the feel on, a part set turning comes up to speed (see rampSpeed).
     motorPace = s.feel && part >= 0 ? 0 : 1;
@@ -1500,7 +1510,7 @@ export function setUpInteraction(s: InteractionSetup) {
       const dir = m ? kin.pointVelocity(m, body, g) : new Vector3();
       if (dir.length() < 1e-6) {
         kin.letGoAfterDrag();
-        if (run.controls.length === 1) return setMotor(-1);
+        if (run.controls.length === 1) return endMotor('Stopped: no push of this part moves its shock absorber');
         return next();
       }
       run.push = { grab, dir: dir.normalize(), mine: mine.map((sh) => run.shocks.indexOf(sh)) };
@@ -1536,7 +1546,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (s.airDriving?.()) {
         if (now - air.waitingSince <= AIR_WAIT_MS) return;
         air.timedOut = true;
-        setMotor(-1);
+        endMotor(`Stopped: the air had not finished its work after ${AIR_WAIT_MS / 1000} seconds`);
         return;
       }
       air.strokes.push(Math.round(now - air.waitingSince));
@@ -1546,7 +1556,7 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     const body = bodyAt(motorPart);
     const link = s.kin.parentLink(body);
-    if (!link) return setMotor(-1);
+    if (!link) return endMotor("Stopped: this valve's control has no joint to turn now");
     const off = air.valve.places[air.target] - air.valve.angle();
     // At its place, or stopped short of it at its casing: the lever's holds let go so the air can
     // drive what they held, and the air waited for.
@@ -1803,7 +1813,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const body = bodyAt(motorPart);
     const link = s.kin.parentLink(body);
     if (!link) {
-      setMotor(-1);
+      endMotor('Stopped: this part has no joint to turn now');
       return false;
     }
     const sign = s.mech.joints[link.joint].bodyB === body ? 1 : -1;
@@ -1927,9 +1937,9 @@ export function setUpInteraction(s: InteractionSetup) {
         // else it stops, and says so.
         const at = onScreen(motorPart);
         if (blocked || !raiseScrub(at.x, at.y)) {
-          const scrubbing = !blocked && s.kin.scrubNeeded !== null;
-          setMotor(-1);
-          if (scrubbing) showMessage(`Stopped: ${whyStuck()}`, at.x, at.y);
+          const why = `Stopped: ${blocked ? 'it ran into something, both ways' : whyStuck()}`;
+          endMotor(why);
+          showMessage(why, at.x, at.y);
         }
       }
     }
@@ -2003,8 +2013,9 @@ export function setUpInteraction(s: InteractionSetup) {
         // says why, whatever stopped it.
         const at = onScreen(motorPart);
         if (ranInto || !raiseScrub(at.x, at.y)) {
-          setMotor(-1);
-          showMessage(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`, at.x, at.y);
+          const why = `Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`;
+          endMotor(why);
+          showMessage(why, at.x, at.y);
         }
       }
     }
@@ -2508,6 +2519,8 @@ export function setUpInteraction(s: InteractionSetup) {
       motorHeldIn = null;
     },
     motorRunning: () => motorPart >= 0,
+    // Why the part kept moving stopped by itself, else null (see endMotor).
+    motorEnded: () => motorEnded,
     turnCentre, // (clientX, clientY): see turnCentre
     // Whether a drag has pointer movements not yet worked through (see workSoon): a turn still owed,
     // or a push's target not reached. The viewer sweep waits on it after each move (decision 506).
