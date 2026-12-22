@@ -9,7 +9,7 @@ State on 22 December 2026: it is not yet in `preview` or `main`. One full run ha
 The branch is `preview` at `5627d5464` with these new files. Of the existing files it changes only `package.json`, which gains the command.
 
 - `.github/workflows/branch-check.yml`: the workflow.
-- `scripts/branch-check.ts`: its helper. It splits the sets into shares and compares records.
+- `scripts/branch-check.ts`: its helper. It splits the sets into shares, finds the sets a branch changes and compares records.
 - `scripts/stored-readings.ts`: the command `npm run readings`, described below.
 - `data/readings/`: the readings that the stored records name, one file a set, 2.9 MB in all.
 - `tests/branch-check.test.ts` and `tests/stored-readings.test.ts`: the tests of the two scripts.
@@ -29,7 +29,8 @@ Do not delete `claude/branch-checks` until it is merged.
 
 - **It starts to work at once.** Each push of a branch that holds the workflow starts a run. A push that changes only docs, media, the Markdown files at the top of the repository, `data/decisions.json` or `data/status-history.json` starts none.
 - **Sets that a change cannot affect are left out.** This is the check's own `--skip`. It reads a set's models again and compares each reading with those made when the set's record was stored.
-- **`[check all]` checks every set.** It works only in the message of the last commit pushed. A full run takes about 30 minutes.
+- **A set that the branch itself changes is never left out.** That is a set of which the branch changed something since it left `preview`: its file in `data/sets` (its list or its record), its readings, its model file, its errata, or its kept pivots, pins or collisions. A branch that stores a set's new record would otherwise have just that set left out, because the record agrees with the reading. The summary names these sets and holds the record that the branch stores against the one GitHub made. The run fails if a function's result differs. A function with the same result and other figures, more than 0.01 apart, or other words is named.
+- **`[check all]` checks every set.** It works only in the message of the last commit pushed, and only if the push changes a file that the check looks at: a push of an empty commit starts no run. A full run takes about 30 minutes.
 - **The result is on the run's summary page.** It names each function whose result differs from `preview` and each one that got worse. It also names the functions that have the same result with other details, with the largest difference between two numbers, the largest first and at most 40 of them. The run fails if a function got worse, a set could not be checked, or a test failed. The new records are kept for 7 days as the run's `records-…` files. The run commits nothing.
 
 To see the runs of a branch:
@@ -64,6 +65,8 @@ The [first run that left sets out](https://github.com/erik-larsen/kinebrick/acti
 ## What is not proved, and what it does not cover
 
 - **Not every set that could be left out is.** For 68 sets the check's `--skip` could not make one of the stored readings again, on the Mac as well as on GitHub. The cause: a collision test shrinks the parts' shapes in place, and later readings take the size of a loose part from the shrunk shape; `--skip` tests no collisions and gets another size. It errs on the safe side: such a set is checked. With a mend on trial, the 8 of the 68 tried so far are all left out. The mend is not in this branch.
+- **`preview` itself is held against its own commit**, so on a push to `preview` no set counts as changed by the branch. The sets a branch changed are checked on that branch, before it is merged.
+- The sets' model files of the OMR are not in the repository, so no branch changes them. If one changes on the LDraw site, `--skip` sees that the set's text has changed and the set is checked.
 - A full run uses up to 11 machines at a time. GitHub limits how many run together, so runs of several branches may wait. The limit was not looked up.
 - The viewer sweep, the Play rows, the locomotion test, the menu test and the frame rates are not in it. They still run on a Mac.
 

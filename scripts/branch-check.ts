@@ -5,6 +5,13 @@
 //       Splits the sets that have functions into 8 shares of about the same work, by the seconds
 //       each set's last check took, and prints them as JSON: [{"share":1,"sets":"8110-1 855-1"}, …].
 //       Fails if a set's model file isn't there, so that a failed download is seen at once.
+//   npx tsx scripts/branch-check.ts changed <commit>
+//       Prints the sets of which something changed since that commit, on one line: these are always
+//       checked (see changedSets).
+//   npx tsx scripts/branch-check.ts stored <folder> [set …]
+//       Compares the record that the branch stores for each of these sets with the one just made, in
+//       the folder, and prints as Markdown where they differ. Fails if a function's result differs,
+//       or if a set's record was not made.
 //   npx tsx scripts/branch-check.ts compare <commit>
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
 //       Markdown, how many are the same to the last digit, each one whose result differs, and each
@@ -15,12 +22,16 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { keptFileName } from '../src/collisions.ts';
+import { setOfFile } from '../src/errata.ts';
 
 const SETS_DIR = 'data/sets';
 // What a record holds of the run and not of the model: these differ from run to run.
 const OF_THE_RUN = ['seconds', 'peak'];
 // So many functions with the same result and other details are named on the summary page.
 const MOST_DETAILS = 40;
+// The check rounds its figures to a hundredth: two that are no further apart than this are the same.
+const ROUNDING = 0.01;
 
 export interface Work {
   name: string;
@@ -88,6 +99,50 @@ export function detailTable(details: Detail[], most: number): string {
   return lines.join('\n');
 }
 
+// A set, the model files its functions are checked on, and the digest of the readings its record names.
+export interface SetFiles {
+  name: string;
+  models: string[];
+  readings?: string;
+}
+
+// The sets of which one of the files in `paths` is a part: the set's own file (its list and its
+// record), its readings, a model file, its errata, or what is kept for a model (pivots, pins and
+// collisions). A branch that changes such a file is to have the set checked, not left out: where it
+// also stores the set's new record, that record agrees with the reading, so the check's --skip
+// would leave the set out, and nobody but the branch's author would have made the record.
+export function changedSets(paths: string[], sets: SetFiles[]): string[] {
+  const changed = new Set(paths);
+  const own = (set: SetFiles) => [
+    `${SETS_DIR}/${set.name}.json`,
+    `data/readings/${set.readings}.json.gz`,
+    ...set.models.flatMap((model) => [
+      model,
+      `data/errata/${setOfFile(model)}.json`,
+      ...['pivots', 'pins', 'collisions'].map((kept) => `data/${kept}/${keptFileName(model)}.json`),
+    ]),
+  ];
+  return sets.filter((set) => own(set).some((path) => changed.has(path))).map((set) => set.name);
+}
+
+interface Checked {
+  result: string;
+}
+
+// Where the record a branch stores for a set differs from the one just made: the functions whose
+// result differs, and those with the same result and other details, beyond the figures' rounding.
+export function againstStored(set: string, stored: Checked[], made: Checked[]): { results: string[]; details: Detail[] } {
+  const results: string[] = [];
+  const details: Detail[] = [];
+  for (let i = 0; i < Math.max(stored.length, made.length); i++) {
+    const far = apart(stored[i], made[i]);
+    if (stored[i]?.result !== made[i]?.result) results.push(`| ${set} | ${i + 1} | ${stored[i]?.result ?? 'not there'} | ${made[i]?.result ?? 'not there'} |`);
+    // A hair more, as the difference of two rounded numbers is itself not exact.
+    else if (far > ROUNDING + 1e-9) details.push({ set, number: i + 1, gap: largestGap(stored[i], made[i]), more: far === Infinity });
+  }
+  return { results, details };
+}
+
 function setFiles(): string[] {
   return readdirSync(SETS_DIR).filter((f) => f.endsWith('.json')).sort();
 }
@@ -108,6 +163,51 @@ function printShares(count: number) {
     process.exit(1);
   }
   console.log(JSON.stringify(shareOut(sets, count).map((names, i) => ({ share: i + 1, sets: names.join(' ') }))));
+}
+
+function printChanged(commit: string) {
+  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\0').filter(Boolean);
+  let paths = git('diff', '--name-only', '--no-renames', '-z', commit, 'HEAD');
+  // Until preview keeps readings, a branch that takes them in adds every set's: no set has changed by that.
+  if (!git('ls-tree', '-z', '--name-only', commit, 'data/readings').length) paths = paths.filter((path) => !path.startsWith('data/readings/'));
+  const sets = setFiles().flatMap((file): SetFiles[] => {
+    const { curated, generated } = JSON.parse(readFileSync(join(SETS_DIR, file), 'utf-8'));
+    if (!curated?.functions?.length) return [];
+    const models: (string | undefined)[] = [curated.model, ...curated.functions.map((f: { model?: string }) => f.model)];
+    return [{ name: file.replace('.json', ''), models: [...new Set(models.filter((m) => m !== undefined))], readings: generated?.replay?.readings }];
+  });
+  console.log(changedSets(paths, sets).join(' '));
+}
+
+function printStored(folder: string, sets: string[]) {
+  if (!sets.length) {
+    console.log('The branch changes nothing of any one set.');
+    return;
+  }
+  console.log(`${sets.length} ${sets.length === 1 ? 'set was' : 'sets were'} checked because the branch itself changes something of ${sets.length === 1 ? 'it' : 'them'}: ${sets.join(', ')}.`);
+  const missing: string[] = [];
+  const results: string[] = [];
+  const details: Detail[] = [];
+  let functions = 0;
+  for (const set of sets) {
+    const file = join(folder, `${set}.json`);
+    if (!existsSync(file)) {
+      missing.push(set);
+      continue;
+    }
+    const functionsIn = (text: string): Checked[] => JSON.parse(text).generated?.functions ?? [];
+    const made = functionsIn(readFileSync(file, 'utf-8'));
+    const stored = functionsIn(execFileSync('git', ['show', `HEAD:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
+    functions += Math.max(made.length, stored.length);
+    const found = againstStored(set, stored, made);
+    results.push(...found.results);
+    details.push(...found.details);
+  }
+  console.log(`Of their ${functions} functions, found as the branch stores them: ${functions - results.length - details.length}; with the same result and other details: ${details.length}; with another result: ${results.length}.`);
+  if (missing.length) console.log(`\n**No record came back for ${missing.join(', ')}.**`);
+  if (results.length) console.log(`\n**The branch stores another result than the check finds:**\n\n| Set | Function | Stored | Found |\n| --- | --- | --- | --- |\n${results.join('\n')}`);
+  if (details.length) console.log(`\nStored with the same result and other details:\n\n${detailTable(details, MOST_DETAILS)}`);
+  if (missing.length || results.length) process.exitCode = 1;
 }
 
 function printCompared(commit: string) {
@@ -137,11 +237,13 @@ function printCompared(commit: string) {
 }
 
 function main() {
-  const [what, value] = process.argv.slice(2);
+  const [what, value, ...rest] = process.argv.slice(2);
   if (what === 'shares' && Number(value) > 0) printShares(Number(value));
+  else if (what === 'changed' && value) printChanged(value);
+  else if (what === 'stored' && value) printStored(value, rest);
   else if (what === 'compare' && value) printCompared(value);
   else {
-    console.error('Usage: npx tsx scripts/branch-check.ts shares <count> | compare <commit>');
+    console.error('Usage: npx tsx scripts/branch-check.ts shares <count> | changed <commit> | stored <folder> [set …] | compare <commit>');
     process.exit(2);
   }
 }
