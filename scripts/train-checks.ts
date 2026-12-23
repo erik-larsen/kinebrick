@@ -1010,7 +1010,8 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
   // (Not the parts of a wheelset: it turns about its axle, and a part off the axle goes round with it,
   // the 10277's towball pins (6628) that its side rods ride on, 36.8 LDU from where they started
   // where the drag, ended at a buffer, left the wheels turned otherwise.)
-  const wheelsets = new Set((mech.riders ?? []).map((r) => r.body));
+  // (Nor a pair of wheels without flanges, which has no tread and is no rider: see the 85489b in data/corrections.ldr.)
+  const wheelsets = new Set([...(mech.riders ?? []).map((r) => r.body), ...mech.roles.flatMap((role, i) => (role === 'train wheel' ? [mech.bodyOf[i]] : []))]);
   const placesOnCars = () => parts.map((p, i) => {
     const b = mech.bodyOf[i];
     if (b === 0 || wheelsets.has(b)) return null;
