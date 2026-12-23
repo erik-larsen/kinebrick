@@ -334,7 +334,17 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       [below, above] = [Math.min(below, down), Math.min(above, up)];
     }
     if (!(below + above >= TOUCH)) continue;
+    const measured: Connection[] = [];
     for (const c of between) {
+      // One line, its travel once (see findJoints): said for each of the rider's holes on a line, it
+      // came out longer by the distance between the holes (the 42000 Grand Prix Racer's 5.8 LDU
+      // as 45.8).
+      const dir = new Vector3().subVectors(c.to, c.from).normalize();
+      if (measured.some((m) => new Vector3().subVectors(m.from, c.from).cross(dir).length() < AXIS_TOLERANCE)) {
+        c.kind = 'slide';
+        continue;
+      }
+      measured.push(c);
       // How far the axles may slide against the rider, along from -> to.
       const way = new Vector3().subVectors(c.to, c.from).dot(ref) >= 0 ? 1 : -1;
       const room: [number, number] = group[c.male] === holder ? [-above, below] : [-below, above];
