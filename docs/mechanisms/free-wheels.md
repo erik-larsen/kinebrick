@@ -416,7 +416,7 @@ Each detail by the set it first appears in.
 
 - The mine truck's four wheels roll freely. (works)
 
-**2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
+**2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter)**
 
 - The nose wheel and the two wheels on the red landing legs roll freely. (works)
 
