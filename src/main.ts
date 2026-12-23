@@ -87,6 +87,9 @@ import notMovingYet from '../data/not-moving-yet.json';
 import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
+import { applyJoins, type Joins, joinSetOf } from './joins.ts';
+// Each set's joins made by hand (src/joins.ts), by file name.
+const joinFiles = import.meta.glob('../data/joins/*.json', { eager: true, import: 'default' }) as Record<string, Joins>;
 // Each set's errata (src/errata.ts), by file name.
 const errataFiles = import.meta.glob('../data/errata/*.json', { eager: true, import: 'default' }) as Record<string, Errata>;
 
@@ -581,6 +584,11 @@ async function start() {
   const carrierSet = FILE ? (readAsSet ? setOfFile(FILE) : null) : FROM_OMR ? setOfName(MODEL) : null;
   const carrierRefused = applyCarriers(startParts, carrierSet ? (carrierFile as Carriers)[carrierSet] : null);
   if (carrierRefused.length) console.warn(`Carriers refused for ${carrierSet}: ${carrierRefused.join('; ')}`);
+  // And the joins made by hand of a set's model (see joins.ts), not of a file you opened.
+  const joinSet = readAsSet ? joinSetOf(FILE ?? MODEL) : null;
+  const joins = joinSet ? joinFiles[`../data/joins/${joinSet}.json`] ?? null : null;
+  const joinsRefused = applyJoins(startParts, joins, OPTIONS.includes('proposed'));
+  if (joinsRefused.length) console.warn(`Joins refused for ${joinSet}: ${joinsRefused.join('; ')}`);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
   const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
@@ -820,7 +828,7 @@ async function start() {
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null } });
+    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed') } });
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):

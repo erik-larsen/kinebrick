@@ -13,6 +13,7 @@
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
 import { framesOf, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
 import { history, setState } from './status-history.ts';
@@ -29,6 +30,13 @@ const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu'
 const locomoted = (set: string): Locomotion | null => (existsSync(join('data', 'locomotion', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'locomotion', `${set}.json`), 'utf-8')) : null);
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv[2] ?? join('dist', 'status.html');
+
+// A set's joins made by hand that are signed off (src/joins.ts).
+const joinsOf = (set: string) => {
+  const file = join('data', 'joins', `${set}.json`);
+  const all: Joins | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
+  return (all?.entries ?? []).filter((e) => e.signedOff).map((e) => ({ part: e.part, on: e.on, kind: e.kind, reason: e.reason, page: e.page, functions: e.functions }));
+};
 
 // The fields of a CSV line. Fields may be quoted, with commas inside.
 function csvFields(line: string): string[] {
@@ -88,6 +96,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // Its model file, for the viewer on this computer to open where the preview site doesn't have the set.
     file: set.curated?.model ?? '',
     omr: row.omr_url ?? '',
+    // Its joins made by hand, signed off (see src/joins.ts): the parts, the kind, the reason, the page, and the functions that need it.
+    joins: joinsOf(set.set),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),

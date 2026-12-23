@@ -2,6 +2,7 @@
 
 import { Matrix4, Vector3 } from 'three';
 import type { Gear, Joint, Mechanism, Mesh, Screw } from '../mechanism.ts';
+import { meshesByHand } from './byHand.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE, MIN_OVERLAP, type WorldCylinder } from './shared.ts';
 
 // How far meshing gears' axles (or a gear and a rack's pitch line) may be from exactly their
@@ -115,6 +116,7 @@ export function findMeshes(gears: Gear[]): Mesh[] {
       if (!parallel && crownMesh(gb, ga)) meshes.push({ gearA: b, gearB: a, kind: 'crown' });
     }
   }
+  meshes.push(...meshesByHand(gears, meshes));
   // Racks lined up end to end on one body (two 1x4 racks on a plate) make one long row of
   // teeth: a gear meshing with one of them also meshes with the rest, though it isn't over
   // them yet, so it can roll from one to the next.

@@ -8,6 +8,7 @@
 
 import { Matrix4, Vector3 } from 'three';
 import { normalizePartName } from './connections.ts';
+import type { Join } from './joins.ts';
 
 export interface PlacedPart {
   name: string; // normalized file name, e.g. "3701.dat"
@@ -24,6 +25,7 @@ export interface PlacedPart {
   removed?: boolean; // removed by an erratum (see REMOVED): it keeps its number, but isn't there
   flexible?: boolean; // a flexible part drawn as one part (see isFlexible in connections.ts): no collision shape, as a path's part
   carrier?: number; // a part with no connection data: the part it's fixed to in the real set (see carriers.ts), which it rides on
+  joins?: Join[]; // the parts it is joined to by hand (see joins.ts)
 }
 
 // Something flexible drawn along a path, as the LDCad program generates it: a chain or track
