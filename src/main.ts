@@ -65,11 +65,11 @@ import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
 import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
-import { rowParts, wentAlong } from './hint.ts';
+import { RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
-import { controlsInTurn, type InTurn } from './row-controls.ts';
+import { areWheels, controlsInTurn, type InTurn } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -168,8 +168,10 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                one of a frozen part come with `hints` (decision 695).
 //                An address written before the options were joined still works: `symbols`
 //                and `status` both mean `warnings`
-//   noplayhints  Play hints off. On, what would move lights up with the pointer on a part, or on a row
-//                of the Mechanisms card, and no button pressed (see hint.ts)
+//   hints        Tech Hints (named Hints until 23 December 2026; an address made before then works as it did)
+//   noplayhints  Play Hints off. On, the pointer on a part, with no button pressed, shows the names of the
+//                Mechanisms card's rows it belongs to, and on a row of the card lights what the row works
+//                (see hint.ts)
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
 //   nosprings    the springs off: a shock absorber stays where a drag leaves it. On, they bring the
@@ -194,7 +196,7 @@ const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === '
 // address and does nothing. The drag scripts and the viewer sweep open the viewer with
 // option=plain, so every stored verdict is made without it.
 const FEEL = !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-// Whether the Play hints option is on unless chosen otherwise (Erik, 2026-12-21: on). The address
+// Whether the Play Hints option is on unless chosen otherwise (Erik, 2026-12-21: on). The address
 // says only what isn't as here: option=noplayhints turns it off, or, were it off, option=playhints on.
 // option=plain, which the drag scripts and the viewer sweep open the viewer with, starts without it.
 const PLAY_HINTS = true;
@@ -653,15 +655,10 @@ async function start() {
   shapeObjects.forEach((obj) => obj.updateMatrix());
   // The parts and shapes drawn in batches, one for each shape and material (see instancing.ts),
   // unless option=onebyone. The conditional lines too, through their changed shader.
-  let glowDrawn = (_ms: number) => {}; // told how long each frame's sync took, once there is a glow to time (below)
   const instancing = OPTIONS.includes('onebyone') ? null : new Instancing(model, INSTANCED_CONDITIONAL_LINES);
   if (instancing) {
     scene.add(instancing.root);
-    beforeDraw = () => {
-      const start = performance.now();
-      instancing.sync(outlines.outlined());
-      glowDrawn(performance.now() - start);
-    };
+    beforeDraw = () => instancing.sync(outlines.outlined());
   }
   const loadedShapeMatrices = shapeObjects.map((obj) => obj.matrix.clone());
   partObjects.forEach((obj, i) => {
@@ -1051,15 +1048,10 @@ async function start() {
   appearance.shownParts = new Set(SHOW);
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
-  // option=hints: the glow of what the pointer is on and of what a drag carries, the arrow or arc
-  // of a drag, and the frozen, kept-turning and collision outlines (see Appearance.hints); off
-  // unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
+  // option=hints: the label that names what the pointer is on, its glow and that of what a drag
+  // carries, the arrow or arc of a drag, and the frozen, kept-turning and collision outlines (see
+  // Appearance.hints); off unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
   appearance.hints = OPTIONS.includes('hints');
-  // A change of the play hints' glow is timed: the new looks, and the batches drawn anew for them.
-  glowDrawn = (ms) => {
-    if (appearance.updateMs && appearance.playHints && (appearance.hovering || appearance.rowParts)) appearance.noteGlowTime(appearance.updateMs + ms);
-    appearance.updateMs = 0;
-  };
   appearance.playHints = OPTIONS.includes(PLAY_HINTS_OPTION) !== PLAY_HINTS && !OPTIONS.includes('plain');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
@@ -1697,7 +1689,9 @@ async function start() {
   // For a set's model, the Mechanisms card, the first of the cards (see mechanisms-panel.ts), filled once the
   // model can be played with (below); open, but closed where the cards go to the bottom.
   // (Only where it has a row to play: with option=paneltest, any it could play, for the panel's test.)
-  const mechanismsCard = mechanisms && playable(mechanisms, OPTIONS.includes('paneltest')).length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
+  const cardRows = mechanisms ? playable(mechanisms, OPTIONS.includes('paneltest')) : [];
+  const rowsAt = cardRows.length ? new RowsAt(cardRows) : null;
+  const mechanismsCard = cardRows.length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = () => {};
   let cardMoved = () => {}; // notes what a row of several controls has moved (see playInTurn)
@@ -1778,12 +1772,13 @@ async function start() {
     showMechanisms();
     keepOption('warnings', on);
   });
-  gui.add(settings, 'hints').name('Hints').onChange((on: boolean) => {
+  gui.add(settings, 'hints').name('Tech Hints').onChange((on: boolean) => {
     appearance.hints = on;
     appearance.update();
+    showMechanisms();
     keepOption('hints', on);
   });
-  gui.add(settings, 'playHints').name('Play hints').onChange((on: boolean) => {
+  gui.add(settings, 'playHints').name('Play Hints').onChange((on: boolean) => {
     appearance.playHints = on;
     appearance.update();
     keepOption(PLAY_HINTS_OPTION, on !== PLAY_HINTS);
@@ -1817,6 +1812,7 @@ async function start() {
     kin,
     appearance,
     partTitle,
+    rowsAt: rowsAt ? (part, carried) => rowsAt.names(kin, part, carried) : undefined,
     onMoved: () => {
       showPoses();
       cardMoved();
@@ -2128,10 +2124,7 @@ async function start() {
     const chosen = interaction.motorRunning();
     const paused = interaction.motorPaused();
     // While a part is kept turning, the play hints are off (see Appearance.playing).
-    if (appearance.playing !== (chosen && !paused)) {
-      appearance.playing = chosen && !paused;
-      if (appearance.playHints && appearance.hovering) appearance.update();
-    }
+    appearance.playing = chosen && !paused;
     pauseButton.disabled = !chosen;
     reverseButton.disabled = !chosen;
     // With no part chosen the button is greyed out and shows its play mark: nothing is moving.
@@ -2434,9 +2427,15 @@ async function start() {
     const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
     return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
   };
-  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string) => void, next: (text: string, on: boolean) => void): string | null => {
+  // The rows whose controls are wheels, by their parts' titles: their note says "Wheel 1 of 4", another's "1 of 2".
+  const wheelRows = new Set<number>();
+  for (const row of [...(mechanisms?.rows ?? []), ...(mechanisms?.trial ?? [])]) {
+    if (row.controls) Promise.all(row.controls.map((c) => partTitle(startParts[c.part].name))).then((all) => areWheels(all) && wheelRows.add(row.n));
+  }
+  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void): string | null => {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
-    const note = () => `Control ${inTurn.place()} of ${controls.length}: ${controls[inTurn.place() - 1].ref}`;
+    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
+    const tip = () => controls[inTurn.place() - 1].ref;
     const work = (c: RowControl): string | null =>
       interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
     const done = () => {
@@ -2448,7 +2447,7 @@ async function start() {
         interaction.stopMotor();
         next(text, text.endsWith('…'));
       };
-      next(note(), true);
+      next(note(), true, tip());
       if (kin.parentLink(bodyAt(c.part))) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
@@ -2456,7 +2455,7 @@ async function start() {
       pinsToFree(c.part).then((pins) => {
         if (!interaction.stillAsked(ask)) return;
         if (pins.length) freePins(pins, row.n);
-        next(note(), true);
+        next(note(), true, tip());
         why(work(c));
       });
     };
@@ -2471,10 +2470,10 @@ async function start() {
       }
     };
     const why = work(controls[0]);
-    if (why === null) tell(note());
+    if (why === null) tell(note(), true, tip());
     return why;
   };
-  // With Play hints on, the row of the card under the pointer lights the parts its list names, or,
+  // With Play Hints on, the row of the card under the pointer lights the parts its list names, or,
   // once it has played, all that it moved (see watchRow). Not while a mechanism plays.
   const lightRow = (row: PanelRow | null) => {
     if (row) rowHovered = true;
@@ -2557,6 +2556,7 @@ async function start() {
       hover: lightRow,
       playing: (row) => (playingRow = row),
       warnings: () => appearance.drawWarnings,
+      techHints: () => appearance.hints,
     }, OPTIONS.includes('paneltest'));
   }
   showMotor();
