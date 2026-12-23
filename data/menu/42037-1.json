@@ -1,7 +1,7 @@
 {
   "set": "42037-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T11:06:54.098Z",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T18:47:24.244Z",
   "mode": "?model=<name>&option=debug; Reset, then Play on each row of the card; 30 s to move, 1500 ms more for a message",
   "models": [
     {
@@ -11,37 +11,43 @@
           "name": "Piston engine: inline 4",
           "passes": true,
           "why": null,
-          "moved": 10.5
+          "moved": 11.7
         },
         {
           "name": "Differential",
           "passes": true,
           "why": null,
-          "moved": 42.4
+          "moved": 4.1
         },
         {
           "name": "Rack and pinion steering",
           "passes": true,
           "why": null,
-          "moved": 3.8
+          "moved": 4.4
         },
         {
           "name": "Double wishbone suspension: front",
-          "passes": true,
-          "why": null,
-          "moved": 4.8
+          "passes": false,
+          "why": "it said: Control 1 of 2: p58 57515",
+          "moved": 6.4
         },
         {
           "name": "Double wishbone suspension: rear",
+          "passes": false,
+          "why": "it said: Control 1 of 2: p229 32063",
+          "moved": 2.5
+        },
+        {
+          "name": "Spring: suspension",
           "passes": true,
           "why": null,
-          "moved": 2.9
+          "moved": 28.7
         },
         {
           "name": "For show: steering wheel",
           "passes": true,
           "why": null,
-          "moved": 42.3
+          "moved": 42.6
         }
       ]
     }

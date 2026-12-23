@@ -1,8 +1,8 @@
 {
   "set": "42105-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T05:20:05.864Z",
-  "load": 6.7,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T11:26:42.459Z",
+  "load": 12,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,27 +11,250 @@
     "settle": true
   },
   "parts": 404,
-  "seconds": 31,
+  "seconds": 45,
   "functions": [
+    {
+      "function": 1,
+      "does": "The black 12 tooth gear at the back of the deck, between the hulls, steers: turning it swings a black arm on its fore-and-aft axle, which shifts the white crossbar sideways, and black link rods from the crossbar's ball joints turn both rudders together.",
+      "held": {
+        "result": "partly",
+        "reason": "The booklet (page 96, lower left) shows the crossbar shift and both rudders turn well past what happens here: the control turns 0.06 rad each way and stops (parts 37/60 and 46/60), and the check judges it by its rates. The crossbar p60 lies on the frame's two cross blocks p37 and p46 and is held only by its two link rods' ball joints and the arm, so nothing keeps it level: pushed 2.5 LDU sideways it tips 0.005 rad and one end goes 0.4 LDU into the block under it. The real bar slides along the blocks."
+      },
+      "verdict": "not decided",
+      "fps": {
+        "median": 59.9,
+        "worst": 55,
+        "longestMs": 67,
+        "pressMs": 14,
+        "steps": 10,
+        "frames": 250,
+        "seconds": 4.3,
+        "calib": 1.02,
+        "load": 12.2,
+        "cores": 12,
+        "pages": 2,
+        "loaded": true
+      },
+      "msOneCall": 57,
+      "msNextCall": 6,
+      "msPerStep": 43,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": {
+        "control": "p59 32270",
+        "way": 1,
+        "went": 0.061,
+        "asked": 1.5,
+        "by": [
+          "46/60"
+        ]
+      },
+      "stops": [
+        "46/60",
+        "37/60"
+      ],
+      "A": [
+        {
+          "control": "p59 32270",
+          "way": 1,
+          "asked": 1.5,
+          "went": 0.061,
+          "ms": 79,
+          "msOneCall": 57,
+          "msNextCall": 6,
+          "stops": [
+            "46/60"
+          ],
+          "moved": {
+            "p60 40490": [
+              2.58,
+              1.88
+            ],
+            "p293 99012": [
+              0.44,
+              1.26
+            ],
+            "p316 99012": [
+              0.46,
+              1.32
+            ],
+            "p161 32278": [
+              0,
+              0
+            ],
+            "p236 32278": [
+              0,
+              0
+            ],
+            "p128 4519": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p59 32270",
+          "way": -1,
+          "asked": 1.5,
+          "went": -0.061,
+          "ms": 36,
+          "msOneCall": 4,
+          "msNextCall": 5,
+          "stops": [
+            "37/60"
+          ],
+          "moved": {
+            "p60 40490": [
+              2.58,
+              1.88
+            ],
+            "p293 99012": [
+              0.47,
+              1.34
+            ],
+            "p316 99012": [
+              0.43,
+              1.24
+            ],
+            "p161 32278": [
+              0,
+              0
+            ],
+            "p236 32278": [
+              0,
+              0
+            ],
+            "p128 4519": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p59 32270",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 55,
+            "longestMs": 67,
+            "pressMs": 14,
+            "steps": 10,
+            "frames": 250,
+            "seconds": 4.3,
+            "calib": 1.02,
+            "load": 12.2,
+            "cores": 12,
+            "pages": 2,
+            "loaded": true
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 29.402
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 29.402
+            }
+          ],
+          "controlWent": [
+            0,
+            3.51
+          ],
+          "moved": [
+            "p60 40490",
+            "p293 99012",
+            "p316 99012"
+          ],
+          "went": {
+            "p60 40490": [
+              2.59,
+              1.88
+            ],
+            "p293 99012": [
+              0.47,
+              1.35
+            ],
+            "p316 99012": [
+              0.46,
+              1.33
+            ]
+          },
+          "staysWent": {
+            "p161 32278": [
+              0,
+              0
+            ],
+            "p236 32278": [
+              0,
+              0
+            ],
+            "p128 4519": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "37/60",
+            "46/60"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p59 32270",
+          "judged": "to compare with the booklet",
+          "why": "a travel of 0.2 rad or less each way, stopped at +0.061 rad (46/60); -0.061 rad (37/60)"
+        }
+      ],
+      "stopVerdict": "not decided",
+      "moved": {
+        "verdict": "shown"
+      },
+      "why": "not decided: p59 32270: a travel of 0.2 rad or less each way, stopped at +0.061 rad (46/60); -0.061 rad (37/60)",
+      "seconds": 12
+    },
     {
       "function": 2,
       "does": "The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull.",
       "verdict": "shown",
       "fps": {
         "median": 59,
-        "worst": 48,
+        "worst": 47,
         "longestMs": 50,
-        "pressMs": 15,
+        "pressMs": 16,
         "steps": 229,
-        "frames": 330,
-        "seconds": 5.9,
-        "calib": 1,
-        "load": 7,
+        "frames": 361,
+        "seconds": 6.5,
+        "calib": 1.02,
+        "load": 12.3,
         "cores": 12,
         "pages": 2,
-        "loaded": false
+        "loaded": true
       },
-      "msOneCall": 48,
+      "msOneCall": 50,
       "msNextCall": 15,
       "msPerStep": 13,
       "time": {
@@ -40,7 +263,7 @@
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 11
+        "B": 12
       },
       "stop": null,
       "stops": [],
@@ -50,9 +273,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 586,
-          "msOneCall": 48,
-          "msNextCall": 14,
+          "ms": 589,
+          "msOneCall": 50,
+          "msNextCall": 15,
           "stops": [],
           "moved": {
             "p184 27938": [
@@ -86,8 +309,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 549,
-          "msOneCall": 14,
+          "ms": 546,
+          "msOneCall": 15,
           "msNextCall": 15,
           "stops": [],
           "moved": {
@@ -126,17 +349,17 @@
           "motor": false,
           "fps": {
             "median": 59,
-            "worst": 48,
+            "worst": 47,
             "longestMs": 50,
-            "pressMs": 15,
+            "pressMs": 16,
             "steps": 229,
-            "frames": 330,
-            "seconds": 5.9,
-            "calib": 1,
-            "load": 7,
+            "frames": 361,
+            "seconds": 6.5,
+            "calib": 1.02,
+            "load": 12.3,
             "cores": 12,
             "pages": 2,
-            "loaded": false
+            "loaded": true
           },
           "shift": [],
           "drags": [
@@ -201,27 +424,27 @@
           "stops": []
         }
       ],
-      "seconds": 15
+      "seconds": 16
     },
     {
       "function": 3,
       "does": "The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack.",
       "verdict": "shown",
       "fps": {
-        "median": 59,
-        "worst": 48,
-        "longestMs": 50,
+        "median": 56,
+        "worst": 49,
+        "longestMs": 67,
         "pressMs": 15,
         "steps": 231,
-        "frames": 327,
-        "seconds": 5.9,
-        "calib": 0.99,
-        "load": 6.1,
+        "frames": 369,
+        "seconds": 6.7,
+        "calib": 1.03,
+        "load": 12.4,
         "cores": 12,
         "pages": 2,
-        "loaded": false
+        "loaded": true
       },
-      "msOneCall": 49,
+      "msOneCall": 53,
       "msNextCall": 15,
       "msPerStep": 13,
       "time": {
@@ -230,7 +453,7 @@
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 11
+        "B": 12
       },
       "stop": null,
       "stops": [],
@@ -240,8 +463,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 591,
-          "msOneCall": 49,
+          "ms": 607,
+          "msOneCall": 53,
           "msNextCall": 15,
           "stops": [],
           "moved": {
@@ -272,7 +495,7 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 557,
+          "ms": 569,
           "msOneCall": 15,
           "msNextCall": 15,
           "stops": [],
@@ -307,18 +530,18 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59,
-            "worst": 48,
-            "longestMs": 50,
+            "median": 56,
+            "worst": 49,
+            "longestMs": 67,
             "pressMs": 15,
             "steps": 231,
-            "frames": 327,
-            "seconds": 5.9,
-            "calib": 0.99,
-            "load": 6.1,
+            "frames": 369,
+            "seconds": 6.7,
+            "calib": 1.03,
+            "load": 12.4,
             "cores": 12,
             "pages": 2,
-            "loaded": false
+            "loaded": true
           },
           "shift": [],
           "drags": [
@@ -378,7 +601,7 @@
           "stops": []
         }
       ],
-      "seconds": 14
+      "seconds": 16
     }
   ],
   "roll": null

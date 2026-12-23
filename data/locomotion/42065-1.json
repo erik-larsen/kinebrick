@@ -1,13 +1,15 @@
 {
   "set": "42065-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T00:41:00.258Z",
-  "load": 17.9,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T06:20:39.368Z",
+  "load": 10.1,
   "model": "42065-1 RC Tracked Racer",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
+      109,
+      105,
       101,
       97
     ],
@@ -21,7 +23,7 @@
     "way": 1,
     "strokeLdu": 314.2,
     "caughtUp": true,
-    "travel": 350.3,
+    "travel": 38.6,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
@@ -33,7 +35,7 @@
       "way": -1,
       "strokeLdu": 314.2,
       "caughtUp": true,
-      "travel": 25.3,
+      "travel": 8.1,
       "least": 157.1,
       "standingBody": 0,
       "behind": [],
@@ -43,10 +45,10 @@
     }
   },
   "wheel": {
-    "part": 688,
-    "wheelTurned": 13.8,
+    "part": 651,
+    "wheelTurned": 12.9,
     "caughtUp": true,
-    "travel": 345.3,
+    "travel": 260.7,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
@@ -55,16 +57,16 @@
     "stops": []
   },
   "motor": {
-    "part": 688,
+    "part": 651,
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 101,
+    "tread": 109,
     "rolled": 167.3,
     "turn": 157.1,
-    "travel": 167.3,
+    "travel": 172.2,
     "least": 125.5,
-    "share": 1,
+    "share": 1.03,
     "seen": true,
     "standingBody": 0,
     "behind": [],
@@ -76,28 +78,15 @@
     {
       "name": "Skid steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Crawler tracks",
-      "drives": true,
-      "seconds": 1,
-      "verdict": "passes",
-      "tread": 101,
-      "rolled": 88.8,
-      "halfTurn": 78.5,
-      "travel": 88.8,
-      "least": 66.6,
-      "share": 1,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true
+      "drives": false,
+      "said": "Control 1 of 6: p523 57519"
     }
   ],
-  "seconds": 27.5,
+  "seconds": 25.1,
   "passes": false,
   "fails": [
     "push"

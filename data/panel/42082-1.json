@@ -1,37 +1,115 @@
 {
   "set": "42082-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T08:02:21.152Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T15:06:28.278Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 2967,
-      "load": 5.2,
+      "freezeMs": 6715,
+      "load": 8.5,
       "fps": {
-        "median": 5,
-        "worst": 0,
-        "longestMs": 2483,
-        "pressMs": 17,
-        "steps": 75,
-        "frames": 136,
-        "seconds": 20.7,
-        "calib": 1.08,
-        "load": 5,
+        "median": 10,
+        "worst": 1,
+        "longestMs": 1750,
+        "pressMs": 818,
+        "steps": 518,
+        "frames": 518,
+        "seconds": 54,
+        "calib": 1.03,
+        "load": 7.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 77,
+      "seconds": 178,
       "runs": [
         {
-          "controlMoved": 164.5,
+          "controlMoved": 173.2,
           "moves": [
             [
               1223,
-              175.4
+              171.9
+            ],
+            [
+              1235,
+              17.4
+            ],
+            [
+              1238,
+              17.5
+            ],
+            [
+              1286,
+              165.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 2290,
+                "moved": 176.4,
+                "shows": [
+                  [
+                    1223,
+                    147
+                  ],
+                  [
+                    1235,
+                    17.9
+                  ],
+                  [
+                    1236,
+                    17.5
+                  ],
+                  [
+                    1237,
+                    18.4
+                  ],
+                  [
+                    1238,
+                    17.5
+                  ],
+                  [
+                    1286,
+                    162.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 6715,
+          "load": 8.5,
+          "fps": {
+            "median": 11,
+            "worst": 0,
+            "longestMs": 2450,
+            "pressMs": 9,
+            "steps": 518,
+            "frames": 524,
+            "seconds": 51.9,
+            "calib": 1.03,
+            "load": 8.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 168.5,
+          "moves": [
+            [
+              1223,
+              160.2
             ],
             [
               1235,
@@ -39,11 +117,11 @@
             ],
             [
               1238,
-              17.3
+              17.5
             ],
             [
               1286,
-              157.3
+              158.7
             ]
           ],
           "stays": [],
@@ -51,104 +129,131 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2967,
-          "load": 5.2,
-          "fps": {
-            "median": 5,
-            "worst": 0,
-            "longestMs": 2483,
-            "pressMs": 17,
-            "steps": 75,
-            "frames": 136,
-            "seconds": 20.7,
-            "calib": 1.08,
-            "load": 5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
+          "controls": {
+            "played": [
+              {
+                "part": 2290,
+                "moved": 173.5,
+                "shows": [
+                  [
+                    1223,
+                    167.5
+                  ],
+                  [
+                    1235,
+                    17.8
+                  ],
+                  [
+                    1236,
+                    17.6
+                  ],
+                  [
+                    1237,
+                    18.5
+                  ],
+                  [
+                    1238,
+                    17.5
+                  ],
+                  [
+                    1286,
+                    150.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
           },
-          "reason": null
-        },
-        {
-          "controlMoved": 178.2,
-          "moves": [
-            [
-              1223,
-              174.7
-            ],
-            [
-              1235,
-              18.5
-            ],
-            [
-              1238,
-              17.3
-            ],
-            [
-              1286,
-              178
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 1434,
-          "load": 4.5,
+          "freezeMs": 818,
+          "load": 7.2,
           "fps": {
-            "median": 5,
-            "worst": 0,
-            "longestMs": 1600,
-            "pressMs": 659,
-            "steps": 96,
-            "frames": 120,
-            "seconds": 20.5,
-            "calib": 1.08,
-            "load": 4.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 155.3,
-          "moves": [
-            [
-              1223,
-              176.4
-            ],
-            [
-              1235,
-              18.5
-            ],
-            [
-              1238,
-              17.3
-            ],
-            [
-              1286,
-              147.6
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 977,
-          "load": 4.8,
-          "fps": {
-            "median": 5,
+            "median": 10,
             "worst": 1,
-            "longestMs": 1833,
-            "pressMs": 835,
-            "steps": 101,
-            "frames": 127,
-            "seconds": 19.9,
-            "calib": 1.08,
-            "load": 4.8,
+            "longestMs": 1750,
+            "pressMs": 818,
+            "steps": 518,
+            "frames": 518,
+            "seconds": 54,
+            "calib": 1.03,
+            "load": 7.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 171,
+          "moves": [
+            [
+              1223,
+              125.7
+            ],
+            [
+              1235,
+              16.8
+            ],
+            [
+              1238,
+              17.6
+            ],
+            [
+              1286,
+              177.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 2290,
+                "moved": 176,
+                "shows": [
+                  [
+                    1223,
+                    149.7
+                  ],
+                  [
+                    1235,
+                    18.2
+                  ],
+                  [
+                    1236,
+                    17.5
+                  ],
+                  [
+                    1237,
+                    18.2
+                  ],
+                  [
+                    1238,
+                    17.6
+                  ],
+                  [
+                    1286,
+                    179.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1041,
+          "load": 8.4,
+          "fps": {
+            "median": 10,
+            "worst": 1,
+            "longestMs": 1467,
+            "pressMs": 723,
+            "steps": 518,
+            "frames": 518,
+            "seconds": 53.7,
+            "calib": 1.03,
+            "load": 8.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -161,30 +266,30 @@
       "function": 3,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 5226,
-      "load": 5.2,
+      "freezeMs": 9339,
+      "load": 8.3,
       "fps": {
-        "median": 34,
-        "worst": 13,
-        "longestMs": 633,
-        "pressMs": 259,
-        "steps": 199,
-        "frames": 199,
+        "median": 35,
+        "worst": 15,
+        "longestMs": 583,
+        "pressMs": 227,
+        "steps": 205,
+        "frames": 205,
         "seconds": 6.5,
-        "calib": 1.08,
-        "load": 5.2,
+        "calib": 1.03,
+        "load": 8.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 25,
+      "seconds": 29,
       "runs": [
         {
-          "controlMoved": 165.3,
+          "controlMoved": 165.6,
           "moves": [
             [
               2284,
-              177.4
+              173.8
             ]
           ],
           "stays": [
@@ -197,18 +302,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 826,
-          "load": 5,
+          "freezeMs": 1053,
+          "load": 8,
           "fps": {
-            "median": 30,
-            "worst": 12,
-            "longestMs": 650,
-            "pressMs": 262,
-            "steps": 187,
-            "frames": 187,
-            "seconds": 6.8,
-            "calib": 1.08,
-            "load": 5,
+            "median": 35,
+            "worst": 15,
+            "longestMs": 583,
+            "pressMs": 227,
+            "steps": 205,
+            "frames": 205,
+            "seconds": 6.5,
+            "calib": 1.03,
+            "load": 8.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -216,11 +321,11 @@
           "reason": null
         },
         {
-          "controlMoved": 171.9,
+          "controlMoved": 168,
           "moves": [
             [
               2284,
-              171.8
+              169.3
             ]
           ],
           "stays": [
@@ -233,18 +338,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 5226,
-          "load": 5.2,
+          "freezeMs": 9339,
+          "load": 8.3,
           "fps": {
-            "median": 34,
-            "worst": 13,
-            "longestMs": 633,
-            "pressMs": 259,
-            "steps": 199,
-            "frames": 199,
+            "median": 33,
+            "worst": 12,
+            "longestMs": 632,
+            "pressMs": 251,
+            "steps": 195,
+            "frames": 195,
             "seconds": 6.5,
-            "calib": 1.08,
-            "load": 5.2,
+            "calib": 1.03,
+            "load": 8.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -257,26 +362,26 @@
       "function": 4,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 2632,
-      "load": 5.1,
+      "freezeMs": 11069,
+      "load": 8.6,
       "fps": {
-        "median": 12,
+        "median": 8,
         "worst": 0,
-        "longestMs": 2900,
-        "pressMs": 3,
-        "steps": 244,
-        "frames": 202,
-        "seconds": 21.6,
-        "calib": 1.08,
-        "load": 5,
+        "longestMs": 6983,
+        "pressMs": 2,
+        "steps": 262,
+        "frames": 212,
+        "seconds": 27.3,
+        "calib": 1.03,
+        "load": 8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 52,
+      "seconds": 67,
       "runs": [
         {
-          "controlMoved": 174.3,
+          "controlMoved": 108.8,
           "moves": [
             [
               827,
@@ -300,7 +405,7 @@
             ],
             [
               856,
-              3.7
+              3.6
             ],
             [
               989,
@@ -321,18 +426,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2530,
-          "load": 5,
+          "freezeMs": 6981,
+          "load": 7.7,
           "fps": {
-            "median": 12,
+            "median": 8,
             "worst": 0,
-            "longestMs": 2900,
-            "pressMs": 3,
-            "steps": 244,
-            "frames": 202,
-            "seconds": 21.6,
-            "calib": 1.08,
-            "load": 5,
+            "longestMs": 6983,
+            "pressMs": 2,
+            "steps": 262,
+            "frames": 212,
+            "seconds": 27.3,
+            "calib": 1.03,
+            "load": 8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -340,7 +445,7 @@
           "reason": null
         },
         {
-          "controlMoved": 178.6,
+          "controlMoved": 128.3,
           "moves": [
             [
               827,
@@ -364,7 +469,7 @@
             ],
             [
               856,
-              3.7
+              3.6
             ],
             [
               989,
@@ -385,18 +490,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2632,
-          "load": 5.1,
+          "freezeMs": 11069,
+          "load": 8.6,
           "fps": {
-            "median": 14,
+            "median": 13,
             "worst": 0,
-            "longestMs": 2850,
-            "pressMs": 10,
-            "steps": 257,
-            "frames": 215,
-            "seconds": 20.6,
-            "calib": 1.08,
-            "load": 5.1,
+            "longestMs": 2267,
+            "pressMs": 0,
+            "steps": 269,
+            "frames": 219,
+            "seconds": 21,
+            "calib": 1.03,
+            "load": 8.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -409,34 +514,34 @@
       "function": 5,
       "model": "omr/42082-1 Rough Terrain Crane.mpd",
       "verdict": "plays",
-      "freezeMs": 6705,
-      "load": 5.1,
+      "freezeMs": 25573,
+      "load": 8.9,
       "fps": {
-        "median": 12,
+        "median": 11,
         "worst": 0,
-        "longestMs": 2967,
-        "pressMs": 2,
-        "steps": 174,
-        "frames": 145,
-        "seconds": 16.1,
-        "calib": 1.08,
-        "load": 4.5,
+        "longestMs": 1717,
+        "pressMs": 3,
+        "steps": 156,
+        "frames": 120,
+        "seconds": 14.4,
+        "calib": 1.03,
+        "load": 8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 44,
+      "seconds": 77,
       "runs": [
         {
-          "controlMoved": 179.2,
+          "controlMoved": 170.8,
           "moves": [
             [
               2649,
-              48.7
+              55.7
             ],
             [
               2941,
-              147.7
+              169.5
             ]
           ],
           "stays": [
@@ -453,18 +558,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2587,
-          "load": 4.3,
+          "freezeMs": 2812,
+          "load": 8.1,
           "fps": {
-            "median": 12,
+            "median": 11,
             "worst": 0,
-            "longestMs": 2967,
-            "pressMs": 2,
-            "steps": 174,
-            "frames": 145,
-            "seconds": 16.1,
-            "calib": 1.08,
-            "load": 4.5,
+            "longestMs": 1717,
+            "pressMs": 3,
+            "steps": 156,
+            "frames": 120,
+            "seconds": 14.4,
+            "calib": 1.03,
+            "load": 8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -472,15 +577,15 @@
           "reason": null
         },
         {
-          "controlMoved": 156.4,
+          "controlMoved": 168.9,
           "moves": [
             [
               2649,
-              50.5
+              58.5
             ],
             [
               2941,
-              152.8
+              176.9
             ]
           ],
           "stays": [
@@ -497,21 +602,366 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 6705,
-          "load": 5.1,
+          "freezeMs": 25573,
+          "load": 8.9,
           "fps": {
-            "median": 14,
+            "median": 1,
             "worst": 0,
-            "longestMs": 1383,
-            "pressMs": 0,
-            "steps": 173,
-            "frames": 143,
-            "seconds": 13.8,
-            "calib": 1.08,
-            "load": 5.1,
+            "longestMs": 8066,
+            "pressMs": 8,
+            "steps": 157,
+            "frames": 121,
+            "seconds": 28.7,
+            "calib": 1.03,
+            "load": 8.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42082-1 Rough Terrain Crane.mpd",
+      "verdict": "does not play",
+      "reason": "a listed part did not move (p2383, p2386)",
+      "freezeMs": 25571,
+      "load": 10.1,
+      "fps": {
+        "median": 0,
+        "worst": 0,
+        "longestMs": 15466,
+        "pressMs": 8,
+        "steps": 175,
+        "frames": 180,
+        "seconds": 74.5,
+        "calib": 1.03,
+        "load": 10,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 195,
+      "runs": [
+        {
+          "controlMoved": 126.3,
+          "moves": [
+            [
+              2941,
+              6.3
+            ],
+            [
+              2383,
+              0.6
+            ],
+            [
+              2386,
+              0.6
+            ]
+          ],
+          "stays": [
+            [
+              2649,
+              0
+            ],
+            [
+              3076,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 25571,
+          "load": 10.1,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 15466,
+            "pressMs": 8,
+            "steps": 175,
+            "frames": 180,
+            "seconds": 74.5,
+            "calib": 1.03,
+            "load": 10,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a listed part did not move (p2383, p2386)"
+        },
+        {
+          "controlMoved": 141.2,
+          "moves": [
+            [
+              2941,
+              5.5
+            ],
+            [
+              2383,
+              0.5
+            ],
+            [
+              2386,
+              0.5
+            ]
+          ],
+          "stays": [
+            [
+              2649,
+              0
+            ],
+            [
+              3076,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 15566,
+          "load": 11.3,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 15983,
+            "pressMs": 8,
+            "steps": 167,
+            "frames": 152,
+            "seconds": 76,
+            "calib": 1.03,
+            "load": 11.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": "a listed part did not move (p2383, p2386)"
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "omr/42082-1 Rough Terrain Crane.mpd",
+      "verdict": "plays",
+      "freezeMs": 17986,
+      "load": 14,
+      "fps": {
+        "median": 0,
+        "worst": 0,
+        "longestMs": 8350,
+        "pressMs": 0,
+        "steps": 177,
+        "frames": 147,
+        "seconds": 28.2,
+        "calib": 1.03,
+        "load": 11.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 90,
+      "runs": [
+        {
+          "controlMoved": 165.9,
+          "moves": [
+            [
+              3076,
+              46.3
+            ],
+            [
+              3268,
+              178.4
+            ]
+          ],
+          "stays": [
+            [
+              2941,
+              0
+            ],
+            [
+              2649,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 9425,
+          "load": 11.9,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 8350,
+            "pressMs": 0,
+            "steps": 177,
+            "frames": 147,
+            "seconds": 28.2,
+            "calib": 1.03,
+            "load": 11.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 170.2,
+          "moves": [
+            [
+              3076,
+              47.5
+            ],
+            [
+              3268,
+              176.7
+            ]
+          ],
+          "stays": [
+            [
+              2941,
+              0
+            ],
+            [
+              2649,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 17986,
+          "load": 14,
+          "fps": {
+            "median": 1,
+            "worst": 0,
+            "longestMs": 8183,
+            "pressMs": 0,
+            "steps": 175,
+            "frames": 146,
+            "seconds": 28.4,
+            "calib": 1.03,
+            "load": 14.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 8,
+      "model": "omr/42082-1 Rough Terrain Crane.mpd",
+      "verdict": "plays",
+      "freezeMs": 18169,
+      "load": 12.4,
+      "fps": {
+        "median": 0,
+        "worst": 0,
+        "longestMs": 15483,
+        "pressMs": 9,
+        "steps": 186,
+        "frames": 141,
+        "seconds": 53.1,
+        "calib": 1.03,
+        "load": 12.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 170,
+      "runs": [
+        {
+          "controlMoved": 169.2,
+          "moves": [
+            [
+              2870,
+              166
+            ],
+            [
+              3371,
+              64
+            ]
+          ],
+          "stays": [
+            [
+              2941,
+              0
+            ],
+            [
+              3076,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 18169,
+          "load": 12.4,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 15483,
+            "pressMs": 9,
+            "steps": 186,
+            "frames": 141,
+            "seconds": 53.1,
+            "calib": 1.03,
+            "load": 12.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 178.8,
+          "moves": [
+            [
+              2870,
+              173.1
+            ],
+            [
+              3371,
+              65.2
+            ]
+          ],
+          "stays": [
+            [
+              2941,
+              0
+            ],
+            [
+              3076,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 18081,
+          "load": 12.1,
+          "fps": {
+            "median": 0,
+            "worst": 0,
+            "longestMs": 15066,
+            "pressMs": 0,
+            "steps": 189,
+            "frames": 148,
+            "seconds": 45.1,
+            "calib": 1.03,
+            "load": 12.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
           },
           "reason": null
         }

@@ -38,9 +38,19 @@
     {
       "id": "play-hints-yellow",
       "kind": "For your look",
-      "title": "Play hints on yellow parts: the orchestrator chose a paler glow; say if you want otherwise",
-      "what": "With Play hints on, a part that will move is lit: its colour is made lighter. On yellow parts that hardly showed (the 8258's yellow boom changed by about 34 of 255, a dark part by 94). On 22 December the orchestrator first ruled that colours near the glow's own are made darker; built, the lit yellow turned olive and read as shaded, not lit. The third worker then proposed a paler glow: the part is lit as with white light, so yellow turns pale yellow, and white or chrome parts, which cannot get lighter, take a yellow tint. It is one sign for every colour and costs no frames. An outline round the part was estimated and dropped: it would take the 42100 from about 50 frames a second to 35 to 40. The orchestrator chose the paler glow, and it is being built. Two pictures were sent to you in the orchestrator's conversation on 22 December: play-hints-boom-compare.png (not lit, lighter as before, olive) and play-hints-boom-paler-mockup.png (not lit, olive, paler; the paler column is calculated, not yet from the viewer). Nothing waits on you; say so if you want another sign.",
-      "asked": "2026-12-22"
+      "title": "Play hints: your change of 23 December is ordered; the paler glow now only when the pointer is over a card row",
+      "what": "On 23 December you asked for three things, and the third worker has the order for the gate after this one. (1) The text that names the part, structure or assembly under the pointer shows only while Hints is on. (2) Hints is renamed Tech Hints. (3) With Play Hints on, the pointer over the model shows a text popup with the mechanism's text, the same as on its row of the Mechanisms card, and no part is highlighted; you chose that the pointer over a card row still lights that row's mechanism in the model. So the paler glow, which the orchestrator had chosen for yellow parts on 22 December, stays only for the card's rows. Nothing waits on you; you see it on the page after the next gate.",
+      "asked": "2026-12-22",
+      "reply": "Nothing to answer",
+      "since": "2026-12-23"
+    },
+    {
+      "id": "three-mesh-bvh-update",
+      "kind": "Your word",
+      "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
+      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own.",
+      "reply": "Say \"update three-mesh-bvh\" if you want the library updated after the next gate; without your word the mend in our own code stands.",
+      "since": "2026-12-23"
     },
     {
       "id": "look-only-pass-card",
@@ -1900,6 +1910,10 @@
     {
       "date": "2026-12-22",
       "what": "\"Merge it\": the small solver change for train couplings (claude/ball-joint-second-point, c5b6d1e65) is merged into preview and pushed, after the app's permission check had refused the first command, which also deleted the branch in the same line. The merge and the push ran as one command, the branch's deletion as another."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Hints: you asked that the text naming the part, structure or assembly under the pointer shows only while Hints is on, that Hints is renamed Tech Hints, and that Play Hints shows a text popup with the mechanism's text over the model in place of highlighting. Asked what the pointer over a card row should do, you chose \"Row still lights it\". Ordered from the third worker for the gate after gate 758."
     }
   ]
 }

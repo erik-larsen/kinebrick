@@ -1,231 +1,169 @@
 {
   "set": "42043-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T07:03:39.359Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T13:34:08.627Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
-      "verdict": "plays",
-      "freezeMs": 3861,
-      "load": 11.2,
+      "verdict": "does not play",
+      "reason": "the control did not move",
+      "freezeMs": 3222,
+      "load": 14.2,
       "fps": {
-        "median": 54,
-        "worst": 0,
-        "longestMs": 2350,
+        "median": 48,
+        "worst": 47,
+        "longestMs": 33,
         "pressMs": 0,
-        "steps": 23,
-        "frames": 417,
-        "seconds": 12.8,
-        "calib": 1.06,
-        "load": 9.2,
+        "steps": 0,
+        "frames": 404,
+        "seconds": 8.4,
+        "calib": 1.02,
+        "load": 14.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 63,
+      "seconds": 30,
       "runs": [
         {
-          "controlMoved": 134.5,
+          "controlMoved": 0,
           "moves": [
             [
               1703,
-              170.5
+              0
             ],
             [
               1704,
-              170
+              0
             ],
             [
               1692,
-              169.5
+              0
             ],
             [
               1702,
-              169
+              0
             ],
             [
               1701,
-              168.5
+              0
             ],
             [
               1715,
-              168
+              0
             ],
             [
               1716,
-              57.2
+              0
             ],
             [
               1718,
-              57.2
+              0
             ],
             [
               1717,
-              95.3
+              0
             ],
             [
               1697,
-              57.2
+              0
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 2346,
-          "load": 9,
-          "fps": {
-            "median": 54,
-            "worst": 0,
-            "longestMs": 2350,
-            "pressMs": 0,
-            "steps": 23,
-            "frames": 417,
-            "seconds": 12.8,
-            "calib": 1.06,
-            "load": 9.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 134.4,
-          "moves": [
-            [
-              1703,
-              170.4
-            ],
-            [
-              1704,
-              169.9
-            ],
-            [
-              1692,
-              169.4
-            ],
-            [
-              1702,
-              168.9
-            ],
-            [
-              1701,
-              168.4
-            ],
-            [
-              1715,
-              167.9
-            ],
-            [
-              1716,
-              57.2
-            ],
-            [
-              1718,
-              57.2
-            ],
-            [
-              1717,
-              95.2
-            ],
-            [
-              1697,
-              57.2
-            ]
+          "notes": [
+            "Finding the pins that hold it…"
           ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 2975,
-          "load": 10.1,
+          "freezeMs": 2859,
+          "load": 14.6,
           "fps": {
-            "median": 54,
-            "worst": 0,
-            "longestMs": 1800,
-            "pressMs": 0,
-            "steps": 44,
-            "frames": 419,
-            "seconds": 12.7,
-            "calib": 1.06,
-            "load": 10.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 165.3,
-          "moves": [
-            [
-              1703,
-              177.6
-            ],
-            [
-              1704,
-              165.6
-            ],
-            [
-              1692,
-              165.1
-            ],
-            [
-              1702,
-              163.8
-            ],
-            [
-              1701,
-              164.3
-            ],
-            [
-              1715,
-              164.8
-            ],
-            [
-              1716,
-              65.6
-            ],
-            [
-              1718,
-              65.4
-            ],
-            [
-              1717,
-              108.8
-            ],
-            [
-              1697,
-              66.1
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 3861,
-          "load": 11.2,
-          "fps": {
-            "median": 13,
-            "worst": 0,
-            "longestMs": 2367,
-            "pressMs": 0,
-            "steps": 276,
-            "frames": 232,
-            "seconds": 19.5,
-            "calib": 1.06,
-            "load": 11.2,
+            "median": 48,
+            "worst": 38,
+            "longestMs": 50,
+            "pressMs": 9,
+            "steps": 0,
+            "frames": 401,
+            "seconds": 8.6,
+            "calib": 1.02,
+            "load": 14.8,
             "cores": 12,
             "pages": 1,
             "loaded": true
           },
-          "reason": null
+          "reason": "the control did not move"
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              1703,
+              0
+            ],
+            [
+              1704,
+              0
+            ],
+            [
+              1692,
+              0
+            ],
+            [
+              1702,
+              0
+            ],
+            [
+              1701,
+              0
+            ],
+            [
+              1715,
+              0
+            ],
+            [
+              1716,
+              0
+            ],
+            [
+              1718,
+              0
+            ],
+            [
+              1717,
+              0
+            ],
+            [
+              1697,
+              0
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Finding the pins that hold it…"
+          ],
+          "freezeMs": 3222,
+          "load": 14.2,
+          "fps": {
+            "median": 48,
+            "worst": 47,
+            "longestMs": 33,
+            "pressMs": 0,
+            "steps": 0,
+            "frames": 404,
+            "seconds": 8.4,
+            "calib": 1.02,
+            "load": 14.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": "the control did not move"
         }
       ]
     },
@@ -233,26 +171,78 @@
       "function": 3,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 4292,
-      "load": 11.6,
+      "freezeMs": 4341,
+      "load": 16.6,
       "fps": {
         "median": 15,
         "worst": 0,
-        "longestMs": 2633,
+        "longestMs": 1450,
         "pressMs": 0,
-        "steps": 236,
-        "frames": 167,
-        "seconds": 14.8,
-        "calib": 1.06,
-        "load": 11.6,
+        "steps": 216,
+        "frames": 184,
+        "seconds": 15.1,
+        "calib": 1.02,
+        "load": 15.4,
         "cores": 12,
         "pages": 1,
         "loaded": true
       },
-      "seconds": 43,
+      "seconds": 45,
       "runs": [
         {
-          "controlMoved": 156.4,
+          "controlMoved": 173,
+          "moves": [
+            [
+              1721,
+              171.5
+            ],
+            [
+              1723,
+              171.5
+            ],
+            [
+              1663,
+              137.2
+            ],
+            [
+              1670,
+              137.2
+            ],
+            [
+              1667,
+              37.3
+            ]
+          ],
+          "stays": [
+            [
+              7053,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 3268,
+          "load": 15.4,
+          "fps": {
+            "median": 15,
+            "worst": 0,
+            "longestMs": 1450,
+            "pressMs": 0,
+            "steps": 216,
+            "frames": 184,
+            "seconds": 15.1,
+            "calib": 1.02,
+            "load": 15.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 174.3,
           "moves": [
             [
               1721,
@@ -285,73 +275,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 4292,
-          "load": 11.6,
+          "freezeMs": 4341,
+          "load": 16.6,
           "fps": {
-            "median": 15,
+            "median": 14,
             "worst": 0,
-            "longestMs": 2633,
+            "longestMs": 1800,
             "pressMs": 0,
-            "steps": 236,
-            "frames": 167,
-            "seconds": 14.8,
-            "calib": 1.06,
-            "load": 11.6,
+            "steps": 204,
+            "frames": 181,
+            "seconds": 15.2,
+            "calib": 1.02,
+            "load": 16.6,
             "cores": 12,
             "pages": 1,
             "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 179,
-          "moves": [
-            [
-              1721,
-              171.5
-            ],
-            [
-              1723,
-              171.5
-            ],
-            [
-              1663,
-              137.2
-            ],
-            [
-              1670,
-              137.2
-            ],
-            [
-              1667,
-              37.2
-            ]
-          ],
-          "stays": [
-            [
-              7053,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 2693,
-          "load": 10.7,
-          "fps": {
-            "median": 12,
-            "worst": 0,
-            "longestMs": 2933,
-            "pressMs": 0,
-            "steps": 216,
-            "frames": 167,
-            "seconds": 15.8,
-            "calib": 1.06,
-            "load": 10.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
           },
           "reason": null
         }
@@ -361,26 +299,26 @@
       "function": 4,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 3092,
-      "load": 10.5,
+      "freezeMs": 2554,
+      "load": 16.8,
       "fps": {
-        "median": 15,
+        "median": 16,
         "worst": 0,
-        "longestMs": 3083,
+        "longestMs": 2733,
         "pressMs": 0,
-        "steps": 270,
-        "frames": 262,
-        "seconds": 21.3,
-        "calib": 1.06,
-        "load": 10.3,
+        "steps": 265,
+        "frames": 247,
+        "seconds": 20.5,
+        "calib": 1.02,
+        "load": 16.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 51,
+      "seconds": 49,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 143.8,
           "moves": [
             [
               1722,
@@ -433,26 +371,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3092,
-          "load": 10.5,
+          "freezeMs": 2554,
+          "load": 16.8,
           "fps": {
-            "median": 15,
+            "median": 16,
             "worst": 0,
-            "longestMs": 3083,
+            "longestMs": 2733,
             "pressMs": 0,
-            "steps": 270,
-            "frames": 262,
-            "seconds": 21.3,
-            "calib": 1.06,
-            "load": 10.3,
+            "steps": 265,
+            "frames": 247,
+            "seconds": 20.5,
+            "calib": 1.02,
+            "load": 16.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 172.7,
+          "controlMoved": 163.6,
           "moves": [
             [
               1722,
@@ -480,7 +418,7 @@
             ],
             [
               2373,
-              24.6
+              24.5
             ],
             [
               2368,
@@ -505,21 +443,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2526,
-          "load": 10.3,
+          "freezeMs": 1413,
+          "load": 16.5,
           "fps": {
-            "median": 13,
+            "median": 17,
             "worst": 0,
-            "longestMs": 2900,
+            "longestMs": 1533,
             "pressMs": 0,
-            "steps": 275,
-            "frames": 245,
-            "seconds": 21.2,
-            "calib": 1.06,
-            "load": 10.2,
+            "steps": 270,
+            "frames": 253,
+            "seconds": 18.4,
+            "calib": 1.02,
+            "load": 16.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -529,138 +467,267 @@
       "function": 6,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 1278,
-      "load": 10.1,
+      "freezeMs": 1435,
+      "load": 17.2,
       "fps": {
-        "median": 13,
-        "worst": 3,
-        "longestMs": 1167,
+        "median": 30,
+        "worst": 7,
+        "longestMs": 683,
         "pressMs": 0,
-        "steps": 317,
-        "frames": 134,
-        "seconds": 9.8,
-        "calib": 1.06,
-        "load": 10.1,
+        "steps": 336,
+        "frames": 337,
+        "seconds": 12.7,
+        "calib": 1.02,
+        "load": 17.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 44,
+      "seconds": 51,
       "runs": [
         {
-          "controlMoved": 168,
+          "controlMoved": 75.7,
           "moves": [
             [
               1536,
-              170.1
+              79
             ],
             [
               1530,
-              29.8
+              10.3
             ],
             [
               1538,
-              20.6
+              7.4
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 1278,
-          "load": 10.1,
+          "notes": [
+            "Control 1 of 2: p1537 32270"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 1537,
+                "moved": 85.9,
+                "shows": [
+                  [
+                    1536,
+                    82.8
+                  ],
+                  [
+                    1530,
+                    10.1
+                  ],
+                  [
+                    1538,
+                    7.3
+                  ]
+                ]
+              },
+              {
+                "part": 1576,
+                "moved": 81.7,
+                "shows": [
+                  [
+                    1575,
+                    84.6
+                  ],
+                  [
+                    1569,
+                    10.7
+                  ],
+                  [
+                    1577,
+                    7.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1435,
+          "load": 17.2,
           "fps": {
-            "median": 13,
-            "worst": 3,
-            "longestMs": 1167,
+            "median": 30,
+            "worst": 7,
+            "longestMs": 683,
+            "pressMs": 0,
+            "steps": 336,
+            "frames": 337,
+            "seconds": 12.7,
+            "calib": 1.02,
+            "load": 17.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 77.5,
+          "moves": [
+            [
+              1536,
+              80.9
+            ],
+            [
+              1530,
+              10.6
+            ],
+            [
+              1538,
+              7.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 2: p1537 32270"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 1537,
+                "moved": 82.4,
+                "shows": [
+                  [
+                    1536,
+                    82.7
+                  ],
+                  [
+                    1530,
+                    10.7
+                  ],
+                  [
+                    1538,
+                    7.5
+                  ]
+                ]
+              },
+              {
+                "part": 1576,
+                "moved": 72.7,
+                "shows": [
+                  [
+                    1575,
+                    75.8
+                  ],
+                  [
+                    1569,
+                    9.9
+                  ],
+                  [
+                    1577,
+                    7.1
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 849,
+          "load": 18.2,
+          "fps": {
+            "median": 29,
+            "worst": 5,
+            "longestMs": 717,
             "pressMs": 0,
             "steps": 317,
-            "frames": 134,
-            "seconds": 9.8,
-            "calib": 1.06,
-            "load": 10.1,
+            "frames": 318,
+            "seconds": 12.7,
+            "calib": 1.02,
+            "load": 18.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 164.4,
+          "controlMoved": 77.2,
           "moves": [
             [
               1536,
-              163.9
+              80.5
             ],
             [
               1530,
-              29.8
+              10.4
             ],
             [
               1538,
-              20.6
+              7.5
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 1052,
-          "load": 9.4,
-          "fps": {
-            "median": 12,
-            "worst": 3,
-            "longestMs": 1400,
-            "pressMs": 0,
-            "steps": 305,
-            "frames": 133,
-            "seconds": 11.7,
-            "calib": 1.06,
-            "load": 9.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 176.7,
-          "moves": [
-            [
-              1536,
-              178.3
-            ],
-            [
-              1530,
-              29.7
-            ],
-            [
-              1538,
-              20.4
-            ]
+          "notes": [
+            "Control 1 of 2: p1537 32270"
           ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 931,
-          "load": 8.6,
+          "controls": {
+            "played": [
+              {
+                "part": 1537,
+                "moved": 82.9,
+                "shows": [
+                  [
+                    1536,
+                    82.9
+                  ],
+                  [
+                    1530,
+                    10.7
+                  ],
+                  [
+                    1538,
+                    7.5
+                  ]
+                ]
+              },
+              {
+                "part": 1576,
+                "moved": 84,
+                "shows": [
+                  [
+                    1575,
+                    85.9
+                  ],
+                  [
+                    1569,
+                    10.4
+                  ],
+                  [
+                    1577,
+                    7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 845,
+          "load": 18.8,
           "fps": {
-            "median": 15,
+            "median": 30,
             "worst": 4,
-            "longestMs": 950,
+            "longestMs": 683,
             "pressMs": 0,
-            "steps": 361,
-            "frames": 137,
-            "seconds": 10.3,
-            "calib": 1.06,
-            "load": 8.6,
+            "steps": 345,
+            "frames": 336,
+            "seconds": 13,
+            "calib": 1.02,
+            "load": 18.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -670,50 +737,50 @@
       "function": 8,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 1080,
-      "load": 8.7,
+      "freezeMs": 1034,
+      "load": 20.6,
       "fps": {
-        "median": 12,
-        "worst": 2,
-        "longestMs": 1083,
+        "median": 16,
+        "worst": 3,
+        "longestMs": 983,
         "pressMs": 0,
-        "steps": 458,
-        "frames": 282,
-        "seconds": 26.6,
-        "calib": 1.06,
-        "load": 8.3,
+        "steps": 665,
+        "frames": 650,
+        "seconds": 46.4,
+        "calib": 1.02,
+        "load": 21.3,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 88,
+      "seconds": 151,
       "runs": [
         {
-          "controlMoved": 84.4,
+          "controlMoved": 63.6,
           "moves": [
             [
               1278,
-              84.9
+              68.8
             ],
             [
               1187,
-              50.6
+              44.6
             ],
             [
               897,
-              50.7
+              47.3
             ],
             [
               899,
-              30.4
+              28.9
             ],
             [
               901,
-              30.1
+              30.6
             ],
             [
               1026,
-              19.9
+              20.3
             ],
             [
               1123,
@@ -729,11 +796,11 @@
             ],
             [
               2215,
-              20.2
+              21.2
             ],
             [
               2213,
-              20.6
+              21.2
             ]
           ],
           "stays": [
@@ -754,54 +821,109 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 998,
-          "load": 7.8,
+          "controls": {
+            "played": [
+              {
+                "part": 1276,
+                "moved": 85,
+                "shows": [
+                  [
+                    1278,
+                    84.5
+                  ],
+                  [
+                    1187,
+                    50.4
+                  ],
+                  [
+                    897,
+                    51
+                  ],
+                  [
+                    899,
+                    30.4
+                  ],
+                  [
+                    901,
+                    30.2
+                  ],
+                  [
+                    1026,
+                    20.1
+                  ],
+                  [
+                    1123,
+                    19.8
+                  ],
+                  [
+                    2217,
+                    31.7
+                  ],
+                  [
+                    2211,
+                    31.3
+                  ],
+                  [
+                    2215,
+                    19.9
+                  ],
+                  [
+                    2213,
+                    19.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1034,
+          "load": 20.6,
           "fps": {
-            "median": 11,
+            "median": 17,
             "worst": 1,
-            "longestMs": 1017,
+            "longestMs": 1033,
             "pressMs": 0,
-            "steps": 457,
-            "frames": 265,
-            "seconds": 23.4,
-            "calib": 1.06,
-            "load": 7.8,
+            "steps": 656,
+            "frames": 651,
+            "seconds": 47,
+            "calib": 1.02,
+            "load": 20.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 85,
+          "controlMoved": 74.1,
           "moves": [
             [
               1278,
-              84.8
+              79.7
             ],
             [
               1187,
-              50.6
+              50.9
             ],
             [
               897,
-              49.8
+              51
             ],
             [
               899,
-              29.1
+              30.6
             ],
             [
               901,
-              28.7
+              30.6
             ],
             [
               1026,
-              19.5
+              20.3
             ],
             [
               1123,
-              20.2
+              20
             ],
             [
               2217,
@@ -809,15 +931,15 @@
             ],
             [
               2211,
-              32.7
+              32.5
             ],
             [
               2215,
-              21.1
+              21
             ],
             [
               2213,
-              21.1
+              20.8
             ]
           ],
           "stays": [
@@ -838,21 +960,76 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1080,
-          "load": 8.7,
+          "controls": {
+            "played": [
+              {
+                "part": 1276,
+                "moved": 78.8,
+                "shows": [
+                  [
+                    1278,
+                    77.6
+                  ],
+                  [
+                    1187,
+                    46
+                  ],
+                  [
+                    897,
+                    48.5
+                  ],
+                  [
+                    899,
+                    30.6
+                  ],
+                  [
+                    901,
+                    30.3
+                  ],
+                  [
+                    1026,
+                    20
+                  ],
+                  [
+                    1123,
+                    19.5
+                  ],
+                  [
+                    2217,
+                    30.7
+                  ],
+                  [
+                    2211,
+                    29.6
+                  ],
+                  [
+                    2215,
+                    18.1
+                  ],
+                  [
+                    2213,
+                    16.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 986,
+          "load": 21.1,
           "fps": {
-            "median": 12,
-            "worst": 2,
-            "longestMs": 1083,
+            "median": 16,
+            "worst": 3,
+            "longestMs": 983,
             "pressMs": 0,
-            "steps": 458,
-            "frames": 282,
-            "seconds": 26.6,
-            "calib": 1.06,
-            "load": 8.3,
+            "steps": 665,
+            "frames": 650,
+            "seconds": 46.4,
+            "calib": 1.02,
+            "load": 21.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
@@ -861,27 +1038,27 @@
           "moves": [
             [
               1278,
-              84.8
+              84.4
             ],
             [
               1187,
-              50.9
+              50.4
             ],
             [
               897,
-              50.9
+              50.1
             ],
             [
               899,
-              30.5
+              30
             ],
             [
               901,
-              30.5
+              30.6
             ],
             [
               1026,
-              20.4
+              20.3
             ],
             [
               1123,
@@ -893,11 +1070,11 @@
             ],
             [
               2211,
-              32.7
+              32.5
             ],
             [
               2215,
-              21.2
+              21
             ],
             [
               2213,
@@ -922,21 +1099,76 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 944,
-          "load": 8.9,
+          "controls": {
+            "played": [
+              {
+                "part": 1276,
+                "moved": 83,
+                "shows": [
+                  [
+                    1278,
+                    82.5
+                  ],
+                  [
+                    1187,
+                    49.1
+                  ],
+                  [
+                    897,
+                    51
+                  ],
+                  [
+                    899,
+                    30.3
+                  ],
+                  [
+                    901,
+                    29.9
+                  ],
+                  [
+                    1026,
+                    19.6
+                  ],
+                  [
+                    1123,
+                    18.9
+                  ],
+                  [
+                    2217,
+                    29.5
+                  ],
+                  [
+                    2211,
+                    28.4
+                  ],
+                  [
+                    2215,
+                    16.9
+                  ],
+                  [
+                    2213,
+                    16
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1002,
+          "load": 17.7,
           "fps": {
-            "median": 9,
+            "median": 17,
             "worst": 2,
-            "longestMs": 1083,
+            "longestMs": 1000,
             "pressMs": 0,
-            "steps": 480,
-            "frames": 273,
-            "seconds": 27.6,
-            "calib": 1.06,
-            "load": 8.9,
+            "steps": 668,
+            "frames": 645,
+            "seconds": 46.1,
+            "calib": 1.02,
+            "load": 18.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -946,99 +1178,99 @@
       "function": 9,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 1043,
-      "load": 8.2,
+      "freezeMs": 1626,
+      "load": 17.4,
       "fps": {
-        "median": 43,
-        "worst": 41,
+        "median": 35,
+        "worst": 34,
         "longestMs": 83,
         "pressMs": 0,
-        "steps": 235,
-        "frames": 236,
+        "steps": 194,
+        "frames": 195,
         "seconds": 5.5,
-        "calib": 1.06,
-        "load": 8.4,
+        "calib": 1.02,
+        "load": 17.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 29,
+      "seconds": 30,
       "runs": [
         {
-          "controlMoved": 173.7,
+          "controlMoved": 161.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1012,
-          "load": 8.7,
+          "freezeMs": 593,
+          "load": 17.6,
           "fps": {
-            "median": 43,
-            "worst": 40,
-            "longestMs": 67,
-            "pressMs": 0,
-            "steps": 233,
-            "frames": 234,
-            "seconds": 5.5,
-            "calib": 1.06,
-            "load": 8.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 175,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 910,
-          "load": 8.2,
-          "fps": {
-            "median": 43,
-            "worst": 41,
+            "median": 35,
+            "worst": 34,
             "longestMs": 83,
             "pressMs": 0,
-            "steps": 235,
-            "frames": 236,
+            "steps": 194,
+            "frames": 195,
             "seconds": 5.5,
-            "calib": 1.06,
-            "load": 8.4,
+            "calib": 1.02,
+            "load": 17.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 168.1,
+          "controlMoved": 175.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1043,
-          "load": 8.2,
+          "freezeMs": 1626,
+          "load": 17.4,
           "fps": {
-            "median": 39,
-            "worst": 30,
-            "longestMs": 217,
+            "median": 36,
+            "worst": 33,
+            "longestMs": 100,
             "pressMs": 0,
-            "steps": 214,
-            "frames": 206,
-            "seconds": 5.5,
-            "calib": 1.06,
-            "load": 8.2,
+            "steps": 199,
+            "frames": 200,
+            "seconds": 5.6,
+            "calib": 1.02,
+            "load": 17.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 176.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1548,
+          "load": 16.8,
+          "fps": {
+            "median": 36,
+            "worst": 26,
+            "longestMs": 233,
+            "pressMs": 0,
+            "steps": 200,
+            "frames": 192,
+            "seconds": 5.5,
+            "calib": 1.02,
+            "load": 17.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
           },
           "reason": null
         }
@@ -1048,58 +1280,58 @@
       "function": 10,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 1107,
-      "load": 8.1,
+      "freezeMs": 1413,
+      "load": 15,
       "fps": {
         "median": 7,
-        "worst": 2,
-        "longestMs": 1017,
+        "worst": 1,
+        "longestMs": 1067,
         "pressMs": 0,
-        "steps": 248,
-        "frames": 249,
-        "seconds": 35.9,
-        "calib": 1.06,
-        "load": 7,
+        "steps": 221,
+        "frames": 222,
+        "seconds": 37.9,
+        "calib": 1.02,
+        "load": 15,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 77,
+      "seconds": 85,
       "runs": [
         {
-          "controlMoved": 170.1,
+          "controlMoved": 179.4,
           "moves": [
             [
               2036,
-              166.3
+              179
             ],
             [
               2104,
-              161.3
+              179.4
             ],
             [
               2029,
-              152
+              145.5
             ],
             [
               138,
-              175.7
+              178.5
             ],
             [
               853,
-              175.7
+              179.6
             ],
             [
               105,
-              175.7
+              148.4
             ],
             [
               102,
-              167.1
+              172.8
             ],
             [
               66,
-              20
+              18.9
             ],
             [
               67,
@@ -1107,7 +1339,7 @@
             ],
             [
               71,
-              19.9
+              20
             ],
             [
               73,
@@ -1115,7 +1347,7 @@
             ],
             [
               78,
-              20
+              19.9
             ],
             [
               82,
@@ -1127,66 +1359,66 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1107,
-          "load": 8.1,
+          "freezeMs": 1413,
+          "load": 15,
           "fps": {
             "median": 7,
             "worst": 1,
-            "longestMs": 1100,
+            "longestMs": 1067,
             "pressMs": 0,
-            "steps": 192,
-            "frames": 249,
-            "seconds": 34.1,
-            "calib": 1.06,
-            "load": 8.4,
+            "steps": 221,
+            "frames": 222,
+            "seconds": 37.9,
+            "calib": 1.02,
+            "load": 15,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 178,
+          "controlMoved": 172.9,
           "moves": [
             [
               2036,
-              162.7
+              173.2
             ],
             [
               2104,
-              143.1
+              172.9
             ],
             [
               2029,
-              166.1
+              145.5
             ],
             [
               138,
-              175.5
+              178.5
             ],
             [
               853,
-              172.2
+              179.5
             ],
             [
               105,
-              176.8
+              154.5
             ],
             [
               102,
-              175.2
+              174
             ],
             [
               66,
-              20
+              19.6
             ],
             [
               67,
-              20
+              19.2
             ],
             [
               71,
-              19.5
+              20
             ],
             [
               73,
@@ -1194,11 +1426,11 @@
             ],
             [
               78,
-              19.1
+              20
             ],
             [
               82,
-              19.7
+              18
             ]
           ],
           "stays": [],
@@ -1206,21 +1438,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1006,
-          "load": 7,
+          "freezeMs": 656,
+          "load": 15.1,
           "fps": {
-            "median": 7,
-            "worst": 2,
-            "longestMs": 1017,
+            "median": 6,
+            "worst": 1,
+            "longestMs": 1000,
             "pressMs": 0,
-            "steps": 248,
-            "frames": 249,
-            "seconds": 35.9,
-            "calib": 1.06,
-            "load": 7,
+            "steps": 222,
+            "frames": 223,
+            "seconds": 39.1,
+            "calib": 1.02,
+            "load": 15.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -1230,34 +1462,34 @@
       "function": 11,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 780,
-      "load": 6.8,
+      "freezeMs": 657,
+      "load": 14.9,
       "fps": {
-        "median": 36,
-        "worst": 22,
-        "longestMs": 450,
+        "median": 32,
+        "worst": 20,
+        "longestMs": 417,
         "pressMs": 0,
-        "steps": 235,
-        "frames": 236,
-        "seconds": 6.8,
-        "calib": 1.06,
-        "load": 6.9,
+        "steps": 311,
+        "frames": 312,
+        "seconds": 10.1,
+        "calib": 1.02,
+        "load": 14.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 20,
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 178.1,
+          "controlMoved": 156.9,
           "moves": [
             [
               2219,
-              168.1
+              153.8
             ],
             [
               2227,
-              161.4
+              152.9
             ]
           ],
           "stays": [
@@ -1270,34 +1502,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 641,
-          "load": 6.9,
+          "controls": {
+            "played": [
+              {
+                "part": 2219,
+                "moved": 159.3,
+                "shows": [
+                  [
+                    2219,
+                    162.6
+                  ],
+                  [
+                    2227,
+                    165.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 657,
+          "load": 14.9,
           "fps": {
-            "median": 36,
-            "worst": 22,
-            "longestMs": 450,
+            "median": 32,
+            "worst": 20,
+            "longestMs": 417,
             "pressMs": 0,
-            "steps": 235,
-            "frames": 236,
-            "seconds": 6.8,
-            "calib": 1.06,
-            "load": 6.9,
+            "steps": 311,
+            "frames": 312,
+            "seconds": 10.1,
+            "calib": 1.02,
+            "load": 14.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 165.2,
+          "controlMoved": 163.2,
           "moves": [
             [
               2219,
-              175.1
+              160.4
             ],
             [
               2227,
-              174.8
+              157.2
             ]
           ],
           "stays": [
@@ -1310,21 +1561,40 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 780,
-          "load": 6.8,
+          "controls": {
+            "played": [
+              {
+                "part": 2219,
+                "moved": 152.5,
+                "shows": [
+                  [
+                    2219,
+                    155.1
+                  ],
+                  [
+                    2227,
+                    158
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 502,
+          "load": 14.3,
           "fps": {
-            "median": 35,
-            "worst": 22,
-            "longestMs": 433,
+            "median": 32,
+            "worst": 18,
+            "longestMs": 467,
             "pressMs": 0,
-            "steps": 231,
-            "frames": 232,
-            "seconds": 6.9,
-            "calib": 1.06,
-            "load": 6.8,
+            "steps": 310,
+            "frames": 311,
+            "seconds": 10.1,
+            "calib": 1.02,
+            "load": 14.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -1334,99 +1604,180 @@
       "function": 14,
       "model": "omr/42043-1 Mercedes-Benz Arocs 3245.mpd",
       "verdict": "plays",
-      "freezeMs": 1007,
-      "load": 6.7,
+      "freezeMs": 577,
+      "load": 13.9,
       "fps": {
-        "median": 11,
-        "worst": 8,
-        "longestMs": 467,
+        "median": 37,
+        "worst": 34,
+        "longestMs": 100,
         "pressMs": 0,
-        "steps": 245,
-        "frames": 76,
-        "seconds": 7,
-        "calib": 1.06,
-        "load": 6.7,
+        "steps": 273,
+        "frames": 279,
+        "seconds": 7.6,
+        "calib": 1.02,
+        "load": 15.3,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 31,
+      "seconds": 33,
       "runs": [
         {
-          "controlMoved": 51.8,
+          "controlMoved": 49.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 1007,
-          "load": 6.7,
+          "notes": [
+            "Control 2 of 2: p6747 32316"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 6740,
+                "moved": 46.9,
+                "shows": [
+                  [
+                    6740,
+                    46.4
+                  ]
+                ]
+              },
+              {
+                "part": 6747,
+                "moved": 48.3,
+                "shows": [
+                  [
+                    6747,
+                    50.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 577,
+          "load": 13.9,
           "fps": {
-            "median": 11,
-            "worst": 8,
-            "longestMs": 467,
+            "median": 36,
+            "worst": 33,
+            "longestMs": 100,
             "pressMs": 0,
-            "steps": 245,
-            "frames": 76,
-            "seconds": 7,
-            "calib": 1.06,
-            "load": 6.7,
+            "steps": 264,
+            "frames": 269,
+            "seconds": 7.5,
+            "calib": 1.02,
+            "load": 13.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 51.8,
+          "controlMoved": 51.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 417,
-          "load": 6.9,
+          "notes": [
+            "Control 1 of 2: p6740 32316"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 6740,
+                "moved": 48.8,
+                "shows": [
+                  [
+                    6740,
+                    46.5
+                  ]
+                ]
+              },
+              {
+                "part": 6747,
+                "moved": 45.3,
+                "shows": [
+                  [
+                    6747,
+                    47.6
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 477,
+          "load": 15.3,
           "fps": {
-            "median": 10,
-            "worst": 7,
-            "longestMs": 517,
+            "median": 37,
+            "worst": 34,
+            "longestMs": 100,
             "pressMs": 0,
-            "steps": 250,
-            "frames": 76,
-            "seconds": 7.4,
-            "calib": 1.06,
-            "load": 6.9,
+            "steps": 273,
+            "frames": 279,
+            "seconds": 7.6,
+            "calib": 1.02,
+            "load": 15.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 51.8,
+          "controlMoved": 46.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 402,
-          "load": 7.2,
+          "notes": [
+            "Control 2 of 2: p6747 32316"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 6740,
+                "moved": 48.5,
+                "shows": [
+                  [
+                    6740,
+                    50.6
+                  ]
+                ]
+              },
+              {
+                "part": 6747,
+                "moved": 45.4,
+                "shows": [
+                  [
+                    6747,
+                    45.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 442,
+          "load": 16.9,
           "fps": {
-            "median": 11,
-            "worst": 7,
-            "longestMs": 517,
+            "median": 37,
+            "worst": 24,
+            "longestMs": 250,
             "pressMs": 0,
-            "steps": 238,
-            "frames": 73,
-            "seconds": 6.9,
-            "calib": 1.06,
-            "load": 7.2,
+            "steps": 268,
+            "frames": 264,
+            "seconds": 7.6,
+            "calib": 1.02,
+            "load": 16.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }

@@ -1,8 +1,8 @@
 {
   "set": "41999-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T00:32:59.316Z",
-  "load": 15,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T06:32:01.278Z",
+  "load": 11.3,
   "model": "41999-1 4 x 4 Crawler Exclusive Edition",
   "opened": "file",
   "loadSeconds": 2.1,
@@ -46,51 +46,58 @@
   },
   "wheel": {
     "part": 1540,
-    "wheelTurned": 0.1,
+    "wheelTurned": 14.2,
     "caughtUp": true,
-    "travel": 7.8,
+    "travel": 1679.4,
     "least": 743.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": [
-      "p351 32054.dat / p362 2780.dat ×24"
+      "p351 32054.dat / p362 2780.dat ×32618",
+      "p424 32054.dat / p435 2780.dat ×27854",
+      "p123 94925.dat / p364 32523.dat ×1759"
     ]
   },
   "motor": {
     "part": 1540,
     "started": true,
-    "seconds": 120.6,
+    "seconds": 121.1,
     "verdict": "not judged",
     "tread": 1540,
-    "rolled": 3.1,
+    "rolled": 653.2,
     "turn": 743.7,
-    "travel": 3.1,
-    "least": 2.3,
+    "travel": 653.2,
+    "least": 489.9,
     "share": 1,
-    "seen": false,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 3.1 of a turn, 743.7 LDU, in 120.6 s",
+    "why": "rolled 653.2 of a turn, 743.7 LDU, in 121.1 s",
     "passes": false,
     "stops": [
-      "p342 32054.dat / p363 2780.dat ×1539",
-      "p351 32054.dat / p362 2780.dat ×1512"
+      "p342 32054.dat / p363 2780.dat ×22189",
+      "p415 32054.dat / p436 2780.dat ×20619",
+      "p123 94925.dat / p364 32523.dat ×231"
     ]
   },
   "rows": [
     {
       "name": "Worm drive",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
+    },
+    {
+      "name": "Hinge: doors",
+      "drives": false,
+      "said": "Control 1 of 2: p1190 43093"
     }
   ],
-  "seconds": 157.3,
+  "seconds": 1348.6,
   "passes": false,
   "fails": [
-    "wheel",
     "motor"
   ]
 }

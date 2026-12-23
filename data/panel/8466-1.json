@@ -1,56 +1,81 @@
 {
   "set": "8466-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T10:06:53.522Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T17:34:27.838Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 10,
+      "function": 1,
       "model": "omr/8466-1 4 X 4 Off-Roader.mpd",
       "verdict": "plays",
-      "freezeMs": 318,
-      "load": 3.2,
+      "freezeMs": 610,
+      "load": 4.2,
       "fps": {
-        "median": 30,
-        "worst": 23,
-        "longestMs": 250,
-        "pressMs": 38,
-        "steps": 482,
-        "frames": 233,
-        "seconds": 8,
-        "calib": 1.07,
-        "load": 3.2,
+        "median": 15,
+        "worst": 14,
+        "longestMs": 383,
+        "pressMs": 56,
+        "steps": 387,
+        "frames": 199,
+        "seconds": 13.7,
+        "calib": 0.99,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 19,
+      "seconds": 34,
       "runs": [
         {
-          "controlMoved": 246.8,
+          "controlMoved": 54.5,
           "moves": [
             [
-              257,
-              333.6
+              718,
+              54.6
+            ],
+            [
+              705,
+              9.5
+            ],
+            [
+              788,
+              9.6
+            ],
+            [
+              657,
+              13.8
+            ],
+            [
+              673,
+              13.8
             ]
           ],
-          "stays": [],
+          "stays": [
+            [
+              1046,
+              0
+            ],
+            [
+              1064,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 318,
-          "load": 3.2,
+          "freezeMs": 445,
+          "load": 5,
           "fps": {
-            "median": 32,
-            "worst": 22,
-            "longestMs": 267,
-            "pressMs": 63,
-            "steps": 495,
-            "frames": 244,
-            "seconds": 7.5,
-            "calib": 1.07,
-            "load": 3.2,
+            "median": 14,
+            "worst": 11,
+            "longestMs": 450,
+            "pressMs": 77,
+            "steps": 383,
+            "frames": 202,
+            "seconds": 15,
+            "calib": 0.99,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -58,11 +83,111 @@
           "reason": null
         },
         {
-          "controlMoved": 246.5,
+          "controlMoved": 54.7,
           "moves": [
             [
-              257,
-              336.5
+              718,
+              54.6
+            ],
+            [
+              705,
+              9.5
+            ],
+            [
+              788,
+              9.5
+            ],
+            [
+              657,
+              13.4
+            ],
+            [
+              673,
+              13.1
+            ]
+          ],
+          "stays": [
+            [
+              1046,
+              0
+            ],
+            [
+              1064,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 610,
+          "load": 4.2,
+          "fps": {
+            "median": 15,
+            "worst": 14,
+            "longestMs": 383,
+            "pressMs": 56,
+            "steps": 387,
+            "frames": 199,
+            "seconds": 13.7,
+            "calib": 0.99,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/8466-1 4 X 4 Off-Roader.mpd",
+      "verdict": "plays",
+      "freezeMs": 914,
+      "load": 3.7,
+      "fps": {
+        "median": 16,
+        "worst": 13,
+        "longestMs": 367,
+        "pressMs": 54,
+        "steps": 332,
+        "frames": 175,
+        "seconds": 11,
+        "calib": 0.99,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 27,
+      "runs": [
+        {
+          "controlMoved": 91.3,
+          "moves": [
+            [
+              282,
+              90.8
+            ],
+            [
+              1089,
+              53.9
+            ],
+            [
+              717,
+              52.8
+            ],
+            [
+              705,
+              9.3
+            ],
+            [
+              657,
+              13.8
+            ],
+            [
+              979,
+              54.7
             ]
           ],
           "stays": [],
@@ -70,18 +195,209 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 218,
-          "load": 3.2,
+          "freezeMs": 914,
+          "load": 3.7,
           "fps": {
-            "median": 30,
-            "worst": 23,
-            "longestMs": 250,
-            "pressMs": 38,
-            "steps": 482,
-            "frames": 233,
-            "seconds": 8,
-            "calib": 1.07,
-            "load": 3.2,
+            "median": 16,
+            "worst": 13,
+            "longestMs": 367,
+            "pressMs": 54,
+            "steps": 332,
+            "frames": 175,
+            "seconds": 11,
+            "calib": 0.99,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 91.2,
+          "moves": [
+            [
+              282,
+              90.7
+            ],
+            [
+              1089,
+              53.8
+            ],
+            [
+              717,
+              52.5
+            ],
+            [
+              705,
+              8.9
+            ],
+            [
+              657,
+              13.1
+            ],
+            [
+              979,
+              54.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 362,
+          "load": 3.9,
+          "fps": {
+            "median": 15,
+            "worst": 13,
+            "longestMs": 367,
+            "pressMs": 57,
+            "steps": 329,
+            "frames": 172,
+            "seconds": 11,
+            "calib": 0.99,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 10,
+      "model": "omr/8466-1 4 X 4 Off-Roader.mpd",
+      "verdict": "plays",
+      "freezeMs": 539,
+      "load": 3.3,
+      "fps": {
+        "median": 59,
+        "worst": 54,
+        "longestMs": 100,
+        "pressMs": 53,
+        "steps": 305,
+        "frames": 307,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 192.5,
+          "moves": [
+            [
+              257,
+              263.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 2: p134 32009"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 134,
+                "moved": 192.5,
+                "shows": [
+                  [
+                    257,
+                    263.8
+                  ]
+                ]
+              },
+              {
+                "part": 138,
+                "moved": 218.1,
+                "shows": [
+                  [
+                    274,
+                    298.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 539,
+          "load": 3.3,
+          "fps": {
+            "median": 59,
+            "worst": 54,
+            "longestMs": 100,
+            "pressMs": 53,
+            "steps": 305,
+            "frames": 307,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 194.8,
+          "moves": [
+            [
+              257,
+              267
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 2: p134 32009"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 134,
+                "moved": 194.8,
+                "shows": [
+                  [
+                    257,
+                    267
+                  ]
+                ]
+              },
+              {
+                "part": 138,
+                "moved": 218.1,
+                "shows": [
+                  [
+                    274,
+                    298.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 378,
+          "load": 3.3,
+          "fps": {
+            "median": 59,
+            "worst": 54,
+            "longestMs": 100,
+            "pressMs": 51,
+            "steps": 305,
+            "frames": 307,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 3.3,
             "cores": 12,
             "pages": 1,
             "loaded": false

@@ -1,7 +1,7 @@
 {
   "set": "8855-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T11:14:54.949Z",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T18:54:42.260Z",
   "mode": "?model=<name>&option=debug; Reset, then Play on each row of the card; 30 s to move, 1500 ms more for a message",
   "models": [
     {
@@ -11,13 +11,19 @@
           "name": "Piston engine: 1 cylinder",
           "passes": true,
           "why": null,
-          "moved": 55.1
+          "moved": 61.6
+        },
+        {
+          "name": "Control surfaces: ailerons",
+          "passes": true,
+          "why": null,
+          "moved": 75
         },
         {
           "name": "Free wheels",
-          "passes": true,
-          "why": null,
-          "moved": 1.3
+          "passes": false,
+          "why": "it said: Control 1 of 4: p319 3482",
+          "moved": 0.9
         }
       ]
     }

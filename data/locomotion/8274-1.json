@@ -1,11 +1,11 @@
 {
   "set": "8274-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T01:18:09.430Z",
-  "load": 12.6,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T06:57:12.661Z",
+  "load": 13.1,
   "model": "8274-1 Combine Harvester",
   "opened": "file",
-  "loadSeconds": 1.1,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       965,
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 965,
-    "wheelTurned": 19.9,
+    "wheelTurned": 20.2,
     "caughtUp": true,
-    "travel": 1414.3,
+    "travel": 1430.7,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -59,42 +59,43 @@
   "motor": {
     "part": 965,
     "started": true,
-    "seconds": 6.6,
-    "verdict": "passes",
-    "tread": 971,
-    "rolled": 698.5,
+    "seconds": 6.1,
+    "verdict": "fails",
+    "tread": 969,
+    "rolled": 643.3,
     "turn": 642.9,
-    "travel": 698.5,
-    "least": 523.9,
+    "travel": 643.3,
+    "least": 482.5,
     "share": 1,
-    "seen": true,
+    "seen": false,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
+    "why": "tread did not move on screen",
+    "passes": false,
     "stops": []
   },
   "rows": [
     {
       "name": "Rack and pinion steering: rear wheels",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 3.1,
       "verdict": "passes",
-      "tread": 971,
-      "rolled": 345.5,
+      "tread": 969,
+      "rolled": 350.2,
       "halfTurn": 321.4,
-      "travel": 345.5,
-      "least": 259.1,
+      "travel": 350.2,
+      "least": 262.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +105,9 @@
       "passes": true
     }
   ],
-  "seconds": 35.9,
-  "passes": true,
-  "fails": []
+  "seconds": 36.7,
+  "passes": false,
+  "fails": [
+    "motor"
+  ]
 }

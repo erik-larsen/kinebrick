@@ -1,31 +1,149 @@
 {
   "set": "42115-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T08:47:04.240Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T16:02:50.847Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
+    {
+      "function": 1,
+      "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
+      "verdict": "plays",
+      "freezeMs": 4755,
+      "load": 14.8,
+      "fps": {
+        "median": 7,
+        "worst": 1,
+        "longestMs": 1417,
+        "pressMs": 9,
+        "steps": 132,
+        "frames": 117,
+        "seconds": 17.6,
+        "calib": 1.08,
+        "load": 14.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 51,
+      "runs": [
+        {
+          "controlMoved": 128.2,
+          "moves": [
+            [
+              38,
+              143.3
+            ],
+            [
+              797,
+              169
+            ],
+            [
+              681,
+              177.2
+            ],
+            [
+              702,
+              18.5
+            ],
+            [
+              708,
+              17.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 2433,
+          "load": 13.7,
+          "fps": {
+            "median": 6,
+            "worst": 0,
+            "longestMs": 2083,
+            "pressMs": 16,
+            "steps": 136,
+            "frames": 121,
+            "seconds": 20,
+            "calib": 1.08,
+            "load": 13.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.8,
+          "moves": [
+            [
+              38,
+              177.6
+            ],
+            [
+              797,
+              177.2
+            ],
+            [
+              681,
+              157.2
+            ],
+            [
+              702,
+              18.1
+            ],
+            [
+              708,
+              17.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 4755,
+          "load": 14.8,
+          "fps": {
+            "median": 7,
+            "worst": 1,
+            "longestMs": 1417,
+            "pressMs": 9,
+            "steps": 132,
+            "frames": 117,
+            "seconds": 17.6,
+            "calib": 1.08,
+            "load": 14.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        }
+      ]
+    },
     {
       "function": 2,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "does not play",
       "reason": "a listed part did not move (p579, p439, p441, p323, p329)",
-      "freezeMs": 1445,
-      "load": 3.4,
+      "freezeMs": 2278,
+      "load": 13.3,
       "fps": {
-        "median": 11,
-        "worst": 6,
-        "longestMs": 500,
+        "median": 6,
+        "worst": 2,
+        "longestMs": 950,
         "pressMs": 8,
-        "steps": 408,
-        "frames": 132,
-        "seconds": 12.8,
+        "steps": 373,
+        "frames": 109,
+        "seconds": 18.8,
         "calib": 1.08,
-        "load": 3.4,
+        "load": 12.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 34,
+      "seconds": 45,
       "runs": [
         {
           "controlMoved": 3.5,
@@ -56,21 +174,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1445,
-          "load": 3.4,
+          "freezeMs": 2278,
+          "load": 13.3,
           "fps": {
-            "median": 10,
-            "worst": 2,
-            "longestMs": 950,
-            "pressMs": 17,
-            "steps": 374,
-            "frames": 123,
-            "seconds": 13.6,
+            "median": 7,
+            "worst": 1,
+            "longestMs": 1200,
+            "pressMs": 9,
+            "steps": 302,
+            "frames": 110,
+            "seconds": 16,
             "calib": 1.08,
-            "load": 3.6,
+            "load": 13.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
         },
@@ -103,21 +221,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 363,
-          "load": 3.4,
+          "freezeMs": 586,
+          "load": 12.6,
           "fps": {
-            "median": 11,
-            "worst": 6,
-            "longestMs": 500,
+            "median": 6,
+            "worst": 2,
+            "longestMs": 950,
             "pressMs": 8,
-            "steps": 408,
-            "frames": 132,
-            "seconds": 12.8,
+            "steps": 373,
+            "frames": 109,
+            "seconds": 18.8,
             "calib": 1.08,
-            "load": 3.4,
+            "load": 12.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": "a listed part did not move (p579, p439, p441, p323, p329)"
         }
@@ -127,30 +245,30 @@
       "function": 3,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 2613,
-      "load": 3.6,
+      "freezeMs": 3050,
+      "load": 11.5,
       "fps": {
-        "median": 6,
-        "worst": 2,
-        "longestMs": 567,
-        "pressMs": 0,
-        "steps": 171,
-        "frames": 76,
-        "seconds": 14.7,
+        "median": 3,
+        "worst": 1,
+        "longestMs": 683,
+        "pressMs": 9,
+        "steps": 165,
+        "frames": 64,
+        "seconds": 16.2,
         "calib": 1.08,
-        "load": 3.5,
+        "load": 11.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 40,
+      "seconds": 69,
       "runs": [
         {
-          "controlMoved": 25.7,
+          "controlMoved": 28.5,
           "moves": [
             [
               1081,
-              25.4
+              27.8
             ],
             [
               549,
@@ -162,30 +280,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2613,
-          "load": 3.6,
+          "freezeMs": 2579,
+          "load": 12.8,
           "fps": {
-            "median": 6,
-            "worst": 0,
-            "longestMs": 1267,
-            "pressMs": 17,
-            "steps": 167,
-            "frames": 82,
-            "seconds": 16.7,
+            "median": 3,
+            "worst": 1,
+            "longestMs": 683,
+            "pressMs": 9,
+            "steps": 165,
+            "frames": 64,
+            "seconds": 16.2,
             "calib": 1.08,
-            "load": 3.6,
+            "load": 11.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 24.2,
+          "controlMoved": 28,
           "moves": [
             [
               1081,
-              22.2
+              28.2
             ],
             [
               549,
@@ -197,21 +315,56 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1118,
-          "load": 3.4,
+          "freezeMs": 2879,
+          "load": 11.9,
           "fps": {
-            "median": 6,
-            "worst": 2,
-            "longestMs": 567,
-            "pressMs": 0,
-            "steps": 171,
-            "frames": 76,
-            "seconds": 14.7,
+            "median": 3,
+            "worst": 1,
+            "longestMs": 633,
+            "pressMs": 8,
+            "steps": 167,
+            "frames": 67,
+            "seconds": 16.2,
             "calib": 1.08,
-            "load": 3.5,
+            "load": 11.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 47.9,
+          "moves": [
+            [
+              1081,
+              45.9
+            ],
+            [
+              549,
+              20
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 3050,
+          "load": 11.5,
+          "fps": {
+            "median": 5,
+            "worst": 2,
+            "longestMs": 633,
+            "pressMs": 4,
+            "steps": 170,
+            "frames": 68,
+            "seconds": 16.5,
+            "calib": 1.08,
+            "load": 11.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
           },
           "reason": null
         }
@@ -221,23 +374,23 @@
       "function": 4,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 3078,
-      "load": 3.3,
+      "freezeMs": 3367,
+      "load": 17.2,
       "fps": {
-        "median": 6,
+        "median": 5,
         "worst": 0,
-        "longestMs": 2117,
-        "pressMs": 0,
-        "steps": 88,
-        "frames": 125,
-        "seconds": 20.7,
+        "longestMs": 2133,
+        "pressMs": 8,
+        "steps": 87,
+        "frames": 133,
+        "seconds": 22.2,
         "calib": 1.08,
-        "load": 3.5,
+        "load": 12.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 52,
+      "seconds": 103,
       "runs": [
         {
           "controlMoved": 35.8,
@@ -248,11 +401,11 @@
             ],
             [
               886,
-              13.9
+              14
             ],
             [
               894,
-              13.9
+              14
             ]
           ],
           "stays": [
@@ -269,26 +422,26 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1748,
-          "load": 3.3,
+          "freezeMs": 2407,
+          "load": 12,
           "fps": {
-            "median": 6,
+            "median": 5,
             "worst": 0,
-            "longestMs": 2117,
-            "pressMs": 0,
-            "steps": 88,
-            "frames": 125,
-            "seconds": 20.7,
+            "longestMs": 2133,
+            "pressMs": 8,
+            "steps": 87,
+            "frames": 133,
+            "seconds": 22.2,
             "calib": 1.08,
-            "load": 3.5,
+            "load": 12.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 35.7,
+          "controlMoved": 35.8,
           "moves": [
             [
               1017,
@@ -296,11 +449,11 @@
             ],
             [
               886,
-              13.9
+              14
             ],
             [
               894,
-              13.9
+              14
             ]
           ],
           "stays": [
@@ -317,97 +470,69 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 3078,
-          "load": 3.3,
+          "freezeMs": 3020,
+          "load": 14.2,
           "fps": {
             "median": 6,
             "worst": 0,
-            "longestMs": 2183,
-            "pressMs": 154,
-            "steps": 100,
-            "frames": 120,
-            "seconds": 22.9,
+            "longestMs": 2133,
+            "pressMs": 184,
+            "steps": 94,
+            "frames": 136,
+            "seconds": 21.8,
             "calib": 1.08,
-            "load": 3.3,
+            "load": 13.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        }
-      ]
-    },
-    {
-      "function": 5,
-      "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
-      "verdict": "plays",
-      "freezeMs": 2423,
-      "load": 4.7,
-      "fps": {
-        "median": 9,
-        "worst": 1,
-        "longestMs": 1050,
-        "pressMs": 344,
-        "steps": 53,
-        "frames": 53,
-        "seconds": 7.1,
-        "calib": 1.08,
-        "load": 3.7,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false
-      },
-      "seconds": 27,
-      "runs": [
-        {
-          "controlMoved": 179.5,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 1689,
-          "load": 4.1,
-          "fps": {
-            "median": 9,
-            "worst": 1,
-            "longestMs": 1050,
-            "pressMs": 344,
-            "steps": 53,
-            "frames": 53,
-            "seconds": 7.1,
-            "calib": 1.08,
-            "load": 3.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 145.2,
-          "moves": [],
-          "stays": [],
+          "controlMoved": 35.8,
+          "moves": [
+            [
+              1017,
+              9.4
+            ],
+            [
+              886,
+              132.2
+            ],
+            [
+              894,
+              132.2
+            ]
+          ],
+          "stays": [
+            [
+              97,
+              0
+            ],
+            [
+              105,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2423,
-          "load": 4.7,
+          "freezeMs": 3367,
+          "load": 17.2,
           "fps": {
-            "median": 8,
-            "worst": 1,
-            "longestMs": 1067,
-            "pressMs": 356,
-            "steps": 53,
-            "frames": 53,
-            "seconds": 7.2,
+            "median": 3,
+            "worst": 0,
+            "longestMs": 2333,
+            "pressMs": 0,
+            "steps": 100,
+            "frames": 107,
+            "seconds": 30.4,
             "calib": 1.08,
-            "load": 4.4,
+            "load": 17,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -417,26 +542,26 @@
       "function": 9,
       "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
       "verdict": "plays",
-      "freezeMs": 2949,
-      "load": 5,
+      "freezeMs": 6246,
+      "load": 13.3,
       "fps": {
-        "median": 13,
-        "worst": 1,
-        "longestMs": 1567,
-        "pressMs": 1326,
-        "steps": 194,
-        "frames": 113,
-        "seconds": 11.7,
+        "median": 7,
+        "worst": 0,
+        "longestMs": 3050,
+        "pressMs": 9,
+        "steps": 163,
+        "frames": 110,
+        "seconds": 13.7,
         "calib": 1.08,
-        "load": 4.8,
+        "load": 18.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 35,
+      "seconds": 68,
       "runs": [
         {
-          "controlMoved": 396.1,
+          "controlMoved": 396.3,
           "moves": [
             [
               3361,
@@ -448,21 +573,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2249,
-          "load": 4.6,
+          "freezeMs": 2986,
+          "load": 18.3,
           "fps": {
-            "median": 13,
-            "worst": 1,
-            "longestMs": 1567,
-            "pressMs": 1326,
-            "steps": 194,
-            "frames": 113,
-            "seconds": 11.7,
+            "median": 7,
+            "worst": 0,
+            "longestMs": 3050,
+            "pressMs": 9,
+            "steps": 163,
+            "frames": 110,
+            "seconds": 13.7,
             "calib": 1.08,
-            "load": 4.8,
+            "load": 18.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
@@ -471,7 +596,7 @@
           "moves": [
             [
               3361,
-              396.2
+              394
             ]
           ],
           "stays": [],
@@ -479,21 +604,52 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2949,
-          "load": 5,
+          "freezeMs": 6025,
+          "load": 16.6,
           "fps": {
-            "median": 7,
-            "worst": 1,
-            "longestMs": 1600,
-            "pressMs": 1349,
-            "steps": 211,
-            "frames": 108,
-            "seconds": 13.4,
+            "median": 10,
+            "worst": 0,
+            "longestMs": 2883,
+            "pressMs": 0,
+            "steps": 180,
+            "frames": 93,
+            "seconds": 12.4,
             "calib": 1.08,
-            "load": 4.8,
+            "load": 16.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 396.4,
+          "moves": [
+            [
+              3361,
+              395.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 6246,
+          "load": 13.3,
+          "fps": {
+            "median": 5,
+            "worst": 0,
+            "longestMs": 3050,
+            "pressMs": 4,
+            "steps": 169,
+            "frames": 84,
+            "seconds": 14.3,
+            "calib": 1.08,
+            "load": 13.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
           },
           "reason": null
         }

@@ -1,25 +1,25 @@
 {
   "set": "42064-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T07:30:27.719Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T14:10:17.911Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 4,
+      "function": 1,
       "model": "omr/42064-1 Ocean Explorer.mpd",
       "verdict": "plays",
-      "freezeMs": 277,
-      "load": 1.5,
+      "freezeMs": 274,
+      "load": 6,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 20,
-        "steps": 315,
-        "frames": 315,
+        "worst": 57,
+        "longestMs": 50,
+        "pressMs": 10,
+        "steps": 474,
+        "frames": 314,
         "seconds": 5.3,
-        "calib": 0.98,
-        "load": 1.5,
+        "calib": 1.01,
+        "load": 5.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,25 +27,55 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.3,
-          "moves": [],
-          "stays": [],
+          "controlMoved": 175,
+          "moves": [
+            [
+              350,
+              164.4
+            ],
+            [
+              248,
+              164.4
+            ],
+            [
+              214,
+              164.4
+            ],
+            [
+              218,
+              27.2
+            ],
+            [
+              1114,
+              28.2
+            ]
+          ],
+          "stays": [
+            [
+              224,
+              0
+            ],
+            [
+              999,
+              0.1
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 277,
-          "load": 1.5,
+          "freezeMs": 274,
+          "load": 6,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 20,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.5,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 24,
+            "steps": 481,
+            "frames": 316,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -53,25 +83,401 @@
           "reason": null
         },
         {
-          "controlMoved": 174.7,
+          "controlMoved": 177.2,
+          "moves": [
+            [
+              350,
+              178.3
+            ],
+            [
+              248,
+              178.3
+            ],
+            [
+              214,
+              178.3
+            ],
+            [
+              218,
+              26.6
+            ],
+            [
+              1114,
+              27.6
+            ]
+          ],
+          "stays": [
+            [
+              224,
+              0
+            ],
+            [
+              999,
+              0.1
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 75,
+          "load": 5.9,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 10,
+            "steps": 474,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 5.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42064-1 Ocean Explorer.mpd",
+      "verdict": "plays",
+      "freezeMs": 636,
+      "load": 6,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 15,
+        "steps": 453,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 5.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 179.8,
+          "moves": [
+            [
+              255,
+              179.6
+            ],
+            [
+              224,
+              128.5
+            ],
+            [
+              1114,
+              157.6
+            ]
+          ],
+          "stays": [
+            [
+              1000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 78,
+          "load": 5.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 453,
+            "frames": 311,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 5.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.4,
+          "moves": [
+            [
+              255,
+              175.7
+            ],
+            [
+              224,
+              130.4
+            ],
+            [
+              1114,
+              158.8
+            ]
+          ],
+          "stays": [
+            [
+              1000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 636,
+          "load": 6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 453,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 5.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42064-1 Ocean Explorer.mpd",
+      "verdict": "plays",
+      "freezeMs": 686,
+      "load": 6.2,
+      "fps": {
+        "median": 19,
+        "worst": 12,
+        "longestMs": 150,
+        "pressMs": 13,
+        "steps": 607,
+        "frames": 188,
+        "seconds": 10,
+        "calib": 1.01,
+        "load": 6.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 27,
+      "runs": [
+        {
+          "controlMoved": 12.1,
+          "moves": [
+            [
+              330,
+              12.1
+            ],
+            [
+              17,
+              24.8
+            ],
+            [
+              18,
+              24.8
+            ],
+            [
+              33,
+              22.8
+            ]
+          ],
+          "stays": [
+            [
+              999,
+              0
+            ],
+            [
+              1000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 686,
+          "load": 6.2,
+          "fps": {
+            "median": 14,
+            "worst": 10,
+            "longestMs": 167,
+            "pressMs": 10,
+            "steps": 663,
+            "frames": 181,
+            "seconds": 12,
+            "calib": 1.01,
+            "load": 6.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 12.1,
+          "moves": [
+            [
+              330,
+              12.1
+            ],
+            [
+              17,
+              24.8
+            ],
+            [
+              18,
+              24.6
+            ],
+            [
+              33,
+              22.8
+            ]
+          ],
+          "stays": [
+            [
+              999,
+              0
+            ],
+            [
+              1000,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 139,
+          "load": 6.2,
+          "fps": {
+            "median": 19,
+            "worst": 12,
+            "longestMs": 150,
+            "pressMs": 13,
+            "steps": 607,
+            "frames": 188,
+            "seconds": 10,
+            "calib": 1.01,
+            "load": 6.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/42064-1 Ocean Explorer.mpd",
+      "verdict": "plays",
+      "freezeMs": 77,
+      "load": 6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 164,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 74,
-          "load": 1.7,
+          "controls": {
+            "played": [
+              {
+                "part": 631,
+                "moved": 164,
+                "shows": [
+                  [
+                    631,
+                    164
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 77,
+          "load": 6,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 21,
-            "steps": 315,
-            "frames": 315,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 319,
+            "frames": 319,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.7,
+            "calib": 1.01,
+            "load": 6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.4,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 631,
+                "moved": 164.4,
+                "shows": [
+                  [
+                    631,
+                    164.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 74,
+          "load": 5.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -84,38 +490,38 @@
       "function": 6,
       "model": "omr/42064-1 Ocean Explorer.mpd",
       "verdict": "plays",
-      "freezeMs": 81,
-      "load": 1.9,
+      "freezeMs": 77,
+      "load": 5.6,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 19,
-        "steps": 317,
-        "frames": 317,
-        "seconds": 5.3,
-        "calib": 0.98,
-        "load": 2,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 175,
+          "controlMoved": 167.9,
           "moves": [
             [
               1148,
-              175
+              167.9
             ],
             [
               1172,
-              172.7
+              178.8
             ],
             [
               1173,
-              172.7
+              178.8
             ]
           ],
           "stays": [
@@ -128,18 +534,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 70,
-          "load": 2,
+          "freezeMs": 77,
+          "load": 5.6,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 19,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -147,19 +553,19 @@
           "reason": null
         },
         {
-          "controlMoved": 176.3,
+          "controlMoved": 168.2,
           "moves": [
             [
               1148,
-              176.3
+              168.2
             ],
             [
               1172,
-              179.7
+              178.6
             ],
             [
               1173,
-              179.7
+              178.6
             ]
           ],
           "stays": [
@@ -172,18 +578,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 81,
-          "load": 1.9,
+          "freezeMs": 68,
+          "load": 5.4,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 18,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.9,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 14,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -197,17 +603,17 @@
       "model": "omr/42064-1 Ocean Explorer.mpd",
       "verdict": "plays",
       "freezeMs": 78,
-      "load": 2,
+      "load": 5.4,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 14,
-        "steps": 442,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 0.98,
-        "load": 2.1,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 11,
+        "steps": 437,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -215,71 +621,23 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 177.3,
+          "controlMoved": 175.7,
           "moves": [
             [
               1182,
-              177.3
+              175.7
             ],
             [
               1189,
-              25.6
+              25
             ],
             [
               1215,
-              25.6
+              25
             ],
             [
               1216,
-              25.6
-            ]
-          ],
-          "stays": [
-            [
-              1171,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 68,
-          "load": 2.1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 442,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 165.3,
-          "moves": [
-            [
-              1182,
-              165.3
-            ],
-            [
-              1189,
-              26.1
-            ],
-            [
-              1215,
-              26.1
-            ],
-            [
-              1216,
-              26.1
+              25
             ]
           ],
           "stays": [
@@ -293,17 +651,65 @@
           "alone": true,
           "notes": [],
           "freezeMs": 78,
-          "load": 2,
+          "load": 5.4,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 18,
-            "steps": 431,
-            "frames": 314,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 437,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 5.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.3,
+          "moves": [
+            [
+              1182,
+              166.3
+            ],
+            [
+              1189,
+              26.3
+            ],
+            [
+              1215,
+              26.3
+            ],
+            [
+              1216,
+              26.3
+            ]
+          ],
+          "stays": [
+            [
+              1171,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 78,
+          "load": 5.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 11,
+            "steps": 440,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 0.98,
-            "load": 2,
+            "calib": 1.01,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -316,18 +722,18 @@
       "function": 8,
       "model": "omr/42064-1 Ocean Explorer.mpd",
       "verdict": "plays",
-      "freezeMs": 72,
-      "load": 2,
+      "freezeMs": 78,
+      "load": 5.7,
       "fps": {
-        "median": 60,
+        "median": 58,
         "worst": 58,
         "longestMs": 50,
-        "pressMs": 11,
-        "steps": 508,
-        "frames": 312,
+        "pressMs": 12,
+        "steps": 490,
+        "frames": 303,
         "seconds": 5.2,
-        "calib": 0.98,
-        "load": 2,
+        "calib": 1.01,
+        "load": 5.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -335,25 +741,25 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 169.5,
+          "controlMoved": 172.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 72,
-          "load": 2,
+          "freezeMs": 78,
+          "load": 5.7,
           "fps": {
-            "median": 60,
+            "median": 58,
             "worst": 58,
             "longestMs": 50,
-            "pressMs": 11,
-            "steps": 508,
-            "frames": 312,
+            "pressMs": 12,
+            "steps": 490,
+            "frames": 303,
             "seconds": 5.2,
-            "calib": 0.98,
-            "load": 2,
+            "calib": 1.01,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -361,25 +767,25 @@
           "reason": null
         },
         {
-          "controlMoved": 178.6,
+          "controlMoved": 178.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 71,
-          "load": 2,
+          "freezeMs": 68,
+          "load": 5.5,
           "fps": {
             "median": 59,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 4,
-            "steps": 495,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 13,
+            "steps": 493,
             "frames": 307,
             "seconds": 5.2,
-            "calib": 0.98,
-            "load": 1.9,
+            "calib": 1.01,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

@@ -1,53 +1,57 @@
 {
   "set": "42040-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T06:51:38.822Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T13:18:28.845Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 2,
+      "function": 1,
       "model": "omr/42040-1 Fire Plane.mpd",
       "verdict": "plays",
-      "freezeMs": 183,
-      "load": 6.2,
+      "freezeMs": 232,
+      "load": 14.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 15,
-        "steps": 316,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 1.04,
-        "load": 6.2,
+        "steps": 325,
+        "frames": 325,
+        "seconds": 5.4,
+        "calib": 1.03,
+        "load": 14.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 170.1,
+          "controlMoved": 171.5,
           "moves": [
             [
+              160,
+              171.5
+            ],
+            [
+              157,
+              171.5
+            ],
+            [
+              144,
+              171.5
+            ],
+            [
+              148,
+              171.5
+            ],
+            [
+              557,
+              171.5
+            ],
+            [
               75,
-              170.1
-            ],
-            [
-              76,
-              19.9
-            ],
-            [
-              77,
-              19.9
-            ],
-            [
-              78,
-              19.8
-            ],
-            [
-              79,
-              19.9
+              171.5
             ]
           ],
           "stays": [],
@@ -55,46 +59,121 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 183,
-          "load": 6.2,
+          "freezeMs": 232,
+          "load": 14.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 25,
+            "steps": 326,
+            "frames": 326,
+            "seconds": 5.5,
+            "calib": 1.03,
+            "load": 14.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 168.7,
+          "moves": [
+            [
+              160,
+              168.7
+            ],
+            [
+              157,
+              168.7
+            ],
+            [
+              144,
+              168.7
+            ],
+            [
+              148,
+              168.7
+            ],
+            [
+              557,
+              174.7
+            ],
+            [
+              75,
+              174.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 77,
+          "load": 14.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 15,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1.04,
-            "load": 6.2,
+            "steps": 325,
+            "frames": 325,
+            "seconds": 5.4,
+            "calib": 1.03,
+            "load": 14.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42040-1 Fire Plane.mpd",
+      "verdict": "plays",
+      "freezeMs": 417,
+      "load": 14.5,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 1.03,
+        "load": 14.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 15,
+      "runs": [
         {
-          "controlMoved": 170.9,
+          "controlMoved": 155.1,
           "moves": [
             [
               75,
-              170.9
+              155.1
             ],
             [
               76,
-              19.9
+              19.5
             ],
             [
               77,
-              19.9
+              19.5
             ],
             [
               78,
-              19.8
+              18.9
             ],
             [
               79,
-              19.9
+              19.3
             ]
           ],
           "stays": [],
@@ -102,23 +181,201 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 89,
-          "load": 5.7,
+          "freezeMs": 69,
+          "load": 14.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
-            "steps": 316,
-            "frames": 316,
+            "pressMs": 9,
+            "steps": 320,
+            "frames": 320,
             "seconds": 5.3,
-            "calib": 1.04,
-            "load": 5.7,
+            "calib": 1.03,
+            "load": 14.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
+        },
+        {
+          "controlMoved": 164.9,
+          "moves": [
+            [
+              75,
+              164.9
+            ],
+            [
+              76,
+              19.8
+            ],
+            [
+              77,
+              19.8
+            ],
+            [
+              78,
+              19.6
+            ],
+            [
+              79,
+              19.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 417,
+          "load": 14.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 12,
+            "steps": 324,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 1.03,
+            "load": 13.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42040-1 Fire Plane.mpd",
+      "verdict": "does not play",
+      "reason": "it stopped at an end without turning back",
+      "freezeMs": 360,
+      "load": 15.4,
+      "fps": {
+        "median": 27,
+        "worst": 24,
+        "longestMs": 83,
+        "pressMs": 11,
+        "steps": 448,
+        "frames": 236,
+        "seconds": 7.9,
+        "calib": 1.03,
+        "load": 14.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 21,
+      "runs": [
+        {
+          "controlMoved": 26,
+          "moves": [
+            [
+              381,
+              26
+            ],
+            [
+              384,
+              26
+            ],
+            [
+              405,
+              26
+            ],
+            [
+              441,
+              26
+            ],
+            [
+              520,
+              26
+            ],
+            [
+              511,
+              26.1
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "Stopped: its tyres would scrub 94%, more than the 30% Tyre scrub can allow"
+          ],
+          "freezeMs": 360,
+          "load": 15.4,
+          "fps": {
+            "median": 27,
+            "worst": 24,
+            "longestMs": 83,
+            "pressMs": 11,
+            "steps": 448,
+            "frames": 236,
+            "seconds": 7.9,
+            "calib": 1.03,
+            "load": 14.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": "it stopped at an end without turning back"
+        },
+        {
+          "controlMoved": 26.1,
+          "moves": [
+            [
+              381,
+              25.9
+            ],
+            [
+              384,
+              26
+            ],
+            [
+              405,
+              25.9
+            ],
+            [
+              441,
+              26.1
+            ],
+            [
+              520,
+              26.1
+            ],
+            [
+              511,
+              23.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "Stopped: its tyres would scrub 94%, more than the 30% Tyre scrub can allow"
+          ],
+          "freezeMs": 110,
+          "load": 15.9,
+          "fps": {
+            "median": 25,
+            "worst": 23,
+            "longestMs": 83,
+            "pressMs": 10,
+            "steps": 480,
+            "frames": 240,
+            "seconds": 8.3,
+            "calib": 1.03,
+            "load": 15.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": "it stopped at an end without turning back"
         }
       ]
     },
@@ -126,38 +383,38 @@
       "function": 7,
       "model": "omr/42040-1 Fire Plane.mpd",
       "verdict": "plays",
-      "freezeMs": 88,
-      "load": 5.5,
+      "freezeMs": 126,
+      "load": 15.7,
       "fps": {
         "median": 60,
-        "worst": 57,
-        "longestMs": 67,
-        "pressMs": 61,
-        "steps": 607,
-        "frames": 318,
+        "worst": 55,
+        "longestMs": 100,
+        "pressMs": 83,
+        "steps": 605,
+        "frames": 317,
         "seconds": 5.4,
-        "calib": 1.04,
-        "load": 5.5,
+        "calib": 1.03,
+        "load": 15.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 23,
+          "controlMoved": 18.3,
           "moves": [
             [
               371,
-              23.9
+              19.1
             ],
             [
               330,
-              33.8
+              26.6
             ],
             [
               338,
-              35.9
+              28.1
             ]
           ],
           "stays": [],
@@ -165,21 +422,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 88,
-          "load": 5.5,
+          "freezeMs": 118,
+          "load": 15.7,
           "fps": {
             "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 61,
-            "steps": 607,
-            "frames": 318,
+            "worst": 55,
+            "longestMs": 100,
+            "pressMs": 83,
+            "steps": 605,
+            "frames": 317,
             "seconds": 5.4,
-            "calib": 1.04,
-            "load": 5.5,
+            "calib": 1.03,
+            "load": 15.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
@@ -192,11 +449,11 @@
             ],
             [
               330,
-              34.1
+              34
             ],
             [
               338,
-              36.2
+              36.1
             ]
           ],
           "stays": [],
@@ -204,21 +461,21 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 82,
-          "load": 5.8,
+          "freezeMs": 126,
+          "load": 15.7,
           "fps": {
             "median": 60,
-            "worst": 56,
-            "longestMs": 83,
-            "pressMs": 59,
-            "steps": 615,
-            "frames": 319,
+            "worst": 53,
+            "longestMs": 133,
+            "pressMs": 109,
+            "steps": 622,
+            "frames": 317,
             "seconds": 5.4,
-            "calib": 1.04,
-            "load": 5.8,
+            "calib": 1.03,
+            "load": 16.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -228,73 +485,103 @@
       "function": 9,
       "model": "omr/42040-1 Fire Plane.mpd",
       "verdict": "plays",
-      "freezeMs": 77,
-      "load": 5.6,
+      "freezeMs": 124,
+      "load": 16.6,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 6,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.2,
-        "calib": 1.04,
-        "load": 5.6,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 1,
+        "steps": 327,
+        "frames": 328,
+        "seconds": 5.5,
+        "calib": 1.03,
+        "load": 16.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 171.9,
+          "controlMoved": 165.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 77,
-          "load": 5.6,
+          "controls": {
+            "played": [
+              {
+                "part": 35,
+                "moved": 165.5,
+                "shows": [
+                  [
+                    35,
+                    165.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 124,
+          "load": 16.6,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 6,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 1.04,
-            "load": 5.6,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 1,
+            "steps": 327,
+            "frames": 328,
+            "seconds": 5.5,
+            "calib": 1.03,
+            "load": 16.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 175.8,
+          "controlMoved": 165.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 53,
-          "load": 5.5,
+          "controls": {
+            "played": [
+              {
+                "part": 35,
+                "moved": 165.3,
+                "shows": [
+                  [
+                    35,
+                    165.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 72,
+          "load": 15.7,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 7,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 1.04,
-            "load": 5.6,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 8,
+            "steps": 324,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 1.03,
+            "load": 16.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }

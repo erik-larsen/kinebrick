@@ -1,25 +1,25 @@
 {
   "set": "8826-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T10:21:27.032Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T17:49:19.082Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8826-1 ATX Sport Cycle.mpd",
       "verdict": "plays",
-      "freezeMs": 42,
-      "load": 2.9,
+      "freezeMs": 32,
+      "load": 2.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 14,
-        "steps": 314,
-        "frames": 314,
+        "steps": 313,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 2.9,
+        "calib": 0.99,
+        "load": 2.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,7 +27,7 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 174.1,
+          "controlMoved": 166.6,
           "moves": [],
           "stays": [
             [
@@ -39,18 +39,33 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 42,
-          "load": 2.9,
+          "controls": {
+            "played": [
+              {
+                "part": 85,
+                "moved": 166.6,
+                "shows": [
+                  [
+                    85,
+                    166.6
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 32,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 14,
-            "steps": 314,
-            "frames": 314,
+            "steps": 313,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 2.9,
+            "calib": 0.99,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -58,7 +73,7 @@
           "reason": null
         },
         {
-          "controlMoved": 174.9,
+          "controlMoved": 164.9,
           "moves": [],
           "stays": [
             [
@@ -70,8 +85,23 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 27,
-          "load": 3,
+          "controls": {
+            "played": [
+              {
+                "part": 85,
+                "moved": 164.9,
+                "shows": [
+                  [
+                    85,
+                    164.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 23,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
@@ -80,8 +110,8 @@
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 3,
+            "calib": 0.99,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
