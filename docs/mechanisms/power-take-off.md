@@ -4,7 +4,7 @@ The vehicle's drive turns an output for an implement: a tractor's power take-off
 
 First appears in 1977, in [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls.
 
-Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 11 works, 3 partly.
+Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 12 works, 2 partly.
 
 ## By decade
 
@@ -58,7 +58,7 @@ Each detail by the set it first appears in.
 
 **2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
 
-- *header reel:* Pushing the combine along turns the header's reel: the front axle's differential turns a 24-tooth gear on a cross shaft, whose knob gear drives a shaft running forward through a universal joint to a knob gear at the front, which meshes with the header's knob gear; through two 24-tooth gears at the header's right end it turns the reel's red bars round, sweeping the crop down. (partly)
+- *header reel:* Pushing the combine along turns the header's reel: the front axle's differential turns a 24-tooth gear on a cross shaft, whose knob gear drives a shaft running forward through a universal joint to a knob gear at the front, which meshes with the header's knob gear; through two 24-tooth gears at the header's right end it turns the reel's red bars round, sweeping the crop down. (works)
 
 **2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 

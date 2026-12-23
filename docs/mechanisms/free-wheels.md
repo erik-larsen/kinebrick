@@ -133,7 +133,7 @@ Each detail by the set it first appears in.
 
 - Pushed along, the six wheels roll freely on their axle pins. (works)
 
-**1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
+**1990, [8840 Rally Shock n' Roll Racer](https://erik-larsen.github.io/kinebrick/?model=8840-1%20Rally%20Shock%20n'%20Roll%20Racer)**
 
 - Pushed along, the four wheels roll freely; the right rear wheel turns on its own half-shaft, free of the engine. (works)
 
@@ -178,7 +178,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; nothing drives them. The two under the boom end steer, the two at the cab end are on a fixed axle. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - The two front wheels roll freely on the steering arms. (works)
 
@@ -245,7 +245,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely on their axle; nothing steers them. (works)
 
-**2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1)**
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
 
 - The four wheels roll freely; nothing drives them. (works)
 

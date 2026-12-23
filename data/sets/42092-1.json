@@ -76,7 +76,9 @@
         ],
         "stays": [
           "p309 61510"
-        ]
+        ],
+        "skip": "no page shows it: the arm is held by two axles that cross, so it has no pin to swing on",
+        "note": "Step 117 (page 73, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6263865.pdf#page=73) shows the winch put on, not swung out."
       },
       {
         "does": "The two rear doors swing open sideways.",
@@ -105,14 +107,13 @@
     ]
   },
   "generated": {
-    "commit": "85a542f0d",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 3,
+    "seconds": 1,
     "counts": {
       "works": 4,
-      "no": 1,
-      "skipped": 1
+      "skipped": 2
     },
     "loose": [
       "p320 93140",
@@ -146,11 +147,11 @@
             ],
             "p275 6589": [
               1.67,
-              2.65e-13
+              4.79e-13
             ],
             "p277 92842": [
               1.67,
-              2.65e-13
+              5.26e-13
             ],
             "p309 61510": [
               0,
@@ -165,8 +166,7 @@
         "expected": [
           {
             "p225 3708": 1.67,
-            "p275 6589": 1.67,
-            "p277 92842": 1.67
+            "p275 6589": 1.67
           }
         ],
         "back": [
@@ -193,7 +193,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -215,7 +215,7 @@
             ],
             "p198 32270": [
               0,
-              8.89e-44
+              8.4e-44
             ]
           }
         ],
@@ -259,7 +259,7 @@
             0.64
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -285,7 +285,7 @@
             ],
             "p198 32270": [
               0,
-              8.89e-44
+              8.4e-44
             ]
           }
         ],
@@ -335,70 +335,11 @@
             0.64
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p307 74695"
-        ],
-        "rates": [
-          {
-            "p307 74695": [
-              0,
-              0
-            ],
-            "p309 61510": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p307 74695",
-        "seconds": 0.5
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -492,20 +433,20 @@
             0
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 574,
+    "peak": 360,
     "replay": {
-      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "bc5c367be467493438477ab406bf8ab71d4d6ccbd8b7c9da929bcd40228b4778"
+      "readings": "3c8a0b0daf1d6b015c026a4a2d892a2ae42e8274a90d64a3755e15c8ea9c0747"
     }
   }
 }

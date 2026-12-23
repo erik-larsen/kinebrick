@@ -72,20 +72,18 @@
         "lifted": true
       },
       {
-        "does": "The roll cage, the seat and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame.",
+        "does": "The roll cage and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame.",
         "mechanisms": [
           "rigid"
         ],
-        "source": "inferred: steps 10-14 build the cage from toothed toggle joints, which click and hold, and the seat folds round its hinge axle only while it is built",
+        "source": "inferred: steps 12-14 build the cage from toothed toggle joints, which click and hold; steps 10 and 11 (scan 005) build the seat as two halves that fold on one axle and set that axle on the chassis",
         "stays": [
           "p35 3706",
           "p36 3706",
           "p684 3737",
-          "p617 3623",
-          "p632 4262",
           "p28 3737"
         ],
-        "note": "Kinebrick today lets the front cage strut p35 3706 (or the column holder p32 3705) be dragged, turning the 10-long axle p28 3737 it hangs on; the rest of the cage and the seat don't move"
+        "note": "The seat is not named, neither its base p632 4262 nor its back p617 3623, because both are loose in the booklet as well: they fold on one hinge axle, and the base only lies on the car. In the file the base stands clear of what it lies on and moves 5 LDU up or down. This row works because it claims less than it did."
       }
     ],
     "questions": [
@@ -95,13 +93,12 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "4749666c3",
     "freeParts": "wheels",
     "date": "2026-12-23",
     "seconds": 3,
     "counts": {
-      "works": 4,
-      "no": 1
+      "works": 5
     },
     "loose": [
       "p58 3959",
@@ -775,7 +772,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -841,7 +838,7 @@
           [],
           []
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -894,25 +891,17 @@
         "seconds": 0.1
       },
       {
-        "result": "no",
-        "moved": [
-          "p617 3623"
-        ],
-        "why": [
-          "p617 3623 pushed -z moved 3.95 LDU"
-        ],
-        "cause": "rigid-moves",
-        "detail": "p617 3623",
-        "seconds": 0.6
+        "result": "works",
+        "seconds": 0.5
       }
     ],
-    "peak": 307,
+    "peak": 274,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "878e4f9566c370945bc81896ee570f14dcc6f9f3e51b5bd7bb7b78ef1a3b4876"
+      "readings": "d0a339ccf7cf651856f7c3a09298f6271d8e37c4379c26dd3debe9abce0a72fd"
     }
   }
 }

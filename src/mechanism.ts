@@ -27,6 +27,7 @@ import { measureExactly, moveExactly } from './inference/exactPoints.ts';
 import { dropTileSlidesBesideHinges, findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
 import { lineUpAxles, lineUpBalls, straighten } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
+import { joinedByHand, markMeshes } from './inference/byHand.ts';
 import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
@@ -229,6 +230,7 @@ export interface Gear {
   // bar's axis, and the rings' pitch radius about it.
   face: Vector3 | null;
   length: number;
+  meets?: { gear: number; kind: 'spur' | 'crown' }; // the gear it is said by hand to mesh with (see joins.ts)
 }
 
 // Two gears whose teeth mesh: where their teeth touch, both move at the same speed.
@@ -845,6 +847,8 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   connections.push(...toothedBushes(roles, cyls));
   const joined = [...universalJoints(parts, roles, cyls, connections), ...groovedBalls(parts, roles, cyls, connections)];
   lockedJoints(parts.length, connections, joined);
+  // Last of the connections: what no rule above joined, and a person has (see joins.ts).
+  connections.push(...joinedByHand(parts, connections));
 
   // 2. Loose parts. Second chances first, for parts no rule above attached (looseFits leaves a
   // universal joint's cross the arms universalJoints left it).
@@ -1056,6 +1060,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   moveExactly(parts, joints, treads);
   const riders = rails.length ? findRiders(treads) : [];
   const gears = findGears(cyls, bodyOf);
+  markMeshes(parts, gears);
   const allMeshes = findMeshes(gears);
   const differentials = findDifferentials(allMeshes, gears, joints, roles, bodyOf);
   const meshes = satelliteMeshesKept(allMeshes, gears, joints, roles, bodyOf);

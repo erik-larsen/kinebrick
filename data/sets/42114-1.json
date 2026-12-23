@@ -70,7 +70,7 @@
         "first": [
           {
             "control": "p602 22169",
-            "by": 1.5
+            "by": -3.1
           }
         ],
         "control": "p427 22172",
@@ -78,15 +78,15 @@
           "p779 32198",
           "p808 4519",
           "p839 4519",
-          "p4156 u9487c01",
-          "p4163 u9487c01",
+          "p4157 42114 - 62274c02 against p4156 u9487c01",
+          "p4164 42114 - 62274c02 against p4163 u9487c01",
           "p4170 15458"
         ],
         "stays": [
           "p4615 15038",
           "p4621 15038"
         ],
-        "note": "inferred that the dump is worked by the XL motor through the gearbox: the set has three motors (XL, L, large angular) and the actuators' shafts come from the gearbox"
+        "note": "The first step turns the shift motor to the gearbox's tipping place; at 1.5, as the list had it, the box stands where it does for driving (function 1). The rods p4157 and p4164 slide out of their cylinders, whose barrels only swing. inferred that the dump is worked by the XL motor through the gearbox: the set has three motors (XL, L, large angular) and the actuators' shafts come from the gearbox"
       },
       {
         "does": "The large angular motor at the front steers by bending the truck at its articulation: its two cranks push and pull two links on the rear half's hitch, swinging the front and rear halves about the upright hinge behind the cab.",
@@ -164,13 +164,13 @@
     ]
   },
   "generated": {
-    "commit": "9f9aa1140",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 61,
+    "seconds": 39,
     "counts": {
-      "works": 5,
-      "partly": 2
+      "works": 6,
+      "partly": 1
     },
     "loose": [
       "p428 23816c02",
@@ -222,71 +222,71 @@
           {
             "p275 6573": [
               0.333,
-              0.0184
+              2.46e-13
             ],
             "p84 65414": [
               0.143,
-              0.0497
+              0.0034
             ],
             "p318 65414": [
               0.143,
-              0.0296
+              0.0034
             ],
             "p2352 65414": [
               0.143,
-              2.12e-12
+              1.84e-12
             ],
             "p4615 15038": [
               0.0472,
-              0.0707
+              0.0328
             ],
             "p4616 15038": [
               0.0477,
-              0.0568
+              0.0328
             ],
             "p4617 15038": [
-              0.0477,
-              1.5e-12
+              0.0476,
+              1.4e-12
             ],
             "p4621 15038": [
               0.0481,
-              0.0707
+              0.0328
             ],
             "p4622 15038": [
               0.0476,
-              0.0568
+              0.0328
             ],
             "p4623 15038": [
-              0.0475,
-              9e-13
+              0.0476,
+              1.53e-12
             ]
           }
         ],
         "back": [
           [
             [
-              0.03,
-              0.02
+              0,
+              0
             ],
             [
-              0.02,
-              0.02
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.06,
-              0.02
+              0,
+              0
             ],
             [
-              0.08,
-              0.01
+              0,
+              0
             ]
           ]
         ],
-        "seconds": 9.5
+        "seconds": 6.8
       },
       {
         "result": "works",
@@ -340,151 +340,138 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            6.59,
-            -1.86
+            0.9,
+            -1.8
           ]
-        ],
-        "still": [
-          "p779 32198",
-          "p808 4519",
-          "p839 4519",
-          "p4156 u9487c01",
-          "p4163 u9487c01",
-          "p4170 15458"
-        ],
-        "moved": [
-          "p4615 15038",
-          "p4621 15038"
         ],
         "rates": [
           {
             "p779 32198": [
-              0.000147,
-              0.0163
+              1,
+              1.91e-13
             ],
             "p808 4519": [
-              0.000174,
-              0.0175
+              1,
+              0.00675
             ],
             "p839 4519": [
-              0.000174,
-              0.0175
+              1,
+              0.00675
             ],
-            "p4156 u9487c01": [
-              0.000172,
-              0.0338
+            "p4157 42114 - 62274c02 against p4156 u9487c01": [
+              0.000694,
+              0.578
             ],
-            "p4163 u9487c01": [
-              0.000172,
-              0.0338
+            "p4164 42114 - 62274c02 against p4163 u9487c01": [
+              0.000704,
+              0.58
             ],
             "p4170 15458": [
-              0.000172,
-              0.0363
+              0.00283,
+              1.61
             ],
             "p4615 15038": [
-              0.0471,
-              0.0397
+              0,
+              0
             ],
             "p4621 15038": [
-              0.0483,
-              0.0397
+              0,
+              0
             ]
           }
         ],
         "back": [
           [
             [
-              0.03,
-              0.02
+              0,
+              0
             ],
             [
-              0.02,
-              0.02
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.06,
-              0.02
+              0,
+              0
             ],
             [
-              0.08,
-              0.01
+              0,
+              0
             ]
           ]
         ],
         "stop": [
           [
             "limit",
-            "limit"
+            null
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "too-little",
-        "detail": "p779 32198",
         "collisionStops": [
           [
             0,
             1,
-            2151,
-            2562,
-            0.3,
-            6.59
+            407,
+            4170,
+            0.9,
+            0.9
           ],
           [
             0,
-            -1,
-            2154,
-            2553,
-            1.86,
-            1.86
+            1,
+            407,
+            4170,
+            0.9,
+            0.9
           ]
         ],
-        "seconds": 30.8
+        "onPlay": 10.22,
+        "seconds": 14.7
       },
       {
         "result": "partly",
         "turned": [
           [
-            0.43,
-            -0.53
+            1.5,
+            -1.5
           ]
         ],
-        "moved": [
-          "p4617 15038 against p919 92908"
+        "still": [
+          "p2038 32140",
+          "p2043 32140",
+          "p994 99010",
+          "p0 64179"
         ],
         "rates": [
           {
             "p2038 32140": [
-              0.025,
-              19.5
+              0,
+              0
             ],
             "p2043 32140": [
-              0.0288,
-              19.7
+              0,
+              0
             ],
             "p994 99010": [
-              0.442,
-              17.7
+              0,
+              0
             ],
             "p0 64179": [
-              0.443,
-              353
+              0,
+              0
             ],
             "p4617 15038 against p919 92908": [
-              0.259,
-              2.8e-13
+              0,
+              0
             ]
           }
         ],
@@ -500,18 +487,6 @@
             ]
           ]
         ],
-        "ownBack": [
-          [
-            [
-              39.13,
-              63.51
-            ],
-            [
-              286.2,
-              147.24
-            ]
-          ]
-        ],
         "torn": [
           [
             [
@@ -524,19 +499,12 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
         "judged": [
-          1
+          0
         ],
-        "cause": "stay-forced",
-        "detail": "p4617 15038 against p919 92908",
-        "onPlay": 1.63,
-        "seconds": 4.8
+        "cause": "part-fixed",
+        "detail": "p2038 32140",
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -602,7 +570,7 @@
             0.22
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -734,16 +702,16 @@
             1.37
           ]
         ],
-        "seconds": 10
+        "seconds": 9.5
       }
     ],
-    "peak": 1945,
+    "peak": 1929,
     "replay": {
-      "code": "de570f44e1c3c664a8ea9632cc93ff99b55f8aee34141903469b9e9d266c45c6",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6aca17dd88fcce0828e4e65ba538f51807373c59d21a637db737905cca29c25d"
+      "readings": "4cf2a9dfcaf67f9011714b2c8045fda46f91e6e63cc52e58140501fbad45954a"
     }
   }
 }

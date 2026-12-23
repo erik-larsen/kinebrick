@@ -4,7 +4,7 @@ Lets two shafts driven by one turn at different speeds, as the wheels on an axle
 
 First appears in 1981, in [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck) and [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor): The rear axle has a differential, so as it rolls round a bend each rear wheel can turn at its own speed.
 
-Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 75 works, 3 partly, 1 skipped.
+Used in 47 of the 186 surveyed sets, by 79 functions. Kinebrick: 78 works, 1 skipped.
 
 ## By decade
 
@@ -47,7 +47,7 @@ Each detail by the set it first appears in.
 - Pushed along, the rear wheels drive the differential between them, so they can turn at different speeds round a corner. (works)
 - As the truck rolls, the V6 engine runs: a 14 tooth bevel gear on the long prop shaft meshes the differential and turns the shaft, which runs forward through a universal joint to a 16 tooth gear under the front; through an idler 16 tooth gear this drives the 16 tooth gear on the engine's crankshaft, so the six pistons pump up and down in their cylinders. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - Rolling the truck runs the six-piston engine in the nose: both rear axles have differentials, joined by a short shaft, and a propeller shaft with two universal joints runs forward to gears under the cab (8, 24 and 8 teeth), whose wedge-belt wheel drives the engine's crankshaft by a rubber band. (works)
 
@@ -60,9 +60,9 @@ Each detail by the set it first appears in.
 - Pushing the car along runs the V8: the rear wheels drive the differential, whose output, by a bevel pair and a propeller shaft forward, drives the gearbox, and the gearbox turns the crankshaft, so the eight pistons go up and down and the three-bladed fan at the front of the engine spins. (works)
 - The differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way. (works)
 
-**2001, [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1)**
+**2001, [8464 Pneumatic Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8464-1%20Pneumatic%20Front%20End%20Loader)**
 
-- Pushing the loader along turns all four wheels together and runs the V6 engine: each axle's differential turns a 16-tooth gear on a cross shaft, which drives a 24-tooth crown gear on the drive shaft; the drive shaft runs through a universal joint under the pivot to join the two axles, and an 8-tooth gear on the crankshaft runs off the rear crown gear, so the six pistons go up and down. (partly)
+- Pushing the loader along turns all four wheels together and runs the V6 engine: each axle's differential turns a 16-tooth gear on a cross shaft, which drives a 24-tooth crown gear on the drive shaft; the drive shaft runs through a universal joint under the pivot to join the two axles, and an 8-tooth gear on the crankshaft runs off the rear crown gear, so the six pistons go up and down. (works)
 - The rear differential lets the rear wheels turn at different speeds in a bend: with the drive held, turning one rear wheel turns the other the opposite way. (works)
 - The front differential does the same for the front wheels. (works)
 
@@ -79,7 +79,7 @@ Each detail by the set it first appears in.
 
 **2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
 
-- Pushing the combine along turns the header's reel: the front axle's differential turns a 24-tooth gear on a cross shaft, whose knob gear drives a shaft running forward through a universal joint to a knob gear at the front, which meshes with the header's knob gear; through two 24-tooth gears at the header's right end it turns the reel's red bars round, sweeping the crop down. (partly)
+- Pushing the combine along turns the header's reel: the front axle's differential turns a 24-tooth gear on a cross shaft, whose knob gear drives a shaft running forward through a universal joint to a knob gear at the front, which meshes with the header's knob gear; through two 24-tooth gears at the header's right end it turns the reel's red bars round, sweeping the crop down. (works)
 - The front wheels drive through a differential, so they can turn at different speeds in a bend: with the reel's drive held, turning one front wheel turns the other the opposite way. (works)
 
 **2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
@@ -90,7 +90,7 @@ Each detail by the set it first appears in.
 
 - The V8 engine turns as the truck rolls: the two rear axles drive the long shaft along the chassis through a differential, and it turns the crankshaft in front, moving the eight pistons up and down. (works)
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - Rolling the car turns the V4 engine: the rear wheels drive the differential, a shaft with a universal joint carries the drive forward under the seats, and its gear turns the crankshaft through an idler gear, so the four yellow pistons pump up and down. (works)
 - The rear differential lets the two rear wheels turn at different speeds round corners. (works)
@@ -144,7 +144,7 @@ Each detail by the set it first appears in.
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
-- Pushed along in gear, the rear wheels run the flat six engine: half shafts with constant velocity joints take the turn from the rear wheels to the differential, the gearbox turns it, and a 16 tooth gear on the gearbox's output shaft turns the crankshaft, so the six pistons run in and out of their two banks. (partly)
+- Pushed along in gear, the rear wheels run the flat six engine: half shafts with constant velocity joints take the turn from the rear wheels to the differential, the gearbox turns it, and a 16 tooth gear on the gearbox's output shaft turns the crankshaft, so the six pistons run in and out of their two banks. (works)
 
 **2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 

@@ -28,6 +28,7 @@
 
 import { parseModel } from './ldr.ts';
 import { applyCarriers } from './carriers.ts';
+import { applyJoins } from './joins.ts';
 import { inferMechanism, Mechanism } from './mechanism.ts';
 import type { Touching } from './collisions.ts';
 import { airHeldAsBuilt } from './airHeld.ts';
@@ -78,11 +79,12 @@ function handle(message: any) {
 
 function answer(message: any) {
   if (message.model) {
-    const { text, primitives, pieces, table, roles, carriers } = message.model;
+    const { text, primitives, pieces, table, roles, carriers, joins, proposed } = message.model;
     const primitiveSet = new Set(primitives);
     const { parts, paths } = parseModel(text, (name) => primitiveSet.has(name), (name) => pieces[name] ?? null);
-    // As the page reads them (see carriers.ts).
+    // As the page reads them (see carriers.ts and joins.ts).
     applyCarriers(parts, carriers);
+    applyJoins(parts, joins, proposed);
     allFree = inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching);
     model = { parts, table, roles, paths };
   } else if (message.reading) {

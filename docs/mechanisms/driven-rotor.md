@@ -4,7 +4,7 @@ The drive spins a propeller, rotor or fan: rolling the model, a knob, a motor or
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.
 
-Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 19 works, 6 partly.
+Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 22 works, 3 partly.
 
 ## By decade
 
@@ -39,13 +39,13 @@ Each detail by the set it first appears in.
 
 **1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter)**
 
-- *main rotor:* The handwheel high on the left side turns the main rotor: a crown gear on its axle drives the 24 tooth gear at the foot of the rotor mast. (partly)
-- *tail rotor:* The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (partly)
+- *main rotor:* The handwheel high on the left side turns the main rotor: a crown gear on its axle drives the 24 tooth gear at the foot of the rotor mast. (works)
+- *tail rotor:* The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (works)
 
 **1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
 
 - *main rotor:* The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast. (works)
-- *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (partly)
+- *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (works)
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
@@ -106,7 +106,7 @@ Each detail by the set it first appears in.
 
 - *propellers:* Pushed along, the hovercraft's hidden wheels underneath spin both propellers at the stern: a long shaft runs back to a cross shaft, and bevel gears take the drive up each propeller pod's upright shaft and round to the propeller. (works)
 
-**2019, [42092 Rescue Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42092-1)**
+**2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter)**
 
 - *main and tail rotors:* The 12 tooth gear under the belly spins the main rotor on its upright shaft, and a 20 tooth bevel gear on that shaft drives a long shaft down the tail to bevel gears at its end, which spin the tail rotor. (works)
 

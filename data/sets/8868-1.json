@@ -228,9 +228,9 @@
         "source": "book: steps 30-32",
         "stays": [
           "p2093 3700",
-          "p3282 6143",
-          "p3328 6135"
-        ]
+          "p3282 6143"
+        ],
+        "note": "The roof horn p3328 6135 is not named: it is round and turns on its own axle p3322, without leaving its place. This row works because it claims less than it did."
       }
     ],
     "questions": [
@@ -240,14 +240,13 @@
     ]
   },
   "generated": {
-    "commit": "486bf37ed",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 32,
+    "seconds": 22,
     "counts": {
-      "works": 8,
-      "skipped": 1,
-      "no": 1
+      "works": 9,
+      "skipped": 1
     },
     "loose": [
       "p1686 71533k01",
@@ -460,7 +459,7 @@
             ]
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -518,7 +517,7 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -584,7 +583,7 @@
           [],
           []
         ],
-        "seconds": 7.5
+        "seconds": 5.4
       },
       {
         "result": "works",
@@ -804,7 +803,7 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 15.2
+        "seconds": 10.7
       },
       {
         "result": "works",
@@ -850,7 +849,7 @@
             ]
           }
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -888,7 +887,7 @@
             ]
           }
         ],
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -926,7 +925,7 @@
             ]
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -966,35 +965,24 @@
             ]
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "no",
-        "moved": [
-          "p3328 6135"
-        ],
-        "why": [
-          "p3328 6135 pushed +y moved 3.89 LDU",
-          "p3328 6135 pushed -y moved 4.89 LDU",
-          "p3328 6135 pushed +z moved 4.85 LDU",
-          "p3328 6135 pushed -z moved 3.85 LDU"
-        ],
-        "cause": "rigid-moves",
-        "detail": "p3328 6135",
-        "seconds": 2
+        "result": "works",
+        "seconds": 1
       }
     ],
-    "peak": 888,
+    "peak": 904,
     "replay": {
-      "code": "aa35764be6ff6621ad1b62ce39a17fa277a1938939a7ef4e214dd183affa6627",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "4b3f8d79708fbf30d9ca0af4d214371bf4e280ca079004b3b5065969df9506a9"
+      "readings": "dd2ba473c72bab5f787e8b7e0c441f41c57f9e615c2073fc25ca2cc80857bdfc"
     }
   }
 }

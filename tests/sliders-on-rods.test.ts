@@ -30,6 +30,13 @@ describe('an axle that a linkage slides in its holes', () => {
     expect(c[0]).toMatchObject({ turns: true, extents: { male: [-10, 110], female: [0, 10] } });
     expect(c[1]).toMatchObject({ turns: true, extents: { male: [-100, 20], female: [0, 10] } });
   });
+  it('slides with a ball at its end, which alone makes no linkage', () => {
+    const ball = (): Connection => ({ ...hinge(1, 5, 0, 60), kind: 'ball' });
+    const c = [...bearings(), ball(), pin(), hinge(3, 4, 40, 70), hinge(4, 0, 40, 100)];
+    expect(slidersOnRods(roles, cyls(), c, bodies)).toEqual([1]);
+    expect(kinds(c)).toEqual(['slide', 'slide', 'ball', 'revolute', 'revolute', 'revolute']);
+    expect(slidersOnRods(roles, cyls(), [...bearings(), ball()], bodies)).toEqual([]);
+  });
   it('only turns with no linkage, or one that moves with the axle still', () => {
     for (const rest of [[], [pin()], [pin(), hinge(3, 4, 40, 70)], [pin(), hinge(3, 4, 40, 70), hinge(4, 5, 80, 70), hinge(5, 0, 40, 100)]]) {
       const c = [...bearings(), ...rest];

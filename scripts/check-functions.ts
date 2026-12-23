@@ -207,8 +207,10 @@ const controlMovedRule = process.env.KINEBRICK_CONTROL_MOVED !== '0';
 // however slowly (the 8258 Crane Truck's function 5, whose linear actuator's piston slides 0.2 LDU
 // for each radian of the control). And for a function whose controls share out its parts, the
 // longer turn is tried when the cause the controls come to together is too-little (the 42081
-// Volvo Concept Wheel Loader's function 2, whose piston slides 0.6 LDU for each radian). On by
-// default; KINEBRICK_SLOW_PARTS=0 turns it off.
+// Volvo Concept Wheel Loader's function 2, whose piston slides 0.6 LDU for each radian). So too
+// where its cause is control-jammed, the cause of a control that goes only on play, and the control
+// went its whole reach all the same: it isn't jammed (the 42131 Cat D11's ripper, whose two
+// actuators need 3.6 radians). On by default; KINEBRICK_SLOW_PARTS=0 turns it off.
 const slowPartsRule = process.env.KINEBRICK_SLOW_PARTS !== '0';
 const SLOW_RATE = 1e-6;
 // With --lock, each model's part shapes (see partShapes), read before it's checked.
@@ -2606,8 +2608,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       let best = bestOf(each);
       // Parts the control moves too slowly to see over the usual reach are too-little, not
-      // part-fixed or not-driven (see slowPartsRule).
-      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven') && best.slow ? { ...e, cause: 'too-little' } : e);
+      // part-fixed, not-driven or control-jammed (see slowPartsRule).
+      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven' || (e?.cause === 'control-jammed' && Math.abs(best.turned) >= REACH - 1e-9)) && best.slow ? { ...e, cause: 'too-little' } : e);
       let explained = best.works ? null : slowly(explain(best.still, best.moved, best.turned));
       // Parts geared so far down that the usual reach moves them too little: worked again, up
       // to LONG_REACH each way, a limit met on the way ending the turn as usual. Not a slide's

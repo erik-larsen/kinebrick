@@ -26,6 +26,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keptFileName } from '../src/collisions.ts';
 import { setOfFile } from '../src/errata.ts';
+import { joinSetOf } from '../src/joins.ts';
 import { standsOtherwise } from './standing.ts';
 
 const SETS_DIR = 'data/sets';
@@ -159,7 +160,7 @@ export interface SetFiles {
 }
 
 // The sets of which one of the files in `paths` is a part: the set's own file (its list and its
-// record), its readings, a model file, its errata, or what is kept for a model (pivots, pins and
+// record), its readings, a model file, its errata, its joins made by hand, or what is kept for a model (pivots, pins and
 // collisions). A branch that changes such a file is to have the set checked, not left out: where it
 // also stores the set's new record, that record agrees with the reading, so the check's --skip
 // would leave the set out, and nobody but the branch's author would have made the record.
@@ -171,6 +172,7 @@ export function changedSets(paths: string[], sets: SetFiles[]): string[] {
     ...set.models.flatMap((model) => [
       model,
       `data/errata/${setOfFile(model)}.json`,
+      `data/joins/${joinSetOf(model)}.json`,
       ...['pivots', 'pins', 'collisions'].map((kept) => `data/${kept}/${keptFileName(model)}.json`),
     ]),
   ];

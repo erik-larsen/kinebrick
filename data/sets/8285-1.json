@@ -255,15 +255,16 @@
         "note": "The spring's push (p1994 22020-f2) only matters under force."
       },
       {
-        "does": "The two side lockers behind the cab open: each door, with a handle, hinges up at its top edge.",
+        "does": "The two side lockers behind the cab open: each door panel swings up on two clip hinges.",
         "mechanisms": [
           "hinge: locker doors"
         ],
-        "source": "inferred: each door (p2158 on the right side, p2241 on the left side) hangs on pins along its top edge and has a handlebar handle (p2172, p2255 30031); the book shows no arrows",
+        "source": "book 6: step 67 (pages 33 and 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4516176.pdf#page=33)",
         "control": [
-          "p2158 32278",
-          "p2241 32278"
-        ]
+          "p2169 6178",
+          "p2252 6178"
+        ],
+        "note": "The beams p2158 and p2241 32278, which the list named before, are fixed to the body."
       }
     ],
     "questions": [
@@ -273,14 +274,13 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 195,
+    "date": "2026-12-23",
+    "seconds": 65,
     "counts": {
-      "works": 12,
-      "skipped": 2,
-      "no": 1
+      "works": 13,
+      "skipped": 2
     },
     "loose": [
       "p563 2780",
@@ -292,6 +292,26 @@
       "p2277 3960",
       "p2289 3960",
       "p2294 3960"
+    ],
+    "standing": [
+      {
+        "model": "omr/8285-1 Tow Truck.mpd",
+        "ground": [
+          "p2321 32019",
+          "p2323 32019",
+          "p2325 32019",
+          "p2327 32019",
+          "p2329 32019",
+          "p2331 32019",
+          "p2333 32019",
+          "p2335 32019",
+          "p2337 32019",
+          "p2339 32019"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "airTraced": [
       "p51 47224 base port (extend): p1884 47222ac01 outlet 0 (a hose end 0.28 LDU outside its nozzle, joined within the reach)",
@@ -323,15 +343,15 @@
           {
             "p60 6573": [
               1,
-              4.98e-13
+              4.81e-13
             ],
             "p385 50450": [
               2,
-              1.16e-13
+              8.95e-14
             ],
             "p720 3705": [
               2,
-              2.81e-13
+              1.89e-13
             ],
             "p732 2851": [
               0,
@@ -339,21 +359,21 @@
             ],
             "p490 3743": [
               0,
-              8.1e-28
+              1.1e-28
             ]
           },
           {
             "p60 6573": [
               1,
-              4.73e-13
+              1.81e-13
             ],
             "p385 50450": [
               2,
-              1.35e-13
+              6.22e-14
             ],
             "p720 3705": [
               2,
-              1.83e-13
+              1.78e-13
             ],
             "p732 2851": [
               0,
@@ -361,7 +381,7 @@
             ],
             "p490 3743": [
               0,
-              8.36e-28
+              8.15e-29
             ]
           }
         ],
@@ -431,7 +451,7 @@
             "p732 2851"
           ]
         ],
-        "seconds": 19.8
+        "seconds": 13.4
       },
       {
         "result": "works",
@@ -523,7 +543,7 @@
           [],
           []
         ],
-        "seconds": 27
+        "seconds": 18
       },
       {
         "result": "works",
@@ -549,7 +569,7 @@
             ],
             "p720 3705": [
               0,
-              2.1e-30
+              5.26e-30
             ],
             "p60 6573": [
               0,
@@ -581,7 +601,7 @@
             ]
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2
       },
       {
         "result": "works",
@@ -623,7 +643,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -696,7 +716,7 @@
             0
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -760,7 +780,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -774,7 +794,7 @@
           {
             "p1703 32012": [
               0.6,
-              1.45e-35
+              9.25e-35
             ],
             "p1877 70496 against p1733 32278": [
               0,
@@ -786,7 +806,7 @@
             ],
             "p1853 3743 against p1733 32278": [
               0,
-              6.33e-21
+              6.89e-21
             ]
           }
         ],
@@ -814,7 +834,7 @@
             ]
           ]
         ],
-        "seconds": 4.2
+        "seconds": 2.3
       },
       {
         "result": "skipped",
@@ -836,19 +856,19 @@
             ],
             "p1648 3648b": [
               0.0417,
-              4.72e-36
+              1.22e-13
             ],
             "p1740 32278": [
-              0.00259,
+              0.0026,
               2.64
             ],
             "p1733 32278": [
               0.0112,
-              4.95
+              4.96
             ],
             "p1703 32012": [
               0,
-              1.1e-36
+              8.32e-37
             ]
           }
         ],
@@ -883,7 +903,7 @@
             "for": "p1719 2654"
           }
         ],
-        "seconds": 9.5
+        "seconds": 5.3
       },
       {
         "result": "works",
@@ -905,7 +925,7 @@
             ],
             "p1733 32278": [
               0,
-              1.28e-12
+              1.47e-12
             ]
           }
         ],
@@ -933,7 +953,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 3.2
       },
       {
         "result": "skipped",
@@ -975,7 +995,7 @@
             ]
           }
         ],
-        "seconds": 13.4
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -1013,7 +1033,7 @@
             ]
           }
         ],
-        "seconds": 12.9
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -1026,7 +1046,7 @@
         "rates": [
           {
             "p1993 32183c02 against p1992 32181c05": [
-              0.00000187,
+              0.00000115,
               24
             ]
           }
@@ -1074,18 +1094,18 @@
             0.1
           ]
         ],
-        "seconds": 75
+        "seconds": 8.8
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            1.5,
+            -0.06
           ],
           [
-            0,
-            0
+            1.5,
+            -0.06
           ]
         ],
         "rates": [
@@ -1138,37 +1158,65 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            null,
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            null,
+            "limit"
           ]
         ],
-        "pushed": [
-          true,
-          true
-        ],
+        "freed": 2,
         "movedBy": [
           [],
           []
         ],
-        "judged": [
-          0,
-          0
+        "collisionStops": [
+          [
+            0,
+            -1,
+            1720,
+            2169,
+            0.06,
+            0.06
+          ],
+          [
+            1,
+            -1,
+            1717,
+            2252,
+            0.06,
+            0.06
+          ]
         ],
-        "cause": "stopped-early",
-        "seconds": 16.8
+        "freedFor": [
+          {
+            "pin": "p2163 2780",
+            "for": "p2169 6178"
+          },
+          {
+            "pin": "p2164 2780",
+            "for": "p2169 6178"
+          },
+          {
+            "pin": "p2246 2780",
+            "for": "p2252 6178"
+          },
+          {
+            "pin": "p2247 2780",
+            "for": "p2252 6178"
+          }
+        ],
+        "seconds": 3.2
       }
     ],
-    "peak": 1955,
+    "peak": 3410,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f86fada8bbc11d1ddada84962bf1fb752dc8411905d9b130ef2438e4cdd48606"
+      "readings": "5bf0b7380a9e3ce2bd109340656d0656d5a986fe0e6b03ddad65711143f36abc"
     }
   }
 }

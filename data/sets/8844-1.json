@@ -62,8 +62,7 @@
           "p134 3650b against p65 3673",
           "p131 3706 against p65 3673",
           "p156 3666 against p65 3673"
-        ],
-        "note": "the rubber band isn't in the model file, so the belt wheel can't drive the tail rotor without it"
+        ]
       },
       {
         "does": "Pushed along, the three wheels roll freely on their axle pins.",
@@ -110,16 +109,14 @@
     ]
   },
   "generated": {
-    "commit": "dadcc46e7",
+    "commit": "c3392854a",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 4,
+    "seconds": 9,
     "counts": {
-      "works": 4,
-      "not back": 3,
-      "moved whole": 1,
-      "partly": 2,
-      "free-turned": 2
+      "works": 6,
+      "not back": 1,
+      "moved whole": 1
     },
     "loose": [
       "p34 3648a",
@@ -127,8 +124,7 @@
       "p58 3711",
       "p59 3711",
       "p60 3711",
-      "p61 3711",
-      "p127 3647"
+      "p61 3711"
     ],
     "standing": [
       {
@@ -167,16 +163,16 @@
               267
             ],
             "p14 3895 against p0 3034": [
-              1e-7,
-              4.63e-13
+              2e-7,
+              2.84e-11
             ],
             "p65 3673 against p0 3034": [
-              1e-7,
-              6.6e-13
+              2e-7,
+              5.71e-11
             ],
             "p172 3648a against p65 3673": [
               2e-7,
-              5.46e-13
+              3.65e-10
             ]
           }
         ],
@@ -231,14 +227,14 @@
             0.42
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
-            -1
+            -1.5
           ]
         ],
         "rates": [
@@ -257,7 +253,7 @@
             ],
             "p270 3482": [
               0,
-              0
+              8.88e-16
             ],
             "p69 3705": [
               0,
@@ -268,132 +264,80 @@
         "back": [
           [
             [
-              1,
-              2.49
+              0.06,
+              0.02
             ],
             [
-              1.75,
-              1.39
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              1,
-              2.49
+              0.06,
+              0.02
             ],
             [
-              1.75,
-              1.39
+              0,
+              0
             ]
           ]
         ],
-        "freeTurned": true,
-        "strayed": [
-          "p123 3737",
-          "p97 3651"
-        ],
-        "stop": [
-          [
-            null,
-            "limit"
-          ]
-        ],
-        "cause": "stopped-endless",
-        "detail": "p128 3736: p123 3737 against p185 3941",
-        "collisionStops": [
-          [
-            0,
-            -1,
-            123,
-            185,
-            1,
-            1
-          ]
-        ],
-        "seconds": 0.4
+        "onPlay": 6,
+        "seconds": 2.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
-            -1
+            -1.5
           ]
-        ],
-        "still": [
-          "p134 3650b against p65 3673",
-          "p131 3706 against p65 3673",
-          "p156 3666 against p65 3673"
         ],
         "rates": [
           {
             "p134 3650b against p65 3673": [
-              0,
-              0
+              2,
+              0.395
             ],
             "p131 3706 against p65 3673": [
-              0,
-              0
+              7.07,
+              1.45
             ],
             "p156 3666 against p65 3673": [
-              0,
-              0
+              7.07,
+              285
             ]
           }
         ],
         "back": [
           [
             [
-              1,
-              2.49
+              0.06,
+              0.02
             ],
             [
-              1.75,
-              1.39
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              1,
-              2.49
+              0.06,
+              0.02
             ],
             [
-              1.75,
-              1.39
+              0,
+              0
             ]
           ]
         ],
-        "freeTurned": true,
-        "strayed": [
-          "p123 3737",
-          "p97 3651"
-        ],
-        "stop": [
-          [
-            null,
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p134 3650b against p65 3673",
-        "collisionStops": [
-          [
-            0,
-            -1,
-            123,
-            185,
-            1,
-            1
-          ]
-        ],
-        "seconds": 0.4
+        "onPlay": 6,
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -485,7 +429,7 @@
           [],
           []
         ],
-        "seconds": 0.6
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -551,20 +495,20 @@
           [],
           []
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
-        "seconds": 1.2
+        "seconds": 1.5
       }
     ],
-    "peak": 369,
+    "peak": 444,
     "replay": {
-      "code": "68e02cfed1883e6f23cbc997a4c9989e682208005eb8af7192f3875651b41104",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "cbe0304eab482ab84793aa8914507b1647b79e6279139dce246461b866650f71"
+      "readings": "cb603a51cadaaf26ee9d49190958c8c37990d4472e2ec62ccc7d5dc8a1714e8d"
     }
   }
 }

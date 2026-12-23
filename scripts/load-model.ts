@@ -6,6 +6,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
 import { applyCarriers, type Carriers } from '../src/carriers.ts';
+import { applyJoins, joinSetOf } from '../src/joins.ts';
 import { ConnectionTable, libraryConnections, markFlexible } from '../src/connections.ts';
 import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
@@ -208,6 +209,12 @@ export function readParts(file: string, omr: boolean) {
   const set = setOfFile(file);
   const carriers: Carriers = JSON.parse(readFileSync('data/carriers.json', 'utf-8'));
   refused.push(...applyCarriers(parts, set ? carriers[set] : null).map((why) => `carrier ${why}`));
+  // The joins made by hand (src/joins.ts); with KINEBRICK_NO_JOINS=1, none.
+  const joinSet = joinSetOf(file);
+  const joinFile = `data/joins/${joinSet}.json`;
+  if (joinSet && process.env.KINEBRICK_NO_JOINS !== '1' && existsSync(joinFile)) {
+    refused.push(...applyJoins(parts, JSON.parse(readFileSync(joinFile, 'utf-8')), process.env.KINEBRICK_PROPOSED === '1').map((why) => `join ${why}`));
+  }
   return { text, table, parts, paths, shapes, errata: { applied, refused } };
 }
 

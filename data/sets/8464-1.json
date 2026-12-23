@@ -230,13 +230,12 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 14,
+    "date": "2026-12-23",
+    "seconds": 6,
     "counts": {
-      "partly": 3,
-      "works": 4,
+      "works": 7,
       "skipped": 1
     },
     "loose": [
@@ -244,6 +243,20 @@
       "p172 6141",
       "p173 6141",
       "p174 6141"
+    ],
+    "standing": [
+      {
+        "model": "omr/8464-1 Pneumatic Front End Loader.mpd",
+        "ground": [
+          "p565 2995",
+          "p567 2995",
+          "p569 2995",
+          "p571 2995"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "airPast": [
       "p578 2796c01 in p203 2793c03: 0 LDU past its stroke"
@@ -258,31 +271,26 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p268 3647",
-          "p569 2995 against p565 2995",
-          "p558 32030 against p565 2995"
-        ],
         "rates": [
           {
             "p268 3647": [
-              0,
-              0
+              1.5,
+              1.71e-13
             ],
             "p569 2995 against p565 2995": [
-              0,
-              0
+              0.548,
+              66.6
             ],
             "p558 32030 against p565 2995": [
-              0,
-              0
+              0.3,
+              86.1
             ],
             "p427 2854 against p565 2995": [
               0,
@@ -314,23 +322,22 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p53 2780",
+            "for": "p291 2819"
+          }
         ],
-        "cause": "part-fixed",
-        "detail": "p268 3647",
         "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p291 2819"
         ],
         "rates": [
           {
@@ -339,8 +346,8 @@
               7.58e-14
             ],
             "p291 2819": [
-              0,
-              0
+              0.667,
+              2.84e-14
             ],
             "p569 2995 against p565 2995": [
               0.365,
@@ -382,76 +389,66 @@
           ]
         ],
         "freed": 1,
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p291 2819",
         "freedFor": [
           {
             "pin": "p53 2780",
             "for": "p512 4032a"
           }
         ],
-        "seconds": 2.2
+        "seconds": 0.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p427 2854",
-          "p437 2851",
-          "p449 2851"
-        ],
         "rates": [
           {
             "p569 2995": [
               1,
-              1.98e-13
+              1.52e-13
             ],
             "p8 4019": [
               1,
-              2.65e-13
+              1.89e-13
             ],
             "p31 3650a": [
               0.667,
-              3.79e-14
+              0
             ],
             "p69 3712": [
               0.667,
-              3.79e-14
+              7.58e-14
             ],
             "p132 3650a": [
               0.667,
-              3.79e-14
+              7.58e-14
             ],
             "p126 4019": [
               1,
-              4.67e-13
+              2.08e-13
             ],
             "p427 2854": [
-              0,
-              0
+              2,
+              3.1e-13
             ],
             "p437 2851": [
               0,
-              0
+              13.2
             ],
             "p449 2851": [
               0,
-              0
+              13.2
             ]
           }
         ],
         "expected": [
           {
-            "p437 2851": 0,
-            "p449 2851": 0
+            "p437 2851": 13.2,
+            "p449 2851": 13.2
           }
         ],
         "back": [
@@ -478,12 +475,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p427 2854",
-        "seconds": 1.7
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -537,7 +529,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -591,7 +583,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -654,7 +646,7 @@
             ]
           }
         ],
-        "seconds": 4.6
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -692,16 +684,16 @@
             ]
           }
         ],
-        "seconds": 0.9
+        "seconds": 0.2
       }
     ],
-    "peak": 532,
+    "peak": 689,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d5e22bdaf9ca716882f6e393ea41b6be006d8425b32e1fb4e0264c15cea59a6f"
+      "readings": "845180aba89a9d2cd3af85f05aa1582fe8ffe0870c2c4d4614f2fe4a42dd86aa"
     }
   }
 }
