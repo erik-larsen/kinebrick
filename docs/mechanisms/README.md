@@ -124,7 +124,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Differential](differential.md) | 47 | 1981 |  | 3 | 4 | 6 | 25 | 9 | 68 works, 10 partly, 1 skipped |
+| [Differential](differential.md) | 47 | 1981 |  | 3 | 4 | 6 | 25 | 9 | 69 works, 9 partly, 1 skipped |
 | [Differential lock](differential-lock.md) | 1 | 2021 |  |  |  |  |  | 1 | 1 works |
 | [Planetary hub](planetary-hub.md) | 3 | 2019 |  |  |  |  | 1 | 2 | 5 works |
 | [Portal axle](portal-axle.md) | 5 | 2011 |  |  |  |  | 3 | 2 | 6 works |
@@ -144,7 +144,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Sliding-gear gearbox](sliding-gear-gearbox.md) | 2 | 1978 | 1 | 1 |  |  |  |  | 4 works |
 | [Driving-ring gearbox](driving-ring-gearbox.md) | 8 | 1994 |  |  | 2 | 1 | 4 | 1 | 10 works, 1 partly, 1 no, 1 not checked |
 | [Sequential gearbox](sequential-gearbox.md) | 6 | 2016 |  |  |  |  | 3 | 3 | 8 works, 3 partly |
-| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 78 works, 17 partly, 4 not checked |
+| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 79 works, 16 partly, 4 not checked |
 
 ### Moving and lifting
 
@@ -157,7 +157,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 2 works, 1 partly |
 | [Push-pull cable](push-pull-cable.md) | 1 | 1991 |  |  | 1 |  |  |  | 2 works |
 | [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 27 works, 3 partly |
-| [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 32 works, 6 partly, 1 no |
+| [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 33 works, 5 partly, 1 no |
 | [Three-point hitch](three-point-hitch.md) | 7 | 1977 | 2 | 2 |  | 1 | 2 |  | 7 works, 1 not checked |
 | [Telescopic mast](telescopic-mast.md) | 2 | 2005 |  |  |  | 1 | 1 |  | 2 works |
 | [Hook lift](hook-lift.md) | 1 | 2018 |  |  |  |  | 1 |  | 1 works |

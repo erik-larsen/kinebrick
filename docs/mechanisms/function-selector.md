@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 78 works, 17 partly, 4 not checked.
+Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 79 works, 16 partly, 4 not checked.
 
 ## By decade
 
@@ -155,10 +155,10 @@ Each detail by the set it first appears in.
 - With the right lever set, the motor raises and lowers the landing gear: a worm on the right output turns a 24 tooth gear whose arms push links that fold the two main legs up into the wings, and a long rod forward folds the nose leg up into the nose. (works)
 - With the left lever set, the motor opens and closes the canopy, lowers the air brake under the fuselage and swivels the exhaust at the tail, all together: a worm on the left output turns a 24 tooth gear whose arms push links and long rods to all three. (partly)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - *2 functions:* The black knob at the back of the truck raises and lowers the boom, with the yellow lever on top set for raising: the lever slides a driving ring into a clutch gear, and a long shaft runs forward and up the turntable's centre to a worm under the boom's 24 tooth gear. (works)
-- *2 functions:* With the yellow lever set the other way, the same black knob slews the boom round on its turntable: a shaft runs forward to a 12 tooth bevel gear on the turntable's teeth. (partly)
+- *2 functions:* With the yellow lever set the other way, the same black knob slews the boom round on its turntable: a shaft runs forward to a 12 tooth bevel gear on the turntable's teeth. (works)
 
 **2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
 

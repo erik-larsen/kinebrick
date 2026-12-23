@@ -56,7 +56,7 @@ Each detail by the set it first appears in.
 
 - The gear on the cab roof steers all four wheels: its upright shaft runs down through the cab, and arms on it push links to the front and rear axles' steering knuckles, so the front wheels turn one way and the rear wheels the other. (works)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - The tan gear on top of the body, behind the boom, steers the front and rear axles together, the front wheels further (20 degrees) than the rear (12 degrees); the middle axle doesn't steer. (works)
 
