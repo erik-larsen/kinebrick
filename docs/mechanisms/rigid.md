@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | boom | 2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck) | 1 |
 | hulls | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
-| bucket | 2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1) | 1 |
+| bucket | 2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator) | 1 |
 
 ## Sets
 
@@ -77,7 +77,7 @@ Each detail by the set it first appears in.
 
 - The stick is held at a fixed angle to the boom: it pivots on the boom-tip axle, and a pair of half-beams pinned to the boom and to the stick's last hole locks it there. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (works)
 
@@ -93,7 +93,7 @@ Each detail by the set it first appears in.
 
 - *hulls:* The boat floats on its two hollow hull shells. (skipped)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
 - *bucket:* The bucket is fixed to the end of the stick; the grey cylinder on the stick is only for show. (not checked)
 

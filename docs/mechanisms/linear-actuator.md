@@ -176,7 +176,7 @@ Each detail by the set it first appears in.
 
 - *dump body:* With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back. (works)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
 - *boom:* The black gear knob at the back of the superstructure raises and lowers the boom: through a 20 tooth gear and a long shaft with two universal joints it turns the linear actuator under the boom, which pushes the boom up. (works)
 - *stick:* The black gear knob on the side of the superstructure opposite the cab moves the stick in and out: its shaft runs to a 20 tooth bevel gear at the foot of the boom, which turns a 12 tooth bevel and a shaft with universal joints up the boom to the linear actuator inside it. (works)
