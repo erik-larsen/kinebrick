@@ -96,13 +96,13 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "9222bcd52",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 9,
+    "date": "2026-12-23",
+    "seconds": 5,
     "counts": {
-      "works": 2,
-      "no": 2
+      "works": 3,
+      "no": 1
     },
     "loose": [
       "p572 2698p01",
@@ -184,44 +184,37 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.45,
+            -0.42
           ]
-        ],
-        "still": [
-          "p347 3707",
-          "p369 3708",
-          "p371 3705",
-          "p356 3585",
-          "p357 3586"
         ],
         "rates": [
           {
             "p347 3707": [
-              0,
-              0
+              0.916,
+              4.79e-48
             ],
             "p369 3708": [
-              0,
-              0
+              0.0484,
+              34.8
             ],
             "p371 3705": [
-              0,
-              0
+              0.0484,
+              36.3
             ],
             "p356 3585": [
-              0,
-              0
+              0.906,
+              30
             ],
             "p357 3586": [
-              0,
-              0
+              0.906,
+              30
             ],
             "p556 3795": [
               0,
@@ -259,18 +252,32 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
           true
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            143,
+            145,
+            0.45,
+            0.45
+          ],
+          [
+            0,
+            -1,
+            365,
+            401,
+            0.42,
+            0.42
+          ]
         ],
-        "cause": "control-jammed",
-        "seconds": 1.4
+        "seconds": 0.6
       },
       {
         "result": "no",
@@ -360,8 +367,8 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "stuck",
+            "stuck"
           ]
         ],
         "pushed": [
@@ -370,8 +377,9 @@
         "judged": [
           0
         ],
-        "cause": "control-jammed",
-        "seconds": 1.4
+        "cause": "not-driven",
+        "detail": "p154 3706",
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -489,16 +497,16 @@
           [],
           []
         ],
-        "seconds": 4.7
+        "seconds": 2.9
       }
     ],
-    "peak": 574,
+    "peak": 518,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "37663d4389a07604bef1d4138ce6aaf12c9cc73be4d9b1b235f4ed7a0d77b93d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3c80bbe741abcbe6f818503189b6a679573c28cb2220f073bb6480b49a9358fc"
+      "readings": "5010d9ac2d5ccbc498b99c16e6d5d61537b65075082978de8906d1cbf0d1d219"
     }
   }
 }
