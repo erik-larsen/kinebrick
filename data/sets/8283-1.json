@@ -52,30 +52,30 @@
           "p310 2951 against p65 32524"
         ],
         "stays": [
-          "p223 41239 against p105 32525",
           "p175 32270 against p65 32524"
         ],
-        "note": "Which knob does which is read from the gears in the model file (the left knob's worm meets the 24-tooth gear on the boom's pivot axle); page 3 doesn't make it plain. The worm holds the boom wherever it's left."
+        "note": "Which knob does which is read from the gears in the model file (the left knob's worm meets the 24-tooth gear on the boom's pivot axle); page 3 doesn't make it plain. The worm holds the boom wherever it's left. As the boom rises, the inner boom slides in it a little (1.2 LDU for each radian of the knob), because the link that pushes it hangs on the chassis; so it is not named as still."
       },
       {
-        "does": "The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot, and that slides the inner boom with the bucket out of the outer one.",
+        "does": "The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot; a crank on its axle and a link push the inner boom with the bucket out of the outer one.",
         "mechanisms": [
           "worm-drive",
-          "rack-and-pinion: inner boom"
+          "crank-and-link: inner boom"
         ],
-        "source": "book 1: page 3 (icon of the boom extending); steps 22-24 (inner and outer boom); inferred: the linkage between the 8-tooth gear and the inner boom",
+        "source": "book 1: page 3 (icon of the boom extending); steps 29-34 (pages 31-40: the crank, the link and the inner boom)",
         "control": "p175 32270",
         "moves": [
           "p148 4716 against p65 32524",
           "p137 3647 against p105 32525",
           "p223 41239 against p105 32525",
-          "p310 2951 against p105 32525"
+          "p310 2951 against p105 32525",
+          "p176 32524"
         ],
         "stays": [
           "p105 32525 against p65 32524",
           "p174 32270 against p65 32524"
         ],
-        "note": "How the 8-tooth gear drives the inner boom isn't clear from the book or the model file (a crank on the cross axle p117 and the thin beams inside the boom are a guess). The worm holds the boom at whatever length it's left."
+        "note": "The inner boom slides between the outer beams by contact alone: that joint is made by hand (data/joins). The worm holds the boom at whatever length it's left."
       },
       {
         "does": "Turning the axle end at the boom's head tilts the bucket: a worm on that axle turns an 8-tooth gear on the bucket's pivot axle.",
