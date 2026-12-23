@@ -1,8 +1,9 @@
 // A train uncoupled and coupled in the viewer, by a click on a magnet (gap 9 of decision 451, its
 // fourth step). A click on a magnet that holds another lets it go: the train is then two, and a drag
 // or a motor takes only the cars still coupled to what it moves. A click on a free magnet with
-// another car's near enough couples the two. What the clicks have changed is kept here, by the
-// magnets' part numbers, and put into the mechanism whenever the viewer works it out afresh (pins
+// another car's near enough couples the two; and two free ones that come together as the train runs or
+// is dragged couple by themselves (see meets). What has changed is kept here, by the magnets' part
+// numbers, and put into the mechanism whenever the viewer works it out afresh (pins
 // freed, a part slid): read alone, the model would come out coupled as its file has it. Reset
 // forgets it all.
 
@@ -10,11 +11,18 @@ import { Matrix4, Vector3 } from 'three';
 import type { Magnet } from './inference/trains.ts';
 import type { Kinematics } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
-import { coupled, couplingsOf, type Meeting, magnetsNear, outerFace, trainCars, uncoupled } from './track.ts';
+import { coupled, couplingsOf, type Face, type Meeting, magnetsNear, outerFace, trainCars, uncoupled } from './track.ts';
 
 // How near two free magnets' faces must be for a click to couple them (LDU, once their holders have
 // swung to face each other; see magnetsNear): a stud. The solver then draws the cars together.
 export const CLICK_REACH = 20;
+// How near they come before they couple by themselves (LDU, 3 mm: about where a real pair jumps
+// together), once they have been farther apart than CLICK_REACH. Not before that, so that a pair just
+// let go by a click stays apart while the train draws away from it.
+export const MEETS_AT = 8;
+// Two faces farther apart than this (LDU) as they stand are no nearer than CLICK_REACH however their
+// holders swing (each holder's reach is under 50), so that is not worked out for them.
+const FAR = 120;
 // How far a buffer beam's own place is from that of the magnet it holds, at most (LDU): 32 to 36 in
 // the train layouts.
 const BEAM_REACH = 40;
@@ -39,6 +47,9 @@ const pairOf = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
 export class Couplings {
   private opened = new Set<string>(); // the couplings of the file let go, by their magnets
   private made = new Map<string, Made>(); // those made since, the file's own coupled again among them
+  private beenApart = new Set<string>(); // the free pairs that have been farther apart than CLICK_REACH, by their magnets
+  // The free magnets' faces and the pairs of them on two cars, of the mechanism they were last asked of.
+  private free: { mech: Mechanism; faces: Face[]; pairs: { i: number; j: number; a: number; b: number; key: string }[] } | null = null;
   // `magnets`: the model's, as built (see magnetsOf in inference/trains.ts).
   constructor(readonly magnets: Magnet[]) {}
 
@@ -57,6 +68,7 @@ export class Couplings {
   clear() {
     this.opened.clear();
     this.made.clear();
+    this.beenApart.clear();
   }
 
   // The mechanism, read from `parts`, with the couplings as the clicks have left them.
@@ -120,8 +132,32 @@ export class Couplings {
     return best ? { does: 'couple', a: magnet.part, b: best.b, meeting: best.meeting } : { does: 'nothing' };
   }
 
+  // The two free magnets on two cars that have met, with the bodies at `poses`: within MEETS_AT, once
+  // they have been farther apart than CLICK_REACH. The nearest pair, or null. To be asked after every
+  // step the train goes, as it also sees which pairs have been apart.
+  meets(mech: Mechanism, parts: Placed, poses: Matrix4[]): { a: number; b: number; meeting: Meeting } | null {
+    if (this.free?.mech !== mech) {
+      const taken = new Set(this.couplingsIn(mech, parts).flatMap((c) => [c.a, c.b]));
+      const free = this.magnets.filter((m) => mech.bodyOf[m.part] !== 0 && !taken.has(m.part));
+      const find = trainCars(mech);
+      const faces = free.map((m) => outerFace(mech, m));
+      const pairs = free.flatMap(({ part: a }, i) => free.flatMap(({ part: b }, j) => (j > i && find(faces[i].body) !== find(faces[j].body) ? [{ i, j, a, b, key: pairOf(a, b) }] : [])));
+      this.free = { mech, faces, pairs };
+    }
+    const { faces, pairs } = this.free;
+    const at = faces.map((f) => f.point.clone().applyMatrix4(poses[f.body]));
+    let best: { a: number; b: number; meeting: Meeting } | null = null;
+    for (const { i, j, a, b, key } of pairs) {
+      const meeting = at[i].distanceTo(at[j]) > FAR ? null : magnetsNear(mech, [faces[i], faces[j]], poses);
+      if (!meeting || meeting.apart > CLICK_REACH) this.beenApart.add(key);
+      else if (meeting.apart <= MEETS_AT && this.beenApart.has(key) && (!best || meeting.apart < best.meeting.apart)) best = { a, b, meeting };
+    }
+    return best;
+  }
+
   // Lets go of the magnets `a` and `b`.
   open(a: number, b: number) {
+    this.beenApart.delete(pairOf(a, b));
     if (!this.made.delete(pairOf(a, b))) this.opened.add(pairOf(a, b));
   }
 

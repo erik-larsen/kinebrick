@@ -254,6 +254,8 @@ export interface InteractionSetup {
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   flipSwitch?: (part: number) => string | null; // flips a train track's switch, saying so, if the part is one (see trains.ts)
   magnetHint?: (part: number) => string | null; // what a click on a train's magnet would do, for its label, or null if the part is none (see couplings.ts)
+  coupleWhatMet?: () => string | null; // couples two of a train's free magnets that have met, saying so (the mechanism and solver are then new); null where none have
+  say?: (text: string) => void; // a line of text on the summary line for a few seconds
   clickMagnet?: (part: number) => string | null; // a train's magnet clicked: lets go or couples, saying so; null if the part is none
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
@@ -837,6 +839,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false): boolean {
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
       if (performance.now() > deadline) return false;
+      coupledOnTheWay(d);
       const g = grabPoint(d);
       // The part's own motions first (see Kinematics.ownMotions); the whole model only if none.
       // Those the arrow found where the last step left the model, if nothing has changed since.
@@ -1017,6 +1020,19 @@ export function setUpInteraction(s: InteractionSetup) {
     d.owed += sign * angle;
   }
 
+  // Two of a train's magnets that a step of the drag has brought together couple by themselves (see
+  // Couplings.meets), and the drag goes on, with the cars it met: held afresh in the new solver, and
+  // with nothing kept of the ends it had met. Whether any did.
+  function coupledOnTheWay(d: Drag): boolean {
+    const said = s.coupleWhatMet?.();
+    if (!said) return false;
+    if (d.joint >= 0) s.kin.holdWhatTheDragDoesntNeed(d.body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
+    else holdForPush(s.kin, d.body, d.grabStart);
+    [d.endedWay, d.endState, d.struck, d.still, d.stillMode, d.startState] = [0, null, null, null, null, s.kin.snapshot()];
+    showMessage(said, d.lastX, d.lastY);
+    return true;
+  }
+
   // Turns the part by what it's owed, a step at a time, until `deadline` (from
   // performance.now()). If it runs into something, it stops there and is owed nothing more.
   // Returns whether a step was cut short. `quiet` (a coast): a stop is not flashed, and no friction
@@ -1049,6 +1065,11 @@ export function setUpInteraction(s: InteractionSetup) {
       stopped = false;
       atEnd = false;
       const turned = s.kin.turnJoint(d.joint, step, allowed);
+      if (coupledOnTheWay(d)) {
+        d.owed -= turned;
+        if (Math.abs(d.owed) < 1e-12) d.owed = 0;
+        continue;
+      }
       const short = Math.abs(turned - step) > 1e-12;
       // The nudge: a step refused at a collision with nothing turned is tried again at half the
       // size, down to LEAST_TURN_STEP, so that a hand brings a part with a free travel shorter than
@@ -1843,9 +1864,10 @@ export function setUpInteraction(s: InteractionSetup) {
     const angle = steps.angle;
     let turned = 0;
     let blocked = false;
+    let struck: [number, number] | null = null; // what it ran into, shown once the frame is done
     const allowed = () => {
       const pair = s.blockedBy();
-      if (pair) s.appearance.flashBlocked(pair);
+      if (pair) struck = pair;
       // Ran into something: fresh holds won't help. Kept once set, for the rest of the frame: a
       // turn that closes on what it met by halves (see Kinematics.turnJoint) ends on a step that
       // was allowed, and read from the last call alone, the motor took the end it reached for being
@@ -1886,6 +1908,17 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     if (blocked) turned += timedTurn(angle - turned);
+    // Two of a train's magnets come together couple by themselves (see Couplings.meets), and the motor
+    // goes on the way it went, with the cars it met: their buffers touching is no end of its travel.
+    const said = s.coupleWhatMet?.();
+    if (said) {
+      motorMoved = true;
+      motorGoodStart = null;
+      s.say?.(said);
+      if (!motorInPieces) s.onMoved();
+      return false;
+    }
+    if (struck) s.appearance.flashBlocked(struck);
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame
@@ -2022,6 +2055,13 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         moved += step;
         motorMoved = true;
+        // Two of a train's magnets it has brought together couple (see Couplings.meets): on with both.
+        const said = s.coupleWhatMet?.();
+        if (said) {
+          s.say?.(said);
+          holdForPush(s.kin, body, push.grabStart);
+          motorHeldIn = s.kin;
+        }
       }
     }
     if (stuck) {

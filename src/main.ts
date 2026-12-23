@@ -81,7 +81,7 @@ import workingSets from '../data/working-sets.json';
 import { viewKey, Views } from './views.ts';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
-import { Couplings, drawTogether } from './couplings.ts';
+import { type Click, Couplings, drawTogether } from './couplings.ts';
 import { magnetsOf } from './inference/trains.ts';
 import { worldCylinders } from './inference/shared.ts';
 // Each set's errata (src/errata.ts), by file name.
@@ -1800,10 +1800,7 @@ async function start() {
     const click = couplings.click(mech, parts, kin.poses, part);
     return click && coupleHint[click.does];
   };
-  setup.clickMagnet = (part) => {
-    const click = couplings.click(mech, parts, kin.poses, part);
-    if (!click) return null;
-    if (click.does === 'nothing') return 'No other magnet is near enough to couple: bring the cars together, then click again';
+  const doToMagnets = (click: Exclude<Click, { does: 'nothing' }>) => {
     const held = couplings.held(mech);
     const frozen = kin.frozenBodies().filter((body) => !held.includes(body)).map((body) => mech.bodies[body].parts[0]);
     if (click.does === 'uncouple') couplings.open(click.a, click.b);
@@ -1817,9 +1814,24 @@ async function start() {
     }
     interaction.motionsChanged();
     showFrozen();
-    const cars = (p: number) => couplings.carsWith(mech, parts, p);
-    const said = (n: number) => `${n} car${n === 1 ? '' : 's'}`;
-    return click.does === 'uncouple' ? `Uncoupled: ${said(cars(click.a))} and ${said(cars(click.b))} · click again to couple` : `Coupled: ${said(cars(click.a))} · click again to uncouple`;
+  };
+  const carsNow = (part: number) => {
+    const n = couplings.carsWith(mech, parts, part);
+    return `${n} car${n === 1 ? '' : 's'}`;
+  };
+  setup.clickMagnet = (part) => {
+    const click = couplings.click(mech, parts, kin.poses, part);
+    if (!click) return null;
+    if (click.does === 'nothing') return 'No other magnet is near enough to couple: bring the cars together, and they couple by themselves';
+    doToMagnets(click);
+    return click.does === 'uncouple' ? `Uncoupled: ${carsNow(click.a)} and ${carsNow(click.b)} · click again to couple` : `Coupled: ${carsNow(click.a)} · click again to uncouple`;
+  };
+  // Two free magnets that have come together as the train went couple by themselves, as real ones do.
+  if (couplings.magnets.length > 1) setup.coupleWhatMet = () => {
+    const met = couplings.meets(mech, parts, kin.poses);
+    if (!met) return null;
+    doToMagnets({ does: 'couple', ...met });
+    return `Coupled: ${carsNow(met.a)}`;
   };
   // Their blades drawn the way each is set, once the other forms are loaded.
   // (Their parts fetched say so on the summary line, cleared once they're in.)
@@ -1839,6 +1851,7 @@ async function start() {
     summary.textContent = text;
     setTimeout(() => summary.textContent === text && (summary.textContent = ''), 3000);
   };
+  setup.say = say;
   window.addEventListener('keydown', (e) => {
     if (!['ArrowUp', 'ArrowDown', ' '].includes(e.key) || (e.target as Element).closest?.('input, select, textarea, #model')) return;
     const train = views.driving();

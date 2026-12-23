@@ -1,11 +1,12 @@
-// A train uncoupled and coupled by clicks on its magnets (gap 9 of decision 451, its fourth step; see
+// A train uncoupled and coupled by clicks on its magnets (gap 9 of decision 451, its fourth step), and
+// by themselves where two magnets meet (its fifth; see
 // src/couplings.ts): what a click would do, and what the mechanism then is.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel, readParts } from '../scripts/load-model.ts';
-import { CLICK_REACH, type Click, Couplings, drawTogether } from '../src/couplings.ts';
+import { CLICK_REACH, type Click, Couplings, drawTogether, MEETS_AT } from '../src/couplings.ts';
 import { worldCylinders } from '../src/inference/shared.ts';
 import { magnetsOf } from '../src/inference/trains.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -71,6 +72,22 @@ describe("a click on a train's magnet", () => {
     expect(gap(again, c)).toBeGreaterThan(5);
     expect(drawTogether(again, c, a)).toBe(true);
     expect(gap(again, c)).toBeLessThan(0.1);
+    // By themselves: not a pair just let go, though it stands as near; once it has been a stud
+    // apart and comes back within MEETS_AT.
+    couplings.open(a, b);
+    const apart = couplings.applied(mech, parts);
+    const meets = (by: number) => couplings.meets(apart, parts, off(by).poses);
+    expect(meets(5)).toBeNull();
+    expect(meets(15)).toBeNull();
+    expect(meets(5)).toBeNull();
+    expect(meets(60)).toBeNull();
+    expect(meets(15)).toBeNull();
+    const met = meets(5);
+    expect(met && [met.a, met.b]).toEqual([a, b]);
+    expect(met!.meeting.apart).toBeLessThanOrEqual(MEETS_AT);
+    couplings.close(apart, parts, off(5).poses, a, b, met!.meeting);
+    expect(couplings.carsWith(couplings.applied(mech, parts), parts, a)).toBe(4);
+    expect(couplings.meets(couplings.applied(mech, parts), parts, off(5).poses)).toBeNull();
     // And it lets go again; Reset forgets it all.
     couplings.open(a, b);
     expect(pairs(couplings.applied(mech, parts))).toEqual(pairs(open));
