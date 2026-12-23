@@ -71,7 +71,9 @@
         "moves": [
           "p81 2926 against p64 60471",
           "p85 2926 against p67 60471"
-        ]
+        ],
+        "lifted": true,
+        "note": "The booklet's insets on pages 42 and 43 draw the wheels swung with no rail under them. Standing on the track, as the layout has it, the crane's rail wheels rest on the rails and swing only 0.15; so the model is lifted while they are worked, as in the hand."
       },
       {
         "does": "The crane's arm folds on its four hinges",
@@ -96,15 +98,12 @@
     "offLine": 0
   },
   "generated": {
-    "commit": "ca618aa84",
+    "commit": "03c6022f1",
     "freeParts": "wheels",
     "date": "2026-12-23",
     "seconds": 9,
     "counts": {
-      "works": 6,
-      "partly": 1,
-      "not back": 1,
-      "torn": 1
+      "works": 7
     },
     "loose": [
       "p134 30395",
@@ -300,18 +299,18 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.15,
+            1.5,
             -0.1
           ],
           [
-            0.03,
-            -0.03
+            0.1,
+            -1.5
           ]
         ],
         "rates": [
@@ -321,14 +320,14 @@
               14
             ],
             "p85 2926 against p67 60471": [
-              0.694,
-              9.72
+              0,
+              1.38e-29
             ]
           },
           {
             "p81 2926 against p64 60471": [
-              0.000996,
-              0.0139
+              0,
+              4.72e-49
             ],
             "p85 2926 against p67 60471": [
               1,
@@ -339,107 +338,80 @@
         "back": [
           [
             [
-              0.65,
-              3.78
+              0.16,
+              0
             ],
             [
-              0.64,
-              3.7
+              0.01,
+              0
             ]
           ],
           [
             [
-              0.63,
-              3.63
+              0.01,
+              0
             ],
             [
-              0.63,
-              3.63
+              0.16,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.65,
-              3.78
+              0.16,
+              0
             ],
             [
-              0.64,
-              3.7
+              0.01,
+              0
             ]
           ],
           [
             [
-              0.63,
-              3.63
+              0.01,
+              0
             ],
             [
-              0.63,
-              3.63
+              0.16,
+              0
             ]
           ]
         ],
-        "strayed": [
-          "p83 50254",
-          "p87 50254"
-        ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ],
           [
-            "dead point",
-            "dead point"
+            "limit",
+            null
           ]
         ],
         "freed": 4,
         "movedBy": [
           [
-            "p81 2926 against p64 60471",
-            "p85 2926 against p67 60471"
+            "p81 2926 against p64 60471"
           ],
           [
             "p85 2926 against p67 60471"
           ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "too-little",
-        "detail": "p81 2926 against p64 60471",
         "collisionStops": [
           [
             0,
-            1,
-            87,
-            90,
-            0.15,
-            0.15
-          ],
-          [
-            0,
             -1,
-            84,
-            94,
+            83,
+            92,
             0.1,
             0.1
           ],
           [
-            0,
+            1,
             1,
             87,
             90,
-            0.15,
-            0.15
-          ],
-          [
-            0,
-            -1,
-            84,
-            94,
             0.1,
             0.1
           ]
@@ -463,7 +435,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 1
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -736,13 +708,13 @@
         "seconds": 0.8
       }
     ],
-    "peak": 477,
+    "peak": 497,
     "replay": {
       "code": "d4b85a0854c0c03bff699e77b8283637f219afd5dec07e4dd9ab3dcaafb13956",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "7789ebd0a2ee68cf6ab04856ffb96ff348ebf1014934ac618ff48fe71fbdfe20"
+      "readings": "2fadc4e8ba961b1df0f436f877206ad3bfcd633008f52f6e00fd0ea501f334d1"
     }
   }
 }
