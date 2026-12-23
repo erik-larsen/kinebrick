@@ -304,6 +304,7 @@ Like a worm, the screw can't be driven from its piston (see [Holds](#holds)): pu
 
 - **Parts stacked against it** that turn on the axle too ride along with it, turning against it (the swashplate's top half, which turns with the rotor while the bottom one doesn't).
 - **What stays put along its axle:** a connecting rod on a crank, which swings across its axle; the frame's holes; other parts held on the axle in several places; and other parts generally, held there by their neighbours or by friction.
+- **On two parallel axles** a part can't turn, so there it only slides (`slidingOnParallelAxles`): along two axles that one other body grips, when a linkage needs it to (a telescopic fork), or along two loose axles in one other body, when the part carries a gear on a rack of that body (the 8865 Test Car's seats).
 
 **Resting parts.** Kinebrick has no gravity, so a part that only rests on another is kept touching whatever is highest under it, as its weight would keep it (`restingParts`). Both kinds are in the 858 inline engine's valve train:
 

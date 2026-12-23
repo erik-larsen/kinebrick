@@ -2,6 +2,7 @@
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
+import { findGears, rackMesh } from './gears.ts';
 import { axialOverlap, AXIS_TOLERANCE, axleStops, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A part turning on an axle may slide along it too, as far as the parts either side of it on
@@ -224,13 +225,16 @@ function cylindersNear(cyls: WorldCylinder[]): (c: WorldCylinder) => WorldCylind
 // a hinge across them (or a ball) on another body. Its travel is what every axle allows: the
 // parts either side of it on each axle, and the axles' stops. Turns those hinges into slides
 // along the axles, which don't turn.
+// Axles that nothing grips, each turning in the rider's holes and in one other body's, are rails
+// too, where the rider carries a gear on a rack of that body along them: the rack and its gear are
+// the need (the 8865 Test Car's seats, each on two loose axles in the floor, moved by a knob).
 export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cyls: WorldCylinder[], connections: Connection[], count: number): void {
   const TOUCH = 0.5; // LDU: parts along an axle this close touch
   const group = rigidGroups(count, connections);
   const axles = cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle');
   const onLine = (axle: WorldCylinder, c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, axle.start).cross(axle.dir).length())) < AXIS_TOLERANCE;
   // Each rider and holder (by their groups), with the axles the rider turns on.
-  const rides = new Map<string, { rider: number; holder: number; axles: WorldCylinder[] }>();
+  const rides = new Map<string, { rider: number; holder: number; axles: WorldCylinder[]; loose?: boolean }>();
   // Each part's connections, and each group's, in the connections' order, found once: the loops
   // below looked through every connection for each axle, and for each group a search reached
   // (joinsHolder, 7 s of the 42082's reading). What kind each is is read when it's used, as before:
@@ -263,14 +267,45 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
   const structure = new Map<number, number>();
   for (let i = 0; i < count; i++) if (frameRoles[i] === 'structure') structure.set(group[i], (structure.get(group[i]) ?? 0) + 1);
   const frame = [...structure].reduce((a, b) => (b[1] > a[1] ? b : a), [-1, 0])[0];
-  for (const { rider, holder, axles: on } of rides.values()) {
+  // The loose rails. The other body of a connection from the body `g`, and the riders found.
+  const otherOf = (c: Connection, g: number) => (group[c.male] === g ? group[c.female] : group[c.male]);
+  const joined = (g: number) => (ofGroup.get(g) ?? []).filter((c) => group[c.male] !== group[c.female]);
+  const gears = cyls.some((c) => c.face) ? findGears(cyls, group) : [];
+  // Whether `rider` carries a gear, on a hinge of its own, that a rack of `holder` along `way` meshes.
+  const driven = (rider: number, holder: number, way: Vector3) =>
+    gears.some((rack) => {
+      if (!rack.face || rack.body !== holder || rack.axis.clone().cross(way).length() > 0.01) return false;
+      return gears.some((g) => {
+        if (g.face || !rackMesh(g, rack)) return false;
+        const holds = joined(g.body).filter((c) => c.kind === 'revolute').map((c) => otherOf(c, g.body));
+        return holds.includes(rider) && !holds.includes(holder);
+      });
+    });
+  if (gears.some((g) => g.face)) {
+    for (const axle of axles) {
+      const g = group[axle.part];
+      const holes = joined(g);
+      if (!holes.length || !holes.every((c) => c.kind === 'revolute' && onLine(axle, c))) continue;
+      const bodies = [...new Set(holes.map((c) => otherOf(c, g)))];
+      if (bodies.length !== 2) continue;
+      for (const [rider, holder] of [bodies, bodies.slice().reverse()]) {
+        if (rider === frame || joined(rider).some((c) => otherOf(c, rider) === holder) || !driven(rider, holder, axle.dir)) continue;
+        const key = `${rider} ${holder} loose`;
+        if (!rides.has(key)) rides.set(key, { rider, holder, axles: [], loose: true });
+        rides.get(key)!.axles.push(axle);
+      }
+    }
+  }
+  for (const { rider, holder, axles: on, loose } of rides.values()) {
     if (rider === frame || on.length < 2) continue;
     const ref = on[0].dir;
     if (on.some((a) => new Vector3().crossVectors(a.dir, ref).length() > 1e-3)) continue;
     const lines = on.filter((a, k) => !on.slice(0, k).some((b) => new Vector3().subVectors(a.start, b.start).cross(ref).length() < AXIS_TOLERANCE));
     if (lines.length < 2) continue;
-    // Every hinge between the two must be on those axles, or the rider is held some other way.
-    const between = connections.filter((c) => c.kind === 'revolute' && [group[c.male], group[c.female]].sort().join() === [rider, holder].sort().join());
+    // Every hinge between the two must be on those axles, or the rider is held some other way. (On
+    // loose axles the two have none: the hinges are between the rider and the axles.)
+    const holding = loose ? on.map((a) => group[a.part]) : [holder];
+    const between = connections.filter((c) => c.kind === 'revolute' && ((group[c.male] === rider && holding.includes(group[c.female])) || (group[c.female] === rider && holding.includes(group[c.male]))));
     if (!between.every((c) => on.some((a) => onLine(a, c)))) continue;
     // The test of need: a hinge across the axles, or a ball, from the rider to another body
     // that joins back to the holder without the rider.
@@ -300,7 +335,7 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       if (c.kind === 'revolute' && new Vector3().subVectors(c.to, c.from).normalize().cross(ref).length() <= 0.5) return false;
       return joinsHolder(other);
     });
-    if (!linked) continue;
+    if (!linked && !loose) continue;
     // The room either side of the rider on each axle, measured along the first axle's way.
     let [below, above] = [Infinity, Infinity];
     for (const axle of on) {
@@ -347,7 +382,7 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       measured.push(c);
       // How far the axles may slide against the rider, along from -> to.
       const way = new Vector3().subVectors(c.to, c.from).dot(ref) >= 0 ? 1 : -1;
-      const room: [number, number] = group[c.male] === holder ? [-above, below] : [-below, above];
+      const room: [number, number] = group[c.male] !== rider ? [-above, below] : [-below, above];
       c.kind = 'slide';
       c.extents = { male: [0, 0], female: way > 0 ? room : [-room[1], -room[0]], overlap: 0 };
     }

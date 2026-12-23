@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Connection } from '../src/mechanism.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from '../src/inference/axleSlides.ts';
 import type { WorldCylinder } from '../src/inference/shared.ts';
+import { Kinematics } from '../src/kinematics.ts';
 import { loadModel } from '../scripts/load-model.ts';
 
 // Parts that slide along the axles they turn on (src/inference/axleSlides.ts).
@@ -71,5 +72,49 @@ describe('a part on two parallel axles', () => {
     expect(slides).toHaveLength(1);
     expect(slides[0].range![0]).toBeCloseTo(0, 3);
     expect(slides[0].range![1]).toBeCloseTo(5.795, 2);
+  }, 240000);
+});
+
+describe('a part on two loose axles, with a gear on a rack', () => {
+  // Parts: 0 and 1 two loose axles along x, 80 LDU apart; 2 and 6 the holder, one with a hole at the
+  // axles' near ends and one at the far; 3 the rider, with a hole on each; 4 the rack, fixed to the
+  // holder; 5 the gear, turning in the rider, its axis along z.
+  const roles = ['axle', 'axle', 'structure', 'structure', 'rack', 'gear', 'structure'];
+  const lines = [new Vector3(), new Vector3(0, 0, 80)];
+  const rack = { part: 4, gender: 'M', caps: 'none', start: new Vector3(-72, -60, 40), dir: X.clone(), secs: [{ shape: 'G', radius: 0, length: 144, width: 20, teeth: 18, rack: true }], face: new Vector3(0, -1, 0) } as unknown as WorldCylinder;
+  const gear = (up: number) => ({ part: 5, gender: 'M', caps: 'none', start: new Vector3(0, -60 - up, 30), dir: new Vector3(0, 0, 1), secs: [{ shape: 'G', radius: 10, length: 20, teeth: 8 }] }) as unknown as WorldCylinder;
+  const rails = lines.flatMap((at, axle) => [cylinder(axle, 'M', X, at, -100, 100), cylinder(2, 'F', X, at, -100, -80), cylinder(6, 'F', X, at, 80, 100), cylinder(3, 'F', X, at, 10, 30)]);
+  const fixed = (male: number, female: number): Connection => ({ male, female, kind: 'rigid', from: new Vector3(), to: X.clone() });
+  const kinds = (up: number, more: Connection[] = []) => {
+    const connections = [...lines.flatMap((at, axle) => [hinge(axle, 2, X, at, -98, -82), hinge(axle, 6, X, at, 82, 98), hinge(axle, 3, X, at, 12, 28)]), fixed(4, 2), fixed(6, 2), hinge(5, 3, new Vector3(0, 0, 1), new Vector3(0, -60 - up, 0), 50, 60), ...more];
+    slidingOnParallelAxles(roles, roles, [...rails, rack, gear(up)], connections, 7);
+    return connections;
+  };
+
+  it('slides along them, from one end of the holder to the other', () => {
+    const connections = kinds(10);
+    expect(connections.map((c) => c.kind)).toEqual(['revolute', 'revolute', 'slide', 'revolute', 'revolute', 'slide', 'rigid', 'rigid', 'revolute']);
+    // How far the axle may go against the rider: 90 LDU one way and 50 the other, the rider's room turned round.
+    expect(connections[2].extents).toEqual({ male: [0, 0], female: [-50, 90], overlap: 0 });
+    expect(connections[5].extents).toEqual(connections[2].extents);
+  });
+
+  it('stays on them with no gear on the rack, or with a hinge of its own on the holder', () => {
+    expect(kinds(30).some((c) => c.kind === 'slide')).toBe(false);
+    expect(kinds(10, [hinge(3, 2, Y, new Vector3(0, 40, 40), 0, 10)]).some((c) => c.kind === 'slide')).toBe(false);
+  });
+
+  it.skipIf(!existsSync('ldraw/parts'))("the 8865's knobs slide its seats along their rails, each by its own", async () => {
+    const { parts, mech } = await loadModel('models/8865-Test Car.mpd', false);
+    for (const [knob, seat, other] of [[336, 833, 856], [335, 856, 833]]) {
+      expect([parts[knob].name, parts[seat].name]).toEqual(['4019.dat', '3958.dat']);
+      const kin = new Kinematics(mech, { lifted: true });
+      kin.turnJoint(kin.parentLink(mech.bodyOf[knob])!.joint, 0.5, () => kin.atLimit() === null);
+      const back = kin.turnJoint(kin.parentLink(mech.bodyOf[knob])!.joint, -1, () => kin.atLimit() === null);
+      const moved = (part: number) => new Vector3().setFromMatrixPosition(kin.poses[mech.bodyOf[part]]).length();
+      expect(Math.abs(back)).toBeGreaterThan(0.9);
+      expect(moved(seat)).toBeGreaterThan(5);
+      expect(moved(other)).toBeLessThan(0.01);
+    }
   }, 240000);
 });
