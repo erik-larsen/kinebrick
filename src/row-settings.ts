@@ -29,8 +29,9 @@ export function driveOf(kin: Kinematics, wheels: number[]): { body: number; rate
 }
 
 // A first step done: its control, and whether it slid on its axle (else it was turned, or a
-// driving ring shifted).
-export type StepDone = { control: number; slide: boolean };
+// driving ring shifted); how far it slid, in LDU along its own axis (not given where it was stopped on
+// the way, or where a later step turned it: it is then turned back too).
+export type StepDone = { control: number; slide: boolean; by?: number };
 
 // What the card has set since the model was last as loaded: the row that set it, whether that row
 // lifted the model, the parts it froze, and the first steps done. `pins`: the friction pins rows freed
