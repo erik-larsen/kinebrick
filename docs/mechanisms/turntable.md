@@ -4,7 +4,7 @@ A part slews round on a turntable or an upright pivot, geared or by hand. (Movin
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The cab slews round on its turntable, carrying the boom with it.
 
-Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 33 works, 5 partly, 1 no.
+Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 34 works, 4 partly, 1 no.
 
 ## By decade
 
@@ -174,7 +174,7 @@ Each detail by the set it first appears in.
 
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
-- *nacelles:* With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. (partly)
+- *nacelles:* With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. The flaps on the wings' trailing edges swing with the nacelles. (works)
 
 **2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
