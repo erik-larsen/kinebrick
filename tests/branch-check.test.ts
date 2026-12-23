@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { againstStored, apart, changedSets, detailTable, differences, figureList, largestGap, shareOut } from '../scripts/branch-check.ts';
+import { againstStored, apart, changedSets, changedSince, detailTable, differences, figureList, largestGap, shareOut } from '../scripts/branch-check.ts';
 
 describe('shareOut, the sets split over machines', () => {
   it('gives each share about the same work, every set in one share', () => {
@@ -92,6 +92,15 @@ describe('detailTable, the functions with the same result and other details', ()
     ]);
   });
 
+  it('says what changed since the records were made, where that is known', () => {
+    expect(detailTable([{ ...details[0], since: 'how the model is read' }, details[1]], 40).split('\n')).toEqual([
+      '| Set | Function | Largest difference between two numbers | Also a word, a part or an entry | Changed since the record was made |',
+      '| --- | --- | --- | --- | --- |',
+      '| 42079-1 | 4 | 0.8 |  |  |',
+      '| 8416-1 | 3 | 0 | yes | how the model is read |',
+    ]);
+  });
+
   it('counts those past the most it names', () => {
     expect(detailTable(details, 1).split('\n').slice(2)).toEqual(['| 42076-1 | 2 | 12 | yes |', '', 'And 3 more.']);
   });
@@ -159,5 +168,38 @@ describe('againstStored, the record a branch stores held against the one just ma
         { set: '8416-1', number: 2, gap: 0, more: true },
       ],
     });
+  });
+});
+
+describe('changedSince, what changed since a stored record was made', () => {
+  const replay = { code: 'c', options: 'o', holds: 'h', plan: 'one', readings: 'r' };
+  const since = (was: Partial<typeof replay>, is: Partial<typeof replay>) => changedSince({ commit: 'b6ccfdc61', replay: { ...replay, ...was } }, { replay: { ...replay, ...is } });
+
+  it('names the code first, with the commit the record is from: the 8844, stored before the solver changed', () => {
+    expect(since({}, { code: 'other', readings: 'other' })).toBe('the code: the record is from b6ccfdc61');
+  });
+
+  it('names the reading where the code is the same', () => {
+    expect(since({}, { readings: 'other' })).toBe('how the model is read');
+  });
+
+  it("names the set's holds and the check's options", () => {
+    expect(since({ holds: 'other' }, {})).toBe("the set's holds");
+    expect(since({ options: 'other' }, {})).toBe("the check's options");
+  });
+
+  it('says that the check does not repeat itself where nothing changed', () => {
+    expect(since({}, {})).toBe('nothing: the check does not repeat itself');
+  });
+
+  it("says that it isn't known where a record can't tell", () => {
+    expect(changedSince({}, { replay })).toMatch(/^not known/);
+    expect(changedSince({ replay }, {})).toMatch(/^not known/);
+    expect(since({ plan: 'functions', readings: 'other' }, {})).toMatch(/^not known/);
+  });
+
+  it('stands beside each difference', () => {
+    expect(againstStored('8844-1', [{ result: 'works' }], [{ result: 'no' }], 'how the model is read').results).toEqual(['| 8844-1 | 1 | works | no | how the model is read |']);
+    expect(againstStored('8844-1', [{ result: 'no', turned: [1] } as never], [{ result: 'no', turned: [2] } as never], 'how the model is read').details).toEqual([{ set: '8844-1', number: 1, gap: 1, more: false, since: 'how the model is read' }]);
   });
 });
