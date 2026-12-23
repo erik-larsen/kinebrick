@@ -4,6 +4,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
 
 const PAIRS: [string, string, number, number][] = [
   ['omr/8464-1 Pneumatic Front End Loader.mpd', 'spur', 31, 157],
@@ -19,4 +20,15 @@ describe('gears that only just reach each other mesh', () => {
       expect(found.map((m) => m.kind)).toEqual([kind]);
     }, 120_000);
   }
+
+  // The gear stands 32 LDU from its worm's axis, not 30: it still goes one tooth of its 16 for each turn.
+  it.skipIf(!existsSync(PAIRS[2][0]) || !existsSync('ldraw/parts'))('the 8856: the gear off its worm turns 1/16 as fast', async () => {
+    const { mech } = await loadModel(PAIRS[2][0], true);
+    const kin = new Kinematics(mech);
+    const worm = kin.parentLink(mech.bodyOf[337])!.joint;
+    const gear = kin.parentLink(mech.bodyOf[245])!.joint;
+    kin.reset();
+    kin.turnJoint(worm, Math.PI / 2);
+    expect(Math.abs(kin.jointAngles[gear])).toBeCloseTo(Math.PI / 32, 5);
+  }, 120_000);
 });
