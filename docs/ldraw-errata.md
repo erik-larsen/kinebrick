@@ -738,10 +738,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42113-1](#42113-1-nose-gear-link) | nose-gear-link | moves `32523.dat` (in `42113 - landfront.ldr`) to -10 -35.93 -7.847, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 | [42114-1](#42114-1-torque-limiter-placed) | torque-limiter-placed | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-21 |
-| [42131-1](#42131-1-function-gear-onto-the-rings-shaft) | function-gear-onto-the-rings-shaft | moves `42131 - 18575.dat` (in `42131 - gearbox.ldr`) to 40 0 -200 | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [42131-1](#42131-1-red-bush-onto-the-catch-shaft) | red-bush-onto-the-catch-shaft | moves `3713.dat` (in `42131 - gearbox.ldr`) to 80 0 -200 | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [42131-1](#42131-1-blade-lift-shaft-in-one-line) | blade-lift-shaft-in-one-line | moves `32073.dat` (in `42131 - bull.ldr`) to 80 -260 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [42131-1](#42131-1-blade-lift-shaft-gear-in-line) | blade-lift-shaft-gear-in-line | moves `32270.dat` (in `42131 - bull.ldr`) to 80 -300 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42121-1](#42121-1-boom-pivot-on-its-shaft) | boom-pivot-on-its-shaft | moves `42121 - arm.ldr` (in `42121 - excavator.ldr`) to 0 -87.752 -24.8 | Signed off by orchestrator (decision 424), 2026-12-23 |
 
 ### 850-1: handwheel-down
 
@@ -4825,60 +4822,18 @@ Added to the main model:
 1 16 0 20 -220 0 0 -1 0 1 0 1 0 0 42114 - torquelim.ldr
 ```
 
-### 42131-1: function-gear-onto-the-rings-shaft
+### 42121-1: boom-pivot-on-its-shaft
 
 Signed off by orchestrator (decision 424), 2026-12-23.
 
-Book 1, step 116 (page 114, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=114): the tan 20 tooth gear is already on the yellow axle that carries the red clutch gears and the driving rings, beside the 12 tooth gear of the function motor, and the red bush goes onto the neighbouring yellow axle, under the orange catch, where step 117 (page 115) adds the orange beam; step 120 (page 118) shows the same. The file has the gear and the bush exchanged, so the function motor's gear meshes with nothing.
+The file's own numbers: the boom's sub-model is turned by cos 0.296 and sin 0.955, so its pivot, 50 LDU along the boom, stands at y -40.00, on the shaft's line, but at z -23.825 + 0.296 x 50 = -9.03, where the shaft, its bearings and the knob stand at -10: two halves of one shaft drawn 0.97 LDU apart. At z -24.8 the pivot stands at -10 as well. A second sign: the axle p72 4519 through the tip p46 92696 of the boom's linear actuator stands 1.04 LDU beside the actuator's axis as drawn, and 0.06 LDU beside it after the move.
 
-In `42131 - gearbox.ldr`, the line
-
-```
-1 19 80 0 -200 0 -1 0 -1 0 0 0 0 -1 42131 - 18575.dat
-```
-
-is read with its part at 40 0 -200.
-
-### 42131-1: red-bush-onto-the-catch-shaft
-
-Signed off by orchestrator (decision 424), 2026-12-23.
-
-Book 1, step 116 (page 114, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=114): the tan 20 tooth gear is already on the yellow axle that carries the red clutch gears and the driving rings, beside the 12 tooth gear of the function motor, and the red bush goes onto the neighbouring yellow axle, under the orange catch, where step 117 (page 115) adds the orange beam; step 120 (page 118) shows the same. The file has the gear and the bush exchanged, so the function motor's gear meshes with nothing.
-
-In `42131 - gearbox.ldr`, the line
+In `42121 - excavator.ldr`, the line
 
 ```
-1 4 40 0 -200 0 1 0 1 0 0 0 0 -1 3713.dat
+1 71 0 -87.752 -23.825 1 0 0 0 0.296 0.955 0 -0.955 0.296 42121 - arm.ldr
 ```
 
-is read with its part at 80 0 -200.
-
-### 42131-1: blade-lift-shaft-in-one-line
-
-Signed off by orchestrator (decision 424), 2026-12-23.
-
-The file's own numbers: the blade lift's upright shaft is two axles 32073 end to end, the lower one at 80 -320 640 and the upper one at 79 -260 640 with its 12 tooth gear 32270 at 79 -300 640. A stiff shaft cannot have a step of 1 LDU, and it could not turn. The upper axle and its gear go to x 80. The shapes: as drawn and as moved the gear touches the same three parts, the beam 41239 and the connector 87408 by their faces and the 20 tooth gear 6589 by its teeth, and the axle touches only what it is joined to; neither is pushed into anything.
-
-In `42131 - bull.ldr`, the line
-
-```
-1 14 79 -260 640 0 0 1 -1 0 0 0 -1 0 32073.dat
-```
-
-is read with its part at 80 -260 640.
-
-### 42131-1: blade-lift-shaft-gear-in-line
-
-Signed off by orchestrator (decision 424), 2026-12-23.
-
-The file's own numbers: the blade lift's upright shaft is two axles 32073 end to end, the lower one at 80 -320 640 and the upper one at 79 -260 640 with its 12 tooth gear 32270 at 79 -300 640. A stiff shaft cannot have a step of 1 LDU, and it could not turn. The upper axle and its gear go to x 80. The shapes: as drawn and as moved the gear touches the same three parts, the beam 41239 and the connector 87408 by their faces and the 20 tooth gear 6589 by its teeth, and the axle touches only what it is joined to; neither is pushed into anything.
-
-In `42131 - bull.ldr`, the line
-
-```
-1 0 79 -300 640 0 1 0 0 0 -1 -1 0 0 32270.dat
-```
-
-is read with its part at 80 -300 640.
+is read with its part at 0 -87.752 -24.8.
 
 <!-- errata: end -->
