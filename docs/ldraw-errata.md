@@ -462,6 +462,12 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [4544-1](#4544-1-first-ramp-plate-on-its-base) | first-ramp-plate-on-its-base | moves `4315.DAT` (in `4544 - train car.ldr`) to -150 -79 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-first-ramp-tile-on-its-plate) | first-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to -160 -99 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-second-ramp-tile-on-its-plate) | second-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to 160 -99 0.1 | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [4551-1](#4551-1-rear-pantograph-shoe) | rear-pantograph-shoe | moves `2922A.DAT` (in `4551 - locomotive.ldr`) to 199.97 -273 4.01 | Proposed, not applied until signed off |
+| [4551-1](#4551-1-rear-pantograph-upper-hinge-plate) | rear-pantograph-upper-hinge-plate | moves `2923.DAT` (in `4551 - locomotive.ldr`) to 169.97 -243 0.01 | Proposed, not applied until signed off |
+| [4551-1](#4551-1-rear-pantograph-lower-hinge-plate) | rear-pantograph-lower-hinge-plate | moves `2923.DAT` (in `4551 - locomotive.ldr`) to 169.97 -235 0.01 | Proposed, not applied until signed off |
+| [4551-1](#4551-1-rear-pantograph-foot) | rear-pantograph-foot | moves `4531.DAT` (in `4551 - locomotive.ldr`) to 169.97 -239 0.01 | Proposed, not applied until signed off |
+| [4551-1](#4551-1-rear-pantograph-first-jumper-plate) | rear-pantograph-first-jumper-plate | moves `3794A.DAT` (in `4551 - locomotive.ldr`) to 159.97 -223 0.01 | Proposed, not applied until signed off |
+| [4551-1](#4551-1-rear-pantograph-second-jumper-plate) | rear-pantograph-second-jumper-plate | moves `3794A.DAT` (in `4551 - locomotive.ldr`) to 179.97 -223 0.01 | Proposed, not applied until signed off |
 | [4555-1](#4555-1-gantry-wheel-line-230-on-its-pin) | gantry-wheel-line-230-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 788 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-231-on-its-pin) | gantry-wheel-line-231-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 812 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-234-on-its-pin) | gantry-wheel-line-234-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 453 813 | Signed off by orchestrator (decision 424), 2026-12-05 |
@@ -927,6 +933,90 @@ In `4544 - train car.ldr`, the line
 ```
 
 is read with its part at 160 -99 0.1.
+
+### 4551-1: rear-pantograph-shoe
+
+Proposed, not applied until signed off.
+
+The rear pantograph of '4551 - locomotive.ldr' stands 4 LDU too high. Its front twin is built of the same parts and shows where it belongs: the front's shoe 2922a, hinge plates 2923 (two), plate 4531 and jumper plates 3794a stand at y -273, -243 and -235, -239 and -223, the rear's at -277, -247 and -239, -243 and -227, each 4 higher, while both stand on a plate 3032 at the same height, y -215. A plate is 8 high, so a jumper plate on the 3032 stands at -223, as the rear's third one (at x 199.97) does. As filed the rear's jumper plates hang 4 LDU clear of the 3032's top. Booklet page 11 (https://lego.brickinstructions.com/instructions/04000/4551/011.jpg), step 5, builds the two alike ('2x') and sets each on the roof.
+
+In `4551 - locomotive.ldr`, the line
+
+```
+1 0 199.97 -277 4.01 0 0 1 0 1 0 -1 0 0 2922A.DAT
+```
+
+is read with its part at 199.97 -273 4.01.
+
+### 4551-1: rear-pantograph-upper-hinge-plate
+
+Proposed, not applied until signed off.
+
+See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
+
+In `4551 - locomotive.ldr`, the line
+
+```
+1 0 169.97 -247 0.01 0 0 1 0 1 0 -1 0 0 2923.DAT
+```
+
+is read with its part at 169.97 -243 0.01.
+
+### 4551-1: rear-pantograph-lower-hinge-plate
+
+Proposed, not applied until signed off.
+
+See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
+
+In `4551 - locomotive.ldr`, the line
+
+```
+1 0 169.97 -239 0.01 0 0 -1 0 1 0 1 0 0 2923.DAT
+```
+
+is read with its part at 169.97 -235 0.01.
+
+### 4551-1: rear-pantograph-foot
+
+Proposed, not applied until signed off.
+
+See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
+
+In `4551 - locomotive.ldr`, the line
+
+```
+1 7 169.97 -243 0.01 1 0 0 0 1 0 0 0 1 4531.DAT
+```
+
+is read with its part at 169.97 -239 0.01.
+
+### 4551-1: rear-pantograph-first-jumper-plate
+
+Proposed, not applied until signed off.
+
+See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
+
+In `4551 - locomotive.ldr`, the line
+
+```
+1 7 159.97 -227 0.01 0 0 1 0 1 0 -1 0 0 3794A.DAT
+```
+
+is read with its part at 159.97 -223 0.01.
+
+### 4551-1: rear-pantograph-second-jumper-plate
+
+Proposed, not applied until signed off.
+
+See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
+
+In `4551 - locomotive.ldr`, the line
+
+```
+1 7 179.97 -227 0.01 0 0 1 0 1 0 -1 0 0 3794A.DAT
+```
+
+is read with its part at 179.97 -223 0.01.
 
 ### 4555-1: gantry-wheel-line-230-on-its-pin
 
