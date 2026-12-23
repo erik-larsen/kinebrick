@@ -256,6 +256,9 @@ const QUIET_LEAST = 1e-4;
 // closeQuietly), and how much further than the usual closing that may leave them.
 const QUIET_CLOSE = 1000;
 const QUIET_GAP = 1.5;
+// How far closing the loops must have moved a body the step left still, against the frame (LDU, or its axes'
+// parts), for them to be closed again with those bodies held (see closeQuietly).
+const QUIET_STIRRED = 1e-8;
 const PLAY = 0.1;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
@@ -5149,7 +5152,11 @@ export class Kinematics {
   // up to 0.002 LDU, so every shaft in the truck stood that far out of line with its holes. The winch's
   // own motion was then allowed or not by the last digits; where it wasn't, the truck rolled 1,585 LDU
   // for each radian of the winch instead, or the winch stopped (December 2026).
+  // Not where closing as usual stirred none of them (QUIET_STIRRED): the 42100 Excavator's bucket motor
+  // turns on play, with 262 of its 388 bodies still, and closing moved none by more than 6e-10 LDU; closing
+  // again took a quarter of each step's time.
   private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
+    if (!this.stirred(moved)) return gap;
     const usual = this.snapshot();
     // How far closing has turned any joint from where the step left it.
     const strayed = () => this.jointAngles.reduce((most, a, k) => Math.max(most, Math.abs(a - moved.jointAngles[k])), 0);
@@ -5165,6 +5172,20 @@ export class Kinematics {
     }
     this.restore(usual);
     return gap;
+  }
+
+  // Whether closing the loops moved a body the step left still (closingStill), from where the step left them.
+  private stirred(moved: KinematicsState): boolean {
+    const at = () => {
+      const frame = this.poses[0].clone().invert();
+      return this.closingStill.map((b) => frame.clone().multiply(this.poses[b]).elements);
+    };
+    const usual = this.snapshot();
+    const now = at();
+    this.restore(moved);
+    const was = at();
+    this.restore(usual);
+    return now.some((e, i) => e.some((x, k) => Math.abs(x - was[i][k]) > QUIET_STIRRED));
   }
 
   private closeLoopsHeld(keep: number): number {
