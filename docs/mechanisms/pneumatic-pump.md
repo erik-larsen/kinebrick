@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | hand | 1984, [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator) | 5 |
-| compressor | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 2 |
+| compressor | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 2 |
 
 ## Sets
 
@@ -40,7 +40,7 @@ Each detail by the set it first appears in.
 
 - *hand:* The hand pump: pushing the black knob down blows air through the valves, and its spring pushes it back up. (skipped)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - *compressor:* The 9V motor, switched at the battery box on the cab roof, runs the compressor: a rubber band from the motor turns a pulley on a crank, and the crank works a small pump on its pivot, feeding air to the four valves. (works)
 

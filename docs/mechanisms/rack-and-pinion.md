@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 | bucket | 1979, [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer) | 1 |
 | tipping body | 1981, [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck) | 1 |
 | hitch | 1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor) | 1 |
-| slewing | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 1 |
+| slewing | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
 | mast | 2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1) | 2 |
 | inner boom | 2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1) | 1 |
 | outriggers | 2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) | 2 |
@@ -80,7 +80,7 @@ Each detail by the set it first appears in.
 
 - *telescopic boom:* The handwheel at the boom's pivot, on the right, extends and retracts the boom's grey inner section: a worm at the pivot drives two 8-tooth gears and a shaft with a universal joint along the boom to bevel gears at its tip, which drive the rack under the grey section. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - *slewing:* The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (works)
 

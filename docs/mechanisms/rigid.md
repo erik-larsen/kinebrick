@@ -4,14 +4,14 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 11 works, 7 no, 1 skipped, 1 not checked.
+Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 14 works, 2 no, 1 skipped, 1 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 3 of 9 | 4 of 18 | 8 of 32 | 1 of 23 | 2 of 83 | 2 of 21 |
-| Functions | 3 | 4 | 8 | 1 | 2 | 2 |
+| Sets | 3 of 9 | 4 of 18 | 7 of 32 | 1 of 23 | 1 of 83 | 2 of 21 |
+| Functions | 3 | 4 | 7 | 1 | 1 | 2 |
 
 ## Details
 
@@ -20,7 +20,6 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | boom | 2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck) | 1 |
-| track unit | 2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1) | 1 |
 | hulls | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
 | bucket | 2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator) | 1 |
 
@@ -48,11 +47,11 @@ Each detail by the set it first appears in.
 
 **1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
 
-- The cab frame, its sloping front legs, the bonnet and the exhaust stack stay rigid on the chassis. (no)
+- The cab frame and its sloping front legs stay rigid on the chassis. (works)
 
 **1983, [8841 Dune Buggy / Desert Racer](https://erik-larsen.github.io/kinebrick/?model=8841-Dune%20Buggy)**
 
-- The roll cage, the seat and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (no)
+- The roll cage, the seat's base and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (works)
 
 **1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
 
@@ -78,13 +77,9 @@ Each detail by the set it first appears in.
 
 - The stick is held at a fixed angle to the boom: it pivots on the boom-tip axle, and a pair of half-beams pinned to the boom and to the stick's last hole locks it there. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
-- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (no)
-
-**1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1)**
-
-- The stick is held on two axles between the hand's two yellow liftarms, so it stays fixed to the arm. (no)
+- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (works)
 
 **2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1)**
 
@@ -93,10 +88,6 @@ Each detail by the set it first appears in.
 **2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
 - *boom:* The red boom is fixed to the back of the frame; it doesn't luff or slew. (works)
-
-**2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1)**
-
-- *track unit:* The track unit is pinned to the body at two places and doesn't pivot. (no)
 
 **2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
 

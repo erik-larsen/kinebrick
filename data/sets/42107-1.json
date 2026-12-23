@@ -52,10 +52,7 @@
           "p192 2851",
           "p193 2851"
         ],
-        "stays": [
-          "p379 88516"
-        ],
-        "note": "needs the gear lever in 1 or 2 first; how far to turn it isn't known, so there's no `first` yet. In neutral the rear wheel and output shaft turn but the engine stays still"
+        "note": "In neutral the rear wheel and output shaft turn but the engine stays still, so the first step puts the ring p127 18947 into a gear. The front wheel p379 88516 is not named as still: turned by the rear wheel, the motorcycle rolls over the floor and the front wheel rolls with it."
       },
       {
         "does": "The rear wheel rides on the swing arm, which pivots on the gearbox's output shaft; the shock absorber between the swing arm's linkage and the frame lets the rear wheel rise and fall.",
@@ -162,13 +159,13 @@
     ]
   },
   "generated": {
-    "commit": "f646a834e",
+    "commit": "9dfba8c17",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 11,
+    "seconds": 13,
     "counts": {
-      "works": 6,
-      "partly": 2,
+      "works": 7,
+      "partly": 1,
       "not checked": 1
     },
     "loose": [
@@ -258,18 +255,15 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "moved": [
-          "p379 88516"
         ],
         "rates": [
           {
@@ -300,10 +294,6 @@
             "p193 2851": [
               0,
               12.1
-            ],
-            "p379 88516": [
-              1,
-              0.0861
             ]
           }
         ],
@@ -339,12 +329,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "stay-chosen",
-        "detail": "p379 88516",
-        "seconds": 3.1
+        "seconds": 4.1
       },
       {
         "result": "works",
@@ -533,7 +518,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.9
+        "seconds": 1
       },
       {
         "result": "works",
@@ -593,7 +578,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -630,7 +615,7 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -710,20 +695,20 @@
             0.38
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.6
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 769,
+    "peak": 490,
     "replay": {
       "code": "f728e637b8f07ecc3d3586655a5237fd94566e4836137a13236dc823767e91c4",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6fc0845f6601361b72712fd0d1c3b48d59547cb2ab5fbdc1151aad88d8f445d5"
+      "readings": "71eca53d07f0b45a81ddc6f65516d8ea67eba4087ce967176efad98b3a35c845"
     }
   }
 }

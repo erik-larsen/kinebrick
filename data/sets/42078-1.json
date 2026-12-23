@@ -93,13 +93,20 @@
         "note": "unsure the arrow means the doors; it may mean the side fairing below them"
       },
       {
-        "does": "The fifth wheel at the back of the tractor slides forward and back.",
+        "does": "The fifth wheel's latch locks the trailer's king pin: a bar across the tractor, behind the plate, slides sideways by one stud, and an axle on it passes behind the king pin.",
         "mechanisms": [
-          "slide: fifth wheel"
+          "slide: king pin latch"
         ],
-        "source": "inferred: page 421 (top left photo) draws a long arrow along the tractor's rear frame beside the fifth wheel plate",
-        "control": "p17 32278",
-        "note": "unsure which part slides, or whether the arrow only shows where the trailer hooks on. Does not work today: the plate is read as turning on a hinge, not as sliding"
+        "source": "book: page 24 (steps 39 and 40, the latch open and closed with a padlock; https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6230125.pdf#page=24) and page 421 (the arrow runs across the truck; https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6230125.pdf#page=421)",
+        "control": "p140 55013",
+        "moves": [
+          "p136 4519",
+          "p144 2736"
+        ],
+        "stays": [
+          "p126 32526"
+        ],
+        "note": "Does not work today: the bar p140 stands in the axle hole of p130 74695 and is read as fixed in it, and two axles of the bar cross it."
       },
       {
         "does": "The trailer swings on its king pin behind the tractor.",
@@ -225,13 +232,14 @@
     ]
   },
   "generated": {
-    "commit": "f646a834e",
+    "commit": "a81ef270d",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 435,
+    "seconds": 499,
     "counts": {
       "works": 9,
-      "partly": 4
+      "partly": 3,
+      "no": 1
     },
     "loose": [
       "p1258 3710",
@@ -364,8 +372,8 @@
             "for": "p1146 18575"
           }
         ],
-        "seconds": 20.1,
-        "peak": 1083
+        "seconds": 21.7,
+        "peak": 1123
       },
       {
         "result": "works",
@@ -434,8 +442,8 @@
             ]
           ]
         ],
-        "seconds": 14.2,
-        "peak": 855
+        "seconds": 15,
+        "peak": 982
       },
       {
         "result": "works",
@@ -501,8 +509,8 @@
           [],
           []
         ],
-        "seconds": 26.6,
-        "peak": 901
+        "seconds": 26.5,
+        "peak": 889
       },
       {
         "result": "partly",
@@ -585,8 +593,8 @@
               0.03
             ]
           ],
-          "seconds": 3.2,
-          "peak": 813
+          "seconds": 2.3,
+          "peak": 794
         }
       },
       {
@@ -708,19 +716,36 @@
             "for": "p889 32524"
           }
         ],
-        "seconds": 16.2,
-        "peak": 1248
+        "seconds": 16.6,
+        "peak": 1231
       },
       {
-        "result": "partly",
+        "result": "no",
         "turned": [
           [
-            0.03,
-            -0.03
+            0,
+            0
           ]
         ],
+        "still": [
+          "p136 4519",
+          "p144 2736"
+        ],
         "rates": [
-          {}
+          {
+            "p136 4519": [
+              0,
+              0
+            ],
+            "p144 2736": [
+              0,
+              0
+            ],
+            "p126 32526": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -748,17 +773,27 @@
         ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "no motion",
+            "no motion"
           ]
         ],
+        "freed": 2,
         "judged": [
           0
         ],
         "cause": "control-jammed",
-        "onPlay": 0.13,
-        "seconds": 6,
-        "peak": 947
+        "freedFor": [
+          {
+            "pin": "p145 2780",
+            "for": "p136 4519"
+          },
+          {
+            "pin": "p146 2780",
+            "for": "p136 4519"
+          }
+        ],
+        "seconds": 87.3,
+        "peak": 734
       },
       {
         "result": "works",
@@ -828,8 +863,8 @@
             0.63
           ]
         ],
-        "seconds": 7,
-        "peak": 914
+        "seconds": 6.8,
+        "peak": 892
       },
       {
         "result": "works",
@@ -899,8 +934,8 @@
             0.63
           ]
         ],
-        "seconds": 7.1,
-        "peak": 876
+        "seconds": 7.2,
+        "peak": 877
       },
       {
         "result": "partly",
@@ -977,8 +1012,8 @@
           "p1933 62520": 0.39,
           "p2161 62520": 0.39
         },
-        "seconds": 8.7,
-        "peak": 1027
+        "seconds": 9.8,
+        "peak": 991
       },
       {
         "result": "partly",
@@ -1051,8 +1086,8 @@
         ],
         "cause": "not-driven",
         "detail": "p1980 92696",
-        "seconds": 7.5,
-        "peak": 1021
+        "seconds": 7.8,
+        "peak": 1009
       },
       {
         "result": "works",
@@ -1177,8 +1212,8 @@
             "for": "p2051 18942"
           }
         ],
-        "seconds": 35.7,
-        "peak": 1608
+        "seconds": 34.5,
+        "peak": 1658
       },
       {
         "result": "works",
@@ -1339,8 +1374,8 @@
             "for": "p2665 64782"
           }
         ],
-        "seconds": 165.4,
-        "peak": 2049
+        "seconds": 159.2,
+        "peak": 1930
       },
       {
         "result": "works",
@@ -1458,8 +1493,8 @@
           [],
           []
         ],
-        "seconds": 63.8,
-        "peak": 890
+        "seconds": 53.3,
+        "peak": 963
       }
     ],
     "replay": {
@@ -1467,7 +1502,7 @@
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "5fac441c3864d51f87591317e375651fdaa9bfa4d9729f2f481d38c819118f73",
       "plan": "functions",
-      "readings": "cff3c60558cee4950627c3cf9344650464dede24a305477fdd4faf46ec4da4ed"
+      "readings": "928a5c79c9a5f13599101e5cacf59ab8d638718f1dffb40339925bd0a81f1ccb"
     }
   }
 }

@@ -4,14 +4,14 @@ A part of the model lifts off or unclips by hand, to show or reach what's undern
 
 First appears in 2017, in [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1): The hatch on the foredeck, in front of the bridge, sits on two upright pins and lifts off; it has no hinge.
 
-Used in 3 of the 186 surveyed sets, by 3 functions. Kinebrick: 2 skipped, 1 not checked.
+Used in 4 of the 186 surveyed sets, by 4 functions. Kinebrick: 3 skipped, 1 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 0 of 9 | 0 of 18 | 0 of 32 | 0 of 23 | 2 of 83 | 1 of 21 |
-| Functions | 0 | 0 | 0 | 0 | 2 | 1 |
+| Sets | 0 of 9 | 0 of 18 | 0 of 32 | 0 of 23 | 2 of 83 | 2 of 21 |
+| Functions | 0 | 0 | 0 | 0 | 2 | 2 |
 
 ## Details
 
@@ -22,6 +22,7 @@ Each detail by the set it first appears in.
 | hatch | 2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) | 1 |
 | roof rack | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
 | fairings | 2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1) | 1 |
+| engine cover | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 
 ## Sets
 
@@ -36,6 +37,10 @@ Each detail by the set it first appears in.
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 
 - *fairings:* The side fairings come off to show the engine and gearbox. (not checked)
+
+**2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
+
+- *engine cover:* The engine cover behind the cabin lifts off to show the V12. (skipped)
 
 ---
 
