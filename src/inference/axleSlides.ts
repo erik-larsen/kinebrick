@@ -41,6 +41,10 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
     }
   }
   const near = cylindersNear(cyls);
+  // The hinges made slides below. Each still turns its part across another axle, so it still counts as
+  // the hinge a linkage swings that part on (see linked), whichever axle comes first in the model: the
+  // 8855 Prop Plane's elevator rod, whose hinge had become a slide on an axle before it, was held fast.
+  const made = new Set<Connection>();
   for (const axle of cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle')) {
     const length = axle.secs.reduce((sum, sec) => sum + sec.length, 0);
     const at = (p: Vector3) => new Vector3().subVectors(p, axle.start).dot(axle.dir);
@@ -76,7 +80,7 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
     };
     const linked = (part: number) =>
       (byBody.get(bodyOf[part]) ?? []).some((c) => {
-        if (c.kind !== 'revolute') return false;
+        if (c.kind !== 'revolute' && !made.has(c)) return false;
         const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
         const other = a === bodyOf[part] ? b : b === bodyOf[part] ? a : -1;
         const across = new Vector3().subVectors(c.to, c.from).normalize().cross(axle.dir).length() > 0.5;
@@ -161,6 +165,7 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
         // How far the axle may slide against the part, along from -> to.
         const way = new Vector3().subVectors(c.to, c.from).dot(axle.dir) >= 0 ? 1 : -1;
         const room: [number, number] = a === shaft ? [-above, below] : [-below, above];
+        made.add(c);
         c.kind = 'slide';
         c.turns = true;
         // Held where it is built, as a shock absorber's spring holds its slide (see
