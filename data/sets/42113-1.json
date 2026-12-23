@@ -148,13 +148,14 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "ac462f4c3",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 142,
+    "date": "2026-12-23",
+    "seconds": 74,
     "counts": {
       "works": 2,
-      "partly": 5,
+      "partly": 4,
+      "skipped": 1,
       "no": 1
     },
     "loose": [
@@ -200,7 +201,7 @@
             ]
           ]
         ],
-        "seconds": 3.8
+        "seconds": 3.2
       },
       {
         "result": "partly",
@@ -255,7 +256,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1729 57585",
-        "seconds": 5.1
+        "seconds": 4.6
       },
       {
         "result": "partly",
@@ -388,7 +389,7 @@
         ],
         "cause": "not-driven",
         "detail": "p882 92693c01",
-        "seconds": 22.6
+        "seconds": 21.6
       },
       {
         "result": "partly",
@@ -448,7 +449,7 @@
         ],
         "cause": "not-driven",
         "detail": "p974 92693c01",
-        "seconds": 3.2
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -618,164 +619,11 @@
           [],
           []
         ],
-        "seconds": 19.7
+        "seconds": 16.5
       },
       {
-        "result": "partly",
-        "turned": [
-          [
-            0.36,
-            -0.03
-          ],
-          [
-            0.03,
-            -0.11
-          ]
-        ],
-        "still": [
-          "p1760 42113 - 65422 against p1742 6536",
-          "p1794 42113 - 65422 against p1776 6536"
-        ],
-        "rates": [
-          {
-            "p1760 42113 - 65422 against p1742 6536": [
-              4.68e-7,
-              4.06e-12
-            ],
-            "p1794 42113 - 65422 against p1776 6536": [
-              0,
-              0
-            ],
-            "p1729 57585 against p1305 27940": [
-              0,
-              0
-            ],
-            "p1763 57585 against p1439 27940": [
-              0,
-              0
-            ]
-          },
-          {
-            "p1760 42113 - 65422 against p1742 6536": [
-              0,
-              0
-            ],
-            "p1794 42113 - 65422 against p1776 6536": [
-              3.8e-7,
-              2.28e-12
-            ],
-            "p1729 57585 against p1305 27940": [
-              0,
-              0
-            ],
-            "p1763 57585 against p1439 27940": [
-              0,
-              1.28e-13
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true,
-          true
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          1
-        ],
-        "cause": "control-jammed",
-        "collisionStops": [
-          [
-            0,
-            1,
-            1760,
-            1805,
-            0.36,
-            0.36
-          ],
-          [
-            0,
-            -1,
-            1734,
-            1743,
-            0.03,
-            0.03
-          ],
-          [
-            1,
-            1,
-            1768,
-            1777,
-            0.03,
-            0.03
-          ],
-          [
-            1,
-            -1,
-            1777,
-            1801,
-            0.11,
-            0.11
-          ]
-        ],
-        "seconds": 52.6
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "no",
@@ -825,16 +673,16 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 29.7
+        "seconds": 21
       }
     ],
-    "peak": 1077,
+    "peak": 1062,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "37663d4389a07604bef1d4138ce6aaf12c9cc73be4d9b1b235f4ed7a0d77b93d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c8d6bedd4c0d0e264b883301e86b7df5ffd1988754417ad2f23bb1bba89a6590"
+      "readings": "d4d8b3377fd31360f998463966675955cc9d4829455ac001b54bbeddf72f5540"
     }
   }
 }
