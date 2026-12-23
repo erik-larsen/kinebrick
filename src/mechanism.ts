@@ -582,6 +582,14 @@ export function libraryName(name: string, table: ConnectionTable): string {
 // were structure (see frameRoles in buildMechanism).
 const AXLES_COUNTED_AS_STRUCTURE = new Set(['3737.dat', '23948.dat', '50450.dat', '50451.dat', '60485.dat', '44294.dat', '24316.dat', '87083.dat', '15462.dat', '55013.dat', '59426.dat', '6587.dat']);
 
+// Parts that are a train's or a figure's only on a train layout, and that Technic models use for
+// something else: the 50254 Train Wheel Small, eight of which are the rollers of the 42082 Rough
+// Terrain Crane's turntable, and a figure's tools, which Technic models carry, or build with, with
+// no figure to hold them (the 42082's mallet and spanner, the 42060's shovel and broom, the 8841's
+// torches). Where the model has no track they are structure, and the tread data/corrections.ldr
+// gives the 50254 is left out.
+const ON_TRACK_ONLY = new Set(['50254.dat', '3836.dat', '3837.dat', '3959.dat', '4006.dat', '4349.dat', '4522.dat', '98368.dat']);
+
 // For a probe: told each gear with pins that would be a pin wheel but for its drive reaching no
 // selector (see findPinWheels). Not used by the reading itself.
 let crankSeen: ((gear: Gear) => void) | undefined;
@@ -623,6 +631,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // A printed part (3626bp01, 973p19) has its plain part's role (3626b, 973).
   const plain = (name: string) => name.replace(/(?:p[0-9a-z]+|pb[0-9a-z]+)\.dat$/, '.dat');
   const roles = parts.map((p) => (p.path ? 'path' : roleList[p.name] ?? roleList[plain(p.name)] ?? (table.stickers?.includes(p.name) ? 'decoration' : 'structure')));
+  const offTrack = new Set(roles.includes('rail') ? [] : parts.flatMap((p, i) => (!p.path && ON_TRACK_ONLY.has(p.name) ? [i] : [])));
+  for (const i of offTrack) roles[i] = 'structure';
   // The roles the frame is chosen by (see groupIntoBodies): these axles count there as the
   // structure they were read as before they were given the role "axle", and the axles that
   // had it already don't. It is not principled: it is there only so that naming an axle does
@@ -635,7 +645,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   for (const i of springPumps(parts)) roles[i] = 'air pump';
   const frameRoles = roles.map((r, i) => ((r === 'axle' && AXLES_COUNTED_AS_STRUCTURE.has(plain(parts[i].name).replace(/^.* - /, ''))) || r === 'changeover catch' || AIR_STRUCTURE.has(r) ? 'structure' : r));
   // A part an erratum removed isn't there: no connection points, and never loose.
-  const cyls = worldCylinders(parts, table).filter((c) => roles[c.part] !== 'path' && !parts[c.part].removed);
+  const cyls = worldCylinders(parts, table).filter((c) => roles[c.part] !== 'path' && !parts[c.part].removed && !(offTrack.has(c.part) && c.secs.some((s) => s.shape === 'W')));
   // A motor's output, its axle hole or (on the old motors) axle stub, turns in the motor: an axle
   // in it turns, rather than being fixed to the motor and whatever the motor is built into.
   // Before findConnections, which reads it.
