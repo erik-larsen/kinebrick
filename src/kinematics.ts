@@ -6622,8 +6622,8 @@ export class Kinematics {
       const loosened = this.drag.loosened;
       refused = false;
       const state = this.stepState();
-      // Nor are the friction pins held for a motion on play (see gripsOnPlay) spent on a trial here:
-      // what a trial holds goes with its own set.
+      // The trials here ask what moves with nothing held, so they hold no friction pins for a motion on
+      // play either (see gripsOnPlay); what the drag has done of that is put back after each.
       const grips = this.drag.gripsOnPlay;
       const held = [...this.drag.heldJoints];
       const holdAgain = () => {
@@ -6633,6 +6633,7 @@ export class Kinematics {
         this.aheadKept = null;
       };
       this.drag.heldJoints = new Set();
+      this.drag.gripsOnPlay = true;
       this.lastSearch = null;
       const m = this.jointMotion(joint);
       this.restoreStepState(state);
@@ -6654,6 +6655,7 @@ export class Kinematics {
         let was = rel();
         const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
         this.drag.heldJoints = new Set();
+        this.drag.gripsOnPlay = true;
         this.deadPoint = null;
         let went = this.turnJointGuarded(joint, step, asked, maxStep);
         let now = rel();
@@ -6666,7 +6668,7 @@ export class Kinematics {
         const far = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
         if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12) {
           this.restoreStepState(this.drag.begun);
-          this.drag.gripsOnPlay = grips;
+          this.drag.gripsOnPlay = true;
           this.drag.heldJoints = new Set();
           this.lastSearch = null;
           this.deadPoint = null;
@@ -8262,6 +8264,8 @@ export class Kinematics {
     if (this.scrubTried?.drag === this.drag && this.scrubTried.key === key) return motion;
     this.scrubTried = { drag: this.drag, key };
     const kept = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    // Friction pins that a trial holds for a motion on play go with the trial's own set (see gripsOnPlay).
+    const grips = this.drag.gripsOnPlay;
     this.drag.heldJoints = new Set();
     this.syncHeldColumns();
     const free = this.jointMotionWhole(joint, play);
@@ -8275,12 +8279,14 @@ export class Kinematics {
     // so the way back (3.82 degrees, where it comes back to 0 with the rule off).
     for (const j of moved.length > 1 ? [...moved] : []) {
       const trial = moved.filter((x) => x !== j);
+      this.drag.gripsOnPlay = grips;
       this.drag.heldJoints = new Set([...held].filter((x) => !trial.includes(x)));
       this.syncHeldColumns();
       const m = this.jointMotionWhole(joint, play);
       if (m && this.scrubNeeded === null && Math.abs(this.anyJointRate(m, joint)) > 0) moved = trial;
     }
     this.drag.heldJoints = new Set([...held].filter((j) => !moved.includes(j)));
+    this.drag.gripsOnPlay = grips;
     this.syncHeldColumns();
     if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: a held step scrubs ${kept[0]}; ${moved.length ? `let go ${moved.join(' ')}` : 'the free step scrubs too, nothing let go'}`);
     if (!moved.length) {
@@ -8739,25 +8745,25 @@ export class Kinematics {
     // (see closeLoops). The motion on play is the one that opens the loops least, whatever it turns:
     // the 42040's joystick, tilted sideways for the ailerons, turned the friction pin (p331) in the
     // elevators' linkage as well, though the loops open as little with it held, and the elevators
-    // came back 2 LDU out. Where no motion goes with all of them held, those that the motion on play
-    // doesn't turn are held still. What is held goes on to the next drag of the same control (see
+    // came back 2 LDU out. What is held goes on to the next drag of the same control (see
     // lastFreeChoice), whose exact steps begin with it. A push on play doesn't come through here, and
-    // knows no friction.
-    let grips: number[] = [];
-    if (!this.drag.gripsOnPlay) {
+    // knows no friction; and with the free-parts rule off, a pin that costs scrub stays held (see
+    // letGoForScrub). Not in a call that has just chosen the rule's holds, whose basis was made before
+    // them: it is made again after (see jointMotionAll), and the pins are held then.
+    if (this.options.loopPlay && !heldHere && !this.drag.gripsOnPlay) {
       this.drag.gripsOnPlay = true;
-      grips = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
-      if (grips.length) {
+      const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
+      if (pins.length) {
         const scrub = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
         const gripped = this.gripped;
-        for (const j of grips) this.drag.heldJoints.add(j);
+        for (const j of pins) this.drag.heldJoints.add(j);
         this.syncHeldColumns();
         const held = this.jointMotionNearOrigin(joint, play);
         if (held) return held;
         // What the search with them held found of scrub and grip isn't this one's.
         [this.scrubNeeded, this.leastScrub, this.slipRows] = scrub;
         this.gripped = gripped;
-        for (const j of grips) this.drag.heldJoints.delete(j);
+        for (const j of pins) this.drag.heldJoints.delete(j);
         this.syncHeldColumns();
       }
     }
@@ -8765,14 +8771,7 @@ export class Kinematics {
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
-    if (!played) return null;
-    const motion = fromBasis(played, basis);
-    if (grips.length) {
-      const c = Math.abs(this.anyJointRate(motion, joint));
-      for (const j of grips) if (Math.abs(this.anyJointRate(motion, j)) <= 1e-6 * c) this.drag.heldJoints.add(j);
-      this.syncHeldColumns();
-    }
-    return motion;
+    return played ? fromBasis(played, basis) : null;
   }
 
   // The stiff turning joints (friction pins, clips, click hinges) but those between the two bodies `joint` joins.
