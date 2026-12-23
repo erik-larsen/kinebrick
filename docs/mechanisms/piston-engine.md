@@ -4,7 +4,7 @@ A crankshaft runs pistons up and down in their cylinders, a model engine. (Engin
 
 First appears in 1978, in [854 Go-Kart](https://erik-larsen.github.io/kinebrick/?model=854-Go%20Kart) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The rear wheels work the engine as the kart rolls: the 24-tooth gear on the right rear axle drives an 8-tooth gear on a short axle, and two 24-tooth gears face to face with an axle 4 through their outer holes make a crankshaft, whose connecting rod pumps the piston up and down in the engine block behind the seat.
 
-Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 65 works, 5 partly, 1 skipped.
+Used in 65 of the 186 surveyed sets, by 71 functions. Kinebrick: 67 works, 3 partly, 1 skipped.
 
 ## By decade
 
@@ -29,7 +29,7 @@ Each detail by the set it first appears in.
 | V4 | 1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car) | 4 |
 | V2 | 1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1) | 1 |
 | flat twin | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
-| 6 cylinders | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 3 |
+| 6 cylinders | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 3 |
 | V8 | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 15 |
 | inline 4 | 2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader) | 2 |
 | flat 6 | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 2 |
@@ -97,7 +97,7 @@ Each detail by the set it first appears in.
 
 - *flat twin:* The propeller turns the flat-twin engine in the nose: its shaft is the crankshaft, and two connecting rods push the two pistons in and out of the white cylinders on either side. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - *6 cylinders:* Rolling the truck runs the six-piston engine in the nose: both rear axles have differentials, joined by a short shaft, and a propeller shaft with two universal joints runs forward to gears under the cab (8, 24 and 8 teeth), whose wedge-belt wheel drives the engine's crankshaft by a rubber band. (works)
 
@@ -142,7 +142,7 @@ Each detail by the set it first appears in.
 
 - *V8:* The V8 engine turns as the truck rolls: the two rear axles drive the long shaft along the chassis through a differential, and it turns the crankshaft in front, moving the eight pistons up and down. (works)
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - *V4:* Rolling the car turns the V4 engine: the rear wheels drive the differential, a shaft with a universal joint carries the drive forward under the seats, and its gear turns the crankshaft through an idler gear, so the four yellow pistons pump up and down. (works)
 
@@ -222,7 +222,7 @@ Each detail by the set it first appears in.
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
-- *flat 6:* Pushed along in gear, the rear wheels run the flat six engine: half shafts with constant velocity joints take the turn from the rear wheels to the differential, the gearbox turns it, and a 16 tooth gear on the gearbox's output shaft turns the crankshaft, so the six pistons run in and out of their two banks. (partly)
+- *flat 6:* Pushed along in gear, the rear wheels run the flat six engine: half shafts with constant velocity joints take the turn from the rear wheels to the differential, the gearbox turns it, and a 16 tooth gear on the gearbox's output shaft turns the crankshaft, so the six pistons run in and out of their two banks. (works)
 
 **2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
 
@@ -282,7 +282,7 @@ Each detail by the set it first appears in.
 
 **2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1)**
 
-- *V4:* In first or second gear, turning the rear wheel runs the V4 engine: the chain from the rear sprocket drives the output shaft at the swing arm's pivot, which drives the gearbox and then the crankshaft, pumping the four pistons up and down. Second gear turns the engine at a different speed from first. (partly)
+- *V4:* In first or second gear, turning the rear wheel runs the V4 engine: the chain from the rear sprocket drives the output shaft at the swing arm's pivot, which drives the gearbox and then the crankshaft, pumping the four pistons up and down. Second gear turns the engine at a different speed from first. (works)
 
 **2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
 

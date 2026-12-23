@@ -116,16 +116,17 @@
     ]
   },
   "generated": {
-    "commit": "b40067cfb",
+    "commit": "9dfba8c17",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 1,
+    "date": "2026-12-23",
+    "seconds": 4,
     "counts": {
-      "no": 2,
+      "no": 1,
       "partly": 2,
-      "not back": 1,
+      "not back": 2,
       "torn": 1,
-      "works": 2
+      "works": 3,
+      "free-turned": 1
     },
     "loose": [],
     "standing": [
@@ -234,7 +235,7 @@
             0
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -254,7 +255,7 @@
         "rates": [
           {
             "p11 15459 against p8 15459": [
-              1.4e-7,
+              0,
               40
             ],
             "p12 15460": [
@@ -263,7 +264,7 @@
             ],
             "p13 15460": [
               0.0509,
-              1.96e-13
+              1.06e-13
             ]
           },
           {
@@ -273,7 +274,7 @@
             ],
             "p12 15460": [
               0.0509,
-              1.04e-13
+              8.85e-14
             ],
             "p13 15460": [
               0.0719,
@@ -358,7 +359,7 @@
         ],
         "cause": "not-driven",
         "detail": "p11 15459 against p8 15459",
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -405,7 +406,7 @@
         ],
         "cause": "not-back-sprung",
         "detail": "p182 32062",
-        "seconds": 0.2
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -515,7 +516,7 @@
             0.47
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -633,32 +634,87 @@
           [],
           []
         ],
-        "seconds": 0.3
+        "seconds": 0.9
       },
       {
-        "result": "no",
-        "moved": [
-          "p51 32009",
-          "p0 14720"
+        "result": "works",
+        "turned": [
+          [
+            0.39,
+            -1.31
+          ]
         ],
-        "why": [
-          "p51 32009 pushed +y moved 19.99 LDU",
-          "p51 32009 pushed -y moved 19.99 LDU",
-          "p0 14720 pushed +y moved 19.99 LDU",
-          "p0 14720 pushed -y moved 19.99 LDU"
+        "rates": [
+          {
+            "p0 14720 against p95 41239": [
+              1,
+              237
+            ]
+          }
         ],
-        "cause": "rigid-moves",
-        "detail": "p51 32009",
-        "seconds": 0.2
+        "back": [
+          [
+            [
+              6.61,
+              5.25
+            ],
+            [
+              0.9,
+              0.72
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              6.61,
+              5.25
+            ],
+            [
+              0.9,
+              0.72
+            ]
+          ]
+        ],
+        "freeTurned": true,
+        "strayed": [
+          "p182 32062",
+          "p173 32062"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            82,
+            109,
+            0.39,
+            0.39
+          ],
+          [
+            0,
+            -1,
+            71,
+            95,
+            1.31,
+            1.31
+          ]
+        ],
+        "seconds": 0.3
       }
     ],
-    "peak": 361,
+    "peak": 345,
     "replay": {
-      "code": "a9b2c7b261c8693fd29778e0fbdb086c751428bf9ea2d6acbbaea8345ddd5477",
+      "code": "f728e637b8f07ecc3d3586655a5237fd94566e4836137a13236dc823767e91c4",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0b64fd871400dbfcc6e52878e0652466d7604f93e9ef625e9ebebeba8f89af5c"
+      "readings": "1cd300059364fcbc7ac4ba75a2176f9dc10a54a7f1c453c6ca6a469c437ac6d5"
     }
   }
 }

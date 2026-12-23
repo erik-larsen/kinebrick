@@ -149,15 +149,14 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "9dfba8c17",
     "freeParts": "wheels",
     "date": "2026-12-23",
     "seconds": 14,
     "counts": {
       "partly": 1,
-      "works": 4,
-      "skipped": 1,
-      "no": 1
+      "works": 6,
+      "skipped": 1
     },
     "loose": [
       "p307 3020",
@@ -489,7 +488,7 @@
             0.6
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -555,38 +554,82 @@
           [],
           []
         ],
-        "seconds": 4.6
+        "seconds": 4.8
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "no",
-        "moved": [
-          "p564 3666",
-          "p348 3705"
+        "result": "works",
+        "seconds": 1.8
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0,
+            -1.5
+          ]
         ],
-        "why": [
-          "p564 3666 pushed +y moved 4.07 LDU",
-          "p564 3666 pushed -y moved 20.11 LDU",
-          "p564 3666 pushed +z moved 3.71 LDU",
-          "p564 3666 pushed -z moved 11.59 LDU",
-          "p348 3705 pushed -y moved 20.02 LDU",
-          "p348 3705 pushed -z moved 2.98 LDU"
+        "rates": [
+          {
+            "p482 3703": [
+              0,
+              0
+            ]
+          }
         ],
-        "cause": "rigid-moves",
-        "detail": "p564 3666",
-        "seconds": 2.8
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            454,
+            564,
+            0,
+            0
+          ]
+        ],
+        "seconds": 0.4
       }
     ],
-    "peak": 424,
+    "peak": 502,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "f728e637b8f07ecc3d3586655a5237fd94566e4836137a13236dc823767e91c4",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3afbb2a287b4d903ecb7b5c8040803f9976d9239ae1278a245fa835c6da1f6a6"
+      "readings": "2a221cddf16c986668e1b0cec6486f03ab09b40aa20e99ea3f8a14dcb4332141"
     }
   }
 }

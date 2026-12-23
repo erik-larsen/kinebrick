@@ -136,7 +136,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 

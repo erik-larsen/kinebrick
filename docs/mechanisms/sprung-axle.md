@@ -2,7 +2,7 @@
 
 A rigid axle hung on shock absorbers and links, free to tilt and rise. (Suspension.)
 
-First appears in 2011, in [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1): The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm, and moves up and down, steering as it goes; the rear axle sits on two shock absorbers.
+First appears in 2011, in [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser): The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm, and moves up and down, steering as it goes; the rear axle sits on two shock absorbers.
 
 Used in 6 of the 186 surveyed sets, by 6 functions. Kinebrick: 2 works, 1 partly, 1 no, 2 skipped.
 
@@ -23,7 +23,7 @@ Each detail by the set it first appears in.
 
 ## Sets
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm, and moves up and down, steering as it goes; the rear axle sits on two shock absorbers. (works)
 

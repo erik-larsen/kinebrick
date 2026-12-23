@@ -84,7 +84,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel turns on its axle in the cab, but steers nothing: the front wheels sit on fixed pins. (works)
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it doesn't steer. (works)
 

@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 | tool tray | 2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1) | 1 |
 | tray | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
 | bridge | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 1 |
-| fifth wheel | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
+| king pin latch | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | crane legs | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 
 ## Sets
@@ -66,7 +66,7 @@ Each detail by the set it first appears in.
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 
-- *fifth wheel:* The fifth wheel at the back of the tractor slides forward and back. (partly)
+- *king pin latch:* The fifth wheel's latch locks the trailer's king pin: a bar across the tractor, behind the plate, slides sideways by one stud, and an axle on it passes behind the king pin. (partly)
 - *crane legs:* Each crane leg is a rack in a housing that telescopes, so the leg can reach the ground as it swings out. (works)
 
 ---
