@@ -60,7 +60,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels. (works)
 
-**2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1)**
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels. (works)
 

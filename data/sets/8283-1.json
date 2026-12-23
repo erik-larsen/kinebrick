@@ -124,13 +124,12 @@
     ]
   },
   "generated": {
-    "commit": "fa4016f37",
+    "commit": "0924832f6",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 3,
+    "seconds": 7,
     "counts": {
-      "works": 4,
-      "partly": 2
+      "works": 6
     },
     "loose": [],
     "standing": [
@@ -241,47 +240,45 @@
             0.64
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.1,
-            -0.1
+            1.26,
+            -1.5
           ]
-        ],
-        "still": [
-          "p105 32525 against p65 32524",
-          "p133 32525 against p65 32524",
-          "p223 41239 against p65 32524",
-          "p310 2951 against p65 32524"
         ],
         "rates": [
           {
             "p26 4716 against p65 32524": [
               1,
-              0
+              7.8e-14
             ],
             "p41 3648b against p65 32524": [
               0.0417,
               0
             ],
             "p105 32525 against p65 32524": [
-              0.0191,
-              1.91
+              0.0573,
+              5.73
             ],
             "p133 32525 against p65 32524": [
-              0.0191,
-              1.91
+              0.0573,
+              5.73
+            ],
+            "p176 32524 against p172 6536": [
+              0.0195,
+              1.17
             ],
             "p223 41239 against p65 32524": [
-              0,
-              0
+              0.0573,
+              9.23
             ],
             "p310 2951 against p65 32524": [
-              0,
-              0
+              0.0573,
+              26.6
             ],
             "p175 32270 against p65 32524": [
               0,
@@ -320,15 +317,21 @@
         ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "limit",
+            null
           ]
         ],
-        "freed": 2,
-        "judged": [
-          0
+        "freed": 4,
+        "collisionStops": [
+          [
+            0,
+            1,
+            181,
+            218,
+            1.26,
+            1.26
+          ]
         ],
-        "cause": "stopped-early",
         "freedFor": [
           {
             "pin": "p108 6558",
@@ -337,58 +340,56 @@
           {
             "pin": "p129 2780",
             "for": "p174 32270"
+          },
+          {
+            "pin": "p173 6558",
+            "for": "p176 32524 against p172 6536"
+          },
+          {
+            "pin": "p224 6558",
+            "for": "p176 32524 against p172 6536"
           }
         ],
-        "seconds": 0.3
+        "seconds": 1.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.03,
-            -0.03
+            1.5,
+            -0.22
           ]
-        ],
-        "still": [
-          "p137 3647 against p105 32525",
-          "p223 41239 against p105 32525",
-          "p310 2951 against p105 32525"
         ],
         "rates": [
           {
             "p148 4716 against p65 32524": [
               1,
-              2.13e-13
+              1.3e-13
             ],
             "p137 3647 against p105 32525": [
-              0.041,
-              0
+              0.125,
+              8.75e-14
             ],
             "p223 41239 against p105 32525": [
-              0.041,
-              6.61
+              2.81e-8,
+              2.83
             ],
             "p310 2951 against p105 32525": [
-              0.041,
-              18.9
+              2.81e-8,
+              2.83
             ],
-            "p176 32524": [
-              0.125,
-              3.54
+            "p176 32524 against p172 6536": [
+              0.0439,
+              2.63
             ],
             "p105 32525 against p65 32524": [
-              0.084,
-              8.4
+              0,
+              9.31e-14
             ],
             "p174 32270 against p65 32524": [
               0,
               0
             ]
-          }
-        ],
-        "expected": [
-          {
-            "p176 32524": 0.125
           }
         ],
         "back": [
@@ -417,16 +418,21 @@
         ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            null,
+            "limit"
           ]
         ],
-        "freed": 2,
-        "judged": [
-          0
+        "freed": 4,
+        "collisionStops": [
+          [
+            0,
+            -1,
+            166,
+            172,
+            0.22,
+            0.22
+          ]
         ],
-        "cause": "too-little",
-        "detail": "p137 3647 against p105 32525",
         "freedFor": [
           {
             "pin": "p108 6558",
@@ -435,9 +441,17 @@
           {
             "pin": "p129 2780",
             "for": "p175 32270"
+          },
+          {
+            "pin": "p173 6558",
+            "for": "p176 32524 against p172 6536"
+          },
+          {
+            "pin": "p224 6558",
+            "for": "p176 32524 against p172 6536"
           }
         ],
-        "seconds": 0.1
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -491,7 +505,7 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -609,7 +623,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -649,13 +663,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 387,
+    "peak": 386,
     "replay": {
       "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0487719f7779257a11249163e27dc833b182b5b03e5f79bac0fe4f7400c5dce1"
+      "readings": "cefba072331ab52a20053c91bad907baaef82f50f1df19c3cbef4f400f470029"
     }
   }
 }

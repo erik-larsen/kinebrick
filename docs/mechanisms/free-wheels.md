@@ -245,7 +245,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely on their axle; nothing steers them. (works)
 
-**2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1)**
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
 
 - The four wheels roll freely; nothing drives them. (works)
 
