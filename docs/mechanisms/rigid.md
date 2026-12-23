@@ -51,7 +51,7 @@ Each detail by the set it first appears in.
 
 **1983, [8841 Dune Buggy / Desert Racer](https://erik-larsen.github.io/kinebrick/?model=8841-Dune%20Buggy)**
 
-- The roll cage, the seat's base and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (works)
+- The roll cage and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (works)
 
 **1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
 
