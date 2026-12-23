@@ -230,13 +230,12 @@
     ]
   },
   "generated": {
-    "commit": "8cffd55f7",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 10,
+    "seconds": 6,
     "counts": {
-      "partly": 2,
-      "works": 5,
+      "works": 7,
       "skipped": 1
     },
     "loose": [
@@ -272,31 +271,26 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p268 3647",
-          "p569 2995 against p565 2995",
-          "p558 32030 against p565 2995"
-        ],
         "rates": [
           {
             "p268 3647": [
-              0,
-              0
+              1.5,
+              1.71e-13
             ],
             "p569 2995 against p565 2995": [
-              0,
-              0
+              0.548,
+              66.6
             ],
             "p558 32030 against p565 2995": [
-              0,
-              0
+              0.3,
+              86.1
             ],
             "p427 2854 against p565 2995": [
               0,
@@ -328,23 +322,22 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p53 2780",
+            "for": "p291 2819"
+          }
         ],
-        "cause": "part-fixed",
-        "detail": "p268 3647",
-        "seconds": 0.8
+        "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p291 2819"
         ],
         "rates": [
           {
@@ -353,8 +346,8 @@
               7.58e-14
             ],
             "p291 2819": [
-              0,
-              0
+              0.667,
+              2.84e-14
             ],
             "p569 2995 against p565 2995": [
               0.365,
@@ -396,18 +389,13 @@
           ]
         ],
         "freed": 1,
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p291 2819",
         "freedFor": [
           {
             "pin": "p53 2780",
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.6
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -421,31 +409,31 @@
           {
             "p569 2995": [
               1,
-              0
+              1.52e-13
             ],
             "p8 4019": [
               1,
-              3.79e-14
+              1.89e-13
             ],
             "p31 3650a": [
               0.667,
-              3.79e-14
+              0
             ],
             "p69 3712": [
               0.667,
-              8.53e-14
+              7.58e-14
             ],
             "p132 3650a": [
               0.667,
-              8.53e-14
+              7.58e-14
             ],
             "p126 4019": [
               1,
-              9.47e-14
+              2.08e-13
             ],
             "p427 2854": [
               2,
-              2.46e-13
+              3.1e-13
             ],
             "p437 2851": [
               0,
@@ -487,7 +475,7 @@
             ]
           ]
         ],
-        "seconds": 2.9
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -541,7 +529,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -595,7 +583,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -658,7 +646,7 @@
             ]
           }
         ],
-        "seconds": 1.8
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -696,16 +684,16 @@
             ]
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       }
     ],
-    "peak": 539,
+    "peak": 689,
     "replay": {
-      "code": "7a0f512ebf876a47ff6345f2bd01a8b1121bae04b5e341792c440cd2f387d27f",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "902c3cef606abde909dbbc06b6af072c4d268ffd3545f30d3fb6e6bfdaae773e"
+      "readings": "845180aba89a9d2cd3af85f05aa1582fe8ffe0870c2c4d4614f2fe4a42dd86aa"
     }
   }
 }

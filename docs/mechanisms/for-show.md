@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | joystick | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
 | wheel arches | 2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift) | 1 |
 | seats | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
-| cylinder | 2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator) | 1 |
+| cylinder | 2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1) | 1 |
 
 ## Sets
 
@@ -84,7 +84,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel turns on its axle in the cab, but steers nothing: the front wheels sit on fixed pins. (works)
 
-**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
+**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it doesn't steer. (works)
 
@@ -172,7 +172,7 @@ Each detail by the set it first appears in.
 
 - *seats:* The two seats are fixed to the floor; their backs don't tilt. (not checked)
 
-**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
+**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
 
 - *cylinder:* The bucket is fixed to the end of the stick; the grey cylinder on the stick is only for show. (not checked)
 

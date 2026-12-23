@@ -106,7 +106,7 @@ Each detail by the set it first appears in.
 
 - *propellers:* Pushed along, the hovercraft's hidden wheels underneath spin both propellers at the stern: a long shaft runs back to a cross shaft, and bevel gears take the drive up each propeller pod's upright shaft and round to the propeller. (works)
 
-**2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter)**
+**2019, [42092 Rescue Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42092-1)**
 
 - *main and tail rotors:* The 12 tooth gear under the belly spins the main rotor on its upright shaft, and a 20 tooth bevel gear on that shaft drives a long shaft down the tail to bevel gears at its end, which spin the tail rotor. (works)
 
