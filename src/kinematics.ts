@@ -8758,6 +8758,8 @@ export class Kinematics {
     // doesn't come through here, and knows no friction; and with the free-parts rule off, a pin that costs
     // scrub stays held (see letGoForScrub). Not in a call that has just chosen the rule's holds, whose basis
     // was made before them: it is made again after (see jointMotionAll), and the pins are held then.
+    // Asked once in a drag, at its first motion on play, for one search and one motion on play more; a
+    // pin that comes to open the loops further later on stays held until they can't close.
     if (!this.options.loopPlay || heldHere || this.drag.gripsOnPlay) return motion;
     this.drag.gripsOnPlay = true;
     const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
@@ -8768,6 +8770,8 @@ export class Kinematics {
     for (const j of pins) this.drag.heldJoints.add(j);
     this.syncHeldColumns();
     const held = this.jointMotionNearOrigin(joint, play);
+    // Where the motion with them held is an exact one, playOpened is still the plain motion's, and it is
+    // taken: an exact motion opens nothing.
     if (held && this.playOpened <= opened * QUIET_OPENS + QUIET_LEAST) return held;
     // Let go again: what the search with them held found isn't this one's.
     [this.scrubNeeded, this.leastScrub, this.slipRows] = scrub;
