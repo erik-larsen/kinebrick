@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 147 works, 3 partly, 2 skipped, 1 not checked.
+Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 147 works, 2 partly, 3 skipped, 1 not checked.
 
 ## By decade
 
@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 | shell | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | hose reels | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 1 |
 | fans | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 2 |
-| propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
+| propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 | container rollers | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
 | front | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
 | fan | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
@@ -501,11 +501,11 @@ Each detail by the set it first appears in.
 - *saw blade:* The circular saw blade under the harvester head spins freely. (works)
 - All eight wheels roll freely; none is driven. (works)
 
-**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1)**
+**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
 
 - The four wheels roll freely; there's no drive to them. (works)
 - *propellers:* The drone's four three-bladed propellers spin, and the drone lifts off its pad on top of the rear body to be played with on its own. (works)
-- *fans:* The two seven-bladed fans set into the top of the rear body spin. (partly)
+- *fans:* The two seven-bladed fans set into the top of the rear body spin. (skipped)
 
 **2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1)**
 

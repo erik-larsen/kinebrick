@@ -142,7 +142,9 @@
         "control": [
           "p694 87751",
           "p695 87751"
-        ]
+        ],
+        "note": "the motion is inferred from the parts; no page shows it. As the model file places them, the blades (their tips 62.2 LDU from the axis) cut the beams p687 and p688 beside them at 45 of 120 angles, so no whole turn is free",
+        "skip": "the motion is inferred from the parts; no page shows it, and as placed the blades cut the beams beside them"
       },
       {
         "does": "The work light on its flexible arm above the rear body can be posed on its ball joints.",
@@ -155,17 +157,15 @@
     ]
   },
   "generated": {
-    "commit": "e0e8fb504",
+    "commit": "86a9f723b",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 92,
+    "seconds": 82,
     "counts": {
       "works": 7,
       "not back": 1,
       "free-turned": 1,
-      "pivoted": 1,
-      "partly": 1,
-      "skipped": 1
+      "skipped": 2
     },
     "loose": [
       "p1045 64276",
@@ -226,7 +226,7 @@
         "rates": [
           {
             "p35 64781": [
-              1.45e-7,
+              1.81e-7,
               15.5
             ],
             "p27 42081 - 23801": [
@@ -238,7 +238,7 @@
               0.00988
             ],
             "p335 87761": [
-              0,
+              2.17e-7,
               15.5
             ],
             "p371 42081 - 23801": [
@@ -250,32 +250,32 @@
               0.0853
             ],
             "p464 32271 against p0 64179": [
-              7.23e-8,
-              8.82e-13
+              1.45e-7,
+              9.22e-13
             ]
           }
         ],
         "back": [
           [
             [
-              2.99,
-              0.95
+              3.92,
+              1.26
             ],
             [
-              2.99,
-              0.95
+              3.92,
+              1.26
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.72,
-              0.95
+              0.92,
+              1.26
             ],
             [
-              0.72,
-              0.95
+              0.92,
+              1.26
             ]
           ]
         ],
@@ -290,6 +290,7 @@
             "limit"
           ]
         ],
+        "freed": 2,
         "collisionStops": [
           [
             0,
@@ -308,12 +309,17 @@
             1.17
           ]
         ],
-        "pivoted": {
-          "slide": 2.89,
-          "rise": 1,
-          "tyre": "p1082 42081 - 23798"
-        },
-        "seconds": 9.7
+        "freedFor": [
+          {
+            "pin": "p334 6558",
+            "for": "p559 18575"
+          },
+          {
+            "pin": "p340 6558",
+            "for": "p559 18575"
+          }
+        ],
+        "seconds": 12.8
       },
       {
         "result": "works",
@@ -343,7 +349,7 @@
             ],
             "p621 18940 against p0 64179": [
               0,
-              3.96e-16
+              4.01e-16
             ],
             "p506 62274c01 against p505 62271c01": [
               9.92e-8,
@@ -365,7 +371,7 @@
             ],
             "p621 18940 against p0 64179": [
               0,
-              3.96e-16
+              4.01e-16
             ],
             "p506 62274c01 against p505 62271c01": [
               9.92e-8,
@@ -429,7 +435,7 @@
             "p1136 15265 against p0 64179"
           ]
         ],
-        "seconds": 14.5
+        "seconds": 12.4
       },
       {
         "result": "works",
@@ -527,7 +533,7 @@
             "p506 62274c01 against p505 62271c01"
           ]
         ],
-        "seconds": 10
+        "seconds": 9.4
       },
       {
         "result": "works",
@@ -548,12 +554,12 @@
               1.96
             ],
             "p243 62274c01 against p242 62271c01": [
-              8.43e-8,
+              1.4e-7,
               0.994
             ],
             "p464 32271 against p0 64179": [
               0,
-              3.12e-13
+              1.56e-13
             ]
           },
           {
@@ -562,12 +568,12 @@
               1.96
             ],
             "p243 62274c01 against p242 62271c01": [
-              8.43e-8,
+              1.4e-7,
               0.994
             ],
             "p464 32271 against p0 64179": [
               0,
-              3.12e-13
+              1.56e-13
             ]
           }
         ],
@@ -625,7 +631,7 @@
             "p243 62274c01 against p242 62271c01"
           ]
         ],
-        "seconds": 26.9
+        "seconds": 24.4
       },
       {
         "result": "works",
@@ -643,7 +649,7 @@
             ],
             "p610 18942 against p0 64179": [
               0,
-              1.8e-61
+              9.36e-64
             ],
             "p464 32271 against p0 64179": [
               0,
@@ -675,7 +681,7 @@
             ]
           ]
         ],
-        "seconds": 5.6
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -793,7 +799,7 @@
           [],
           []
         ],
-        "seconds": 14.1
+        "seconds": 12.3
       },
       {
         "result": "works",
@@ -914,121 +920,21 @@
         "seconds": 3.1
       },
       {
-        "result": "partly",
-        "turned": [
-          [
-            1.5,
-            -0.09
-          ],
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            null,
-            "limit"
-          ],
-          [
-            null,
-            null
-          ]
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "cause": "stopped-endless",
-        "detail": "p694 87751: p694 87751 against p720 48989",
-        "collisionStops": [
-          [
-            0,
-            -1,
-            694,
-            720,
-            0.09,
-            0.09
-          ],
-          [
-            1,
-            1,
-            694,
-            695,
-            0.7,
-            1.5
-          ],
-          [
-            1,
-            -1,
-            694,
-            695,
-            0.7,
-            1.5
-          ]
-        ],
-        "seconds": 2.8
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 2037,
+    "peak": 1834,
     "replay": {
-      "code": "908bc84caf970bc987b20d22bdf64811ca3d5c65474257f008f5a25b2af028a3",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "67f211006e1af88368079db1bdd284b025684bdd57f96508af5fafa68d00c8b5"
+      "readings": "56dd02dbd922799fe47bfa370c43375af25f8416644d66a417d0b2dafdfcef2f"
     }
   }
 }
