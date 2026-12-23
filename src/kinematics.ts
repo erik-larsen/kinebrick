@@ -185,6 +185,9 @@ const DRIVE_GAP = 1e-6;
 // 312 times), and its steps tear it apart, however small. Gears may turn things far faster, so
 // joints geared to the one turned don't count.
 const WILD_RATE = 50;
+// How fast a steering body's joint may turn, for each turn of the wheel that rolls the car, before the
+// steering counts as not held in that roll (see holdSteeringLeftFree).
+const STEERING_DRIFT = 1e-3;
 // Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
 // allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
 // its loops a little open, and a part free to spin then seems to turn others by a hair.
@@ -2720,6 +2723,7 @@ export class Kinematics {
           for (const b of roots) this.drag.carried.delete(b);
         }
         else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
+        this.holdSteeringLeftFree(grabbed, joint, stillPossible);
       }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
@@ -2826,7 +2830,7 @@ export class Kinematics {
   // one `grabbed`'s gears drive (the drag works the steering). Let go with the input where the roll
   // can't go so: the 9392 steered 12 degrees would scrub 0.138 of its roll, over DEFAULT_SCRUB.
   static steeringBodiesHeld: 'always' | 'noInput' | 'off' = 'noInput';
-  steeringHeldInRoll(grabbed: number): number[] {
+  steeringHeldInRoll(grabbed: number, withInput = false): number[] {
     // Not on a layout: the rails steer a train's bogies (the 10001 Metroliner's, held, stopped in its
     // first curve).
     if (Kinematics.steeringBodiesHeld === 'off' || this.mech.rails?.length) return [];
@@ -2834,9 +2838,27 @@ export class Kinematics {
     if (steering.size === 0 || steering.has(grabbed)) return [];
     const driven = this.gearedTo(grabbed, true);
     if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
-    if (Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
+    if (!withInput && Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
     return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+  }
+
+  // And the steering bodies, where the input held does not hold them: the roll found with it held still
+  // turns one. The 42080 Forest Harvester's input, found by its gears, is a shaft (p586) that leaves its
+  // steering free: steered 23 degrees and rolled by a wheel, its steering knob (p574) turned 0.42 of the
+  // wheel's turn, straightening the wheels one way and, the other, steering them on to their end in ten
+  // seconds, one tyre then 8.75 LDU off the ground (2026-12-22). With the steering held it rolls round the
+  // curve it is set to, its tyres scrubbing 0.052 of their roll. Let go where the roll can't go so.
+  private holdSteeringLeftFree(grabbed: number, joint: number, stillPossible: () => boolean) {
+    if (Kinematics.steeringBodiesHeld !== 'noInput' || !this.steeringInput(grabbed).length) return;
+    const steering = this.steeringHeldInRoll(grabbed, true).filter((b) => !this.frozen.has(b) && !this.drag.held.has(b));
+    if (!steering.length) return;
+    const motion = this.jointMotion(joint);
+    const rate = motion ? Math.abs(this.jointRate(motion, joint)) : 0;
+    if (!motion || !steering.some((b) => Math.abs(this.anyJointRate(motion, this.parentJoint[b])) > STEERING_DRIFT * rate)) return;
+    for (const b of steering) this.drag.held.add(b);
+    if (stillPossible()) for (const b of steering) this.drag.steeringHeld.add(b);
+    else for (const b of steering) this.drag.held.delete(b);
   }
 
   // And the steering's roots (see steeringRoots), each held whole against its model's frame, where the

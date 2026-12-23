@@ -11,6 +11,9 @@ const SETS = [
   { model: 'omr/8261-1 Rally Truck.mpd', knob: 131, by: 40, wheel: 190, steered: [66, 67] },
   // Its front axle rocks too, without steering: its tyres stood up to 22 LDU off the ground.
   { model: 'omr/851-1 Tractor.mpd', knob: 67, by: 40, wheel: 10, steered: [] },
+  // The shaft held as its steering's input (p586) leaves the steering free: a wheel rolled one way took
+  // the knob to its end, and a tyre 8.75 LDU off the ground (see holdSteeringLeftFree).
+  { model: 'omr/42080-1 Forest Machine.mpd', knob: 574, by: 60, wheel: 597, steered: [574] },
 ];
 
 describe('a steered model rolled round a corner', () => {
