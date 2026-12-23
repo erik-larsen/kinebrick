@@ -4,7 +4,7 @@ A rudder at the stern swings to steer a boat. (Steering.)
 
 First appears in 2017, in [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1): Knob C, the gear behind the bridge, steers the ship: its upright shaft turns a long shaft under the deck that runs back to the stern, where cranks on it swing the two rudders together and turn the rear wheel bogie the ship rolls on.
 
-Used in 3 of the 186 surveyed sets, by 3 functions. Kinebrick: 1 works, 2 partly.
+Used in 3 of the 186 surveyed sets, by 3 functions. Kinebrick: 2 works, 1 partly.
 
 ## By decade
 
@@ -25,7 +25,7 @@ Each detail by the set it first appears in.
 
 **2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
 
-- Knob C, the gear behind the bridge, steers the ship: its upright shaft turns a long shaft under the deck that runs back to the stern, where cranks on it swing the two rudders together and turn the rear wheel bogie the ship rolls on. (partly)
+- Knob C, the gear behind the bridge, steers the ship: its upright shaft turns a long shaft under the deck that runs back to the stern, where cranks on it swing the two rudders together and turn the rear wheel bogie the ship rolls on. (works)
 
 **2018, [42074 Racing Yacht](https://erik-larsen.github.io/kinebrick/?model=42074-1%20Racing%20Yacht)**
 

@@ -53,6 +53,10 @@
           "p115 2815"
         ],
         "moves": [
+          "p113 2815",
+          "p115 2815"
+        ],
+        "stays": [
           "p111 3706"
         ]
       },
@@ -84,14 +88,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 2,
+    "date": "2026-12-22",
+    "seconds": 1,
     "counts": {
-      "works": 3,
-      "skipped": 1,
-      "partly": 1
+      "works": 4,
+      "skipped": 1
     },
     "loose": [],
     "functions": [
@@ -191,14 +194,14 @@
             "p120 56145 against p12 12799"
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.2
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -209,17 +212,30 @@
             -1.5
           ]
         ],
-        "still": [
-          "p111 3706"
-        ],
         "rates": [
           {
+            "p113 2815": [
+              1,
+              1.42e-13
+            ],
+            "p115 2815": [
+              0,
+              0
+            ],
             "p111 3706": [
               0,
               0
             ]
           },
           {
+            "p113 2815": [
+              0,
+              0
+            ],
+            "p115 2815": [
+              1,
+              1.42e-13
+            ],
             "p111 3706": [
               0,
               0
@@ -271,15 +287,13 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p113 2815"
+          ],
+          [
+            "p115 2815"
+          ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p111 3706",
         "seconds": 0.1
       },
       {
@@ -394,13 +408,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 339,
+    "peak": 345,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e65baff415cc91868328155211752312bcddbd5d8085c2593c8c7af83e27d9ba"
+      "readings": "a30c1ef61760bff09b765d93daa1d8c1021cf9056916db61ae0ed3c86fc9d38e"
     }
   }
 }
