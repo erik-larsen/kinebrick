@@ -115,13 +115,15 @@
     ]
   },
   "generated": {
-    "commit": "ba08cb32e",
+    "commit": "b40067cfb",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 2,
+    "seconds": 1,
     "counts": {
       "no": 2,
       "partly": 2,
+      "not back": 1,
+      "torn": 1,
       "works": 2
     },
     "loose": [],
@@ -355,7 +357,7 @@
         ],
         "cause": "not-driven",
         "detail": "p11 15459 against p8 15459",
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -365,62 +367,44 @@
         ],
         "turned": [
           [
-            0,
+            3,
             0
           ],
           [
-            0,
+            3,
             0
           ]
         ],
         "springs": {
-          "p158 4254 against p159 4255": 0,
-          "p160 4254 against p161 4255": 0
+          "p158 4254 against p159 4255": 0.55,
+          "p160 4254 against p161 4255": 0.55
         },
-        "settled": 0,
+        "settled": 32,
         "back": [
           [
             [
-              0,
-              0
+              0.91,
+              0.65
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.91,
+              0.65
             ]
           ]
         ],
-        "stop": [
-          [
-            "no motion"
-          ],
-          [
-            "no motion"
-          ]
-        ],
-        "onPlayLoop": [
-          {
-            "shock": "p158 4254 against p159 4255",
-            "opening": 0,
-            "joint": "p9 15459 and p21 15461"
-          },
-          {
-            "shock": "p160 4254 against p161 4255",
-            "opening": 0,
-            "joint": "p8 15459 and p18 15461"
-          }
+        "strayed": [
+          "p182 32062"
         ],
         "why": [
-          "p158 4254 against p159 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p9 15459 and p21 15461",
-          "p160 4254 against p161 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p8 15459 and p18 15461"
+          "p182 32062 was left 0.91 LDU, 0.65 degrees from where it was"
         ],
-        "cause": "shock-on-play",
-        "detail": "p158 4254 against p159 4255",
-        "seconds": 0.1
+        "cause": "not-back-sprung",
+        "detail": "p182 32062",
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -648,7 +632,7 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "no",
@@ -667,9 +651,9 @@
         "seconds": 0.2
       }
     ],
-    "peak": 360,
+    "peak": 361,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "a9b2c7b261c8693fd29778e0fbdb086c751428bf9ea2d6acbbaea8345ddd5477",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",

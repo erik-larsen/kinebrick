@@ -206,10 +206,10 @@
     ]
   },
   "generated": {
-    "commit": "bafa4e1c1",
+    "commit": "bc891a8d9",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 33,
+    "seconds": 26,
     "counts": {
       "works": 7,
       "partly": 2,
@@ -344,7 +344,7 @@
             0.66
           ]
         ],
-        "seconds": 3.3
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -518,7 +518,7 @@
             "p443 18946"
           ]
         ],
-        "seconds": 13.5
+        "seconds": 11.3
       },
       {
         "result": "works",
@@ -560,7 +560,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -718,7 +718,7 @@
             0.23
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.7
       },
       {
         "result": "partly",
@@ -728,62 +728,49 @@
         ],
         "turned": [
           [
-            0,
+            2,
             0
           ],
           [
-            0,
+            2,
             0
           ]
         ],
         "springs": {
-          "p431 4254 against p430 4255": 0,
-          "p437 4254 against p436 4255": 0
+          "p431 4254 against p430 4255": 0.36,
+          "p437 4254 against p436 4255": 0.36
         },
-        "settled": 0,
+        "settled": 31,
         "back": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ]
           ]
         ],
         "stop": [
           [
-            "no motion"
+            "limit"
           ],
           [
-            "no motion"
+            "limit"
           ]
         ],
-        "onPlayLoop": [
-          {
-            "shock": "p431 4254 against p430 4255",
-            "opening": 0,
-            "joint": "p296 2739a and p298 15460"
-          },
-          {
-            "shock": "p437 4254 against p436 4255",
-            "opening": 0,
-            "joint": "p297 15460 and p305 15459"
-          }
-        ],
         "why": [
-          "p431 4254 against p430 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p296 2739a and p298 15460",
-          "p437 4254 against p436 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p297 15460 and p305 15459"
+          "p431 4254 against p430 4255, p437 4254 against p436 4255 went less than half its travel from rest, short of its end"
         ],
-        "cause": "shock-on-play",
+        "cause": "stopped-early",
         "detail": "p431 4254 against p430 4255",
-        "seconds": 0.6
+        "seconds": 0.9
       },
       {
         "result": "no",
@@ -866,7 +853,7 @@
             "for": "p0 92910"
           }
         ],
-        "seconds": 2.1
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -923,7 +910,7 @@
         ],
         "cause": "shock-on-play",
         "detail": "p102 4254 against p101 4255",
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -985,7 +972,7 @@
             0.06
           ]
         ],
-        "seconds": 1.2
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -1058,7 +1045,7 @@
             0
           ]
         ],
-        "seconds": 3.3
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -1151,12 +1138,12 @@
             "for": "p328 2825"
           }
         ],
-        "seconds": 2.6
+        "seconds": 2
       }
     ],
-    "peak": 1030,
+    "peak": 1044,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "4bff90b60c591c8304a5192d8cc013d9b3f2ef2a3df5c927d8176c616825f4d8",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
