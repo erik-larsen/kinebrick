@@ -7,21 +7,27 @@
 
 import type { Kinematics } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
-import { CLUTCH_GEARS } from './inference/pins.ts';
+import { CLUTCH_GEARS, SHAFT_JOINER, SHAFT_JOINER_PIN } from './inference/pins.ts';
 
 // The clutches on the path of a drive of `body`, as the parts to free: each clutch gear (a 76019)
 // in a body its gears reach, and each slip clutch (46834 and 46835, role "slip clutch") there, by
 // its male half, as slipClutches frees it. One freed already is named too (a slip clutch's halves
-// turn on each other only then). `names`: the parts' library names.
+// turn on each other only then). And each shaft joiner held by two friction pins (see shaftJoiners), by
+// one of its pins only, the one freed already if there is one: it slips at one end, and the joiner
+// stays with the other end's shaft. `names`: the parts' library names.
 export function slipClutchParts(kin: Kinematics, mech: Mechanism, names: string[], body: number): number[] {
   const reached = kin.gearedTo(body, true);
   const out: number[] = [];
+  const joiners = new Map<number, number>();
   for (const c of mech.connections) {
     if (!reached.has(mech.bodyOf[c.female]) && !reached.has(mech.bodyOf[c.male])) continue;
     if (CLUTCH_GEARS.has(names[c.female]) && (c.kind === 'rigid' || c.kind === 'revolute')) out.push(c.female);
     else if (((c.kind === 'rigid' && c.held) || c.kind === 'revolute') && mech.roles[c.male] === 'slip clutch' && mech.roles[c.female] === 'slip clutch') out.push(c.male);
+    else if (names[c.female] === SHAFT_JOINER && names[c.male] === SHAFT_JOINER_PIN && ((c.kind === 'rigid' && c.held) || (c.kind === 'revolute' && c.stiff))) {
+      if (!joiners.has(c.female) || c.kind === 'revolute') joiners.set(c.female, c.male);
+    }
   }
-  return [...new Set(out)];
+  return [...new Set([...out, ...joiners.values()])];
 }
 
 // Of a freed clutch (`part`, as slipClutchParts names it), the body it drives on the side away

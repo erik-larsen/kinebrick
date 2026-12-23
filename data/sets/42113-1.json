@@ -44,11 +44,18 @@
         ],
         "source": "book: page 335 (the rotor sticker), page 333 (both modes), steps 396-417 (the rotors on their hubs, pages 316-332)",
         "control": "p769 22169",
+        "first": [
+          {
+            "control": "p944 42113 - 51149",
+            "by": 0.5
+          }
+        ],
+        "lifted": true,
         "moves": [
           "p1729 57585",
           "p1763 57585"
         ],
-        "note": "that the rotors turn opposite ways is inferred from the real aircraft; the owner should check. Unsure whether the rotor sticker means spinning or the blades folding"
+        "note": "that the rotors turn opposite ways is inferred from the real aircraft; the owner should check. Unsure whether the rotor sticker means spinning or the blades folding; the lever is p944: it slides ring p931, whose train turns the shaft across the wing (p633) and, through a joiner in each wing (page 188, step 243), both rotors. lifted: the file draws the nacelles level, as in aeroplane mode, where the blades p1761 and p1762 would meet the ground"
       },
       {
         "does": "With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips.",
@@ -170,8 +177,8 @@
     "date": "2026-12-23",
     "seconds": 92,
     "counts": {
-      "works": 3,
-      "partly": 4,
+      "works": 4,
+      "partly": 3,
       "no": 1
     },
     "loose": [
@@ -197,6 +204,12 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "bevel-gear-on-the-rotor-shaft"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -477,50 +490,46 @@
         "seconds": 5.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p1729 57585",
-          "p1763 57585"
-        ],
         "rates": [
           {
             "p1729 57585": [
-              0,
-              0
+              0.996,
+              0.0269
             ],
             "p1763 57585": [
-              0,
-              0
+              1,
+              0.283
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
@@ -556,12 +565,12 @@
               0
             ],
             "p1729 57585": [
-              0,
-              0
+              0.00000174,
+              4.67e-8
             ],
             "p1763 57585": [
-              0,
-              0
+              0.00000174,
+              4.89e-7
             ]
           }
         ],
@@ -928,11 +937,11 @@
             ],
             "p1729 57585 against p1305 27940": [
               0,
-              0
+              4.73e-13
             ],
             "p1763 57585 against p1439 27940": [
               0,
-              0
+              5.34e-13
             ]
           },
           {
@@ -946,11 +955,11 @@
             ],
             "p1729 57585 against p1305 27940": [
               0,
-              0
+              5.13e-13
             ],
             "p1763 57585 against p1439 27940": [
               0,
-              1.28e-13
+              0
             ]
           }
         ],

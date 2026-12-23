@@ -357,9 +357,11 @@
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 11 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 46490c02.dat
-0 // Technic Steering Wheel Bearing with Planetary Gear Reduction Body (a piece of 46490c01): round bearings on the hub's axis (z) for the driving shaft, at the middle, and for the wheel hub, 30 LDU out
+0 // Technic Steering Wheel Bearing with Planetary Gear Reduction Body (a piece of 46490c01): round bearings on the hub's axis (z) for the driving shaft, at the middle, and for the wheel hub, 30 LDU out; and its two balls, 40 LDU above and below its middle, which the 42099's and the 42129's suspension arms hold (42099 booklet, steps 48 and 51, pages 31 and 32). The LDraw part (46490) draws them, and the shadow library has no file for it
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 11 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 30 6] [center=true] [pos=0 0 -30] [ori=1 0 0 0 0 1 0 -1 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=0 -40 0]
+0 !LDCAD SNAP_GEN [gender=M] [bounding=sph 8] [pos=0 40 0]
 
 0 FILE 46434.dat
 0 // Technic Steering Wheel Bearing with Planetary Gear Reduction Wheel Hub (a piece of 46490c01): a round bearing on its axis (z), turning in the bearing body
