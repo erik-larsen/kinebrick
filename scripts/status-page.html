@@ -117,7 +117,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const count = (s, r) => s.functions.filter((f) => f[1] === r).length;
 
 // Each set's counts and its share working. Its colour bucket and its frames against Erik's bar of
-// 10 frames a second (`slow`: below it, near it, measured under load) come with the data, worked
+// 10 frames a second (`slow`: below it, near it, below it under a load that makes it no proof) come with the data, worked
 // out by scripts/green.ts, as the viewer's Working sets menu is.
 const sets = (DATA ? DATA.sets : []).map((s) => {
   const works = count(s, 'works'), partly = count(s, 'partly'), no = count(s, 'no');
@@ -181,7 +181,7 @@ function show(s) {
   const said = (xs) => xs.map(([what, worst, press]) => `${what} ${worst} in its worst second` + (press !== null && press !== undefined ? `, ${press.toLocaleString('en')} ms at the press` : '')).join('; ');
   if (s.menu) d.append(el('p', 'why', `Not green: opened from the model menu, Play does not work on every row of its Mechanisms card: ${s.menu.join('; ')}.`));
   if (s.slow.below.length) d.append(el('p', 'why', `Not green: below 10 frames a second in the viewer: ${said(s.slow.below)}.`));
-  if (s.slow.loaded.length) d.append(el('p', 'why', `Not green: frames measured under load, to be measured again: ${said(s.slow.loaded)}.`));
+  if (s.slow.loaded.length) d.append(el('p', 'why', `Not green yet: below 10 frames a second, but measured on a busy computer (load over 12), which is no proof; to be measured again: ${said(s.slow.loaded)}.`));
   if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));
   const list = el('ul');
@@ -262,7 +262,7 @@ function times() {
     const a = el('a', '', r.s.number); a.href = opens(r.s); a.target = '_blank'; a.rel = 'noopener'; a.title = r.s.name;
     set.append(a, ` fn ${r.n}`);
     const one = el('td', r.one === null ? 'none' : '', ms(r.one));
-    const fps = el('td', r.worst === null ? 'none' : '', r.worst === null ? '–' : String(r.worst) + (r.loaded ? ' (under load)' : ''));
+    const fps = el('td', r.worst === null ? 'none' : '', r.worst === null ? '–' : String(r.worst) + (r.loaded ? ' (busy computer, no proof)' : ''));
     tr.append(set, el('td', '', r.does), one, el('td', r.step === null ? 'none' : '', ms(r.step)), fps, el('td', '', r.s.pieces.toLocaleString('en')), el('td', '', said[r.verdict] ?? r.verdict));
     table.append(tr);
   }

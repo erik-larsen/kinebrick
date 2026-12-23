@@ -20,9 +20,9 @@ afterAll(() => folders.forEach((f) => rmSync(f, { recursive: true })));
 
 const list = (more: object = {}) => ({ does: 'The crank turns the wheel.', mechanisms: ['gear-train'], control: 'p1 3000', moves: ['p2 3001'], ...more });
 const set = (name: string, results: object[], lists: object[] = results.map(() => list())) => ({ set: name, curated: { model: `models/${name}.mpd`, functions: lists }, generated: { functions: results } });
-const fps = (worst: number, load = 3, loaded = false) => ({ worst, median: 60, pressMs: 5, load, loaded });
+const fps = (worst: number, load = 3) => ({ worst, median: 60, pressMs: 5, load });
 const swept = (name: string, functions: [string, object, string?][]) => ({ set: name, functions: functions.map(([verdict, f, why], i) => ({ function: i + 1, verdict, fps: f, ...(why ? { why } : {}) })) });
-const played = (name: string, functions: [string, object, string?][]) => ({ set: name, functions: functions.map(([verdict, f, reason], i) => ({ function: i + 1, verdict, fps: f, ...(reason ? { reason } : {}) })) });
+const played = (name: string, functions: [string, { load: number }, string?][]) => ({ set: name, functions: functions.map(([verdict, f, reason], i) => ({ function: i + 1, verdict, load: f.load, fps: f, ...(reason ? { reason } : {}) })) });
 const menu = (name: string, passes = true) => ({ models: [{ model: name, rows: [{ name: 'Crank', passes, why: passes ? null : 'nothing moved', moved: passes ? 9 : 0 }] }] });
 const works = { result: 'works' };
 
@@ -52,12 +52,12 @@ const now = records({
   'menu/1-1.json': menu('1-1'),
   'sets/2-1.json': set('2-1', [works, works]),
   'viewer/2-1.json': swept('2-1', [['shown', fps(60)], ['not shown', fps(4, 15), 'B: no listed part moved by hand']]),
-  'panel/2-1.json': played('2-1', [['does not play', fps(60), 'the control did not move'], ['plays', fps(8)]]),
+  'panel/2-1.json': played('2-1', [['does not play', fps(60, 13), 'the control did not move'], ['plays', fps(8, 12)]]),
   'menu/2-1.json': menu('2-1', false),
   'locomotion/2-1.json': { set: '2-1', passes: false, fails: ['push'], push: { passes: false, travel: 3, behindCount: 2 }, wheel: { passes: true, travel: 700 }, rows: [{ name: 'Free wheels', notPlayed: 'turned no ground wheel' }] },
   // Held, and shown now.
   'sets/3-1.json': set('3-1', [{ result: 'partly', hold: {}, found: works }]),
-  'viewer/3-1.json': swept('3-1', [['shown', fps(60, 11, true)]]),
+  'viewer/3-1.json': swept('3-1', [['shown', fps(10, 40)]]),
   // Its hold is gone, and it is still not shown.
   'sets/4-1.json': set('4-1', [works, { result: 'no', cause: 'not-driven' }]),
   'viewer/4-1.json': swept('4-1', [['not decided', fps(60), 'not decided: a travel of 0.2 rad']]),
@@ -91,11 +91,11 @@ describe("the gate's report", () => {
 
   it('tells a slow figure from one that is no proof', () => {
     const lines = framesSection(now, then);
-    expect(under(lines, 'Under 10 at a load of 12 or less, and not so at the ref')).toEqual(['2-1 fn 2: 8 (middle second 60), by the Play test at load 3; at the ref 60']);
-    expect(under(lines, 'Under 10 but no proof')).toEqual(['2-1 fn 2: 4 (middle second 60), by the sweep at load 15; at the ref 30']);
-    expect(lines).toContain('Figures of 10 or more that are marked as measured under load, which green does not take either: 1');
-    expect(lines).toContain('Sets to sweep again alone before green is counted, for any figure of these two kinds (2): 2-1 3-1');
-    expect(lines).toContain('Sets to play again alone before green is counted, for any figure of these two kinds (0): ');
+    expect(under(lines, 'Under 10 at a load of 12 or less, and not so at the ref')).toEqual(['2-1 fn 2: 8 (middle second 60), by the Play test at load 12; at the ref 60']);
+    expect(under(lines, 'Under 10 at a load over 12, which is no proof')).toEqual(['2-1 fn 2: 4 (middle second 60), by the sweep at load 15; at the ref 30']);
+    // The 3-1's 10 frames at a load of 40 are proof: nothing of it is measured again.
+    expect(lines).toContain('Sets to sweep again on a quiet machine for these (1): 2-1');
+    expect(lines.join()).not.toContain('3-1');
   });
 
   it('names the sets and the single ways lost and gained, and a row no longer on the ground', () => {
@@ -111,6 +111,14 @@ describe("the gate's report", () => {
     expect(lost).toEqual(['2-1 fn 1 Gear train: it does not play in the viewer yet: the control did not move', '2-1 fn 2 Gear train: the viewer does not show it yet']);
   });
 
+  it('has a row that failed under load played again, and not one that played or failed on a quiet machine', () => {
+    const lines = (functions: Parameters<typeof played>[1]) => playSection(records({ 'panel/6-1.json': played('6-1', functions) }), then, []);
+    const [title, sets] = ['Rows that failed at a load over 12, which is no proof', "Sets to play again on a quiet machine, for these rows and for the Play test's figures without proof in section 3"];
+    expect(under(playSection(now, then, []), title)).toEqual(['2-1 fn 1, at load 13: the control did not move']);
+    expect(lines([['plays', fps(10, 40)], ['does not play', fps(60, 12), 'it said no']])).toContain(`${sets} (0): `);
+    expect(lines([['plays', fps(9, 40)]])).toContain(`${sets} (1): 6-1`);
+  });
+
   it("reads the menu's records, and the pairs of rows from their log", () => {
     const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice; 30 s\n';
     const lines = menuSection(now, then, log, null);
@@ -121,22 +129,26 @@ describe("the gate's report", () => {
   });
 
   it('leaves a spring function out of green, and says what each other set lacks', () => {
-    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: false });
+    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
     expect(under(lines, 'No longer green')[0]).toContain('fn 2 not shown by the sweep');
     expect(under(lines, 'Spring functions of these sets')).toEqual(['1-1 fn 2: no by the check, shown']);
     const short = under(lines, 'One function short of green');
-    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 4 frames in the worst second \(at load 15\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push$/);
+    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 8 frames in the worst second \(at load 12\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push$/);
     expect(short[1]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
   });
 
-  it('keeps apart a set that is green but for figures measured under load', () => {
+  it('takes 10 frames at any load as green, and keeps apart a set that is green but for figures without proof', () => {
     const files = { 'sets/5-1.json': set('5-1', [works]), 'menu/5-1.json': menu('5-1') };
-    const [quiet, loaded] = [false, true].map((l) => records({ ...files, 'viewer/5-1.json': swept('5-1', [['shown', fps(40, 11, l)]]) }));
-    const lines = greenSection(loaded, quiet);
+    const at = (worst: number, load: number) => records({ ...files, 'viewer/5-1.json': swept('5-1', [['shown', fps(worst, load)]]) });
+    expect(greenSection(at(10, 40), at(60, 3))[0]).toBe('Green by every rule: 1 now, 1 at the ref.');
+    const lines = greenSection(at(9, 13), at(60, 3));
     expect(lines[0]).toBe('Green by every rule: 0 now, 1 at the ref.');
-    expect(lines).toContain('Green but for figures marked as measured under load, to be swept or played again alone (1): 5-1');
+    expect(under(lines, 'Green but for figures without proof')).toEqual(['5-1: fn 1 9 frames in the worst second (at load 13), no proof']);
     expect(under(lines, 'No longer green')).toEqual([]);
+    const stands = greenSection(at(9, 12), at(60, 3));
+    expect(under(stands, 'Green but for figures without proof')).toEqual([]);
+    expect(under(stands, 'No longer green')).toEqual(['5-1: fn 1 9 frames in the worst second (at load 12)']);
   });
 });

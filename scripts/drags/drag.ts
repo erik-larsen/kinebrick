@@ -524,7 +524,7 @@ export type FrameFigures = {
   load: number; // the machine's load average (1 minute) when the figures were taken
   cores: number;
   pages: number; // the sweep's pages at once (KB_SWEEP_PAGES), 1 for panel.ts
-  loaded: boolean; // calib over 1.5, or load over cores less pages: measured under load
+  loaded: boolean; // calib over 1.5, or load over cores less pages. Only a mark: what counts goes by `load` (noProof in green.ts)
 };
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.

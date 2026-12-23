@@ -1,6 +1,6 @@
 // Whether a set is green, and its colour bucket, as the status page shows it (ruled 2026-12-10):
 // every checked function works, its track (if any) is read as a track, and nothing it was seen to
-// do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load,
+// do in the viewer is below Erik's bar of 10 frames a second (decision 730; see noProof below),
 // and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
 // decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
 // locomotion gate, Erik's word of 2026-12-12).
@@ -13,12 +13,19 @@ import { join } from 'node:path';
 // Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
 export const BAR = 10;
 export const NEAR = 15;
+// A machine's load can only take frames away, never give them (the orchestrator's ruling of 23
+// December 2026, which narrows decision 734's point 5). So a figure of BAR or more is proof at any
+// load, and one under BAR counts where the load was MOST_LOAD or less. One under BAR at a higher load
+// is no proof either way: it keeps its set from green until it is measured again on a quiet machine.
+// The same for Play: a row that plays under load plays, one that fails under load is played again.
+export const MOST_LOAD = 12;
+export const noProof = (f: { worst: number; load: number }) => f.worst < BAR && f.load > MOST_LOAD;
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
 // did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
 export const UNMEASURED_COUNTS_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
-export type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
+export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
@@ -44,11 +51,13 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
   return faults.length ? faults : null;
 };
 
-// A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second,
-// as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
+// A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
+// [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
+// measure under the bar that counts goes before a slower one that is no proof.
 export const framesOf = (...all: (Frames | undefined)[]): [number, number, number | null, boolean] | null => {
-  const f = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst)[0];
-  return f ? [f.worst, f.median, f.pressMs, f.loaded] : null;
+  const slowest = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst);
+  const f = slowest.find((x) => x.worst < BAR && !noProof(x)) ?? slowest[0];
+  return f ? [f.worst, f.median, f.pressMs, noProof(f)] : null;
 };
 
 export type Status = {
@@ -59,7 +68,7 @@ export type Status = {
   // 4 all work, 3 75% to 99% (or all work but held back), 2 50% to 74%, 1 1% to 49%, 0 none, 5 nothing checked.
   bucket: number;
   // The functions (by number, and "roll" for the model pushed along the ground) below the bar, near
-  // it, and measured under load; each as [what, worst second, press ms].
+  // it, and `loaded`: below it at a load that makes it no proof; each as [what, worst second, press ms].
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
   // Whether anything of it has frame figures.
   measured: boolean;
@@ -90,13 +99,13 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
     if (x) all.push([`fn ${f.function}`, ...x]);
   }
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
-  if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, roll.loaded]);
+  if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
   const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
-  const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => !x[4] && x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
+  const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
   const measured = all.length > 0;
   // A set whose track isn't read as a track is never green, whatever its functions' results; nor one
   // below the bar (the worst second of a function or of its roll, the press's freeze counted), nor
-  // one whose frames were measured under load, nor (once UNMEASURED_COUNTS_GREEN is off) one with no
+  // one with a figure below it that is no proof (see noProof), nor (once UNMEASURED_COUNTS_GREEN is off) one with no
   // frame figure, nor one with a row that fails the menu's test or that was not tested there.
   const menuWhy = menu === undefined ? null : menuFaults(menu);
   // Nor one that stands on tyres or tracks and fails the locomotion gate, or was not tested by it.

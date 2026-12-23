@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
-import { framesOf, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { framesOf, noProof, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
 import { history, setState } from './status-history.ts';
 
 const SETS_DIR = join('data', 'sets');
@@ -66,7 +66,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // check, shown or not by the sweep's hand. It has no control to time and no Play row, so its ms and
   // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
-  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
+  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
   const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set));
   sets.push({
@@ -89,7 +89,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),
-    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, under load, part, LDU moved], or null.
+    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, no proof (see noProof in green.ts), part, LDU moved], or null.
     roll,
     // When the sweep timed it, and at which commit.
     swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,

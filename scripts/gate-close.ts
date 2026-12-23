@@ -16,11 +16,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
-import { BAR, menuFaults, statusOf } from './green.ts';
+import { BAR, MOST_LOAD, menuFaults, noProof, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
-
-// Decision 734: a frame figure measured at a load over this is no proof.
-export const MOST_LOAD = 12;
 
 // The records of one tree, by set ("42043-1").
 export interface Records {
@@ -153,12 +150,11 @@ interface Figure {
   worst: number;
   median: number;
   load: number;
-  loaded: boolean;
 }
 function figuresOf(r: Records, set: string): Figure[] {
   const out: Figure[] = [];
   const add = (what: string, by: Figure['by'], fps: any) => {
-    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0, loaded: !!fps.loaded });
+    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0 });
   };
   for (const f of r.viewer.get(set)?.functions ?? []) add(`fn ${f.function}`, 'the sweep', f.fps);
   add('roll', 'the sweep', r.viewer.get(set)?.roll);
@@ -166,7 +162,8 @@ function figuresOf(r: Records, set: string): Figure[] {
   return out;
 }
 
-// 3. The frame figures.
+// 3. The frame figures. One of BAR or more is proof at any load; one under it counts at a load of
+// MOST_LOAD or less, and is measured again otherwise (noProof in green.ts).
 export function framesSection(now: Records, then: Records): string[] {
   const under = (r: Records) => {
     const names = new Set<string>();
@@ -176,19 +173,15 @@ export function framesSection(now: Records, then: Records): string[] {
   const fell: string[] = [];
   const slow: string[] = [];
   const doubtful: string[] = [];
-  let marked = 0;
-  const again = { 'the sweep': new Set<string>(), 'the Play test': new Set<string>() };
+  const again = new Set<string>();
   for (const set of new Set([...now.viewer.keys(), ...now.panel.keys()])) {
     const still: string[] = [];
     for (const f of figuresOf(now, set)) {
-      // A figure marked `loaded` keeps its set from green, however many frames it says.
-      const doubt = f.loaded || (f.worst < BAR && f.load > MOST_LOAD);
-      if (doubt) again[f.by].add(set);
-      if (f.worst >= BAR && !doubt) continue;
+      if (f.worst >= BAR) continue;
+      if (noProof(f) && f.by === 'the sweep') again.add(set);
       const was = figuresOf(then, set).find((x) => x.what === f.what && x.by === f.by);
-      const line = `${set} ${f.what}: ${f.worst} (middle second ${f.median}), by ${f.by} at load ${f.load}${f.loaded ? ', marked as measured under load' : ''}; at the ref ${was ? was.worst : 'no figure'}`;
-      if (doubt && f.worst >= BAR) marked++;
-      else if (doubt) doubtful.push(line);
+      const line = `${set} ${f.what}: ${f.worst} (middle second ${f.median}), by ${f.by} at load ${f.load}; at the ref ${was ? was.worst : 'no figure'}`;
+      if (noProof(f)) doubtful.push(line);
       else if (!was || was.worst >= BAR) fell.push(line);
       else still.push(`${f.what} at ${f.worst}${f.by === 'the Play test' ? ' by Play' : ''}`);
     }
@@ -198,10 +191,8 @@ export function framesSection(now: Records, then: Records): string[] {
     `Functions and rolls under ${BAR} frames a second in the worst second: ${under(now).size} now, ${under(then).size} at the ref.`,
     ...listed(`Under ${BAR} at a load of ${MOST_LOAD} or less, and not so at the ref`, fell),
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
-    ...listed(`Under ${BAR} but no proof (at a load over ${MOST_LOAD}, or marked as measured under load)`, doubtful),
-    `Figures of ${BAR} or more that are marked as measured under load, which green does not take either: ${marked}`,
-    `Sets to sweep again alone before green is counted, for any figure of these two kinds (${again['the sweep'].size}): ${[...again['the sweep']].join(' ')}`,
-    `Sets to play again alone before green is counted, for any figure of these two kinds (${again['the Play test'].size}): ${[...again['the Play test']].join(' ')}`,
+    ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, which is no proof`, doubtful),
+    `Sets to sweep again on a quiet machine for these (${again.size}): ${[...again].join(' ')}`,
   ];
 }
 
@@ -278,7 +269,8 @@ function cardOf(r: Records, set: string, kinds: Kind[]): { plays: Map<number, st
   return { plays, cannot };
 }
 
-// 5. The Play rows: those the cards show with a Play button, by all their records together.
+// 5. The Play rows: those the cards show with a Play button, by all their records together. A row that
+// plays under load plays; one that fails at a load over MOST_LOAD is played again.
 export function playSection(now: Records, then: Records, kinds: Kind[]): string[] {
   const totals = { now: 0, then: 0 };
   const lost: string[] = [];
@@ -294,7 +286,24 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     const all = [...r.panel.values()].flatMap((p) => p.functions);
     return `${all.filter((f) => f.verdict === 'plays').length} of ${all.length}`;
   };
-  return [`Rows with a Play button on the cards: ${totals.now} now, ${totals.then} at the ref.`, `Rows that play in the test's own records: ${tested(now)} now, ${tested(then)} at the ref.`, ...listed('Rows lost', lost), ...listed('Rows gained', gained)];
+  const failed: string[] = [];
+  const again = new Set<string>();
+  for (const [set, record] of now.panel) {
+    for (const f of record.functions) {
+      if (f.verdict?.startsWith('plays') || !(f.load > MOST_LOAD)) continue;
+      failed.push(`${set} fn ${f.function}, at load ${f.load}: ${short(f.reason ?? '')}`);
+      again.add(set);
+    }
+    if (figuresOf(now, set).some((f) => f.by === 'the Play test' && noProof(f))) again.add(set);
+  }
+  return [
+    `Rows with a Play button on the cards: ${totals.now} now, ${totals.then} at the ref.`,
+    `Rows that play in the test's own records: ${tested(now)} now, ${tested(then)} at the ref.`,
+    ...listed('Rows lost', lost),
+    ...listed('Rows gained', gained),
+    ...listed(`Rows that failed at a load over ${MOST_LOAD}, which is no proof`, failed),
+    `Sets to play again on a quiet machine, for these rows and for the Play test's figures without proof in section 3 (${again.size}): ${[...again].join(' ')}`,
+  ];
 }
 
 // 6. The menu test, and the pairs of rows from the logs given (null: none).
@@ -315,13 +324,12 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
   ];
 }
 
-// What keeps a set from green, by function number, and for the set as a whole; `again` where a figure of
-// BAR or more is marked as measured under load, which measuring again on a quiet machine should mend. By every rule: each
-// checked function works and is shown, nothing of it is under BAR or measured under load, its tracks are
-// read, and it passes the menu's test and the locomotion gate. A spring function's result and verdict
+// What keeps a set from green, by function number, and for the set as a whole; `again` its figures under
+// BAR that are no proof, to be measured again on a quiet machine. By every rule: each checked function
+// works and is shown, nothing of it is under BAR, its tracks are read, and it passes the menu's test and the locomotion gate. A spring function's result and verdict
 // don't count (Erik, 21 December 2026: not until the springs stage is finished); its frames do, as in
 // green.ts. Null where the set has no checked function that counts.
-export function lacksOf(r: Records, set: string): { functions: Map<number, string[]>; set: string[]; again: boolean } | null {
+export function lacksOf(r: Records, set: string): { functions: Map<number, string[]>; set: string[]; again: string[] } | null {
   const record = r.sets.get(set);
   const functions = new Map<number, string[]>();
   const whole: string[] = [];
@@ -337,10 +345,10 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   if (!counted) return null;
   const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null);
   const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(Number(what.replace('fn ', '')), text));
-  // At which load a function's slowest figure was measured.
-  const load = (what: string) => figuresOf(r, set).filter((f) => f.what === what).sort((a, b) => a.worst - b.worst)[0].load;
-  for (const [what, worst] of [...status.slow.below, ...status.slow.loaded.filter((x) => x[1] < BAR)]) slow(what, `${worst} frames in the worst second (at load ${load(what)})`);
-  const again = status.slow.loaded.some((x) => x[1] >= BAR);
+  // A figure in words, with the load it was measured at.
+  const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;
+  for (const [what, worst] of status.slow.below) slow(what, told(what, worst, true));
+  const again = status.slow.loaded.map(([what, worst]) => `${what} ${told(what, worst, false)}`);
   if (record.generated.unreadTracks) whole.push('a track is not read as a track');
   if (!status.measured) whole.push('no frame figure');
   for (const why of status.menu ?? []) whole.push(short(`menu: ${why}`));
@@ -354,12 +362,12 @@ export function greenSection(now: Records, then: Records): string[] {
   const [is, was] = [lacks(now), lacks(then)];
   type Lacks = ReturnType<typeof lacksOf> | undefined;
   const isRight = (l: Lacks) => !!l && l.functions.size === 0 && l.set.length === 0;
-  const isGreen = (l: Lacks) => isRight(l) && !l!.again;
+  const isGreen = (l: Lacks) => isRight(l) && l!.again.length === 0;
   const greens = (all: typeof is) => [...all.keys()].filter((set) => isGreen(all.get(set)));
   const [green, before] = [greens(is), greens(was)];
   const told = (set: string) => {
     const l = is.get(set);
-    return l ? [...[...l.functions].map(([n, what]) => `fn ${n} ${what.join(' and ')}`), ...l.set].join('; ') || 'only its figures measured under load' : 'nothing of it is checked';
+    return l ? [...[...l.functions].map(([n, what]) => `fn ${n} ${what.join(' and ')}`), ...l.set, ...l.again.map((x) => `${x}, no proof`)].join('; ') : 'nothing of it is checked';
   };
   const again = [...is.keys()].filter((set) => isRight(is.get(set)) && !isGreen(is.get(set)));
   const springs = [...green, ...again].flatMap((set) => listOf(now, set).flatMap((_, i) => (isSpring(now, set, i + 1) ? [`${set} fn ${i + 1}: ${resultsOf(now, set)[i]?.result} by the check, ${verdictOf(now, set, i + 1)}`] : [])));
@@ -370,8 +378,8 @@ export function greenSection(now: Records, then: Records): string[] {
     if (l.functions.size === 1) {
       const [[n, what]] = [...l.functions];
       const besides = l.set.filter((x) => x !== 'menu: not tested from the menu');
-      near.push(`${set} fn ${n}: ${what.join(' and ')}: ${doesOf(now, set, n)}${besides.length ? `; and for the set: ${besides.join('; ')}` : ''}`);
-    } else if (l.functions.size === 0) held.push(`${set}: ${l.set.join('; ')}`);
+      near.push(`${set} fn ${n}: ${what.join(' and ')}: ${doesOf(now, set, n)}${besides.length ? `; and for the set: ${besides.join('; ')}` : ''}${l.again.length ? `; and to measure again: ${l.again.join('; ')}` : ''}`);
+    } else if (l.functions.size === 0) held.push(`${set}: ${told(set)}`);
   }
   // The status page and the site's menu go by green.ts alone, which does not ask whether each function is shown.
   const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, now.panel.get(set) ?? null, now.menu.get(set) ?? null, now.locomotion.get(set) ?? null).bucket === 4);
@@ -379,7 +387,7 @@ export function greenSection(now: Records, then: Records): string[] {
   return [
     `Green by every rule: ${green.length} now, ${before.length} at the ref.`,
     `Green now: ${green.join(' ')}`,
-    `Green but for figures marked as measured under load, to be swept or played again alone (${again.length}): ${again.join(' ')}`,
+    ...listed('Green but for figures without proof, to be measured again on a quiet machine', again.map((set) => `${set}: ${told(set)}`)),
     ...listed('No longer green, and not only for such figures', before.filter((set) => !green.includes(set) && !again.includes(set)).map((set) => `${set}: ${told(set)}`)),
     ...listed('Newly green, or green but for such figures', [...green, ...again].filter((set) => !before.includes(set))),
     ...listed('Spring functions of these sets (shown here, not counted)', springs),
