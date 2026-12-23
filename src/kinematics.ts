@@ -6422,7 +6422,7 @@ export class Kinematics {
   }
 
   // How far the springs stand from rest, the most of any one, in LDU.
-  private springsOut(): number {
+  springsOut(): number {
     const slides = this.mech.joints.map((j, i) => (j.spring && j.kind === 'slide' ? Math.abs(this.slideOffset(i) - j.spring.rest) : 0));
     return Math.max(0, ...slides, ...(this.mech.bands ?? []).map((band) => this.bandLength(band) - band.rest));
   }
@@ -6431,9 +6431,10 @@ export class Kinematics {
   // their own and everything stands where the drag left it: as far as brings the spring furthest out nearer to
   // rest by what one step of `dt` seconds brings it, and no further than to the pose that has it nearest. Then
   // the rest of the way too (`homing`). Where it goes out further first, as the drag took it over a hump, a pose
-  // a step (the 8466's p1124: 1.19, 2.38 and 2.01 LDU out as it was dragged). A drag on play goes on through poses the pins' play allows, and a step of the
-  // springs from there, exact or on play, may be refused: the 8466 4 X 4 Off-Roader's rear arm p1057, 14 LDU of
-  // its shock absorber out, never moved once let go. How far the springs went, in LDU, 0 where there's no such way.
+  // a step (the 8466's p1124: 1.19, 2.38 and 2.01 LDU out as it was dragged). A drag on play goes on through poses
+  // the pins' play allows, and a step of the springs from there, exact or on play, may be refused: the 8466 4 X 4
+  // Off-Roader's rear arm p1057, 14 LDU of its shock absorber out, never moved once let go. How far the springs
+  // went, in LDU, 0 where there's no such way.
   private springsBackOnTrail(dt: number, allowed?: () => boolean): number {
     const trail = this.keepsPoses ? this.trail : null;
     if (!trail || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
@@ -6492,6 +6493,44 @@ export class Kinematics {
   }
   // How far springs have come home through kept poses so far, in LDU (see springsBackOnTrail).
   springsHomeKept = 0;
+
+  // The drag just worked is let go and its springs settle, at most `steps` steps of a thirtieth of a second. Where
+  // they go home through the poses the drag kept: how far out they are left, and how far by the solver's own way
+  // alone, in LDU. Null where they don't use them, told by the first step: any other leaves the trail's end. All is
+  // put back as it stood. The check keeps the two beside each other.
+  springsHomeBothWays(steps: number, allowed?: () => boolean): [number, number] | null {
+    if (!this.trail || this.trail.poses.length < 2 || !this.springTargets(1 / 30).length) return null;
+    const there = this.snapshot();
+    const carried = this.carriedOver();
+    const { drag } = this;
+    const steering = new Map(this.steeringHome);
+    this.letGoAfterDrag();
+    const home = new Map(this.steeringHome);
+    const settle = () => {
+      for (let n = 0; n < steps && this.springTargets(1 / 30).length && this.settleStep(1 / 30, allowed) > 0; n++) if (this.keepsPoses && !this.trail?.homing && n === 0) return null;
+      return this.springsOut();
+    };
+    const again = () => {
+      this.restore(there);
+      this.carryOver(carried);
+    };
+    try {
+      const kept = settle();
+      if (kept === null || !this.trail?.homing) return null;
+      again();
+      this.steeringHome = home;
+      this.drag = new Drag();
+      this.syncHeldColumns();
+      this.keepsPoses = false;
+      return [kept, settle()!];
+    } finally {
+      this.keepsPoses = true;
+      again();
+      this.steeringHome = steering;
+      this.drag = drag;
+      this.syncHeldColumns();
+    }
+  }
 
   // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames
   // allow (see freeMotionsApart), the one nearest the targets' rates, each counted by its weight

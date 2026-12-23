@@ -36,6 +36,22 @@ it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts')).each([[0.02], [-
   expect(Math.max(...places().map((v, i) => v.distanceTo(start[i])))).toBeLessThan(0.1);
 }, 120_000);
 
+it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts'))("the check tells its way home through kept poses from the solver's own, and leaves all as it was", async () => {
+  const { mech } = await loadModel(offRoader, true);
+  const kin = new Kinematics(mech, { lifted: true });
+  const body = mech.bodyOf[1057];
+  const { joint } = kin.parentLink(body)!;
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  for (let i = 0; i < 9; i++) kin.turnJoint(joint, 0.02, () => kin.atLimit() === null);
+  const out = kin.springsOut();
+  const { drag } = kin;
+  const before = JSON.stringify(kin.poses);
+  const [kept, own] = kin.springsHomeBothWays(300, () => kin.atLimit() === null)!;
+  expect(kept).toBeLessThan(0.011);
+  expect(own).toBeGreaterThan(5);
+  expect([JSON.stringify(kin.poses) === before, kin.springsOut(), kin.drag === drag, kin.keepsPoses]).toEqual([true, out, true, true]);
+}, 120_000);
+
 const unimog = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
 it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle arm p1146 goes in steps of 0.02 radian", async () => {
   const { mech } = await loadModel(unimog, true);
