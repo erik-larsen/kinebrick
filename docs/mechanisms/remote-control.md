@@ -66,7 +66,7 @@ Each detail by the set it first appears in.
 - *Control+:* The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend. (works)
 - *Control+:* The Control+ hub runs both motors from the app, with drive and steering controls, gyro steering by tilting the phone, and challenges. (not checked)
 
-**2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
+**2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey)**
 
 - The motor in the fuselage, run from the hub, drives whichever function is selected by four red levers on the fuselage sides (two each side, behind the wing): each lever, turned, slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor. (works)
 

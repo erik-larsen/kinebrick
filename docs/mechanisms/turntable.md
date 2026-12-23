@@ -32,7 +32,7 @@ Each detail by the set it first appears in.
 | discharge belt | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 1 |
 | cab and boom | 2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1) | 1 |
 | harvester head | 2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1) | 1 |
-| nacelles | 2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1) | 1 |
+| nacelles | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
 
 ## Sets
 
@@ -172,7 +172,7 @@ Each detail by the set it first appears in.
 
 - *superstructure:* The superstructure slews all the way round on its turntable, carrying the cab, boom and hook. (partly)
 
-**2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
+**2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey)**
 
 - *nacelles:* With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. The flaps on the wings' trailing edges swing with the nacelles. (works)
 
