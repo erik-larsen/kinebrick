@@ -237,13 +237,13 @@
     ]
   },
   "generated": {
-    "commit": "7fc6122fe",
+    "commit": "803ca1eac",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 209,
+    "date": "2026-12-23",
+    "seconds": 232,
     "counts": {
-      "works": 10,
-      "partly": 4
+      "works": 11,
+      "partly": 3
     },
     "loose": [
       "p592 44294",
@@ -334,7 +334,7 @@
             ]
           ]
         ],
-        "seconds": 4.4
+        "seconds": 5
       },
       {
         "result": "partly",
@@ -382,7 +382,7 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 1.8
+        "seconds": 4.9
       },
       {
         "result": "works",
@@ -453,7 +453,7 @@
             1.44
           ]
         ],
-        "seconds": 9.3
+        "seconds": 11.7
       },
       {
         "result": "works",
@@ -466,7 +466,7 @@
         "rates": [
           {
             "p1820 92696 against p1818 92693c01": [
-              1e-7,
+              1.04e-7,
               0.096
             ],
             "p1841 40490 against p1659 42054 - 18938": [
@@ -475,7 +475,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              0
+              1.34e-48
             ]
           }
         ],
@@ -503,7 +503,7 @@
             ]
           ]
         ],
-        "seconds": 104.6
+        "seconds": 103
       },
       {
         "result": "works",
@@ -549,7 +549,7 @@
             ]
           ]
         ],
-        "seconds": 19.7
+        "seconds": 29
       },
       {
         "result": "works",
@@ -591,7 +591,7 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "seconds": 4.2
       },
       {
         "result": "works",
@@ -645,14 +645,14 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 3.2
       },
       {
         "result": "works",
         "turned": [
           [
-            0.4,
-            -0.4
+            0.42,
+            -0.42
           ]
         ],
         "rates": [
@@ -699,19 +699,19 @@
             1,
             1953,
             1959,
-            0.4,
-            0.4
+            0.43,
+            0.42
           ],
           [
             0,
             -1,
             1953,
             1959,
-            0.4,
-            0.4
+            0.43,
+            0.42
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -791,7 +791,7 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 12.2
+        "seconds": 17.6
       },
       {
         "result": "works",
@@ -938,14 +938,14 @@
             "for": "p1776 32524"
           }
         ],
-        "seconds": 21.7
+        "seconds": 17.4
       },
       {
         "result": "partly",
         "turned": [
           [
             0,
-            -0.07
+            -0.09
           ]
         ],
         "still": [
@@ -1031,18 +1031,18 @@
             -1,
             302,
             1354,
-            0.07,
-            0.07
+            0.09,
+            0.09
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1.2
       },
       {
         "result": "partly",
         "turned": [
           [
             0,
-            -0.07
+            -0.09
           ]
         ],
         "still": [
@@ -1120,11 +1120,11 @@
             -1,
             302,
             1354,
-            0.07,
-            0.07
+            0.09,
+            0.09
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1
       },
       {
         "result": "works",
@@ -1242,84 +1242,77 @@
           [],
           []
         ],
-        "seconds": 23.4
+        "seconds": 25.8
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The bonnet tips only 0.05 rad in the check and by hand in the viewer, where the real one tips far up. Its front piece (22 parts) hangs on one tan pin without friction, as the booklet builds it (steps 288 to 324), and rests on the bonnet by its weight; in a drag the solver keeps that piece still in the world and the bonnet runs into it (parts 1035 and 1040 one way, 1027 and 1152 the other). Turned without the drag's holds the bonnet tips 1.055 rad. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
-          "date": "2026-12-10"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.05,
-              -0.04
-            ]
-          ],
-          "rates": [
-            {}
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+        "result": "works",
+        "turned": [
+          [
+            0.09,
+            -1.05
+          ]
+        ],
+        "rates": [
+          {}
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              1035,
-              1040,
-              0.05,
-              0.05
+              0
             ],
             [
               0,
-              -1,
-              1027,
-              1152,
-              0.04,
-              0.04
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1035,
+            1040,
+            0.09,
+            0.09
           ],
-          "seconds": 1.1
-        }
+          [
+            0,
+            -1,
+            1027,
+            1152,
+            1.05,
+            1.05
+          ]
+        ],
+        "seconds": 3.2
       }
     ],
-    "peak": 1692,
+    "peak": 1520,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "a91a7cd71c903db9cd69b20cb25f85b4a11f027b7078931d042dc8940cddc22c",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ce3874ad4206659c1da6c710139f80a7f4910d2401caf34062471f1f386591c3"
+      "readings": "a2aff0060d8a7130550134b7e2dca5c3afee0f3aaabb561e156ad48f4581b3e3"
     }
   }
 }

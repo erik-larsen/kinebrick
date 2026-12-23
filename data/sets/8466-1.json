@@ -211,15 +211,15 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "803ca1eac",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 36,
+    "seconds": 65,
     "counts": {
-      "partly": 7,
+      "works": 3,
+      "partly": 5,
       "not checked": 1,
       "skipped": 2,
-      "works": 1,
       "no": 1
     },
     "loose": [
@@ -228,7 +228,6 @@
       "p343 32054",
       "p353 30374",
       "p656 32298",
-      "p676 22969",
       "p677 32298",
       "p850 32555",
       "p851 32555",
@@ -261,62 +260,72 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "steering-shaft-upper",
+        "steering-shaft-lower",
+        "steering-cross-upper",
+        "steering-wheel-turned",
+        "steering-axle-turned",
+        "steering-joint-turned",
+        "front-hub-right-turned"
+      ],
+      "refused": []
+    },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.95,
+            -0.95
           ]
-        ],
-        "still": [
-          "p718 3647",
-          "p705 6592",
-          "p788 2739a",
-          "p657 32495",
-          "p673 32495"
         ],
         "rates": [
           {
             "p718 3647": [
-              0,
-              0
+              1,
+              0.0149
             ],
             "p705 6592": [
-              0,
-              0
+              0.00651,
+              10
             ],
             "p788 2739a": [
-              0,
-              0
+              0.00883,
+              10
             ],
             "p657 32495": [
-              0,
-              0
+              0.253,
+              0.00755
             ],
             "p673 32495": [
-              0,
-              0
+              0.252,
+              0.00754
             ],
             "p1046 32495": [
-              0,
-              0
+              1.51e-7,
+              0.00000176
             ],
             "p1064 32495": [
-              0,
-              0
+              1.77e-7,
+              0.00000172
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p718 3647": 1
           }
         ],
         "back": [
           [
             [
-              0,
+              0.15,
               0
             ],
             [
-              0,
+              0.15,
               0
             ]
           ]
@@ -333,23 +342,39 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p718 3647",
-        "seconds": 1.7
-      },
-      {
-        "result": "partly",
-        "turned": [
+        "stop": [
           [
-            0.3,
-            -0.33
+            "limit",
+            "limit"
           ]
         ],
-        "still": [
-          "p979 2741"
+        "collisionStops": [
+          [
+            0,
+            1,
+            704,
+            721,
+            0.95,
+            0.95
+          ],
+          [
+            0,
+            -1,
+            703,
+            716,
+            0.95,
+            0.95
+          ]
+        ],
+        "seconds": 14
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
         ],
         "rates": [
           {
@@ -366,16 +391,16 @@
               0.00896
             ],
             "p705 6592": [
-              0.000813,
+              0.00368,
               6
             ],
             "p657 32495": [
-              0.15,
-              0.00449
+              0.151,
+              0.00452
             ],
             "p979 2741": [
-              1.26e-7,
-              6.9e-13
+              0.6,
+              0.0193
             ]
           }
         ],
@@ -388,11 +413,11 @@
         "back": [
           [
             [
-              0.01,
-              0
+              0.3,
+              0.02
             ],
             [
-              0.01,
+              0.08,
               0
             ]
           ]
@@ -400,27 +425,16 @@
         "torn": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p979 2741",
-        "seconds": 4.9
+        "seconds": 16.3
       },
       {
         "result": "partly",
@@ -431,7 +445,6 @@
           ]
         ],
         "still": [
-          "p676 22969",
           "p1017 6573",
           "p634 6573",
           "p802 6573",
@@ -450,16 +463,16 @@
               0.0299
             ],
             "p676 22969": [
-              0,
-              0
+              1,
+              0.0299
             ],
             "p1017 6573": [
               0,
-              9.13e-30
+              4.91e-30
             ],
             "p634 6573": [
               0,
-              9.13e-30
+              4.91e-30
             ],
             "p802 6573": [
               0,
@@ -467,15 +480,15 @@
             ],
             "p944 3737": [
               0,
-              9.44e-30
+              5.33e-30
             ],
             "p421 2854": [
               0,
-              9.54e-30
+              5.54e-30
             ],
             "p398 2851": [
               0,
-              5.74e-14
+              2.37e-14
             ]
           }
         ],
@@ -511,9 +524,9 @@
         "judged": [
           0
         ],
-        "cause": "loose-part",
-        "detail": "p676 22969",
-        "seconds": 4.8
+        "cause": "not-driven",
+        "detail": "p1017 6573",
+        "seconds": 5.7
       },
       {
         "result": "not checked",
@@ -583,9 +596,9 @@
         "judged": [
           0
         ],
-        "cause": "loose-part",
+        "cause": "not-driven",
         "detail": "p676 22969",
-        "seconds": 0.9
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -653,7 +666,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1067 22969",
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -716,7 +729,7 @@
         ],
         "cause": "not-driven",
         "detail": "p1017 6573",
-        "seconds": 0.8
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -925,7 +938,7 @@
             ]
           ],
           "onPlay": 0.07,
-          "seconds": 3.5
+          "seconds": 2.9
         }
       },
       {
@@ -1046,7 +1059,7 @@
             0
           ]
         ],
-        "seconds": 5.1
+        "seconds": 4.6
       },
       {
         "result": "skipped",
@@ -1131,16 +1144,16 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 8.4
+        "seconds": 11.4
       }
     ],
-    "peak": 1096,
+    "peak": 1103,
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "56848e805f7700dfb5e33af86de97967a9810c4c1f128518e3cb9469211b43d1",
       "plan": "one",
-      "readings": "6739a28658ee372b4665b1e9c57be14da4817ac1af21076390949121cd1faf1f"
+      "readings": "b7826ae9318cb544c725eb35215bdb974ea9c198c407756db61d8c630940af39"
     }
   }
 }

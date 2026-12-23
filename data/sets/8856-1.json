@@ -155,13 +155,13 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "803ca1eac",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 7,
+    "seconds": 9,
     "counts": {
-      "partly": 4,
-      "works": 3,
+      "partly": 3,
+      "works": 4,
       "skipped": 1
     },
     "loose": [
@@ -285,7 +285,7 @@
         ],
         "cause": "loose-part",
         "detail": "p460 2906",
-        "seconds": 1
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -386,7 +386,7 @@
             0.5
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1
       },
       {
         "result": "works",
@@ -408,7 +408,7 @@
             ],
             "p408 2738": [
               0,
-              5.68e-14
+              0
             ]
           }
         ],
@@ -510,7 +510,7 @@
         ],
         "cause": "not-driven",
         "detail": "p242 3705",
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -541,7 +541,7 @@
             ],
             "p462 2908": [
               0,
-              0
+              4.23e-20
             ],
             "p11 3705": [
               0,
@@ -609,42 +609,30 @@
         "seconds": 0.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.37,
-            -0.42
+            0.73,
+            -0.91
           ]
-        ],
-        "still": [
-          "p11 3705",
-          "p27 2736",
-          "p462 2908"
-        ],
-        "moved": [
-          "p38 2736 against p11 3705"
         ],
         "rates": [
           {
-            "p11 3705": [
-              0,
-              1.31e-16
-            ],
             "p27 2736": [
-              0,
-              7.84e-16
+              1,
+              8
             ],
             "p462 2908": [
-              0,
-              0
+              0.447,
+              0.00581
             ],
             "p38 2736 against p11 3705": [
-              1,
-              30
+              1.39e-7,
+              2.73e-13
             ],
             "p469 2876": [
               0,
-              0
+              9.52e-51
             ]
           }
         ],
@@ -678,30 +666,25 @@
             "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p11 3705",
         "collisionStops": [
           [
             0,
             1,
-            31,
+            46,
             149,
-            0.37,
-            0.37
+            0.73,
+            0.73
           ],
           [
             0,
             -1,
-            36,
-            264,
-            0.43,
-            0.42
+            46,
+            159,
+            0.91,
+            0.91
           ]
         ],
-        "seconds": 0.2
+        "seconds": 1
       },
       {
         "result": "skipped",
@@ -823,16 +806,16 @@
           [],
           []
         ],
-        "seconds": 2.5
+        "seconds": 3
       }
     ],
-    "peak": 662,
+    "peak": 550,
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b1063d5cacae569e45f6c816c68a6fc4967fcf17241542904195607c8838485e"
+      "readings": "c89a0b2acfecbcf0afbd5e977d31f2edacda3aa9bf4e3f3fe440c2aea11d5745"
     }
   }
 }
