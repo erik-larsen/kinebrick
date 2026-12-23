@@ -11,7 +11,7 @@ import { worldCylinders } from '../src/inference/shared.ts';
 import { magnetsOf } from '../src/inference/trains.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { Mechanism } from '../src/mechanism.ts';
-import { couplingsOf } from '../src/track.ts';
+import { couplingsOf, magnetsNear, outerFace } from '../src/track.ts';
 
 describe("a click on a train's magnet", () => {
   const record = 'data/trains/4563-1.json';
@@ -93,5 +93,25 @@ describe("a click on a train's magnet", () => {
     expect(pairs(couplings.applied(mech, parts))).toEqual(pairs(open));
     couplings.clear();
     expect(couplings.applied(mech, parts)).toBe(mech);
+  }, 60_000);
+
+  // Its train going round, the 7735's locomotive meets the far end of the cars it left (p300 to p197). The
+  // holder held still is one that hangs on its car: held by the other, all its car would be held, and stand.
+  const far = 'data/trains/7735-1.json';
+  const round = existsSync(far) ? JSON.parse(readFileSync(far, 'utf-8')).curated.model : null;
+  it.skipIf(!round || !existsSync('ldraw/LDConfig.ldr'))('the 7735: coupled at its far end, holds a holder that hangs on its car', async () => {
+    const { parts, mech, kin } = await loadModel(round, true);
+    const couplings = new Couplings(magnetsOf(mech.roles, worldCylinders(parts, readParts(round, true).table)));
+    const [a, b] = [43, 119]; // the locomotive's and the first car's
+    couplings.open(a, b);
+    const open = couplings.applied(mech, parts);
+    const faces = [197, 300].map((p) => outerFace(open, couplings.magnets.find((m) => m.part === p)!));
+    couplings.close(open, parts, kin.poses, 197, 300, magnetsNear(open, [faces[0], faces[1]], kin.poses));
+    const now = couplings.applied(mech, parts);
+    const k = new Kinematics(now);
+    const held = couplings.held(now, k);
+    expect(held).toHaveLength(1);
+    expect(faces.map((f) => f.body)).toContain(held[0]);
+    expect(k.parentLink(held[0])).not.toBeNull();
   }, 60_000);
 });
