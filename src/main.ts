@@ -1148,7 +1148,6 @@ async function start() {
       return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
-    for (const body of couplings.held(mech, kin)) kin.toggleFreeze(body);
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
@@ -1679,9 +1678,7 @@ async function start() {
   let setScrub = (_percent: number) => {}; // sets how far tyres may scrub, once the Options panel is made (below)
   let keepTurn = (_part: number, _angle: number) => {}; // keeps a part's turn (radians, counter-clockwise) in the address, once that's set up (below)
   function showFrozen() {
-    // (Not the holders a coupling holds: see Couplings.held.)
-    const held = new Set(couplings.held(mech, kin));
-    appearance.frozenBodies = new Set(kin.frozenBodies().filter((body) => !held.has(body)));
+    appearance.frozenBodies = new Set(kin.frozenBodies());
     appearance.update();
     unfreezeButton?.show(appearance.frozenBodies.size > 0);
     updateReadout(mech, kin);
@@ -1801,8 +1798,7 @@ async function start() {
     return click && coupleHint[click.does];
   };
   const doToMagnets = (click: Exclude<Click, { does: 'nothing' }>) => {
-    const held = couplings.held(mech, kin);
-    const frozen = kin.frozenBodies().filter((body) => !held.includes(body)).map((body) => mech.bodies[body].parts[0]);
+    const frozen = kin.frozenBodies().map((body) => mech.bodies[body].parts[0]);
     if (click.does === 'uncouple') couplings.open(click.a, click.b);
     else couplings.close(mech, parts, kin.poses, click.a, click.b, click.meeting);
     readAsBuilt(new Map());
@@ -2079,7 +2075,6 @@ async function start() {
   };
   const unfreezeAll = () => {
     kin.unfreezeAll();
-    for (const body of couplings.held(mech, kin)) kin.toggleFreeze(body); // (held by a coupling, not by hand)
     showFrozen();
   };
   // The title card's three buttons. Pause and Reverse are greyed until a part is kept turning

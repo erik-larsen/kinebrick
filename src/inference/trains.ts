@@ -3,6 +3,7 @@
 import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection, Mechanism, Rail, Rider, Tread } from '../mechanism.ts';
+import { UPRIGHT_HINGE } from '../track.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How close the ends of two pieces of track must come to join (LDU): half a stud, since a
@@ -240,15 +241,25 @@ export function magnetsOf(roles: string[], cyls: WorldCylinder[]): Magnet[] {
 // Train cars couple by magnets: a magnet (see the corrections for 70023) whose face lies near
 // another's, their axes within 45 degrees, holds it, turning any way about where they meet
 // (midway between the faces), as a ball joint does. Each coupling has two holders (2920), each
-// swivelling on its car's buffer beam; here one of them is fixed, so that the two cars hang
-// together as a drawbar on one swivel would hold them, with nothing left to fold or slide: both
-// swivelling, with the magnets a ball joint, the holders could fold while the cars stood, and
-// with the faces held in line as well, the cars couldn't round a curve, their pins' distance
-// having to change.
+// swivelling on its car's buffer beam. Where both swivel, they stay free, and the solver keeps the
+// magnets on the straight line between the two swivels, where the pull between the cars runs (see
+// drawbarsOf in track.ts): without that, the holders could fold while the cars stood, and with the
+// faces held in line, the cars couldn't round a curve, their swivels' distance having to change.
+// (One of the two was fixed at first, a drawbar on one swivel: on a curve it drew the cars up to
+// 4 LDU closer than the real ones hang, and a handrail of the 10194's tender ran into its cab.)
+// Where only one swivels, there is one drawbar on one swivel, or none, as it was built.
 export function magnetCouplings(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[]): Connection[] {
   const magnets = magnetsOf(roles, cyls);
   const couplings: Connection[] = [];
   const at = (part: number) => new Vector3().setFromMatrixPosition(parts[part].matrix);
+  // What a magnet swings on: its holder's hinge on the beam, the holder being the coupling part nearest
+  // it; or its own, for a magnet that is its own holder (the older train bases', 735).
+  const swivelOf = (magnet: number): Connection[] => {
+    const holder = roles.flatMap((r, p) => (r === 'coupling' ? [p] : [])).sort((p, q) => at(p).distanceTo(at(magnet)) - at(q).distanceTo(at(magnet)))[0];
+    if (holder === undefined || at(holder).distanceTo(at(magnet)) >= 60) return connections.filter((c) => c.kind === 'revolute' && (c.male === magnet || c.female === magnet) && roles[c.male] !== roles[c.female]);
+    return connections.filter((c) => c.kind === 'revolute' && (c.male === holder || c.female === holder) && roles[c.male] !== 'magnet' && roles[c.female] !== 'magnet');
+  };
+  const upright = (c: Connection) => Math.abs(c.to.clone().sub(c.from).normalize().y) > UPRIGHT_HINGE;
   for (let i = 0; i < magnets.length; i++) {
     for (let j = i + 1; j < magnets.length; j++) {
       const [a, b] = [magnets[i], magnets[j]];
@@ -260,11 +271,9 @@ export function magnetCouplings(parts: PlacedPart[], roles: string[], cyls: Worl
       }
       if (!best || best.distance > MAGNET_REACH) continue;
       couplings.push({ male: a.part, female: b.part, kind: 'ball', from: best.at, to: best.at.clone() });
-      // The first magnet's holder, the coupling part nearest it, fixed on its beam.
-      const holder = roles.flatMap((r, p) => (r === 'coupling' ? [p] : [])).sort((p, q) => at(p).distanceTo(at(a.part)) - at(q).distanceTo(at(a.part)))[0];
-      if (holder !== undefined && at(holder).distanceTo(at(a.part)) < 60) for (const c of connections) if (c.kind === 'revolute' && (c.male === holder || c.female === holder) && roles[c.male] !== 'magnet' && roles[c.female] !== 'magnet') c.kind = 'rigid';
-      // A magnet that is its own holder (the older train bases', 735) has its own swivel fixed.
-      if (holder === undefined || at(holder).distanceTo(at(a.part)) >= 60) for (const c of connections) if (c.kind === 'revolute' && (c.male === a.part || c.female === a.part) && roles[c.male] !== roles[c.female]) c.kind = 'rigid';
+      // Where only one of the two swings, or neither: the first magnet's holder fixed on its beam.
+      const swivels = [a.part, b.part].map(swivelOf);
+      if (!swivels.every((s) => s.length && s.every(upright))) for (const c of swivels[0]) c.kind = 'rigid';
     }
   }
   return couplings;

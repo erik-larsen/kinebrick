@@ -10,28 +10,29 @@
       {
         "kind": "run",
         "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p34 70720c01",
+        "control": "p36 70720c01",
         "wheelsets": [
-          "p34 70720c01",
           "p36 70720c01",
-          "p149 70720c01",
-          "p151 70720c01",
-          "p177 85489a",
-          "p1010 70720c01",
-          "p1012 70720c01",
-          "p1068 70720c01",
-          "p1070 70720c01",
-          "p723 3749",
-          "p725 3749",
-          "p770 3749"
+          "p38 70720c01",
+          "p153 70720c01",
+          "p155 70720c01",
+          "p180 85544",
+          "p1014 70720c01",
+          "p1016 70720c01",
+          "p1074 70720c01",
+          "p1076 70720c01",
+          "p727 3749",
+          "p729 3749",
+          "p772 3749"
         ]
       },
       {
         "kind": "drag",
-        "does": "Dragging a car back and forth along the track, round a curve and back twice and let go between, takes it the whole way each time, and every part keeps its place on its car",
-        "control": "p178 85544",
+        "does": "Dragging each of two cars back and forth along the track, round a curve and back twice and let go between, takes it the whole way each time, and every part keeps its place on its car",
+        "control": "p790 4150",
         "cars": [
-          "p178 85544"
+          "p790 4150",
+          "p189 2431"
         ]
       },
       {
@@ -41,80 +42,97 @@
         ],
         "source": "scans: page 85 (https://lego.brickinstructions.com/instructions/10000/10194/085.jpg, step 16: two doors clipped to the coach's ends), page 87 (https://lego.brickinstructions.com/instructions/10000/10194/087.jpg, step 17: the other two)",
         "control": [
-          "p805 3623",
-          "p816 3623",
-          "p830 3623",
-          "p831 3623"
+          "p807 3623",
+          "p818 3623",
+          "p832 3623",
+          "p833 3623"
         ],
         "moves": [
-          "p805 3623 against p985 60475a",
-          "p816 3623 against p987 60475a",
-          "p830 3623 against p891 60475a",
-          "p831 3623 against p890 60475a"
+          "p807 3623 against p987 60475a",
+          "p818 3623 against p989 60475a",
+          "p832 3623 against p893 60475a",
+          "p833 3623 against p892 60475a"
+        ]
+      },
+      {
+        "kind": "uncouple",
+        "does": "Uncoupled there, the train run by its wheel 640 LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails",
+        "control": "p36 70720c01",
+        "coupling": "p150 64417c01 to p1007 64417c01"
+      },
+      {
+        "kind": "couple",
+        "does": "Uncoupled there, run 640 LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car",
+        "control": "p36 70720c01",
+        "coupling": "p150 64417c01 to p1007 64417c01",
+        "wheelsets": [
+          "p36 70720c01",
+          "p38 70720c01",
+          "p153 70720c01",
+          "p155 70720c01",
+          "p180 85544",
+          "p1014 70720c01",
+          "p1016 70720c01",
+          "p1074 70720c01",
+          "p1076 70720c01",
+          "p727 3749",
+          "p729 3749",
+          "p772 3749"
         ]
       }
     ],
     "offLine": 54.3
   },
   "generated": {
-    "commit": "900a91f80",
+    "commit": "481c3d0ea",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 42,
+    "seconds": 58,
     "counts": {
       "works": 2,
-      "partly": 1,
+      "partly": 3,
       "no": 1
     },
     "loose": [
-      "p32 64422",
-      "p147 64422",
-      "p176 85544",
-      "p178 85544",
-      "p180 85544",
-      "p183 85544",
-      "p185 2431",
-      "p186 2431",
-      "p187 54200",
-      "p188 54200",
-      "p189 54200",
-      "p190 54200",
+      "p34 64420",
+      "p151 64420",
+      "p189 2431",
+      "p190 2431",
       "p191 54200",
       "p192 54200",
       "p193 54200",
       "p194 54200",
-      "p195 3023",
-      "p196 3023",
-      "p197 3001",
-      "p198 3001",
-      "p199 30165",
-      "p200 6541",
-      "p201 6558",
-      "p202 6541",
-      "p203 6541",
-      "p204 6558",
-      "p205 6541",
-      "p206 6558",
+      "p195 54200",
+      "p196 54200",
+      "p197 54200",
+      "p198 54200",
+      "p199 3023",
+      "p200 3023",
+      "p201 3001",
+      "p202 3001",
+      "p203 30165",
+      "p204 6541",
+      "p205 6558",
+      "p206 6541",
       "p207 6541",
-      "p208 6541",
-      "p209 3710",
-      "p210 3710",
-      "p211 3709b",
-      "p212 3709b",
-      "p392 64647",
-      "p731 64415",
-      "p732 64417",
-      "p733 64417",
-      "p734 64420",
-      "p766 64424",
-      "p767 64417",
-      "p768 64417",
-      "p769 64420",
-      "p784 4862",
-      "p785 4862",
+      "p208 6558",
+      "p209 6541",
+      "p210 6558",
+      "p211 6541",
+      "p212 6541",
+      "p213 3710",
+      "p214 3710",
+      "p215 3709b",
+      "p216 3709b",
+      "p396 64647",
+      "p737 64420",
+      "p771 64420",
       "p786 4862",
       "p787 4862",
-      "p1062 64422"
+      "p788 4862",
+      "p789 4862",
+      "p1008 64420",
+      "p1068 64420"
     ],
     "functions": [
       {
@@ -124,9 +142,11 @@
       {
         "result": "partly",
         "why": [
-          "The frame holds its two flanged driver axles and its trailing axle rigidly; on an R40 curve they need up to 13.5 LDU across the track, and the wheels' shapes give none at the drivers and 1.3 at the trailing wheels. The real locomotive gets round on play its parts' shapes do not show."
+          "went 153 of a 9507 LDU lap",
+          "stopped: p159 3706 ran into p478 3794a",
+          "a wheelset (p183 85489a) stood 13.5 LDU across the track, its flanges' play -0.5 and the allowance 1"
         ],
-        "travelled": 9,
+        "travelled": 153,
         "length": 9507,
         "offTrack": 0,
         "across": [
@@ -149,13 +169,17 @@
       {
         "result": "no",
         "why": [
-          "p178 85544: way 1 (forward) stopped after 0 of 4753.3 LDU: it could go no further",
-          "p178 85544: way 2 (back) stopped after 0 of 4753.3 LDU: it could go no further",
-          "p178 85544: way 3 (forward) stopped after 0 of 4753.3 LDU: it could go no further",
-          "p178 85544: way 4 (back) stopped after 0 of 4753.3 LDU: it could go no further"
+          "p790 4150: way 1 (forward) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p790 4150: way 2 (back) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p790 4150: way 3 (forward) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p790 4150: way 4 (back) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p189 2431: way 1 (forward) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p189 2431: way 2 (back) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p189 2431: way 3 (forward) stopped after 0 of 4753.3 LDU: it could go no further",
+          "p189 2431: way 4 (back) stopped after 0 of 4753.3 LDU: it could go no further"
         ],
         "travelled": 0,
-        "length": 19013.1,
+        "length": 38026.2,
         "keptStill": 0
       },
       {
@@ -166,7 +190,7 @@
             -1.5
           ],
           [
-            0.3,
+            1.5,
             -0.2
           ],
           [
@@ -180,73 +204,73 @@
         ],
         "rates": [
           {
-            "p805 3623 against p985 60475a": [
+            "p807 3623 against p987 60475a": [
               1,
               40
             ],
-            "p816 3623 against p987 60475a": [
+            "p818 3623 against p989 60475a": [
               0,
               0
             ],
-            "p830 3623 against p891 60475a": [
+            "p832 3623 against p893 60475a": [
               0,
               0
             ],
-            "p831 3623 against p890 60475a": [
+            "p833 3623 against p892 60475a": [
               0,
               0
             ]
           },
           {
-            "p805 3623 against p985 60475a": [
+            "p807 3623 against p987 60475a": [
               0,
               0
             ],
-            "p816 3623 against p987 60475a": [
+            "p818 3623 against p989 60475a": [
               1,
               40
             ],
-            "p830 3623 against p891 60475a": [
+            "p832 3623 against p893 60475a": [
               0,
               0
             ],
-            "p831 3623 against p890 60475a": [
+            "p833 3623 against p892 60475a": [
               0,
               0
             ]
           },
           {
-            "p805 3623 against p985 60475a": [
+            "p807 3623 against p987 60475a": [
               0,
               0
             ],
-            "p816 3623 against p987 60475a": [
+            "p818 3623 against p989 60475a": [
               0,
               0
             ],
-            "p830 3623 against p891 60475a": [
+            "p832 3623 against p893 60475a": [
               1,
               40
             ],
-            "p831 3623 against p890 60475a": [
+            "p833 3623 against p892 60475a": [
               0,
               0
             ]
           },
           {
-            "p805 3623 against p985 60475a": [
+            "p807 3623 against p987 60475a": [
               0,
               0
             ],
-            "p816 3623 against p987 60475a": [
+            "p818 3623 against p989 60475a": [
               0,
               0
             ],
-            "p830 3623 against p891 60475a": [
+            "p832 3623 against p893 60475a": [
               0,
               0
             ],
-            "p831 3623 against p890 60475a": [
+            "p833 3623 against p892 60475a": [
               1,
               40
             ]
@@ -342,7 +366,7 @@
             null
           ],
           [
-            "limit",
+            null,
             "limit"
           ],
           [
@@ -357,105 +381,125 @@
         "freed": 8,
         "movedBy": [
           [
-            "p805 3623 against p985 60475a"
+            "p807 3623 against p987 60475a"
           ],
           [
-            "p816 3623 against p987 60475a"
+            "p818 3623 against p989 60475a"
           ],
           [
-            "p830 3623 against p891 60475a"
+            "p832 3623 against p893 60475a"
           ],
           [
-            "p831 3623 against p890 60475a"
+            "p833 3623 against p892 60475a"
           ]
         ],
         "collisionStops": [
           [
             0,
             1,
-            803,
-            888,
+            805,
+            890,
             0.2,
             0.2
           ],
           [
             1,
-            1,
-            59,
-            825,
-            0.3,
-            0.3
-          ],
-          [
-            1,
             -1,
-            814,
-            888,
+            816,
+            890,
             0.2,
             0.2
           ],
           [
             2,
             1,
-            826,
-            889,
+            828,
+            891,
             0.2,
             0.2
           ],
           [
             3,
             -1,
-            827,
-            889,
+            829,
+            891,
             0.2,
             0.2
           ]
         ],
         "freedFor": [
           {
-            "pin": "p890 60475a",
-            "for": "p831 3623 against p890 60475a"
-          },
-          {
-            "pin": "p891 60475a",
-            "for": "p830 3623 against p891 60475a"
-          },
-          {
             "pin": "p892 60475a",
-            "for": "p805 3623"
+            "for": "p833 3623 against p892 60475a"
           },
           {
             "pin": "p893 60475a",
-            "for": "p816 3623 against p987 60475a"
+            "for": "p832 3623 against p893 60475a"
           },
           {
-            "pin": "p985 60475a",
-            "for": "p805 3623"
+            "pin": "p894 60475a",
+            "for": "p807 3623"
           },
           {
-            "pin": "p986 60475a",
-            "for": "p831 3623 against p890 60475a"
+            "pin": "p895 60475a",
+            "for": "p818 3623 against p989 60475a"
           },
           {
             "pin": "p987 60475a",
-            "for": "p816 3623 against p987 60475a"
+            "for": "p807 3623"
           },
           {
             "pin": "p988 60475a",
-            "for": "p830 3623 against p891 60475a"
+            "for": "p833 3623 against p892 60475a"
+          },
+          {
+            "pin": "p989 60475a",
+            "for": "p818 3623 against p989 60475a"
+          },
+          {
+            "pin": "p990 60475a",
+            "for": "p832 3623 against p893 60475a"
           }
         ],
         "keptStill": 0,
-        "seconds": 19.3
+        "seconds": 17.1
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 15 of 640 LDU",
+          "stopped: p462 3795 ran into p721 2780",
+          "p166 32017 ended 7.8 LDU from its place on its car"
+        ],
+        "travelled": 15,
+        "length": 640,
+        "offTrack": 0,
+        "stood": 0,
+        "placeOff": 7.8,
+        "keptStill": 0
+      },
+      {
+        "result": "partly",
+        "why": [
+          "went 15 of 640 LDU",
+          "stopped: p462 3795 ran into p721 2780",
+          "p166 32017 ended 7.8 LDU from its place on its car"
+        ],
+        "travelled": 15,
+        "length": 640,
+        "offTrack": 0,
+        "stood": 0,
+        "placeOff": 7.8,
+        "keptStill": 0
       }
     ],
-    "peak": 666,
+    "peak": 630,
     "replay": {
-      "code": "3f4301a4eda30aeb65ca6ee2dfc9347036f5ecda94ff280dc0a96ded4bf2da4b",
+      "code": "719b8152ee0d7c46dcc1d0ba3a99c053d5fecc74b965f4ffdfbe294809bca7f1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2331f00cfea7c4a457364c1ac3df882bff01f50522dc3c7dcac06351706529ad"
+      "readings": "73e12db2458c683227af68c2fc987ea74dcc8aa7803e01099c2c8af7f4bfea90"
     }
   }
 }

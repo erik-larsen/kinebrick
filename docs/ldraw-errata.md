@@ -645,6 +645,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [9396-1](#9396-1-left-inner-main-wheel) | left-inner-main-wheel | adds 3 lines to the main model | Signed off by Erik, 2026-11-14 |
 | [9397-1](#9397-1-plough-link-beam-level) | plough-link-beam-level | moves `32316.dat` (in `9397 - 9397B.ldr`) to 0 -83.3547 -529.8725, turned | Signed off by Erik, 2026-11-18 |
 | [9397-1](#9397-1-plough-link-pin-in-its-hole) | plough-link-pin-in-its-hole | moves `32556.dat` (in `9397 - 9397B.ldr`) to 0 -43.3514 -529.886 | Signed off by Erik, 2026-11-18 |
+| [10194-1](#10194-1-rear-driver-in-line) | rear-driver-in-line | moves `85489A.DAT` (in `10194 - locomotive.ldr`) to -85 -46 49.97 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [10194-1](#10194-1-rear-drivers-traction-band) | rear-drivers-traction-band | moves `85544.DAT` (in `10194 - locomotive.ldr`) to -85 -46 49.47 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [41999-1](#41999-1-shock-absorbers-the-file-lacks) | shock-absorbers-the-file-lacks | adds 16 lines to the main model | Signed off by Erik, 2026-11-15 |
 | [42000-1](#42000-1-right-rear-driver-in-its-hub) | right-rear-driver-in-its-hub | moves `32494.dat` (in `42000 - 42000.L3B.ldr`) to 220 -60 640 | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-left-rear-driver-in-its-hub) | left-rear-driver-in-its-hub | moves `32494.dat` (in `42000 - 42000.L3B.ldr`) to -220 -60 640 | Signed off by Erik, 2026-11-18 |
@@ -3493,6 +3495,34 @@ In `9397 - 9397B.ldr` (p490 32556), the line
 ```
 
 is read with its part at 0 -43.3514 -529.886.
+
+### 10194-1: rear-driver-in-line
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The rear driver (85489a, the flanged driving wheel) stands 5 LDU further out than every other wheel on its side: z 54.97, where the front driver's is 49.97 in the same file and the middle one's too. The three crank pins on that side (3673) all stand at z 59.97 or 59.98 and the side rod (40490) at 69.97, so the rear wheel is 5 LDU into its own pin and the other two are not; and the wheel across from it on the same axle stands at -49.78, so its two flanges are 104.75 LDU apart where the front pair's are 99.74. Booklet 4611661 pages 50 and 51 (steps 48 and 49) push the four flanged drivers on alike. It is moved in line with the front driver.
+
+In `10194 - locomotive.ldr`, the line
+
+```
+1 0 -85 -46 54.97 -1 0 0 0 1 0 0 0 -1 85489A.DAT
+```
+
+is read with its part at -85 -46 49.97.
+
+### 10194-1: rear-drivers-traction-band
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The rear driver's traction band (85544), which sits on that wheel: it goes with it, to where the front driver's band stands on its own wheel (z 49.47).
+
+In `10194 - locomotive.ldr`, the line
+
+```
+1 324 -85 -46 54.47 -1 0 0 0 1 0 0 0 -1 85544.DAT
+```
+
+is read with its part at -85 -46 49.47.
 
 ### 41999-1: shock-absorbers-the-file-lacks
 

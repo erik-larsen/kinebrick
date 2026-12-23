@@ -50,7 +50,6 @@ export class Couplings {
   private opened = new Set<string>(); // the couplings of the file let go, by their magnets
   private made = new Map<string, Made>(); // those made since, the file's own coupled again among them
   private beenApart = new Set<string>(); // the free pairs that have been farther apart than CLICK_REACH, by their magnets
-  private holds: { mech: Mechanism; bodies: number[] } | null = null;
   // The free magnets' faces and the pairs of them on two cars, of the mechanism they were last asked of.
   private free: { mech: Mechanism; faces: Face[]; pairs: { i: number; j: number; a: number; b: number; key: string }[] } | null = null;
   // `magnets`: the model's, as built (see magnetsOf in inference/trains.ts).
@@ -88,26 +87,6 @@ export class Couplings {
       now = { ...now, joints: [...now.joints, { kind: 'ball', bodyA: now.bodyOf[m.a], bodyB: now.bodyOf[m.b], from, to: from.clone(), onB, stiff: false }] };
     }
     return now;
-  }
-
-  // The magnets' holders to be held where they stand: of each coupling a click made, one of its two,
-  // where both swing, as the reading holds one of each coupling it finds (see magnetCouplings in
-  // inference/trains.ts): with both free, they fold aside as the cars are pushed. By their bodies. The
-  // one held hangs on its car: held, a body that all its car hangs on would hold the car.
-  // (Chosen once for a mechanism: a body held may no longer hang on another as the solver has it.)
-  held(mech: Mechanism, kin: Kinematics): number[] {
-    if (this.holds?.mech !== mech) this.holds = { mech, bodies: this.toHold(mech, kin) };
-    return this.holds.bodies;
-  }
-
-  private toHold(mech: Mechanism, kin: Kinematics): number[] {
-    return [...this.made.values()].flatMap(({ a, b }) => {
-      const swings = [a, b].map((p) => mech.bodyOf[p]).filter((body) => {
-        const on = mech.joints.filter((j) => j.kind !== 'ball' && (j.bodyA === body || j.bodyB === body));
-        return on.length === 1 && on[0].kind === 'revolute';
-      });
-      return swings.length === 2 ? [swings.find((body) => kin.parentLink(body)) ?? swings[0]] : [];
-    });
   }
 
   // The magnets a click on `part` is meant for: the magnet itself, by whichever of its two parts it was

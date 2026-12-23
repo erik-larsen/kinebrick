@@ -116,22 +116,6 @@ export interface TrainChecked {
   swung?: number; // a coupling again's: how far the free magnet swung on its holder to meet the other (LDU)
 }
 
-// What is known of a function that the check finds not working, said in its place (by set, by
-// function kind), from what the check found: what is true of the model, where the check's own
-// reasons don't say it.
-export const KNOWN: Record<string, Partial<Record<TrainFunction['kind'], (found: TrainChecked) => string>>> = {
-  // Decision 483 (1), its figures the check's own (decision 494), so that the text can't drift
-  // from the record: how far across its rear driver stood, and the play its trailing wheels have
-  // on its oval's rail.
-  '10194-1': {
-    run: (found) => {
-      const driver = found.across?.find((a) => a.wheel === '85489a');
-      const trailing = found.across?.find((a) => a.wheel === '55423');
-      return `The frame holds its two flanged driver axles and its trailing axle rigidly; on an R40 curve they need up to ${driver?.most.toFixed(1) ?? '?'} LDU across the track, and the wheels' shapes give none at the drivers and ${trailing?.play.toFixed(1) ?? '?'} at the trailing wheels. The real locomotive gets round on play its parts' shapes do not show.`;
-    },
-  },
-};
-
 // A part named as the function lists name it ("p483 70720c01").
 const partOf = (ref: string) => Number(/^p(\d+)\b/.exec(ref.trim())![1]);
 
@@ -174,6 +158,14 @@ function loopLength(track: Track, line: number, s: number, dir: number): number 
 // The roles of a train's motor: its car is the train's front (see forwardWay).
 const MOTOR_ROLES = new Set(['train motor', 'monorail motor', 'motor']);
 
+// The car of a train that its motor is in (see trainCars), or null if none has one, or more than one.
+function motorCar(mech: Mechanism, train: Mechanism['riders'] & object): number | null {
+  const find = trainCars(mech);
+  const cars = new Set(train.map((r) => find(r.body)));
+  const motors = [...new Set(mech.roles.flatMap((role, p) => (MOTOR_ROLES.has(role) && cars.has(find(mech.bodyOf[p])) ? [find(mech.bodyOf[p])] : [])))];
+  return motors.length === 1 ? motors[0] : null;
+}
+
 // The way a train's wheel turns to run it forward: with its motor car in front (the orchestrator's
 // ruling on the Mechanisms card's Run row, 2026-12-10). A car is bodies joined by joints other than
 // a ball, as in layoutPairs (collisions.ts). One trial step of the wheel, as the run check takes,
@@ -184,16 +176,13 @@ function forwardWay(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>[
   const body = mech.bodyOf[wheel];
   const joint = mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
   if (joint < 0) return 1;
-  const lead = mech.bodies.map((_, i) => i);
-  const find = (i: number): number => (lead[i] === i ? i : (lead[i] = find(lead[i])));
-  for (const j of mech.joints) if (j.kind !== 'ball' && j.bodyA !== 0 && j.bodyB !== 0) lead[find(j.bodyA)] = find(j.bodyB);
-  const cars = new Set(train.map((r) => find(r.body)));
-  const motorCars = [...new Set(mech.roles.flatMap((role, p) => (MOTOR_ROLES.has(role) && cars.has(find(mech.bodyOf[p])) ? [find(mech.bodyOf[p])] : [])))];
-  if (motorCars.length !== 1) return 1;
+  const find = trainCars(mech);
+  const motor = motorCar(mech, train);
+  if (motor === null) return 1;
   const poses = (kin as unknown as { poses: Matrix4[] }).poses;
   const at = (r: (typeof train)[number]) => r.center.clone().applyMatrix4(poses[r.body]);
-  const inMotor = train.filter((r) => find(r.body) === motorCars[0]);
-  const others = train.filter((r) => find(r.body) !== motorCars[0]);
+  const inMotor = train.filter((r) => find(r.body) === motor);
+  const others = train.filter((r) => find(r.body) !== motor);
   if (!inMotor.length || !others.length) return 1;
   const middle = () => inMotor.reduce((sum, r) => sum.add(at(r)), new Vector3()).divideScalar(inMotor.length);
   const from = middle();
@@ -220,7 +209,9 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
   if (!track) return [];
   const name = (p: number) => `p${p} ${parts[p].name.replace(/\.dat$/, '')}`;
   const functions: TrainFunction[] = [{ kind: 'track', does: "The track's pieces join end to end into one layout" }];
-  // One run for each train: its first wheelset that rolls, turned by one of its wheels.
+  // One run for each train: its first wheelset that rolls, turned by one of its wheels. On the car
+  // with its motor, where one is known and has a wheelset that rolls: coupled, any wheel runs the whole
+  // train, but uncoupled, the car with the motor is the one that drives off.
   // A train none of whose wheelsets turns, whose motor part rolls whole on the rails (its wheels
   // drawn as one part with it, and the motor its only running gear: the 7760's 12V motor), is run
   // by its motor pushed along the track, as a person runs it with a Ctrl-click (decision 482). A
@@ -232,7 +223,8 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
     if (train.some((r) => seen.has(r.body))) continue;
     // Each wheelset's body, by one of its parts, so the check can see that every car goes along.
     const wheelsets = [...new Set(train.map((r) => r.body))].map((b) => name(mech.bodies[b].parts[0]));
-    const rider = train.find((r) => r.rolls);
+    const driven = motorCar(mech, train);
+    const rider = train.find((r) => r.rolls && trainCars(mech)(r.body) === driven) ?? train.find((r) => r.rolls);
     const motor = rider ? null : train.flatMap((r) => mech.bodies[r.body].parts.filter((p) => mech.roles[p] === 'train motor'))[0];
     if (!rider && motor === undefined) continue;
     train.forEach((r) => seen.add(r.body));
@@ -382,11 +374,6 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
     }
     checked[checked.length - 1].keptStill = Kinematics.othersKeptStill;
   }
-  // (What is known of a function not working, in place of the check's reasons.)
-  checked.forEach((c, k) => {
-    const known = set.set ? KNOWN[set.set]?.[functions[k].kind] : undefined;
-    if (known && c.result !== 'works') c.why = [known(c)];
-  });
   const counts: Record<string, number> = {};
   for (const c of checked) counts[c.result] = (counts[c.result] ?? 0) + 1;
   return { counts, loose, functions: checked };
@@ -732,13 +719,45 @@ async function goOn(step: (turn: number) => boolean, turn: () => number, until: 
   }
 }
 
+// The rods a train's wheels move: each body on a wheel's crank pin (a joint along its axle's
+// direction but off the axle: a side rod's), and what that moves in turn (a connecting rod, its
+// piston), as far as the cars' own bodies and the wheels. They go to and fro as the wheels turn.
+export function rodsOf(mech: Mechanism, carBodies: Set<number>): Set<number> {
+  const wheeled = new Set(mech.roles.flatMap((role, i) => (role === 'train wheel' ? [mech.bodyOf[i]] : [])));
+  const ends = new Set([0, ...wheeled, ...carBodies]);
+  const rods = new Set<number>();
+  for (const wheel of wheeled) {
+    const axle = mech.treads.find((t) => t.body === wheel) ?? null;
+    // (A pair of wheels without flanges has no tread: its axle is its joint with a car's body.)
+    const on = mech.joints.find((j) => j.kind === 'revolute' && ((j.bodyA === wheel && carBodies.has(j.bodyB)) || (j.bodyB === wheel && carBodies.has(j.bodyA))));
+    const center = axle?.center ?? on?.from;
+    const axis = axle?.axis ?? on?.to.clone().sub(on.from).normalize();
+    if (!center || !axis) continue;
+    for (const j of mech.joints) {
+      if (j.kind !== 'revolute' || (j.bodyA !== wheel && j.bodyB !== wheel)) continue;
+      if (Math.abs(j.to.clone().sub(j.from).normalize().dot(axis)) < 0.999) continue;
+      const off = j.from.clone().sub(center);
+      if (off.addScaledVector(axis, -off.dot(axis)).length() <= ALIGN_TOLERANCE) continue;
+      const rod = j.bodyA === wheel ? j.bodyB : j.bodyA;
+      if (!ends.has(rod)) rods.add(rod);
+    }
+  }
+  for (const rod of rods) for (const j of mech.joints) {
+    if (j.kind === 'ball' || (j.bodyA !== rod && j.bodyB !== rod)) continue;
+    const next = j.bodyA === rod ? j.bodyB : j.bodyA;
+    if (!ends.has(next)) rods.add(next);
+  }
+  return rods;
+}
+
 // The train run away from the cars left (gap 9's first step): it goes UNCOUPLED_RUN, no part of
 // the cars left behind moves more than STOOD, every part of both sides ends within KEPT_PLACE of its
 // place on its car (see longDrag), and every wheelset stays within OFF_HEIGHT of the rail heads.
 // (A car's running gear is no part kept in place: its bogies turn on a curve, a coupling's holder
 // swings, its magnet free once the coupling is open, and a 12V motor's connecting rod rides its
 // wheels: much as layoutPairs in src/collisions.ts has it, the wheelsets and the bodies with a train
-// wheel or motor in them, the bodies one joint from those, and the parts with a coupling's role.)
+// wheel or motor in them, the bodies one joint from those, the rods they move (see rodsOf), and the
+// parts with a coupling's role.)
 async function runAway({ open, k, kept, left, find, wheelsets, away, seen, step }: Opened, parts: { name: string; matrix: Matrix4 }[]): Promise<TrainChecked> {
   const leader = carLeaders(open);
   const running = new Set([...wheelsets, ...open.roles.flatMap((role, i) => (['train wheel', 'train motor'].includes(role) ? [open.bodyOf[i]] : []))]);
@@ -748,6 +767,7 @@ async function runAway({ open, k, kept, left, find, wheelsets, away, seen, step 
     if (wheeled.has(j.bodyA) && j.bodyB !== 0) running.add(j.bodyB);
     if (wheeled.has(j.bodyB) && j.bodyA !== 0) running.add(j.bodyA);
   }
+  for (const b of rodsOf(open, new Set([...leader.values()]))) running.add(b);
   const placesOnCars = () => parts.map((p, i) => {
     const x = open.bodyOf[i];
     if (x === 0 || !(kept.has(find(x)) || left.has(find(x))) || running.has(x) || ['coupling', 'magnet'].includes(open.roles[i])) return null;
@@ -828,7 +848,7 @@ function farFaces(mech: Mechanism, kept: Set<number>, left: Set<number>, magnets
 
 // The far end (gap 9's third step): the train, its coupling opened, run away from the cars it left
 // until it meets their far end, going round, and two free magnets come within COUPLED_AT; coupled
-// there (a joint made afresh, see coupled in src/track.ts, and one of the holders held), it pushes them UNCOUPLED_RUN on. Works where the cars
+// there (a joint made afresh, see coupled in src/track.ts), it pushes them UNCOUPLED_RUN on. Works where the cars
 // left stand till the magnets meet, every wheelset of theirs then goes as far as the train does,
 // the coupling holds within APART, and every wheelset stays on the rail heads.
 async function meet(mech: Mechanism, o: Opened, track: Track, parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[], magnets: Magnet[]): Promise<TrainChecked> {
@@ -843,11 +863,6 @@ async function meet(mech: Mechanism, o: Opened, track: Track, parts: { name: str
   const one = coupled(o.open, faces, o.k.poses);
   const joint = one.joints[one.joints.length - 1];
   const { c, blockedBy } = posedAs(one, o.k, [...o.k.jointAngles], meeting, parts, shapes);
-  // Where both holders swing, one is held as it now stands, as the reading holds one of a coupling's
-  // two: with both free, the two fold aside as the cars are pushed (the 4563's, within 47 LDU). The
-  // one held hangs on its car: holding a body that all its car hangs on would hold the car.
-  const hung = meeting.swings.find((s) => c.parentLink(s.body));
-  if (meeting.swings.length === 2 && hung) c.toggleFreeze(hung.body);
   c.holdWhatTheDragDoesntNeed(o.body, () => c.jointMotion(o.joint) !== null, o.joint);
   // On, pushing them, a step at a time.
   const at = (r: (typeof o.riders)[number]) => r.center.clone().applyMatrix4(c.poses[r.body]);
@@ -1031,7 +1046,8 @@ function longDrag(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['k
   // (Not the parts of a wheelset: it turns about its axle, and a part off the axle goes round with it,
   // the 10277's towball pins (6628) that its side rods ride on, 36.8 LDU from where they started
   // where the drag, ended at a buffer, left the wheels turned otherwise.)
-  const wheelsets = new Set((mech.riders ?? []).map((r) => r.body));
+  // (Nor a pair of wheels without flanges, which has no tread and is no rider: see the 85489b in data/corrections.ldr.)
+  const wheelsets = new Set([...(mech.riders ?? []).map((r) => r.body), ...mech.roles.flatMap((role, i) => (role === 'train wheel' ? [mech.bodyOf[i]] : []))]);
   const placesOnCars = () => parts.map((p, i) => {
     const b = mech.bodyOf[i];
     if (b === 0 || wheelsets.has(b)) return null;

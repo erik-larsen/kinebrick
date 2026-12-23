@@ -10,7 +10,7 @@
       {
         "kind": "run",
         "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p98 243",
+        "control": "p570 458",
         "wheelsets": [
           "p97 944",
           "p96 944",
@@ -20,8 +20,7 @@
           "p253 996",
           "p570 458",
           "p571 458"
-        ],
-        "way": -1
+        ]
       },
       {
         "kind": "drag",
@@ -75,14 +74,14 @@
       {
         "kind": "uncouple",
         "does": "Uncoupled there, the train run by its wheel 640 LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails",
-        "control": "p98 243",
-        "coupling": "p105 735 to p134 2959c01"
+        "control": "p570 458",
+        "coupling": "p104 735 to p334 2959c01"
       },
       {
         "kind": "couple",
         "does": "Uncoupled there, run 640 LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car",
-        "control": "p98 243",
-        "coupling": "p105 735 to p134 2959c01",
+        "control": "p570 458",
+        "coupling": "p104 735 to p334 2959c01",
         "wheelsets": [
           "p97 944",
           "p96 944",
@@ -92,23 +91,22 @@
           "p253 996",
           "p570 458",
           "p571 458"
-        ],
-        "way": -1
+        ]
       },
       {
         "kind": "meet",
         "does": "Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them 640 LDU on",
-        "control": "p98 243",
-        "coupling": "p105 735 to p134 2959c01"
+        "control": "p570 458",
+        "coupling": "p104 735 to p334 2959c01"
       }
     ],
     "offLine": 10
   },
   "generated": {
-    "commit": "900a91f80",
+    "commit": "e0ce14f68",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 432,
+    "seconds": 215,
     "counts": {
       "works": 9
     },
@@ -168,7 +166,7 @@
       },
       {
         "result": "works",
-        "travelled": 6299,
+        "travelled": 6305,
         "length": 6307,
         "offTrack": 0,
         "across": [
@@ -184,8 +182,8 @@
           }
         ],
         "apart": 0,
-        "rolled": 20.1,
-        "radius": 20,
+        "rolled": 22.1,
+        "radius": 22.001,
         "keptStill": 0
       },
       {
@@ -297,7 +295,7 @@
           ]
         ],
         "keptStill": 0,
-        "seconds": 1.9
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -340,7 +338,7 @@
           ]
         ],
         "keptStill": 0,
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -422,11 +420,11 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 1.7
+        "seconds": 1.3
       },
       {
         "result": "works",
-        "travelled": 642,
+        "travelled": 651,
         "length": 640,
         "offTrack": 0,
         "stood": 0,
@@ -435,7 +433,7 @@
       },
       {
         "result": "works",
-        "travelled": 6299,
+        "travelled": 6305,
         "length": 6307,
         "offTrack": 0,
         "across": [
@@ -450,28 +448,28 @@
             "most": 0
           }
         ],
-        "apart": 0,
-        "rolled": 20.1,
-        "radius": 20,
+        "apart": 0.8,
+        "rolled": 22.1,
+        "radius": 22.001,
         "stood": 0,
-        "met": 0,
-        "swung": 10.5,
+        "met": 0.8,
+        "swung": 9.1,
         "keptStill": 0
       },
       {
         "result": "works",
-        "travelled": 642,
+        "travelled": 640,
         "length": 640,
         "offTrack": 0,
         "apart": 0,
         "stood": 0,
-        "met": 0.1,
+        "met": 0.4,
         "swung": 13,
         "magnets": "p332 2959c01 to p221 2959c01",
         "keptStill": 0
       }
     ],
-    "peak": 543,
+    "peak": 687,
     "replay": {
       "code": "3f4301a4eda30aeb65ca6ee2dfc9347036f5ecda94ff280dc0a96ded4bf2da4b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",

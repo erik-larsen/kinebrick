@@ -741,11 +741,34 @@ export function couplingsOf(mech: Mechanism, parts: { matrix: Matrix4 }[]): { jo
   return mech.joints.flatMap((j, joint) => (j.kind === 'ball' && bodies.has(j.bodyA) && bodies.has(j.bodyB) && find(j.bodyA) !== find(j.bodyB) ? [{ joint, a: nearest(j.bodyA, j.from), b: nearest(j.bodyB, j.onB ?? j.to) }] : []));
 }
 
+export const UPRIGHT_HINGE = 0.9; // the cosine of how far off upright a holder's hinge may lie
+
+// The couplings whose two magnets both swing: a ball joint between two bodies with a magnet each, each
+// hanging on one hinge about the upright and on nothing else. Each by its joint and its two hinges
+// (bodyA's, then bodyB's). The solver keeps the magnets' meeting point on the line between the hinges
+// (see constraints/drawbars.ts); where only one side swings there is nothing to keep.
+export function drawbarsOf(mech: Mechanism): { joint: number; hinges: [number, number] }[] {
+  const magnets = new Set(mech.roles.flatMap((role, i) => (role === 'magnet' ? [mech.bodyOf[i]] : [])));
+  if (!magnets.size) return [];
+  const hinge = (body: number, but: number) => {
+    if (!magnets.has(body)) return -1;
+    const on = mech.joints.flatMap((j, k) => (k !== but && (j.bodyA === body || j.bodyB === body) ? [k] : []));
+    if (on.length !== 1 || mech.joints[on[0]].kind !== 'revolute') return -1;
+    const { from, to } = mech.joints[on[0]];
+    return Math.abs(to.clone().sub(from).normalize().y) > UPRIGHT_HINGE ? on[0] : -1;
+  };
+  return mech.joints.flatMap((j, joint) => {
+    if (j.kind !== 'ball') return [];
+    const hinges: [number, number] = [hinge(j.bodyA, joint), hinge(j.bodyB, joint)];
+    return hinges[0] >= 0 && hinges[1] >= 0 ? [{ joint, hinges }] : [];
+  });
+}
+
 // A train uncoupled (gap 9 of decision 451): the mechanism without one coupling's joint (the ball
 // joint between two cars' magnets, see magnetCouplings in inference/trains.ts), so that the cars
 // on either side of it go apart. Nothing is read afresh: the joint is taken out, and the loops'
-// own joints (their wheels' and hooks', indices into the joints) are numbered past it. The holder
-// the reading fixed on its beam stays fixed.
+// own joints (their wheels' and hooks', indices into the joints) are numbered past it. Both its
+// holders are then free to swing.
 export function uncoupled(mech: Mechanism, joint: number): Mechanism {
   const at = (j: number) => (j > joint ? j - 1 : j);
   return {
@@ -760,8 +783,7 @@ export function uncoupled(mech: Mechanism, joint: number): Mechanism {
 // How far apart (LDU) the points are once the holders have swung to face each other, as real ones
 // are pulled round; and those swings: the body, the turn that takes it there, and how far its point
 // goes. A holder swings where it hangs on one turning joint and nothing else but `but` (a joint to
-// leave out); the reading fixes one of a coupling's two on its beam (see magnetCouplings in
-// inference/trains.ts), and that side is measured as it stands.
+// leave out). A side that swings on nothing is measured as it stands.
 export interface Face {
   body: number;
   point: Vector3;

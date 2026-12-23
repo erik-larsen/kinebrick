@@ -1003,10 +1003,15 @@
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 38 8] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 0 // and its pinhole, for a side rod's crank pin: 20 LDU from its middle, through it along z
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 20] [center=true] [pos=0 -20 0] [ori=1 0 0 0 0 1 0 -1 0]
+0 // and the seat of its traction band (85544) in its tread, about its axis at its origin
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=T 37 3] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 85544.dat
+0 // Train Wheel Large Traction Band: it sits in its wheel's tread (85489a) as a tyre does on its rim, 3 LDU wide, from 36.5 to 39.5 LDU in radius (its shape), about its z axis at its origin. It had no data, and rode on whatever lay nearest, a side rod or the frame
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=T 37 3] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 85489b.dat
-0 // Train Wheel Large without Flange: its tread, 38 LDU in radius, about its z axis at its origin
-0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=W 38 8] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+0 // Train Wheel Large without Flange: given no tread, though it has one, 38 LDU in radius. Such a wheel is a middle driver or a crank's wheel (the 10194's, the 10277's), turned by its side rods and not by the rail: read as rolling without slip beside the flanged drivers, it locked the 10194's rods after 37 LDU, its axle standing a hair otherwise than theirs. Its axle hole is the library's
 0 // and its pinhole, for a side rod's crank pin: 20 LDU from its middle, through it along z
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=R 6 20] [center=true] [pos=0 -20 0] [ori=1 0 0 0 0 1 0 -1 0]
 
@@ -1188,6 +1193,22 @@
 0 FILE 91968c01.dat
 0 // Train Buffer Beam with Open Buffer Bottom for Sealed Magnet with Bolt: the bolt (u9389) its magnet (64417c01) swings on, upright at x = 0, z = -30, its shaft 2.5 LDU in radius from y = 1 to 35 (measured on its shape), here where it passes through the magnet's hole. The shadow library describes nothing of it
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 16] [center=true] [pos=0 16 -30]
+
+0 FILE 64424.dat
+0 // Train Buffer Beam with Open Buffer Bottom and Long Cylinder for Sealed Magnet (Type 1), the 10194's: its magnet (64417c01) swings on the bolt through its holes at x = 0, z = -30 as on the 91968c01, whose middle part it shares (s\64424s01). And where it sits on a frame: the open stud tube under its round end, at its origin, grips the four studs round it, as the 29085's does. The shadow library has no file for it
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 16] [center=true] [pos=0 16 -30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 10]
+
+0 FILE 64415.dat
+0 // Train Buffer Beam with Plow, for the same sealed magnet (the 10194's front): as the 64424, its bolt's hole at x = 0, z = -30 and its stud tube at its origin
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=R 4 16] [center=true] [pos=0 16 -30]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=-10 8 10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=R 6 4] [pos=10 8 10]
 
 0 FILE 4092a.dat
 0 // Train Bogie Plate with Long Pin: a 4 x 6 plate (6 along x) whose anti-studs the shadow library leaves out, and whose pin it has 8 LDU too high: the pin stands on the plate's top, from y=0 up to -8, with its clip tip above, and turns in a train base's hole (4093c)
