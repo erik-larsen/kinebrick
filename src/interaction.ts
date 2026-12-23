@@ -82,6 +82,8 @@ const FRAME_BUDGET = 25;
 // little, so a message that went at the first move would hardly be seen.)
 const MESSAGE_TIME = 2000;
 const MESSAGE_MOVE = 40;
+// A press that moves less than this (pixels) before it is let go is a click (see magnetPress).
+const CLICK_MOVE = 4;
 // How fast a part driven by Ctrl-click turns, relative to what its axle is mounted in.
 // How fast a part kept turning turns at first, in revolutions per minute (a quarter turn a second).
 export const DEFAULT_RPM = 15;
@@ -251,6 +253,8 @@ export interface InteractionSetup {
   shiftStick: (part: number, position: number) => void; // clicks a gear lever into one of its gate positions
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   flipSwitch?: (part: number) => string | null; // flips a train track's switch, saying so, if the part is one (see trains.ts)
+  magnetHint?: (part: number) => string | null; // what a click on a train's magnet would do, for its label, or null if the part is none (see couplings.ts)
+  clickMagnet?: (part: number) => string | null; // a train's magnet clicked: lets go or couples, saying so; null if the part is none
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[]) => void; // frees those pins, working the mechanism out afresh as a shift does
@@ -444,6 +448,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // are freed while the button is down, see freeIfHeld), so the rest of the stroke doesn't turn it.
   let pressing: number | null = null;
   const pressAt = new Vector2();
+  // A train's magnet pressed: a click on it if it is let go there, else a drag of its car.
+  let magnetPress: { pointerId: number; part: number; x: number; y: number } | null = null;
   // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
@@ -788,9 +794,11 @@ export function setUpInteraction(s: InteractionSetup) {
     // A link of a track or chain is named by its loop, not by the body it is filed under.
     const loop = s.mech.loops[loopOfLink(part)];
     const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
-    showLabel(`${number} · ${role} · ${body}`, clientX, clientY);
+    const click = s.magnetHint?.(part);
+    const hint = click ? ` · ${click}` : '';
+    showLabel(`${number} · ${role} · ${body}${hint}`, clientX, clientY);
     s.partTitle(name).then((title) => {
-      if (s.appearance.hoveredPart === part && !drag && !showingMessage) showLabel(`${number} ${title} · ${role} · ${body}`, clientX, clientY);
+      if (s.appearance.hoveredPart === part && !drag && !showingMessage) showLabel(`${number} ${title} · ${role} · ${body}${hint}`, clientX, clientY);
     });
   }
 
@@ -2405,6 +2413,7 @@ export function setUpInteraction(s: InteractionSetup) {
         });
         return;
       }
+      magnetPress = e.button === 0 && s.magnetHint?.(hit.part) ? { pointerId: e.pointerId, part: hit.part, x: e.clientX, y: e.clientY } : null;
       takePart(hit, onWheel, e.clientX, e.clientY, e.pointerId);
     },
     { capture: true },
@@ -2434,6 +2443,8 @@ export function setUpInteraction(s: InteractionSetup) {
 
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerId === pressing) pressAt.set(e.clientX, e.clientY);
+    // (Moved off and back, it was a drag all the same.)
+    if (magnetPress?.pointerId === e.pointerId && Math.hypot(e.clientX - magnetPress.x, e.clientY - magnetPress.y) >= CLICK_MOVE) magnetPress = null;
     if (shifting) {
       if (e.pointerId === shifting.pointerId) (shifting.lever ? leverTowards : shiftTowards)(shifting, e.clientX, e.clientY);
       return;
@@ -2467,7 +2478,17 @@ export function setUpInteraction(s: InteractionSetup) {
   });
 
   canvas.addEventListener('pointerup', (e) => {
+    const magnet = magnetPress?.pointerId === e.pointerId ? magnetPress : null;
+    magnetPress = null;
     letGo(e.pointerId);
+    // A magnet pressed and let go where it was pressed is clicked (see couplings.ts).
+    if (magnet) {
+      endDrag();
+      const said = s.clickMagnet?.(magnet.part);
+      hover(e.clientX, e.clientY);
+      if (said) showMessage(said, e.clientX, e.clientY);
+      return;
+    }
     // A last movement not yet worked through (let go within a frame of it) is, first.
     if (coasting) return; // a drag already let go
     if (e.pointerId === drag?.pointerId && (drag.owed !== 0 || drag.target)) work(drag, true);
@@ -2477,6 +2498,7 @@ export function setUpInteraction(s: InteractionSetup) {
     }
   });
   canvas.addEventListener('pointercancel', (e) => {
+    magnetPress = null;
     letGo(e.pointerId);
     if (coasting) return;
     if (e.pointerId === drag?.pointerId || e.pointerId === shifting?.pointerId) {

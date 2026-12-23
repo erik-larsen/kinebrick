@@ -729,6 +729,18 @@ export function carBodies(mech: { riders?: Rider[]; joints: Joint[]; bodies: { p
   return main;
 }
 
+// A model's couplings: the ball joints between two magnets' bodies on two cars (see magnetCouplings
+// in inference/trains.ts), each with its two magnets: on each side, the magnet nearest where
+// the faces meet (a car fixed to its holder holds its two ends' magnets in one body).
+export function couplingsOf(mech: Mechanism, parts: { matrix: Matrix4 }[]): { joint: number; a: number; b: number }[] {
+  const find = trainCars(mech);
+  const magnets = mech.roles.flatMap((role, i) => (role === 'magnet' ? [i] : []));
+  const bodies = new Set(magnets.map((p) => mech.bodyOf[p]));
+  const place = (p: number) => new Vector3().setFromMatrixPosition(parts[p].matrix);
+  const nearest = (body: number, at: Vector3) => magnets.filter((p) => mech.bodyOf[p] === body).sort((p, q) => place(p).distanceTo(at) - place(q).distanceTo(at))[0];
+  return mech.joints.flatMap((j, joint) => (j.kind === 'ball' && bodies.has(j.bodyA) && bodies.has(j.bodyB) && find(j.bodyA) !== find(j.bodyB) ? [{ joint, a: nearest(j.bodyA, j.from), b: nearest(j.bodyB, j.onB ?? j.to) }] : []));
+}
+
 // A train uncoupled (gap 9 of decision 451): the mechanism without one coupling's joint (the ball
 // joint between two cars' magnets, see magnetCouplings in inference/trains.ts), so that the cars
 // on either side of it go apart. Nothing is read afresh: the joint is taken out, and the loops'
@@ -780,6 +792,17 @@ export function magnetsNear(mech: { joints: Joint[] }, faces: [Face, Face], pose
     return there;
   });
   return { apart: swung[0].distanceTo(swung[1]), swings };
+}
+
+// The face a magnet meets another car's with: the one farther from its car's middle (that of the
+// car's wheelsets), as built. By its body and the face's middle (see Face).
+export function outerFace(mech: Mechanism, magnet: { part: number; ends: Vector3[] }): Face {
+  const find = trainCars(mech);
+  const body = mech.bodyOf[magnet.part];
+  const wheels = (mech.riders ?? []).filter((r) => find(r.body) === find(body)).map((r) => r.center);
+  const middle = wheels.reduce((sum, c) => sum.add(c), new Vector3()).divideScalar(wheels.length || 1);
+  const [one, two] = magnet.ends;
+  return { body, point: one.distanceTo(middle) > two.distanceTo(middle) ? one : two };
 }
 
 // The same for a coupling that was opened: `mech` has its joint in it.

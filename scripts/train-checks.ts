@@ -48,7 +48,7 @@ import { freePushStep, stillCandidates } from '../src/interaction.ts';
 import { dragJoint, holdForPush, pushStep } from '../src/push.ts';
 import type { Mechanism } from '../src/mechanism.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { carBodies, coupled, couplingNear, type Face, magnetsNear, type Meeting, trainCars, uncoupled, type Track } from '../src/track.ts';
+import { carBodies, coupled, couplingNear, couplingsOf, type Face, magnetsNear, type Meeting, outerFace, trainCars, uncoupled, type Track } from '../src/track.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
 import { flangedWheelsets, type Wheelset } from './train-play.ts';
@@ -264,18 +264,6 @@ export async function trainFunctions(file: string): Promise<TrainFunction[]> {
   for (const s of track.stops) functions.push({ kind: 'stop', does: "Set to stop, the stop track switches the monorail's motor off as the train comes to it", control: name(s.part) });
   functions.push(...uncouplings);
   return functions;
-}
-
-// A model's couplings: the ball joints between two magnets' bodies on two cars (see magnetCouplings
-// in src/inference/trains.ts), each with its two magnets: on each side, the magnet nearest where
-// the faces meet (a car fixed to its holder holds its two ends' magnets in one body).
-function couplingsOf(mech: Mechanism, parts: { matrix: Matrix4 }[]): { joint: number; a: number; b: number }[] {
-  const find = trainCars(mech);
-  const magnets = mech.roles.flatMap((role, i) => (role === 'magnet' ? [i] : []));
-  const bodies = new Set(magnets.map((p) => mech.bodyOf[p]));
-  const place = (p: number) => new Vector3().setFromMatrixPosition(parts[p].matrix);
-  const nearest = (body: number, at: Vector3) => magnets.filter((p) => mech.bodyOf[p] === body).sort((p, q) => place(p).distanceTo(at) - place(q).distanceTo(at))[0];
-  return mech.joints.flatMap((j, joint) => (j.kind === 'ball' && bodies.has(j.bodyA) && bodies.has(j.bodyB) && find(j.bodyA) !== find(j.bodyB) ? [{ joint, a: nearest(j.bodyA, j.from), b: nearest(j.bodyB, j.to) }] : []));
 }
 
 // The cars a train's wheel keeps with it once `opened` (a joint, see couplingsOf) is out: its own
@@ -833,10 +821,7 @@ function farFaces(mech: Mechanism, kept: Set<number>, left: Set<number>, magnets
   const free = (cars: Set<number>) => magnets.flatMap((m) => {
     const body = mech.bodyOf[m.part];
     if (body === 0 || !cars.has(find(body)) || couplings.some((c) => m.ends.some((e) => e.distanceTo(c) < MAGNET_REACH))) return [];
-    const wheels = (mech.riders ?? []).filter((r) => find(r.body) === find(body)).map((r) => r.center);
-    const middle = wheels.reduce((sum, c) => sum.add(c), new Vector3()).divideScalar(wheels.length || 1);
-    const point = m.ends[0].distanceTo(middle) > m.ends[1].distanceTo(middle) ? m.ends[0] : m.ends[1];
-    return [{ body, part: m.part, point }];
+    return [{ part: m.part, ...outerFace(mech, m) }];
   });
   return free(kept).flatMap((a) => free(left).map((b): [typeof a, typeof b] => [a, b]));
 }
