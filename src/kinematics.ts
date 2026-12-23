@@ -260,6 +260,7 @@ const QUIET_CLOSE = 1000;
 const QUIET_GAP = 1.5;
 // How many poses of a drag on play are kept to go back by (see Kinematics.trail): a motor may run for hours.
 const TRAIL_MOST = 1000;
+const TRAIL_REST = 1e-6; // radians
 const PLAY = 0.1;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
@@ -6534,7 +6535,8 @@ export class Kinematics {
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     const back = this.turnBackOnTrail(joint, angle, allowed);
-    if (Math.abs(angle - back) <= 1e-12) return back;
+    // What rounding leaves of a turn back to the trail's start isn't worked out as a turn.
+    if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
     const from = this.snapshot();
     const onPlay = this.onPlay;
     const turned = this.turnJointAsked(joint, angle - back, allowed, maxStep);
@@ -6547,7 +6549,8 @@ export class Kinematics {
   // Hauler's motor bends it at its hitch through two links that fit exactly only as built, and turned back
   // its rear half lagged, caught up in a jump and rolled in the hitch, 303 LDU out at the far end. From the
   // first step on play, each turn's end is kept; a turn the other way of the same joint, everything still
-  // where the last one left it, goes back through them, part of a turn between two of them.
+  // where the last one left it, goes back through them, part of a turn between two of them. `at`: how far
+  // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
   private trail: { joint: number; way: number; frozen: string; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
   private noteTrail(joint: number, turned: number, from: KinematicsState, played: number) {
@@ -6558,8 +6561,8 @@ export class Kinematics {
       this.trail = null;
       return;
     }
-    if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), poses: [{ at: from.jointAngles[joint], state: from, played: 0 }] };
-    this.trail!.poses.push({ at: this.jointAngles[joint], state: this.snapshot(), played });
+    if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), poses: [{ at: 0, state: from, played: 0 }] };
+    this.trail!.poses.push({ at: this.trail!.poses.at(-1)!.at + turned, state: this.snapshot(), played });
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
 
