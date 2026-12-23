@@ -5307,10 +5307,13 @@ export class Kinematics {
     return points.map((p) => p.applyMatrix4(at));
   }
 
-  // The loops' joints that stand a hair open where the model is now (see standingGap).
+  // The loops' joints that stand a hair open where the model is now (see standingGap): none where one stands open
+  // by more, as a drag on play leaves them. The others' gaps are then that play spread over the loops, and go as it
+  // does: kept, the 9396 Helicopter's lever p253, 0.1 rad out on play, came back with a part 0.86 LDU off for 0.015.
   private standingOpen(): Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }> {
     const open = new Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }>();
     const back = new Matrix4().extractRotation(this.poses[0]).transpose();
+    let most = 0;
     this.mech.joints.forEach((j, index) => {
       if (this.inTree(index) || j.fast) return;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
@@ -5321,9 +5324,11 @@ export class Kinematics {
       }
       const twist = misalignment(this, j);
       const apart = gap.length() + twist.length() * STUD;
+      most = Math.max(most, apart);
       if (apart < STANDING_LEAST || apart > DEAD_POINT_GAP) return;
       open.set(index, { gap: gap.applyMatrix4(back), twist: twist.applyMatrix4(back), at: this.axisOnFrame(index) });
     });
+    if (most > DEAD_POINT_GAP) open.clear();
     return open;
   }
 
