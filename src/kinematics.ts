@@ -8740,38 +8740,42 @@ export class Kinematics {
     // Nor where the roll waits for more scrub (see withMoreScrub): on play, the 9392's wheels turned on
     // the spot, and the page was not asked for it.
     if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint || (this.drag.needsScrub && this.scrubNeeded !== null))) return null;
-    // On play too, a friction pin holds until the motion needs it: the drag's stiff joints are held for
-    // it first, as the free-parts rule holds a joint, and give way where the loops can't close otherwise
-    // (see closeLoops). The motion on play is the one that opens the loops least, whatever it turns:
-    // the 42040's joystick, tilted sideways for the ailerons, turned the friction pin (p331) in the
-    // elevators' linkage as well, though the loops open as little with it held, and the elevators
-    // came back 2 LDU out. What is held goes on to the next drag of the same control (see
-    // lastFreeChoice), whose exact steps begin with it. A push on play doesn't come through here, and
-    // knows no friction; and with the free-parts rule off, a pin that costs scrub stays held (see
-    // letGoForScrub). Not in a call that has just chosen the rule's holds, whose basis was made before
-    // them: it is made again after (see jointMotionAll), and the pins are held then.
-    if (this.options.loopPlay && !heldHere && !this.drag.gripsOnPlay) {
-      this.drag.gripsOnPlay = true;
-      const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
-      if (pins.length) {
-        const scrub = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
-        const gripped = this.gripped;
-        for (const j of pins) this.drag.heldJoints.add(j);
-        this.syncHeldColumns();
-        const held = this.jointMotionNearOrigin(joint, play);
-        if (held) return held;
-        // What the search with them held found of scrub and grip isn't this one's.
-        [this.scrubNeeded, this.leastScrub, this.slipRows] = scrub;
-        this.gripped = gripped;
-        for (const j of pins) this.drag.heldJoints.delete(j);
-        this.syncHeldColumns();
-      }
-    }
     if (TRACE) traceJam(this, joint, rate);
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
-    return played ? fromBasis(played, basis) : null;
+    if (!played) return null;
+    const motion = fromBasis(played, basis);
+    // On play too, a friction pin holds until the motion needs it. The motion on play is the one that
+    // opens the loops least, whatever it turns: the 42040's joystick, tilted sideways for the ailerons,
+    // turned the friction pin (p331) in the elevators' linkage as well, though the loops open as little
+    // with it held, and the elevators came back 2 LDU out. So the drag's stiff joints are held for it, as
+    // the free-parts rule holds a joint, where there is a motion with them held that opens the loops no
+    // further; they give way later where the loops can't close otherwise (see closeLoops). One that opens
+    // them further forces the parts: the 42036's handlebars, which turn on the pin freed for them, with it
+    // held opened the loops a tenth further, and came back 0.34 LDU out. What is held goes on to the next
+    // drag of the same control (see lastFreeChoice), whose exact steps begin with it. A push on play
+    // doesn't come through here, and knows no friction; and with the free-parts rule off, a pin that costs
+    // scrub stays held (see letGoForScrub). Not in a call that has just chosen the rule's holds, whose basis
+    // was made before them: it is made again after (see jointMotionAll), and the pins are held then.
+    if (!this.options.loopPlay || heldHere || this.drag.gripsOnPlay) return motion;
+    this.drag.gripsOnPlay = true;
+    const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
+    if (!pins.length) return motion;
+    const opened = this.playOpened;
+    const scrub = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    const found = [this.gripped, this.stepByTiers] as const;
+    for (const j of pins) this.drag.heldJoints.add(j);
+    this.syncHeldColumns();
+    const held = this.jointMotionNearOrigin(joint, play);
+    if (held && this.playOpened <= opened * QUIET_OPENS + QUIET_LEAST) return held;
+    // Let go again: what the search with them held found isn't this one's.
+    [this.scrubNeeded, this.leastScrub, this.slipRows] = scrub;
+    [this.gripped, this.stepByTiers] = found;
+    this.played = true;
+    for (const j of pins) this.drag.heldJoints.delete(j);
+    this.syncHeldColumns();
+    return motion;
   }
 
   // The stiff turning joints (friction pins, clips, click hinges) but those between the two bodies `joint` joins.
@@ -8918,6 +8922,7 @@ export class Kinematics {
   // at most PLAY_RATE. Null if there's none. (A loop that fits only as built moves exactly for a
   // step, to first order, and not after: its rows, which repeat each other there, don't a hair
   // further on.)
+  private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
   private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
     const play: number[] = [];
@@ -8989,6 +8994,7 @@ export class Kinematics {
     }
     // With loopPlay, at any rate: how far the loops may open is the budgets' to say (see
     // withinPlay), a step at a time.
+    this.playOpened = opens(z);
     return this.options.loopPlay || Math.hypot(...apply(z)) <= PLAY_RATE * Math.abs(rate(z)) ? z : null;
   }
 
