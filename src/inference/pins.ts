@@ -1,5 +1,6 @@
 // Pins: which of the parts a pin joins it turns with, and a friction pin's stiffness.
 
+import { Line3, Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
@@ -109,12 +110,15 @@ export function slipClutches(connections: Connection[], roles: string[], frictio
 }
 
 // A shaft joined in line: a round pin joiner (62462) with a friction axle pin (43093) in each end and
-// nothing else on it. The shaft is carried by the friction of the two pin ends: it turns as one until
+// nothing else on it, where each pin's side turns in a bearing on the joiner's own line (see
+// runsInBearing). The shaft is carried by the friction of the two pin ends: it turns as one until
 // what it drives stands at a stop, then slips in the joiner. So both fits are held as a slip clutch's
 // halves are (see slipClutches), and turn stiffly where friction is free or their pin is in `freed`.
 // The check's slip applies to it, in a function whose list says it slips (see slipClutchParts). The
-// 42113's two wing shafts, which drive its rotors (booklet page 188, step 243). A 43093 anywhere else
-// keeps turning freely: this is not the friction pin's role for it, which decision 441 parked.
+// 42113's two wing shafts, which drive its rotors (booklet page 188, step 243). A joiner without the
+// bearings is itself the hinge, and turns freely: the 42031's work basket, the 42088's bucket and the
+// 42077's and 42111's steering wheels turn on theirs. So does a 43093 anywhere else: this is not the
+// friction pin's role for it, which decision 441 parked.
 export const SHAFT_JOINER = '62462.dat';
 export const SHAFT_JOINER_PIN = '43093.dat';
 export function shaftJoiners(connections: Connection[], names: string[], frictionRigid: boolean, freed: Set<number>) {
@@ -123,9 +127,30 @@ export function shaftJoiners(connections: Connection[], names: string[], frictio
   for (const [joiner, fits] of on) {
     if (fits.length !== 2 || fits[0].male === fits[1].male) continue;
     if (!fits.every((c) => c.female === joiner && c.kind === 'revolute' && names[c.male] === SHAFT_JOINER_PIN)) continue;
+    if (!fits.every((c) => runsInBearing(connections, c, joiner))) continue;
     for (const c of fits) {
       if (frictionRigid && !freed.has(c.male)) [c.kind, c.held] = ['rigid', true];
       else c.stiff = true;
     }
   }
+}
+
+// How far off the joiner's line (LDU) a fit may lie and still be on it.
+const ON_LINE = 1;
+
+// Whether what a pin in a joiner's end (`fit`) is fixed to, followed along the joiner's line only,
+// turns in something on that line: an axle in its bearing, as a shaft does.
+function runsInBearing(connections: Connection[], fit: Connection, joiner: number): boolean {
+  const line = new Line3(fit.from, fit.to);
+  if (line.distance() < 1e-6) return false;
+  const onLine = (p: Vector3) => line.closestPointToPoint(p, false, new Vector3()).distanceTo(p) < ON_LINE;
+  const along = connections.filter((c) => c.male !== joiner && c.female !== joiner && onLine(c.from) && onLine(c.to));
+  const side = new Set([fit.male]);
+  for (const part of side) {
+    for (const c of along) {
+      if (c.kind !== 'rigid' || (c.male !== part && c.female !== part)) continue;
+      side.add(c.male === part ? c.female : c.male);
+    }
+  }
+  return along.some((c) => c.kind === 'revolute' && side.has(c.male) !== side.has(c.female));
 }
