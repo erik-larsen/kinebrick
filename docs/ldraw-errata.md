@@ -691,6 +691,20 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
 | [42113-1](#42113-1-bevel-gear-on-the-rotor-shaft) | bevel-gear-on-the-rotor-shaft | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-gear-crank-on-its-bearings) | gear-crank-on-its-bearings | moves `42113 - arm1.ldr` to 10 21.213 98.787, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-gear-crank-rod-kept) | gear-crank-rod-kept | moves `32526.dat` (in `42113 - arm1.ldr`) to -50 3.786 -89.362, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-gear-crank-rod-pin-kept) | gear-crank-rod-pin-kept | moves `32556.dat` (in `42113 - arm1.ldr`) to -50 3.786 -89.362, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-beam-on-its-axle) | right-gear-beam-on-its-axle | moves `32140.dat` to 100 0 120, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-beam-pin) | right-gear-beam-pin | moves `3673.dat` to 110 28.271 148.28, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-beam-side-pin) | right-gear-beam-side-pin | moves `6628.dat` to 110 28.267 176.556, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-beam-on-its-axle) | left-gear-beam-on-its-axle | moves `32140.dat` to -100 0 120, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-beam-pin) | left-gear-beam-pin | moves `3673.dat` to -110 28.271 148.28, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-beam-side-pin) | left-gear-beam-side-pin | moves `6628.dat` to -110 28.267 176.556, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-leg-as-the-right) | left-gear-leg-as-the-right | moves `42113 - land1.ldr` to -110 40 200, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-link) | left-gear-link | moves `32523.dat` (in `42113 - land1.ldr`) to -10 -36.483 -8.671, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-link) | right-gear-link | moves `32523.dat` (in `42113 - land2.ldr`) to -10 -36.483 -8.671, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-nose-gear-beam-pin) | nose-gear-beam-pin | moves `3673.dat` (in `42113 - front.ldr`) to -30 -13.109 69.612 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-nose-gear-link) | nose-gear-link | moves `32523.dat` (in `42113 - landfront.ldr`) to -10 -35.93 -7.847, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 | [42114-1](#42114-1-torque-limiter-placed) | torque-limiter-placed | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-21 |
 
@@ -4121,6 +4135,202 @@ Added to the main model:
 ```
 1 19 -3 -140 100 0 0 -1 0 -1 0 -1 0 0 6589.dat
 ```
+
+### 42113-1: gear-crank-on-its-bearings
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The crank that folds the main landing gear is drawn turned 6 degrees too little about its cross axle. The booklet's step 12 (page 16, https://lego.brickinstructions.com/en/lego_instructions/set/42113) puts two pairs of dark grey cams on a cross axle and a tan axle with a stop through each pair; step 13 (page 17) sets the tan axles in the fuselage's sides, and steps 18 and 19 (pages 24 and 25) push the two dark grey L-shaped beams of the legs onto the tan axles' ends. So the tan axles are what the crank turns on. The holes for them in the sides are at y 0, z 120, and so are the beams' axle holes; the file has the tan axles at y 2.34, z 122.10, 3.1 LDU off, in nothing. The cross axle, at y 21.21, z 98.79, is 30.0 LDU from that line at 45 degrees, as the cams' holes are apart: with the crank at 45 degrees where the file has 39, the tan axles stand in their holes to 0.001 LDU. 
+
+In the main model, the line
+
+```
+1 19 10 21.213 98.787 1 0 0 0 0.629 0.777 0 -0.777 0.629 42113 - arm1.ldr
+```
+
+is read with its part at 10 21.213 98.787, turned to 1 0 0 0 0.7071 0.7071 0 -0.7071 0.7071.
+
+### 42113-1: gear-crank-rod-kept
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the light grey L-shaped rod turns freely on the cross axle (step 12), so it stays where the file draws it, to the slide it is pinned to, while the crank turns.
+
+In `42113 - arm1.ldr`, the line
+
+```
+1 71 -50 13.12 -88.475 0 -1 0 0.82 0 -0.574 0.574 0 0.82 32526.dat
+```
+
+is read with its part at -50 3.786 -89.362, turned to 0 -1 0 0.8756 0 -0.485 0.485 0 0.8756.
+
+### 42113-1: gear-crank-rod-pin-kept
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the tan pin at the rod's end (step 12, page 16) stays where the file draws it, in the slide's connector.
+
+In `42113 - arm1.ldr`, the line
+
+```
+1 19 -50 13.12 -88.475 -1 0 0 0 0.996 0.088 0 0.088 -0.996 32556.dat
+```
+
+is read with its part at -50 3.786 -89.362, turned to -1 0 0 0 0.9997 -0.0167 0 -0.0167 -0.9997.
+
+### 42113-1: right-gear-beam-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the right leg's beam sits on the tan axle by an axle hole (step 19, page 25), so it stands at the crank's 45 degrees, where the file has 39.
+
+In the main model, the line
+
+```
+1 72 100 0 120 0 1 0 -0.629 0 0.777 0.777 0 0.629 32140.dat
+```
+
+is read with its part at 100 0 120, turned to 0 1 0 -0.7071 0 0.7071 0.7071 0 0.7071.
+
+### 42113-1: right-gear-beam-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with right-gear-beam-on-its-axle: the pin in the beam's hole, moved with it.
+
+In the main model, the line
+
+```
+1 71 110 31.076 145.165 1 0 0 0 0.105 -0.994 0 0.994 0.105 3673.dat
+```
+
+is read with its part at 110 28.271 148.28, turned to 1 0 0 0 0 -1 0 1 0.
+
+### 42113-1: right-gear-beam-side-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with right-gear-beam-on-its-axle: the pin in the beam's hole, moved with it.
+
+In the main model, the line
+
+```
+1 0 110 34.032 173.286 -1 0 0 0 0.105 0.994 0 0.994 -0.105 6628.dat
+```
+
+is read with its part at 110 28.267 176.556, turned to -1 0 0 0 0 1 0 1 0.
+
+### 42113-1: left-gear-beam-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the left leg's beam sits on the other tan axle by an axle hole (step 18, page 24), so it stands as the right one does, at 45 degrees, where the file has 40.
+
+In the main model, the line
+
+```
+1 72 -100 0 120 0 1 0 -0.642 0 0.766 0.766 0 0.642 32140.dat
+```
+
+is read with its part at -100 0 120, turned to 0 1 0 -0.7071 0 0.7071 0.7071 0 0.7071.
+
+### 42113-1: left-gear-beam-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with left-gear-beam-on-its-axle: the pin in the beam's hole. The file has it 1.8 LDU from the hole.
+
+In the main model, the line
+
+```
+1 71 -110 32.418 145.339 1 0 0 0 0.088 -0.996 0 0.996 0.088 3673.dat
+```
+
+is read with its part at -110 28.271 148.28, turned to 1 0 0 0 0 -1 0 1 0.
+
+### 42113-1: left-gear-beam-side-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with left-gear-beam-on-its-axle: the pin in the beam's hole.
+
+In the main model, the line
+
+```
+1 0 -110 33.136 173.848 1 0 0 0 0.088 -0.996 0 0.996 0.088 6628.dat
+```
+
+is read with its part at -110 28.267 176.556, turned to 1 0 0 0 0 -1 0 1 0.
+
+### 42113-1: left-gear-leg-as-the-right
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The left leg stands as the right one does: both are worked by one crank through equal beams and links (steps 18 to 24, pages 24 to 33). The file has it 1 degree off the right one's place.
+
+In the main model, the line
+
+```
+1 71 -110 40 200 1 0 0 0 0.155 -0.988 0 0.988 0.155 42113 - land1.ldr
+```
+
+is read with its part at -110 40 200, turned to 1 0 0 0 0.172 -0.9851 0 0.9851 0.172.
+
+### 42113-1: left-gear-link
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The left link, from its beam's pin to the leg's axle: with the beam at 45 degrees and the leg as the right one stands, its two holes are 40.0 LDU apart, as the link's are.
+
+In `42113 - land1.ldr`, the line
+
+```
+1 15 -10 -37.59 -10.49 0 1 0 0.476 0 0.88 0.88 0 -0.476 32523.dat
+```
+
+is read with its part at -10 -36.483 -8.671, turned to 0 1 0 0.5664 0 0.8241 0.8241 0 -0.5664.
+
+### 42113-1: right-gear-link
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The right link, from its beam's pin to the leg's axle: with the beam at 45 degrees and the leg where the file has it, its two holes are 40.0 LDU apart, as the link's are.
+
+In `42113 - land2.ldr`, the line
+
+```
+1 15 -10 -37.59 -10.49 0 1 0 0.476 0 0.88 0.88 0 -0.476 32523.dat
+```
+
+is read with its part at -10 -36.483 -8.671, turned to 0 1 0 0.5664 0 0.8241 0.8241 0 -0.5664.
+
+### 42113-1: nose-gear-beam-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The pin between the nose leg's link and the dark grey L-shaped beam that works it stands 1.9 LDU from the beam's hole. The booklet's step 80 (page 71, https://lego.brickinstructions.com/en/lego_instructions/set/42113) shows a light grey pin and a black one in that beam, and step 81 (page 73) the leg's white link going onto the light grey one. The file draws the pin as if the beam stood at 45 degrees; the beam, which the long beam to the main legs sets, stands at 42. Moved into the beam's hole.
+
+In `42113 - front.ldr`, the line
+
+```
+1 71 -30 -11.716 68.284 1 0 0 0 0 1 0 -1 0 3673.dat
+```
+
+is read with its part at -30 -13.109 69.612.
+
+### 42113-1: nose-gear-link
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with nose-gear-beam-pin: the white link, from that pin to the leg's axle. The two are 40.1 LDU apart, as the link's holes are (40.0), so the leg stays where the file draws it.
+
+In `42113 - landfront.ldr`, the line
+
+```
+1 15 -10 -36.479 -8.649 0 1 0 0.568 0 0.824 0.824 0 -0.568 32523.dat
+```
+
+is read with its part at -10 -35.93 -7.847, turned to 0 1 0 0.6059 0 0.7955 0.7955 0 -0.6059.
 
 ### 42114-1: front-shaft-axle-a-stud-back
 

@@ -13,7 +13,7 @@ import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
 import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
 import { holdLevers, leverStops } from './valves.ts';
-import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
+import { slidersOnRods, slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
 import { bodyCenters, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
@@ -845,6 +845,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // come before the joints are found.
   connections.push(...slidingOnAxles(roles, cyls, connections, bodyOf));
   racksOnAxles(roles, cyls, connections, bodyOf);
+  slidersOnRods(roles, cyls, connections, bodyOf);
   // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
   const bodies = nameBodies(bodyOf, roles.map((r) => (AIR_STRUCTURE.has(r) ? 'structure' : r)));
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
