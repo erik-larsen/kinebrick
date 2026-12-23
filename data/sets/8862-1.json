@@ -11,6 +11,50 @@
   },
   "curated": {
     "model": "models/8862-Backhoe.mpd",
+    "airPairings": [
+      {
+        "cylinder": "p232 2793c03",
+        "port": "base",
+        "valve": "p510 4694c04",
+        "nozzle": "outlet 1",
+        "source": "The model file draws no hoses. Step 22 of the booklet (scan omr/instructions/8862-1/023.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose red: one end on the lower nozzle of the bottom valve (the casing's outlet 1), the other on the boom cylinder's base."
+      },
+      {
+        "cylinder": "p232 2793c03",
+        "port": "rod",
+        "valve": "p510 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The model file draws no hoses. Step 21 of the booklet (scan omr/instructions/8862-1/022.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose yellow: one end on the upper nozzle of the bottom valve (the casing's outlet 0), the other on the boom cylinder's rod end, by its black cap."
+      },
+      {
+        "cylinder": "p280 2793c03",
+        "port": "base",
+        "valve": "p513 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The model file draws no hoses. Step 24 of the booklet (scan omr/instructions/8862-1/025.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose blue: one end on the upper nozzle of the middle valve (the casing's outlet 0), the other on the dipper arm cylinder's base."
+      },
+      {
+        "cylinder": "p280 2793c03",
+        "port": "rod",
+        "valve": "p513 4694c04",
+        "nozzle": "outlet 1",
+        "source": "The model file draws no hoses. Step 25 of the booklet (scan omr/instructions/8862-1/026.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose orange: one end on the lower nozzle of the middle valve (the casing's outlet 1), the other on the dipper arm cylinder's rod end, by its black cap."
+      },
+      {
+        "cylinder": "p318 2793c03",
+        "port": "base",
+        "valve": "p514 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose pink: one end on the upper nozzle of the top valve (the casing's outlet 0), the other on the bucket cylinder's base."
+      },
+      {
+        "cylinder": "p318 2793c03",
+        "port": "rod",
+        "valve": "p514 4694c04",
+        "nozzle": "outlet 1",
+        "source": "The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose green: one end on the lower nozzle of the top valve (the casing's outlet 1), the other on the bucket cylinder's rod end, by its black cap."
+      }
+    ],
     "instructions": "omr/instructions/8862-1/ (scans, two pages per image; the backhoe is pages 4-30, the alternate model after)",
     "functions": [
       {
@@ -106,47 +150,86 @@
         ]
       },
       {
-        "does": "The cylinder on the turntable raises and lowers the backhoe's boom.",
+        "does": "The bottom valve at the back of the cab's left side works the cylinder on the turntable, which raises and lowers the backhoe's boom.",
         "mechanisms": [
           "pneumatic-cylinder: boom"
         ],
-        "source": "book: steps 24-26",
-        "control": "p264 3702",
+        "source": "book: steps 24-26 (the boom), 21 and 22 (its two hoses, marked yellow and red)",
+        "control": "p660 4695",
         "moves": [
+          "p264 3702",
           "p233 2796c01 against p232 2793c03"
         ],
-        "note": "In the set the pump and a valve work the cylinder; here the boom is dragged, since no valve is named for it yet."
+        "stays": [
+          "p292 3703 against p264 3702",
+          "p302 4700 against p292 3703"
+        ],
+        "air": "function 10 (the hand pump)",
+        "ways": {
+          "p232 2793c03": {
+            "source": "no page: page 2 (scan omr/instructions/8862-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) shows a lever and a rod that each go both ways, and does not pair the ways"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 8862's six hoses: yes, as the set's pairings, with the levers … as the controls of fn 7, 8 and 9. … I sign the pairing with the rows at the gate, after the sweep"
+        }
       },
       {
-        "does": "The cylinder along the top of the boom swings the dipper arm in and out.",
+        "does": "The middle valve works the cylinder along the top of the boom, which swings the dipper arm in and out.",
         "mechanisms": [
           "pneumatic-cylinder: dipper arm"
         ],
-        "source": "book: steps 25-26",
-        "control": "p292 3703",
+        "source": "book: steps 25-26 (the dipper arm), 24 and 25 (its two hoses, marked blue and orange)",
+        "control": "p661 4695",
         "moves": [
+          "p292 3703 against p264 3702",
           "p281 2796c01 against p280 2793c03"
         ],
         "stays": [
-          "p264 3702"
+          "p264 3702",
+          "p302 4700 against p292 3703"
         ],
-        "note": "In the set the pump and a valve work the cylinder; here the dipper is dragged, since no valve is named for it yet."
+        "air": "function 10 (the hand pump)",
+        "ways": {
+          "p280 2793c03": {
+            "source": "no page: page 2 (scan omr/instructions/8862-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) shows a lever and a rod that each go both ways, and does not pair the ways"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 8862's six hoses: yes, as the set's pairings, with the levers … as the controls of fn 7, 8 and 9. … I sign the pairing with the rows at the gate, after the sweep"
+        }
       },
       {
-        "does": "The cylinder on the dipper arm curls and opens the backhoe bucket through a short linkage.",
+        "does": "The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage.",
         "mechanisms": [
           "pneumatic-cylinder: bucket",
           "crank-and-link: bucket"
         ],
-        "source": "book: step 26 (insets 1-4)",
-        "control": "p302 4700",
+        "source": "book: step 26 (insets 1-4, and the two hoses, marked pink and green)",
+        "control": "p662 4695",
         "moves": [
+          "p302 4700 against p292 3703",
           "p319 2796c01 against p318 2793c03"
         ],
         "stays": [
-          "p292 3703"
+          "p264 3702",
+          "p292 3703 against p264 3702"
         ],
-        "note": "In the set the pump and a valve work the cylinder; here the bucket is dragged, since no valve is named for it yet."
+        "air": "function 10 (the hand pump)",
+        "ways": {
+          "p318 2793c03": {
+            "source": "no page: page 2 (scan omr/instructions/8862-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) shows a lever and a rod that each go both ways, and does not pair the ways"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 8862's six hoses: yes, as the set's pairings, with the levers … as the controls of fn 7, 8 and 9. … I sign the pairing with the rows at the gate, after the sweep"
+        }
       },
       {
         "does": "Pumping the pump, whose knob stands up through the bonnet, with one of the three valves at the back of the cab's left side pushed one way or the other, works that valve's cylinder.",
@@ -289,7 +372,7 @@
               16.3
             ],
             "p596 3702 against p580 3895": [
-              5.62e-8,
+              5.62e-08,
               1.05e-12
             ],
             "p396 3708": [
@@ -343,7 +426,7 @@
               2.48
             ],
             "p580 3895": [
-              5.62e-8,
+              5.62e-08,
               4.54e-13
             ],
             "p596 3702 against p580 3895": [
@@ -588,7 +671,7 @@
         "rates": [
           {
             "p233 2796c01 against p232 2793c03": [
-              0.0000028,
+              2.8e-06,
               70.9
             ]
           }
@@ -645,7 +728,7 @@
           "rates": [
             {
               "p281 2796c01 against p280 2793c03": [
-                8.48e-7,
+                8.48e-07,
                 33.4
               ],
               "p264 3702": [
@@ -725,7 +808,7 @@
           "rates": [
             {
               "p319 2796c01 against p318 2793c03": [
-                1.69e-7,
+                1.69e-07,
                 38.1
               ],
               "p292 3703": [

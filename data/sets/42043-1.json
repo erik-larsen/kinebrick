@@ -174,30 +174,31 @@
         "note": "one entry for both outriggers: the left one is p1537 (worm p1536, foot p1538), the right one p1576 (worm p1575, gear p1569, foot p1577); the right outrigger's worm, gear and foot are listed to move too, settled by this note's own words \"one entry for both outriggers\" and \"the right one p1576 (worm p1575, gear p1569, foot p1577)\", so each control moves its own side's parts"
       },
       {
-        "does": "Functions E, F, G and H: the four pneumatic switches on the red crane base work the crane's four pneumatic cylinders, once the pump has filled the system with air: E slides the crane's last section in and out (a telescope), F raises and lowers the main boom, G folds the outer boom up and down, and H opens and closes the clamshell grab.",
+        "does": "Function E: the switch E on the red crane base slides the crane's last section in and out (a telescope): it lets air into the long thin cylinder on the outer boom.",
         "mechanisms": [
-          "pneumatic-cylinder: crane booms, telescope and grab"
+          "pneumatic-cylinder: telescope"
         ],
-        "source": "book: page 474 (the four switches E-H with their icons), page 475 (E-H, each movement); inferred: which switch is which, from the pictures (E and F on the base's right, G and H on its left)",
-        "control": [
-          "p2366 42043 - 47223-v2-p1",
-          "p2387 42043 - 47223-v2-p1",
-          "p2386 42043 - 47223-v2-p1",
-          "p2365 42043 - 47223-v2-p1"
-        ],
+        "source": "book: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474: the switches, E and F on one side of the red crane base, G and H on the other, each with its icon), page 475 (each movement); which valve works which cylinder is read from the model's hoses, and agrees with page 474's sides and order",
+        "control": "p7331 4695",
         "moves": [
-          "p5205 42043 - u9111c01",
-          "p5179 18942",
-          "p2623 42043 - 19467c01",
-          "p4106 32056",
-          "p4520 42043 - 19467c01",
-          "p5178 18940",
-          "p6173 2944",
-          "p6162 44294",
-          "p6178 44294"
+          "p5179 18942 against p5178 18940",
+          "p5205 42043 - u9111c01 against p5204 42043 - u9145c01"
         ],
-        "skip": "pneumatic: each switch only lets air into a cylinder, which pushes; nothing links the switch to the crane mechanically",
-        "note": "the boom, outer boom, telescope and grab can also be moved by hand, as their cylinders let them"
+        "stays": [
+          "p5178 18940 against p4106 32056",
+          "p4106 32056"
+        ],
+        "air": "function 3 (the motor's pump)",
+        "ways": {
+          "p5204 42043 - u9145c01": {
+            "source": "no page: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "four rows, one for each valve, as on the 8868: fn 7 becomes E, and F, G and H go at the end of the list so that no number moves. Correct the valves' order by the hoses (E p2387, F p2366, G p2365, H p2386) and name page 474 as the source."
+        }
       },
       {
         "does": "Function K: the orange beacons on the two back corners of the cab's roof are knobs that steer the two front axles (the first by up to 28 degrees, the second by 19): each beacon's upright shaft has a 12-tooth gear on the same 20-tooth gear, on a third upright shaft behind the cab, whose 12-tooth bevel gear at the bottom turns a 20-tooth bevel gear on a cross shaft; the cross shaft's towballs push links to both front axles' steering arms.",
@@ -341,6 +342,88 @@
           "p6296 58119",
           "p1276 6143"
         ]
+      },
+      {
+        "does": "Function F: the switch F, beside E, raises and lowers the main boom with everything on it: it lets air into the cylinder that stands on the crane's column.",
+        "mechanisms": [
+          "pneumatic-cylinder: main boom"
+        ],
+        "source": "book: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474: the switches, E and F on one side of the red crane base, G and H on the other, each with its icon), page 475 (each movement); which valve works which cylinder is read from the model's hoses, and agrees with page 474's sides and order",
+        "control": "p7327 4695",
+        "moves": [
+          "p4106 32056",
+          "p2623 42043 - 19467c01 against p2622 42043 - 19466c01"
+        ],
+        "stays": [
+          "p5178 18940 against p4106 32056",
+          "p5179 18942 against p5178 18940"
+        ],
+        "air": "function 3 (the motor's pump)",
+        "ways": {
+          "p2622 42043 - 19466c01": {
+            "source": "no page: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "four rows, one for each valve, as on the 8868: fn 7 becomes E, and F, G and H go at the end of the list so that no number moves. Correct the valves' order by the hoses (E p2387, F p2366, G p2365, H p2386) and name page 474 as the source."
+        }
+      },
+      {
+        "does": "Function G: the switch G, on the other side of the crane base, folds the outer boom up and down at the end of the main boom: it lets air into the cylinder along the main boom.",
+        "mechanisms": [
+          "pneumatic-cylinder: outer boom"
+        ],
+        "source": "book: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474: the switches, E and F on one side of the red crane base, G and H on the other, each with its icon), page 475 (each movement); which valve works which cylinder is read from the model's hoses, and agrees with page 474's sides and order",
+        "control": "p7325 4695",
+        "moves": [
+          "p5178 18940 against p4106 32056",
+          "p4520 42043 - 19467c01 against p4519 42043 - 19466c01"
+        ],
+        "stays": [
+          "p4106 32056",
+          "p5179 18942 against p5178 18940"
+        ],
+        "air": "function 3 (the motor's pump)",
+        "ways": {
+          "p4519 42043 - 19466c01": {
+            "source": "no page: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "four rows, one for each valve, as on the 8868: fn 7 becomes E, and F, G and H go at the end of the list so that no number moves. Correct the valves' order by the hoses (E p2387, F p2366, G p2365, H p2386) and name page 474 as the source."
+        }
+      },
+      {
+        "does": "Function H: the switch H, beside G, opens and closes the clamshell grab: it lets air into the small cylinder between the two shells.",
+        "mechanisms": [
+          "pneumatic-cylinder: grab"
+        ],
+        "source": "book: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474: the switches, E and F on one side of the red crane base, G and H on the other, each with its icon), page 475 (each movement); which valve works which cylinder is read from the model's hoses, and agrees with page 474's sides and order",
+        "control": "p7329 4695",
+        "moves": [
+          "p6162 44294 against p6160 32524",
+          "p6178 44294 against p6160 32524",
+          "p6173 2944 against p6171 2947"
+        ],
+        "stays": [
+          "p5178 18940 against p4106 32056",
+          "p4106 32056"
+        ],
+        "air": "function 3 (the motor's pump)",
+        "ways": {
+          "p6171 2947": {
+            "source": "no page: page 474 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208382.pdf#page=474) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "four rows, one for each valve, as on the 8868: fn 7 becomes E, and F, G and H go at the end of the list so that no number moves. Correct the valves' order by the hoses (E p2387, F p2366, G p2365, H p2386) and name page 474 as the source."
+        }
       }
     ]
   },

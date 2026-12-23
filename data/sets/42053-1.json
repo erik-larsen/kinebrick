@@ -27,7 +27,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: pages 218-219, functions 1 and A; steps 176-183 (pages 102-106, the boom's two cylinders); which valve feeds which cylinder is read from the model's hoses, which run from this valve to the boom cylinder",
-        "control": "p522 42053 - 47223d-f1",
+        "control": "p2715 4695",
         "moves": [
           "p756 2730",
           "p793 42053 - 19467c01 against p792 42053 - 19466c01"
@@ -35,8 +35,17 @@
         "stays": [
           "p285 42053 - 18938"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump",
-        "note": "dragging the boom p756 2730 stands in for the cylinder until its valve is tried: the cylinder's rod p793 should slide out of its barrel p792, which tilts on its pivot on the upper body"
+        "air": "function 1 (the hand pump)",
+        "ways": {
+          "p792 42053 - 19466c01": {
+            "source": "no page: page 218 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6197964.pdf#page=218) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 42053's fn 2, 3 and 4 with their levers as controls: yes."
+        }
       },
       {
         "does": "Valve B, the middle lever, sends air to the cylinder on top of the boom, which swings the stick in and out at the boom tip.",
@@ -44,7 +53,7 @@
           "pneumatic-cylinder: stick"
         ],
         "source": "book: pages 218-219, functions 1 and B; steps 183-186 (pages 106-107) and 238-247 (pages 137-146, the stick); the hoses run from this valve to the stick cylinder",
-        "control": "p521 42053 - 47223d-f1",
+        "control": "p2713 4695",
         "moves": [
           "p2028 2730 against p756 2730",
           "p810 42053 - 19467c01 against p809 42053 - 19466c01"
@@ -52,8 +61,17 @@
         "stays": [
           "p756 2730"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump",
-        "note": "dragging the stick p2028 2730 stands in for the cylinder until its valve is tried"
+        "air": "function 1 (the hand pump)",
+        "ways": {
+          "p809 42053 - 19466c01": {
+            "source": "no page: page 218 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6197964.pdf#page=218) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 42053's fn 2, 3 and 4 with their levers as controls: yes."
+        }
       },
       {
         "does": "Valve C, the right lever, sends air to a small cylinder inside the grab at the stick's end, which opens and closes the two clamshell halves together.",
@@ -61,7 +79,7 @@
           "pneumatic-cylinder: grab"
         ],
         "source": "book: pages 218-219, functions 1 and C; steps 220-229 (pages 129-133, the grab and its cylinder); the hoses run from this valve down the boom to the grab's cylinder",
-        "control": "p520 42053 - 47223d-f1",
+        "control": "p2711 4695",
         "moves": [
           "p1991 42053 - 18943 against p2028 2730",
           "p2010 42053 - 18943 against p2028 2730",
@@ -70,8 +88,17 @@
         "stays": [
           "p2028 2730 against p756 2730"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump",
-        "note": "dragging either clamshell half (p1991 or p2010) stands in for the cylinder until its valve is tried; the two halves are linked and should close together"
+        "air": "function 1 (the hand pump)",
+        "ways": {
+          "p2003 42053 - 2947-v2": {
+            "source": "no page: page 218 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6197964.pdf#page=218) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 42053's fn 2, 3 and 4 with their levers as controls: yes."
+        }
       },
       {
         "does": "The knob on top of the upper body, behind the cab, raises and lowers the cab: its upright shaft carries a worm that turns a 24 tooth gear, whose two arms lift the cab on a parallel linkage, so the cab rises well above the upper body and stays level.",

@@ -4,14 +4,14 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 19 works, 4 partly, 6 skipped.
+Used in 12 of the 186 surveyed sets, by 32 functions. Kinebrick: 19 works, 4 partly, 6 skipped, 3 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
 | Sets | 0 of 9 | 3 of 18 | 2 of 32 | 2 of 23 | 5 of 83 | 0 of 21 |
-| Functions | 0 | 8 | 6 | 3 | 12 | 0 |
+| Functions | 0 | 8 | 6 | 3 | 15 | 0 |
 
 ## Details
 
@@ -29,9 +29,10 @@ Each detail by the set it first appears in.
 | claw | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
 | wheel-lift arm | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | outer arm | 2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1) | 2 |
-| main boom | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 1 |
-| grab | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 2 |
-| crane booms, telescope and grab | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
+| main boom | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 2 |
+| grab | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 3 |
+| telescope | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
+| outer boom | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
 | gripper arms | 2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1) | 1 |
 
 ## Sets
@@ -49,9 +50,9 @@ Each detail by the set it first appears in.
 
 **1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe)**
 
-- *boom:* The cylinder on the turntable raises and lowers the backhoe's boom. (works)
-- *dipper arm:* The cylinder along the top of the boom swings the dipper arm in and out. (partly)
-- *bucket:* The cylinder on the dipper arm curls and opens the backhoe bucket through a short linkage. (partly)
+- *boom:* The bottom valve at the back of the cab's left side works the cylinder on the turntable, which raises and lowers the backhoe's boom. (works)
+- *dipper arm:* The middle valve works the cylinder along the top of the boom, which swings the dipper arm in and out. (partly)
+- *bucket:* The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage. (partly)
 
 **1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
 
@@ -88,7 +89,10 @@ Each detail by the set it first appears in.
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
-- *crane booms, telescope and grab:* Functions E, F, G and H: the four pneumatic switches on the red crane base work the crane's four pneumatic cylinders, once the pump has filled the system with air: E slides the crane's last section in and out (a telescope), F raises and lowers the main boom, G folds the outer boom up and down, and H opens and closes the clamshell grab. (skipped)
+- *telescope:* Function E: the switch E on the red crane base slides the crane's last section in and out (a telescope): it lets air into the long thin cylinder on the outer boom. (skipped)
+- *main boom:* Function F: the switch F, beside E, raises and lowers the main boom with everything on it: it lets air into the cylinder that stands on the crane's column. (not checked)
+- *outer boom:* Function G: the switch G, on the other side of the crane base, folds the outer boom up and down at the end of the main boom: it lets air into the cylinder along the main boom. (not checked)
+- *grab:* Function H: the switch H, beside G, opens and closes the clamshell grab: it lets air into the small cylinder between the two shells. (not checked)
 
 **2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
