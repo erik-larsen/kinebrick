@@ -258,6 +258,8 @@ const QUIET_LEAST = 1e-4;
 // closeQuietly), and how much further than the usual closing that may leave them.
 const QUIET_CLOSE = 1000;
 const QUIET_GAP = 1.5;
+// How many poses of a drag on play are kept to go back by (see Kinematics.trail): a motor may run for hours.
+const TRAIL_MOST = 1000;
 const PLAY = 0.1;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
@@ -568,6 +570,20 @@ export interface KinematicsState {
   // they are.
   airHeld?: [number, number][];
   aside?: Aside; // the parts that gave way (see mayStand); absent, none
+}
+
+// The pose a share `t` of the way from `a` to `b`, two states of one solver a small turn apart.
+function between(a: KinematicsState, b: KinematicsState, t: number): KinematicsState {
+  const mix = (x: number[], y: number[]) => x.map((v, i) => v + t * (y[i] - v));
+  const roots = new Map<number, Matrix4>();
+  for (const [root, pose] of a.roots) {
+    const [p, q, r] = [new Vector3(), new Quaternion(), new Vector3()];
+    const [p2, q2] = [new Vector3(), new Quaternion()];
+    pose.decompose(p, q, r);
+    b.roots.get(root)!.decompose(p2, q2, new Vector3());
+    roots.set(root, new Matrix4().compose(p.lerp(p2, t), q.slerp(q2, t), r));
+  }
+  return { ...a, roots, jointAngles: mix(a.jointAngles, b.jointAngles), treadTravel: mix(a.treadTravel, b.treadTravel), treadScrub: mix(a.treadScrub, b.treadScrub) };
 }
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
@@ -6517,6 +6533,73 @@ export class Kinematics {
   // A turn whose sums meet a value that is not finite (see NotFinite) is refused: undone, with
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    const back = this.turnBackOnTrail(joint, angle, allowed);
+    if (Math.abs(angle - back) <= 1e-12) return back;
+    const from = this.snapshot();
+    const onPlay = this.onPlay;
+    const turned = this.turnJointAsked(joint, angle - back, allowed, maxStep);
+    this.noteTrail(joint, turned, from, this.onPlay - onPlay);
+    return back + turned;
+  }
+
+  // The poses a drag passed on play, to go back by. A step on play is one of many the pins' play allows,
+  // each found from the pose before it, so turned back the model found another way: the 42114 Articulated
+  // Hauler's motor bends it at its hitch through two links that fit exactly only as built, and turned back
+  // its rear half lagged, caught up in a jump and rolled in the hitch, 303 LDU out at the far end. From the
+  // first step on play, each turn's end is kept; a turn the other way of the same joint, everything still
+  // where the last one left it, goes back through them, part of a turn between two of them.
+  private trail: { joint: number; way: number; frozen: string; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
+
+  private noteTrail(joint: number, turned: number, from: KinematicsState, played: number) {
+    if (this.drag.turning?.joint !== joint || Math.abs(turned) < 1e-12) return;
+    const way = Math.sign(turned);
+    const on = this.trail && this.trail.joint === joint && this.trail.way === way && this.atTrailEnd(from);
+    if (!on && !(played > 0)) {
+      this.trail = null;
+      return;
+    }
+    if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), poses: [{ at: from.jointAngles[joint], state: from, played: 0 }] };
+    this.trail!.poses.push({ at: this.jointAngles[joint], state: this.snapshot(), played });
+    if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
+  }
+
+  private atTrailEnd(now: KinematicsState): boolean {
+    const end = this.trail?.poses.at(-1)?.state;
+    if (!end) return false;
+    const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-12);
+    return (
+      Kinematics.madeBy.get(end) === this && this.trail!.frozen === [...this.frozen].join() && same(end.jointAngles, now.jointAngles) && same(end.treadTravel, now.treadTravel) &&
+      now.aside === end.aside && [...now.roots].every(([b, m]) => !!end.roots.get(b) && same(m.elements, end.roots.get(b)!.elements))
+    );
+  }
+
+  // As much of a turn as goes back along the trail (0 where there is none, or it no longer holds).
+  private turnBackOnTrail(joint: number, angle: number, allowed?: () => boolean): number {
+    const trail = this.trail;
+    if (!trail || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
+    const from = this.stepState();
+    const poses = trail.poses.slice();
+    const start = poses.at(-1)!.at;
+    const to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
+    let last = poses.pop()!;
+    while (poses.length > 1 && trail.way * (poses.at(-1)!.at - to) >= 0) last = poses.pop()!;
+    const before = poses.at(-1)!;
+    const part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
+    const state = part === 1 ? last.state : part === 0 ? before.state : between(before.state, last.state, part);
+    this.restore(state);
+    if (allowed && !allowed()) {
+      this.restoreStepState(from);
+      this.trail = null;
+      return 0;
+    }
+    if (part > 0) poses.push({ at: to, state: this.snapshot(), played: last.played * part });
+    [this.deadPoint, this.lastStep, this.aheadKept] = [null, null, null];
+    if (last.played > 0) this.onPlay += Math.abs(to - start);
+    this.trail = poses.length > 1 ? { ...trail, poses } : null;
+    return to - start;
+  }
+
+  private turnJointAsked(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     // The classification is made in the first step's own search for a motion (see jointMotionNearOrigin),
     // from the free motions it works out or reuses; here only if that search didn't run.
     const classify = this.drag.turning?.joint === joint && !this.drag.free && (FREE_COUNT() || this.options.freeParts === 'all' || (this.options.freeParts === 'wheels' && this.wheelTurned(joint)));
