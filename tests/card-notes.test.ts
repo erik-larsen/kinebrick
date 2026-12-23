@@ -32,7 +32,7 @@ describe('the notes under the rows of the Mechanisms card', () => {
     const hooks = { start, pause() {}, stop() { state.running = false; }, running: () => state.running, ended: () => state.ended, paused: () => false, motorPart: () => 1, aim() {}, hover() {}, playing() {}, warnings: () => false, techHints: () => state.techHints };
     const update = mechanismsPanel(element as unknown as HTMLElement, { set: '1-1', rows, cannot: [], trial: [] }, hooks);
     const [button, , note] = [0, 1, 2].map((k) => (i: number) => element.children[0].children[i].children[k]);
-    return { state, update, play: (i: number) => button(i).onclick(), note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title };
+    return { state, update, play: (i: number) => button(i).onclick(), note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title, about: (i: number) => element.children[0].children[i].children[1].title };
   };
 
   it("marks a row's progress and a refusal apart", () => {
@@ -80,6 +80,15 @@ describe('the notes under the rows of the Mechanisms card', () => {
     expect(c.tip(0)).toBe('p2 3482');
     next("This part can't move", false);
     expect(c.tip(0)).toBe('');
+  });
+
+  it("a name's tooltip gives the numbers of the parts that work it with Tech Hints on only", () => {
+    const c = card([row(1, { does: 'The doors open.', others: ['p2 3739'] }), row(2, { does: 'It steers.' })], () => null);
+    expect([c.about(0), c.about(1)]).toEqual(['The doors open.', 'It steers.']);
+    c.state.techHints = true;
+    c.update();
+    expect(c.about(0)).toContain('The doors open.\n\nWorked by p1 or p2 3739');
+    expect(c.about(1)).toBe('It steers.');
   });
 
   it('why a row stopped by itself is a message', () => {
