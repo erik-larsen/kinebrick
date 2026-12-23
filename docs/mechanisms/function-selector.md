@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 74 works, 21 partly, 4 not checked.
+Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 78 works, 17 partly, 4 not checked.
 
 ## By decade
 
@@ -62,9 +62,9 @@ Each detail by the set it first appears in.
 **2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
 
 - *4 functions:* One knob on the fuselage's side works everything through a gearbox; two selector levers, one on each side, each slide a driving ring between two gears. With one lever toward the rotor symbol, turning the knob spins the main rotor and, through a long shaft down the tail boom, the tail rotor. (partly)
-- With the same lever the other way (toward the landing-gear symbol), the knob retracts and lowers the landing gear: two small linear actuators fold the main wheels' struts up into the sponsons, and the nose wheels fold too. (partly)
+- With the same lever the other way (toward the landing-gear symbol), the knob retracts and lowers the landing gear: two small linear actuators fold the main wheels' struts up into the sponsons, and the nose wheels fold too. (works)
 - With the other lever toward the hoist symbol, the knob winds the rescue winch above the side door, raising or lowering the hook on its string. (works)
-- With the other lever toward the helicopter symbol, the knob opens and closes the rear loading ramp under the tail. (partly)
+- With the other lever toward the helicopter symbol, the knob opens and closes the rear loading ramp under the tail. (works)
 
 **2012, [9397 Logging Truck](https://erik-larsen.github.io/kinebrick/?model=9397-1%20Logging%20Truck)**
 
@@ -75,7 +75,7 @@ Each detail by the set it first appears in.
 **2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
 
 - *2 functions:* The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it. (works)
-- *2 functions:* The same knob, with the yellow selector lever pushed toward the front, lifts the whole engine cover: two small linear actuators beside the engine raise it. (partly)
+- *2 functions:* The same knob, with the yellow selector lever pushed toward the front, lifts the whole engine cover: two small linear actuators beside the engine raise it. (works)
 
 **2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1)**
 
@@ -126,7 +126,7 @@ Each detail by the set it first appears in.
 - Function A: with the red lever on the right of the chassis pushed forward, to A, the motor tips the dump body backwards: the right driving ring locks its front clutch gear, which turns through a 16-tooth gear and bevel gears a shaft running back to the large linear actuator under the body, which pushes the body up on its hinge at the back. (partly)
 - Function D: with the same right lever pulled back, to PUMP, the motor works the pneumatic pump: the right driving ring locks its rear clutch gear, which turns a 20-tooth gear on a short crank that pumps the pump's piston, filling the crane's pneumatic system with air. (works)
 - Function C: with the red lever on the left of the chassis pushed forward, to C, the motor slews the crane on its turntable, through 180 degrees: the left driving ring locks its front clutch gear, which turns through two idler clutch gears a 16-tooth gear on a shaft running forward, then bevel gears up to a 12-tooth gear on the turntable's 60 teeth. (works)
-- Function B: with the left lever pulled back, to B, the motor slides the two outriggers out sideways from under the chassis, one to each side: the left driving ring locks its rear clutch gear, which turns a row of gears whose two 12-tooth gears drive the outriggers' two racks. (partly)
+- Function B: with the left lever pulled back, to B, the motor slides the two outriggers out sideways from under the chassis, one to each side: the left driving ring locks its rear clutch gear, which turns a row of gears whose two 12-tooth gears drive the outriggers' two racks. (works)
 
 **2016, [42052 Heavy Lift Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42052-1)**
 
