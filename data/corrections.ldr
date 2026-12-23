@@ -1011,3 +1011,10 @@
 0 FILE 24121.dat
 0 // Technic Gear Ring Quarter 11 x 11 with 35 Teeth: a quarter of a ring of 140 inward teeth at 175 LDU, 20 wide, read as the whole ring, as the pinions inside it see it (the 42055's bucket wheel and slewing ring). It had no teeth, so nothing drove either.
 0 !KINEBRICK GEAR [teeth=140] [radius=175] [width=20] [internal=true] [center=true]
+
+0 FILE 3176.dat
+0 // Plate 2 x 3 Rounded with Hole: a stud half a stud off its grid, between two of its anti-studs, holds it too, at the middle of each side of its 2 x 2 underside. LEGO builds on it so: the 10194's booklet (4611661, page 5, step 3, and page 6, step 4) sets it on the studs of two jumper plates side by side, and its locomotive's leading truck hangs on it. (The LDraw shape draws a tube, radius 8, in the middle of the underside, which such a stud would cut into by 4 LDU; the booklet's picture decides.)
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=-10 8 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=10 8 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=0 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=0 8 10]
