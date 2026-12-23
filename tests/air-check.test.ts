@@ -23,9 +23,15 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))('a 
   it('works the boom by the left lever: the post cylinder out at down, in at up, the boom moving', () => {
     const f = check(3, { 'p420 47224': { down: 'extend', up: 'retract', source: 'book 2 page 36' } }, 'p507 4695');
     expect(f.result).toBe('works');
-    expect(f.air.map((a: { place: string; drove: Record<string, number>; stopped: Record<string, string> }) => [a.place, Math.sign(a.drove['p420 47224']), a.stopped['p420 47224']])).toEqual([['down', 1, 'end'], ['up', -1, 'blocked: p375 40490 meets p485 32348']]);
-    // Up, it stops 31.6 LDU in, where the boom's liftarm p375 meets the bent liftarm p485 (as in
-    // d1810274's record, then without the pair named).
+    const [down, up] = f.air as { place: string; drove: Record<string, number>; stopped: Record<string, string> }[];
+    expect([down.place, Math.sign(down.drove['p420 47224']), down.stopped['p420 47224']]).toEqual(['down', 1, 'end']);
+    // Up, a part of the arm stops it on the way in, and which part it is hangs on a hair: 31.1 LDU in, the
+    // boom's liftarm p375 and the bent liftarm p485 graze (parts 0.011 LDU from where they were pass), and
+    // past them p335 and p477 meet, 40.7 in.
+    expect(up.place).toBe('up');
+    expect(['blocked: p375 40490 meets p485 32348', 'blocked: p335 32009 meets p477 32348']).toContain(up.stopped['p420 47224']);
+    expect(up.drove['p420 47224']).toBeLessThan(-31);
+    expect(up.drove['p420 47224']).toBeGreaterThan(-41);
     expect(f.air[0].movedParts).toContain('p424 32278 against p417 32009');
   }, 120_000);
   it('judges a way against the page: the same lever with the page read the other way is not working', () => {

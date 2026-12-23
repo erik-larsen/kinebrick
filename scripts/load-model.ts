@@ -53,30 +53,45 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
   if (asBuilt.loose.length && !known) await readShapes();
+  if (known) measureShapes(known, new Set(asBuilt.detached ?? []));
   return { name, text, table, errata, slides: modelSettings(text).slides, ...withMechanism(parts, asBuilt), read, allFree, touching };
 }
 
-// Each loose part's box as placed, from its shape (see Mechanism.looseBoxes).
+// Each part's shape as it was read, before a collision test pulls it in by INSET where it lies (see
+// shrink in src/collisions.ts): its box, and for a part of a detached assembly its points. Measured
+// from the shape as it now is instead, a loose part's box was 0.25 LDU smaller on every side in each
+// reading after the first collision test than in the readings before it, and than in the viewer; and
+// the check's --skip, which tests no collisions, never made such a reading the same again.
+const measured = new WeakMap<PartMesh[], { box: Box3; points?: Vector3[] }>();
+function measureShapes(shapes: { shape: PartMesh[] }[], detached: Set<number>) {
+  shapes.forEach(({ shape }, i) => {
+    const had = measured.get(shape);
+    if (had && (had.points || !detached.has(i))) return;
+    const box = new Box3();
+    const points: Vector3[] = [];
+    for (const m of shape) {
+      m.geometry.computeBoundingBox();
+      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
+      const position = m.geometry.getAttribute('position');
+      if (detached.has(i)) for (let k = 0; k < position.count; k++) points.push(new Vector3().fromBufferAttribute(position, k).applyMatrix4(m.matrix));
+    }
+    measured.set(shape, { box: had?.box ?? box, ...(detached.has(i) ? { points } : {}) });
+  });
+}
+
+// Each loose part's box as placed, from its shape (see Mechanism.looseBoxes and measureShapes).
 export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shape: PartMesh[] }[]): { part: number; min: Vector3; max: Vector3; lowest?: number }[] {
   const detached = new Set(mech.detached ?? []);
   return mech.loose.flatMap((i) => {
-    const box = new Box3();
-    for (const m of shapes[i]?.shape ?? []) {
-      m.geometry.computeBoundingBox();
-      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
-    }
-    if (box.isEmpty()) return [];
-    box.applyMatrix4(placed[i].matrix);
+    const shape = shapes[i] && measured.get(shapes[i].shape);
+    if (!shape || shape.box.isEmpty()) return [];
+    const box = shape.box.clone().applyMatrix4(placed[i].matrix);
     // A detached assembly's part: how low its shape reaches, from its points (a box overstates a
     // tilted part's), for the floor (see Kinematics.findGround).
-    if (!detached.has(i)) return [{ part: i, min: box.min, max: box.max }];
+    if (!detached.has(i) || !shape.points) return [{ part: i, min: box.min, max: box.max }];
     let lowest = -Infinity;
     const p = new Vector3();
-    for (const m of shapes[i]?.shape ?? []) {
-      const to = placed[i].matrix.clone().multiply(m.matrix);
-      const position = m.geometry.getAttribute('position');
-      for (let k = 0; k < position.count; k++) lowest = Math.max(lowest, p.fromBufferAttribute(position, k).applyMatrix4(to).y);
-    }
+    for (const point of shape.points) lowest = Math.max(lowest, p.copy(point).applyMatrix4(placed[i].matrix).y);
     return [{ part: i, min: box.min, max: box.max, lowest }];
   });
 }

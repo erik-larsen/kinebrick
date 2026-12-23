@@ -61,16 +61,20 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   return { went: moved, atEnd };
 }
 
+// The body a part is worked by: its own, or where a friction pin that was freed holds it fast again,
+// the one it moves with (see Kinematics.whole).
+const bodyAt = (k: any, part: number): number => k.kin.whole(k.mech.bodyOf[part]);
+
 // A part slid on the body of one of the function's controls is read where it now is and no
 // longer asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
 export function keepIfOnControl(k: any, part: number, controls: number[]) {
-  if (controls.some((c) => k.mech.bodyOf[c] === k.mech.bodyOf[part])) k.setup.keepSlidHere(part);
+  if (controls.some((c) => bodyAt(k, c) === bodyAt(k, part))) k.setup.keepSlidHere(part);
 }
 
 // Whether a control has no joint of its own as read and is not a driving ring: friction pins hold
 // it (the 42000's catch p246, held by its lever's pins), and a user presses Shift on it first.
 export function heldByPins(k: any, part: number): boolean {
-  return !k.setup.slideOf?.(part) && !k.kin.parentLink(k.mech.bodyOf[part]);
+  return !k.setup.slideOf?.(part) && !k.kin.parentLink(bodyAt(k, part));
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does
@@ -81,7 +85,7 @@ export function heldByPins(k: any, part: number): boolean {
 // its output (the axle that turns in it), as the check works it (its worked()). The sweep measures
 // the step on this body's joint too, so that it and the card agree (the 42114's p602).
 export function stepBody(k: any, part: number): number {
-  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
+  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : bodyAt(k, part);
 }
 
 // How far a joint has turned since the model was loaded: its angle, and what it turned before the
@@ -114,7 +118,7 @@ export const SLIDE_SHORT = 1;
 // its 40 LDU, and the 42042's sticks stopped in the middle (22 December 2026). Whole turns are left
 // (a shaft that has spun). Where it can't turn back, the slide after it shows whether that matters.
 export function* uprightSteps(k: any, part: number, slice: number): Generator<void, void> {
-  const link = k.kin.parentLink(k.mech.bodyOf[part]);
+  const link = k.kin.parentLink(bodyAt(k, part));
   if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
   const angle = turnsOf(k, link.joint);
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
@@ -148,7 +152,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
       // a time, each shift done (the drag's end) before the catch is turned on.
       for (let places = 0; places < slide.positions.length; places++) {
         const from = k.setup.slideOf(part).position;
-        const body = k.mech.bodyOf[catchPart];
+        const body = bodyAt(k, catchPart);
         const link = k.kin.parentLink(body);
         if (!link) return false;
         let nearer = false;
@@ -219,6 +223,6 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   }
   // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
   const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
-  k.setup.onDragEnded();
+  k.setup.onDragEnded(true);
   return done;
 }

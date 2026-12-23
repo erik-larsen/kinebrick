@@ -620,8 +620,29 @@ export function motionOf(refBefore: number[], before: number[], refNow: number[]
   return { ldu, degrees };
 }
 
+// Run in the page with page.evaluate(turnsFromHere): from then on window.sweepTurned(part) is how far that
+// part has turned on its joint since (radians), or null where it turns on none. The model may be read
+// afresh on the way (a ring slid, a clutch freed to slip) and its joints numbered otherwise: the part's
+// joint is found in the reading it started from and in the one it is in now. By the old number, the
+// 42054's cab motor (joint 109, and 111 once its clutch gears had slipped) was read by another joint's
+// angle and ran on for a minute (22 December 2026).
+export function turnsFromHere() {
+  const w = window as any;
+  const k = w.kinebrick;
+  const from = { kin: k.kin, mech: k.mech, angles: [...k.kin.jointAngles] };
+  const jointOf = (kin: any, mech: any, part: number) => {
+    const link = part >= 0 ? kin.parentLink(mech.bodyOf[part]) : null;
+    return link ? { joint: link.joint, sign: mech.joints[link.joint].bodyB === mech.bodyOf[part] ? 1 : -1 } : null;
+  };
+  w.sweepTurned = (part: number) => {
+    const was = jointOf(from.kin, from.mech, part);
+    const now = jointOf(k.kin, k.mech, part);
+    return was && now ? was.sign * now.sign * k.kin.jointAngles[now.joint] - from.angles[was.joint] : null;
+  };
+}
+
 // The sweep's motor run (runMotor in sweep.ts) stops the motor in the page at the first of its
-// turns that takes the motor's output `asked` radians from where it was (window.sweepSnap), or at
+// turns that takes the motor's output `asked` radians from where it was (window.sweepTurned, see turnsFromHere), or at
 // an end of its travel, whichever comes first: run in the page with page.evaluate(watchMotor,
 // { asked }) as the motor starts, it reads the output's turn after each of the motor's turns
 // (setup.onMoved, called once a frame) and pauses the motor there. window.sweepUnwatch() puts
@@ -646,14 +667,13 @@ export function watchMotor({ asked }: { asked: number }) {
     k.setup.onMoved = onMoved;
     k.setup.onMotorChanged = onMotorChanged;
   };
-  // The output's joint, kept in window.sweepJoint for the sweep's reading: a motor stopped for good
-  // at an end is no longer the motor part, and its joint is still read there.
-  w.sweepJoint = -1;
+  // The output, kept in window.sweepOutput for the sweep's reading: a motor stopped for good
+  // at an end is no longer the motor part, and its turn is still read there.
+  w.sweepOutput = -1;
   const turned = () => {
     const part = k.interaction.motorPart();
-    const link = part >= 0 ? k.kin.parentLink(k.mech.bodyOf[part]) : null;
-    if (link) w.sweepJoint = link.joint;
-    return w.sweepJoint >= 0 ? Math.abs(k.kin.jointAngles[w.sweepJoint] - w.sweepSnap.jointAngles[w.sweepJoint]) : 0;
+    if (part >= 0) w.sweepOutput = part;
+    return Math.abs(w.sweepTurned(w.sweepOutput) ?? 0);
   };
   k.setup.onMoved = () => {
     onMoved();

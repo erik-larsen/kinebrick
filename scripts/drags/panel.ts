@@ -40,6 +40,8 @@
 // --site: the models packed for the site (models/); --all: every model with a panel. The record of a
 // set is written once all its models are done, to KB_PANEL_OUT (a folder) or data/panel. Prints a
 // line for each run and a table at the end.
+// KB_PANEL_ONLY=<file.json>: only these rows, a list of "<set> <function>" as the sweep's KB_SWEEP_ONLY;
+// a set's record is then not whole, so it needs KB_PANEL_OUT.
 import { execSync } from 'node:child_process';
 import { loadavg } from 'node:os';
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -59,13 +61,21 @@ const TURNS_RPM = 15;
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
 // two crank angles each time, where its valves could both be shut (the 858's, unsteady).
-const SAMPLE_MS = 370;
+// Nor evenly apart: a crank that turns 2.78 times a second stood within 10 degrees of the same place at
+// every 370 ms (the 42063's pistons, seen not to move in one run of two, on gate 757's tree too).
+const SAMPLE_MS = 370; // in the mean
+const SAMPLE_GAPS = [0, -80, 80, -40, 40]; // ms, added in turn
 const RPM = 60;
 const ANSWER_MS = 120_000;
 const ROW_LIMIT_S = Number(process.env.KB_PANEL_ROW_S ?? 240);
-const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
+const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS + Math.min(...SAMPLE_GAPS)} to ${SAMPLE_MS + Math.max(...SAMPLE_GAPS)} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
 const outDir = process.env.KB_PANEL_OUT || 'data/panel';
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
+const only: Set<string> | null = process.env.KB_PANEL_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_PANEL_ONLY, 'utf8'))) : null;
+if (only && !process.env.KB_PANEL_OUT) {
+  console.error('KB_PANEL_ONLY plays some rows of a set only: give KB_PANEL_OUT=<dir>, so that no record in data/panel is written over');
+  process.exit(1);
+}
 const args = process.argv.slice(3);
 const outAt = args.indexOf('--out');
 const out = outAt >= 0 ? args[outAt + 1] : null;
@@ -189,7 +199,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   const started = Date.now();
   let air: AirAccount | null = null;
   for (let t = 0; ; t++) {
-    await wait(v, SAMPLE_MS);
+    await wait(v, SAMPLE_MS + SAMPLE_GAPS[t % SAMPLE_GAPS.length]);
     if (measured < 0) {
       const output = (await timed(v.page.evaluate(`window.kinebrick.interaction.motorPart()`))) as number;
       if (output >= 0) [measured, control] = [output, await watch(v, output, -1)];
@@ -288,6 +298,7 @@ for (const [set, model, panel] of models) {
   let v: Viewer | null = null;
   try {
     for (const [i, row] of panel.rows.entries()) {
+      if (only && !only.has(`${set} ${row.n}`)) continue;
       v ??= await ready();
       // A progress line for the hung-task check at each row (scripts/progress.ts): the driver waits on
       // the page and uses almost no processor time while it works.

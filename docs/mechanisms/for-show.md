@@ -4,14 +4,14 @@ A control or part that looks as if it works something but isn't linked to anythi
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift): The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing.
 
-Used in 36 of the 186 surveyed sets, by 36 functions. Kinebrick: 26 works, 2 no, 1 skipped, 7 not checked.
+Used in 37 of the 186 surveyed sets, by 37 functions. Kinebrick: 27 works, 2 no, 1 skipped, 7 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 2 of 9 | 0 of 18 | 2 of 32 | 9 of 23 | 19 of 83 | 4 of 21 |
-| Functions | 2 | 0 | 2 | 9 | 19 | 4 |
+| Sets | 2 of 9 | 0 of 18 | 2 of 32 | 9 of 23 | 20 of 83 | 4 of 21 |
+| Functions | 2 | 0 | 2 | 9 | 20 | 4 |
 
 ## Details
 
@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | levers | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
-| steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 26 |
+| steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 27 |
 | rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | rams | 2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1) | 1 |
 | handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
@@ -87,6 +87,10 @@ Each detail by the set it first appears in.
 **2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it doesn't steer. (works)
+
+**2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
+
+- *steering wheel:* The steering wheel in the cab turns by hand on its own pin; it is not linked to the steering. (works)
 
 **2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1)**
 

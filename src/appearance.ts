@@ -44,6 +44,7 @@ export class Appearance {
   evenGlow = false;
   carried: Set<number> | null = null;
   frozenBodies = new Set<number>();
+  private wholeOf: number[] = [];
   looseParts = new Set<number>();
   drivenPart = -1; // the part kept turning (Ctrl-click), or -1
   shownParts = new Set<number>(); // the parts the address points at (?show=)
@@ -85,8 +86,10 @@ export class Appearance {
   }
 
   // Switches to a mechanism worked out afresh (after a shift): the bodies may have changed.
-  setMechanism(mech: Mechanism) {
+  // `whole`: the body each body moves with (see Kinematics.whole), where some hold fast to others.
+  setMechanism(mech: Mechanism, whole: (body: number) => number = (body) => body) {
     this.mech = mech;
+    this.wholeOf = mech.bodies.map((_, body) => whole(body));
     this.loopOfLink.clear();
     (mech.loops ?? []).forEach((loop, k) => loop.links.forEach((part) => this.loopOfLink.set(part, k)));
     // A colour for each body and, after them, for each loop (see groupOf).
@@ -108,13 +111,14 @@ export class Appearance {
   // tracks showed as four pieces each, two of them lit with the whole chassis.
   private groupOf(part: number): number {
     const loop = this.loopOfLink.get(part);
-    return loop === undefined ? this.mech.bodyOf[part] : this.mech.bodies.length + loop;
+    return loop === undefined ? this.wholeOf[this.mech.bodyOf[part]] : this.mech.bodies.length + loop;
   }
 
   // Whether one of the bodies in `bodies` is the part's own, or, for a link, a wheel of its loop.
   private among(bodies: Set<number>, part: number): boolean {
     const loop = this.loopOfLink.get(part);
-    if (loop === undefined) return bodies.has(this.mech.bodyOf[part]);
+    const body = this.mech.bodyOf[part];
+    if (loop === undefined) return bodies.has(body) || bodies.has(this.wholeOf[body]);
     return this.mech.loops[loop].wheels.some((w) => bodies.has(w.body));
   }
 

@@ -1,6 +1,7 @@
 // Pins: which of the parts a pin joins it turns with, and a friction pin's stiffness.
 
 import type { Connection } from '../mechanism.ts';
+import { turnsStiffly } from './fits.ts';
 
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
 // with doesn't matter, so it's locked to one (the one it goes furthest into, or the first in
@@ -51,6 +52,7 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
         c.held = true;
       } else {
         c.stiff = true;
+        if (frictionRigid && !swings(c)) c.freed = true;
       }
     }
   });
@@ -75,8 +77,7 @@ export function clipPins(connections: Connection[], roles: string[], frictionRig
       delete c.clip;
       continue;
     }
-    if (frictionRigid && !freed.has(c.female)) [c.kind, c.held] = ['rigid', true];
-    else c.stiff = true;
+    turnsStiffly(c, frictionRigid, freed.has(c.female));
   }
 }
 
@@ -103,7 +104,6 @@ export function clutchGears(connections: Connection[], names: string[], freed: S
 export function slipClutches(connections: Connection[], roles: string[], frictionRigid: boolean, freed: Set<number>) {
   for (const c of connections) {
     if (c.kind !== 'revolute' || roles[c.male] !== 'slip clutch' || roles[c.female] !== 'slip clutch') continue;
-    if (frictionRigid && !freed.has(c.male)) [c.kind, c.held] = ['rigid', true];
-    else c.stiff = true;
+    turnsStiffly(c, frictionRigid, freed.has(c.male));
   }
 }

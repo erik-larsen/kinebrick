@@ -184,6 +184,7 @@ function show(s) {
   if (s.slow.loaded.length) d.append(el('p', 'why', `Not green: frames measured under load, to be measured again: ${said(s.slow.loaded)}.`));
   if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));
+  if (s.uncounted.length) d.append(el('p', 'sub', `fn ${s.uncounted.join(', fn ')}: ${s.uncounted.length > 1 ? 'spring functions' : 'a spring function'}, shown as judged but not counted towards green until the springs stage is finished.`));
   const list = el('ul');
   const order = { no: 0, partly: 1, works: 2 };
   for (const [does, result, cause, about, time] of [...s.functions].sort((a, b) => (order[a[1]] ?? 3) - (order[b[1]] ?? 3))) {
@@ -337,7 +338,7 @@ if (DATA) {
   const checked = sum('checked');
   document.getElementById('when').textContent = `${sets.length} sets. Results as stored at commit ${DATA.commit}, page made ${DATA.date}. Share working = functions that work ÷ functions checked.`;
   const totals = document.getElementById('totals');
-  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, 'sets with every checked function working']]) {
+  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working']]) {
     const span = el('span');
     span.append(el('b', '', n.toLocaleString('en')), ' ' + text);
     totals.append(span);

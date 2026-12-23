@@ -1,6 +1,8 @@
 // Universal joints, and the like that tie two shafts' turning (see Kinematics.findCouplings).
 
-import type { Kinematics } from '../kinematics.ts';
+import type { Kinematics, Shaft } from '../kinematics.ts';
+import { AXLE_LINE } from '../inference/lineUp.ts';
+import type { Joint } from '../mechanism.ts';
 import { Vector3 } from 'three';
 import { BodyRow, addPointVelocity, DRIVE_WEIGHT, type Equations } from './equations.ts';
 
@@ -15,12 +17,17 @@ export function couplings(solver: Kinematics, eq: Equations) {
   // already: as rows, their ends would come out, from parts placed only so precisely in an
   // LDraw file, as a hair's breadth short of that, and stop some other motion altogether (a
   // car turning a corner).
+  // The same where what the two turn in is joined at the joint's middle (see heldByMounts).
   solver.couplings.forEach(({ hangs }, i) => {
     if (hangs) hanging(solver, eq, i, hangs);
   });
-  for (const { shafts, turningOnly } of solver.couplings) {
-    if (turningOnly) continue;
+  for (const { shafts, turningOnly, plunges, heldByMounts } of solver.couplings) {
+    if (turningOnly || heldByMounts) continue;
     if (shafts.every((sh) => sh.joint >= 0 && sh.mount === shafts[0].mount)) continue;
+    if (plunges) {
+      plunging(solver, eq, shafts, plunges.body);
+      continue;
+    }
     const [a, b] = shafts.map((sh) => ({ body: sh.body, at: sh.near.clone().applyMatrix4(solver.poses[sh.body]) }));
     // How far the two ends have come apart, closed as a loop's joint is (see closeLoops): a
     // shaft that hangs on nothing but the joints at its ends (between two universal joints)
@@ -72,6 +79,61 @@ export function couplings(solver: Kinematics, eq: Equations) {
     });
     add(row, 0, DRIVE_WEIGHT);
   });
+}
+
+// Whether a universal joint's two ends are kept together by what its shafts turn in: a body the one
+// turns in and a body the other turns in are joined by a hinge or a ball that passes the joint's middle
+// (within AXLE_LINE), as an axle that swings on the line through its drive's joint is. That holds the
+// middle already, and as rows as well the ends come out short of it by the hair the parts are placed
+// apart, and stop the swing: the 8275 Bulldozer's ripper, 0.023 LDU off its hinge, stood still, and so
+// did the axles of the 42038 Arctic Truck and the 8110 Unimog, each on a ball 0.001 to 0.061 LDU off.
+// Every body a shaft turns in counts, not only the one nearest the frame (Shaft.mount): with that one
+// alone, half of the 42038's and the 8110's axles stayed fast. In the model as built (see findCouplings).
+export function heldByMounts(joints: Joint[], shafts: Shaft[]): boolean {
+  const onAxis = (j: Joint, at: Vector3) => {
+    const d = new Vector3().subVectors(j.to, j.from).normalize();
+    const off = new Vector3().subVectors(at, j.from);
+    return off.addScaledVector(d, -off.dot(d)).length() < AXLE_LINE;
+  };
+  const mounts = shafts.map((sh) => joints.flatMap((j) => (j.kind === 'revolute' && (j.bodyA === sh.body || j.bodyB === sh.body) && onAxis(j, sh.near) ? [j.bodyA === sh.body ? j.bodyB : j.bodyA] : [])));
+  return joints.some((j) => {
+    if (j.kind !== 'revolute' && j.kind !== 'ball') return false;
+    if (shafts.some((sh) => sh.body === j.bodyA || sh.body === j.bodyB)) return false;
+    if (![[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]].some(([a, b]) => mounts[0].includes(a) && mounts[1].includes(b))) return false;
+    return shafts.every((sh) => (j.kind === 'ball' ? sh.near.distanceTo(j.from) < AXLE_LINE : onAxis(j, sh.near)));
+  });
+}
+
+// The plunging end of a shaft (see plungingShafts in inference/plunge.ts): the joint's middle, on the
+// other shaft, stays on this shaft's line (two rows, across it), and is free along it. How far it has
+// slid is carried by the shaft itself: the rows compare the joint's middle with the point of the
+// shaft beside it, which is on the shaft's axis, so the shaft's spin doesn't enter them. Only the hair
+// the two were built apart across the line is carried by the mounts, as above: carried so, the slide
+// would come out wrong by its length times the shaft's own swing. The model moved as one meets the
+// rows however far the shaft has slid.
+function plunging(solver: Kinematics, eq: Equations, shafts: Shaft[], body: number) {
+  const { n, add } = eq;
+  const { shaft, other, line, beside, middle, built } = solver.plungeAt(shafts, body);
+  const hair = beside.clone().sub(middle);
+  const floats = shafts.some((sh) => sh.joint < 0);
+  const gap = eq.gaps && floats ? hair.clone().negate().sub(built) : new Vector3();
+  const mounts = [shaft.mount, other.mount];
+  for (const u of acrossOf(line)) {
+    const row = new BodyRow(n);
+    for (let k = 0; k < 3; k++) {
+      const w = u.getComponent(k);
+      if (w === 0) continue;
+      addPointVelocity(row, shaft.body, beside, k, w);
+      addPointVelocity(row, other.body, middle, k, -w);
+      // Less (ω × hair), component k, for ω the mounts' average turning.
+      const [i, j] = [(k + 1) % 3, (k + 2) % 3];
+      for (const m of mounts) {
+        row.sub(6 * m + i, (w * hair.getComponent(j)) / mounts.length);
+        row.add(6 * m + j, (w * hair.getComponent(i)) / mounts.length);
+      }
+    }
+    add(row, gap.dot(u));
+  }
 }
 
 // A grooved ball on a shaft that hangs on nothing else (see Kinematics.hangingBalls): held at its

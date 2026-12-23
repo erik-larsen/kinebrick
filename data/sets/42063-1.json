@@ -107,8 +107,7 @@
           "p164 4254 against p163 4255",
           "p198 4254 against p197 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front suspension arm and the rear swing arm, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The side stand holds the bike upright when parked.",
@@ -123,17 +122,30 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "0fe0cb50e",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 12,
+    "date": "2026-12-23",
+    "seconds": 9,
     "counts": {
       "works": 5,
       "not back": 1,
       "torn": 1,
-      "skipped": 2
+      "partly": 1,
+      "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42063-1 BMW R 1200 GS Adventure.mpd",
+        "ground": [
+          "p335 11957",
+          "p388 11957"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "front-tyre-on-its-rim",
@@ -158,7 +170,7 @@
           {
             "p386 88517": [
               1,
-              0.0923
+              0.103
             ],
             "p345 32278": [
               1,
@@ -166,13 +178,13 @@
             ],
             "p142 32526": [
               0,
-              1.29e-48
+              1.3e-48
             ]
           },
           {
             "p386 88517": [
               1,
-              0.0923
+              0.103
             ],
             "p345 32278": [
               1,
@@ -180,7 +192,7 @@
             ],
             "p142 32526": [
               0,
-              1.29e-48
+              1.3e-48
             ]
           }
         ],
@@ -286,7 +298,7 @@
             0.37
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -300,15 +312,15 @@
           {
             "p83 6589": [
               1.67,
-              2.55e-13
+              0.0063
             ],
             "p23 32269": [
               1.67,
-              3.17e-13
+              3.31e-13
             ],
             "p64 2853": [
               2.78,
-              4.6e-13
+              0.016
             ],
             "p67 2851": [
               0,
@@ -344,7 +356,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -381,7 +393,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -398,12 +410,12 @@
               104
             ],
             "p164 4254": [
-              0.0398,
+              0.0397,
               40
             ],
             "p142 32526": [
               0,
-              4.13e-13
+              0
             ]
           }
         ],
@@ -440,7 +452,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -462,7 +474,7 @@
             ],
             "p142 32526": [
               0,
-              1.83e-14
+              0
             ]
           }
         ],
@@ -509,24 +521,72 @@
             0.17
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.2
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            2,
+            0
+          ],
+          [
+            16,
+            0
+          ]
+        ],
+        "springs": {
+          "p164 4254 against p163 4255": 0.36,
+          "p198 4254 against p197 4255": 0.51
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.03,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.03,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            null
+          ]
+        ],
+        "why": [
+          "p164 4254 against p163 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p164 4254 against p163 4255",
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 652,
+    "peak": 685,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "24f337a8d476c09173c09b6a24259f47f603e5254030520d214828050166f153"
+      "readings": "20c00ff473e490774ccfa18fe00b93aaa0a3675ef57a03e4ac4dc094b4322376"
     }
   }
 }

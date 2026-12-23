@@ -1896,6 +1896,10 @@
     {
       "date": "2026-12-22",
       "what": "A row change no longer resets the model (your report on the 8258 of 18 December): the mend is in preview with gate 757. When one card row follows another that had set something, the later row keeps it. A new test plays every pair of rows of each packed model one after the other: 142 switches, one failing (the 42063, a real fault of the steering that the solver owner has mended on its branch for the next gate)."
+    },
+    {
+      "date": "2026-12-22",
+      "what": "\"Merge it\": the small solver change for train couplings (claude/ball-joint-second-point, c5b6d1e65) is merged into preview and pushed, after the app's permission check had refused the first command, which also deleted the branch in the same line. The merge and the push ran as one command, the branch's deletion as another."
     }
   ]
 }

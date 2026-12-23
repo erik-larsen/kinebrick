@@ -1,16 +1,19 @@
 // Joints built a hair out of line, put on one line: axles on axles, balls on the axes they turn
 // about. And joints drawn a hair off parallel or off square, put parallel or square.
 
-import { Vector3 } from 'three';
+import { type Matrix4, Vector3 } from 'three';
 import type { Joint } from '../mechanism.ts';
+import type { PlacedPart } from '../ldr.ts';
 import { BALL_LINE } from './shared.ts';
+
+// How near a point or another axle must be to a turning joint's axis to count as on it, in LDU.
+export const AXLE_LINE = 0.1;
 
 // Turning joints whose axes are parallel and all but on one line (within AXLE_LINE) are put on
 // one line, the first one's: a model built by hand may set two half axles a hair apart (an
 // official tractor's are 0.02 LDU apart), and an assembly hung on both (its hitch) would
 // otherwise be held fast, as if on two axles side by side.
 export function lineUpAxles(joints: Joint[]) {
-  const AXLE_LINE = 0.1; // LDU
   const lines: { from: Vector3; dir: Vector3 }[] = [];
   for (const joint of joints) {
     if (joint.kind !== 'revolute') continue;
@@ -38,6 +41,38 @@ export function lineUpAxles(joints: Joint[]) {
 // same bound lineUpAxles takes for "parallel".)
 export const HAIR = 1e-3;
 
+// The two rules below, by where the file has the parts. A model is read afresh from where the solver has
+// moved it, as after a gearbox's lever has shifted, and the solver leaves its bodies up to 1.6e-5 off
+// (the 9395 Pick-Up Tow Truck, after its selector's first step). That can't be told from the file's own
+// hairs, which go down to 2.7e-5 (the 42037 Formula Off-Roader's two front shock absorbers): put
+// parallel too, it locked the 9395's tow fork, which is free as built. So each joint's line is taken back
+// to where the file has the part it was read from, the hairs are found and mended there, and only what
+// was mended there is turned here.
+export function straighten(joints: Joint[], parts: PlacedPart[]) {
+  // From where a part is to where the file has it, or back; null where it hasn't moved.
+  const since = (j: Joint, back: boolean): Matrix4 | null => {
+    const part = j.read && parts[j.read.part];
+    if (!part?.built || part.built.equals(part.matrix)) return null;
+    const [to, from] = back ? [part.matrix, part.built] : [part.built, part.matrix];
+    return to.clone().multiply(from.clone().invert());
+  };
+  const turned = (dir: Vector3, by: Matrix4 | null) => (by ? dir.transformDirection(by) : dir);
+  const lineOf = (j: Joint) => new Vector3().subVectors(j.to, j.from).normalize();
+  const drawn = joints.map((j) => ({ ...j, from: new Vector3(), to: turned(lineOf(j), since(j, false)) }));
+  const before = drawn.map(lineOf);
+  lineUpDirections(drawn);
+  squareUpSlides(drawn);
+  joints.forEach((j, i) => {
+    const mended = lineOf(drawn[i]);
+    if (mended.distanceTo(before[i]) < 1e-12) return;
+    const dir = turned(mended, since(j, true));
+    const length = j.from.distanceTo(j.to);
+    // A turning joint about its own middle, a slide about its start.
+    if (j.kind === 'revolute') j.from.add(j.to).multiplyScalar(0.5).addScaledVector(dir, -length / 2);
+    j.to.copy(j.from).addScaledVector(dir, length);
+  });
+}
+
 // Turning joints whose axes are all but parallel (within HAIR) are put parallel, to the first
 // one's direction, each turned about its own middle. A model's file rounds the numbers of a
 // part's turn, so an axle that hangs between two arms may be drawn a hundredth of a degree off
@@ -46,23 +81,29 @@ export const HAIR = 1e-3;
 // rod is 0.013 degrees off the wishbones' hinges, and neither the skis' arms nor the shock
 // absorbers had an exact motion).
 export function lineUpDirections(joints: Joint[]) {
-  const directions: Vector3[] = [];
+  const groups: { like: Vector3; of: { joint: Joint; dir: Vector3; off: number }[] }[] = [];
   for (const joint of joints) {
     if (joint.kind !== 'revolute') continue;
     const dir = new Vector3().subVectors(joint.to, joint.from);
-    const length = dir.length();
-    if (length < 1e-9) continue;
+    if (dir.length() < 1e-9) continue;
     dir.normalize();
-    const like = directions.find((d) => new Vector3().crossVectors(d, dir).length() < HAIR);
-    if (!like) {
-      directions.push(dir);
-      continue;
+    const offFrom = (like: Vector3) => new Vector3().crossVectors(like, dir).length();
+    let group = groups.find((g) => offFrom(g.like) < HAIR);
+    if (!group) {
+      group = { like: dir, of: [] };
+      groups.push(group);
     }
-    if (new Vector3().crossVectors(like, dir).length() < 1e-12) continue;
-    const way = like.dot(dir) < 0 ? -1 : 1;
-    const middle = new Vector3().addVectors(joint.from, joint.to).multiplyScalar(0.5);
-    joint.from.copy(middle).addScaledVector(like, (-way * length) / 2);
-    joint.to.copy(middle).addScaledVector(like, (way * length) / 2);
+    group.of.push({ joint, dir, off: offFrom(group.like) });
+  }
+  for (const { like, of } of groups) {
+    for (const { joint, dir, off } of of) {
+      if (off < 1e-12) continue;
+      const length = joint.from.distanceTo(joint.to);
+      const way = like.dot(dir) < 0 ? -1 : 1;
+      const middle = new Vector3().addVectors(joint.from, joint.to).multiplyScalar(0.5);
+      joint.from.copy(middle).addScaledVector(like, (-way * length) / 2);
+      joint.to.copy(middle).addScaledVector(like, (way * length) / 2);
+    }
   }
 }
 
@@ -80,18 +121,16 @@ export function squareUpSlides(joints: Joint[]) {
     const length = dir.length();
     if (length < 1e-9) continue;
     dir.normalize();
-    let turned = false;
+    const axes: Vector3[] = [];
     for (const hinge of joints) {
       if (hinge.kind !== 'revolute' || ![hinge.bodyA, hinge.bodyB].some((b) => b === slide.bodyA || b === slide.bodyB)) continue;
       const axis = new Vector3().subVectors(hinge.to, hinge.from);
       if (axis.length() < 1e-9) continue;
       axis.normalize();
-      const off = dir.dot(axis);
-      if (Math.abs(off) >= HAIR || Math.abs(off) < 1e-12) continue;
-      dir.addScaledVector(axis, -off).normalize();
-      turned = true;
+      if (Math.abs(dir.dot(axis)) < HAIR) axes.push(axis);
     }
-    if (turned) slide.to.copy(slide.from).addScaledVector(dir, length);
+    for (const axis of axes) dir.addScaledVector(axis, -dir.dot(axis)).normalize();
+    slide.to.copy(slide.from).addScaledVector(dir, length);
   }
 }
 

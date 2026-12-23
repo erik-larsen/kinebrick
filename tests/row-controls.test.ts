@@ -93,7 +93,7 @@ describe.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))('which control
     ['8063-1', 8, 'two gears that move the same parts', [1]],
     ['42123-1', 3, 'no listed parts: two doors', [1, 2]],
     ['42032-1', 4, 'no listed parts: two tracks that go round together', [1]],
-    ['8859-1', 3, 'no listed parts: two wheels that go round together', [1]],
+    ['8859-1', 5, 'no listed parts: two wheels that go round together', [1]],
   ];
   it.each(rows)('%s function %i: %s', async (set, n, _, expected) => {
     expect(await played(set, n)).toEqual(expected);
