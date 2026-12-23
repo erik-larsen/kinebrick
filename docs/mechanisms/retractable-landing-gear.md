@@ -4,7 +4,7 @@ A crank, knob or motor swings the landing gear legs up into the airframe and dow
 
 First appears in 1981, in [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter): The crank low on the left side beside the seats retracts and lowers the landing gear: its 24 tooth gear turns the 8 tooth gear on the end of the front axle, which swings the two front legs fixed on its ends, and a chain from a 16 tooth gear on that axle turns the rear leg's 24 tooth gear, so all three legs swing up or down together.
 
-Used in 4 of the 186 surveyed sets, by 4 functions. Kinebrick: 3 works, 1 partly.
+Used in 4 of the 186 surveyed sets, by 4 functions. Kinebrick: 4 works.
 
 ## By decade
 
@@ -29,7 +29,7 @@ Used in 4 of the 186 surveyed sets, by 4 functions. Kinebrick: 3 works, 1 partly
 
 **2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
 
-- With the same lever the other way (toward the landing-gear symbol), the knob retracts and lowers the landing gear: two small linear actuators fold the main wheels' struts up into the sponsons, and the nose wheels fold too. (partly)
+- With the same lever the other way (toward the landing-gear symbol), the knob retracts and lowers the landing gear: two small linear actuators fold the main wheels' struts up into the sponsons, and the nose wheels fold too. (works)
 
 ---
 
