@@ -2906,7 +2906,16 @@ export class Kinematics {
     if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
     if (!withInput && Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
-    return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+    const rolled = this.rolledBodies();
+    // Nor one that hangs in the tree on a body the roll turns: held against it, it would hold the roll, or go
+    // round with it (the 42120's fan housings, on the upright shafts that spin the fans). What links it to the
+    // rest of the steering keeps it.
+    return [...steering].filter((b) => !tyred.has(b) && !rolled.has(b) && this.parentJoint[b] >= 0 && !rolled.has(this.parentLink(b)!.parent));
+  }
+
+  // What turns with a wheel on the ground, through gears: what a roll must turn, so nothing to hold in one.
+  private rolledBodies(): Set<number> {
+    return new Set(this.contactTreads.flatMap((i) => [...this.gearedTo(this.mech.treads[i].body, true)]));
   }
 
   // And the steering bodies, where the input held does not hold them: the roll found with it held still
@@ -2944,7 +2953,12 @@ export class Kinematics {
     const driven = this.gearedTo(grabbed, true);
     if (this.worksSteering(grabbed, steering)) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
-    const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b);
+    // Nor what a wheel on the ground turns as the model rolls: held, the model couldn't roll. The 42120
+    // Rescue Hovercraft's fans stand on the pivots its steering turns, and the hidden wheels under its hull
+    // spin them: with that drive held, a front wheel could only turn by steering, on play, and ended 93
+    // degrees out.
+    const rolled = this.rolledBodies();
+    const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b) || rolled.has(b);
     const seeds = new Set(steering);
     for (const j of this.mech.joints) {
       if (steering.has(j.bodyA) && !out(j.bodyB)) seeds.add(j.bodyB);
