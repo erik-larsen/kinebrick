@@ -16,6 +16,9 @@ import { LOAD_REACH } from './trains.ts';
 // above it (the 7715's, 7730's, 7740's and 7745's).
 export const RIDE_REACH = LOAD_REACH;
 
+// How far a figure's part with no connection point under it stands below its origin: a case, placed by its handle.
+const STANDS: Record<string, number> = { '4449-f1.dat': 29 };
+
 // The submodels that hold a layout's rails ('' for the file's top level): the track's own.
 export function trackSubmodels(parts: PlacedPart[], rails: (i: number) => boolean): Set<string> {
   return new Set(parts.flatMap((p, i) => (rails(i) ? [p.submodel ?? ''] : [])));
@@ -26,7 +29,7 @@ export function trackSubmodels(parts: PlacedPart[], rails: (i: number) => boolea
 // with the part whose connection point (stud, hole, axle) is nearest to it. A hose of a model with a
 // valve rides as `rides` says instead (see findAirLines): with its port's part, or, at -1, with the
 // frame (see buildMechanism), not here.
-export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[], rides: Map<number, number> = new Map()): Connection[] {
+export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[], rides: Map<number, number> = new Map(), rails: { part: number; from: Vector3 }[] = []): Connection[] {
   const isDecoration = (i: number) => roles[i] === 'decoration' || roles[i] === 'air hose' || roles[i] === 'path' || roles[i] === 'figure';
   // Not a train's wheels, which turn: a figure standing by the track beside them stays put.
   const anchors = cyls.filter((c) => !isDecoration(c.part) && roles[c.part] !== 'train wheel');
@@ -66,6 +69,23 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
   // which join nothing, and the rest would stand as a loose group of its own).
   const held = new Map<number, number>();
   if (layout) for (const c of connections) if ((roles[c.male] === 'figure') !== (roles[c.female] === 'figure')) held.set(find(roles[c.male] === 'figure' ? c.male : c.female), roles[c.male] === 'figure' ? c.male : c.female);
+  // A figure that nothing joins, its feet no higher than the rail heads, stands on the ground beside the
+  // train: no floor of a train lies so low. It is fixed to the track, by the rail nearest it, not to
+  // what is nearest its feet: the 10194's driver, 54 LDU from a pin of the locomotive's side rods, went
+  // round with them, and the 4549's two were fixed to a wheel of its tractor. Its feet are its lowest connection point (the anti-studs under its legs).
+  const onGround = new Map<number, number>();
+  if (layout && rails.length) {
+    const heads = Math.max(...rails.map((r) => r.from.y));
+    const feet = new Map<number, number>();
+    const stand = (i: number, y: number) => feet.set(find(i), Math.max(feet.get(find(i)) ?? -Infinity, y));
+    parts.forEach((p, i) => roles[i] === 'figure' && stand(i, p.matrix.elements[13] + (STANDS[p.name.replace(/^.* - /, '')] ?? 0)));
+    for (const c of cyls) if (roles[c.part] === 'figure') stand(c.part, c.start.y);
+    for (const [group, y] of feet) {
+      if (y < heads || held.has(group)) continue;
+      const at = new Vector3().setFromMatrixPosition(parts[group].matrix);
+      onGround.set(group, rails.reduce((a, b) => (b.from.distanceTo(at) < a.from.distanceTo(at) ? b : a)).part);
+    }
+  }
   const result: Connection[] = [];
   parts.forEach((p, i) => {
     const holder = roles[i] === 'figure' ? held.get(find(i)) : undefined;
@@ -78,6 +98,11 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
     const on = rides.get(i);
     if (on !== undefined) {
       if (on >= 0) result.push({ male: i, female: on, kind: 'rigid', from: at, to: at.clone() });
+      return;
+    }
+    const ground = onGround.get(find(i));
+    if (roles[i] === 'figure' && ground !== undefined) {
+      result.push({ male: i, female: ground, kind: 'rigid', from: at, to: at.clone() });
       return;
     }
     const feet = lowest.get(find(i));
