@@ -226,7 +226,7 @@ Each detail by the set it first appears in.
 
 - The upper gear at the reach stacker's back end raises and lowers the boom: a worm on its axle turns a 20 tooth gear, whose crank arm and links push the boom up about its pivot. (works)
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
 - Knob A, the left of the two black gears on the bridge roof, raises and lowers the crane's yellow boom: its shaft runs down through a universal joint and bevel gears to three 16 tooth gears under the deck and a shaft back to the crane, and up through the turntable's middle to a worm, which turns a 24 tooth gear on the boom's pivot. (works)
 - The submarine's front knob on top swings its two arms with their grabbers out and in: the knob turns a worm, which turns a 24 tooth gear between two knob gears, each of which turns an arm's knob gear. (works)

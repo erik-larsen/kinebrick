@@ -2,7 +2,7 @@
 
 A part of the model lifts off or unclips by hand, to show or reach what's underneath. (Not mechanisms.)
 
-First appears in 2017, in [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1): The hatch on the foredeck, in front of the bridge, sits on two upright pins and lifts off; it has no hinge.
+First appears in 2017, in [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer): The hatch on the foredeck, in front of the bridge, sits on two upright pins and lifts off; it has no hinge.
 
 Used in 3 of the 186 surveyed sets, by 3 functions. Kinebrick: 2 skipped, 1 not checked.
 
@@ -19,13 +19,13 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| hatch | 2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) | 1 |
+| hatch | 2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) | 1 |
 | roof rack | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
 | fairings | 2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1) | 1 |
 
 ## Sets
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
 - *hatch:* The hatch on the foredeck, in front of the bridge, sits on two upright pins and lifts off; it has no hinge. (skipped)
 

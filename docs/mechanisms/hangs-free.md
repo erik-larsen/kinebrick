@@ -85,7 +85,7 @@ Each detail by the set it first appears in.
 
 - *tailgate:* Function i: the tipper's tailgate is locked by a lever at the back on the right; with it unlocked, the tailgate swings open from its top hinge as the body tips. (partly)
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
 - *hook:* The hook block hangs from the crane's boom tip, for lifting the submarine. (works)
 
