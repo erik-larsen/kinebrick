@@ -153,13 +153,15 @@
     ]
   },
   "generated": {
-    "commit": "fd992d6ff",
+    "commit": "84e0d5631",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 28,
+    "seconds": 18,
     "counts": {
       "works": 6,
-      "partly": 1
+      "partly": 1,
+      "not back": 1,
+      "torn": 1
     },
     "loose": [
       "p210 6587",
@@ -269,7 +271,7 @@
             ]
           ]
         ],
-        "seconds": 11.1
+        "seconds": 7.3
       },
       {
         "result": "works",
@@ -315,7 +317,7 @@
             ]
           ]
         ],
-        "seconds": 3.6
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -409,7 +411,7 @@
             1.18
           ]
         ],
-        "seconds": 3.7
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -525,7 +527,7 @@
             "p97 4254"
           ]
         ],
-        "seconds": 2.9
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -659,7 +661,7 @@
             0.1
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -671,11 +673,11 @@
         ],
         "turned": [
           [
-            0,
+            4,
             0
           ],
           [
-            0,
+            4,
             0
           ],
           [
@@ -688,8 +690,8 @@
           ]
         ],
         "springs": {
-          "p96 4254 against p496 4255": 0,
-          "p97 4254 against p498 4255": 0,
+          "p96 4254 against p496 4255": 0.56,
+          "p97 4254 against p498 4255": 0.56,
           "p290 4254 against p289 4255": 0.52,
           "p292 4254 against p291 4255": 0.52
         },
@@ -697,39 +699,29 @@
         "back": [
           [
             [
-              0.03,
-              0.02
+              39.77,
+              22.94
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.03,
-              0.02
+              39.77,
+              22.94
             ]
           ]
         ],
-        "stop": [
-          [
-            "stuck"
-          ],
-          [
-            "stuck"
-          ],
-          [
-            null
-          ],
-          [
-            null
-          ]
+        "strayed": [
+          "p91 2739a"
         ],
         "why": [
-          "p96 4254 against p496 4255, p97 4254 against p498 4255 went less than half its travel from rest, short of its end"
+          "not every spring was at rest after 300 steps",
+          "p91 2739a was left 39.77 LDU, 22.94 degrees from where it was"
         ],
-        "cause": "stopped-early",
-        "detail": "p96 4254 against p496 4255",
-        "seconds": 2.3
+        "cause": "not-back-sprung",
+        "detail": "p91 2739a",
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -766,12 +758,12 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       }
     ],
-    "peak": 841,
+    "peak": 847,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "a9b2c7b261c8693fd29778e0fbdb086c751428bf9ea2d6acbbaea8345ddd5477",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",

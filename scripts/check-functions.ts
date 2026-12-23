@@ -138,6 +138,8 @@ const BACK_ANGLE = 1e-4;
 const PUSH_LEAST = 1e-3;
 // Such a control is grabbed by its part's middle, or a point this many LDU from it (see grabOf).
 const GRAB = 10;
+// How slow a part's middle may go, against the point GRAB off it, and count as on its hinge (see offHinge).
+const ON_HINGE = 0.01;
 // And pushed this many LDU at most, each way: more than a turn of REACH takes on any Technic lever.
 const PUSH_FAR = 200;
 // A part counts as moving by the wrong amount if its rate is more than this share off what its
@@ -863,6 +865,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const best = speeds.findIndex((v) => v.length() >= fastest - 1e-9);
     return { grab: points[best], dir: speeds[best].clone().normalize() };
   };
+  // Where a push on a spring takes the control: its part's middle, or grabOf's point where the
+  // middle lies on the hinge it turns on, or so near that it goes less than ON_HINGE of how fast
+  // that point goes: no push there turns it. The 42124 Off-Road Buggy's two front arms turn about
+  // a line through their middles (0.0084 LDU off it), and their springs were called jammed.
+  const offHinge = (body: number, control: number) => {
+    const middle = at[control].clone();
+    const joint = kin.parentLink(body)?.joint;
+    const motion = joint === undefined ? null : kin.jointMotion(joint, false);
+    const other = motion && grabOf(body, control)?.grab;
+    if (!motion || !other) return middle;
+    const speed = (p: Vector3) => kin.pointVelocity(motion, body, p.clone().applyMatrix4(kin.poses[body])).length();
+    return speed(middle) < ON_HINGE * speed(other) ? other.clone() : middle;
+  };
   // As turnMeasuring, for a control the viewer would push: the control is pushed by the point it
   // is grabbed by (see grabOf), by the viewer's own steps (see pushStep), holding what a push
   // holds. `to` says how far. `reach`: the way that point goes as the control's joint turns (or
@@ -1468,11 +1483,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       why.push(shocks.length ? `${unsprung.join(', ')} is on no shock absorber's spring` : 'no shock absorber is named in moves');
       return { result: 'no', why, cause: 'not-sprung', ...(unsprung.length ? { detail: unsprung[0] } : {}), seconds: seconds() };
     }
-    // Each shock absorber's travel, the way it goes (+1 out, the way with more room) and its end.
+    // Each shock absorber's travel, the way it goes (+1 out, the way with more room; in, as the car's
+    // weight pushes it, where both have the same) and its end.
     const travel = shocks.map(({ joint }) => {
       const { range, spring } = mech.joints[joint];
       const [lo, hi] = range ?? [0, 0];
-      const way = hi - spring!.rest >= spring!.rest - lo ? 1 : -1;
+      const way = hi - spring!.rest > spring!.rest - lo + 1e-6 ? 1 : -1;
       return { length: hi - lo, way, end: way > 0 ? hi : lo, rest: spring!.rest };
     });
     const target = (k: number) => ({ row: kin.slideRow(mech.joints[shocks[k].joint]), rate: travel[k].way, weight: 1, key: `j${shocks[k].joint}` });
@@ -1497,7 +1513,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const control = part(ref);
       const body = worked(control);
       const start = kin.poses.map((m) => m.clone());
-      const grab = at[control].clone();
+      const grab = offHinge(body, control);
       holdForPush(kin, body, grab);
       const g = () => grab.clone().applyMatrix4(kin.poses[body]);
       // Its own shock absorbers: those an exact motion of the push slides, the grabbed point moving.
