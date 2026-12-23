@@ -66,6 +66,35 @@ describe('a loop of rigid parts that fits only as built', () => {
   });
 });
 
+// The motion on play opens the loops least, whatever it turns; a friction pin holds until it must turn.
+describe('a friction pin where a drag goes on play', () => {
+  const stiff = (j: Joint): Joint => ({ ...j, stiff: true });
+  // How far a joint has turned, by the turning of its two bodies.
+  const turned = (kin: Kinematics, bodyA: number, bodyB: number) => {
+    const angle = (b: number) => Math.atan2(kin.poses[b].elements[1], kin.poses[b].elements[0]);
+    return Math.abs(angle(bodyB) - angle(bodyA));
+  };
+
+  it('holds where there is a way round it: the lower link turns on its other pin at that end', () => {
+    // The second link (4) is pinned to the lower arm through a short piece (5) with two pins on one
+    // line, the one stiff and the other not: turning on either opens the loop alike.
+    const joints = [pin(0, 1, 0, 0), pin(0, 2, 0, 80), pin(1, 3, 40, 0), pin(2, 3, 40, 80), stiff(pin(1, 5, 20, 0)), pin(5, 4, 20, 0), pin(2, 4, 20, 81)];
+    const kin = new Kinematics(mechanism(joints, 6));
+    expect(turn(kin, 0.25)).toBeCloseTo(0.25, 6);
+    expect(kin.onPlay).toBeGreaterThan(0);
+    expect(turned(kin, 1, 5)).toBeLessThan(1e-6);
+    expect(turned(kin, 5, 4)).toBeGreaterThan(0.2);
+  });
+
+  it('turns where there is no way but through it', () => {
+    const joints = nearlyFitting.map((j, i) => (i === 4 ? stiff(j) : j));
+    const kin = new Kinematics(mechanism(joints, 5));
+    expect(turn(kin, 0.25)).toBeCloseTo(0.25, 6);
+    expect(kin.onPlay).toBeGreaterThan(0);
+    expect(turned(kin, 1, 4)).toBeGreaterThan(0.2);
+  });
+});
+
 describe('play', () => {
   it("doesn't free a beam on two pins: it opens 20 LDU a radian, far more than play takes up", () => {
     const kin = new Kinematics(mechanism([pin(0, 1, 0, 0), pin(0, 1, 20, 0)], 2));

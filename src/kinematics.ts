@@ -6622,6 +6622,9 @@ export class Kinematics {
       const loosened = this.drag.loosened;
       refused = false;
       const state = this.stepState();
+      // Nor are the friction pins held for a motion on play (see gripsOnPlay) spent on a trial here:
+      // what a trial holds goes with its own set.
+      const grips = this.drag.gripsOnPlay;
       const held = [...this.drag.heldJoints];
       const holdAgain = () => {
         if (!stopped) return;
@@ -6633,6 +6636,7 @@ export class Kinematics {
       this.lastSearch = null;
       const m = this.jointMotion(joint);
       this.restoreStepState(state);
+      this.drag.gripsOnPlay = grips;
       this.lastSearch = null;
       if (!m) {
         if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no motion`);
@@ -6654,6 +6658,7 @@ export class Kinematics {
         let went = this.turnJointGuarded(joint, step, asked, maxStep);
         let now = rel();
         this.restoreStepState(state);
+        this.drag.gripsOnPlay = grips;
         this.lastSearch = null;
         // Stopped, and no step without the holds either: the holds may have brought a part where it meets
         // on the way here (the 8840 Safari's p104, at 0.033 rad where free it meets at 0.07). The drag so
@@ -6661,6 +6666,7 @@ export class Kinematics {
         const far = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
         if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12) {
           this.restoreStepState(this.drag.begun);
+          this.drag.gripsOnPlay = grips;
           this.drag.heldJoints = new Set();
           this.lastSearch = null;
           this.deadPoint = null;
@@ -6668,6 +6674,7 @@ export class Kinematics {
           went = this.turnJointGuarded(joint, far, undefined, maxStep);
           now = rel();
           this.restoreStepState(state);
+          this.drag.gripsOnPlay = grips;
           this.lastSearch = null;
           refused = false;
         }
@@ -8732,16 +8739,25 @@ export class Kinematics {
     // (see closeLoops). The motion on play is the one that opens the loops least, whatever it turns:
     // the 42040's joystick, tilted sideways for the ailerons, turned the friction pin (p331) in the
     // elevators' linkage as well, though the loops open as little with it held, and the elevators
-    // came back 2 LDU out.
+    // came back 2 LDU out. Where no motion goes with all of them held, those that the motion on play
+    // doesn't turn are held still. What is held goes on to the next drag of the same control (see
+    // lastFreeChoice), whose exact steps begin with it. A push on play doesn't come through here, and
+    // knows no friction.
+    let grips: number[] = [];
     if (!this.drag.gripsOnPlay) {
       this.drag.gripsOnPlay = true;
-      const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
-      if (pins.length) {
-        for (const j of pins) this.drag.heldJoints.add(j);
+      grips = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
+      if (grips.length) {
+        const scrub = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+        const gripped = this.gripped;
+        for (const j of grips) this.drag.heldJoints.add(j);
         this.syncHeldColumns();
         const held = this.jointMotionNearOrigin(joint, play);
         if (held) return held;
-        for (const j of pins) this.drag.heldJoints.delete(j);
+        // What the search with them held found of scrub and grip isn't this one's.
+        [this.scrubNeeded, this.leastScrub, this.slipRows] = scrub;
+        this.gripped = gripped;
+        for (const j of grips) this.drag.heldJoints.delete(j);
         this.syncHeldColumns();
       }
     }
@@ -8749,7 +8765,14 @@ export class Kinematics {
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
-    return played ? fromBasis(played, basis) : null;
+    if (!played) return null;
+    const motion = fromBasis(played, basis);
+    if (grips.length) {
+      const c = Math.abs(this.anyJointRate(motion, joint));
+      for (const j of grips) if (Math.abs(this.anyJointRate(motion, j)) <= 1e-6 * c) this.drag.heldJoints.add(j);
+      this.syncHeldColumns();
+    }
+    return motion;
   }
 
   // The stiff turning joints (friction pins, clips, click hinges) but those between the two bodies `joint` joins.
