@@ -86,8 +86,7 @@
         "moves": [
           "p284 4254 against p640 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the swing arm, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The handlebars steer: they turn the front fork with the front wheel on the steering head.",
@@ -163,14 +162,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "d3867eee8",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 14,
+    "date": "2026-12-22",
+    "seconds": 9,
     "counts": {
-      "works": 5,
+      "works": 6,
       "partly": 2,
-      "skipped": 1,
       "not checked": 1
     },
     "loose": [
@@ -195,6 +193,18 @@
       "p639 42107 - 67144p01c01",
       "p641 22977"
     ],
+    "standing": [
+      {
+        "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
+        "ground": [
+          "p379 88516",
+          "p522 67140"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -208,7 +218,7 @@
           {
             "p137 35188": [
               1,
-              4.26e-14
+              0.0298
             ],
             "p127 18947": [
               0,
@@ -248,7 +258,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -265,41 +275,41 @@
           {
             "p288 23948": [
               1.52,
-              3.6e-13
+              0.0641
             ],
             "p289 94925": [
               1.52,
-              3.8e-13
+              0.0641
             ],
             "p185 2854": [
               1.52,
-              6.59e-13
+              0.0641
             ],
             "p190 2851": [
-              5.62e-8,
-              7.28
+              8.43e-8,
+              7.29
             ],
             "p191 2851": [
-              5.62e-8,
+              8.43e-8,
               11.6
             ],
             "p192 2851": [
-              5.62e-8,
+              8.43e-8,
               9.57
             ],
             "p193 2851": [
-              5.62e-8,
+              8.43e-8,
               12.1
             ],
             "p379 88516": [
               1,
-              7.68e-10
+              0.0861
             ]
           }
         ],
         "expected": [
           {
-            "p190 2851": 7.28,
+            "p190 2851": 7.29,
             "p191 2851": 11.6,
             "p192 2851": 9.57,
             "p193 2851": 12.1
@@ -334,7 +344,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p379 88516",
-        "seconds": 3.7
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -351,7 +361,7 @@
               201
             ],
             "p284 4254": [
-              0.235,
+              0.236,
               72.1
             ],
             "p379 88516": [
@@ -397,11 +407,40 @@
         "pushed": [
           true
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            14,
+            0
+          ]
+        ],
+        "springs": {
+          "p284 4254 against p640 4255": 0.52
+        },
+        "settled": 13,
+        "back": [
+          [
+            [
+              0.05,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.05,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -419,7 +458,7 @@
             ],
             "p372 44294": [
               1,
-              9.7e-13
+              0.0747
             ],
             "p379 88516": [
               1,
@@ -494,7 +533,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -554,7 +593,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -591,7 +630,7 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 1.7
       },
       {
         "result": "partly",
@@ -671,20 +710,20 @@
             0.38
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.4
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 830,
+    "peak": 843,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2f69c1e71daa03313b648ba6dc1e3fab624664b332f4859f715402cd79ccf650"
+      "readings": "819dad45141ef9fb98bbb604a14a60d6de5d207b58a2773e319e7bbff9b04eb4"
     }
   }
 }

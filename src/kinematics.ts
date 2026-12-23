@@ -228,6 +228,12 @@ function upright(axis: Vector3): boolean {
 // compares with the rest.
 const PLAY_RATE = 1;
 const PLAY = 0.1;
+// How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
+// Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
+// files, every sliding spring moved 3 LDU and let home: where only the drawing's hair is in the way the
+// loops open by 0.0046 at most (the 42038 Arctic Truck's; the 8880 Super Car's left arms, the case it is
+// for, by 0.00004), and where a loop moves on its play alone, by 0.018 and more.
+const RETURN_OPENS = 0.01;
 // With loopPlay, the clearances of real parts, in LDU (estimates, 2026-11-16, not measured; see
 // loopBudgets): a pin or axle turning in a round hole, across it (RADIAL) and along it (AXIAL),
 // and a towball in its socket (BALL). KINEBRICK_PLAY_SCALE multiplies them all, to see how much
@@ -537,6 +543,14 @@ export interface KinematicsState {
 // How far past its axles' holes a plunging shaft must stand to be noted (LDU, see notePlunged): more
 // than the hair a built model's parts are out of place.
 const PLUNGE_HAIR = 0.1;
+
+// A step of springs' return on play (see Kinematics.returnOnPlay).
+interface Return {
+  motion: number[];
+  opens: number; // how far it opens the loops, for each LDU of the spring that slides furthest
+  keep: number; // the slide of the spring that asks most, held while the loops close
+  slides: number; // how far the motion slides that one
+}
 
 // One shaft of a universal joint (see findCouplings).
 export interface Shaft {
@@ -1206,6 +1220,42 @@ export class Kinematics {
   // For each plunging end, its coupling and how much longer its shaft has become.
   plunged(): { coupling: number; longer: number }[] {
     return this.couplings.flatMap(({ shafts, plunges }, coupling) => (plunges ? [{ coupling, longer: this.plungeAt(shafts, plunges.body).longer }] : []));
+  }
+
+  // Puts each plunging shaft that hangs on nothing but its two ends back on them: its held end on its
+  // joint's middle, its line through the other's (see plunging in constraints/couplings.ts), turned about
+  // itself no more than the step turned it. Where it stands is given by its two ends, and a step puts it
+  // there only to first order. Left to the loops' closing, which moves the bodies as little as it can, that
+  // error went partly to whatever is free at the plunging end, the same way each step: the 42078's
+  // landing gear, whose legs' cross blocks turn freely now that their shafts may slide, came 0.48 LDU
+  // out of place each time its trailer was swung there and back.
+  private seatShafts() {
+    let moved = false;
+    this.couplings.forEach(({ shafts, plunges }, i) => {
+      if (!plunges) return;
+      const { body } = plunges;
+      const ends = this.couplings.filter((c) => c.shafts.some((sh) => sh.body === body));
+      const held = ends.find((c) => c !== this.couplings[i]);
+      if (ends.length !== 2 || !held || held.plunges || held.turningOnly) return;
+      if (ends.some((c) => c.shafts.some((sh) => sh.body !== body && sh.joint < 0)) || this.mech.joints.some((j) => j.bodyA === body || j.bodyB === body)) return;
+      const root = this.rootPoses.get(body);
+      if (!root) return;
+      // The held end, less how far it was built from the joint's middle, as the coupling's rows have it.
+      const [a, b] = held.shafts.map((sh) => sh.near.clone().applyMatrix4(this.poses[sh.body]));
+      const gap = b.clone().sub(a).sub(held.shafts[1].near).add(held.shafts[0].near);
+      const first = held.shafts[0].body === body;
+      const at = first ? a.clone().add(gap) : b.clone().sub(gap);
+      const { line, middle, built } = this.plungeAt(shafts, body);
+      const to = middle.sub(built).sub(at).normalize();
+      if (to.dot(line) < 0) to.negate();
+      const turn = new Quaternion().setFromUnitVectors(line, to);
+      if (gap.length() < 1e-12 && Math.abs(turn.w) === 1) return;
+      const from = first ? a : b;
+      const move = new Matrix4().makeTranslation(at).multiply(new Matrix4().makeRotationFromQuaternion(turn)).multiply(new Matrix4().makeTranslation(from.negate()));
+      root.premultiply(move);
+      moved = true;
+    });
+    if (moved) this.updatePoses();
   }
 
   // The shafts that stand further along themselves than their axles' holes give (see
@@ -2331,6 +2381,7 @@ export class Kinematics {
   // Two parts that have gone past the end of their travel, or null if none have: a slide
   // joint slid past either end (a plate run off its row of tiles), or a gear run off the end of
   // a rack's teeth.
+  // A settling step doesn't count a slide that was past its end before it and is no further now (see pastBefore).
   atLimit(): [number, number] | null {
     for (let j = 0; j < this.mech.joints.length; j++) {
       const { range, sliding, turnStops, stopParts } = this.mech.joints[j];
@@ -2341,7 +2392,7 @@ export class Kinematics {
       }
       if (!range || !sliding) continue;
       const offset = this.slideOffset(j);
-      if (offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) return sliding;
+      if ((offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) && !this.noFurther(j)) return sliding;
     }
     // A gear on a rack (or on a row of racks): where it touches must be within the teeth of
     // one of them.
@@ -4948,6 +4999,7 @@ export class Kinematics {
   // 0.0022 LDU apart with no column left to close them; let go in every closing, held joints crept by
   // the second order each step and the wheel came back with parts 1.5 LDU out.
   private closeLoops(keep: number): number {
+    this.seatShafts();
     const held = this.drag.heldJoints.size > 0 && !this.closingLoops;
     const before = held ? this.snapshot() : null;
     const last = this.closeLoopsHeld(keep);
@@ -5613,7 +5665,17 @@ export class Kinematics {
     const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
     raw.onSprings = onSprings;
     raw.parked = parked;
-    const keptLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    const judgedLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
+    // Of those it drops, the ones that lift no tyre by more than the cut-off are put back, however
+    // little their tyres travel. Judged by its share alone, such a motion was kept while its travel
+    // was under the cut-off and dropped once over it: the 8466's track rod rolls on its ball joints,
+    // which steers the wheels a hair, more the further they are steered already. From 0.25 rad of its
+    // knob that roll was dropped, the whole car rolled to and fro with its steering, and it did not
+    // come back. Put back after the judging, not taken out before it: where none is dropped, every
+    // motion stays as it is to the last bit.
+    const dropped = orthonormalize(parked.map((m) => without(m, judgedLift)), 1e-6);
+    const unlifted = dropped.length ? mixes(dropped, leftStill(dotsWith(lift, dropped), dropped.length)) : [];
+    const keptLift = unlifted.length ? [...judgedLift, ...orthonormalize(unlifted)] : judgedLift;
     // And of those, exactly the ones that move no far tyre sideways (see Slip.far): a parked car is
     // steered about its kingpins, its contacts carried round them, but a trailer swinging on its hitch
     // while the truck stands drags its tyres sideways, which their grip doesn't let it do. Kept, it
@@ -5660,23 +5722,23 @@ export class Kinematics {
     // allows, for how far they roll).
     // (With springs held, `rest` left out the suspension; the rest of every motion, here.)
     const unparked = springs.length ? orthonormalize(motions.map((m) => without(m, keptParked)), 1e-6) : rest;
-    // With springs held, the motions that move no tyre at all (no lift, sideways, travel or rise) are
-    // kept as they are, besides what the rest is judged to be: a part on a spring of its own, not the
-    // car on its suspension. Judged with the rest only, such a motion carries the scrub of the parked
-    // or rolling motion that was taken out of it, and may be dropped for that: the 8448 Super Car's rear
-    // deck, on its shock absorber, could then tip only with the front suspension mixed in, and with the
-    // car steered to its end the front hubs (p365, p381) turned 3.5 degrees. They are not taken out of
-    // the rest before it is judged: with them out, no motion of the 42063 Adventure Motorcycle's
-    // handlebars was left.
     const kept = orthonormalize([...keptParked, ...rolling]);
-    const offTyres = springs.length
-      ? orthonormalize(orthonormalize(mixes(motions, nullSpace(dotsWith([...lift, ...sideways, ...travel, ...rise], motions), motions.length))).map((m) => without(m, kept)), 1e-6)
-      : [];
     const left = orthonormalize(unparked.map((m) => without(m, rolling)), 1e-6);
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
-    const judged = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
-    const suspension = offTyres.length ? orthonormalize([...offTyres, ...judged], 1e-6) : judged;
+    const sprung = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
+    // The motions a spring's slide makes that leave the car and every tyre where they are (a door on
+    // a shock absorber used as a gas spring) are kept whole. Judged with the rest they lost a sliver
+    // of what they share with the steering and the rolling, so the door alone was no longer quite
+    // free, and a drag of one of the 8466's doors, which holds the steering, took the other along.
+    // They are judged with the rest all the same, and put in afterwards: with them taken out first,
+    // the 42122 could slide sideways on its tyres, let off for the rise of a lean already free.
+    // The 8448's rear deck, on its shock absorber, could else tip only with the front suspension mixed
+    // in, and with the car steered to its end the front hubs (p365, p381) turned 3.5 degrees; and with
+    // these taken out first, no motion of the 42063's handlebars was left.
+    const tyreRows = [...frameStill, ...sideways, ...travel, ...lift, ...rise];
+    const aside = springs.length && motions.length ? orthonormalize(mixes(motions, nullSpace(dotsWith(tyreRows, motions), motions.length)).map((m) => without(m, kept)), 1e-6) : [];
+    const suspension = aside.length ? [...aside, ...orthonormalize(sprung.map((m) => without(m, aside)), ASIDE_SLIVER)] : sprung;
     this.leastScrub = needs.least;
     if (needs.least > this.scrub) this.scrubNeeded = needs.least;
     // Joined again, the rolling motions are judged once more with the parked ones in. A parked
@@ -6101,16 +6163,138 @@ export class Kinematics {
   // The targets (by key) the settling's working set was made with (see targetStep).
   private settleKeys: Set<string> | null = null;
 
+  // A slide a step carries past its end is held there, as a drag holds it (see endHeld), and the step
+  // chosen again; where none is left so, the step goes as far as the slide lets it. Refused for it, the
+  // 42037 Formula Off-Roader on the ground stood with its front springs a third of their way out: the
+  // axles its front arms turn on have 1 LDU of end play, and the springs' way home took one past it. A
+  // slide past its end already (a spring the drag drew out a hair too far) stops only a step that takes
+  // it further: any step was refused before, also the one that brought it back.
   private targetStepWhole(targets: Target[], allowed?: () => boolean): boolean {
-    const motion = this.targetMotion(targets);
-    if (!motion) return false;
-    for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
+    const driven = new Set(targets.map((t) => (t.key?.startsWith('j') ? Number(t.key.slice(1)) : -1)));
+    const heldWas = this.endHeld;
+    this.endHeld = new Set();
+    this.pastBefore = new Map(this.slidesPastEnds().map((j) => [j, this.pastEnd(j)]));
+    try {
+      let first: { exact: number[] | null; play: Return | null } | null = null;
+      for (;;) {
+        const exact = this.targetMotion(targets);
+        const play = exact ? null : this.returnOnPlay(targets);
+        if (!exact && !play) break;
+        first ??= { exact, play };
+        const past = this.targetShares(exact, play, 1, allowed);
+        if (past === true) return true;
+        const out = past.filter((j) => !driven.has(j) && !this.endHeld.has(j));
+        if (!out.length) return this.targetShares(exact, play, 4, allowed, 0.5) === true;
+        for (const j of out) this.endHeld.add(j);
+      }
+      this.endHeld = new Set();
+      return first !== null && this.targetShares(first.exact, first.play, 4, allowed, 0.5) === true;
+    } finally {
+      this.endHeld = heldWas;
+      this.pastBefore = null;
+    }
+  }
+  // Each slide past its end as the settling's step began, and by how far (see targetStepWhole).
+  private pastBefore: Map<number, number> | null = null;
+  // How far a slide is past the nearer end of its travel, in LDU (negative within it).
+  private pastEnd(joint: number): number {
+    const [from, to] = this.mech.joints[joint].range!;
+    const offset = this.slideOffset(joint);
+    return Math.max(from - offset, offset - to);
+  }
+  // Whether a slide past its end was so as the settling's step began, and is no further past it now.
+  private noFurther(joint: number): boolean {
+    const was = this.pastBefore?.get(joint);
+    return was !== undefined && this.pastEnd(joint) <= was + LIMIT_TOLERANCE;
+  }
+
+  // A target's motion taken whole or in smaller shares, from `share` halved until `tries` are done (the
+  // whole one counts as the first): true where one went, else the slides the last took past their ends.
+  private targetShares(exact: number[] | null, play: Return | null, tries: number, allowed?: () => boolean, share = 1): true | number[] {
+    let past: number[] = [];
+    for (let n = share === 1 ? 0 : 1; n < tries; n++, share /= 2) {
       const state = this.snapshot();
-      this.advance(motion, share);
-      if (this.atLimit() === null && (!allowed || allowed())) return true;
+      const went = play ? this.stepOnPlay(play, share) : (this.advance(exact!, share), true);
+      past = this.slidesPastEnds().filter((j) => !this.noFurther(j));
+      if (went && this.atLimit() === null && (!allowed || allowed())) {
+        if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
+        return true;
+      }
       this.restore(state);
     }
-    return false;
+    return past;
+  }
+
+  // A step of a spring's return on play (see returnOnPlay): whether it went, every loop within its play.
+  // The loops are left a hair open, and closing them may carry the spring along (the 42037 Formula
+  // Off-Roader's rear went 1.52 LDU in a step that asked 0.65): it is held while they close, as a drag's
+  // step on play holds its own joint. And it must have slid what the step asked, within a joint's play
+  // (PLAY): a loop that can stand only as it was built, or not at all, is no loop to come back through.
+  // The 42037's front springs were in such a one before gate 757 lined up its joints: every step along it closed back to the built place,
+  // 0.57 LDU further than asked, and a drag that forced them 1 LDU out saw them jump home in one frame.
+  private stepOnPlay(play: Return, share: number): boolean {
+    const from = this.slideOffset(play.keep);
+    this.advance(play.motion, share, play.keep);
+    this.closeFirmRows(play.keep);
+    return Math.abs(this.slideOffset(play.keep) - from - play.slides * share) <= PLAY && this.withinPlay();
+  }
+
+  // The furthest a spring's return on play has opened the loops, in LDU for each LDU of slide (see
+  // returnOnPlay): 0 where every step was exact. For whoever settles to read and set back to 0.
+  returnOpened = 0;
+
+  // The motion that brings springs back where no exact one does: a drawing's hair in a loop. The 8880
+  // Super Car's two left suspension arms are drawn 0.031 LDU off the mirror image of the right ones, so
+  // past 0.01 rad no motion keeps their loops to the solver's tolerance, and let go, they stayed 8.8 LDU
+  // out. The hand's drag takes up such a hair as play (see playMotion), and so does the return, if the
+  // loops open by at most RETURN_OPENS for each LDU of slide. More than that is a loop that moves only
+  // on its play, and play doesn't retrace: such a spring stays where it is (the check's shock-on-play).
+  // The targets must all be springs' slides.
+  private returnOnPlay(targets: Target[]): Return | null {
+    const slides = targets.map((t) => (t.key?.startsWith('j') ? Number(t.key.slice(1)) : -1));
+    if (!this.options.loopPlay || !targets.length || slides.includes(-1)) return null;
+    return this.nearOrigin((toModel) => {
+      const basis = this.treeBasis();
+      const rows = inBasis(targets.map((t) => t.row), basis);
+      const pull = (z: number[]) => rows.reduce((sum, row, k) => sum + targets[k].weight * targets[k].rate * dot(row, z), 0);
+      const { size } = this.measures(-1, basis);
+      const z = this.playMotion(pull, size, slides.flatMap((j) => [this.mech.joints[j].bodyA, this.mech.joints[j].bodyB]));
+      if (!z) return null;
+      const along = rows.map((row) => dot(row, z));
+      const opens = this.loopsOpenBy(z, basis) / Math.max(...along.map(Math.abs));
+      if (!(opens <= RETURN_OPENS)) return null;
+      // As far as the springs ask, by least squares.
+      const share = pull(z) / along.reduce((sum, x, k) => sum + targets[k].weight * x * x, 0);
+      const asks = targets.map((t) => t.weight * Math.abs(t.rate));
+      const k = asks.indexOf(Math.max(...asks));
+      return { motion: toModel(fromBasis(z.map((x) => x * share), basis)), opens, keep: slides[k], slides: along[k] * share };
+    });
+  }
+
+  // How fast a motion opens the loops: the length of the loops' rows applied to it, as playMotion counts it.
+  private loopsOpenBy(z: number[], basis: number[][]): number {
+    const play: number[] = [];
+    const rows = inBasis(this.buildEquations(null, { sideways: [], travel: [], lift: [], rise: [] }, true, null, play), basis);
+    return Math.hypot(...rows.map((row, i) => (play[i] ? play[i] * dot(row, z) : 0)));
+  }
+
+  // The motion that slides springs: an exact one, or failing that one their return may take, if a step
+  // of it goes (see stepOnPlay; the step is put back). Which shock absorbers a push works is asked with it.
+  springMotion(targets: Target[]): number[] | null {
+    const exact = this.targetMotion(targets);
+    if (exact) return exact;
+    const play = this.returnOnPlay(targets);
+    if (!play) return null;
+    const state = this.snapshot();
+    try {
+      for (let share = 1, tries = 0; tries < 4; tries++, share /= 2) {
+        if (this.stepOnPlay(play, share)) return play.motion;
+        this.restore(state);
+      }
+      return null;
+    } finally {
+      this.restore(state);
+    }
   }
 
   // The motion targetStep takes, or null where none moves a target.
@@ -9068,6 +9252,23 @@ function lineFromAbove(points: Vector3[]): { a: Vector3; dir: Vector3; far: numb
   return points.every((p) => Math.abs((p.x - a.x) * dir.z - (p.z - a.z) * dir.x) <= GROUND_TOLERANCE) ? { a, dir, far } : null;
 }
 
+// How much of a motion (of size 1) may be left once those kept whole are taken out of it, and still
+// be only the sliver that judging it lost of them (see freeMotionsOf). Of the 17 sets with such motions
+// standing, slivers are 2.4e-5 at most (the 8466's doors), and what is left of any other is 0.33 or more.
+const ASIDE_SLIVER = 1e-3;
+
+// What counts as no travel, scrub or lift of a tyre, squared, for a motion of size 1 (see leastScrub):
+// 3.2e-5 LDU.
+const NO_SLIP = 1e-9;
+
+// The mixes of `k` orthonormal motions that these rows (each its product with every motion) leave
+// still, to within NO_SLIP.
+function leftStill(dots: number[][], k: number): number[][] {
+  const gram = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => dots.reduce((sum, r) => sum + r[i] * r[j], 0)));
+  const { values, vectors } = symmetricEigen(gram);
+  return vectors.filter((_, e) => values[e] <= NO_SLIP);
+}
+
 // Of orthonormal motions, the mixes in which the tyres scrub sideways by at most `limit` of how
 // far they travel, as orthonormal motions. Worked out in the motions' own coordinates:
 //   - mixes in which no tyre travels are kept only if no tyre scrubs (steering on its own);
@@ -9101,7 +9302,7 @@ function leastScrub(motions: number[][], slip: Slip, limit: number, usual = limi
   // Its road wheel, turned, tipped or pitched the car, which slid 690 LDU sideways for 0.166 rad where
   // rolling goes 5 LDU, and came back 3,692 LDU off, a working function on a false roll.
   const scale = Math.max(1, ...travelGram.map((row, i) => row[i]));
-  const tiny = 1e-9 * scale;
+  const tiny = NO_SLIP * scale;
 
   // Directions (in the motions' coordinates) with no travel, Z, and with unit travel, C.
   const { values: tv, vectors: tvecs } = symmetricEigen(travelGram);

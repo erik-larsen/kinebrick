@@ -33,12 +33,14 @@ it.skipIf(!ready).each([1.5, 1.6])("the 42004's boom goes to where it meets its 
 // The other side of it: where the mechanism itself is near singular, a calmer motion is not looked for
 // (more than one part turns wildly, or none does) or not found, and the turn stops as before. The 8840 Rally Shock n' Roll Racer's steering p86 stops so each way, by the joints
 // that turn wild, and the 42022 Hot Rod's p177 one way, by its rate growing from step to step.
-const deadPoints: [string, number, number, number][] = [
-  ["omr/8840-1 Rally Shock n' Roll Racer.mpd", 86, 1, 13.9],
-  ["omr/8840-1 Rally Shock n' Roll Racer.mpd", 86, -1, 20.1],
-  ['omr/42022-1 Hot Rod.mpd', 177, -1, 120],
+// Within so many degrees: where in its last step the Hot Rod's turn stops goes by the step's size (117.25 to
+// 120 degrees for steps of 1 to 5).
+const deadPoints: [string, number, number, number, number][] = [
+  ["omr/8840-1 Rally Shock n' Roll Racer.mpd", 86, 1, 13.9, 0.5],
+  ["omr/8840-1 Rally Shock n' Roll Racer.mpd", 86, -1, 20.1, 0.5],
+  ['omr/42022-1 Hot Rod.mpd', 177, -1, 118.5, 2],
 ];
-it.skipIf(!ready || deadPoints.some(([name]) => !existsSync(name))).each(deadPoints)('%s: p%i turned the way %i still stops as at a dead point, %s degrees on', async (name, part, way, at) => {
+it.skipIf(!ready || deadPoints.some(([name]) => !existsSync(name))).each(deadPoints)('%s: p%i turned the way %i still stops as at a dead point, %s degrees on', async (name, part, way, at, within) => {
   const { mech } = await loadModel(name, true);
   const kin = new Kinematics(mech, { lifted: true });
   const body = mech.bodyOf[part];
@@ -48,7 +50,7 @@ it.skipIf(!ready || deadPoints.some(([name]) => !existsSync(name))).each(deadPoi
   const calm = vi.spyOn(kin as any, 'calmMotion');
   let turned = 0;
   for (let i = 0; i < 60; i++) turned += kin.turnJoint(joint, way * 3 * deg, () => true);
-  expect((way * turned) / deg).toBeCloseTo(at, 0);
+  expect(Math.abs((way * turned) / deg - at)).toBeLessThan(within);
   expect(kin.atDeadPoint(joint)).toBe(true);
   expect(calm.mock.results.every((r) => r.value === null)).toBe(true);
 }, 120_000);

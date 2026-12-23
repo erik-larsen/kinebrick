@@ -93,8 +93,7 @@
           "p359 4254 against p983 4255",
           "p361 4254 against p985 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The rear unit (motor, gears, differential and rear wheels) swings up and down on a pivot at its front, sprung by two soft shock absorbers from the roll cage.",
@@ -122,8 +121,7 @@
           "p423 4254 against p987 4255",
           "p440 4254 against p989 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is the rear unit, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The front wheels roll freely.",
@@ -144,14 +142,16 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "4aedf3b84",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 12,
+    "date": "2026-12-22",
+    "seconds": 5,
     "counts": {
       "no": 1,
-      "works": 5,
-      "skipped": 2
+      "works": 6,
+      "partly": 1,
+      "not back": 1,
+      "torn": 1
     },
     "loose": [
       "p1 23816c01",
@@ -160,6 +160,20 @@
       "p986 22977",
       "p988 41837",
       "p990 41837"
+    ],
+    "standing": [
+      {
+        "model": "omr/42124-1 Off-Road Buggy.mpd",
+        "ground": [
+          "p971 42124 - 69909",
+          "p973 42124 - 69909",
+          "p975 42124 - 69909",
+          "p977 42124 - 69909"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -244,7 +258,7 @@
             0
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -258,19 +272,19 @@
           {
             "p889 32498": [
               1,
-              6.93e-13
+              0.0995
             ],
             "p464 65414": [
               1.29,
-              4.65e-13
+              0.119
             ],
             "p972 56908": [
               1.29,
-              2.61e-13
+              0.119
             ],
             "p974 56908": [
               1.29,
-              3.58e-13
+              0.119
             ]
           }
         ],
@@ -298,7 +312,7 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -312,7 +326,7 @@
           {
             "p974 56908 against p464 65414": [
               1,
-              5.5e-13
+              0.0926
             ]
           }
         ],
@@ -340,7 +354,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -358,7 +372,7 @@
           {
             "p343 15460": [
               0.00884,
-              2.52e-12
+              0.0000742
             ],
             "p345 15460": [
               0.123,
@@ -372,7 +386,7 @@
             ],
             "p345 15460": [
               0.00884,
-              2.76e-12
+              0.0000742
             ]
           }
         ],
@@ -438,11 +452,54 @@
             "p343 15460"
           ]
         ],
-        "seconds": 1.8
+        "seconds": 0.8
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "springs": {
+          "p359 4254 against p983 4255": 0.53,
+          "p361 4254 against p985 4255": 0.53
+        },
+        "settled": 13,
+        "back": [
+          [
+            [
+              0.81,
+              1.05
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.81,
+              1.05
+            ]
+          ]
+        ],
+        "strayed": [
+          "p319 6628"
+        ],
+        "why": [
+          "p319 6628 was left 0.81 LDU, 1.05 degrees from where it was"
+        ],
+        "cause": "not-back-sprung",
+        "detail": "p319 6628",
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -456,7 +513,7 @@
           {
             "p464 65414 against p270 14720": [
               1,
-              90
+              90.1
             ],
             "p501 22169 against p270 14720": [
               1,
@@ -494,11 +551,41 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            10,
+            0
+          ]
+        ],
+        "springs": {
+          "p423 4254 against p987 4255": 0.53,
+          "p440 4254 against p989 4255": 0.53
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -564,16 +651,16 @@
           [],
           []
         ],
-        "seconds": 3.9
+        "seconds": 1.5
       }
     ],
-    "peak": 616,
+    "peak": 533,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "a9b2c7b261c8693fd29778e0fbdb086c751428bf9ea2d6acbbaea8345ddd5477",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0c31d721f13e3c3922a446ccd894eb0a8051a25e3d8de1b267a3621481c053cc"
+      "readings": "0e70ecfd805f9a2e6833589828c8e7422ff4f0d41f86d1350222d7a8b8522cf4"
     }
   }
 }

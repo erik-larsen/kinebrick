@@ -119,7 +119,15 @@
           "p22 3894"
         ],
         "lifted": true,
-        "note": "Kinebrick today: doesn't. Swinging a wishbone turns only its pivot axle; the upright and wheel don't follow (the upright p361 flops on the lower wishbone's outer axle).. lifted: the text has the wheel or arm moved (\"and moves up and down\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "each side is worked at one of its wishbones: its wheel and its shock absorbers must move. lifted: the text has the wheel or arm moved (\"and moves up and down\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "moves": [
+          "p901 3740",
+          "p905 3740",
+          "p257 4254 against p920 4255",
+          "p258 4254 against p922 4255",
+          "p259 4254 against p924 4255",
+          "p260 4254 against p926 4255"
+        ]
       },
       {
         "does": "The shock absorbers' springs hold the car up and spring back.",
@@ -144,8 +152,7 @@
           "p259 4254 against p924 4255",
           "p260 4254 against p926 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The 16-tooth gear outside the left seat slides that seat fore and aft: its axle's 8-tooth pinion runs on a rack between the seat's two rails.",
@@ -216,17 +223,30 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "946612d95",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 70,
+    "date": "2026-12-22",
+    "seconds": 48,
     "counts": {
-      "works": 4,
-      "partly": 2,
-      "no": 4,
-      "skipped": 1
+      "works": 5,
+      "partly": 3,
+      "no": 3
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "models/8865-Test Car.mpd",
+        "ground": [
+          "p899 3740",
+          "p901 3740",
+          "p903 3740",
+          "p905 3740"
+        ],
+        "tipped": [
+          0.8
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -244,11 +264,11 @@
             ],
             "p423 2737": [
               0.184,
-              0.0000047
+              1.23e-11
             ],
             "p424 2737": [
               0.16,
-              0.00000186
+              4.7e-12
             ],
             "p898 3739": [
               0.191,
@@ -296,7 +316,7 @@
             ]
           ]
         ],
-        "seconds": 7.3
+        "seconds": 10.2
       },
       {
         "result": "works",
@@ -310,35 +330,35 @@
           {
             "p904 3739": [
               1,
-              9.98e-13
+              1.13e-12
             ],
             "p149 73071": [
               1,
-              1.11e-12
+              1.22e-12
             ],
             "p175 3706": [
               2,
-              3.31e-13
+              1.2e-13
             ],
             "p178 3737": [
               2,
-              2.55e-13
+              2.79e-13
             ],
             "p400 3707": [
               1.33,
-              2.8e-13
+              9.18e-14
             ],
             "p514 3708": [
               1.33,
-              4.01e-13
+              2.8e-13
             ],
             "p536 3652": [
-              5.62e-8,
+              8.43e-8,
               13.4
             ],
             "p659 4032a": [
               1.33,
-              5.62e-13
+              4.4e-13
             ]
           }
         ],
@@ -366,7 +386,7 @@
             ]
           ]
         ],
-        "seconds": 9.2
+        "seconds": 7.2
       },
       {
         "result": "partly",
@@ -386,23 +406,23 @@
           {
             "p400 3707": [
               0,
-              1.98e-36
+              0
             ],
             "p406 3708": [
               0,
-              2.32e-36
+              0
             ],
             "p408 4019": [
               0,
-              2.36e-36
+              0
             ],
             "p410 3648a": [
               0,
-              2.31e-36
+              0
             ],
             "p514 3708": [
               0,
-              6.9e-36
+              0
             ],
             "p178 3737": [
               0,
@@ -463,7 +483,7 @@
             0.05
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -481,7 +501,7 @@
             ],
             "p150 4143": [
               1,
-              8.97e-13
+              1.36e-12
             ],
             "p176 4143": [
               0,
@@ -517,7 +537,7 @@
             ]
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.2
       },
       {
         "result": "no",
@@ -602,23 +622,73 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 13.4
+        "seconds": 10.2
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.02,
+            -0.43
           ],
           [
-            0,
-            0
+            0.43,
+            -0.02
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p901 3740": [
+              0,
+              80
+            ],
+            "p905 3740": [
+              0,
+              0
+            ],
+            "p257 4254 against p920 4255": [
+              5.86e-7,
+              47.8
+            ],
+            "p258 4254 against p922 4255": [
+              7.81e-7,
+              47.8
+            ],
+            "p259 4254 against p924 4255": [
+              0,
+              0
+            ],
+            "p260 4254 against p926 4255": [
+              0,
+              0
+            ]
+          },
+          {
+            "p901 3740": [
+              0,
+              0
+            ],
+            "p905 3740": [
+              0,
+              80
+            ],
+            "p257 4254 against p920 4255": [
+              0,
+              0
+            ],
+            "p258 4254 against p922 4255": [
+              0,
+              0
+            ],
+            "p259 4254 against p924 4255": [
+              5.86e-7,
+              47.8
+            ],
+            "p260 4254 against p926 4255": [
+              6.84e-7,
+              47.8
+            ]
+          }
         ],
         "back": [
           [
@@ -666,12 +736,12 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
@@ -679,19 +749,117 @@
           true
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p901 3740",
+            "p257 4254 against p920 4255",
+            "p258 4254 against p922 4255"
+          ],
+          [
+            "p905 3740",
+            "p259 4254 against p924 4255",
+            "p260 4254 against p926 4255"
+          ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "stopped-early",
-        "seconds": 13.1
+        "seconds": 1.6
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            10,
+            0
+          ],
+          [
+            10,
+            0
+          ]
+        ],
+        "springs": {
+          "p246 4254 against p912 4255": 0,
+          "p247 4254 against p914 4255": 0,
+          "p248 4254 against p916 4255": 0,
+          "p249 4254 against p918 4255": 0,
+          "p257 4254 against p920 4255": 0.5,
+          "p258 4254 against p922 4255": 0.5,
+          "p259 4254 against p924 4255": 0.5,
+          "p260 4254 against p926 4255": 0.5
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p246 4254 against p912 4255",
+            "opening": 0,
+            "joint": "p37 2738 and p423 2737"
+          },
+          {
+            "shock": "p247 4254 against p914 4255",
+            "opening": 0,
+            "joint": "p37 2738 and p423 2737"
+          },
+          {
+            "shock": "p248 4254 against p916 4255",
+            "opening": 0,
+            "joint": "p38 2738 and p424 2737"
+          },
+          {
+            "shock": "p249 4254 against p918 4255",
+            "opening": 0,
+            "joint": "p38 2738 and p424 2737"
+          }
+        ],
+        "why": [
+          "p246 4254 against p912 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p37 2738 and p423 2737",
+          "p247 4254 against p914 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p37 2738 and p423 2737",
+          "p248 4254 against p916 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p38 2738 and p424 2737",
+          "p249 4254 against p918 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p38 2738 and p424 2737"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p246 4254 against p912 4255",
+        "seconds": 2
       },
       {
         "result": "no",
@@ -759,7 +927,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 6.8
+        "seconds": 3.9
       },
       {
         "result": "no",
@@ -823,7 +991,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 6.5
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -968,7 +1136,7 @@
             "for": "p863 3036"
           }
         ],
-        "seconds": 5.8
+        "seconds": 2.8
       },
       {
         "result": "partly",
@@ -1062,16 +1230,16 @@
             0.06
           ]
         ],
-        "seconds": 1
+        "seconds": 0.3
       }
     ],
-    "peak": 812,
+    "peak": 844,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1fc785686ee6f4806061989d5c4ddf4af631143fa346db2048c505fd9aa7b256"
+      "readings": "5554194ec4006d64722d3cc83f9ccaa900df0472fa6f1b8ec4c993d57c38d84d"
     }
   }
 }

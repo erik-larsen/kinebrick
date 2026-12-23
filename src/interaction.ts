@@ -240,7 +240,7 @@ export interface InteractionSetup {
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
   onTurned: (part: number, angle: number) => void; // called after a drag turns a part like a knob, by `angle` radians about its joint
-  onDragEnded: () => void; // called after any drag
+  onDragEnded: (firstStep?: boolean) => void; // called after any drag; `firstStep` after a control turned as a function's first step (see first-steps.ts)
   shiftDue?: () => boolean; // whether a changeover catch now holds its driving ring at another click-in place than the one it's in (then onDragEnded shifts it)
   onMotionStarted: () => void; // called as a drag that moves the mechanism, or a part kept turning or moving, starts
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
@@ -1450,7 +1450,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // it can't.
   // A spring row (decision 755, stage 1; see PanelRow.spring): each control in turn pushed, as the
   // check's spring row pushes it (checkSpring in scripts/check-functions.ts), the way its grab point
-  // goes as its own shock absorbers (those of `shockParts` an exact motion of its push slides) slide
+  // goes as its own shock absorbers (those of `shockParts` a motion of its push slides, see
+  // Kinematics.springMotion) slide
   // away from rest, each the way it has more room, until each has gone half its travel or met its end,
   // or the push stops; then let go, and the springs bring it back, a settling step a frame
   // (Kinematics.settleStep) until every spring is at rest or three frames move nothing; then the next
@@ -1510,10 +1511,10 @@ export function setUpInteraction(s: InteractionSetup) {
       const g = grab.clone().applyMatrix4(kin.poses[body]);
       const target = (sh: SpringRun['shocks'][number]) => ({ row: kin.slideRow(s.mech.joints[sh.joint]), rate: sh.way, weight: 1, key: `j${sh.joint}` });
       const mine = run.shocks.filter((sh) => {
-        const m = kin.targetMotion([target(sh)]);
+        const m = kin.springMotion([target(sh)]);
         return !!m && kin.pointVelocity(m, body, g).length() > 1e-6;
       });
-      const m = mine.length ? kin.targetMotion(mine.map(target)) : null;
+      const m = mine.length ? kin.springMotion(mine.map(target)) : null;
       const dir = m ? kin.pointVelocity(m, body, g) : new Vector3();
       if (dir.length() < 1e-6) {
         kin.letGoAfterDrag();

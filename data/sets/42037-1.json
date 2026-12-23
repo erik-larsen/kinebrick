@@ -135,8 +135,7 @@
           "p290 4254 against p289 4255",
           "p292 4254 against p291 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the front wheels' suspension arms and the rear wheels' arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The steering wheel in front of the seat turns freely; it isn't linked to the steering.",
@@ -154,18 +153,34 @@
     ]
   },
   "generated": {
-    "commit": "c1075c766",
+    "commit": "84e0d5631",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 34,
+    "seconds": 18,
     "counts": {
       "works": 6,
-      "skipped": 1
+      "partly": 1,
+      "not back": 1,
+      "torn": 1
     },
     "loose": [
       "p210 6587",
       "p497 22977",
       "p499 22977"
+    ],
+    "standing": [
+      {
+        "model": "omr/42037-1 Formula Off-Roader.mpd",
+        "ground": [
+          "p489 45982",
+          "p491 45982",
+          "p493 45982",
+          "p495 45982"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -180,7 +195,7 @@
           {
             "p225 62821": [
               1,
-              7.81e-13
+              6.33e-13
             ],
             "p214 32269": [
               1.4,
@@ -188,35 +203,35 @@
             ],
             "p136 94925": [
               1.4,
-              0.00064
+              0.000639
             ],
             "p154 6542b": [
               1.4,
-              0.0087
+              0.00868
             ],
             "p153 94925": [
               1.4,
-              0.00122
+              0.00398
             ],
             "p113 2853": [
               1.4,
               14
             ],
             "p126 2851": [
-              1.13e-7,
+              0,
               10.7
             ],
             "p127 2851": [
-              1.13e-7,
+              0,
               10.7
             ],
             "p128 2851": [
-              8.45e-8,
-              9.43
+              0,
+              9.4
             ],
             "p129 2851": [
-              8.45e-8,
-              9.43
+              0,
+              9.4
             ]
           }
         ],
@@ -228,35 +243,35 @@
             "p154 6542b": 1.4,
             "p126 2851": 10.7,
             "p127 2851": 10.7,
-            "p128 2851": 9.43,
-            "p129 2851": 9.43
+            "p128 2851": 9.4,
+            "p129 2851": 9.4
           }
         ],
         "back": [
           [
             [
-              0.09,
-              0.05
+              0,
+              0
             ],
             [
-              0.08,
-              0.05
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.01,
-              0.05
+              0,
+              0
             ],
             [
-              0.01,
-              0.05
+              0,
+              0
             ]
           ]
         ],
-        "seconds": 15.3
+        "seconds": 7.3
       },
       {
         "result": "works",
@@ -270,11 +285,11 @@
           {
             "p493 45982": [
               0.432,
-              0.00117
+              0.000743
             ],
             "p225 62821": [
               0.284,
-              5.52e-13
+              4.19e-13
             ]
           }
         ],
@@ -302,13 +317,13 @@
             ]
           ]
         ],
-        "seconds": 4.2
+        "seconds": 2.2
       },
       {
         "result": "works",
         "turned": [
           [
-            1.11,
+            1.1,
             -1.18
           ]
         ],
@@ -316,27 +331,27 @@
           {
             "p34 3737": [
               0.999,
-              3.46e-13
+              5.4e-13
             ],
             "p54 87761": [
               0,
               15
             ],
             "p66 11949": [
-              0.382,
+              0.381,
               0.191
             ],
             "p76 11949": [
               0.393,
-              0.197
+              0.196
             ],
             "p491 45982": [
-              0.382,
+              0.381,
               19.1
             ],
             "p495 45982": [
               0.393,
-              19.7
+              19.6
             ],
             "p489 45982": [
               0,
@@ -384,8 +399,8 @@
             1,
             76,
             84,
-            1.11,
-            1.11
+            1.1,
+            1.1
           ],
           [
             0,
@@ -396,7 +411,7 @@
             1.18
           ]
         ],
-        "seconds": 4.5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -413,34 +428,34 @@
         "rates": [
           {
             "p66 11949": [
-              0.000471,
+              0.0000585,
               100
             ],
             "p76 11949": [
-              0.000527,
-              0.0147
+              0,
+              1.07e-9
             ],
             "p96 4254": [
               0.222,
               40
             ],
             "p97 4254": [
-              0.0000401,
-              0.0059
+              0,
+              3.91e-10
             ]
           },
           {
             "p66 11949": [
-              0.0000247,
-              0.0107
+              0,
+              1.66e-9
             ],
             "p76 11949": [
-              0.000123,
+              0.0000639,
               100
             ],
             "p96 4254": [
-              0.000029,
-              0.00427
+              0,
+              6.18e-10
             ],
             "p97 4254": [
               0.222,
@@ -455,8 +470,8 @@
               0
             ],
             [
-              0.04,
-              0.1
+              0,
+              0
             ]
           ],
           [
@@ -465,8 +480,8 @@
               0
             ],
             [
-              0.03,
-              0.09
+              0,
+              0
             ]
           ]
         ],
@@ -477,8 +492,8 @@
               0
             ],
             [
-              0.04,
-              0.1
+              0,
+              0
             ]
           ],
           [
@@ -487,8 +502,8 @@
               0
             ],
             [
-              0.03,
-              0.09
+              0,
+              0
             ]
           ]
         ],
@@ -512,8 +527,7 @@
             "p97 4254"
           ]
         ],
-        "onPlay": 0.7,
-        "seconds": 5.5
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -552,7 +566,7 @@
               0
             ],
             "p236 11950": [
-              0,
+              9.73e-8,
               100
             ],
             "p290 4254": [
@@ -647,11 +661,67 @@
             0.1
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            18,
+            0
+          ],
+          [
+            18,
+            0
+          ]
+        ],
+        "springs": {
+          "p96 4254 against p496 4255": 0.56,
+          "p97 4254 against p498 4255": 0.56,
+          "p290 4254 against p289 4255": 0.52,
+          "p292 4254 against p291 4255": 0.52
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              39.77,
+              22.94
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              39.77,
+              22.94
+            ]
+          ]
+        ],
+        "strayed": [
+          "p91 2739a"
+        ],
+        "why": [
+          "not every spring was at rest after 300 steps",
+          "p91 2739a was left 39.77 LDU, 22.94 degrees from where it was"
+        ],
+        "cause": "not-back-sprung",
+        "detail": "p91 2739a",
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -688,16 +758,16 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       }
     ],
-    "peak": 818,
+    "peak": 847,
     "replay": {
-      "code": "7fb1974b0ef46b0f28456e7c92937866cb434b615ecaa08ad277ed08a11860b5",
+      "code": "a9b2c7b261c8693fd29778e0fbdb086c751428bf9ea2d6acbbaea8345ddd5477",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a9f18073424e4f17a029bb025cd21978f8e00e5df702f9e7e7e79a01026b7b91"
+      "readings": "37d6e72645e92b507c106566d869e564d5171ff8698faa280247a66fe94a67c0"
     }
   }
 }

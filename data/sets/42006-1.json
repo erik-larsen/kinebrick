@@ -22,11 +22,17 @@
           "function-selector: 3 functions"
         ],
         "source": "book 1: steps 19-32 (the gearbox; step 30's inset circles the two change-over catches), function page book 2 p28",
-        "control": "p295 32270",
-        "moves": [
-          "p237 6590"
+        "control": [
+          "p295 32270",
+          "p239 87083",
+          "p240 87083"
         ],
-        "note": "the levers are p239 87083 and p240 87083 (with their red catches p308 6641 and p307 6641); which lever position gives which function is worked out from the gears, not stated in the book"
+        "moves": [
+          "p237 6590",
+          "p244 6539",
+          "p278 6539"
+        ],
+        "note": "worked at the knob, which must turn the gearbox (p237 6590), and at the two levers, p239 87083 and p240 87083 (with their red catches p308 6641 and p307 6641): each must slide its driving ring, p244 6539 and p278 6539. What the knob then drives is functions 2 to 4. Which lever position gives which function is worked out from the gears, not stated in the book"
       },
       {
         "does": "With the rear lever's ring on its back gear, the knob raises and lowers the boom: a shaft along the middle of the superstructure turns a 20-tooth bevel that spins the big linear actuator under the boom.",
@@ -140,10 +146,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "64ee552e3",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 54,
+    "date": "2026-12-22",
+    "seconds": 23,
     "counts": {
       "works": 5,
       "partly": 1
@@ -169,6 +175,24 @@
       "p766 42006 - ls51",
       "p767 42006 - ls50"
     ],
+    "standing": [
+      {
+        "model": "omr/42006-1 Excavator.mpd",
+        "ground": [
+          "p120 57518",
+          "p120 57518",
+          "p120 57518",
+          "p120 57518",
+          "p154 57518",
+          "p154 57518",
+          "p154 57518",
+          "p154 57518"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "stick-shaft-driver-into-cup-p395",
@@ -193,17 +217,89 @@
           [
             1.5,
             -1.5
+          ],
+          [
+            0.78,
+            -0.5
+          ],
+          [
+            0.5,
+            -0.5
           ]
         ],
         "rates": [
           {
             "p237 6590": [
               1,
-              4.26e-14
+              3.79e-14
+            ],
+            "p244 6539": [
+              1.67,
+              3.32e-14
+            ],
+            "p278 6539": [
+              1.67,
+              1.89e-14
+            ]
+          },
+          {
+            "p237 6590": [
+              0,
+              0
+            ],
+            "p244 6539": [
+              0,
+              0
+            ],
+            "p278 6539": [
+              0,
+              0
+            ]
+          },
+          {
+            "p237 6590": [
+              0,
+              0
+            ],
+            "p244 6539": [
+              0,
+              0
+            ],
+            "p278 6539": [
+              0,
+              0
             ]
           }
         ],
+        "expected": [
+          {
+            "p244 6539": 1.67,
+            "p278 6539": 1.67
+          },
+          {},
+          {}
+        ],
         "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
           [
             [
               0,
@@ -225,9 +321,90 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
-        "seconds": 3.1
+        "stop": [
+          [
+            null,
+            null
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [
+            "p237 6590",
+            "p244 6539",
+            "p278 6539"
+          ],
+          [
+            "p244 6539"
+          ],
+          [
+            "p278 6539"
+          ]
+        ],
+        "collisionStops": [
+          [
+            1,
+            1,
+            226,
+            308,
+            0.78,
+            0.78
+          ],
+          [
+            1,
+            -1,
+            226,
+            308,
+            0.5,
+            0.5
+          ],
+          [
+            2,
+            1,
+            304,
+            307,
+            0.5,
+            0.5
+          ],
+          [
+            2,
+            -1,
+            306,
+            307,
+            0.5,
+            0.5
+          ]
+        ],
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -244,7 +421,7 @@
               2.84e-14
             ],
             "p361 62274c01 against p360 62271c01": [
-              8.43e-8,
+              5.62e-8,
               0.798
             ],
             "p389 32278": [
@@ -253,7 +430,7 @@
             ],
             "p0 32278": [
               0,
-              7.36e-19
+              2.9e-18
             ]
           }
         ],
@@ -286,7 +463,7 @@
             ]
           ]
         ],
-        "seconds": 6.2
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -303,7 +480,7 @@
               3.79e-14
             ],
             "p458 62274c01 against p457 62271c01": [
-              1.12e-7,
+              5.62e-8,
               0.99
             ],
             "p486 32209 against p389 32278": [
@@ -345,7 +522,7 @@
             ]
           ]
         ],
-        "seconds": 6
+        "seconds": 2.4
       },
       {
         "result": "partly",
@@ -362,7 +539,7 @@
           {
             "p253 99008": [
               1.67,
-              6.69e-14
+              1.01e-13
             ],
             "p425 3737": [
               1.67,
@@ -370,7 +547,7 @@
             ],
             "p648 92695 against p647 92693c01": [
               8.43e-8,
-              3.89e-13
+              9.33e-13
             ],
             "p640 11953": [
               1,
@@ -448,7 +625,7 @@
             1.2
           ]
         ],
-        "seconds": 3.4
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -493,7 +670,7 @@
         "pushed": [
           true
         ],
-        "seconds": 23.9
+        "seconds": 8.5
       },
       {
         "result": "works",
@@ -611,16 +788,16 @@
           [],
           []
         ],
-        "seconds": 9
+        "seconds": 4.5
       }
     ],
-    "peak": 883,
+    "peak": 874,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "be4c4ef63302418ae01469d7403d5df3ef9b34eafd55da5c5321443c7f40c23d"
+      "readings": "a8ce5d384b9d7ea007a9380b4d5294f2ef6c9ba16293225d0b27a88d72742b70"
     }
   }
 }

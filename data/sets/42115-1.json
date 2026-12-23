@@ -91,13 +91,33 @@
         "mechanisms": [
           "pushrod-suspension"
         ],
-        "source": "book 1: pages 94-98 (step 127: the yellow arrows show the rear wishbones swinging), box 2 (front suspension); the 'Engine & front suspension' page 138",
+        "source": "book 1: steps 1 to 44, pages 30 to 52, the rear axle; the arrows of step 24 swing the rear hubs (page 42, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6392465.pdf#page=42); box 2 (front suspension); the 'Engine & front suspension' page 138",
         "control": [
+          "p60 57515",
+          "p61 57515",
+          "p845 57515",
+          "p846 57515"
+        ],
+        "moves": [
           "p97 35189",
+          "p73 6632",
+          "p177 4254 against p176 4255",
+          "p179 4254 against p178 4255",
           "p105 35189",
+          "p83 6632",
+          "p181 4254 against p180 4255",
+          "p183 4254 against p182 4255",
           "p886 35189",
-          "p894 35189"
-        ]
+          "p870 6632",
+          "p965 4254 against p964 4255",
+          "p967 4254 against p966 4255",
+          "p894 35189",
+          "p860 6632",
+          "p961 4254 against p960 4255",
+          "p963 4254 against p962 4255"
+        ],
+        "lifted": true,
+        "note": "each wheel is worked at one of its wishbones: its wheel, its rocker and its pair of shock absorbers must move. lifted: the text has the wheel's wishbones push the rocker, so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
         "does": "The shock absorbers' springs hold the car up and spring back.",
@@ -177,13 +197,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "a198ad183",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 512,
+    "date": "2026-12-22",
+    "seconds": 335,
     "counts": {
-      "partly": 3,
-      "works": 5,
+      "partly": 4,
+      "works": 4,
       "not back": 1,
       "free-turned": 1,
       "skipped": 1,
@@ -245,6 +265,20 @@
       "p3706 4274",
       "p3707 6180"
     ],
+    "standing": [
+      {
+        "model": "omr/42115-1 Lamborghini Sián (Sian) FKP 37.mpd",
+        "ground": [
+          "p3665 23799",
+          "p3666 23799",
+          "p3667 23799",
+          "p3668 23799"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "partly",
@@ -263,23 +297,23 @@
           {
             "p38 62821": [
               1,
-              4.41e-14
+              4.13e-14
             ],
             "p797 62821": [
               1,
-              3.41e-13
+              4.74e-13
             ],
             "p681 2854": [
               0,
-              4.08e-28
+              4.32e-26
             ],
             "p702 2851": [
               0,
-              3.84e-13
+              1.71e-13
             ],
             "p708 2851": [
               0,
-              2.34e-13
+              2.44e-13
             ]
           }
         ],
@@ -320,8 +354,8 @@
         ],
         "cause": "not-driven",
         "detail": "p681 2854",
-        "seconds": 63.7,
-        "peak": 1963
+        "seconds": 48.4,
+        "peak": 1969
       },
       {
         "result": "works",
@@ -381,8 +415,8 @@
         ],
         "freeTurned": true,
         "strayed": [
-          "p572 3673",
-          "p1028 3705"
+          "p571 3673",
+          "p569 32073"
         ],
         "stop": [
           [
@@ -414,8 +448,8 @@
             0.06
           ]
         ],
-        "seconds": 22.8,
-        "peak": 1917
+        "seconds": 19.2,
+        "peak": 1847
       },
       {
         "result": "works",
@@ -485,8 +519,8 @@
             0.5
           ]
         ],
-        "seconds": 4.7,
-        "peak": 1727
+        "seconds": 5,
+        "peak": 1812
       },
       {
         "result": "works",
@@ -511,12 +545,12 @@
               11.3
             ],
             "p97 35189": [
-              8.95e-7,
-              0.00000207
+              8.85e-7,
+              0.0000021
             ],
             "p105 35189": [
-              8.95e-7,
-              0.00000207
+              8.85e-7,
+              0.0000021
             ]
           }
         ],
@@ -568,34 +602,304 @@
             0.6
           ]
         ],
-        "seconds": 24.4,
-        "peak": 1825
+        "seconds": 20.7,
+        "peak": 1876
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0,
+            0
           ],
           [
-            1.5,
-            -1.5
+            0,
+            0
           ],
           [
-            1.5,
-            -1.5
+            0.3,
+            -0.2
           ],
           [
-            1.5,
-            -1.5
+            0.2,
+            -0.3
           ]
         ],
+        "still": [
+          "p97 35189",
+          "p73 6632",
+          "p177 4254 against p176 4255",
+          "p179 4254 against p178 4255",
+          "p105 35189",
+          "p83 6632",
+          "p181 4254 against p180 4255",
+          "p183 4254 against p182 4255"
+        ],
         "rates": [
-          {},
-          {},
-          {},
-          {}
+          {
+            "p97 35189": [
+              0,
+              0
+            ],
+            "p73 6632": [
+              0,
+              0
+            ],
+            "p177 4254 against p176 4255": [
+              0,
+              0
+            ],
+            "p179 4254 against p178 4255": [
+              0,
+              0
+            ],
+            "p105 35189": [
+              0,
+              0
+            ],
+            "p83 6632": [
+              0,
+              0
+            ],
+            "p181 4254 against p180 4255": [
+              0,
+              0
+            ],
+            "p183 4254 against p182 4255": [
+              0,
+              0
+            ],
+            "p886 35189": [
+              0,
+              0
+            ],
+            "p870 6632": [
+              0,
+              0
+            ],
+            "p965 4254 against p964 4255": [
+              0,
+              0
+            ],
+            "p967 4254 against p966 4255": [
+              0,
+              0
+            ],
+            "p894 35189": [
+              0,
+              0
+            ],
+            "p860 6632": [
+              0,
+              0
+            ],
+            "p961 4254 against p960 4255": [
+              0,
+              0
+            ],
+            "p963 4254 against p962 4255": [
+              0,
+              0
+            ]
+          },
+          {
+            "p97 35189": [
+              0,
+              0
+            ],
+            "p73 6632": [
+              0,
+              0
+            ],
+            "p177 4254 against p176 4255": [
+              0,
+              0
+            ],
+            "p179 4254 against p178 4255": [
+              0,
+              0
+            ],
+            "p105 35189": [
+              0,
+              0
+            ],
+            "p83 6632": [
+              0,
+              0
+            ],
+            "p181 4254 against p180 4255": [
+              0,
+              0
+            ],
+            "p183 4254 against p182 4255": [
+              0,
+              0
+            ],
+            "p886 35189": [
+              0,
+              0
+            ],
+            "p870 6632": [
+              0,
+              0
+            ],
+            "p965 4254 against p964 4255": [
+              0,
+              0
+            ],
+            "p967 4254 against p966 4255": [
+              0,
+              0
+            ],
+            "p894 35189": [
+              0,
+              0
+            ],
+            "p860 6632": [
+              0,
+              0
+            ],
+            "p961 4254 against p960 4255": [
+              0,
+              0
+            ],
+            "p963 4254 against p962 4255": [
+              0,
+              0
+            ]
+          },
+          {
+            "p97 35189": [
+              0,
+              5.92e-14
+            ],
+            "p73 6632": [
+              0,
+              1.06e-13
+            ],
+            "p177 4254 against p176 4255": [
+              0,
+              0
+            ],
+            "p179 4254 against p178 4255": [
+              0,
+              0
+            ],
+            "p105 35189": [
+              0,
+              5.92e-14
+            ],
+            "p83 6632": [
+              0,
+              1.06e-13
+            ],
+            "p181 4254 against p180 4255": [
+              0,
+              0
+            ],
+            "p183 4254 against p182 4255": [
+              0,
+              1.57e-37
+            ],
+            "p886 35189": [
+              0.136,
+              100
+            ],
+            "p870 6632": [
+              1,
+              60
+            ],
+            "p965 4254 against p964 4255": [
+              1.4e-7,
+              42
+            ],
+            "p967 4254 against p966 4255": [
+              1.4e-7,
+              42
+            ],
+            "p894 35189": [
+              1.4e-7,
+              5.56e-13
+            ],
+            "p860 6632": [
+              0,
+              1.71e-13
+            ],
+            "p961 4254 against p960 4255": [
+              0,
+              9.47e-14
+            ],
+            "p963 4254 against p962 4255": [
+              0,
+              9.47e-14
+            ]
+          },
+          {
+            "p97 35189": [
+              0,
+              0
+            ],
+            "p73 6632": [
+              0,
+              0
+            ],
+            "p177 4254 against p176 4255": [
+              0,
+              0
+            ],
+            "p179 4254 against p178 4255": [
+              0,
+              0
+            ],
+            "p105 35189": [
+              0,
+              0
+            ],
+            "p83 6632": [
+              0,
+              0
+            ],
+            "p181 4254 against p180 4255": [
+              0,
+              0
+            ],
+            "p183 4254 against p182 4255": [
+              0,
+              0
+            ],
+            "p886 35189": [
+              0,
+              3.79e-13
+            ],
+            "p870 6632": [
+              0,
+              0
+            ],
+            "p965 4254 against p964 4255": [
+              0,
+              0
+            ],
+            "p967 4254 against p966 4255": [
+              0,
+              0
+            ],
+            "p894 35189": [
+              0.136,
+              100
+            ],
+            "p860 6632": [
+              1,
+              60
+            ],
+            "p961 4254 against p960 4255": [
+              1.4e-7,
+              42
+            ],
+            "p963 4254 against p962 4255": [
+              1.4e-7,
+              42
+            ]
+          }
         ],
         "back": [
           [
@@ -621,21 +925,21 @@
           [
             [
               0,
-              0
+              0.02
             ],
             [
               0,
-              0
+              0.04
             ]
           ],
           [
             [
               0,
-              0
+              0.04
             ],
             [
               0,
-              0
+              0.02
             ]
           ]
         ],
@@ -663,32 +967,111 @@
           [
             [
               0,
-              0
+              0.02
             ],
             [
               0,
-              0
+              0.04
             ]
           ],
           [
             [
               0,
-              0
+              0.04
             ],
             [
               0,
-              0
+              0.02
             ]
           ]
         ],
+        "stop": [
+          [
+            "dead point",
+            "dead point"
+          ],
+          [
+            "dead point",
+            "dead point"
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "freed": 7,
         "movedBy": [
           [],
           [],
-          [],
-          []
+          [
+            "p886 35189",
+            "p870 6632",
+            "p965 4254 against p964 4255",
+            "p967 4254 against p966 4255"
+          ],
+          [
+            "p894 35189",
+            "p860 6632",
+            "p961 4254 against p960 4255",
+            "p963 4254 against p962 4255"
+          ]
         ],
-        "seconds": 191.3,
-        "peak": 2011
+        "judged": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "cause": "part-fixed",
+        "detail": "p83 6632",
+        "freedFor": [
+          {
+            "pin": "p137 2780",
+            "for": "p60 57515"
+          },
+          {
+            "pin": "p144 2780",
+            "for": "p61 57515"
+          },
+          {
+            "pin": "p162 6558",
+            "for": "p61 57515"
+          },
+          {
+            "pin": "p165 6558",
+            "for": "p60 57515"
+          },
+          {
+            "pin": "p171 6558",
+            "for": "p61 57515"
+          },
+          {
+            "pin": "p172 6558",
+            "for": "p60 57515"
+          },
+          {
+            "pin": "p934 6558",
+            "for": "p60 57515"
+          },
+          {
+            "pin": "p935 6558",
+            "for": "p60 57515"
+          },
+          {
+            "pin": "p936 6558",
+            "for": "p60 57515"
+          },
+          {
+            "pin": "p937 6558",
+            "for": "p60 57515"
+          }
+        ],
+        "seconds": 59.4,
+        "peak": 2576
       },
       {
         "result": "skipped"
@@ -774,8 +1157,8 @@
             0.16
           ]
         ],
-        "seconds": 87.8,
-        "peak": 1986
+        "seconds": 65.5,
+        "peak": 1997
       },
       {
         "result": "partly",
@@ -897,8 +1280,8 @@
           ]
         ],
         "onPlay": 0.13,
-        "seconds": 16.6,
-        "peak": 2236
+        "seconds": 17.4,
+        "peak": 2117
       },
       {
         "result": "works",
@@ -967,8 +1350,8 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 23.6,
-        "peak": 2162
+        "seconds": 27.5,
+        "peak": 2230
       },
       {
         "result": "no",
@@ -1027,19 +1410,19 @@
         ],
         "cause": "part-fixed",
         "detail": "p2772 32140",
-        "seconds": 23.8,
-        "peak": 1827
+        "seconds": 24.2,
+        "peak": 1664
       },
       {
         "result": "not checked"
       }
     ],
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "7d415055bc1ded86c3b759feefd08817d7d991255e49897bc4330b06c645b83d"
+      "readings": "a4e4f4349feff2ede25f220aaaddc2bffa34c58c92267dfd26cc76a05f18775e"
     }
   }
 }

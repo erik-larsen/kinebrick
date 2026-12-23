@@ -146,8 +146,7 @@
           "p1215 4254 against p1216 4255",
           "p1218 4254 against p1219 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each axle, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The steering wheel in the cab is for show: it sits fixed on a red axle 2 in a black connector, which is fitted into the cab on a pin (step 352). It is not connected to the steering, and it does not spin on its own axle.",
@@ -169,15 +168,15 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "0669f6fb2",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 161,
+    "date": "2026-12-22",
+    "seconds": 88,
     "counts": {
       "works": 7,
       "not back": 1,
       "torn": 1,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p21 23816c02",
@@ -223,6 +222,20 @@
       "p2979 4032a",
       "p2980 15535"
     ],
+    "standing": [
+      {
+        "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
+        "ground": [
+          "p2930 42129 - 69912",
+          "p2932 42129 - 69912",
+          "p2934 42129 - 69912",
+          "p2936 42129 - 69912"
+        ],
+        "tipped": [
+          0.2
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -240,15 +253,15 @@
           {
             "p468 6573": [
               1,
-              1.89e-13
+              2.01e-13
             ],
             "p1309 65414": [
               0.429,
-              6.72e-13
+              5.32e-13
             ],
             "p1032 65414": [
               0.429,
-              5.8e-13
+              3.74e-13
             ],
             "p2930 42129 - 69912": [
               0.0794,
@@ -262,15 +275,15 @@
           {
             "p468 6573": [
               1,
-              1.28e-13
+              2.71e-13
             ],
             "p1309 65414": [
               0.429,
-              7.22e-13
+              5.03e-13
             ],
             "p1032 65414": [
               0.429,
-              3.79e-13
+              5.77e-13
             ],
             "p2930 42129 - 69912": [
               0.0794,
@@ -350,7 +363,7 @@
             "p2932 42129 - 69912"
           ]
         ],
-        "seconds": 30.9
+        "seconds": 17.9
       },
       {
         "result": "works",
@@ -364,15 +377,15 @@
           {
             "p1309 65414": [
               2.7,
-              1.34e-12
+              1.02e-12
             ],
             "p471 4519 against p468 6573": [
               6.3,
-              2.96e-13
+              3.35e-13
             ],
             "p1032 65414": [
               2.7,
-              7.94e-13
+              8.73e-13
             ]
           }
         ],
@@ -400,7 +413,7 @@
             ]
           ]
         ],
-        "seconds": 12.6
+        "seconds": 7.4
       },
       {
         "result": "works",
@@ -422,7 +435,7 @@
             ],
             "p2934 42129 - 69912 against p1032 65414": [
               0.00447,
-              5.75e-13
+              6.9e-13
             ]
           },
           {
@@ -432,7 +445,7 @@
             ],
             "p2934 42129 - 69912 against p1032 65414": [
               1,
-              1.23e-12
+              1.47e-12
             ]
           }
         ],
@@ -488,7 +501,7 @@
             "p2934 42129 - 69912 against p1032 65414"
           ]
         ],
-        "seconds": 21.8
+        "seconds": 13.2
       },
       {
         "result": "works",
@@ -502,15 +515,15 @@
           {
             "p517 35188": [
               0.267,
-              1.3e-13
+              6.5e-14
             ],
             "p1064 35188": [
               0.267,
-              1.42e-11
+              9.93e-12
             ],
             "p513 18947 against p468 6573": [
               0,
-              3.97e-31
+              1.39e-31
             ],
             "p1030 18947 against p1032 65414": [
               0,
@@ -571,7 +584,7 @@
             0.22
           ]
         ],
-        "seconds": 66
+        "seconds": 32.1
       },
       {
         "result": "works",
@@ -645,7 +658,7 @@
             0.28
           ]
         ],
-        "seconds": 5.4
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -783,11 +796,86 @@
           ]
         ],
         "onPlay": 0.32,
-        "seconds": 16
+        "seconds": 8.1
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p1379 4254 against p1380 4255": 0,
+          "p1382 4254 against p1383 4255": 0,
+          "p1215 4254 against p1216 4255": 0,
+          "p1218 4254 against p1219 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p1379 4254 against p1380 4255",
+            "opening": 0.14,
+            "joint": "p1379 4254 and p1380 4255"
+          },
+          {
+            "shock": "p1382 4254 against p1383 4255",
+            "opening": 0.14,
+            "joint": "p1379 4254 and p1380 4255"
+          },
+          {
+            "shock": "p1215 4254 against p1216 4255",
+            "opening": 0.2,
+            "joint": "p1215 4254 and p1216 4255"
+          },
+          {
+            "shock": "p1218 4254 against p1219 4255",
+            "opening": 0.2,
+            "joint": "p1215 4254 and p1216 4255"
+          }
+        ],
+        "why": [
+          "p1379 4254 against p1380 4255 moves only on play: a step on play leaves its loop open 0.14 LDU, at the joint of p1379 4254 and p1380 4255",
+          "p1382 4254 against p1383 4255 moves only on play: a step on play leaves its loop open 0.14 LDU, at the joint of p1379 4254 and p1380 4255",
+          "p1215 4254 against p1216 4255 moves only on play: a step on play leaves its loop open 0.2 LDU, at the joint of p1215 4254 and p1216 4255",
+          "p1218 4254 against p1219 4255 moves only on play: a step on play leaves its loop open 0.2 LDU, at the joint of p1215 4254 and p1216 4255"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p1379 4254 against p1380 4255",
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -853,16 +941,16 @@
             0.15
           ]
         ],
-        "seconds": 4.2
+        "seconds": 1.9
       }
     ],
-    "peak": 1477,
+    "peak": 1432,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ee581dbdea6cc4f7b9747bce5c61efdaeee176673951dd5724ba7080288aabba"
+      "readings": "8e6b99bd2e7f27d895236661f5599d29af9195a64c1852bc573f63049851b996"
     }
   }
 }

@@ -174,7 +174,6 @@
           "p141 4254 against p140 4255"
         ],
         "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two swinging axles, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone",
         "note": "December 2026: off the floor, neither axle can swing as the file has it. Each hangs on the frame by one ball, drooping, with a link beside the ball that is 100 LDU long between pins that stand 98.2 apart. The built model takes that up in the play of its ball cups; read exactly, the axle can only roll, so one shock absorber would have to lengthen as the other shortens, and each has 1 LDU left"
       },
       {
@@ -228,18 +227,34 @@
     ]
   },
   "generated": {
-    "commit": "658d4bb2c",
+    "commit": "64e242da7",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 21,
+    "seconds": 28,
     "counts": {
       "works": 8,
       "no": 1,
-      "skipped": 1,
+      "partly": 1,
       "not checked": 2
     },
     "loose": [
       "p615 59443"
+    ],
+    "standing": [
+      {
+        "model": "omr/42038-1 Arctic Truck.mpd",
+        "ground": [
+          "p746 57518",
+          "p746 57518",
+          "p746 57518",
+          "p770 57518",
+          "p770 57518",
+          "p770 57518"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "errata": {
       "applied": [
@@ -264,7 +279,7 @@
               0.00438
             ],
             "p288 64781": [
-              0,
+              2.81e-8,
               15.9
             ],
             "p284 92909": [
@@ -320,7 +335,7 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 2.1
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -342,15 +357,15 @@
             ],
             "p6 94925": [
               1.67,
-              9.79e-15
+              2.1e-12
             ],
             "p111 62520": [
               1.67,
-              1.46e-15
+              2.85e-12
             ],
             "p113 92695": [
               1.67,
-              0.0334
+              0.0343
             ],
             "p112 92696": [
               0.00114,
@@ -410,7 +425,7 @@
             0.8
           ]
         ],
-        "seconds": 1.9
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -456,11 +471,11 @@
             ],
             "p323 64782": [
               0,
-              1.4e-43
+              9.8e-37
             ],
             "p112 92696": [
               0,
-              2.79e-43
+              1.96e-36
             ]
           }
         ],
@@ -494,7 +509,7 @@
             "limit"
           ]
         ],
-        "seconds": 1.9
+        "seconds": 2
       },
       {
         "result": "works",
@@ -560,7 +575,7 @@
             0.5
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -582,7 +597,7 @@
             ],
             "p323 64782": [
               0,
-              2.9e-36
+              4.38e-36
             ]
           }
         ],
@@ -610,7 +625,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 2
       },
       {
         "result": "works",
@@ -624,7 +639,7 @@
           {
             "p893 61510": [
               1,
-              1.71e-13
+              0.00233
             ],
             "p901 30395": [
               0,
@@ -660,7 +675,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.6
       },
       {
         "result": "no",
@@ -758,8 +773,8 @@
             "no motion"
           ],
           [
-            "limit",
-            "limit"
+            "no motion",
+            "no motion"
           ]
         ],
         "pushed": [
@@ -776,11 +791,86 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 3.2
+        "seconds": 6.3
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p202 4254 against p201 4255": 0,
+          "p315 4254 against p314 4255": 0,
+          "p139 4254 against p138 4255": 0,
+          "p141 4254 against p140 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p202 4254 against p201 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p268 32526"
+          },
+          {
+            "shock": "p315 4254 against p314 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p268 32526"
+          },
+          {
+            "shock": "p139 4254 against p138 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p209 92910"
+          },
+          {
+            "shock": "p141 4254 against p140 4255",
+            "opening": 0,
+            "joint": "p29 64178 and p209 92910"
+          }
+        ],
+        "why": [
+          "p202 4254 against p201 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p268 32526",
+          "p315 4254 against p314 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p268 32526",
+          "p139 4254 against p138 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p209 92910",
+          "p141 4254 against p140 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p29 64178 and p209 92910"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p202 4254 against p201 4255",
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -1054,7 +1144,7 @@
             1.24
           ]
         ],
-        "seconds": 6
+        "seconds": 7.4
       },
       {
         "result": "not checked",
@@ -1095,20 +1185,20 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 1274,
+    "peak": 1425,
     "replay": {
-      "code": "b96cc3de44d2aed6bebfc035aba6b8e5d0dc1617dfa17cfe266766d9df945b81",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "92859f22c5756bdddd903a45227c9d6a4ee2973d2701beb39c9143d53ed92c83"
+      "readings": "6aba98794778175eb8294664024e2a9bc5ec4cbb58bd9320f3860f9285ce8b25"
     }
   }
 }

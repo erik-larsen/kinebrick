@@ -80,7 +80,13 @@
           "p156 57515"
         ],
         "lifted": true,
-        "note": "the shock absorbers' springs only matter under force; worked by hand the wheel should rise and fall with its arms. lifted: the text has the wheel or arm moved (\"a shock absorber lets the wheel rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "the shock absorbers' springs only matter under force; worked by hand the wheel should rise and fall with its arms. lifted: the text has the wheel or arm moved (\"a shock absorber lets the wheel rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "moves": [
+          "p199 92909",
+          "p204 92909",
+          "p239 4254 against p240 4255",
+          "p242 4254 against p243 4255"
+        ]
       },
       {
         "does": "The rear wheels have independent suspension too, on pairs of arms with a shock absorber each.",
@@ -103,10 +109,10 @@
     ]
   },
   "generated": {
-    "commit": "c1075c766",
+    "commit": "0cbc037aa",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 38,
+    "seconds": 50,
     "counts": {
       "works": 4,
       "partly": 1
@@ -122,6 +128,20 @@
       "p1693 58176",
       "p1694 58176",
       "p1695 58176"
+    ],
+    "standing": [
+      {
+        "model": "omr/42096-1 Porsche 911 RSR.mpd",
+        "ground": [
+          "p1685 44771",
+          "p1687 44771",
+          "p1689 44771",
+          "p1691 44771"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "errata": {
       "applied": [
@@ -143,15 +163,15 @@
           {
             "p6 62821": [
               1,
-              1.16e-13
+              1.14e-13
             ],
             "p47 32494": [
               1,
-              0.000199
+              0.0132
             ],
             "p404 32270": [
               2.33,
-              7.41e-13
+              0.0419
             ],
             "p387 2852": [
               0.346,
@@ -171,7 +191,7 @@
             ],
             "p182 87761": [
               0,
-              4.29e-13
+              6.39e-13
             ]
           }
         ],
@@ -205,7 +225,7 @@
             ]
           ]
         ],
-        "seconds": 15.9
+        "seconds": 22.3
       },
       {
         "result": "works",
@@ -219,11 +239,11 @@
           {
             "p264 18575": [
               0.6,
-              5.58e-13
+              0.0108
             ],
             "p192 32270": [
               0.6,
-              9.31e-13
+              1e-12
             ],
             "p182 87761": [
               0,
@@ -235,11 +255,11 @@
             ],
             "p204 92909": [
               0.27,
-              6.89
+              6.9
             ],
             "p404 32270": [
               0,
-              1.02e-28
+              7.22e-20
             ]
           }
         ],
@@ -297,7 +317,7 @@
             1.48
           ]
         ],
-        "seconds": 8.1
+        "seconds": 9.8
       },
       {
         "result": "works",
@@ -417,7 +437,7 @@
             1.18
           ]
         ],
-        "seconds": 1.7
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -432,8 +452,42 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p199 92909": [
+              0,
+              4.27e-13
+            ],
+            "p204 92909": [
+              0.0498,
+              100
+            ],
+            "p239 4254 against p240 4255": [
+              0,
+              2.85e-13
+            ],
+            "p242 4254 against p243 4255": [
+              0,
+              62.1
+            ]
+          },
+          {
+            "p199 92909": [
+              0.0498,
+              100
+            ],
+            "p204 92909": [
+              0,
+              1.15e-12
+            ],
+            "p239 4254 against p240 4255": [
+              4.22e-7,
+              62.1
+            ],
+            "p242 4254 against p243 4255": [
+              0,
+              2.85e-13
+            ]
+          }
         ],
         "back": [
           [
@@ -494,8 +548,14 @@
           true
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p204 92909",
+            "p242 4254 against p243 4255"
+          ],
+          [
+            "p199 92909",
+            "p239 4254 against p240 4255"
+          ]
         ],
         "collisionStops": [
           [
@@ -515,7 +575,7 @@
             0.1
           ]
         ],
-        "seconds": 1
+        "seconds": 1.4
       },
       {
         "result": "partly",
@@ -552,7 +612,7 @@
             ],
             [
               [
-                0.26,
+                0.25,
                 0.04
               ],
               [
@@ -615,17 +675,17 @@
               0.19
             ]
           ],
-          "seconds": 8.6
+          "seconds": 10.9
         }
       }
     ],
-    "peak": 826,
+    "peak": 800,
     "replay": {
-      "code": "7fb1974b0ef46b0f28456e7c92937866cb434b615ecaa08ad277ed08a11860b5",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "48417378f31dab9937963409925190f47889d19e473dba5357c2fc8c2c82639c",
       "plan": "one",
-      "readings": "5e279b70f85815d6ca8a6dcde272eeef737a07ca00bcf11cd01a1fc74d056602"
+      "readings": "999f06670e2d2f034306016b6bb4a320c3be64ba8e11e059a8c23ebb4d031f9e"
     }
   }
 }

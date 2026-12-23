@@ -103,10 +103,13 @@ interface Seat {
 
 // The seat of the shaft's axle in its end part `part`, whose joint's middle is `center`; `inwards`
 // points along the shaft from there. Null if the part sits on no axle along the shaft, or anything
-// else of the shaft holds it (the joint's cross aside), so it couldn't slide on the axle.
+// else of the shaft holds it (the joint's cross and drawn hoses aside), so it couldn't slide on the axle.
 function axleSeat(part: number, center: Vector3, inwards: Vector3, connections: Connection[], cyls: WorldCylinder[], roles: string[], bodyOf: number[]): Seat | null {
   const own = connections.filter((c) => (c.male === part || c.female === part) && bodyOf[c.male] === bodyOf[c.female]);
-  const others = own.filter((c) => roles[c.male] !== 'universal joint' && roles[c.female] !== 'universal joint');
+  // What is only drawn holds nothing: a hose's pieces and decorations ride with whatever part is
+  // nearest (two pieces of the 42043 Mercedes-Benz Arocs's air hose, with its shaft's joint end p2029).
+  const drawn = (i: number) => roles[i] === 'path' || roles[i] === 'air hose' || roles[i] === 'decoration';
+  const others = own.filter((c) => roles[c.male] !== 'universal joint' && roles[c.female] !== 'universal joint' && !drawn(c.male) && !drawn(c.female));
   // Along the shaft, from the joint's middle: a cylinder's near and far end.
   const span = (c: WorldCylinder) => {
     const from = new Vector3().subVectors(c.start, center).dot(inwards);
