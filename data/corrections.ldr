@@ -1011,3 +1011,18 @@
 0 FILE 24121.dat
 0 // Technic Gear Ring Quarter 11 x 11 with 35 Teeth: a quarter of a ring of 140 inward teeth at 175 LDU, 20 wide, read as the whole ring, as the pinions inside it see it (the 42055's bucket wheel and slewing ring). It had no teeth, so nothing drove either.
 0 !KINEBRICK GEAR [teeth=140] [radius=175] [width=20] [internal=true] [center=true]
+
+0 FILE 69730.dat
+0 // Electric Powered Up Large Angular Motor, read as its pieces (role "pieces"): the case u9367c02 and the drive hub u9363p02 (u9363 in the OMR's 42114), which turns in it. The hub's face has pin holes round its axle hole, and a part pinned there turns with the hub, not with the case (the 42114's steering cranks). An axle in either face turns with it too.
+
+0 FILE u9367c02.dat
+0 // Electric Powered Up Large Angular Motor Body Assembly (a piece of 69730): the seat its drive hub turns in, on the hub's axis (y), as the axle hole of a motor read whole is
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 28 20] [center=true]
+
+0 FILE u9363p01.dat
+0 // Electric Powered Up Angular Motor Drive Hub (a piece of 69730): its seat in the motor's case, 50 LDU from its face
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 28 20] [center=true] [pos=0 50 0]
+
+0 FILE u9363p02.dat
+0 // Electric Powered Up Angular Motor Drive Hub, light grey pointer (a piece of 69730): as u9363p01
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 28 20] [center=true] [pos=0 50 0]
