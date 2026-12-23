@@ -36,7 +36,8 @@ describe('an upright friction pin between two halves that stand on wheels', () =
   });
   it('is held where it lies level, or where one half has no wheel on the ground', () => {
     expect(steeredPins([...wheels, ...[held(2, 0, 100, X), held(2, 3, 100, X), held(4, 3, 140, X), held(4, 5, 140, X)]], treads, [], roles)).toEqual([]);
-    expect(steeredPins([...wheels, ...link], [treads[0], tread(6, 200, -50)], [], roles)).toEqual([]);
+    // (The 42106's motorbike on its trailer, its wheels 87 LDU up, and two small wheels high on the 8274.)
+    expect(steeredPins([...wheels, ...link], [treads[0], tread(6, 200, -87)], [], roles)).toEqual([]);
   });
   it('on a layout, a wheel stands at the height of a rail, though another stands lower down a ramp', () => {
     const rails = [{ part: 7, from: new Vector3(-100, 0, 0), to: new Vector3(300, -50, 0) }] as Rail[];

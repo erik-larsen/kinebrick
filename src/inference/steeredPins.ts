@@ -16,6 +16,9 @@ const RAIL_REACH = 4; // LDU: how far off the height of the rail heads a wheel o
 // It joins them alone where, with it out, nothing else leads from the one half to the other: no
 // second pin on another line, no gear, no link. Pins on one line are taken out together: the halves
 // turn about that line.
+// Both halves must stand: without that, two pins would be left to turn that hold. The 42106's p2158 holds
+// the ramp its motorbike stands on to the trailer, the bike's wheels 87 LDU above the ground, and the
+// 8274's p961 a piece high on the machine, two small wheels beyond it.
 // `joins`: pairs of parts joined otherwise than by a connection (by gears that mesh); returns the pins.
 export function steeredPins(connections: Connection[], treads: Tread[], rails: Rail[], roles: string[], joins: [number, number][] = []): number[] {
   const held = connections.filter((c) => c.held && !c.clip && Math.abs(c.to.clone().sub(c.from).normalize().y) >= UPRIGHT);
