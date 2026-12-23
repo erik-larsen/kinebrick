@@ -81,6 +81,7 @@ async function viewer(file: string) {
 const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
+const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
 describe('a part kept moving by a push', () => {
@@ -132,5 +133,24 @@ describe('a part kept moving by a push', () => {
     expect(sparingDirections(kin, forks, g)).toBe(2);
     kin.drag.springs = true;
     expect(pointDirections(kin, forks, g)).toBe(1);
+  }, 60_000);
+});
+
+// A spring row's control may be a body that no joint holds to a parent: the 8838's p225, half a shock
+// absorber, slides in the arm and carries the front hub on its other end, so it stands at the root of a
+// tree of its own (see buildTree in src/kinematics.ts). The page asks which way round the part kept
+// turning goes as soon as a row starts (showMotor in src/main.ts), and the row stopped there with an error.
+describe('a spring row', () => {
+  it.skipIf(missing(SHOCK_CYCLE))('plays where its control has no joint to a parent, and has no way round (the 8838)', async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    expect(v.s.kin.parentLink(v.mech.bodyOf[225])).toBeNull();
+    let clockwise: boolean | null = null;
+    v.s.onMotorChanged = () => (clockwise = v.interaction.motorClockwiseFrom(v.seenFrom));
+    expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236], true)).toBeNull();
+    expect(clockwise).toBe(false);
+    for (let i = 0; i < 2000 && v.interaction.springAccount()!.rounds < 1; i++) await v.run(1);
+    const account = v.interaction.springAccount()!;
+    expect(account.rounds).toBe(1);
+    for (const shock of account.shocks) expect(shock.most).toBeGreaterThan(0.45);
   }, 60_000);
 });

@@ -1715,7 +1715,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // The motor direction that turns a part counter-clockwise as seen from `seenFrom` (world
   // coordinates): about its joint's axis pointing towards there, where the joint is now, or with
   // `atStart`, where it was when the model loaded. (The part turns at motorDirection about its
-  // joint's axis, relative to what it's mounted in.)
+  // joint's axis, relative to what it's mounted in.) Only for a part with a joint to a parent.
   function counterClockwiseFrom(part: number, seenFrom: Vector3, atStart = false): number {
     const link = s.kin.parentLink(bodyAt(part))!;
     const j = s.mech.joints[link.joint];
@@ -2664,7 +2664,14 @@ export function setUpInteraction(s: InteractionSetup) {
     // Whether the part kept turning turns clockwise as seen from `seenFrom` (world coordinates),
     // with the model as it was when it loaded.
     // A part kept moving, rather than turning: whether it's going the other way from how it started.
-    motorClockwiseFrom: (seenFrom: Vector3) => motorPart >= 0 && (motorPush ? motorDirection < 0 : motorDirection !== counterClockwiseFrom(motorPart, seenFrom, true)),
+    // A part with no joint to a parent has no way round: a spring row may push one (the 8838's shock
+    // absorber p225, which slides in the arm and stands at the root of its own tree).
+    motorClockwiseFrom: (seenFrom: Vector3) => {
+      if (motorPart < 0) return false;
+      if (motorPush) return motorDirection < 0;
+      if (!s.kin.parentLink(bodyAt(motorPart))) return false;
+      return motorDirection !== counterClockwiseFrom(motorPart, seenFrom, true);
+    },
     setMotorRpm: (rpm: number) => (motorSpeed = (rpm / 60) * 2 * Math.PI),
     // The ways the mechanism can move have changed (tyres may scrub more or less), so the
     // motor's holds need working out again.
