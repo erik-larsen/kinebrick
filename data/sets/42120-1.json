@@ -96,15 +96,13 @@
     ]
   },
   "generated": {
-    "commit": "85a542f0d",
+    "commit": "9f9aa1140",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 6,
+    "seconds": 4,
     "counts": {
-      "works": 4,
-      "partly": 1,
-      "not back": 1,
-      "free-turned": 1
+      "works": 5,
+      "pivoted": 1
     },
     "loose": [
       "p218 3623",
@@ -117,11 +115,13 @@
       {
         "model": "omr/42120-1 Rescue Hovercraft.mpd",
         "ground": [
+          "p53 2815",
+          "p54 2815",
           "p115 50951",
           "p116 50951"
         ],
         "tipped": [
-          0
+          0.4
         ]
       }
     ],
@@ -138,23 +138,23 @@
           {
             "p580 42120 - 92842": [
               1.67,
-              6.07e-13
+              5.87e-13
             ],
             "p581 42120 - 92842": [
               1.67,
-              6.17e-13
+              7e-13
             ],
             "p554 87408": [
               0,
-              5.39e-13
+              4.58e-13
             ],
             "p559 87408": [
               0,
-              5.23e-13
+              5.33e-13
             ],
             "p461 32270": [
               0,
-              0
+              2.79e-28
             ]
           }
         ],
@@ -182,7 +182,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -196,7 +196,7 @@
           {
             "p549 27940": [
               1.67,
-              4.74e-15
+              1.09e-13
             ],
             "p550 59900": [
               1.67,
@@ -239,18 +239,15 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.33,
             -0.33
           ]
-        ],
-        "moved": [
-          "p51 4185a"
         ],
         "rates": [
           {
@@ -272,10 +269,10 @@
             ],
             "p585 30031": [
               1,
-              2.13e-14
+              9.73e-14
             ],
             "p51 4185a": [
-              0.373,
+              0,
               0
             ]
           }
@@ -283,30 +280,38 @@
         "back": [
           [
             [
-              0.91,
-              1.37
+              0,
+              0
             ],
             [
-              0.91,
-              1.37
+              0,
+              0
+            ]
+          ]
+        ],
+        "ownBack": [
+          [
+            [
+              0.11,
+              0.09
+            ],
+            [
+              0.12,
+              0.1
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.91,
-              1.37
+              0,
+              0
             ],
             [
-              0.91,
-              1.37
+              0,
+              0
             ]
           ]
-        ],
-        "freeTurned": true,
-        "strayed": [
-          "p7 3706"
         ],
         "stop": [
           [
@@ -314,11 +319,6 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "stay-chosen",
-        "detail": "p51 4185a",
         "collisionStops": [
           [
             0,
@@ -337,8 +337,13 @@
             0.33
           ]
         ],
-        "onPlay": 1.26,
-        "seconds": 1.3
+        "onPlay": 1.27,
+        "pivoted": {
+          "slide": 0.12,
+          "rise": 0.38,
+          "tyre": "p116 50951"
+        },
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -441,16 +446,16 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       }
     ],
-    "peak": 531,
+    "peak": 543,
     "replay": {
-      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
+      "code": "de570f44e1c3c664a8ea9632cc93ff99b55f8aee34141903469b9e9d266c45c6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "02da299c0d3521836cf9ac68aec7c36a9b5a678c971aacf75d480289037acaf5"
+      "readings": "332060c4bf2f5aa3020f7043c99eb1fbf386b6a79a269bbc9f70e114d41a32dc"
     }
   }
 }
