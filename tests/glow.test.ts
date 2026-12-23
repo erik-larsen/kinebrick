@@ -110,41 +110,31 @@ describe('the glow with Tech Hints off (decision 695)', () => {
   });
 });
 
-describe('Play Hints: no part glows for the pointer (Erik, 23 December 2026)', () => {
-  it('with the pointer on a part, or in a drag', () => {
-    for (const evenGlow of [false, true]) {
-      const { appearance, glow } = scene(false);
-      Object.assign(appearance, { playHints: true, evenGlow, hoveredPart: 3, carried: new Set([1, 2]) });
-      for (const hovering of [true, false]) {
-        appearance.hovering = hovering;
-        appearance.update();
-        expect(glow().every((g) => g === 0)).toBe(true);
-      }
-    }
-  });
-
-  it('Tech Hints glows as before, with Play Hints on or off', () => {
-    const glows = [false, true].map((playHints) => {
-      const { appearance, glow } = scene(true);
-      Object.assign(appearance, { playHints, evenGlow: true, hoveredPart: 3, carried: new Set([1, 2]) });
-      appearance.update();
-      return glow();
-    });
-    expect(glows[0][3]).toBeGreaterThan(0);
-    expect(glows[1]).toEqual(glows[0]);
-  });
-
-  it("a card row's parts glow, and no others", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = true;
-    appearance.hoveredPart = 3;
-    appearance.rowParts = new Set([4, 5]);
+// Erik, 23 December 2026: glow highlighting only with Tech Hints on, and Play Hints never makes anything glow.
+describe('the glow by the two options', () => {
+  const seen = (hints: boolean, playHints: boolean, more: Partial<Appearance>) => {
+    const { appearance, glow } = scene(hints);
+    Object.assign(appearance, { playHints, evenGlow: true, hovering: true, ...more });
     appearance.update();
-    const g = glow();
-    expect(g[4]).toBeGreaterThan(0);
-    expect(g[5]).toBe(g[4]);
-    expect(g.filter((x) => x > 0).length).toBe(2);
-  });
+    return glow();
+  };
+  const overModel = { hoveredPart: 3, carried: new Set([1, 2]) };
+  const overRow = { rowParts: new Set([4, 5]) };
+  for (const playHints of [false, true]) {
+    const play = `Play Hints ${playHints ? 'on' : 'off'}`;
+    it(`Tech Hints off, ${play}: no part glows, with the pointer over the model, in a drag, or over a card's row`, () => {
+      for (const more of [overModel, { ...overModel, hovering: false }, overRow]) expect(seen(false, playHints, more).every((x) => x === 0)).toBe(true);
+    });
+
+    it(`Tech Hints on, ${play}: the pointer's body glows, and a card row's parts as strongly, no others`, () => {
+      const model = seen(true, playHints, overModel);
+      expect(model[3]).toBeGreaterThan(0);
+      expect(model[4]).toBeGreaterThan(0);
+      expect(model[4]).toBeLessThan(model[3]);
+      expect(model).toEqual(seen(true, false, overModel));
+      expect(seen(true, playHints, overRow)).toEqual([0, 0, 0, 0, model[3], model[3], 0, 0]);
+    });
+  }
 });
 
 describe('the glow on the colours the packed sets use', () => {
