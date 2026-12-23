@@ -39,6 +39,7 @@ const pairOf = (a: number, b: number) => (a < b ? `${a},${b}` : `${b},${a}`);
 export class Couplings {
   private opened = new Set<string>(); // the couplings of the file let go, by their magnets
   private made = new Map<string, Made>(); // those made since, the file's own coupled again among them
+  private holds: { mech: Mechanism; bodies: number[] } | null = null;
   // `magnets`: the model's, as built (see magnetsOf in inference/trains.ts).
   constructor(readonly magnets: Magnet[]) {}
 
@@ -77,14 +78,21 @@ export class Couplings {
 
   // The magnets' holders to be held where they stand: of each coupling a click made, one of its two,
   // where both swing, as the reading holds one of each coupling it finds (see magnetCouplings in
-  // inference/trains.ts): with both free, they fold aside as the cars are pushed. By their bodies.
-  held(mech: Mechanism): number[] {
+  // inference/trains.ts): with both free, they fold aside as the cars are pushed. By their bodies. The
+  // one held hangs on its car: held, a body that all its car hangs on would hold the car.
+  // (Chosen once for a mechanism: a body held may no longer hang on another as the solver has it.)
+  held(mech: Mechanism, kin: Kinematics): number[] {
+    if (this.holds?.mech !== mech) this.holds = { mech, bodies: this.toHold(mech, kin) };
+    return this.holds.bodies;
+  }
+
+  private toHold(mech: Mechanism, kin: Kinematics): number[] {
     return [...this.made.values()].flatMap(({ a, b }) => {
       const swings = [a, b].map((p) => mech.bodyOf[p]).filter((body) => {
         const on = mech.joints.filter((j) => j.kind !== 'ball' && (j.bodyA === body || j.bodyB === body));
         return on.length === 1 && on[0].kind === 'revolute';
       });
-      return swings.length === 2 ? [swings[0]] : [];
+      return swings.length === 2 ? [swings.find((body) => kin.parentLink(body)) ?? swings[0]] : [];
     });
   }
 
