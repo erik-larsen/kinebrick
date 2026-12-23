@@ -1,7 +1,8 @@
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
+import { loadModel, readParts } from '../scripts/load-model.ts';
 import { pinsToFree } from '../src/inference/friction.ts';
+import { actuatorPivots } from '../src/mechanism.ts';
 
 // A part that hangs on friction pins with a hole across their heads (15100, 65487) swings on the
 // line through the heads: the pins to free are those of that line, not none (see pastHeadPins in
@@ -19,3 +20,13 @@ describe('a part that hangs on pins with a hole across their heads', () => {
     }, 60000);
   }
 });
+
+// The rule for stuck actuators looks for pins in the pieces near the actuator, and a pin with a hole
+// across its head is one piece with the part it sits in (see Connection.seat): the 42113's landing
+// gear actuator swings on p881, which goes through such a head.
+it.skipIf(!model('42113'))('finds the pin an actuator swings on through such a head: the 42113\'s landing gear', async () => {
+  const file = `omr/${model('42113')}`;
+  const loaded = await loadModel(file, true);
+  const roles = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+  expect(actuatorPivots(loaded.parts, loaded.table, roles, readParts(file, true).paths, loaded.touching)).toEqual([881]);
+}, 60000);

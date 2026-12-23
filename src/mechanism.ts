@@ -73,6 +73,7 @@ export interface Connection {
   stiff?: boolean; // turns on a friction pin, or in a motor
   motor?: boolean; // turns in a motor: an axle in its output (see buildMechanism)
   held?: boolean; // would turn on a friction pin, but the pin holds it (see inferMechanism)
+  seat?: boolean; // the fit a friction pin with a hole across its head sits in: held, but only a drag asks for it (see fixPins and pivotsOfStuckSlides)
   freed?: boolean; // turns on a friction pin that would hold it, had it not been freed (see inferMechanism's `freed` and holdAgain)
   clip?: boolean; // a bar in a clip of its radius (see clipPins): held, and freed, by the clip's part (see pinOf)
   click?: boolean; // a click joint: a click hinge's halves in their toothed ring, or a toothed pin in its socket (see isClickRing and isClickSocket in inference/fits.ts)
@@ -557,11 +558,13 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   if (!stuck.length) return null;
 
   // The pieces: each part's piece, by the first part of it (joined through connections that
-  // aren't friction pins, within one body), and how many parts each has.
+  // aren't friction pins, within one body; a pin with a hole across its head is one piece with the part
+  // it sits in, see Connection.seat: a piece of its own, it cut the 42113's landing gear actuator off
+  // from p881, the pin through such a head on which it swings), and how many parts each has.
   const pieceOf = parts.map((_, i) => i);
   const find = (i: number): number => (pieceOf[i] === i ? i : (pieceOf[i] = find(pieceOf[i])));
   for (const c of mech.connections) {
-    if (c.held || mech.bodyOf[c.male] !== mech.bodyOf[c.female]) continue;
+    if ((c.held && !c.seat) || mech.bodyOf[c.male] !== mech.bodyOf[c.female]) continue;
     const [a, b] = [find(c.male), find(c.female)];
     if (a !== b) pieceOf[Math.max(a, b)] = Math.min(a, b);
   }
@@ -594,7 +597,7 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   }
   for (const piece of [...near]) if (largest.get(mech.bodyOf[piece]) === piece) near.delete(piece);
   const candidates = new Set<number>();
-  for (const c of mech.connections) if (c.held && (near.has(find(c.male)) || near.has(find(c.female)))) candidates.add(pinOf(c));
+  for (const c of mech.connections) if (c.held && !c.seat && (near.has(find(c.male)) || near.has(find(c.female)))) candidates.add(pinOf(c));
   if (!candidates.size) return null;
 
   const tried = withFreed(candidates);
