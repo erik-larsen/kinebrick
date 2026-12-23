@@ -4475,6 +4475,22 @@ export class Kinematics {
     return held;
   }
   private bodyParts: number[] | null = null;
+  // The joints of the wheels tracks and chains run round that their links alone keep off balance: each link lies
+  // no farther from the axle than the loop runs, so the body's middle no farther than their share of it.
+  private linkedWheels(): Set<number> {
+    const { loops, centers } = this.mech;
+    const linksOn = new Map<number, number>();
+    for (const l of loops ?? []) for (const p of l.links) linksOn.set(this.mech.bodyOf[p], (linksOn.get(this.mech.bodyOf[p]) ?? 0) + 1);
+    return new Set((loops ?? []).flatMap((l) => l.wheels.flatMap((w) => {
+      const j = this.mech.joints[w.joint];
+      if (!centers || j.kind !== 'revolute' || this.parentJoint[w.body] !== w.joint) return [];
+      const d = axisOf(j.from, j.to);
+      const off = centers[w.body].clone().sub(j.from);
+      const share = (linksOn.get(w.body) ?? 0) / this.mech.bodies[w.body].parts.length;
+      return off.addScaledVector(d, -off.dot(d)).length() <= share * (l.path.points[w.point].radius ?? 0) + BALANCE ? [w.joint] : [];
+    })));
+  }
+  private loopWheels: Set<number> | null = null;
 
   // A joint's rate in a motion in the tree basis's coordinates: a turning joint's turning (rateOf), a
   // slide's sliding along its axis.
@@ -9487,6 +9503,13 @@ export class Kinematics {
     const leaves = this.pivotLeaves ??= this.leafBodies();
     const grabbedGroup = leaves.groups.get(grabbed)?.root ?? -1;
     const level = this.levelGrouped ??= this.levelGroups();
+    // A wheel a track or a chain runs round (see Loop) is balanced on its axle, whatever links lie on it as
+    // built: a link is a part of the wheel it was read with, but runs on round the loop. Taken for weight that
+    // hangs off the axle, the links kept the 8851 Excavator's idlers from turning, and the beam the two are in
+    // rocked on its pin to turn them less, till it met the beam below after 0.12 radian of the sprocket.
+    // Not a wheel with more hanging off it than its links could put it off the axle by: the 42060's arm that
+    // two of its chain's wheels turn on, or the 42094's idler with a stack of bricks read as part of it.
+    const looped = this.loopWheels ??= this.linkedWheels();
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -9507,7 +9530,7 @@ export class Kinematics {
       if (level.has(b)) return 0;
       const j = this.mech.joints[link.joint];
       if (j.kind !== 'revolute') return 0;
-      if (couplings.has(b)) return link.parent;
+      if (couplings.has(b) || looped.has(link.joint)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
       if (leaves.leaves.has(b)) return link.parent;
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
