@@ -210,7 +210,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Rigid](rigid.md) | 20 | 1977 | 3 | 4 | 8 | 1 | 2 | 2 | 11 works, 7 no, 1 skipped, 1 not checked |
+| [Rigid](rigid.md) | 20 | 1977 | 3 | 4 | 8 | 1 | 2 | 2 | 12 works, 6 no, 1 skipped, 1 not checked |
 | [For show](for-show.md) | 37 | 1977 | 2 |  | 2 | 9 | 20 | 4 | 27 works, 2 no, 1 skipped, 7 not checked |
 | [Driven detail](driven-detail.md) | 3 | 1986 |  | 1 |  |  | 1 | 1 | 3 works |
 | [Accessory](accessory.md) | 12 | 2000 |  |  |  | 2 | 8 | 2 | 1 works, 1 partly, 2 skipped, 8 not checked |

@@ -19,7 +19,7 @@
 import { setOfFile } from './errata.ts';
 import type { PlacedPart } from './ldr.ts';
 
-export const REASONS = ['guided by contact', 'hangs by a hook', 'rests by weight', 'clamped by friction', 'meshes as the booklet draws it'] as const;
+export const REASONS = ['guided by contact', 'hangs by a hook', 'rests by weight', 'clamped by friction', 'held by a stress fit', 'meshes as the booklet draws it'] as const;
 
 export interface JoinEntry {
   id: string; // short and unique within the set
