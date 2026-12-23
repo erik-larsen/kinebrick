@@ -13,9 +13,10 @@ import type { Panel, PanelRow } from './panel-rows.ts';
 export type PanelHooks = {
   // Keep the row's control moving (the motor), after what its stage asks first (its first steps,
   // held parts, the model lifted; see PanelRow); a reason if it can't, or what it waits for, ending
-  // in "…" (`tell` says later). A row of several controls goes on from one to the next by itself (see
-  // PanelRow.controls): `next` is called as it does, with the row's note, and whether it still goes on.
-  start: (row: PanelRow, tell: (text: string) => void, next: (text: string, on: boolean) => void) => string | null;
+  // in "…" (`tell` says later; `progress`: how the row gets on, not why it can't). A row of several
+  // controls goes on from one to the next by itself (see PanelRow.controls): `next` is called as it
+  // does, with the row's note, and whether it still goes on.
+  start: (row: PanelRow, tell: (text: string, progress?: boolean) => void, next: (text: string, on: boolean) => void) => string | null;
   pause: (paused: boolean) => void;
   // Ends the motor at once and for good, playing or paused (another row's Play, see below).
   stop: () => void;
@@ -31,6 +32,10 @@ export type PanelHooks = {
   playing: (row: PanelRow | null) => void;
   warnings: () => boolean;
 };
+
+// What a row's note is found by where it is a message: why the row can't play, or why it stopped. How the
+// row gets on (which of its controls plays, what it waits for) is marked `progress` and is none.
+export const MESSAGE = '.note:not(.progress)';
 
 const PLAY = '▶';
 const PAUSE = '⏸';
@@ -55,8 +60,9 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
   list.className = 'mechanisms';
   element.replaceChildren(list);
 
-  const tell = (row: PanelRow, text: string) => {
+  const tell = (row: PanelRow, text: string, progress = text.endsWith('…')) => {
     const note = notes.get(row)!;
+    note.className = progress ? 'note progress' : 'note';
     note.textContent = text;
     note.hidden = !text;
   };
@@ -86,11 +92,11 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       const next = (text: string, on: boolean) => {
         playing = null;
         asked = on ? row : null;
-        tell(row, text);
+        tell(row, text, on);
         // While the control before still runs, the next one's start updates the card.
         if (!hooks.running()) update();
       };
-      const why = hooks.start(row, (text) => tell(row, text), next);
+      const why = hooks.start(row, (text, progress) => tell(row, text, progress), next);
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless it waits for something (friction pins being looked for, its first
