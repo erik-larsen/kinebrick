@@ -180,14 +180,13 @@
     ]
   },
   "generated": {
-    "commit": "4d9894e06",
+    "commit": "cc5591b63",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 29,
+    "seconds": 15,
     "counts": {
-      "works": 6,
+      "works": 7,
       "pivoted": 1,
-      "no": 1,
       "skipped": 1
     },
     "loose": [
@@ -435,24 +434,21 @@
           "rise": 0.94,
           "tyre": "p207 55976"
         },
-        "seconds": 1.8
+        "seconds": 1
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.88,
+            -0.88
           ]
-        ],
-        "still": [
-          "p3 87082 against p230 32278"
         ],
         "rates": [
           {
-            "p3 87082 against p230 32278": [
-              0,
-              0
+            "p0 32316 against p230 32278": [
+              1,
+              44.7
             ]
           }
         ],
@@ -482,15 +478,29 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            202,
+            291,
+            0.88,
+            0.88
+          ],
+          [
+            0,
+            -1,
+            204,
+            230,
+            0.88,
+            0.88
+          ]
         ],
-        "cause": "control-jammed",
-        "seconds": 2.2
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -566,7 +576,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -604,7 +614,7 @@
             ]
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -642,7 +652,7 @@
             ]
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -724,7 +734,7 @@
             1.32
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -950,16 +960,16 @@
           [],
           []
         ],
-        "seconds": 19.5
+        "seconds": 10.5
       }
     ],
-    "peak": 548,
+    "peak": 617,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "718372942b9931392e091a409eeadf79e21a873a74feb3cc27a56810febbf6bf"
+      "readings": "1dfb7454dfd291e0a1bd73903895e019e6be0fc93c9f6d4ec19a6612f62cbbae"
     }
   }
 }

@@ -150,7 +150,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Rack and pinion](rack-and-pinion.md) | 25 | 1977 | 5 | 4 | 1 | 4 | 9 | 2 | 25 works, 3 partly, 2 no |
+| [Rack and pinion](rack-and-pinion.md) | 25 | 1977 | 5 | 4 | 1 | 4 | 9 | 2 | 27 works, 3 partly |
 | [Linear actuator](linear-actuator.md) | 29 | 2009 |  |  |  | 2 | 22 | 5 | 34 works, 14 partly, 1 no |
 | [Pneumatic cylinder](pneumatic-cylinder.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 19 works, 4 partly, 6 skipped |
 | [Crank and link](crank-and-link.md) | 57 | 1979 | 1 | 6 | 6 | 9 | 28 | 7 | 52 works, 23 partly, 3 no, 1 skipped, 1 not checked |
@@ -173,7 +173,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Valve train](valve-train.md) | 1 | 1980 |  | 1 |  |  |  |  | 3 works |
 | [Driven rotor](driven-rotor.md) | 20 | 1977 | 1 | 1 | 6 |  | 10 | 2 | 17 works, 8 partly |
 | [Rotor blade pitch](rotor-pitch.md) | 3 | 1977 | 1 |  | 1 |  | 1 |  | 3 works, 1 partly |
-| [Control surfaces](control-surfaces.md) | 6 | 1988 |  | 1 | 1 |  | 4 |  | 6 works, 2 no |
+| [Control surfaces](control-surfaces.md) | 6 | 1988 |  | 1 | 1 |  | 4 |  | 8 works |
 | [Retractable landing gear](retractable-landing-gear.md) | 4 | 1981 |  | 1 | 1 |  | 2 |  | 3 works, 1 partly |
 | [Swing wings](swing-wing.md) | 1 | 2012 |  |  |  |  | 1 |  | 1 works |
 
@@ -201,7 +201,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 147 works, 3 partly, 2 skipped, 1 not checked |
-| [Hinge](hinge.md) | 74 | 1978 | 2 | 1 | 10 | 11 | 38 | 12 | 83 works, 20 partly, 17 no, 2 skipped, 4 not checked |
+| [Hinge](hinge.md) | 74 | 1978 | 2 | 1 | 10 | 11 | 38 | 12 | 84 works, 19 partly, 16 no, 3 skipped, 4 not checked |
 | [Slide](slide.md) | 9 | 1978 | 1 |  | 1 | 2 | 5 |  | 5 works, 3 partly, 1 skipped, 1 not checked |
 | [Posable joint](posable-joint.md) | 10 | 1988 |  | 3 |  | 4 | 3 |  | 10 works, 1 skipped |
 | [Hangs free](hangs-free.md) | 16 | 1978 | 1 | 1 | 2 | 3 | 9 |  | 6 works, 3 partly, 6 skipped, 1 not checked |
@@ -213,6 +213,6 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Rigid](rigid.md) | 20 | 1977 | 3 | 4 | 8 | 1 | 2 | 2 | 11 works, 7 no, 1 skipped, 1 not checked |
 | [For show](for-show.md) | 37 | 1977 | 2 |  | 2 | 9 | 20 | 4 | 27 works, 2 no, 1 skipped, 7 not checked |
 | [Driven detail](driven-detail.md) | 3 | 1986 |  | 1 |  |  | 1 | 1 | 3 works |
-| [Accessory](accessory.md) | 12 | 2000 |  |  |  | 2 | 8 | 2 | 1 works, 2 partly, 1 skipped, 8 not checked |
+| [Accessory](accessory.md) | 12 | 2000 |  |  |  | 2 | 8 | 2 | 1 works, 1 partly, 2 skipped, 8 not checked |
 | [Removable part](removable.md) | 3 | 2017 |  |  |  |  | 2 | 1 | 2 skipped, 1 not checked |
 | [Lights and electrics](lights.md) | 2 | 2013 |  |  |  |  | 2 |  | 2 skipped |

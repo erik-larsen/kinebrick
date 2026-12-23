@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 74 of the 186 surveyed sets, by 126 functions. Kinebrick: 83 works, 20 partly, 17 no, 2 skipped, 4 not checked.
+Used in 74 of the 186 surveyed sets, by 126 functions. Kinebrick: 84 works, 19 partly, 16 no, 3 skipped, 4 not checked.
 
 ## By decade
 
@@ -220,7 +220,7 @@ Each detail by the set it first appears in.
 
 **2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
 
-- *hitch:* The trailer hangs on the tractor's hitch by a single pin, so the tractor swings on it to steer the trailer round corners. (no)
+- *hitch:* The trailer hangs on the tractor's hitch by a single pin, so the tractor swings on it to steer the trailer round corners. (works)
 
 **2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
 
@@ -424,7 +424,7 @@ Each detail by the set it first appears in.
 
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
-- *rotor blades:* The rotor blades are hinged at their roots and can be folded by hand. (partly)
+- *rotor blades:* The rotor blades are hinged at their roots and can be folded by hand. (skipped)
 - *flaps:* The flaps on the wings' trailing edges move with the nacelles. (no)
 
 **2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
