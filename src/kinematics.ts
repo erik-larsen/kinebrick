@@ -193,6 +193,14 @@ const ROCKS_LEVEL = 0.5;
 // How fast a steering body's joint may turn, for each turn of the wheel that rolls the car, before the
 // steering counts as not held in that roll (see holdSteeringLeftFree).
 const STEERING_DRIFT = 1e-3;
+// A settling step with the steering held that moves no spring this far (LDU), while some are not home, has
+// stalled: the steering the drag turned goes home with them (see settleStep), as fast as a spring of
+// STEERING_TAU seconds, each radian counted as STEERING_REACH LDU of a spring's slide.
+const SETTLE_STALL = 0.005;
+const STEERING_TAU = 0.1;
+const STEERING_REACH = STUD;
+const STEERING_FAST = 3; // radians a second: the most the steering turns on its way home
+const STEERING_HOME = 2e-3; // radians: steering this near where it stood is home
 // The null spaces' cuts (in place of RANK_TOLERANCE), tried in turn, for a drag's turn that ends short with
 // nothing refusing it (see turnJointPastLock) and for a settling step where no motion moves some springs
 // at all, though others move (see targetMotion). Doubled links side by side, each read a hair off true,
@@ -657,6 +665,7 @@ class Drag {
   loosened = false;
   gripsOnPlay = false; // whether its friction pins have been held for a motion on play (see jointMotionNearOrigin)
   quietIdle = 0; // how many times running closing the loops again was put back (see closeQuietly)
+  steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
@@ -4201,8 +4210,30 @@ export class Kinematics {
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
     if (this.drag.free && this.drag.turning) this.lastFreeChoice = { joint: this.drag.turning.joint, held: new Set(this.drag.heldJoints) };
+    this.noteSteeringHome();
     this.drag = new Drag();
     this.syncHeldColumns();
+  }
+
+  // Where the steering's joints stood before a drag of the suspension turned them, until the springs are
+  // home (see settleStep). A drag of the steering itself, or of a wheel that rolls the model, leaves the
+  // steering where the hand put it.
+  private steeringHome = new Map<number, number>();
+  private steeringReturns = false; // a settling step brings the steering home too (see settleStep)
+  private noteSteeringHome() {
+    const { turning, steeredFrom } = this.drag;
+    if (!turning || !steeredFrom || !this.mech.joints.some((j) => j.spring)) return;
+    const steering = this.drag.steering ?? this.steeringBodies();
+    const grabbed = turning.grabbed;
+    if (steering.has(grabbed) || this.worksSteering(grabbed, steering) || this.mech.treads.some((t) => t.body === grabbed)) {
+      this.steeringHome.clear();
+      return;
+    }
+    for (const b of steering) {
+      const j = this.parentJoint[b];
+      if (j < 0 || this.mech.joints[j].kind !== 'revolute' || this.steeringHome.has(j)) continue;
+      if (Math.abs(this.jointAngles[j] - steeredFrom[j]) > STEERING_HOME) this.steeringHome.set(j, steeredFrom[j]);
+    }
   }
 
   // The basis's columns left out for the free-parts rule's held tree joints (see droppedColumns), set
@@ -6275,7 +6306,10 @@ export class Kinematics {
   // at rest or nothing lets them move (an end, a contact `allowed` refuses).
   settleStep(dt: number, allowed?: () => boolean): number {
     const targets = this.springTargets(Math.min(dt, SETTLE_DT));
-    if (targets.length === 0) return 0;
+    if (targets.length === 0) {
+      this.steeringHome.clear();
+      return 0;
+    }
     const sprung = this.mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
     const bands = this.mech.bands ?? [];
     const before = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
@@ -6291,10 +6325,41 @@ export class Kinematics {
     } finally {
       for (const b of steering) this.drag.held.delete(b);
     }
+    const moved = () => {
+      const now = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
+      return Math.max(0, ...now.map((x, k) => Math.abs(x - before[k])));
+    };
+    // Stalled short of home with the steering held where the drag of the suspension turned it: it goes back
+    // to where it stood before the drag, and the springs with it. The 42037 Formula Off-Roader's front arm
+    // (p0), lifted, steers the wheels a little, and let go, its springs stood up to 0.46 LDU out. Not
+    // steering the drag didn't turn, nor past where it stood: let go freely, the 8845 Dune Buggy's
+    // steering turned 27 degrees as its springs came home.
+    if (this.steeringHome.size && (!went || moved() < SETTLE_STALL)) {
+      const share = 1 - Math.exp(-Math.min(dt, SETTLE_DT) / STEERING_TAU);
+      const most = STEERING_FAST * Math.min(dt, SETTLE_DT);
+      const home = [...this.steeringHome].map(([j, at]) => ({ j, off: this.jointAngles[j] - at })).filter(({ off }) => Math.abs(off) > STEERING_HOME);
+      const goes = new Set([...this.steeringHome.keys()].map((j) => this.mech.joints[j]).flatMap((j) => [j.bodyA, j.bodyB]));
+      const still = steering.filter((b) => !goes.has(b));
+      const angles = home.map(({ j }) => this.jointAngles[j]);
+      const from = this.snapshot();
+      const farther = () => [...this.steeringHome].some(([j, at], k) => Math.abs(this.jointAngles[j] - at) > away[k] + STEERING_HOME);
+      const away = [...this.steeringHome].map(([j, at]) => Math.abs(this.jointAngles[j] - at));
+      for (const b of still) this.drag.held.add(b);
+      this.steeringReturns = true;
+      try {
+        const returns = home.map(({ j, off }) => ({ row: this.heldJointRow(j), rate: -Math.sign(off) * Math.min(share * Math.abs(off), most), weight: STEERING_REACH * STEERING_REACH, key: `s${j}` }));
+        if (home.length && this.targetStep([...targets, ...returns], allowed)) {
+          // Never away from it, as the springs would pull it: the 9392 Quad Bike's went from 3.1 degrees to 7.6.
+          if (farther()) this.restore(from);
+          else return Math.max(moved(), ...home.map(({ j }, k) => STEERING_REACH * Math.abs(this.jointAngles[j] - angles[k])));
+        }
+      } finally {
+        this.steeringReturns = false;
+        for (const b of still) this.drag.held.delete(b);
+      }
+    }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
-    if (!went) return 0;
-    const now = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
-    return Math.max(0, ...now.map((x, k) => Math.abs(x - before[k])));
+    return went ? moved() : 0;
   }
 
   // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames
@@ -6395,10 +6460,13 @@ export class Kinematics {
   // whole one counts as the first): true where one went, else the slides the last took past their ends.
   private targetShares(exact: number[] | null, play: Return | null, tries: number, allowed?: () => boolean, share = 1): true | number[] {
     let past: number[] = [];
+    // With the coarser cut, or the steering on its way home, a step counts only where its loops close as a
+    // drag's do.
+    const strict = this.coarseTargets || this.steeringReturns;
     for (let n = share === 1 ? 0 : 1; n < tries; n++, share /= 2) {
       const state = this.snapshot();
       const gap = play ? 0 : this.advance(exact!, share);
-      const went = play ? this.stepOnPlay(play, share) : !this.coarseTargets || gap <= DEAD_POINT_GAP;
+      const went = play ? this.stepOnPlay(play, share) : !strict || gap <= DEAD_POINT_GAP;
       past = this.slidesPastEnds().filter((j) => !this.noFurther(j));
       if (went && this.atLimit() === null && (!allowed || allowed())) {
         if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
@@ -6558,6 +6626,10 @@ export class Kinematics {
       this.classifyPending = joint;
       if (FREE_COUNT()) this.countFree(null, true);
       this.drag.begun = this.stepState();
+    }
+    if (this.drag.turning?.joint === joint && !this.drag.steeredFrom) {
+      this.drag.steeredFrom = this.jointAngles.slice();
+      if (this.steeringHome.size && !this.springTargets(SETTLE_DT).length) this.steeringHome.clear();
     }
     this.stepping++;
     try {
