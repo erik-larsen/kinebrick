@@ -53,7 +53,8 @@ export function linearActuators(parts: PlacedPart[], connections: Connection[]):
     const trio = new Set([body, input, piston]);
     for (let k = connections.length - 1; k >= 0; k--) if (trio.has(connections[k].male) && trio.has(connections[k].female)) connections.splice(k, 1);
     const along = (z: number) => center.clone().addScaledVector(axis, z);
-    connections.push({ male: input, female: body, kind: 'revolute', from: along(kind.input), to: along(kind.input + 20) });
+    const line = housingLine(input, body, along(kind.input), axis, connections);
+    connections.push({ male: input, female: body, kind: 'revolute', from: line?.from ?? along(kind.input), to: line?.to ?? along(kind.input + 20) });
     // Where the piston's head is now, and so how far it may go each way (a hair more, if it's
     // built a little past either end).
     const head = new Vector3().setFromMatrixPosition(parts[piston].matrix).sub(center).dot(axis);
@@ -62,6 +63,30 @@ export function linearActuators(parts: PlacedPart[], connections: Connection[]):
     found.push({ body, input, piston, center: along(kind.input), axis, lead: kind.lead });
   });
   return found;
+}
+
+// How far an actuator may lean in its housing by the play between them: 2 degrees and 1 LDU.
+const LEAN = Math.sin((2 * Math.PI) / 180);
+
+// An actuator may lean a little in the housing it is held in, by the play between them (the 42131's
+// two blade lift actuators, 1.49 degrees: the blade hangs 7 LDU to one side, where its sideways link
+// holds it, and the rods reach for it). The axle on its input turns in the housing too, and two
+// lines that differ by the play would lock it, though it turns in the real set. So where that axle
+// turns in another part on nearly the same line, the input turns on that line. `at`, `axis`: the
+// input's place and the actuator's axis.
+function housingLine(input: number, body: number, at: Vector3, axis: Vector3, connections: Connection[]): { from: Vector3; to: Vector3 } | null {
+  const fixed = new Set([input, ...connections.flatMap((c) => (c.kind !== 'rigid' ? [] : c.male === input ? [c.female] : c.female === input ? [c.male] : []))]);
+  for (const c of connections) {
+    if (c.kind !== 'revolute' || fixed.has(c.male) === fixed.has(c.female) || c.male === body || c.female === body) continue;
+    const dir = new Vector3().subVectors(c.to, c.from).normalize();
+    const lean = new Vector3().crossVectors(dir, axis).length();
+    const off = new Vector3().subVectors(at, c.from);
+    off.addScaledVector(dir, -off.dot(dir));
+    if (lean < 0.01 || lean > LEAN || off.length() > 1) continue;
+    const from = at.clone().sub(off);
+    return { from, to: from.clone().addScaledVector(dir, 20 * Math.sign(dir.dot(axis))) };
+  }
+  return null;
 }
 
 // The screws of the actuators linearActuators found, between bodies. An actuator whose input or
