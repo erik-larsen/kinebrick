@@ -35,7 +35,7 @@ Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 5 works, 3 partly
 
 - The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right. (works)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - The handlebars steer the front fork and wheel. (works)
 
