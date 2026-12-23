@@ -31,14 +31,14 @@ export function linearActuators(parts: PlacedPart[], connections: Connection[]):
   const found: { body: number; input: number; piston: number; center: Vector3; axis: Vector3; lead: number }[] = [];
   parts.forEach((p, body) => {
     const kind = ACTUATORS[p.name];
-    if (!kind) return;
+    if (!kind || p.removed) return; // one an erratum removed isn't there
     const toBody = p.matrix.clone().invert();
     // The part of one of these names nearest to the axis, between lo and hi along it.
     const onAxis = (names: string[], lo: number, hi: number) => {
       let best = -1;
       let bestOff = ACTUATOR_REACH;
       parts.forEach((q, i) => {
-        if (!names.includes(q.name)) return;
+        if (!names.includes(q.name) || q.removed) return;
         const at = new Vector3().setFromMatrixPosition(q.matrix).applyMatrix4(toBody);
         const off = Math.hypot(at.x, at.y) + Math.max(0, lo - at.z, at.z - hi);
         if (off < bestOff) [best, bestOff] = [i, off];
