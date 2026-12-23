@@ -123,7 +123,7 @@ Each detail by the set it first appears in.
 
 - *rear wheels:* The round knob on the cab roof steers the rear wheels: its long vertical axle turns a pair of bevel gears and an 8-tooth pinion on a shaft running back to a rack, which swings both rear steering arms. (works)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack. (works)
 

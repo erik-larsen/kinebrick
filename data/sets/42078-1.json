@@ -128,17 +128,17 @@
         ]
       },
       {
-        "does": "One of the two black gears at the trailer's rear works both cranes' large linear actuators together, swinging each crane's long leg out until it stands on the ground beside the trailer and back in: a shaft runs forward under the deck through constant velocity joints from the rear crane to the front one.",
+        "does": "One of the two black gears at the trailer's rear works both cranes' large linear actuators together, swinging each crane's green arm up on its pivot, and back down: a shaft runs forward under the deck through constant velocity joints from the rear crane to the front one.",
         "mechanisms": [
-          "linear-actuator: crane legs"
+          "linear-actuator: crane arms"
         ],
-        "source": "book: bag 6 crane steps (the large actuators and the long shafts, page 342 shows the shafts plugging in); page 421 (middle photo, the arrow along the leg; the rear gear marked)",
+        "source": "book: bag 6 crane steps (the large actuators and the long shafts, page 342 shows the shafts plugging in); page 421 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6230125.pdf#page=421): the right photo, with its line to the rear gears, puts its lower arrow on the green arm at its pivot. The middle photo's arrow, along the leg, belongs to another knob",
         "control": "p2084 18575",
         "moves": [
           "p1960 62274c01",
           "p2188 62274c01",
-          "p2048 18940",
-          "p2267 18940"
+          "p1898 32526",
+          "p2118 32526"
         ],
         "stays": [
           "p2083 18575"
@@ -146,11 +146,11 @@
         "note": "which of the two rear gears works which crane function is inferred from the model's shafts"
       },
       {
-        "does": "The other black gear at the trailer's rear works both cranes' small linear actuators together, swinging each crane's green arm up and over to lift the container on its four chains, and back: a row of five 16 tooth gears under the deck passes the turn across to a second shaft that runs to both cranes, where bevel gears and universal joints take it up to each actuator.",
+        "does": "The other black gear at the trailer's rear works both cranes' small linear actuators together, tipping the outer end of each green arm, from which the container hangs on its chains, up and down: a row of five 16 tooth gears under the deck passes the turn across to a second shaft that runs to both cranes, where bevel gears and universal joints take it up to each actuator.",
         "mechanisms": [
           "linear-actuator: crane arms"
         ],
-        "source": "book: bag 5 steps 15-24 (the row of gears, pages 268-271), bag 6 crane steps; page 421 (right photo, the arrows on the arm and the leg)",
+        "source": "book: bag 5 steps 15-24 (the row of gears, pages 268-271), bag 6 crane steps; page 421 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6230125.pdf#page=421): the upper arrow of the right photo, at the arm's outer end",
         "control": "p2083 18575",
         "moves": [
           "p1640 94925",
@@ -225,13 +225,13 @@
     ]
   },
   "generated": {
-    "commit": "f646a834e",
+    "commit": "3ac33ed71",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 435,
+    "seconds": 556,
     "counts": {
-      "works": 9,
-      "partly": 4
+      "works": 10,
+      "partly": 3
     },
     "loose": [
       "p1258 3710",
@@ -364,8 +364,8 @@
             "for": "p1146 18575"
           }
         ],
-        "seconds": 20.1,
-        "peak": 1083
+        "seconds": 30.9,
+        "peak": 1112
       },
       {
         "result": "works",
@@ -434,8 +434,8 @@
             ]
           ]
         ],
-        "seconds": 14.2,
-        "peak": 855
+        "seconds": 11.1,
+        "peak": 985
       },
       {
         "result": "works",
@@ -501,8 +501,8 @@
           [],
           []
         ],
-        "seconds": 26.6,
-        "peak": 901
+        "seconds": 21.7,
+        "peak": 897
       },
       {
         "result": "partly",
@@ -585,8 +585,8 @@
               0.03
             ]
           ],
-          "seconds": 3.2,
-          "peak": 813
+          "seconds": 2.5,
+          "peak": 799
         }
       },
       {
@@ -708,8 +708,8 @@
             "for": "p889 32524"
           }
         ],
-        "seconds": 16.2,
-        "peak": 1248
+        "seconds": 22.3,
+        "peak": 1013
       },
       {
         "result": "partly",
@@ -757,8 +757,8 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 6,
-        "peak": 947
+        "seconds": 9.4,
+        "peak": 814
       },
       {
         "result": "works",
@@ -828,8 +828,8 @@
             0.63
           ]
         ],
-        "seconds": 7,
-        "peak": 914
+        "seconds": 6.2,
+        "peak": 879
       },
       {
         "result": "works",
@@ -899,41 +899,37 @@
             0.63
           ]
         ],
-        "seconds": 7.1,
-        "peak": 876
+        "seconds": 5.7,
+        "peak": 1012
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
+            1.7,
             -0.07
           ]
-        ],
-        "still": [
-          "p2048 18940",
-          "p2267 18940"
         ],
         "rates": [
           {
             "p1960 62274c01": [
-              0.00659,
+              0.00658,
               1.57
             ],
             "p2188 62274c01": [
-              0.00659,
+              0.00658,
               1.57
             ],
-            "p2048 18940": [
-              0,
-              0
+            "p1898 32526": [
+              0.0067,
+              0.599
             ],
-            "p2267 18940": [
-              0,
-              0
+            "p2118 32526": [
+              0.0067,
+              0.599
             ],
             "p2083 18575": [
-              0.00000913,
+              0,
               0
             ]
           }
@@ -968,17 +964,12 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p2048 18940",
         "plungedPast": {
-          "p1933 62520": 0.39,
-          "p2161 62520": 0.39
+          "p1933 62520": 0.44,
+          "p2161 62520": 0.44
         },
-        "seconds": 8.7,
-        "peak": 1027
+        "seconds": 9,
+        "peak": 1057
       },
       {
         "result": "partly",
@@ -998,7 +989,7 @@
           {
             "p1640 94925": [
               1,
-              7.58e-14
+              5.68e-14
             ],
             "p1980 92696": [
               0,
@@ -1051,8 +1042,8 @@
         ],
         "cause": "not-driven",
         "detail": "p1980 92696",
-        "seconds": 7.5,
-        "peak": 1021
+        "seconds": 9.6,
+        "peak": 979
       },
       {
         "result": "works",
@@ -1177,8 +1168,8 @@
             "for": "p2051 18942"
           }
         ],
-        "seconds": 35.7,
-        "peak": 1608
+        "seconds": 38.9,
+        "peak": 1445
       },
       {
         "result": "works",
@@ -1200,7 +1191,7 @@
             ],
             "p2665 64782 against p2620 32184": [
               0,
-              5.77e-15
+              5.23e-15
             ]
           },
           {
@@ -1339,8 +1330,8 @@
             "for": "p2665 64782"
           }
         ],
-        "seconds": 165.4,
-        "peak": 2049
+        "seconds": 273,
+        "peak": 2249
       },
       {
         "result": "works",
@@ -1458,16 +1449,16 @@
           [],
           []
         ],
-        "seconds": 63.8,
-        "peak": 890
+        "seconds": 47.7,
+        "peak": 939
       }
     ],
     "replay": {
-      "code": "f728e637b8f07ecc3d3586655a5237fd94566e4836137a13236dc823767e91c4",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "5fac441c3864d51f87591317e375651fdaa9bfa4d9729f2f481d38c819118f73",
       "plan": "functions",
-      "readings": "cff3c60558cee4950627c3cf9344650464dede24a305477fdd4faf46ec4da4ed"
+      "readings": "6bd2b9f684dd39514580f8e54458d1d8831c662c330c22114e471eff641760b2"
     }
   }
 }

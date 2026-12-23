@@ -49,7 +49,7 @@ Each kind by the year it first appears, the newest last.
 | 1991 | [Fork steering](fork-steering.md) | Steering | [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer), [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Telescopic fork suspension](telescopic-fork.md) | Suspension | [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Push-pull cable](push-pull-cable.md) | Moving and lifting | [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1) |
-| 1992 | [Function selector](function-selector.md) | Gearboxes | [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1) |
+| 1992 | [Function selector](function-selector.md) | Gearboxes | [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator) |
 | 1993 | [Swivelling axle steering](swivel-axle-steering.md) | Steering | [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) |
 | 1994 | [Driving-ring gearbox](driving-ring-gearbox.md) | Gearboxes | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
 | 1994 | [Pop-up headlights](pop-up-headlights.md) | Moving and lifting | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
@@ -124,7 +124,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Differential](differential.md) | 47 | 1981 |  | 3 | 4 | 6 | 25 | 9 | 73 works, 5 partly, 1 skipped |
+| [Differential](differential.md) | 47 | 1981 |  | 3 | 4 | 6 | 25 | 9 | 69 works, 9 partly, 1 skipped |
 | [Differential lock](differential-lock.md) | 1 | 2021 |  |  |  |  |  | 1 | 1 works |
 | [Planetary hub](planetary-hub.md) | 3 | 2019 |  |  |  |  | 1 | 2 | 5 works |
 | [Portal axle](portal-axle.md) | 5 | 2011 |  |  |  |  | 3 | 2 | 6 works |
@@ -135,14 +135,14 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 66 works, 15 partly, 2 skipped |
 | [Slip clutch](slip-clutch.md) | 10 | 1989 |  | 1 |  | 1 | 7 | 1 | 11 works, 4 skipped |
 | [Swinging idler clutch](swinging-idler-clutch.md) | 1 | 1998 |  |  | 1 |  |  |  | 1 skipped |
-| [Power take-off](power-take-off.md) | 11 | 1977 | 2 | 2 | 1 | 3 | 1 | 2 | 9 works, 5 partly |
+| [Power take-off](power-take-off.md) | 11 | 1977 | 2 | 2 | 1 | 3 | 1 | 2 | 10 works, 4 partly |
 
 ### Gearboxes
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Sliding-gear gearbox](sliding-gear-gearbox.md) | 2 | 1978 | 1 | 1 |  |  |  |  | 2 works, 2 partly |
-| [Driving-ring gearbox](driving-ring-gearbox.md) | 8 | 1994 |  |  | 2 | 1 | 4 | 1 | 10 works, 1 partly, 1 no, 1 not checked |
+| [Driving-ring gearbox](driving-ring-gearbox.md) | 8 | 1994 |  |  | 2 | 1 | 4 | 1 | 9 works, 2 partly, 1 no, 1 not checked |
 | [Sequential gearbox](sequential-gearbox.md) | 6 | 2016 |  |  |  |  | 3 | 3 | 8 works, 3 partly |
 | [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 73 works, 21 partly, 4 not checked |
 
@@ -151,9 +151,9 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Rack and pinion](rack-and-pinion.md) | 25 | 1977 | 5 | 4 | 1 | 4 | 9 | 2 | 27 works, 3 partly |
-| [Linear actuator](linear-actuator.md) | 29 | 2009 |  |  |  | 2 | 22 | 5 | 34 works, 14 partly, 1 no |
-| [Pneumatic cylinder](pneumatic-cylinder.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 19 works, 4 partly, 6 skipped |
-| [Crank and link](crank-and-link.md) | 57 | 1979 | 1 | 6 | 6 | 9 | 28 | 7 | 52 works, 23 partly, 3 no, 1 skipped, 1 not checked |
+| [Linear actuator](linear-actuator.md) | 29 | 2009 |  |  |  | 2 | 22 | 5 | 35 works, 13 partly, 1 no |
+| [Pneumatic cylinder](pneumatic-cylinder.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 21 works, 2 partly, 6 skipped |
+| [Crank and link](crank-and-link.md) | 57 | 1979 | 1 | 6 | 6 | 9 | 28 | 7 | 53 works, 22 partly, 3 no, 1 skipped, 1 not checked |
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 2 works, 1 partly |
 | [Push-pull cable](push-pull-cable.md) | 1 | 1991 |  |  | 1 |  |  |  | 2 works |
 | [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 27 works, 3 partly |
@@ -169,7 +169,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Piston engine](piston-engine.md) | 65 | 1978 | 2 | 6 | 9 | 7 | 34 | 7 | 66 works, 4 partly, 1 skipped |
+| [Piston engine](piston-engine.md) | 65 | 1978 | 2 | 6 | 9 | 7 | 34 | 7 | 65 works, 5 partly, 1 skipped |
 | [Valve train](valve-train.md) | 1 | 1980 |  | 1 |  |  |  |  | 3 works |
 | [Driven rotor](driven-rotor.md) | 20 | 1977 | 1 | 1 | 6 |  | 10 | 2 | 17 works, 8 partly |
 | [Rotor blade pitch](rotor-pitch.md) | 3 | 1977 | 1 |  | 1 |  | 1 |  | 3 works, 1 partly |
@@ -200,8 +200,8 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 147 works, 3 partly, 2 skipped, 1 not checked |
-| [Hinge](hinge.md) | 74 | 1978 | 2 | 1 | 10 | 11 | 38 | 12 | 84 works, 19 partly, 16 no, 3 skipped, 4 not checked |
+| [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 147 works, 2 partly, 3 skipped, 1 not checked |
+| [Hinge](hinge.md) | 74 | 1978 | 2 | 1 | 10 | 11 | 38 | 12 | 84 works, 19 partly, 15 no, 4 skipped, 4 not checked |
 | [Slide](slide.md) | 9 | 1978 | 1 |  | 1 | 2 | 5 |  | 5 works, 3 partly, 1 skipped, 1 not checked |
 | [Posable joint](posable-joint.md) | 10 | 1988 |  | 3 |  | 4 | 3 |  | 10 works, 1 skipped |
 | [Hangs free](hangs-free.md) | 16 | 1978 | 1 | 1 | 2 | 3 | 9 |  | 6 works, 3 partly, 6 skipped, 1 not checked |

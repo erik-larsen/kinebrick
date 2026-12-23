@@ -14,17 +14,31 @@
     "airPairings": [
       {
         "cylinder": "p62 2793c03",
-        "port": "any",
+        "port": "rod",
         "valve": "p139 4694c04",
-        "nozzle": null,
-        "source": "function 1's source: the book's steps 18 and 22 (scans omr/instructions/8837-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8837) give the big cylinder's hoses green and yellow marks that start at the inner valve; which outlet feeds which port is not read (decision 525)."
+        "nozzle": "outlet 0",
+        "source": "the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The near valve's hose marked green leaves the outlet farther from the reader and ends at the big cylinder's port by its dark cap, the rod end. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends."
+      },
+      {
+        "cylinder": "p62 2793c03",
+        "port": "base",
+        "valve": "p139 4694c04",
+        "nozzle": "outlet 1",
+        "source": "the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The near valve's hose marked yellow leaves the outlet nearer the reader and ends at the big cylinder's foot, the base. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends."
       },
       {
         "cylinder": "p203 2947a",
-        "port": "any",
+        "port": "base",
         "valve": "p138 4694c04",
-        "nozzle": null,
-        "source": "function 2's source: the book's steps 18 and 22 give the small cylinder's hoses blue and red marks that start at the outer valve; which outlet feeds which port is not read (decision 525)."
+        "nozzle": "outlet 0",
+        "source": "the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The far valve's hose marked blue leaves the outlet farther from the reader and ends at the small cylinder's end by the cab, the base. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends."
+      },
+      {
+        "cylinder": "p203 2947a",
+        "port": "rod",
+        "valve": "p138 4694c04",
+        "nozzle": "outlet 1",
+        "source": "the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The far valve's hose marked red leaves the outlet nearer the reader and ends at the small cylinder's end by the bucket, the rod. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends."
       }
     ],
     "instructions": "omr/instructions/8837-1/ (scans; the excavator is pages 1-18, steps 1-24, with its functions drawn on page 18; the truck crane after)",
@@ -35,7 +49,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: cover, steps 11-12 and 17-18 (valves and hoses), 21-23; the cylinder's hoses carry green and yellow marks (steps 18, 22), which start at this valve",
-        "control": "p139 4694c04",
+        "control": "p237 4695",
         "moves": [
           "p174 3895",
           "p213 3895",
@@ -48,7 +62,8 @@
           "p183 3895 against p174 3895",
           "p212 2950 against p183 3895"
         ],
-        "note": "Which valve is which is read from the hose marks and from which valve lies nearer the reader in step 18 (the tower stands on the far side); the barrel p62 pivots on its pins p58/p59 at its base."
+        "note": "Which valve is which is read from the hose marks and from which valve lies nearer the reader in step 18 (the tower stands on the far side); the barrel p62 pivots on its pins p58/p59 at its base. The control is the valve's lever, as in the other sets with air.",
+        "air": "function 7 (the hand pump)"
       },
       {
         "does": "The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates.",
@@ -57,7 +72,7 @@
           "crank-and-link: bucket"
         ],
         "source": "book: cover, arm steps 1-7 (rocker, cylinder, links, bucket), steps 18 and 22 (the cylinder's hoses carry blue and red marks, which start at this valve)",
-        "control": "p138 4694c04",
+        "control": "p236 4695",
         "moves": [
           "p212 2950 against p183 3895",
           "p185 2825 against p183 3895",
@@ -67,7 +82,9 @@
         "stays": [
           "p183 3895 against p174 3895",
           "p174 3895"
-        ]
+        ],
+        "air": "function 7 (the hand pump)",
+        "note": "The control is the valve's lever, as in the other sets with air."
       },
       {
         "does": "The stick is held at a fixed angle to the boom: it pivots on the boom-tip axle, and a pair of half-beams pinned to the boom and to the stick's last hole locks it there.",
@@ -161,239 +178,129 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "d08ee55f7",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 5,
+    "date": "2026-12-23",
+    "seconds": 4,
     "counts": {
-      "partly": 2,
-      "works": 4,
+      "works": 6,
       "skipped": 1
     },
     "loose": [
       "p204 2941"
     ],
+    "standing": [
+      {
+        "model": "omr/8837-1 Pneumatic Excavator.mpd",
+        "ground": [
+          "p22 2695c01",
+          "p28 2695c01",
+          "p232 2695c01",
+          "p233 2695c01"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "airTraced": [
-      "p62 2793c03 base port (extend): p139 4694c04 outlet not read (paired in the set's data, no hose: function 1's source: the book's steps 18 and 22 (scans omr/instructions/8837-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8837) give the big cylinder's hoses green and yellow marks that start at the inner valve; which outlet feeds which port is not read (decision 525).)",
-      "p62 2793c03 rod port (retract): p139 4694c04 outlet not read (paired in the set's data, no hose: function 1's source: the book's steps 18 and 22 (scans omr/instructions/8837-1/, https://lego.brickinstructions.com/en/lego_instructions/set/8837) give the big cylinder's hoses green and yellow marks that start at the inner valve; which outlet feeds which port is not read (decision 525).)",
-      "p203 2947a base port (extend): p138 4694c04 outlet not read (paired in the set's data, no hose: function 2's source: the book's steps 18 and 22 give the small cylinder's hoses blue and red marks that start at the outer valve; which outlet feeds which port is not read (decision 525).)",
-      "p203 2947a rod port (retract): p138 4694c04 outlet not read (paired in the set's data, no hose: function 2's source: the book's steps 18 and 22 give the small cylinder's hoses blue and red marks that start at the outer valve; which outlet feeds which port is not read (decision 525).)"
+      "p62 2793c03 base port (extend): p139 4694c04 outlet 1 (paired in the set's data, no hose: the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The near valve's hose marked yellow leaves the outlet nearer the reader and ends at the big cylinder's foot, the base. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends.)",
+      "p62 2793c03 rod port (retract): p139 4694c04 outlet 0 (paired in the set's data, no hose: the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The near valve's hose marked green leaves the outlet farther from the reader and ends at the big cylinder's port by its dark cap, the rod end. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends.)",
+      "p203 2947a base port (extend): p138 4694c04 outlet 0 (paired in the set's data, no hose: the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The far valve's hose marked blue leaves the outlet farther from the reader and ends at the small cylinder's end by the cab, the base. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends.)",
+      "p203 2947a rod port (retract): p138 4694c04 outlet 1 (paired in the set's data, no hose: the booklet's scans omr/instructions/8837-1/ (https://lego.brickinstructions.com/en/lego_instructions/set/8837). Step 18 (scan 012.jpg) draws both valves side by side with a coloured mark on each hose; step 22 (scan 017.jpg) draws the same marks at the cylinders. The far valve's hose marked red leaves the outlet nearer the reader and ends at the small cylinder's end by the bucket, the rod. The far valve's own outlets are partly hidden behind the pump in step 18 and were read from the hoses' ends.)"
     ],
     "functions": [
       {
-        "result": "partly",
-        "turned": [
-          [
-            0.03,
-            -0.05
-          ]
-        ],
-        "still": [
-          "p174 3895",
-          "p213 3895",
-          "p183 3895",
-          "p212 2950",
-          "p63 2796c01 against p62 2793c03",
-          "p62 2793c03"
-        ],
-        "rates": [
-          {
-            "p174 3895": [
-              0,
-              0
-            ],
-            "p213 3895": [
-              0,
-              0
-            ],
-            "p183 3895": [
-              0,
-              0
-            ],
-            "p212 2950": [
-              0,
-              0
-            ],
-            "p63 2796c01 against p62 2793c03": [
-              0,
-              0
-            ],
-            "p62 2793c03": [
-              0,
-              0
-            ],
-            "p183 3895 against p174 3895": [
-              0,
-              0
-            ],
-            "p212 2950 against p183 3895": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p174 3895",
-        "collisionStops": [
-          [
-            0,
-            1,
-            130,
-            138,
-            0.03,
-            0.03
-          ],
-          [
-            0,
-            -1,
-            130,
-            138,
-            0.05,
-            0.05
-          ]
-        ],
-        "seconds": 0.4
-      },
-      {
-        "result": "partly",
-        "turned": [
-          [
-            0.03,
-            -0.05
-          ]
-        ],
-        "still": [
-          "p212 2950 against p183 3895",
-          "p185 2825 against p183 3895",
-          "p188 4263 against p183 3895",
-          "p205 2944c01 against p203 2947a"
-        ],
-        "rates": [
-          {
-            "p212 2950 against p183 3895": [
-              0,
-              0
-            ],
-            "p185 2825 against p183 3895": [
-              0,
-              0
-            ],
-            "p188 4263 against p183 3895": [
-              0,
-              0
-            ],
-            "p205 2944c01 against p203 2947a": [
-              0,
-              0
-            ],
-            "p183 3895 against p174 3895": [
-              0,
-              0
-            ],
-            "p174 3895": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p212 2950 against p183 3895",
-        "collisionStops": [
-          [
-            0,
-            1,
-            130,
-            138,
-            0.03,
-            0.03
-          ],
-          [
-            0,
-            -1,
-            130,
-            138,
-            0.05,
-            0.05
-          ]
-        ],
-        "seconds": 0.1
-      },
-      {
         "result": "works",
-        "seconds": 0.5
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p62 2793c03": 0
+            },
+            "stopped": {
+              "p62 2793c03": "end"
+            },
+            "movedParts": []
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p62 2793c03": 68
+            },
+            "stopped": {
+              "p62 2793c03": "end"
+            },
+            "movedParts": [
+              "p174 3895",
+              "p213 3895",
+              "p183 3895",
+              "p212 2950",
+              "p63 2796c01 against p62 2793c03",
+              "p62 2793c03"
+            ]
+          }
+        ],
+        "seconds": 0.3
       },
       {
         "result": "works",
         "turned": [
           [
-            1.03,
-            -1.03
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p203 2947a": 34.8
+            },
+            "stopped": {
+              "p203 2947a": "blocked: p183 3895 meets p212 2950"
+            },
+            "movedParts": [
+              "p212 2950 against p183 3895",
+              "p185 2825 against p183 3895",
+              "p188 4263 against p183 3895",
+              "p205 2944c01 against p203 2947a"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p203 2947a": -36.8
+            },
+            "stopped": {
+              "p203 2947a": "end"
+            },
+            "movedParts": [
+              "p212 2950 against p183 3895",
+              "p185 2825 against p183 3895",
+              "p188 4263 against p183 3895",
+              "p205 2944c01 against p203 2947a"
+            ]
+          }
+        ],
+        "seconds": 0.3
+      },
+      {
+        "result": "works",
+        "seconds": 0.3
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.05,
+            -1.05
           ]
         ],
         "rates": [
@@ -403,11 +310,11 @@
               21
             ],
             "p16 4261 against p0 3738": [
-              0.524,
+              0.525,
               0
             ],
             "p23 4261 against p0 3738": [
-              0.524,
+              0.525,
               0
             ],
             "p230 3650a against p0 3738": [
@@ -427,11 +334,11 @@
         "back": [
           [
             [
-              0.1,
+              0.11,
               0.15
             ],
             [
-              0.1,
+              0.11,
               0.15
             ]
           ]
@@ -439,11 +346,11 @@
         "torn": [
           [
             [
-              0.1,
+              0.11,
               0.15
             ],
             [
-              0.1,
+              0.11,
               0.15
             ]
           ]
@@ -460,19 +367,19 @@
             1,
             19,
             37,
-            1.03,
-            1.03
+            1.05,
+            1.05
           ],
           [
             0,
             -1,
             19,
             37,
-            1.03,
-            1.03
+            1.05,
+            1.05
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -494,11 +401,11 @@
             ],
             "p51 3647 against p54 3703": [
               1,
-              1.83e-13
+              2.39e-13
             ],
             "p19 2790a against p0 3738": [
               0,
-              1.62e-13
+              1.11e-13
             ]
           }
         ],
@@ -531,7 +438,7 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -649,20 +556,20 @@
           [],
           []
         ],
-        "seconds": 1.7
+        "seconds": 1.2
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 431,
+    "peak": 463,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "777aa774cd754193199aa3239adad04741312984dc8d454a5763a6eed46c700a"
+      "readings": "1a63228635d6af0851520a1f0487af883f3ae7003211a280b2212d41d9de9f5d"
     }
   }
 }

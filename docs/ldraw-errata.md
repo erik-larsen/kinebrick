@@ -564,6 +564,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8281-1](#8281-1-rear-pulleys-onto-their-half-pins) | rear-pulleys-onto-their-half-pins | moves `4185.dat` (in `8281 - Sub24.ldr`) to 14 0 0 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -2380,6 +2381,20 @@ Added to the main model:
 1 71 0 -100 360 -1 0 0 0 0 -1 0 -1 0 32270.dat
 1 71 0 -140 360 -1 0 0 0 0 -1 0 -1 0 3647.dat
 ```
+
+### 8281-1: rear-pulleys-onto-their-half-pins
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Step 24 (page 19, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4504609.pdf#page=19): two half pins 4274 lock each rear wheel 2695 to its pulley 4185, which sits on the axle by its cross hole. In the file the pins stand at x 10 and the pulley at x 17; the pulley is 8 LDU wide, so the pins' studs reach only 1 LDU into its holes and the wheel turns loose on the axle. At x 14 the pulley's face lies on the pins' collars. The submodel is used for both rear wheels.
+
+In `8281 - Sub24.ldr`, the line
+
+```
+1 14 17 0 0 0 0 1 0 1 0 -1 0 0 4185.dat
+```
+
+is read with its part at 14 0 0.
 
 ### 8285-1: gear-on-the-worm-axle
 

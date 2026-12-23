@@ -74,7 +74,7 @@ Each detail by the set it first appears in.
 
 - The cab and roll cage hold their shape: the two sloping beams on the cab sides, running from the top of the windscreen down and back to the doors, stay fixed to the chassis. (no)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - The stick is held at a fixed angle to the boom: it pivots on the boom-tip axle, and a pair of half-beams pinned to the boom and to the stick's last hole locks it there. (works)
 
