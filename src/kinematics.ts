@@ -23,7 +23,7 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { Band, Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
-import { carBodies, carBody, drawbarsOf } from './track.ts';
+import { carBodies, carBody, drawbarsOf, trainCars } from './track.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
 import { drawbars } from './constraints/drawbars.ts';
@@ -854,13 +854,16 @@ export class Kinematics {
   // the loops are closed from where it was built, as many times as it takes (closing them once
   // gets most of the way from far off). Without a coupling made later, where two cars met elsewhere
   // (see Joint.onB): it would draw the cars together across the layout.
+  // A hinge that no equation asks to turn stays as built meanwhile (see idleHinges).
   settingOnRails = false;
   private setOnRails() {
     if (!this.mech.riders?.length) return;
     this.settingOnRails = true;
+    this.drag.heldJoints = this.idleHinges();
+    this.syncHeldColumns();
     let gap = Infinity;
     for (let round = 0; round < 6 && gap > LOOP_TOLERANCE; round++) {
-      const left = this.closeLoops(-1);
+      const left = this.closeLoopsHeld(-1);
       if (left >= gap) break;
       gap = left;
     }
@@ -876,13 +879,33 @@ export class Kinematics {
         const on = this.railPoint(i);
         if (p && under && on) this.railOffsets[i] = on.y - under.y + railLift(t.radius, under.rise);
       }
-      this.closeLoops(-1);
+      this.closeLoopsHeld(-1);
     }
+    this.drag.heldJoints = new Set();
+    this.syncHeldColumns();
     // Being set on the rails isn't rolling or scrubbing: the readout starts from there.
     this.treadTravel.fill(0);
     this.treadScrub.fill(0);
     this.treadScrubRate.fill(0);
     this.settingOnRails = false;
+  }
+
+  // The tree's hinges that nothing the loops are closed by needs: no equation is on the body that
+  // hangs on the hinge, nor on any that hangs on that one (a wagon's flap, a door). Closing the
+  // loops moves the bodies as little as it can, and so turned these too as it turned their car: the
+  // 4563's flaps by 0.6 to 0.8 degrees, which put one of them within the collision test's reach of the
+  // wagon's end or out of it, as the car went.
+  private idleHinges(): Set<number> {
+    const asked = new Set<number>();
+    for (const row of this.buildEquations([], null, true)) for (const [i, v] of row.entries()) if (v !== 0) asked.add(Math.floor(i / 6));
+    const idle = new Set<number>();
+    for (const body of [...this.order].reverse()) {
+      const link = this.parentLink(body);
+      if (!link) continue;
+      if (asked.has(body)) asked.add(link.parent);
+      else idle.add(link.joint);
+    }
+    return idle;
   }
 
   // ---------------------------------------------------------------------------
@@ -1630,7 +1653,16 @@ export class Kinematics {
       return [...held];
     };
     const main = (bodies: number[]) => bodies.reduce((best, b) => (this.mech.bodies[b].parts.length > this.mech.bodies[best].parts.length || (this.mech.bodies[b].parts.length === this.mech.bodies[best].parts.length && b < best) ? b : best));
-    const own = new Set(this.mech.track ? carBodies(this.mech).values() : []);
+    const cars = this.mech.track ? carBodies(this.mech) : new Map<number, number>();
+    const own = new Set(cars.values());
+    // A train car that only its magnets couple to a car already placed starts at its own body too, not
+    // at the magnet's holder: hung on its holder's hinge, a wagon passed for a part that turns, and a
+    // press on its flap no longer asked for the pins that hold it (the 4563's).
+    const carOf = cars.size ? trainCars(this.mech) : null;
+    const carsOwn = (b: number) => {
+      const body = carOf ? cars.get(carOf(b)) : undefined;
+      return body === undefined || visited[body] ? b : body;
+    };
     const mainOf = (bodies: number[]) => main(bodies.some((b) => own.has(b)) ? bodies.filter((b) => own.has(b)) : bodies);
     if (this.bodyCount > 0) grow(0);
     // Each further model's tree starts at its frame (see frames), as the main model's does.
@@ -1639,7 +1671,7 @@ export class Kinematics {
       const left = visited.flatMap((v, b) => (v ? [] : [b]));
       if (!left.length) break;
       const slides = heldBy('slide');
-      const balls = heldBy('ball');
+      const balls = heldBy('ball').map(carsOwn);
       // Held by nothing (a grab hanging on a crane's string, a knob that only meshes): what
       // the turning parts turn on, a body with no gear, rather than a gear (the 42050 Drag
       // Racer's steering knob, a gear on a pin, turns on the pin).
