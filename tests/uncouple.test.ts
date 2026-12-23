@@ -3,7 +3,9 @@
 
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { checkTrainSet } from '../scripts/train-checks.ts';
+import { loadModel } from '../scripts/load-model.ts';
+import { checkTrainSet, rodsOf } from '../scripts/train-checks.ts';
+import { carBodies } from '../src/track.ts';
 
 describe('a train uncoupled', () => {
   const record = 'data/trains/4563-1.json';
@@ -22,4 +24,14 @@ describe('a train uncoupled', () => {
     expect(run.placeOff).toBeLessThan(2);
     expect(wrong.result).toBe('no');
   }, 120_000);
+});
+
+// The rods a train's wheels move are no parts an uncoupling keeps in place (see rodsOf): the 10194's
+// side rods, connecting rods and pistons, and not its frame, its drive line or its truck.
+it.skipIf(!existsSync('ldraw/LDConfig.ldr'))("the 10194's side rods, connecting rods and pistons are the rods its wheels move", async () => {
+  const { parts, mech } = await loadModel('models/trains/10194-Emerald Night.mpd', true);
+  const rods = rodsOf(mech, new Set(carBodies(mech).values()));
+  const names = [...rods].map((b) => mech.bodies[b].parts.map((p) => parts[p].name.replace('.dat', '')).sort().join(' ')).sort();
+  const [side, connecting, piston] = [/40490/, /^32017$/, /^32002 32013 3706$/].map((re) => names.filter((n) => re.test(n)).length);
+  expect([side, connecting, piston, names.length]).toEqual([2, 2, 2, 6]);
 });
