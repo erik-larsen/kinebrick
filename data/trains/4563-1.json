@@ -33,6 +33,7 @@
       },
       {
         "does": "Each of the open wagon's side flaps folds down on its hinge and up again",
+        "note": "Outwards every flap folds its full way. Inwards no end flap has a real way: turned 0.02 rad, each overlaps the brick with handle (2921) and the tile (3666) at its end of the wagon. The check lets p201 and p197 fold 0.49 rad inwards all the same, until they meet p207 and p211, because p205 and p214, and p209 and p213, stand 0.5 LDU from them as built, and parts within 1 LDU as built are not tested against each other (NEAR in src/collisions.ts). p206 and p210 stand just as near p200 and p204, but the search for near pairs misses those two (a slip in the library three-mesh-bvh 0.9.16, OrientedBox.distanceToBox), so they are tested, and p200 and p204 stop at once. Until 23 December 2026 p200 went 0.47 rad inwards: setting the train on the rails had tilted it 1.8 degrees into p206 and p214, which were then not tested.",
         "mechanisms": [
           "hinge: wagon sides"
         ],
@@ -141,10 +142,10 @@
     "offLine": 9.7
   },
   "generated": {
-    "commit": "3477d1bbe",
+    "commit": "ca413e81c",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 214,
+    "seconds": 237,
     "counts": {
       "works": 10
     },
@@ -214,11 +215,15 @@
           ],
           [
             1.5,
-            -1.14
+            -1.1
           ],
           [
             1.5,
-            -1.14
+            -1.1
+          ],
+          [
+            1.5,
+            -0.5
           ],
           [
             1.5,
@@ -226,19 +231,15 @@
           ],
           [
             1.5,
-            -0.47
+            -1.1
           ],
           [
             1.5,
-            -1.09
+            -1.1
           ],
           [
             1.5,
-            -1.09
-          ],
-          [
-            1.5,
-            -0.47
+            -0.5
           ]
         ],
         "rates": [
@@ -679,16 +680,6 @@
             ]
           ]
         ],
-        "why": [
-          "p204 2873 against p187 4315 is held by friction pins the control doesn't reach",
-          "p203 2873 against p188 4315 is held by friction pins the control doesn't reach",
-          "p202 2873 against p189 4315 is held by friction pins the control doesn't reach",
-          "p201 2873 against p190 4315 is held by friction pins the control doesn't reach",
-          "p200 2873 against p191 4315 is held by friction pins the control doesn't reach",
-          "p199 2873 against p192 4315 is held by friction pins the control doesn't reach",
-          "p198 2873 against p193 4315 is held by friction pins the control doesn't reach",
-          "p197 2873 against p194 4315 is held by friction pins the control doesn't reach"
-        ],
         "stop": [
           [
             null,
@@ -750,24 +741,6 @@
             "p197 2873 against p194 4315"
           ]
         ],
-        "shiftPressed": [
-          187,
-          188,
-          189,
-          190,
-          191,
-          192,
-          193,
-          194,
-          197,
-          198,
-          199,
-          200,
-          201,
-          202,
-          203,
-          204
-        ],
         "collisionStops": [
           [
             0,
@@ -782,56 +755,56 @@
             -1,
             178,
             203,
-            1.14,
-            1.14
+            1.1,
+            1.1
           ],
           [
             2,
             -1,
             178,
             202,
-            1.14,
-            1.14
+            1.1,
+            1.1
           ],
           [
             3,
             -1,
             201,
-            214,
-            0,
-            0
+            207,
+            0.5,
+            0.5
           ],
           [
             4,
             -1,
             200,
-            208,
-            0.47,
-            0.47
+            206,
+            0,
+            0
           ],
           [
             5,
             -1,
             178,
             199,
-            1.09,
-            1.09
+            1.1,
+            1.1
           ],
           [
             6,
             -1,
             178,
             198,
-            1.09,
-            1.09
+            1.1,
+            1.1
           ],
           [
             7,
             -1,
             197,
             211,
-            0.47,
-            0.47
+            0.5,
+            0.5
           ]
         ],
         "freedFor": [
@@ -841,59 +814,59 @@
           },
           {
             "pin": "p188 4315",
-            "for": "p203 2873"
+            "for": "p203 2873 against p188 4315"
           },
           {
             "pin": "p189 4315",
-            "for": "p202 2873"
+            "for": "p202 2873 against p189 4315"
           },
           {
             "pin": "p190 4315",
-            "for": "p201 2873"
+            "for": "p201 2873 against p190 4315"
           },
           {
             "pin": "p191 4315",
-            "for": "p200 2873"
+            "for": "p200 2873 against p191 4315"
           },
           {
             "pin": "p192 4315",
-            "for": "p199 2873"
+            "for": "p199 2873 against p192 4315"
           },
           {
             "pin": "p193 4315",
-            "for": "p198 2873"
+            "for": "p198 2873 against p193 4315"
           },
           {
             "pin": "p194 4315",
-            "for": "p197 2873"
+            "for": "p197 2873 against p194 4315"
           },
           {
             "pin": "p197 2873",
-            "for": "p197 2873"
+            "for": "p197 2873 against p194 4315"
           },
           {
             "pin": "p198 2873",
-            "for": "p198 2873"
+            "for": "p198 2873 against p193 4315"
           },
           {
             "pin": "p199 2873",
-            "for": "p199 2873"
+            "for": "p199 2873 against p192 4315"
           },
           {
             "pin": "p200 2873",
-            "for": "p200 2873"
+            "for": "p200 2873 against p191 4315"
           },
           {
             "pin": "p201 2873",
-            "for": "p201 2873"
+            "for": "p201 2873 against p190 4315"
           },
           {
             "pin": "p202 2873",
-            "for": "p202 2873"
+            "for": "p202 2873 against p189 4315"
           },
           {
             "pin": "p203 2873",
-            "for": "p203 2873"
+            "for": "p203 2873 against p188 4315"
           },
           {
             "pin": "p204 2873",
@@ -901,7 +874,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 9.3
+        "seconds": 22.4
       },
       {
         "result": "works",
@@ -1377,16 +1350,6 @@
             ]
           ]
         ],
-        "why": [
-          "p110 2433 against p83 4276b is held by friction pins the control doesn't reach",
-          "p109 2433 against p84 4276b is held by friction pins the control doesn't reach",
-          "p108 2433 against p85 4276b is held by friction pins the control doesn't reach",
-          "p107 2433 against p86 4276b is held by friction pins the control doesn't reach",
-          "p106 2433 against p87 4276b is held by friction pins the control doesn't reach",
-          "p105 2433 against p88 4276b is held by friction pins the control doesn't reach",
-          "p104 2433 against p89 4276b is held by friction pins the control doesn't reach",
-          "p103 2433 against p90 4276b is held by friction pins the control doesn't reach"
-        ],
         "stop": [
           [
             null,
@@ -1447,24 +1410,6 @@
           [
             "p103 2433 against p90 4276b"
           ]
-        ],
-        "shiftPressed": [
-          83,
-          84,
-          85,
-          86,
-          87,
-          88,
-          89,
-          90,
-          103,
-          104,
-          105,
-          106,
-          107,
-          108,
-          109,
-          110
         ],
         "collisionStops": [
           [
@@ -1539,59 +1484,59 @@
           },
           {
             "pin": "p84 4276b",
-            "for": "p109 2433"
+            "for": "p109 2433 against p84 4276b"
           },
           {
             "pin": "p85 4276b",
-            "for": "p108 2433"
+            "for": "p108 2433 against p85 4276b"
           },
           {
             "pin": "p86 4276b",
-            "for": "p107 2433"
+            "for": "p107 2433 against p86 4276b"
           },
           {
             "pin": "p87 4276b",
-            "for": "p106 2433"
+            "for": "p106 2433 against p87 4276b"
           },
           {
             "pin": "p88 4276b",
-            "for": "p105 2433"
+            "for": "p105 2433 against p88 4276b"
           },
           {
             "pin": "p89 4276b",
-            "for": "p104 2433"
+            "for": "p104 2433 against p89 4276b"
           },
           {
             "pin": "p90 4276b",
-            "for": "p103 2433"
+            "for": "p103 2433 against p90 4276b"
           },
           {
             "pin": "p103 2433",
-            "for": "p103 2433"
+            "for": "p103 2433 against p90 4276b"
           },
           {
             "pin": "p104 2433",
-            "for": "p104 2433"
+            "for": "p104 2433 against p89 4276b"
           },
           {
             "pin": "p105 2433",
-            "for": "p105 2433"
+            "for": "p105 2433 against p88 4276b"
           },
           {
             "pin": "p106 2433",
-            "for": "p106 2433"
+            "for": "p106 2433 against p87 4276b"
           },
           {
             "pin": "p107 2433",
-            "for": "p107 2433"
+            "for": "p107 2433 against p86 4276b"
           },
           {
             "pin": "p108 2433",
-            "for": "p108 2433"
+            "for": "p108 2433 against p85 4276b"
           },
           {
             "pin": "p109 2433",
-            "for": "p109 2433"
+            "for": "p109 2433 against p84 4276b"
           },
           {
             "pin": "p110 2433",
@@ -1599,7 +1544,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 8.8
+        "seconds": 20.5
       },
       {
         "result": "works",
@@ -1787,7 +1732,7 @@
         "radius": 20,
         "stood": 0,
         "met": 0.5,
-        "swung": 11.5,
+        "swung": 13.4,
         "keptStill": 0
       },
       {
@@ -1798,18 +1743,18 @@
         "apart": 0,
         "stood": 0,
         "met": 0.3,
-        "swung": 15.7,
+        "swung": 14.4,
         "magnets": "p269 2959c01 to p432 2959c01",
         "keptStill": 0
       }
     ],
-    "peak": 683,
+    "peak": 794,
     "replay": {
-      "code": "08b27da9746341b90de272e746fd4343ea834eb2b062a02580a25b09417ae65f",
+      "code": "3db785074f85ae4b7ccf713ae587412da4d830b4648c89624d1c5626b1d34452",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6d2640ea65846e3ea68fe4bf682262260e68b7f280274198145cc74ac438002c"
+      "readings": "231bd376f0467cb09689c98801dd3fc3123e7e14e6a30b1c9d9c9e4d4315d1db"
     }
   }
 }
