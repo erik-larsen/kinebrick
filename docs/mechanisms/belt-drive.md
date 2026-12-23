@@ -4,7 +4,7 @@ A rubber band or belt runs round pulleys. (Drivetrain.)
 
 First appears in 1980, in [858 Auto Engines](https://erik-larsen.github.io/kinebrick/?model=858-Auto%20Engines-2-Cycle%20Engine): Inline engine: as the crankshaft turns, rubber bands from its belt wheels turn the fan and the distributor's axle.
 
-Used in 7 of the 186 surveyed sets, by 12 functions. Kinebrick: 9 works, 3 partly.
+Used in 7 of the 186 surveyed sets, by 12 functions. Kinebrick: 10 works, 2 partly.
 
 ## By decade
 
@@ -33,7 +33,7 @@ Each detail by the set it first appears in.
 
 **1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter)**
 
-- The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (partly)
+- The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (works)
 
 **1989, [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set)**
 
