@@ -638,6 +638,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // in it turns, rather than being fixed to the motor and whatever the motor is built into.
   // Before findConnections, which reads it.
   for (const c of cyls) if (roles[c.part] === 'motor' && c.secs.some((s) => s.shape === 'A')) c.turns = true;
+  // A pneumatic hose's end gives: a bar in it isn't held, as it is in a stiff tube.
+  for (const c of cyls) if (roles[c.part] === 'air hose') c.hose = true;
 
   // 1. Connections. First the connection points that fit (fits.ts).
   const connections = findConnections(cyls, frictionRigid, freed);

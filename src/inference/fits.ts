@@ -69,7 +69,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
       else if (goesInForTechnic(m) && isBar(m) && isClosedTube(f)) {
         // A bar in a tube closed at one end, where no rule above joins the two: it turns, stiffly, like a
-        // hinge. (A pneumatic hose's end takes a nozzle as a stud does, above.)
+        // hinge.
         c = connect(m, f, align);
         if (c) turnsStiffly(c, frictionRigid && !freed.has(c.male));
       }
@@ -201,9 +201,10 @@ function isHollowStud(c: WorldCylinder): boolean {
 }
 
 // A tube of a bar's radius closed at one end, deeper than a hollow stud's hole (4 LDU): a bar goes
-// into it and stays. In a stud's hole it only stands, and that joins nothing here.
+// into it and stays. In a stud's hole it only stands, and that joins nothing here. Nor does a pneumatic
+// hose's end, which gives: held by its hoses' stiff tubes, the 8868's crane could not slew or lift.
 function isClosedTube(c: WorldCylinder): boolean {
-  return isHollowStud(c) && c.secs[0].length > 4;
+  return isHollowStud(c) && c.secs[0].length > 4 && !c.hose;
 }
 
 // A swivel hinge's pin: a thin round peg with a lip at its end (a 1 x 4 swivel hinge plate's
