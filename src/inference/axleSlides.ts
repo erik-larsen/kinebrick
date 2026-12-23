@@ -200,6 +200,8 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
 // plane if the axle turned, so it can't turn; and if it can't slide either, the three hinge lines are
 // a triangle and nothing of it can move. Over more lines than that the linkage moves with the axle
 // still, and says nothing of a slide. And it must have ROOM on its line, or it is a brace.
+// The rod may end in a ball too (the 42105's sails, whose push rod works the jib's boom through a
+// ball joint at its front end): a ball lets the rod slide and turn, and says nothing against it.
 // Its hinges in the holes become slides that turn, for as far as the axle stays in each hole; what
 // it carries stops against the holes as any parts that meet do (see collisions.ts).
 // Returns the bodies made to slide.
@@ -218,14 +220,14 @@ export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connection
   }
   const found: number[] = [];
   for (const [body, own] of byBody) {
-    if (body === 0 || own.some((c) => c.kind !== 'revolute')) continue;
+    if (body === 0 || own.some((c) => c.kind !== 'revolute' && c.kind !== 'ball')) continue;
     const first = own.find((c) => bodyOf[c.male] === body && roles[c.male] === 'axle');
     if (!first) continue;
     const line = wayOf(first);
     const holder = bodyOf[first.female];
     const bearings = own.filter((c) => otherOf(c, body) === holder);
     if (!bearings.every((c) => bodyOf[c.male] === body && roles[c.male] === 'axle' && oneWay(wayOf(c), line) && oneLine(c.from, first.from, line))) continue;
-    const pins = own.filter((c) => !bearings.includes(c));
+    const pins = own.filter((c) => c.kind === 'revolute' && !bearings.includes(c));
     if (!pins.length) continue;
     const across = wayOf(pins[0]);
     if (Math.abs(across.dot(line)) > ONE_WAY || !pins.every((c) => oneWay(wayOf(c), across) && oneLine(c.from, pins[0].from, across))) continue;
