@@ -116,7 +116,10 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
     const touch = cb.clone().addScaledVector(toward, b.radius);
     const height = new Vector3().subVectors(touch, ca).dot(axisA);
     const out = new Vector3().subVectors(touch, ca).addScaledVector(axisA, -height).normalize();
-    const pitchPoint = ca.clone().addScaledVector(axisA, height).addScaledVector(out, a.radius);
+    // Where the spur gear's axle doesn't point at the crown gear's, its teeth's speed is only partly
+    // round the crown's axis, by the cosine of the angle between: the crown's is taken as much nearer
+    // its axis, so that the ratio stays the teeth's (the 8825's tail rotor, joined by hand).
+    const pitchPoint = ca.clone().addScaledVector(axisA, height).addScaledVector(out, a.radius * Math.abs(out.dot(axisB)));
     const across = new Vector3().crossVectors(axisA, out).normalize();
     return { a, b, pitchPoint, across };
   }
