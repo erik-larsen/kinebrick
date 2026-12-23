@@ -199,8 +199,14 @@
           "multi-axle-steering"
         ],
         "source": "book: pages 334-335 (G, H, I); pages 91-92 (the three positions); step 88 (page 58); inferred: which part is the knob",
-        "control": "p250 6628",
-        "note": "check with the steering knob: in each mode, turning the knob should turn the rear hubs p145 and p148 42054 - 23801 opposite, not at all, or alongside the front hubs p480 and p484"
+        "control": "p1345 42054 - 18575",
+        "note": "worked by the steering knob in the mode the file is drawn in: the rear hubs p145 and p148 must turn as well as the front hubs p480 and p484. In each mode, turning the knob should turn the rear hubs opposite, not at all, or alongside the front hubs; the selector is the red knob p250 6628 on its lever p244 32062",
+        "moves": [
+          "p145 42054 - 23801",
+          "p148 42054 - 23801",
+          "p480 42054 - 23801",
+          "p484 42054 - 23801"
+        ]
       },
       {
         "does": "The four wheels roll freely; there is no drive to them.",
@@ -231,13 +237,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "7fc6122fe",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 261,
+    "date": "2026-12-22",
+    "seconds": 209,
     "counts": {
-      "works": 11,
-      "partly": 3
+      "works": 10,
+      "partly": 4
     },
     "loose": [
       "p592 44294",
@@ -252,6 +258,20 @@
       "p1974 92947",
       "p1975 92947",
       "p1976 92947"
+    ],
+    "standing": [
+      {
+        "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+        "ground": [
+          "p1443 42054 - 23798",
+          "p1449 42054 - 23798",
+          "p1455 42054 - 23798",
+          "p1461 42054 - 23798"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -314,7 +334,7 @@
             ]
           ]
         ],
-        "seconds": 6.8
+        "seconds": 4.4
       },
       {
         "result": "partly",
@@ -362,7 +382,7 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 3
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -384,7 +404,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              1.55e-69
+              0
             ]
           }
         ],
@@ -433,7 +453,7 @@
             1.44
           ]
         ],
-        "seconds": 15.9
+        "seconds": 9.3
       },
       {
         "result": "works",
@@ -455,7 +475,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              8.4e-50
+              0
             ]
           }
         ],
@@ -483,7 +503,7 @@
             ]
           ]
         ],
-        "seconds": 108.2
+        "seconds": 104.6
       },
       {
         "result": "works",
@@ -529,7 +549,7 @@
             ]
           ]
         ],
-        "seconds": 26.7
+        "seconds": 19.7
       },
       {
         "result": "works",
@@ -571,7 +591,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -585,15 +605,15 @@
           {
             "p1943 4716": [
               1,
-              3.91e-13
+              1.52e-13
             ],
             "p1924 3648b": [
               0.0417,
-              9.99e-15
+              9.19e-14
             ],
             "p1929 32348": [
               0.0417,
-              1.43e-13
+              1.35e-13
             ],
             "p1933 32348": [
               0.0417,
@@ -625,7 +645,7 @@
             ]
           ]
         ],
-        "seconds": 4
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -691,7 +711,7 @@
             0.4
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -771,7 +791,7 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 18
+        "seconds": 12.2
       },
       {
         "result": "works",
@@ -918,7 +938,7 @@
             "for": "p1776 32524"
           }
         ],
-        "seconds": 31
+        "seconds": 21.7
       },
       {
         "result": "partly",
@@ -1015,18 +1035,41 @@
             0.07
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.7
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0,
+            -0.07
           ]
         ],
+        "still": [
+          "p145 42054 - 23801",
+          "p148 42054 - 23801",
+          "p480 42054 - 23801",
+          "p484 42054 - 23801"
+        ],
         "rates": [
-          {}
+          {
+            "p145 42054 - 23801": [
+              0,
+              0
+            ],
+            "p148 42054 - 23801": [
+              0,
+              0
+            ],
+            "p480 42054 - 23801": [
+              0,
+              0
+            ],
+            "p484 42054 - 23801": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -1052,7 +1095,36 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "part-fixed",
+        "detail": "p145 42054 - 23801",
+        "collisionStops": [
+          [
+            0,
+            1,
+            702,
+            1354,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            302,
+            1354,
+            0.07,
+            0.07
+          ]
+        ],
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -1170,7 +1242,7 @@
           [],
           []
         ],
-        "seconds": 32.8
+        "seconds": 23.4
       },
       {
         "result": "partly",
@@ -1237,17 +1309,17 @@
               0.04
             ]
           ],
-          "seconds": 1.5
+          "seconds": 1.1
         }
       }
     ],
-    "peak": 1471,
+    "peak": 1692,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "a91a7cd71c903db9cd69b20cb25f85b4a11f027b7078931d042dc8940cddc22c",
       "plan": "one",
-      "readings": "0506ad9f22f7c537e2dd19064bc0af33d61275ebf0096ed9d42029c282bf8548"
+      "readings": "ce3874ad4206659c1da6c710139f80a7f4910d2401caf34062471f1f386591c3"
     }
   }
 }

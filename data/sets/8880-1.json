@@ -146,7 +146,15 @@
           "p121 2738"
         ],
         "lifted": true,
-        "note": "lifted: the text has the wheel or arm moved (\"lets the wheel rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "lifted: the text has the wheel or arm moved (\"lets the wheel rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "moves": [
+          "p1408 2997",
+          "p657 2909 against p658 2910",
+          "p659 2909 against p660 2910",
+          "p1402 2997",
+          "p645 2909 against p646 2910",
+          "p647 2909 against p648 2910"
+        ]
       },
       {
         "does": "The rear wheels have the same independent suspension as the front ones.",
@@ -159,7 +167,15 @@
           "p129 2738"
         ],
         "lifted": true,
-        "note": "lifted, as function 7, its front twin: the text has the wheel move against the car, so it is worked with the model held in the hand. Standing on its wheels, the whole car tilts when a rear arm is pushed"
+        "note": "lifted, as function 7, its front twin: the text has the wheel move against the car, so it is worked with the model held in the hand. Standing on its wheels, the whole car tilts when a rear arm is pushed",
+        "moves": [
+          "p1406 2997",
+          "p653 2909 against p654 2910",
+          "p655 2909 against p656 2910",
+          "p1404 2997",
+          "p649 2909 against p650 2910",
+          "p651 2909 against p652 2910"
+        ]
       },
       {
         "does": "The shock absorbers' springs hold the car up and spring back.",
@@ -184,9 +200,7 @@
           "p650 2910 against p649 2909",
           "p652 2910 against p651 2909"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each wheel, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone",
-        "note": "pushed out, the two arms on the left do not come back by their springs, 8.8 LDU off at the hub; the two on the right do. It was so before the half shafts followed the wheels, and showed less (2.2 LDU), because the arms could not move so far: the springs' settling finds no exact motion there (December 2026, the solver owner's to mend)"
+        "springBack": true
       },
       {
         "does": "The whole rear body, from the roof back to the tail, lifts as one hatch on two axles behind the cockpit, showing the V8.",
@@ -254,17 +268,31 @@
     ]
   },
   "generated": {
-    "commit": "c1075c766",
+    "commit": "f34cf46dc",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 144,
+    "seconds": 131,
     "counts": {
       "works": 8,
       "no": 2,
-      "skipped": 2,
-      "partly": 1
+      "partly": 2,
+      "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "models/8880-Super Car.mpd",
+        "ground": [
+          "p1402 2997",
+          "p1404 2997",
+          "p1406 2997",
+          "p1408 2997"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -290,19 +318,19 @@
           {
             "p14 6573": [
               1.5,
-              2.54e-14
+              8.78e-15
             ],
             "p302 6573": [
               1,
-              1.42e-13
+              1.4e-13
             ],
             "p320 6573": [
               1,
-              4.64e-13
+              4.25e-13
             ],
             "p750 2853": [
               0,
-              3.74e-29
+              2.72e-28
             ],
             "p894 2741": [
               0,
@@ -312,19 +340,19 @@
           {
             "p14 6573": [
               1.5,
-              1.42e-14
+              4.79e-14
             ],
             "p302 6573": [
               1,
-              1.39e-13
+              2.65e-13
             ],
             "p320 6573": [
               1,
-              4.55e-13
+              2.05e-13
             ],
             "p750 2853": [
               0,
-              1.51e-28
+              8.76e-29
             ],
             "p894 2741": [
               0,
@@ -334,19 +362,19 @@
           {
             "p14 6573": [
               1.5,
-              7.89e-14
+              4.74e-14
             ],
             "p302 6573": [
               1,
-              1.04e-13
+              5.68e-14
             ],
             "p320 6573": [
               1,
-              4.23e-13
+              3.97e-13
             ],
             "p750 2853": [
               0,
-              1.1e-28
+              1.33e-28
             ],
             "p894 2741": [
               0,
@@ -356,19 +384,19 @@
           {
             "p14 6573": [
               1.5,
-              4.32e-14
+              1.4e-14
             ],
             "p302 6573": [
               1,
-              8.36e-14
+              1.22e-13
             ],
             "p320 6573": [
               1,
-              3.18e-13
+              3.72e-13
             ],
             "p750 2853": [
               0,
-              1.2e-28
+              7.25e-29
             ],
             "p894 2741": [
               0,
@@ -482,7 +510,7 @@
             "p320 6573"
           ]
         ],
-        "seconds": 39.4
+        "seconds": 28.7
       },
       {
         "result": "works",
@@ -508,7 +536,7 @@
           {
             "p750 2853": [
               2.25,
-              3e-13
+              1.73e-13
             ],
             "p753 2852": [
               0.381,
@@ -526,7 +554,7 @@
           {
             "p750 2853": [
               2.25,
-              1.78e-13
+              1.34e-13
             ],
             "p753 2852": [
               0.381,
@@ -544,7 +572,7 @@
           {
             "p750 2853": [
               2.25,
-              1.85e-13
+              1.18e-13
             ],
             "p753 2852": [
               0.369,
@@ -562,7 +590,7 @@
           {
             "p750 2853": [
               2.25,
-              3.01e-13
+              3.41e-13
             ],
             "p753 2852": [
               0.369,
@@ -706,7 +734,7 @@
             "p771 2851"
           ]
         ],
-        "seconds": 52.6
+        "seconds": 37.9
       },
       {
         "result": "no",
@@ -762,7 +790,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 6539",
-        "seconds": 2.9
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -776,15 +804,15 @@
           {
             "p429 6540b": [
               0.152,
-              3.42e-12
+              3.49e-12
             ],
             "p438 6540b": [
               0.139,
-              2.09e-12
+              2.05e-12
             ],
             "p432 6540b": [
               0.0702,
-              1.29e-11
+              1.27e-11
             ],
             "p435 6540b": [
               0.0732,
@@ -828,7 +856,7 @@
             ]
           ]
         ],
-        "seconds": 8.9
+        "seconds": 8.7
       },
       {
         "result": "works",
@@ -842,15 +870,15 @@
           {
             "p429 6540b": [
               0.152,
-              3.46e-12
+              3.45e-12
             ],
             "p438 6540b": [
               0.139,
-              2.02e-12
+              2.11e-12
             ],
             "p894 2741": [
               1,
-              3.12e-13
+              2.21e-13
             ],
             "p750 2853": [
               0,
@@ -887,7 +915,7 @@
             ]
           ]
         ],
-        "seconds": 8.2
+        "seconds": 8.3
       },
       {
         "result": "works",
@@ -909,7 +937,7 @@
             ],
             "p744 3706": [
               1,
-              1.89e-14
+              3.18e-13
             ],
             "p429 6540b": [
               0,
@@ -966,7 +994,7 @@
             1.2
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -981,8 +1009,58 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p1408 2997": [
+              0.0279,
+              110
+            ],
+            "p657 2909 against p658 2910": [
+              0,
+              56.9
+            ],
+            "p659 2909 against p660 2910": [
+              0,
+              56.9
+            ],
+            "p1402 2997": [
+              0.00235,
+              0.00465
+            ],
+            "p645 2909 against p646 2910": [
+              0,
+              0.000811
+            ],
+            "p647 2909 against p648 2910": [
+              0,
+              0.000811
+            ]
+          },
+          {
+            "p1408 2997": [
+              0.000073,
+              0.00299
+            ],
+            "p657 2909 against p658 2910": [
+              0,
+              0
+            ],
+            "p659 2909 against p660 2910": [
+              0,
+              0
+            ],
+            "p1402 2997": [
+              0.0244,
+              110
+            ],
+            "p645 2909 against p646 2910": [
+              0,
+              56.9
+            ],
+            "p647 2909 against p648 2910": [
+              0,
+              56.9
+            ]
+          }
         ],
         "back": [
           [
@@ -1039,8 +1117,16 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p1408 2997",
+            "p657 2909 against p658 2910",
+            "p659 2909 against p660 2910"
+          ],
+          [
+            "p1402 2997",
+            "p645 2909 against p646 2910",
+            "p647 2909 against p648 2910"
+          ]
         ],
         "collisionStops": [
           [
@@ -1076,23 +1162,73 @@
             0.08
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2.2
       },
       {
         "result": "works",
         "turned": [
           [
-            0.09,
+            0.07,
             -0.08
           ],
           [
-            0.09,
+            0.07,
             -0.08
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p1406 2997": [
+              0.0395,
+              110
+            ],
+            "p653 2909 against p654 2910": [
+              0,
+              56.9
+            ],
+            "p655 2909 against p656 2910": [
+              0,
+              56.9
+            ],
+            "p1404 2997": [
+              0.000836,
+              0.0133
+            ],
+            "p649 2909 against p650 2910": [
+              0,
+              0.0000451
+            ],
+            "p651 2909 against p652 2910": [
+              0,
+              0.0000451
+            ]
+          },
+          {
+            "p1406 2997": [
+              0.00003,
+              0.00123
+            ],
+            "p653 2909 against p654 2910": [
+              0,
+              0
+            ],
+            "p655 2909 against p656 2910": [
+              0,
+              0
+            ],
+            "p1404 2997": [
+              0.0398,
+              110
+            ],
+            "p649 2909 against p650 2910": [
+              0,
+              56.9
+            ],
+            "p651 2909 against p652 2910": [
+              0,
+              56.9
+            ]
+          }
         ],
         "back": [
           [
@@ -1149,8 +1285,16 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p1406 2997",
+            "p653 2909 against p654 2910",
+            "p655 2909 against p656 2910"
+          ],
+          [
+            "p1404 2997",
+            "p649 2909 against p650 2910",
+            "p651 2909 against p652 2910"
+          ]
         ],
         "collisionStops": [
           [
@@ -1158,8 +1302,8 @@
             1,
             113,
             353,
-            0.09,
-            0.09
+            0.07,
+            0.07
           ],
           [
             0,
@@ -1174,8 +1318,8 @@
             1,
             129,
             350,
-            0.09,
-            0.09
+            0.07,
+            0.07
           ],
           [
             1,
@@ -1189,8 +1333,79 @@
         "seconds": 2.4
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "turned": [
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            4,
+            0
+          ]
+        ],
+        "springs": {
+          "p658 2910 against p657 2909": 0.11,
+          "p660 2910 against p659 2909": 0.11,
+          "p646 2910 against p645 2909": 0.11,
+          "p648 2910 against p647 2909": 0.11,
+          "p654 2910 against p653 2909": 0.11,
+          "p656 2910 against p655 2909": 0.11,
+          "p650 2910 against p649 2909": 0.11,
+          "p652 2910 against p651 2909": 0.11
+        },
+        "settled": 28,
+        "returnOpens": 0.000033,
+        "back": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p658 2910 against p657 2909, p660 2910 against p659 2909, p646 2910 against p645 2909, p648 2910 against p647 2909, p654 2910 against p653 2909, p656 2910 against p655 2909, p650 2910 against p649 2909, p652 2910 against p651 2909 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p658 2910 against p657 2909",
+        "seconds": 5
       },
       {
         "result": "no",
@@ -1265,7 +1480,7 @@
             "for": "p1238 3702"
           }
         ],
-        "seconds": 17.1
+        "seconds": 19.5
       },
       {
         "result": "skipped",
@@ -1282,11 +1497,11 @@
           "turned": [
             [
               0,
-              -0.12
+              -0.1
             ],
             [
               0,
-              -0.12
+              -0.1
             ]
           ],
           "rates": [
@@ -1366,8 +1581,8 @@
               -1,
               1093,
               1097,
-              0.13,
-              0.12
+              0.1,
+              0.1
             ],
             [
               1,
@@ -1382,8 +1597,8 @@
               -1,
               1127,
               1131,
-              0.13,
-              0.12
+              0.1,
+              0.1
             ]
           ],
           "freedFor": [
@@ -1420,7 +1635,7 @@
               "for": "p1126 3031"
             }
           ],
-          "seconds": 3.9
+          "seconds": 7.6
         }
       },
       {
@@ -1481,16 +1696,16 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 5.4
       }
     ],
-    "peak": 900,
+    "peak": 893,
     "replay": {
-      "code": "7fb1974b0ef46b0f28456e7c92937866cb434b615ecaa08ad277ed08a11860b5",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "593e88161686636481d0d96d66674e79853a40521cb49a318cd593179dc3d962",
       "plan": "one",
-      "readings": "441bae83fc874d37ff2e0f620f9e7998e27fe412013fe13e84143f4eeb17efc8"
+      "readings": "6d21a25cfb247dc6e4bb4cbfbd4546b38ce7ef29aeb7c78795b773e733655604"
     }
   }
 }

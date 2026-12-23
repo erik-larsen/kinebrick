@@ -691,6 +691,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
+| [42114-1](#42114-1-torque-limiter-placed) | torque-limiter-placed | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-21 |
 
 ### 850-1: handwheel-down
 
@@ -4121,5 +4122,17 @@ In `42114 - cabin.ldr`, the line
 ```
 
 is read with its part at 0 -20 -210.
+
+### 42114-1: torque-limiter-placed
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The file defines the submodel 42114 - torquelim.ldr (line 554: a slip clutch in two halves on a yellow axle 3, a red connector, two red pins, a black pin and a yellow bent beam) but places it nowhere. The booklet builds it in steps 44 to 48 (page 33, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6332383.pdf#page=33) and puts it on the gearbox in step 49 (page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6332383.pdf#page=34), at its lower front corner; the main file goes from step 43 to step 50 (its lines 124 and 125) with nothing between. The place, from the parts already there: the white half's axle hole takes the front end of the gearbox's lowest middle axle (x 0, y 20, ending at z -170), and the red pin on the beam's upright fills the holes at x 40, y -20 of the two beams there (their front face at z -210). Each of the two gives the same place, 0 20 -220. Not used to find it, and right as well: the limiter's two front pins then fill two holes of the next module's frame, at x -40, y 20 and x 40, y -20. None of its eight parts is loose. With it, the check of the set's seven functions gives the same verdicts.
+
+Added to the main model:
+
+```
+1 16 0 20 -220 0 0 -1 0 1 0 1 0 0 42114 - torquelim.ldr
+```
 
 <!-- errata: end -->

@@ -164,10 +164,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "0d12e383b",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 28,
+    "date": "2026-12-22",
+    "seconds": 15,
     "counts": {
       "partly": 1,
       "works": 5,
@@ -230,6 +230,19 @@
       "p634 2705",
       "p635 2700",
       "p636 2702"
+    ],
+    "standing": [
+      {
+        "model": "omr/8257-1 Cyber Strikers.mpd",
+        "ground": [
+          "p25 6579",
+          "p43 6579",
+          "p45 6579"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -480,7 +493,7 @@
             0.07
           ]
         ],
-        "seconds": 4
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -493,7 +506,7 @@
         "rates": [
           {
             "p323 32133 against p550 32018": [
-              0.394,
+              0.393,
               492
             ],
             "p567 32065 against p550 32018": [
@@ -550,7 +563,7 @@
             1.35
           ]
         ],
-        "seconds": 4.3
+        "seconds": 2.1
       },
       {
         "result": "no",
@@ -628,7 +641,7 @@
             0
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1
       },
       {
         "result": "works",
@@ -698,7 +711,7 @@
             0.1
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -790,7 +803,7 @@
           [],
           []
         ],
-        "seconds": 9.9
+        "seconds": 5.5
       },
       {
         "result": "works",
@@ -803,8 +816,8 @@
         "rates": [
           {
             "p67 32133 against p112 32018": [
-              0.391,
-              492
+              0.389,
+              491
             ],
             "p129 32065 against p112 32018": [
               1.14,
@@ -812,7 +825,7 @@
             ],
             "p156 6629 against p112 32018": [
               0,
-              3.42e-14
+              0
             ],
             "p166 32065 against p112 32018": [
               0,
@@ -860,7 +873,7 @@
             1.35
           ]
         ],
-        "seconds": 4
+        "seconds": 2.1
       },
       {
         "result": "no",
@@ -914,36 +927,31 @@
             ]
           ]
         ],
+        "why": [
+          "p184 2698 against p112 32018 is held by friction pins the control doesn't reach: with p46 2780, p50 2780, p126 6558 freed it is loose, and the control leaves it still"
+        ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "pushed": [
-          true
-        ],
-        "freed": 3,
         "judged": [
           0
         ],
         "cause": "loose-part",
         "detail": "p184 2698",
-        "freedFor": [
-          {
-            "pin": "p46 2780",
-            "for": "p184 2698 against p112 32018"
-          },
-          {
-            "pin": "p50 2780",
-            "for": "p184 2698 against p112 32018"
-          },
-          {
-            "pin": "p126 6558",
-            "for": "p184 2698 against p112 32018"
-          }
+        "collisionStops": [
+          [
+            0,
+            -1,
+            87,
+            100,
+            0,
+            0
+          ]
         ],
-        "seconds": 1.8
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -1005,7 +1013,7 @@
             0.1
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -1016,13 +1024,13 @@
         "seconds": 0
       }
     ],
-    "peak": 685,
+    "peak": 651,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f0478de2c9e2520fd4e915e95358968d879333740cdcbfd16805f6d00cd3cf9b"
+      "readings": "65ffaeece12004155573448fbf3bc6e9d8287a0b4d3d43bec362c809076c4099"
     }
   }
 }

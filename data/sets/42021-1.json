@@ -69,8 +69,7 @@
           "p158 4254 against p159 4255",
           "p160 4254 against p161 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two skis' suspension arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "Each ski pivots on its mount, so its tip can tilt up and down over bumps.",
@@ -116,17 +115,23 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "ba08cb32e",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 4,
+    "date": "2026-12-22",
+    "seconds": 2,
     "counts": {
       "no": 2,
-      "partly": 1,
-      "skipped": 1,
+      "partly": 2,
       "works": 2
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42021-1 Snowmobile.mpd",
+        "ground": [],
+        "tipped": []
+      }
+    ],
     "functions": [
       {
         "result": "no",
@@ -226,7 +231,7 @@
             0
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
         "result": "partly",
@@ -255,7 +260,7 @@
             ],
             "p13 15460": [
               0.0509,
-              2.02e-13
+              1.96e-13
             ]
           },
           {
@@ -265,7 +270,7 @@
             ],
             "p12 15460": [
               0.0509,
-              4.4e-14
+              1.04e-13
             ],
             "p13 15460": [
               0.0719,
@@ -350,11 +355,72 @@
         ],
         "cause": "not-driven",
         "detail": "p11 15459 against p8 15459",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p158 4254 against p159 4255": 0,
+          "p160 4254 against p161 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p158 4254 against p159 4255",
+            "opening": 0,
+            "joint": "p9 15459 and p21 15461"
+          },
+          {
+            "shock": "p160 4254 against p161 4255",
+            "opening": 0,
+            "joint": "p8 15459 and p18 15461"
+          }
+        ],
+        "why": [
+          "p158 4254 against p159 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p9 15459 and p21 15461",
+          "p160 4254 against p161 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p8 15459 and p18 15461"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p158 4254 against p159 4255",
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -464,7 +530,7 @@
             0.47
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -582,7 +648,7 @@
           [],
           []
         ],
-        "seconds": 0.9
+        "seconds": 0.5
       },
       {
         "result": "no",
@@ -598,16 +664,16 @@
         ],
         "cause": "rigid-moves",
         "detail": "p51 32009",
-        "seconds": 0.6
+        "seconds": 0.2
       }
     ],
-    "peak": 336,
+    "peak": 360,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "9efdbbc993847d5e9100b894ba4d48a948dd8dcd32b35e2fec375a898d7ec026"
+      "readings": "0b64fd871400dbfcc6e52878e0652466d7604f93e9ef625e9ebebeba8f89af5c"
     }
   }
 }

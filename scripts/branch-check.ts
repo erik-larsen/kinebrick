@@ -15,7 +15,8 @@
 //   npx tsx scripts/branch-check.ts compare <commit>
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
 //       Markdown, how many are the same to the last digit, each one whose result differs, and each
-//       one that has the same result with other details, the largest difference first (at most 40).
+//       one that has the same result with other details, the largest difference first (at most 40). It
+//       names each model that stands on the ground otherwise than it did (see standing.ts), too.
 //       It judges nothing: npm run ratchet says what got worse.
 
 import { execFileSync } from 'node:child_process';
@@ -24,6 +25,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keptFileName } from '../src/collisions.ts';
 import { setOfFile } from '../src/errata.ts';
+import { standsOtherwise } from './standing.ts';
 
 const SETS_DIR = 'data/sets';
 // What a record holds of the run and not of the model: these differ from run to run.
@@ -231,6 +233,9 @@ function printStored(folder: string, sets: string[]) {
 
 function printCompared(commit: string) {
   let same = 0;
+  let standSame = 0;
+  const unrecorded: string[] = []; // sets whose record there doesn't say how its models stand
+  const standings: string[] = [];
   const details: Detail[] = [];
   const others: string[] = [];
   for (const file of setFiles()) {
@@ -243,6 +248,13 @@ function printCompared(commit: string) {
       continue;
     }
     const [is, old] = [now.generated?.functions ?? [], was.generated?.functions ?? []];
+    const [stands, stood] = [now.generated?.standing, was.generated?.standing];
+    if (!stands || !stood) unrecorded.push(now.set);
+    else {
+      const rows = standsOtherwise(now.set, stood, stands);
+      if (rows.length) standings.push(...rows);
+      else standSame++;
+    }
     for (let i = 0; i < Math.max(is.length, old.length); i++) {
       const far = apart(is[i], old[i]);
       if (is[i]?.result !== old[i]?.result) others.push(`| ${now.set} | ${i + 1} | ${old[i]?.result ?? 'not there'} | ${is[i]?.result ?? 'not there'} |`);
@@ -252,6 +264,8 @@ function printCompared(commit: string) {
   }
   console.log(`Against ${commit.slice(0, 9)}: ${same} functions are the same to the last digit, ${details.length} have the same result with other details, and ${others.length} differ in result.`);
   if (others.length) console.log(`\n| Set | Function | Before | Now |\n| --- | --- | --- | --- |\n${others.join('\n')}`);
+  console.log(`\nHow the models stand on the ground: ${standSame} sets as before, ${standings.length} models otherwise${unrecorded.length ? `, and ${unrecorded.length} sets with nothing to compare, as a record of either time doesn't say` : ''}.`);
+  if (standings.length) console.log(`\n| Set | Model | Before | Now |\n| --- | --- | --- | --- |\n${standings.join('\n')}`);
   if (details.length) console.log(`\nThe same result with other details:\n\n${detailTable(details, MOST_DETAILS)}`);
 }
 

@@ -2,7 +2,8 @@
 
 import { Vector3 } from 'three';
 import { linkKind, type PlacedPart } from '../ldr.ts';
-import type { Joint, Loop, Tread } from '../mechanism.ts';
+import type { Joint, Loop, LoopWheel, Tread } from '../mechanism.ts';
+import { movedWith } from './exactPoints.ts';
 import { stepsFromFrame } from './loops.ts';
 import type { WorldCylinder } from './shared.ts';
 
@@ -29,8 +30,13 @@ import type { WorldCylinder } from './shared.ts';
 // dipped its nose under the ground when steered. Each end is carried by what holds the path's
 // round part nearest it (a wheel's mount, an idler's), and rolls as the track's wheel drives the
 // run (see Tread.roll).
+//
+// A wheel's middle goes with the part its axle was read from to where that is exactly (see
+// measureExactly), not with the track's links, whose first stands for the track as `part`. The wheels of
+// a track placed link by link are on their axles already (see findLoops).
 export function trackTreads(loops: Loop[], parts: PlacedPart[] = [], joints: Joint[] = []): Tread[] {
   const steps = stepsFromFrame(joints);
+  const onAxle = (loop: Loop, w: LoopWheel, at: Vector3) => (loop.path.byHand ? at.clone() : movedWith(parts[joints[w.joint]?.read?.part ?? -1], at));
   return loops.flatMap((loop, track) => {
     if (loop.depth === null) return [];
     const pins = loop.links.flatMap((i) => {
@@ -43,9 +49,9 @@ export function trackTreads(loops: Loop[], parts: PlacedPart[] = [], joints: Joi
       const point = loop.path.points[w.point];
       const run = runBelow(pins, point.center, point.axis, pitch);
       const reach = run !== null && Math.abs(run - point.radius) < pitch / 2 ? run : point.radius;
-      return { part: loop.links[0], body: w.body, center: point.center.clone(), axis: point.axis.clone(), radius: reach + loop.depth!, track, rollRadius: point.radius };
+      return { part: loop.links[0], body: w.body, center: onAxle(loop, w, point.center), axis: point.axis.clone(), radius: reach + loop.depth!, track, rollRadius: point.radius };
     });
-    return [...wheels, ...runEnds(loop, pins, joints, steps).map((end) => ({ ...end, part: loop.links[0], track }))];
+    return [...wheels, ...runEnds(loop, pins, joints, steps).map((end) => ({ ...end, part: loop.links[0], track, roll: { ...end.roll!, center: onAxle(loop, loop.wheels[0], end.roll!.center) } }))];
   });
 }
 
