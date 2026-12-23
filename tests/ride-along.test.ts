@@ -60,3 +60,26 @@ describe('loose parts riding along', () => {
     expect(ws.find((w) => w.male === 4 || w.male === 3)).toMatchObject({ female: 5 });
   });
 });
+
+describe('a group that nothing joins to the main model', () => {
+  // The main model is part 0. The group is parts 1 to 6 in a row beyond it, joined to each other, its
+  // nearest part 1 at x 10. No part has a submodel: the group is known by its connections alone.
+  const xs = [0, 10, 20, 30, 40, 50, 60];
+  const parts = xs.map((x) => part(x));
+  const cyls = xs.map((x, i) => point(i, x));
+  const joined = [1, 2, 3, 4, 5].map((i) => ({ male: i, female: i + 1, kind: 'revolute' as const, from: new Vector3(), to: new Vector3() }));
+  const heldBy = (bodyOf: number[]) => rideAlong(parts, cyls, joined, [1, 2, 3, 4, 5, 6], undefined, [], null, bodyOf)[0];
+
+  it('is held by its largest body, not by the smaller one that lies nearest', () => {
+    // Parts 1 and 2 are a wheel, parts 3 to 6 the frame it turns in.
+    expect(heldBy([0, 1, 1, 2, 2, 2, 2])).toMatchObject({ male: 3, female: 0 });
+  });
+
+  it('is held by the part that lies nearest where that is a body by itself: the group turns on it', () => {
+    expect(heldBy([0, 1, 2, 2, 2, 2, 2])).toMatchObject({ male: 1, female: 0 });
+  });
+
+  it('is held by the nearest part where its body is as large as any', () => {
+    expect(heldBy([0, 1, 1, 1, 2, 2, 2])).toMatchObject({ male: 1, female: 0 });
+  });
+});
