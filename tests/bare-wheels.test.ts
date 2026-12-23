@@ -17,14 +17,14 @@ describe('one-piece wheels roll on the ground; round parts that are not wheels d
     ['64711.dat', 77], // Wheel 20 x 64 with Spikes (the 42071's compactor wheels)
     ['32193.dat', 26], // Wheel 14 x 21 Solid Rubber (the 8209)
     ['4288.dat', 25], // Wheel 13 x 20 Solid Rubber (the 8217)
+    ['2815.dat', 38], // Technic Wedge Belt Wheel Tyre, in the groove of a 4185 (the 42120's hidden wheels, the 8202's)
   ])('%s is a tread of radius %d', (part, radius) => {
     expect(treadsOf(part)).toEqual([{ part: 0, radius }]);
   });
 
   it.each([
     ['3649.dat'], // Technic Gear 40 Tooth
-    ['4185.dat'], // Technic Wedge Belt Wheel
-    ['2815.dat'], // Technic Wedge Belt Wheel Tyre, drawn on 4185 (the 8202)
+    ['4185.dat'], // Technic Wedge Belt Wheel: a pulley without its tyre
     ['3482.dat'], // Wheel Rim 8 x 17.5: a tyre's seat, not a tread
   ])('%s is no tread', (part) => {
     expect(treadsOf(part)).toEqual([]);

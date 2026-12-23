@@ -2941,7 +2941,16 @@ export class Kinematics {
     if ([...driven].some((b) => b !== grabbed && steering.has(b))) return [];
     if (!withInput && Kinematics.steeringBodiesHeld === 'noInput' && this.steeringInput(grabbed).length > 0) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
-    return [...steering].filter((b) => !tyred.has(b) && this.parentJoint[b] >= 0);
+    const rolled = this.rolledBodies();
+    // Nor one that hangs in the tree on a body the roll turns: held against it, it would hold the roll, or go
+    // round with it (the 42120's fan housings, on the upright shafts that spin the fans). What links it to the
+    // rest of the steering keeps it.
+    return [...steering].filter((b) => !tyred.has(b) && !rolled.has(b) && this.parentJoint[b] >= 0 && !rolled.has(this.parentLink(b)!.parent));
+  }
+
+  // What turns with a wheel on the ground, through gears: what a roll must turn, so nothing to hold in one.
+  private rolledBodies(): Set<number> {
+    return new Set(this.contactTreads.flatMap((i) => [...this.gearedTo(this.mech.treads[i].body, true)]));
   }
 
   // And the steering bodies, where the input held does not hold them: the roll found with it held still
@@ -2979,7 +2988,12 @@ export class Kinematics {
     const driven = this.gearedTo(grabbed, true);
     if (this.worksSteering(grabbed, steering)) return [];
     const tyred = new Set(this.mech.treads.map((t) => t.body));
-    const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b);
+    // Nor what a wheel on the ground turns as the model rolls: held, the model couldn't roll. The 42120
+    // Rescue Hovercraft's fans stand on the pivots its steering turns, and the hidden wheels under its hull
+    // spin them: with that drive held, a front wheel could only turn by steering, on play, and ended 93
+    // degrees out.
+    const rolled = this.rolledBodies();
+    const out = (b: number) => b === grabbed || steering.has(b) || tyred.has(b) || this.frames.includes(b) || b === 0 || driven.has(b) || rolled.has(b);
     const seeds = new Set(steering);
     for (const j of this.mech.joints) {
       if (steering.has(j.bodyA) && !out(j.bodyB)) seeds.add(j.bodyB);
@@ -4449,7 +4463,7 @@ export class Kinematics {
     // round on them, its drive train held, where rolling straight would turn it. Without the twist, the 42094
     // Tracked Loader's sprocket drag held its other track's road wheel axle (p1204), which turns as that track
     // rolls, and so turned on the spot about that track.
-    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 8);
+    const first = this.leastTiers(joint, turning, rateOf, size, basis).slice(0, 9);
     const z = leastTurning(zs, rate, [...first, tier, { cost: size, joints: true }]);
     if (!z) return [];
     const c = Math.abs(rate(z));
@@ -9649,6 +9663,12 @@ export class Kinematics {
       const mean = speeds.reduce((a, b) => a + b, 0) / speeds.length;
       return speeds.map((v) => v - mean);
     });
+    // Two gears in mesh keep their distance, as their teeth do: pressed together they stop, and nothing else
+    // here costs what parts them. The 8202 Bungee Chopper's idler, on an arm free to swing between two gears,
+    // rolled round the one a wheel turned, its arm swinging into the frame, as that turned the arm a little
+    // rather than the idler all the way.
+    const partings = this.partingRows(basis);
+    const parting = (z: number[]) => partings.map((row) => dot(row, z));
     // First, every other model in the file kept where it stands: one the drag isn't joined to doesn't move
     // with it (each frame is a model of its own, see frames). Measured against the frame, as the tiers
     // below are, a model rolled along with the dragged one at no cost: the 42062 Container Yard's second
@@ -9656,8 +9676,47 @@ export class Kinematics {
     const ownFrame = joint < 0 ? -1 : this.frameOf[this.mech.joints[joint].bodyA];
     const others = this.frames.filter((f) => f !== ownFrame);
     const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
-    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
+
+  // For each two spur gears in mesh whose middles can come apart, how fast they do, as a row in the tree
+  // basis's coordinates. See leastTiers' parting.
+  private partingRows(basis: number[][]): number[][] {
+    const n = 6 * this.bodyCount;
+    // Up the tree from a gear's body, the bodies its middle stands still on: each joint about its own axis.
+    const stillOn = (gear: { body: number; center: Vector3 }) => {
+      const on = [gear.body];
+      for (let link = this.parentLink(gear.body); link; link = this.parentLink(link.parent)) {
+        const j = this.mech.joints[link.joint];
+        const off = gear.center.clone().sub(j.from);
+        const d = axisOf(j.from, j.to);
+        if (j.kind !== 'revolute' || off.addScaledVector(d, -off.dot(d)).length() > 0.5) break;
+        on.push(link.parent);
+      }
+      return on;
+    };
+    this.partingMeshes ??= this.mech.meshes.filter((m) => {
+      if (m.kind !== 'spur') return false;
+      const b = stillOn(this.mech.gears[m.gearB]);
+      return !stillOn(this.mech.gears[m.gearA]).some((x) => b.includes(x));
+    });
+    if (!this.partingMeshes.length) return [];
+    return inBasis(this.partingMeshes.map((m) => {
+      const [a, b] = [this.mech.gears[m.gearA], this.mech.gears[m.gearB]];
+      const [p, q] = [a, b].map((g) => g.center.clone().applyMatrix4(this.poses[g.body]));
+      const d = q.clone().sub(p);
+      // Across their axles alone: a clutch gear slid along its axle parts from nothing (the 9395's gearbox).
+      const along = a.axis.clone().transformDirection(this.poses[a.body]);
+      d.addScaledVector(along, -d.dot(along)).normalize();
+      const row = new BodyRow(n);
+      for (let k = 0; k < 3; k++) {
+        addPointVelocity(row, b.body, q, k, d.getComponent(k));
+        addPointVelocity(row, a.body, p, k, -d.getComponent(k));
+      }
+      return row;
+    }), basis);
+  }
+  private partingMeshes: Mechanism['meshes'] | null = null;
 
   // For each track with two or more contacts on the ground, each contact's sideways speed as a row in
   // the tree basis's coordinates (sideways as tyres takes it, the track's first contact's axis setting

@@ -128,7 +128,7 @@ Each detail by the set it first appears in.
 
 **2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
 
-- *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (partly)
+- *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (works)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**
 

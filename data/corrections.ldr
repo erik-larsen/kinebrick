@@ -1022,3 +1022,11 @@
 0 FILE 32496.dat
 0 // Technic Wheel Spindle (the 8466's): the socket at its middle that the nudged ball of the axle driver 32494 turns it by, as in the portal hub 92909; its shadow file gives only its bearing
 0 !LDCAD SNAP_GEN [gender=F] [bounding=sph 6]
+
+0 FILE 2815.dat
+0 // Wedge Belt Wheel Tyre: sits in the wedge belt wheel's groove (4185)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=T 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 4185a.dat
+0 // Wedge Belt Wheel: its groove is a seat for its tyre (2815)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=T 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
