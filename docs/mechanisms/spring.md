@@ -59,7 +59,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
 
-**1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
+**1990, [8840 Rally Shock n' Roll Racer](https://erik-larsen.github.io/kinebrick/?model=8840-1%20Rally%20Shock%20n'%20Roll%20Racer)**
 
 - *suspension:* The shock absorbers' springs hold the rear frame down and let it bounce back. (works)
 
