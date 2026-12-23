@@ -1038,6 +1038,36 @@ function splitMotors12V(text: string): string {
   return files.length ? `${text.replace(/\n*$/, '\n')}\n${files.join('\n')}` : text;
 }
 
+// The first trains with a sealed magnet (the 10194) have it drawn as the two halves of its casing
+// (64417, the second turned over), by themselves or in a buffer beam complete with its magnet (64422, and 64414 with a
+// plough). No half is a magnet, and a beam's magnet swings on it, so such a beam is placed as its pieces,
+// and each pair of halves as the whole magnet, 64417c01, which draws the same two halves 16 LDU below its origin.
+function wholeMagnets(text: string): string {
+  const pieces = (name: string) => readFileSync(join('ldraw', 'parts', name), 'utf-8').split(/\r?\n/).filter((line) => /^\s*1\s/.test(line));
+  const tokensOf = (line: string) => line.trim().split(/\s+/);
+  const lines = text.split('\n').flatMap((line) => {
+    const tokens = tokensOf(line);
+    if (tokens[0] !== '1' || !/^(64422|64414)\.dat$/i.test(tokens.slice(14).join(' '))) return [line];
+    return pieces(tokens[14].toLowerCase()).map((piece) => {
+      const own = tokensOf(piece);
+      if (own[1] === '16') own[1] = tokens[1];
+      return partLine(own, lineMatrix(tokens).multiply(lineMatrix(own)));
+    });
+  });
+  const half = (line: string | undefined) => {
+    const tokens = line === undefined ? [] : tokensOf(line);
+    return tokens[0] === '1' && /^64417\.dat$/i.test(tokens.slice(14).join(' ')) ? { tokens, matrix: lineMatrix(tokens) } : null;
+  };
+  const turnedOver = new Matrix4().makeScale(-1, -1, 1);
+  for (let i = 0; i + 1 < lines.length; i++) {
+    const [a, b] = [half(lines[i]), half(lines[i + 1])];
+    if (!a || !b || a.matrix.clone().multiply(turnedOver).elements.some((v, k) => Math.abs(v - b.matrix.elements[k]) > 0.01)) continue;
+    a.tokens.splice(14, a.tokens.length, '64417c01.dat');
+    lines.splice(i, 2, partLine(a.tokens, a.matrix.multiply(new Matrix4().makeTranslation(0, -16, 0))));
+  }
+  return lines.join('\n');
+}
+
 // ---------------------------------------------------------------------------
 
 // Kinebrick's own test layouts, made as a set's are: a set's model with track pieces added, laid
@@ -1108,6 +1138,7 @@ async function makeModel(set: string, name: string, source: string, add: string[
   text = splitBogies(text);
   text = splitMotors(text);
   text = splitMotors12V(text);
+  text = wholeMagnets(text);
   text = wheelShortcutsAsPieces(text);
   // A coupling's magnet turned up, out of use (4022c02, 4023c02), is turned down, so that the
   // train runs coupled (4022c01, 4023c01).
