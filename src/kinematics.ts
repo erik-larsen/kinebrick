@@ -185,6 +185,9 @@ const DRIVE_GAP = 1e-6;
 // 312 times), and its steps tear it apart, however small. Gears may turn things far faster, so
 // joints geared to the one turned don't count.
 const WILD_RATE = 50;
+// How far from level a hinge may lie (its axis along the upright, 1 being upright) for a body with tyres on
+// it to count as rocking, not steering (see findSteeringBodies).
+const ROCKS_LEVEL = 0.5;
 // How fast a steering body's joint may turn, for each turn of the wheel that rolls the car, before the
 // steering counts as not held in that roll (see holdSteeringLeftFree).
 const STEERING_DRIFT = 1e-3;
@@ -3249,6 +3252,25 @@ export class Kinematics {
     return { treads, motions, headings };
   }
 
+  // Whether a body carries tyres on the ground and turns on a level hinge, as built: an axle unit that rocks,
+  // or the car's body on one. With every tyre held on what carries it (see headingMotions) the drive
+  // between the axles is locked, and its rocking then turns the steered wheels as steering does. The 42099
+  // 4X4 X-treme Off-Roader's body (b1, 533 parts), hinged lengthwise on its front axle, counted as steering
+  // so, and with it the shafts to its rear wheels as the steering's input (see steeringInput): held still
+  // for a roll by a front wheel, they left the car no way to roll, and the wheel swung round its hub's balls
+  // instead, steering the car 11 to 21 degrees in 0.1 radian, and stopped. It may still be the steering's
+  // input: the 8849 Tractor's front axle rocks on its steering shaft, which so carries the tyres.
+  private rocks(body: number): boolean {
+    const joint = this.parentJoint[body];
+    if (joint < 0) return false;
+    const j = this.mech.joints[joint];
+    if (j.kind !== 'revolute' || Math.abs(axisOf(j.from, j.to).dot(DOWN)) > ROCKS_LEVEL) return false;
+    return this.contactTreads.some((i) => {
+      for (let b = this.mech.treads[i].body; b >= 0; b = this.parentLink(b)?.parent ?? -1) if (b === body) return true;
+      return false;
+    });
+  }
+
   private findSteeringBodies(): Set<number> {
     const { treads, motions, headings } = this.headingMotions();
     const axes = this.jointAxes();
@@ -3263,6 +3285,8 @@ export class Kinematics {
       if (size < 1e-6) continue;
       if (Math.hypot(...beyond(rates, headings)) < 1e-6 * size) steering.add(body);
     }
+    // Not a body that rocks (see rocks).
+    for (const body of [...steering]) if (this.rocks(body)) steering.delete(body);
     // Not a gear that only idles on the steering: riding on a steering body and carrying none of
     // its own, it turns against its shaft just as the steering does, with the tyres held, but
     // it doesn't steer. Counted, its spin was kept as small as the steering's, so a drive
