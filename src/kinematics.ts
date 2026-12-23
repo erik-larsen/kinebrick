@@ -7771,6 +7771,9 @@ export class Kinematics {
   // A joint that has gone so once is turned by every push after it (`pushTurns`): further out, the exact
   // motion (the truck swinging on its hinge) goes the way pushed again, and, taken in turns with this,
   // left the truck 26 LDU out of place.
+  // Not where the step was refused as joints strayed from where it had them going (a dead point): turned
+  // on there, the 42049 Mine Loader's yellow lever went 15.7 LDU in a step of 1 and came home 56 out. Nor
+  // is a turn kept that takes the point more than twice as far as the push asked.
   private pushTurns = new Set<number>();
   private pushByTurning(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
     const joint = this.drag.turning!.joint;
@@ -7791,7 +7794,7 @@ export class Kinematics {
     });
     const moved = grab.clone().applyMatrix4(this.poses[body]).sub(at);
     if (TRACE) trace({ event: 'push turned', body, angle, went, along: moved.dot(dir), moved: moved.length() });
-    if (Math.abs(went) < Math.abs(angle) / 2 || moved.dot(dir) * Math.sign(step) < moved.length() / 2) {
+    if (Math.abs(went) < Math.abs(angle) / 2 || moved.dot(dir) * Math.sign(step) < moved.length() / 2 || moved.length() > 2 * Math.abs(step)) {
       this.restore(before);
       return refused ? 'blocked' : 'stuck';
     }
@@ -7913,7 +7916,7 @@ export class Kinematics {
       // A step that turned a joint more than a drag's step does (MAX_TURN_STEP: a short lever
       // pushed a stud) may just be too big to follow: taken in pieces that don't, each chosen
       // afresh, it may go. All undone if one can't be taken.
-      if (largest <= MAX_TURN_STEP + 1e-12) return played ? 'stuck' : this.pushByTurning(body, grab, dir, step, allowed);
+      if (largest <= MAX_TURN_STEP + 1e-12) return played || strayed.length ? 'stuck' : this.pushByTurning(body, grab, dir, step, allowed);
       const pieces = Math.ceil(largest / MAX_TURN_STEP);
       const way = dir.clone();
       for (let i = 0; i < pieces; i++) {
