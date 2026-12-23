@@ -470,7 +470,6 @@ export function setUpInteraction(s: InteractionSetup) {
         const now = carriedOf(s.appearance.hoveredPart);
         if (!now || now === s.appearance.carried) return;
         s.appearance.carried = now;
-        s.appearance.hoverGlow = hoverGlow(s.appearance.hoveredPart);
         if (s.appearance.pointerGlows()) s.appearance.update();
         else if (!drag && !showingMessage) nameHovered();
       })
@@ -774,17 +773,6 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
-  // How the body under the pointer glows with Play Hints on (see Appearance.hoverGlow). Strongly until
-  // it is known not to move: that nothing would move as it stands is the helper's answer (it can't
-  // tell whether freeing friction pins would help: that is a search of its own, made by a press).
-  function hoverGlow(part: number): 'piece' | 'carried' | null {
-    if (part < 0 || s.mech.loops[loopOfLink(part)]) return carriedOf(part)?.size === 0 ? 'carried' : 'piece';
-    const body = s.mech.bodyOf[part];
-    if (s.clicks?.(part) || rollingWay(body)) return 'piece'; // it jumps from place to place, or rolls the model
-    if (!s.kin.parentLink(body)) return null;
-    return s.kin.isFrozen(body) || carriedOf(part)?.size === 0 ? 'carried' : 'piece';
-  }
-
   // How long the pointer rests on a body before what a drag of it would move is asked for, in ms.
   const REST_MS = 120;
   let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
@@ -801,8 +789,8 @@ export function setUpInteraction(s: InteractionSetup) {
     asker?.forget();
     resting = null;
     if (!hit || !s.appearance.playHints || !s.appearance.hovering) return;
-    // For the glow, or for the names of the rows, where the part is in no row's own parts.
-    if (s.appearance.pointerGlows() ? !s.appearance.faint : !s.rowsAt || s.rowsAt(hit.part, null).length) return;
+    // Only for the names of the card's rows, where the part is in no row's own parts.
+    if (!s.rowsAt || s.rowsAt(hit.part, null).length) return;
     const timer = setTimeout(() => {
       const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
       if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
@@ -819,12 +807,10 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(part);
     // Nothing hovers on a touch screen, nor while a button is pressed (see Appearance.hovering).
     const hovering = e.pointerType !== 'touch' && e.buttons === 0;
-    const changed = s.appearance.playHints && hovering !== s.appearance.hovering;
     s.appearance.hovering = hovering;
-    if (part !== s.appearance.hoveredPart || changed) {
+    if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
       if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
-      if (s.appearance.playHints) s.appearance.hoverGlow = hoverGlow(part);
       if (s.appearance.pointerGlows()) s.appearance.update();
     }
     hoverAt = { x: clientX, y: clientY };
@@ -840,7 +826,8 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // The label at the pointer: with Play Hints on, the names of the card's rows the part belongs to, a line
   // each, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
-  // part's own number, name, role and body. With neither, none.
+  // part's own number, name, role and body. With both, one label holds them, the rows above and the
+  // part's own line below, so that neither covers the other. With neither, none.
   let hoverAt = { x: 0, y: 0 };
   function nameHovered() {
     const part = s.appearance.hoveredPart;

@@ -66,7 +66,7 @@ Everything happens in the 3D view: drag parts with the mouse or a finger. A part
 
 | Do this | And |
 |---|---|
-| Hover over a part | With [Play Hints](#options) on, as it is unless you untick it, a label names the mechanisms the part belongs to, in the words of the **Mechanisms** card. With [Tech Hints](#options) on, the label gives the part's own number, name, role and body. With neither, there is no label. A drag, a freeze or a spin on any link of a track acts on the track. Not while you're turning, panning or zooming the view. |
+| Hover over a part | With [Play Hints](#options) on, as it is unless you untick it, a label names the mechanisms the part belongs to, in the words of the **Mechanisms** card. With [Tech Hints](#options) on, the label gives the part's own number, name, role and body. With both, it is one label: the mechanisms above, the part's own line below. With neither, there is no label. A drag, a freeze or a spin on any link of a track acts on the track. Not while you're turning, panning or zooming the view. |
 | Drag a part that spins on an axle (a gear, a crank, a wheel) | It turns like a knob, following the pointer round its axle. |
 | Drag any other part (a frame, a piston, a rack, a linkage's middle beam) | It's pushed along the way it can move: a car rolls, a piston turns its crank (except at dead centre, top and bottom of its stroke). |
 | Drag a gearbox's driving ring | It clicks into the nearest gear. |

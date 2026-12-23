@@ -132,89 +132,18 @@ describe('Play Hints: no part glows for the pointer (Erik, 23 December 2026)', (
     expect(glow()[3]).toBeGreaterThan(0);
   });
 
-  it("a card row's parts glow, or with the switch at 'none' nothing does", () => {
-    const { appearance, glow } = scene(true);
-    appearance.playHints = true;
-    appearance.rowParts = new Set([4]);
-    appearance.update();
-    expect(glow().map((g) => g > 0)).toEqual([4].reduce((lit, k) => ((lit[k] = true), lit), Array(8).fill(false)));
-    appearance.playGlow = 'none';
-    appearance.update();
-    expect(glow().every((g) => g === 0)).toBe(true);
-  });
-});
-
-describe("the play hints' glow, with Tech Hints off (playGlow 'all', as until 23 December 2026)", () => {
-  it("lights the pointer's body and what a drag of it would move, only while the pointer hovers", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = true;
-    appearance.playGlow = 'all';
-    appearance.hoveredPart = 3;
-    appearance.carried = new Set([1, 2]);
-    appearance.update();
-    expect(glow().every((g) => g === 0)).toBe(true); // a button is pressed, or a finger
-    appearance.hovering = true;
-    appearance.update();
-    const g = glow();
-    expect(g[2]).toBe(g[3]);
-    expect(g[4]).toBeGreaterThan(0);
-    expect(g[4]).toBeLessThan(g[3]);
-    expect([g[0], g[1], g[5]]).toEqual([0, 0, 0]);
-    appearance.playing = true; // a part is kept turning
-    appearance.update();
-    expect(glow().every((x) => x === 0)).toBe(true);
-  });
-
-  it("lights a card row's parts, and no others", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = true;
-    appearance.playGlow = 'all';
-    appearance.rowParts = new Set([4, 5]);
-    appearance.update();
-    const g = glow();
-    expect(g[4]).toBeGreaterThan(0);
-    expect(g[5]).toBe(g[4]);
-    expect(g.filter((x) => x > 0).length).toBe(2);
-  });
-
-  it('leaves off what goes along once most changes of the glow are slow', () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = appearance.hovering = true;
-    appearance.playGlow = 'all';
-    appearance.hoveredPart = 3;
-    appearance.carried = new Set([1, 2]);
-    for (const ms of [30, 30, 30, 30, 1, 1, 1, 1, 1, 1]) appearance.noteGlowTime(ms);
-    expect(appearance.faint).toBe(true); // four slow ones in ten: as the first, which make new batches
-    for (let k = 0; k < 10; k++) appearance.noteGlowTime(9);
-    expect(appearance.faint).toBe(false);
-    appearance.update();
-    const g = glow();
-    expect(g[3]).toBeGreaterThan(0);
-    expect(g[4]).toBe(0);
-  });
-
-  it('times the longest change of a frame, not all of them together', () => {
-    const { appearance } = scene(false);
-    appearance.updateMs = 1000;
-    for (let k = 0; k < 5; k++) appearance.update();
-    expect(appearance.updateMs).toBe(1000);
-  });
-
-  it("shows by the strength of the pointer's own glow whether it would move", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = appearance.hovering = true;
-    appearance.playGlow = 'all';
-    appearance.hoveredPart = 3;
-    appearance.update();
-    const strong = glow()[3];
-    appearance.hoverGlow = 'carried'; // nothing moves as it stands
-    appearance.update();
-    expect(glow()[3]).toBeGreaterThan(0);
-    expect(glow()[3]).toBeLessThan(strong);
-    expect(glow()[2]).toBe(glow()[3]); // its whole body
-    appearance.hoverGlow = null; // a part of the frame
-    appearance.update();
-    expect(glow().every((x) => x === 0)).toBe(true);
+  it("a card row's parts glow, and no others, whether Tech Hints is on or off", () => {
+    for (const hints of [false, true]) {
+      const { appearance, glow } = scene(hints);
+      appearance.playHints = true;
+      appearance.hoveredPart = 3;
+      appearance.rowParts = new Set([4, 5]);
+      appearance.update();
+      const g = glow();
+      expect(g[4]).toBeGreaterThan(0);
+      expect(g[5]).toBe(g[4]);
+      expect(g.filter((x) => x > 0).length).toBe(2);
+    }
   });
 });
 

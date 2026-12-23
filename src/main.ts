@@ -647,15 +647,10 @@ async function start() {
   shapeObjects.forEach((obj) => obj.updateMatrix());
   // The parts and shapes drawn in batches, one for each shape and material (see instancing.ts),
   // unless option=onebyone. The conditional lines too, through their changed shader.
-  let glowDrawn = (_ms: number) => {}; // told how long each frame's sync took, once there is a glow to time (below)
   const instancing = OPTIONS.includes('onebyone') ? null : new Instancing(model, INSTANCED_CONDITIONAL_LINES);
   if (instancing) {
     scene.add(instancing.root);
-    beforeDraw = () => {
-      const start = performance.now();
-      instancing.sync(outlines.outlined());
-      glowDrawn(performance.now() - start);
-    };
+    beforeDraw = () => instancing.sync(outlines.outlined());
   }
   const loadedShapeMatrices = shapeObjects.map((obj) => obj.matrix.clone());
   partObjects.forEach((obj, i) => {
@@ -1046,14 +1041,9 @@ async function start() {
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
   // option=hints: the label that names what the pointer is on, its glow and that of what a drag
-  // carries (not with Play Hints on, see Appearance.pointerGlows), the arrow or arc of a drag, and the frozen, kept-turning and collision outlines (see Appearance.hints); off
-  // unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
+  // carries (not with Play Hints on, see Appearance.pointerGlows), the arrow or arc of a drag, and
+  // the frozen, kept-turning and collision outlines (see Appearance.hints); off unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
   appearance.hints = OPTIONS.includes('hints');
-  // A change of the play hints' glow is timed: the new looks, and the batches drawn anew for them.
-  glowDrawn = (ms) => {
-    if (appearance.updateMs && appearance.playHints && (appearance.hovering || appearance.rowParts)) appearance.noteGlowTime(appearance.updateMs + ms);
-    appearance.updateMs = 0;
-  };
   appearance.playHints = OPTIONS.includes(PLAY_HINTS_OPTION) !== PLAY_HINTS && !OPTIONS.includes('plain');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
@@ -2125,10 +2115,7 @@ async function start() {
     const chosen = interaction.motorRunning();
     const paused = interaction.motorPaused();
     // While a part is kept turning, the play hints are off (see Appearance.playing).
-    if (appearance.playing !== (chosen && !paused)) {
-      appearance.playing = chosen && !paused;
-      if (appearance.playHints && appearance.hovering) appearance.update();
-    }
+    appearance.playing = chosen && !paused;
     pauseButton.disabled = !chosen;
     reverseButton.disabled = !chosen;
     // With no part chosen the button is greyed out and shows its play mark: nothing is moving.
