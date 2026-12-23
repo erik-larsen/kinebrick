@@ -23,9 +23,10 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { Band, Joint, Mechanism, StringLine } from './mechanism.ts';
 import { StringCircle, stringLayout } from './paths.ts';
-import { carBodies, carBody } from './track.ts';
+import { carBodies, carBody, drawbarsOf } from './track.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings } from './constraints/couplings.ts';
+import { drawbars } from './constraints/drawbars.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, pointOnB, STUD, UP } from './constraints/equations.ts';
 import { gears, meshContact } from './constraints/gears.ts';
 import { holdRows, holds } from './constraints/holds.ts';
@@ -46,7 +47,7 @@ export { acrossDirections, nullSpace };
 
 // Each kind of connection's equations (see src/constraints/), in the order they're written: the
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
-const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, tyres, rails, loops, strings];
+const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, drawbars, gears, screws, rests, tyres, rails, loops, strings];
 
 const OTHER_TRAIN_ROLLS = 0.001; // a wheel of another train turning this fast (for each radian of the control's) rolls it (see otherTrainRolls)
 const RAIL_TOLERANCE = 4; // on a train layout (see findGround): GROUND_TOLERANCE elsewhere
@@ -727,6 +728,7 @@ export class Kinematics {
   private trainWheelBodies?: Set<number>; // on a track, the bodies of its wheels (see turnJoint) // for each train wheel on a track, how far it stood off the rail heads under it at the start
   // Bodies held only by a ball joint at each end (a steering link), and those two joints.
   links: { body: number; balls: [number, number] }[] = [];
+  drawbars: { joint: number; hinges: [number, number] }[] = []; // two train cars' magnets whose holders both swing (see drawbarsOf)
   // Bodies held only by a turning joint and a ball on its axis (a towball in a steering rack, its
   // tie rod's socket on the ball), by that turning joint.
   spinners: number[] = [];
@@ -807,6 +809,7 @@ export class Kinematics {
       if (s) this.pawlMeshes.set(k, s.pawl);
     });
     this.findLinks();
+    this.drawbars = drawbarsOf(mech);
     this.findFrames();
     this.findGround();
     this.buildTree();

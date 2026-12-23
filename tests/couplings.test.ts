@@ -10,7 +10,7 @@ import { worldCylinders } from '../src/inference/shared.ts';
 import { magnetsOf } from '../src/inference/trains.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { Mechanism } from '../src/mechanism.ts';
-import { couplingsOf, magnetsNear, outerFace } from '../src/track.ts';
+import { couplingsOf, drawbarsOf, magnetsNear, outerFace } from '../src/track.ts';
 
 describe("a click on a train's magnet", () => {
   const record = 'data/trains/4563-1.json';
@@ -25,7 +25,6 @@ describe("a click on a train's magnet", () => {
     const posed = (m: Mechanism, poses: Matrix4[]) => {
       const k = new Kinematics(m);
       k.scrub = kin.scrub;
-      for (const body of couplings.held(m, k)) k.toggleFreeze(body);
       k.poseAs(poses);
       return k;
     };
@@ -78,11 +77,11 @@ describe("a click on a train's magnet", () => {
     expect(couplings.applied(mech, parts)).toBe(mech);
   }, 60_000);
 
-  // Its train going round, the 7735's locomotive meets the far end of the cars it left (p300 to p197). The
-  // holder held still is one that hangs on its car: held by the other, all its car would be held, and stand.
+  // Its train going round, the 7735's locomotive meets the far end of the cars it left (p300 to p197). Both
+  // holders swing there, and the magnets stay on the line between their hinges: neither is held, so no car is.
   const far = 'data/trains/7735-1.json';
   const round = existsSync(far) ? JSON.parse(readFileSync(far, 'utf-8')).curated.model : null;
-  it.skipIf(!round || !existsSync('ldraw/LDConfig.ldr'))('the 7735: coupled at its far end, holds a holder that hangs on its car', async () => {
+  it.skipIf(!round || !existsSync('ldraw/LDConfig.ldr'))('the 7735: coupled at its far end, both its holders swing, and it can go on', async () => {
     const { parts, mech, kin } = await loadModel(round, true);
     const couplings = new Couplings(magnetsOf(mech.roles, worldCylinders(parts, readParts(round, true).table)));
     const [a, b] = [43, 119]; // the locomotive's and the first car's
@@ -92,9 +91,12 @@ describe("a click on a train's magnet", () => {
     couplings.close(open, parts, kin.poses, 197, 300, magnetsNear(open, [faces[0], faces[1]], kin.poses));
     const now = couplings.applied(mech, parts);
     const k = new Kinematics(now);
-    const held = couplings.held(now, k);
-    expect(held).toHaveLength(1);
-    expect(faces.map((f) => f.body)).toContain(held[0]);
-    expect(k.parentLink(held[0])).not.toBeNull();
+    expect(drawbarsOf(now).map((d) => d.joint)).toContain(now.joints.length - 1);
+    expect(k.frozenBodies()).toEqual([]);
+    k.scrub = kin.scrub;
+    k.poseAs(kin.poses);
+    const wheel = JSON.parse(readFileSync(far, 'utf-8')).curated.functions.find((f: { kind?: string }) => f.kind === 'run').control;
+    const body = now.bodyOf[Number(/^p(\d+)/.exec(wheel)![1])];
+    expect(k.jointMotion(now.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(body)))).not.toBeNull();
   }, 60_000);
 });

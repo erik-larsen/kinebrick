@@ -848,7 +848,7 @@ function farFaces(mech: Mechanism, kept: Set<number>, left: Set<number>, magnets
 
 // The far end (gap 9's third step): the train, its coupling opened, run away from the cars it left
 // until it meets their far end, going round, and two free magnets come within COUPLED_AT; coupled
-// there (a joint made afresh, see coupled in src/track.ts, and one of the holders held), it pushes them UNCOUPLED_RUN on. Works where the cars
+// there (a joint made afresh, see coupled in src/track.ts), it pushes them UNCOUPLED_RUN on. Works where the cars
 // left stand till the magnets meet, every wheelset of theirs then goes as far as the train does,
 // the coupling holds within APART, and every wheelset stays on the rail heads.
 async function meet(mech: Mechanism, o: Opened, track: Track, parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[], magnets: Magnet[]): Promise<TrainChecked> {
@@ -863,11 +863,6 @@ async function meet(mech: Mechanism, o: Opened, track: Track, parts: { name: str
   const one = coupled(o.open, faces, o.k.poses);
   const joint = one.joints[one.joints.length - 1];
   const { c, blockedBy } = posedAs(one, o.k, [...o.k.jointAngles], meeting, parts, shapes);
-  // Where both holders swing, one is held as it now stands, as the reading holds one of a coupling's
-  // two: with both free, the two fold aside as the cars are pushed (the 4563's, within 47 LDU). The
-  // one held hangs on its car: holding a body that all its car hangs on would hold the car.
-  const hung = meeting.swings.find((s) => c.parentLink(s.body));
-  if (meeting.swings.length === 2 && hung) c.toggleFreeze(hung.body);
   c.holdWhatTheDragDoesntNeed(o.body, () => c.jointMotion(o.joint) !== null, o.joint);
   // On, pushing them, a step at a time.
   const at = (r: (typeof o.riders)[number]) => r.center.clone().applyMatrix4(c.poses[r.body]);
