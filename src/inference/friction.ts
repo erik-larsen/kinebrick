@@ -34,7 +34,26 @@ export function pinsToFree(allFree: Mechanism, part: number, heldStill: number[]
   const body = bodyToMove(allFree, part);
   const link = kin.parentLink(body);
   if (!freeWithEveryPin(allFree, part) || !link) return [];
-  return pinsFor(allFree, kin, body, (m) => apart(m, body, link.parent));
+  const against = pastHeadPins(allFree, kin, body, link.parent);
+  return pinsFor(allFree, kin, body, (m) => apart(m, body, against));
+}
+
+// What `body` is to move against: `parent`, but where it is held still against that by way of a
+// friction pin with a hole across its head, the first body further up that it can move against. Such
+// a pin (see fixPins) is a body of its own in `allFree`, between the part it is pushed into and the
+// pin or axle through its head. The 42109's bonnet hangs on two of them and swings with both, on the
+// line through their heads, still against each; a beam of the 42123's door is held to it by a pin and
+// by one of them, and swings with the door.
+function pastHeadPins(mech: Mechanism, kin: Kinematics, body: number, parent: number): number {
+  const onlyPin = (b: number) => b !== 0 && mech.bodies[b].parts.every((p) => mech.roles[p] === 'friction pin');
+  if (!mech.joints.some((j) => (j.bodyA === body && onlyPin(j.bodyB)) || (j.bodyB === body && onlyPin(j.bodyA)))) return parent;
+  const motions = kin.freeMotions().map(scaled);
+  for (let b = parent; ; ) {
+    if (motions.some((m) => apart(m, body, b))) return b;
+    const up = kin.parentLink(b);
+    if (!up) return parent;
+    b = up.parent;
+  }
 }
 
 // Whether `part` has a joint to turn on in `allFree` (the model built with every friction pin
@@ -62,16 +81,18 @@ export function pinsToSlide(allFree: Mechanism, partA: number, partB: number, at
   return pinsFor(allFree, kin, a, (m) => Math.abs(kin.pointVelocity(m, a, at).sub(kin.pointVelocity(m, b, at)).dot(axis)) > TOGETHER);
 }
 
+// A motion scaled so that its largest speed is 1.
+const scaled = (m: number[]) => {
+  const most = Math.max(...m.map(Math.abs));
+  return most > 0 ? m.map((x) => x / most) : m;
+};
+
 const apart = (m: number[], a: number, b: number) => [0, 1, 2, 3, 4, 5].some((k) => Math.abs(m[6 * a + k] - m[6 * b + k]) > TOGETHER);
 
 // The fewest friction pins, among those turning in the motions in which `moves` holds, without
 // which it holds in none; `body` is where the motion is wanted, from which pins are counted near
 // or far (see pinsToFree).
 function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (m: number[]) => boolean): number[] {
-  const scaled = (m: number[]) => {
-    const most = Math.max(...m.map(Math.abs));
-    return most > 0 ? m.map((x) => x / most) : m;
-  };
   let motions = kin.freeMotions().map(scaled);
   if (!motions.some(movesPart)) return [];
 

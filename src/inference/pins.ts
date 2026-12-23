@@ -16,6 +16,11 @@ import { turnsStiffly } from './fits.ts';
 // cockpit through the plate, and the model read as one body with its shock absorber still).
 // A friction pin's other joints are stiff, or, if `frictionRigid`, rigid too (marked `held`, so inferMechanism knows), but for the
 // pins in `freed` (see pinsToFree).
+// A friction pin that carries a part in the hole across its own head (15100, 65487) is a joint
+// between that part and the part it is pushed into, even where it is pushed into one part only: all
+// its round fits are held or stiff, and none is locked for good. Locked, it can never be freed: the
+// 42036 Street Motorcycle's handlebars turn on such a pin, and a pin beside it was freed instead.
+// The fit that would be locked is marked `seat`: the rule for stuck actuators takes it as locked.
 // `swinging`: the parts of shock absorbers (their cylinders and rods). A shock absorber's end swings
 // on its pin as the suspension works, so a friction pin through it is locked to another part
 // it joins, and turns stiffly in the shock absorber, never rigidly: held fast, a shock absorber
@@ -52,9 +57,11 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
       // (A stable sort: among those fixed to the stud's part, and among the others, the order above stays.)
       turning.sort((a, b) => Number(withStud(b)) - Number(withStud(a)));
     }
-    turning[0].kind = 'rigid';
+    const carries = role === 'friction pin' && connections.some((c) => c.female === pin && (c.kind === 'rigid' || c.kind === 'revolute'));
+    if (carries) turning[0].seat = true;
+    else turning[0].kind = 'rigid';
     if (role !== 'friction pin') return;
-    for (const c of turning.slice(1)) {
+    for (const c of carries ? turning : turning.slice(1)) {
       if (frictionRigid && !freed.has(pin) && !swings(c)) {
         c.kind = 'rigid';
         c.held = true;

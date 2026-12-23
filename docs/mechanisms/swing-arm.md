@@ -63,7 +63,7 @@ Each detail by the set it first appears in.
 
 - *rear:* The rear wheels ride on a swinging arm with a single shock absorber: pushing the rear axle up swings the arm about its pivot behind the engine and squeezes the shock absorber; the chain runs along the arm. (works)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - *rear:* The rear wheel rides on a swing arm pivoted under the seat, with a yellow shock absorber from the frame to the swing arm, so the rear wheel moves up and down; the chain runs round the sprocket on the pivot axle, so the drive to the engine keeps working. (works)
 

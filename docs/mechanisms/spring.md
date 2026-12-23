@@ -160,7 +160,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The front and rear axles are each sprung on two shock absorbers, so they can tilt and rise under the body. (skipped)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
 

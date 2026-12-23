@@ -364,7 +364,7 @@ Each detail by the set it first appears in.
 - The left rear wheel rolls freely on its own axle. (works)
 - The two front wheels roll freely on their steering hubs. (works)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - Both wheels roll freely. (works)
 
