@@ -4,10 +4,10 @@
 //                hovered part, and faintly the rest of its body (for a link of a track or chain:
 //                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
 //                body glows evenly, as one piece, and what a drag of it carries (carried) more
-//                faintly. With Tech Hints off, no part changes colour or brightness for the pointer or
-//                a drag, with Play Hints on (playHints) neither: a label names the mechanisms instead
-//                (Erik, 23 December 2026), and only the parts of the Mechanisms card's row under the
-//                pointer glow (rowParts). On a yellow part the glow is white, and a white part turns
+//                faintly; and the parts of the Mechanisms card's row under the pointer (rowParts). With
+//                Tech Hints off, no part changes colour or brightness for the pointer, a drag or the
+//                card, with Play Hints on (playHints) neither: a label names the mechanisms instead
+//                (Erik, 23 December 2026). On a yellow part the glow is white, and a white part turns
 //                yellowish (see glowOn)
 //   outline      with Tech Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
@@ -80,10 +80,11 @@ export class Appearance {
   carried: Set<number> | null = null;
   // The Play Hints option (see src/hint.ts): the label at the pointer names the card's rows a part belongs to,
   // while a mouse or pen is over the model with no button pressed (hovering) and no part is kept turning
-  // (playing); and the parts of the card's row under the pointer glow (rowParts).
+  // (playing). It lights nothing.
   playHints = false;
   hovering = false;
   playing = false;
+  // The parts of the card's row under the pointer: with Tech Hints on, they glow.
   rowParts: Set<number> | null = null;
   frozenBodies = new Set<number>();
   private wholeOf: number[] = [];
@@ -170,10 +171,10 @@ export class Appearance {
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
-      const glow: Glow | null = this.rowParts?.has(part)
-        ? 'piece'
-        : !this.hints
+      const glow: Glow | null = !this.hints
         ? null
+        : this.rowParts?.has(part)
+        ? 'piece'
         : this.evenGlow
         ? group === hoveredGroup
           ? 'piece'

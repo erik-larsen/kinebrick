@@ -1780,7 +1780,6 @@ async function start() {
   });
   gui.add(settings, 'playHints').name('Play Hints').onChange((on: boolean) => {
     appearance.playHints = on;
-    appearance.update();
     keepOption(PLAY_HINTS_OPTION, on !== PLAY_HINTS);
   });
   gui.add(settings, 'springs').name('Springs').onChange((on: boolean) => keepOption('nosprings', !on));
@@ -2010,15 +2009,15 @@ async function start() {
     if (pins.size) freePins([...pins], interaction.motorRunning() ? rowPlaying() : -1);
   };
   // What the row now playing has moved so far, by part, since a reading of the mechanism makes the
-  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only once
-  // a mouse or pen has been on a row: on a touch screen no row ever lights.
+  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only with
+  // Tech Hints on, once a mouse or pen has been on a row: else no row ever lights.
   const ROW_LOOK_MS = 250;
   let rowHovered = false;
   let playingRow: PanelRow | null = null;
   let watched: { row: PanelRow; kin: Kinematics; from: Matrix4[]; next: number } | null = null;
   const rowMoved = new Map<number, Set<number>>(); // by the row's place in the list
   const watchRow = () => {
-    if (!playingRow || !rowHovered || !appearance.playHints) return;
+    if (!playingRow || !rowHovered || !appearance.hints) return;
     const now = performance.now();
     if (watched?.row !== playingRow || watched.kin !== kin) watched = { row: playingRow, kin, from: kin.poses.map((pose) => pose.clone()), next: now + ROW_LOOK_MS };
     if (now < watched.next) return;
@@ -2473,11 +2472,11 @@ async function start() {
     if (why === null) tell(note(), true, tip());
     return why;
   };
-  // With Play Hints on, the row of the card under the pointer lights the parts its list names, or,
+  // With Tech Hints on, the row of the card under the pointer lights the parts its list names, or,
   // once it has played, all that it moved (see watchRow). Not while a mechanism plays.
   const lightRow = (row: PanelRow | null) => {
     if (row) rowHovered = true;
-    const lit = row && appearance.playHints && !appearance.playing ? (rowMoved.get(row.n) ?? rowParts(mech, row)) : null;
+    const lit = row && appearance.hints && !appearance.playing ? (rowMoved.get(row.n) ?? rowParts(mech, row)) : null;
     if (lit === appearance.rowParts) return;
     appearance.rowParts = lit;
     appearance.update();
