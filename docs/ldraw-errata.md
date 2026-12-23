@@ -187,7 +187,7 @@ A correction would take out both lines and lay the chain's rear end round the re
 | Author | Allard van Efferen (rabbitdesign.nl) |
 | Licence | CCAL 2.0 (CC BY 2.0) |
 | Original | [LDraw Official Model Repository, set 1197](https://library.ldraw.org/omr/sets/1197) |
-| In Kinebrick | Used as published, not corrected: [`models/8848-Power Truck.mpd`](../models/8848-Power%20Truck.mpd) |
+| In Kinebrick | [`models/8848-Power Truck.mpd`](../models/8848-Power%20Truck.mpd): the struts below are used as published, not corrected; the front drive axle is corrected ([front-drive-axle-clear-of-the-differential](#8848-1-front-drive-axle-clear-of-the-differential)) |
 
 ### One of the tipper body's struts is placed 0.36 LDU off the other (not corrected)
 
