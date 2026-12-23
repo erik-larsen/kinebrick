@@ -9374,6 +9374,25 @@ export class Kinematics {
     if (gripped) this.gripped = true;
     const parked = gripped ?? smallest(still);
     if (!parked) return { motion: smallest(all), parked: null };
+    // A way that leaves the frame where it is, but only by a hair scaled up, is no way to turn the joint: what
+    // spins hundreds of times as fast as it does in the best of all the motions. The 8466's track rod rolls on
+    // its ball joints, which turns the steering wheel a hair, more the further it is steered. From 0.48 radian,
+    // with its rear link joined, that hair counted: the rod was spun 1,900 times as fast as the wheel so that
+    // the car stood still, and the wheel stopped as at a dead point; the car sliding 0.8 LDU a radian, as it did
+    // until there, turns it on.
+    if (tiers) {
+      const fastest = (z: number[]) => {
+        const w = this.turningIn(z, basis);
+        let most = 0;
+        for (let b = 3; b < w.length; b += 3) most = Math.max(most, Math.hypot(w[b] - w[0], w[b + 1] - w[1], w[b + 2] - w[2]));
+        return most;
+      };
+      const spin = fastest(parked);
+      if (spin > WILD_RATE) {
+        const moving = smallest(all);
+        if (moving && fastest(moving) * WILD_RATE < spin) return { motion: moving, parked: null };
+      }
+    }
     const { bodyA, bodyB } = this.mech.joints[joint];
     if (!this.contactTreads.some((i) => [bodyA, bodyB].includes(this.mech.treads[i].body))) return { motion: parked, parked: null };
     // Least motion: the tyre's turning rolls the car, the tiers (what steers it among them) kept
