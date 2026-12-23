@@ -10,7 +10,7 @@
       {
         "kind": "run",
         "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p139 996",
+        "control": "p429 458",
         "wheelsets": [
           "p139 996",
           "p145 996",
@@ -20,7 +20,8 @@
           "p316 996",
           "p429 458",
           "p430 458"
-        ]
+        ],
+        "way": -1
       },
       {
         "kind": "drag",
@@ -75,14 +76,14 @@
       {
         "kind": "uncouple",
         "does": "Uncoupled there, the train run by its wheel 640 LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails",
-        "control": "p139 996",
-        "coupling": "p115 2959c01 to p194 2959c01"
+        "control": "p429 458",
+        "coupling": "p14 2959c01 to p118 2959c01"
       },
       {
         "kind": "couple",
         "does": "Uncoupled there, run 640 LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car",
-        "control": "p139 996",
-        "coupling": "p115 2959c01 to p194 2959c01",
+        "control": "p429 458",
+        "coupling": "p14 2959c01 to p118 2959c01",
         "wheelsets": [
           "p139 996",
           "p145 996",
@@ -92,13 +93,14 @@
           "p316 996",
           "p429 458",
           "p430 458"
-        ]
+        ],
+        "way": -1
       },
       {
         "kind": "meet",
         "does": "Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them 640 LDU on",
-        "control": "p139 996",
-        "coupling": "p115 2959c01 to p194 2959c01"
+        "control": "p429 458",
+        "coupling": "p14 2959c01 to p118 2959c01"
       }
     ],
     "offLine": 0

@@ -11,9 +11,9 @@ describe('a train uncoupled', () => {
   // It reads the LDraw parts library, which GitHub's checkout doesn't have: skipped there.
   it.skipIf(!set || !existsSync('ldraw/LDConfig.ldr'))('the 4563: its locomotive runs 640 LDU away from its wagons, which stand still', async () => {
     const opened = set.curated.functions.find((f: { kind?: string }) => f.kind === 'uncouple');
-    expect(opened.coupling).toBe('p69 2959c01 to p170 2959c01');
+    expect(opened.coupling).toBe('p167 2959c01 to p273 2959c01');
     // (And a magnet and a wheel, which no coupling joins: no uncoupling there.)
-    const none = { ...opened, coupling: 'p69 2959c01 to p74 57877c01' };
+    const none = { ...opened, coupling: 'p167 2959c01 to p74 57877c01' };
     const found = await checkTrainSet({ ...set, curated: { ...set.curated, functions: [opened, none] } });
     const [run, wrong] = found.functions;
     expect(run.result).toBe('works');
