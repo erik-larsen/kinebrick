@@ -588,6 +588,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
+| [8844-1](#8844-1-tail-shaft-front-connector) | tail-shaft-front-connector | moves `3651.dat` (in `8844 - model.ldr`) to -20 -164.906 240.036 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-tail-shaft-rear-connector) | tail-shaft-rear-connector | moves `3651.dat` (in `8844 - model.ldr`) to -20 -169.094 359.963 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-tail-shaft-itself) | tail-shaft-itself | moves `3737.dat` (in `8844 - model.ldr`) to -40 -167.374 301.302 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-tail-shaft-gear) | tail-shaft-gear | moves `3647.dat` (in `8844 - model.ldr`) to -40 -164.374 211.29 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 37.855 -24.708 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -2693,6 +2697,62 @@ In `8840 - step4b.ldr` (p121 2851), the line
 ```
 
 is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629 0.777 0.
+
+### 8844-1: tail-shaft-front-connector
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The tail rotor's drive shaft lies in two connectors 3651, each on a peg 3749 on the tail boom. In the file the connectors, the shaft 3737 and its 8 tooth gear 3647 all stand 0.92 LDU too high and 0.29 LDU too far forward: the front connector is 0.86 LDU off its peg, the rear one 1.06 LDU, more than the 1 LDU a connection may be off, so it is on nothing, and the shaft hangs by its front end and swings. As drawn the connectors also cut into two plates of the boom (p163 3832 and p165 3021). Step 11 of the booklet (omr/instructions/8844-1/008.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8844) shows the shaft in its two connectors, each on its peg. The four parts are moved together by 0.918 in y and 0.29 in z: each connector then stands 0.10 LDU from its peg, and the four meet nothing they did not meet before and are clear of the two plates. This entry is the front connector.
+
+In `8844 - model.ldr` (p96 3651), the line
+
+```
+1 7 -20 -165.824 239.746 0 0 1 0.0348995 0.999391 0 -0.999391 0.0348995 0 3651.dat
+```
+
+is read with its part at -20 -164.906 240.036.
+
+### 8844-1: tail-shaft-rear-connector
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The rear connector of the tail rotor's drive shaft, moved with the front one, the shaft and its gear (see tail-shaft-front-connector): from 1.06 LDU off its peg p80 3749 to 0.10.
+
+In `8844 - model.ldr` (p97 3651), the line
+
+```
+1 7 -20 -170.012 359.673 0 0 1 0.0348995 0.999391 0 -0.999391 0.0348995 0 3651.dat
+```
+
+is read with its part at -20 -169.094 359.963.
+
+### 8844-1: tail-shaft-itself
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The tail rotor's drive shaft itself, moved with its two connectors (see tail-shaft-front-connector).
+
+In `8844 - model.ldr` (p123 3737), the line
+
+```
+1 0 -40 -168.292 301.012 0 0 -1 -0.0348995 0.999391 0 0.999391 0.0348995 0 3737.dat
+```
+
+is read with its part at -40 -167.374 301.302.
+
+### 8844-1: tail-shaft-gear
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The 8 tooth gear at the front end of the tail rotor's drive shaft, moved with it (see tail-shaft-front-connector). It still meshes with the crown gear p121 3650b.
+
+In `8844 - model.ldr` (p127 3647), the line
+
+```
+1 7 -40 -165.292 211 1 0 0 0 0.999391 0.0348995 0 -0.0348995 0.999391 3647.dat
+```
+
+is read with its part at -40 -164.374 211.29.
 
 ### 8850-1: v6-piston-onto-its-rod-241
 
