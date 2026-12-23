@@ -33,6 +33,7 @@
       },
       {
         "does": "Each of the open wagon's side flaps folds down on its hinge and up again",
+        "note": "Outwards every flap folds its full way. Inwards no end flap has a real way: turned 0.02 rad, each overlaps the brick with handle (2921) and the tile (3666) at its end of the wagon. The check lets p201 and p197 fold 0.49 rad inwards all the same, until they meet p207 and p211, because p205 and p214, and p209 and p213, stand 0.5 LDU from them as built, and parts within 1 LDU as built are not tested against each other (NEAR in src/collisions.ts). p206 and p210 stand just as near p200 and p204, but the search for near pairs misses those two (a slip in the library three-mesh-bvh 0.9.16, OrientedBox.distanceToBox), so they are tested, and p200 and p204 stop at once. Until 23 December 2026 p200 went 0.47 rad inwards: setting the train on the rails had tilted it 1.8 degrees into p206 and p214, which were then not tested.",
         "mechanisms": [
           "hinge: wagon sides"
         ],
@@ -141,10 +142,10 @@
     "offLine": 9.7
   },
   "generated": {
-    "commit": "37c58ae51",
+    "commit": "ca413e81c",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 327,
+    "seconds": 237,
     "counts": {
       "works": 10
     },
@@ -201,8 +202,8 @@
       },
       {
         "result": "works",
-        "travelled": 3263.4,
-        "length": 3263.4,
+        "travelled": 3263.2,
+        "length": 3263.2,
         "keptStill": 0
       },
       {
@@ -214,11 +215,11 @@
           ],
           [
             1.5,
-            -1.14
+            -1.1
           ],
           [
             1.5,
-            -1.14
+            -1.1
           ],
           [
             1.5,
@@ -226,7 +227,7 @@
           ],
           [
             1.5,
-            -0.47
+            0
           ],
           [
             1.5,
@@ -238,7 +239,7 @@
           ],
           [
             1.5,
-            -0.47
+            -0.5
           ]
         ],
         "rates": [
@@ -248,15 +249,15 @@
               24.3
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -278,7 +279,7 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
@@ -286,11 +287,11 @@
               24.3
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -312,11 +313,11 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
@@ -324,7 +325,7 @@
               24.3
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -346,15 +347,15 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
@@ -380,19 +381,19 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -414,19 +415,19 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -448,19 +449,19 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -482,19 +483,19 @@
           },
           {
             "p204 2873 against p187 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p203 2873 against p188 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p202 2873 against p189 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p201 2873 against p190 4315": [
-              4.21e-7,
+              0,
               0
             ],
             "p200 2873 against p191 4315": [
@@ -754,16 +755,16 @@
             -1,
             178,
             203,
-            1.14,
-            1.14
+            1.1,
+            1.1
           ],
           [
             2,
             -1,
             178,
             202,
-            1.14,
-            1.14
+            1.1,
+            1.1
           ],
           [
             3,
@@ -777,9 +778,9 @@
             4,
             -1,
             200,
-            208,
-            0.47,
-            0.47
+            206,
+            0,
+            0
           ],
           [
             5,
@@ -802,8 +803,8 @@
             -1,
             197,
             211,
-            0.47,
-            0.47
+            0.5,
+            0.5
           ]
         ],
         "freedFor": [
@@ -873,7 +874,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 29.1
+        "seconds": 22.4
       },
       {
         "result": "works",
@@ -1543,7 +1544,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 29.1
+        "seconds": 20.5
       },
       {
         "result": "works",
@@ -1625,7 +1626,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 1.2
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -1703,7 +1704,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 1.1
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -1726,12 +1727,12 @@
             "most": 0
           }
         ],
-        "apart": 3.6,
+        "apart": 0.5,
         "rolled": 20,
         "radius": 20,
         "stood": 0,
-        "met": 3.6,
-        "swung": 3.5,
+        "met": 0.5,
+        "swung": 13.4,
         "keptStill": 0
       },
       {
@@ -1741,19 +1742,19 @@
         "offTrack": 0,
         "apart": 0,
         "stood": 0,
-        "met": 0.4,
-        "swung": 15.7,
+        "met": 0.3,
+        "swung": 14.4,
         "magnets": "p269 2959c01 to p432 2959c01",
         "keptStill": 0
       }
     ],
-    "peak": 672,
+    "peak": 794,
     "replay": {
-      "code": "86b4188560a018237e6f017460cf3287a0e8ee8dd1104448fe1aa4fead79e8df",
+      "code": "3db785074f85ae4b7ccf713ae587412da4d830b4648c89624d1c5626b1d34452",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "acaff853419d3e24b75223ee40f9cab0b4be5f1c545d1eed352d85a2289f9368"
+      "readings": "231bd376f0467cb09689c98801dd3fc3123e7e14e6a30b1c9d9c9e4d4315d1db"
     }
   }
 }

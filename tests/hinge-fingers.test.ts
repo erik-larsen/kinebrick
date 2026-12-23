@@ -44,7 +44,7 @@ describe('hinge fingers a hair off their axis', () => {
   // Fingers up to 1 LDU off were joined before the rule (the fit's own reach): these four sets read as they did.
   it('the 10001, whose fingers are 0.75 LDU off, reads as before', async () => {
     const { mech } = await loadModel('models/10001-Metroliner.mpd', false);
-    expect([Math.max(...mech.bodyOf) + 1, mech.joints.length]).toEqual([25, 23]);
+    expect([Math.max(...mech.bodyOf) + 1, mech.joints.length]).toEqual([27, 25]); // (25 and 23 while one magnet holder of each of its two couplings was fixed)
   }, 120_000);
 
   it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))('the 8837, the 8001 and the 851, whose fingers are 0.59 to 0.75 LDU off, read as before', async () => {

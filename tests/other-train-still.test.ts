@@ -13,21 +13,29 @@ it.skipIf(!existsSync(layout) || !existsSync('ldraw/parts'))("the test layout's 
   // Its first coupling (p69 to p170) opened, and its wheel (p74) turned away from the cars left.
   const [near, far, wheel] = [mech.bodyOf[69], mech.bodyOf[170], mech.bodyOf[74]];
   const open = uncoupled(mech, mech.joints.findIndex((j) => j.kind === 'ball' && [j.bodyA, j.bodyB].includes(near) && [j.bodyA, j.bodyB].includes(far)));
-  const k = new Kinematics(open);
-  k.scrub = kin.scrub;
   const joint = open.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === wheel || j.bodyB === wheel));
-  k.holdWhatTheDragDoesntNeed(wheel, () => k.jointMotion(joint) !== null, joint);
-  const at = (part: number) => new Vector3().setFromMatrixPosition(new Matrix4().multiplyMatrices(k.poses[mech.bodyOf[part]], parts[part].matrix));
   const car = trainCars(open);
   const left = open.riders!.map((r) => r.body).filter((b) => car(b) === car(far)).map((b) => mech.bodyOf.indexOf(b));
   expect(left.length).toBeGreaterThan(0);
-  const before = left.map(at);
-  // About 6,390 LDU on, where a curve ends, it nearly jams on its own rails: there its left cars once
-  // slid 54 LDU in one step, and it stopped 40 LDU later, about 200 short of them.
-  let turned = 0;
-  Kinematics.othersKeptStill = 0;
-  for (let i = 0; i < 1180; i++) turned += k.turnJoint(joint, -0.25);
-  expect(turned).toBeCloseTo(-295, 6);
-  expect(Kinematics.othersKeptStill).toBeGreaterThan(0); // counted, for the check's records
-  left.forEach((part, i) => expect(at(part).distanceTo(before[i])).toBeLessThan(0.1));
+  // Turned `steps` steps of `turn`, it goes the whole way, and the cars it left stand where they stood.
+  const goes = (steps: number, turn: number) => {
+    const k = new Kinematics(open);
+    k.scrub = kin.scrub;
+    k.holdWhatTheDragDoesntNeed(wheel, () => k.jointMotion(joint) !== null, joint);
+    const at = (part: number) => new Vector3().setFromMatrixPosition(new Matrix4().multiplyMatrices(k.poses[mech.bodyOf[part]], parts[part].matrix));
+    const before = left.map(at);
+    let turned = 0;
+    Kinematics.othersKeptStill = 0;
+    for (let i = 0; i < steps; i++) turned += k.turnJoint(joint, turn);
+    expect(turned).toBeCloseTo(steps * turn, 6);
+    left.forEach((part, i) => expect(at(part).distanceTo(before[i])).toBeLessThan(0.1));
+  };
+  // Round to the cars it left. (While one of a coupling's two holders was fixed, it nearly jammed on its
+  // own rails about 6,390 LDU on, where a curve ends: there its left cars once slid 54 LDU in one step,
+  // and it stopped 40 LDU later, about 200 short of them. With both free it doesn't come so near a jam.)
+  goes(1180, -0.25);
+  // The other way (nothing here stops it at the cars), about 1,430 LDU on, a motion that rolls the cars
+  // left is found, and another chosen: the count, for the check's records, says the rule still acts.
+  goes(330, 0.25);
+  expect(Kinematics.othersKeptStill).toBeGreaterThan(0);
 }, 300_000);

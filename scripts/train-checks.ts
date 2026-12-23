@@ -848,7 +848,7 @@ function farFaces(mech: Mechanism, kept: Set<number>, left: Set<number>, magnets
 
 // The far end (gap 9's third step): the train, its coupling opened, run away from the cars it left
 // until it meets their far end, going round, and two free magnets come within COUPLED_AT; coupled
-// there (a joint made afresh, see coupled in src/track.ts, and one of the holders held), it pushes them UNCOUPLED_RUN on. Works where the cars
+// there (a joint made afresh, see coupled in src/track.ts), it pushes them UNCOUPLED_RUN on. Works where the cars
 // left stand till the magnets meet, every wheelset of theirs then goes as far as the train does,
 // the coupling holds within APART, and every wheelset stays on the rail heads.
 async function meet(mech: Mechanism, o: Opened, track: Track, parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[], magnets: Magnet[]): Promise<TrainChecked> {
@@ -863,11 +863,6 @@ async function meet(mech: Mechanism, o: Opened, track: Track, parts: { name: str
   const one = coupled(o.open, faces, o.k.poses);
   const joint = one.joints[one.joints.length - 1];
   const { c, blockedBy } = posedAs(one, o.k, [...o.k.jointAngles], meeting, parts, shapes);
-  // Where both holders swing, one is held as it now stands, as the reading holds one of a coupling's
-  // two: with both free, the two fold aside as the cars are pushed (the 4563's, within 47 LDU). The
-  // one held hangs on its car: holding a body that all its car hangs on would hold the car.
-  const hung = meeting.swings.find((s) => c.parentLink(s.body));
-  if (meeting.swings.length === 2 && hung) c.toggleFreeze(hung.body);
   c.holdWhatTheDragDoesntNeed(o.body, () => c.jointMotion(o.joint) !== null, o.joint);
   // On, pushing them, a step at a time.
   const at = (r: (typeof o.riders)[number]) => r.center.clone().applyMatrix4(c.poses[r.body]);
@@ -1003,20 +998,24 @@ function bufferNear(track: Track, places: { line: number; s: number }[], reach =
 
 // The parts a person grabs to drag the train along, one in each of up to two of its cars: of the
 // cars' main bodies (each car's body with most parts, its wheelsets apart), the one with most parts
-// that hangs on a pivot of its own and turns like a knob (a drag of it turned the pivot, and
-// stopped: the 7740's coaches), and the one with most parts that doesn't (the 7740's motor car, whose
-// drag's holds stopped it at a curve; see pushTowards in src/interaction.ts). Erik's report of
-// 2026-12-11.
+// that the solver places by a coupling whose two magnet holders both swing (see drawbars in
+// src/constraints/drawbars.ts; the 7740's coaches), and the one with most parts that it doesn't (the
+// 7740's motor car, whose drag's holds stopped it at a curve; see pushTowards in src/interaction.ts).
+// Erik's report of 2026-12-11. (Until 23 December 2026 a car placed so hung on its magnet holder's
+// hinge and turned like a knob on it, which is how a drag of it first went wrong, and how it was
+// known here. No car hangs so any more, see carsOwn in src/kinematics.ts; the same cars are dragged.)
 function draggedParts(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['kin'], train: Mechanism['riders'] & object): number[] {
   const find = trainCars(mech);
   const cars = new Set(train.map((r) => find(r.body)));
-  // (Turned like a knob, as a drag of it was until 2026-12-11: see carBody in src/track.ts.)
-  const onPivot = (b: number) => !!kin.parentLink(b) && kin.turnsLikeAKnob(b);
   // Each of the train's cars' own body (see carBody in src/track.ts).
   const main = [...carBodies(mech)].filter(([car]) => cars.has(car)).map(([, b]) => b);
+  const order = (kin as unknown as { order: number[] }).order;
+  const start = main.reduce((first, b) => (order.indexOf(b) < order.indexOf(first) ? b : first), main[0]);
+  const swinging = new Set(kin.drawbars.flatMap(({ joint }) => [find(mech.joints[joint].bodyA), find(mech.joints[joint].bodyB)]));
+  const byCoupling = (b: number) => b !== start && swinging.has(find(b));
   const bodies = main.sort((a, b) => mech.bodies[b].parts.length - mech.bodies[a].parts.length || a - b);
-  const first = bodies.find(onPivot);
-  const second = bodies.find((b) => !onPivot(b) && (first === undefined || find(b) !== find(first)));
+  const first = bodies.find(byCoupling);
+  const second = bodies.find((b) => !byCoupling(b) && (first === undefined || find(b) !== find(first)));
   return [first, second].filter((b) => b !== undefined).map((b) => mech.bodies[b!].parts[0]);
 }
 
