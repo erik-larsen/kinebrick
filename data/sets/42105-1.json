@@ -103,19 +103,27 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "99c2f5222",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 10,
+    "date": "2026-12-23",
+    "seconds": 5,
     "counts": {
       "partly": 1,
-      "works": 2,
-      "no": 1,
+      "works": 3,
+      "not back": 1,
+      "free-turned": 1,
       "skipped": 1
     },
     "loose": [
       "p402 42105 - 66645ap01",
       "p403 42105 - 66645bp01"
+    ],
+    "standing": [
+      {
+        "model": "omr/42105-1 Catamaran.mpd",
+        "ground": [],
+        "tipped": []
+      }
     ],
     "functions": [
       {
@@ -148,15 +156,15 @@
               ],
               "p161 32278": [
                 0,
-                1.47e-36
+                1.36e-37
               ],
               "p236 32278": [
                 0,
-                1.3e-36
+                1.36e-37
               ],
               "p128 4519": [
                 0,
-                2.64e-37
+                3.27e-37
               ]
             }
           ],
@@ -208,7 +216,7 @@
               0.06
             ]
           ],
-          "seconds": 0.4
+          "seconds": 0.2
         }
       },
       {
@@ -276,7 +284,7 @@
             ]
           ]
         ],
-        "seconds": 3.6
+        "seconds": 2
       },
       {
         "result": "works",
@@ -339,88 +347,102 @@
             ]
           ]
         ],
-        "seconds": 4.1
+        "seconds": 1.9
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            1.48,
+            -0.75
           ]
-        ],
-        "still": [
-          "p128 4519",
-          "p393 44294"
         ],
         "rates": [
           {
             "p128 4519": [
-              0,
-              0
+              0.881,
+              28.3
             ],
-            "p393 44294": [
-              0,
-              0
+            "p100 44294": [
+              2.84e-8,
+              32.9
             ],
             "p161 32278": [
               0,
-              0
+              1.61e-39
             ],
             "p60 40490": [
               0,
-              0
+              2.68e-37
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              5.34,
+              1.91
             ],
             [
-              0,
-              0
+              0.08,
+              0.03
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              5.34,
+              1.91
             ],
             [
-              0,
-              0
+              0.08,
+              0.03
             ]
           ]
         ],
+        "freeTurned": true,
+        "strayed": [
+          "p133 32293"
+        ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            40,
+            111,
+            1.48,
+            1.48
+          ],
+          [
+            0,
+            -1,
+            46,
+            50,
+            0.75,
+            0.75
+          ]
         ],
-        "cause": "control-jammed",
-        "seconds": 0.7
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 514,
+    "peak": 480,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "f728e637b8f07ecc3d3586655a5237fd94566e4836137a13236dc823767e91c4",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "37f9a32b22d04287fbe3f594ae9b2ffd8a0b6803cd14f34f0ddca86a70a0cc85",
       "plan": "one",
-      "readings": "26589e006ec2cee7d51d0252a5f1ae9e70ce2f6f0c21ba98ca6c0efb17e2e663"
+      "readings": "bfa89627e86e768ec1fecb3c4433c4776b24a1ed3a646ec7e3f6d4b573990cdd"
     }
   }
 }
