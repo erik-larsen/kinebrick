@@ -101,10 +101,13 @@ for (const { set, end, arm, way, shocks, shorter, asked } of CASES) {
 
 const arocs = omr.find((f) => f.startsWith('42043-1'));
 describe.skipIf(!arocs)("the 42043's shaft p2163", () => {
-  it('slides at its joint end p2029, which two drawn pieces of an air hose ride with', async () => {
+  it('slides at its joint end p2029, and no drawn piece of an air hose rides with it', async () => {
     const { mech } = await loadModel(`omr/${arocs}`, true);
-    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2029]);
+    // Two pieces of the hose (p1510 and p1511) rode with the shaft while the set's valves were not
+    // read; the hose now rides with its valve, on the crane's base.
     expect(mech.roles[1510]).toBe('path');
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2366]);
+    expect(mech.bodyOf[1510]).not.toBe(mech.bodyOf[2029]);
     const end = mech.couplings.find((c) => c.plunges?.part === 2029);
     expect(end?.plunges?.body).toBe(mech.bodyOf[2163]);
   });
