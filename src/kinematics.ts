@@ -568,6 +568,7 @@ class Drag {
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
+  needsScrub = false; // whether the roll goes with its steering held only once its tyres may scrub more (see withMoreScrub)
   steeringHeld = new Set<number>(); // the steering bodies a roll holds (see steeringHeldInRoll), let go where they block (see turnJointGivingWay)
   grip = true; // least motion: whether the drag still prefers, of the motions that leave the frame still, those in which no tyre scrubs (see chooseMotion)
   suspension: boolean | null = null; // least motion: whether the drag's motion uses the suspension, chosen at its first step (see jointMotion)
@@ -2481,6 +2482,21 @@ export class Kinematics {
     });
   }
 
+  // Whether what can't go for its tyres' scrub alone could go with as much as the page may allow it
+  // (see MAX_SCRUB): the page and the check then raise the allowance, and the steering stays held. The
+  // 9392 Quad Bike, steered 0.2 radians, scrubs 0.123 of its roll so, where 0.1 is allowed: let go, the
+  // steering turned on as its engine ran, 0.8 radians each radian, and stopped it at the steering's end.
+  private withMoreScrub(possible: () => boolean): boolean {
+    const scrub = this.scrub;
+    if (this.scrubNeeded === null || scrub >= MAX_SCRUB / 100) return false;
+    this.scrub = MAX_SCRUB / 100;
+    try {
+      return possible();
+    } finally {
+      this.scrub = scrub;
+    }
+  }
+
   private chooseDragHolds(grabbed: number, asked: () => boolean, joint: number): boolean {
     const stillPossible = Kinematics.keptAnswers ? this.keptAsking(asked) : asked;
     const worms = this.wormsAgainst(grabbed);
@@ -2514,6 +2530,8 @@ export class Kinematics {
         const bodies = new Set(this.steeringHeldInRoll(grabbed));
         const input = [...this.steeringInput(grabbed), ...bodies].filter((b, i, all) => all.indexOf(b) === i && !this.frozen.has(b) && !this.drag.held.has(b));
         for (const b of input) this.drag.held.add(b);
+        this.drag.needsScrub = input.length > 0 && !stillPossible() && this.withMoreScrub(stillPossible);
+        if (this.drag.needsScrub) return wormLocked;
         if (input.length && !stillPossible()) for (const b of input) this.drag.held.delete(b);
         else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
       }
@@ -2620,7 +2638,7 @@ export class Kinematics {
   // ruling of 2026-12-21: 157 ground controls in 39 sets hold other bodies so; 'always', with an input
   // too, 391 in 85; 'off', none). Not one with a tyre (holding it would hold the tyre's roll) and not
   // one `grabbed`'s gears drive (the drag works the steering). Let go with the input where the roll
-  // can't go so: the 9392 steered 12 degrees would scrub 0.138 of its roll, over DEFAULT_SCRUB.
+  // can't go so, and more scrub would not mend it (see withMoreScrub).
   static steeringBodiesHeld: 'always' | 'noInput' | 'off' = 'noInput';
   steeringHeldInRoll(grabbed: number): number[] {
     // Not on a layout: the rails steer a train's bogies (the 10001 Metroliner's, held, stopped in its
@@ -5803,7 +5821,7 @@ export class Kinematics {
     // because `allowed` said no: let go for the rest of the drag, and the rest of the turn taken
     // again. The 8448 Super Car steered 196 degrees has a motion with its steering held, but its loops
     // don't close on it (0.066 LDU apart), and the roll went nowhere.
-    if (!refused && this.drag.steeringHeld.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
+    if (!refused && !this.drag.needsScrub && this.drag.steeringHeld.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
       for (const b of this.drag.steeringHeld) this.drag.held.delete(b);
       this.drag.steeringHeld.clear();
       this.lastSearch = null;
@@ -7071,7 +7089,7 @@ export class Kinematics {
         const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
         if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
-        if (!z && this.options.loopPlay) {
+        if (!z && this.options.loopPlay && !(this.drag.needsScrub && this.scrubNeeded !== null)) {
           z = this.playMotion(along, size, [body]);
           played = z !== null;
         }
@@ -7683,7 +7701,9 @@ export class Kinematics {
     // motion. So only a drag of this very joint takes play, never a test of whether it can move
     // at all: a play motion found there would keep the pins (the 8081 Extreme Cruiser's bonnet,
     // which then went 5 radians on play and never lifted, where freeing two pins lifts it).
-    if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint)) return null;
+    // Nor where the roll waits for more scrub (see withMoreScrub): on play, the 9392's wheels turned on
+    // the spot, and the page was not asked for it.
+    if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint || (this.drag.needsScrub && this.scrubNeeded !== null))) return null;
     if (TRACE) traceJam(this, joint, rate);
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
