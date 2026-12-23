@@ -163,7 +163,11 @@ And to follow the banks: in `858-1 - Engine housing.ldr`, the axle through both 
 | Author | Allard van Efferen (rabbitdesign.nl) |
 | Licence | CCAL 2.0 (CC BY 2.0) |
 | Original | [LDraw Official Model Repository, set 1231](https://library.ldraw.org/omr/sets/1231) |
-| In Kinebrick | Used as published, not corrected: [`models/8844-Helicopter.mpd`](../models/8844-Helicopter.mpd) |
+| In Kinebrick | The tail shaft corrected, with a comment saying how; the chain's gears as published: [`models/8844-Helicopter.mpd`](../models/8844-Helicopter.mpd) |
+
+### The tail drive shaft stands off its two pegs (corrected)
+
+The two connectors 3651 that hold the tail rotor's drive shaft stand 0.86 and 1.06 LDU off the pegs 3749 they sit on, both the same way, so Kinebrick read the rear one on nothing and the shaft swung by its front end. Kinebrick moves the two connectors, the shaft 3737 and its 8 tooth gear 3647 together, 0.918 LDU down and 0.29 back, which leaves each connector 0.10 LDU from its peg, as step 11 of the booklet shows them. The same four moves are the signed entries [8844-1](#8844-1-tail-shaft-front-connector) below for the OMR's own file.
 
 ### The landing gear chain goes round a second copy of each of its gears (not corrected)
 
