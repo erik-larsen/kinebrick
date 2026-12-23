@@ -4,7 +4,7 @@ A part slides by hand, or under its own weight. (Simple motions.)
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The four outriggers slide out on tiles and stand on their feet.
 
-Used in 9 of the 186 surveyed sets, by 10 functions. Kinebrick: 5 works, 3 partly, 1 skipped, 1 not checked.
+Used in 9 of the 186 surveyed sets, by 10 functions. Kinebrick: 6 works, 2 partly, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -46,7 +46,7 @@ Each detail by the set it first appears in.
 
 **2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
 
-- *inner boom:* The black inner boom slides in and out of the yellow outer boom by hand, carrying the pulley at its tip. (partly)
+- *inner boom:* The black inner boom slides in and out of the yellow outer boom by hand, carrying the pulley at its tip. (works)
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
