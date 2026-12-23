@@ -1,7 +1,7 @@
 // What npm run ratchet counts as worse where a function keeps its result (see lost in
 // scripts/ratchet.ts).
 import { describe, expect, it } from 'vitest';
-import { type Checked, lost } from '../scripts/ratchet.ts';
+import { type Checked, homeByKeptPoses, lost, notBackOwn } from '../scripts/ratchet.ts';
 
 // The 8466 4x4 Off-Roader's function 3, pushed along the ground, as its records had it on 22 December
 // 2026: before, and with the car tipped onto its two front wheels. The rear wheel p655 stopped.
@@ -36,5 +36,23 @@ describe('what a function loses with the same result', () => {
     // Held both times, what was found is compared.
     const held = (found: Checked): Checked => ({ result: 'partly', hold: {}, found });
     expect(lost(held(rolled), held(tipped))).toEqual(['p655 22969 moved and now stands still']);
+  });
+});
+
+// The 42100's function 7, its bucket motor on play: 50.83 LDU out by the solver's own way back, until a drag
+// turned back went through the poses it had kept.
+describe('a way back through kept poses', () => {
+  const alone: Checked = { result: 'works', back: [[[5.36, 31.73], [50.83, 141.58]]] };
+  const kept: Checked = { result: 'works', back: [[[0, 0], [0, 0]]], ownBack: [[[5.36, 31.73], [50.83, 141.58]]] };
+  const cured: Checked = { ...kept, ownBack: [[[0.1, 0.2], [0, 0]]] };
+
+  it('counts by the way the solver finds without them, before that was measured and after', () => {
+    expect([alone, kept, cured].map(notBackOwn)).toEqual([2, 2, 0]);
+    // One way through kept poses, the other not: each by its own figure.
+    expect(notBackOwn({ result: 'works', back: [[[0, 0], [0.7, 0]]], ownBack: [[[3, 0], null]] })).toBe(2);
+  });
+
+  it('is told from one that comes home by itself', () => {
+    expect([alone, kept, cured].map(homeByKeptPoses)).toEqual([false, true, false]);
   });
 });

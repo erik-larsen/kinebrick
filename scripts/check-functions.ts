@@ -268,7 +268,8 @@ interface Checked {
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
-  torn?: [number, number][][]; // the same, against the part's frame: how far the model came back torn, wherever it stands
+  ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
+  torn?: [number, number][][]; // `back` again, against the part's frame: how far the model came back torn, wherever it stands
   freeTurned?: boolean; // torn, but only where the model moves freely with the control held: put back by hand, every part is back (see freeBack)
   lock?: [number, number, Stop][][]; // for each steering control, each way: its steered parts' most turn (degrees), its own turn (radians), and what stopped it (see LOCK)
   strayed?: string[];
@@ -2515,23 +2516,45 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         kin.notePlunged(plungedPast);
         const there = kin.snapshot();
         const away = (x: number) => Math.abs(x) > 1e-9;
-        if (measured.pushed) {
-          if (measured.pushed.length > 0 && !stepping.length && !strike) {
-            pushMeasuring(b, control, { back: measured.pushed }, []);
+        const goBack = () => {
+          if (measured.pushed) {
+            if (measured.pushed.length > 0 && !stepping.length && !strike) {
+              pushMeasuring(b, control, { back: measured.pushed }, []);
+              settleKicks(kin);
+            }
+          } else if (slideOf(b) >= 0) {
+            if (away(joint)) slideMeasuring(b, -joint, []);
+          } else if (ballOf(b) >= 0) {
+            if (away(joint)) ballMeasuring(b, control, -joint, [], () => {}, true);
+          } else if (away(joint) && !stepping.length && !strike) {
+            turn(b, -joint);
             settleKicks(kin);
           }
-        } else if (slideOf(b) >= 0) {
-          if (away(joint)) slideMeasuring(b, -joint, []);
-        } else if (ballOf(b) >= 0) {
-          if (away(joint)) ballMeasuring(b, control, -joint, [], () => {}, true);
-        } else if (away(joint) && !stepping.length && !strike) {
-          turn(b, -joint);
-          settleKicks(kin);
-        }
+        };
+        const carried = kin.carriedOver();
+        const kept = kin.wentBackKept;
+        goBack();
         const most = furthest(startPoses);
         const apart = furthest(startPoses, true);
         const free = apart.ldu > BACK && freeBack(startPoses, b);
         kin.restore(there);
+        // Back through the poses the drag kept (see Kinematics.trail), the model comes home whatever the solver would
+        // have found: so the same way back is worked once more without them, from the same place, and kept beside it.
+        let ownBack: [number, number] | null = null;
+        if (kin.wentBackKept > kept) {
+          const after = kin.carriedOver();
+          kin.carryOver({ ...carried, trail: null });
+          kin.keepsPoses = false;
+          try {
+            goBack();
+          } finally {
+            kin.keepsPoses = true;
+          }
+          const own = furthest(startPoses);
+          ownBack = [round(own.ldu), round(own.degrees)];
+          kin.restore(there);
+          kin.carryOver(after);
+        }
         const back: [number, number] = [round(most.ldu), round(most.degrees)];
         const torn: [number, number] = [round(apart.ldu), round(apart.degrees)];
         const strayed = most.ldu > BACK || most.degrees > BACK ? [name(most.part)] : [];
@@ -2558,7 +2581,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // end), what the check asked of it, so that the viewer's sweep asks the same and lets its own
         // collision test end the pull (decision 449); 0 for any other way.
         const stepAsked = stepping.length || strike ? round(reach) : 0;
-        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
+        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, ownBack, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
       });
       // The better way: one that works, or else the one with fewer wrong parts that went further.
       // Two ways that went the same distance are a tie, and the tie goes to the first way (the sort
@@ -2665,7 +2688,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -2853,6 +2876,7 @@ interface WayShare {
   expected: Record<string, number>;
   off: string[];
   back: [number, number][];
+  ownBack?: ([number, number] | null)[]; // where a way back went through kept poses, how far out the solver's own way back ends
   torn: [number, number][];
   free: boolean[];
   strayed: string[];
@@ -2898,6 +2922,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...expected,
     ...(off.length ? { wrong: off } : {}),
     back: ways.map((w) => w.back),
+    ...(ways.some((w) => w.ownBack?.some((x) => x)) ? { ownBack: ways.map((w) => w.ownBack ?? w.back.map(() => null)) } : {}),
     torn: ways.map((w) => w.torn),
     ...(ways.some((w) => w.torn.some(([ldu]) => ldu > BACK)) && ways.every((w) => w.torn.every(([ldu], k) => ldu <= BACK || w.free[k])) ? { freeTurned: true } : {}),
     ...(strayed.length ? { strayed } : {}),
