@@ -738,6 +738,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42113-1](#42113-1-nose-gear-link) | nose-gear-link | moves `32523.dat` (in `42113 - landfront.ldr`) to -10 -35.93 -7.847, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 | [42114-1](#42114-1-torque-limiter-placed) | torque-limiter-placed | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42121-1](#42121-1-boom-pivot-on-its-shaft) | boom-pivot-on-its-shaft | moves `42121 - arm.ldr` (in `42121 - excavator.ldr`) to 0 -87.752 -24.8 | Signed off by orchestrator (decision 424), 2026-12-23 |
 
 ### 850-1: handwheel-down
 
@@ -4820,5 +4821,19 @@ Added to the main model:
 ```
 1 16 0 20 -220 0 0 -1 0 1 0 1 0 0 42114 - torquelim.ldr
 ```
+
+### 42121-1: boom-pivot-on-its-shaft
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The file's own numbers: the boom's sub-model is turned by cos 0.296 and sin 0.955, so its pivot, 50 LDU along the boom, stands at y -40.00, on the shaft's line, but at z -23.825 + 0.296 x 50 = -9.03, where the shaft, its bearings and the knob stand at -10: two halves of one shaft drawn 0.97 LDU apart. At z -24.8 the pivot stands at -10 as well. A second sign: the axle p72 4519 through the tip p46 92696 of the boom's linear actuator stands 1.04 LDU beside the actuator's axis as drawn, and 0.06 LDU beside it after the move.
+
+In `42121 - excavator.ldr`, the line
+
+```
+1 71 0 -87.752 -23.825 1 0 0 0 0.296 0.955 0 -0.955 0.296 42121 - arm.ldr
+```
+
+is read with its part at 0 -87.752 -24.8.
 
 <!-- errata: end -->

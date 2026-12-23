@@ -101,7 +101,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 25 works, 4 par
 - The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers. (works)
 - The XL motor on the left drives the left track the same way. (works)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
 - The two tracks roll freely round their sprockets and rollers; nothing drives them. (works)
 

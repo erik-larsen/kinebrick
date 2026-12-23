@@ -176,7 +176,7 @@ Each detail by the set it first appears in.
 
 - *nacelles:* With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. (partly)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
 - *superstructure:* The whole superstructure, with cab, boom and stick, slews all the way round on the turntable above the tracks, by hand. (works)
 

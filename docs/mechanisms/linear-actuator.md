@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) and [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 36 works, 12 partly, 1 no.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 38 works, 11 partly.
 
 ## By decade
 
@@ -176,10 +176,10 @@ Each detail by the set it first appears in.
 
 - *dump body:* With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back. (partly)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
-- *boom:* The black gear knob at the back of the superstructure raises and lowers the boom: through a 20 tooth gear and a long shaft with two universal joints it turns the linear actuator under the boom, which pushes the boom up. (partly)
-- *stick:* The black gear knob on the side of the superstructure opposite the cab moves the stick in and out: its shaft runs to a 20 tooth bevel gear at the foot of the boom, which turns a 12 tooth bevel and a shaft with universal joints up the boom to the linear actuator inside it. (no)
+- *boom:* The black gear knob at the back of the superstructure raises and lowers the boom: through a 20 tooth gear and a long shaft with two universal joints it turns the linear actuator under the boom, which pushes the boom up. (works)
+- *stick:* The black gear knob on the side of the superstructure opposite the cab moves the stick in and out: its shaft runs to a 20 tooth bevel gear at the foot of the boom, which turns a 12 tooth bevel and a shaft with universal joints up the boom to the linear actuator inside it. (works)
 
 **2021, [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1)**
 
