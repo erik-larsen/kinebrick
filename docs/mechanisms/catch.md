@@ -4,14 +4,14 @@ A latch, lock or detent holds a part in place until it's released. (Holding.)
 
 First appears in 1998, in [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1): Hitting the purple striker's target swings the target lever back on its pivot under the seat. The target is a disc on the end of that purple lever, low at the front. The lever's top end is the catch that holds the seat down, so the seat is let go and flips forward. The other striker's arrow aims at this target.
 
-Used in 14 of the 186 surveyed sets, by 19 functions. Kinebrick: 9 works, 2 partly, 4 no, 4 skipped.
+Used in 13 of the 186 surveyed sets, by 18 functions. Kinebrick: 9 works, 2 partly, 3 no, 4 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 0 of 9 | 0 of 18 | 2 of 32 | 2 of 23 | 8 of 83 | 2 of 21 |
-| Functions | 0 | 0 | 5 | 4 | 8 | 2 |
+| Sets | 0 of 9 | 0 of 18 | 2 of 32 | 2 of 23 | 7 of 83 | 2 of 21 |
+| Functions | 0 | 0 | 5 | 4 | 7 | 2 |
 
 ## Details
 
@@ -55,10 +55,6 @@ Each detail by the set it first appears in.
 
 - *trigger:* Pressing the red pin on top of the shell pushes a rod down the middle that frees a catch, and a rubber band snaps the back leg up; pulling the pin up resets it. In book 1, before the shell is built, the red trigger under the back does the same. (skipped)
 - Catches click to hold the arms and the shell folded in the wheel shape, and rubber bands spring the droid open again into its attack shape when it's set down. (skipped)
-
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
-
-- The main rotor's four blades fold back on their hinges for parking, released by a blue lever in the cockpit. (no)
 
 **2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
 

@@ -115,19 +115,22 @@
         ]
       },
       {
-        "does": "The main rotor's four blades fold back on their hinges for parking, released by a blue lever in the cockpit.",
+        "does": "A black lever beside the seats in the cockpit tilts the main rotor's four blades, each about its own length and all together (their pitch): its cross shaft moves a long rod, which lifts the rotor's mast and the links to the blades.",
         "mechanisms": [
-          "hinge: rotor blades",
-          "catch"
+          "rotor-pitch: collective"
         ],
-        "source": "book 3 page 45, bottom insets (blue lever, then a blade folding); inferred: how the lever and the blades are connected",
-        "control": [
+        "source": "book 3 page 45, bottom insets (the lever's arrow, then a curved arrow round a blade's tip, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=45); book 1 step 21 (the cross shaft and the long rod, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015589.pdf#page=17) and step 45 (the lever, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015589.pdf#page=42)",
+        "control": "p253 6553",
+        "note": "p298 6553 is the same shaft's lever on the other side; the blade's own hinge, held by a pin beside it, is not a function the books show",
+        "moves": [
           "p1510 99013p01",
           "p1511 99013p01",
           "p1512 99013p01",
           "p1513 99013p01"
         ],
-        "note": "the blue lever's part wasn't identified"
+        "stays": [
+          "p367 32269"
+        ]
       },
       {
         "does": "The wheels roll freely when the landing gear is down.",
@@ -150,14 +153,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "ac462f4c3",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 223,
+    "date": "2026-12-23",
+    "seconds": 187,
     "counts": {
       "partly": 3,
-      "works": 2,
-      "no": 1
+      "works": 3
     },
     "loose": [],
     "errata": {
@@ -256,7 +258,7 @@
             0.9
           ]
         ],
-        "seconds": 17.9
+        "seconds": 15.8
       },
       {
         "result": "partly",
@@ -326,7 +328,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p570 32073",
-        "seconds": 89.4
+        "seconds": 58.9
       },
       {
         "result": "works",
@@ -372,7 +374,7 @@
             ]
           ]
         ],
-        "seconds": 24.3
+        "seconds": 22.9
       },
       {
         "result": "partly",
@@ -430,156 +432,72 @@
         ],
         "cause": "stay-chosen",
         "detail": "p570 32073",
-        "seconds": 23.6
+        "seconds": 25.5
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
+            0.1,
+            -0.33
           ]
         ],
         "rates": [
-          {},
-          {},
-          {},
-          {}
+          {
+            "p1510 99013p01": [
+              1.3,
+              2.1e-12
+            ],
+            "p1511 99013p01": [
+              1.29,
+              1.71e-12
+            ],
+            "p1512 99013p01": [
+              1.3,
+              2.25e-12
+            ],
+            "p1513 99013p01": [
+              1.29,
+              2.13e-12
+            ],
+            "p367 32269": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.13,
+              0.17
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.13,
+              0.17
             ]
           ]
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "pushed": [
-          true,
-          true,
-          true,
-          true
-        ],
-        "movedBy": [
-          [],
-          [],
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 29.1
+        "onPlay": 0.2,
+        "seconds": 32
       },
       {
         "result": "works",
@@ -697,16 +615,16 @@
           [],
           []
         ],
-        "seconds": 35.6
+        "seconds": 28
       }
     ],
-    "peak": 2194,
+    "peak": 2000,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "37663d4389a07604bef1d4138ce6aaf12c9cc73be4d9b1b235f4ed7a0d77b93d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "93e23a3236971301e99a4a38c67370089816049f742466d7840651f931e579d3"
+      "readings": "f6545e6177a19ad74a180dc8fd7833afcbbf46d349ea77a885287be2180887d8"
     }
   }
 }
