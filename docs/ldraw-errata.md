@@ -679,6 +679,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42063-1](#42063-1-rear-tyre-on-its-rim) | rear-tyre-on-its-rim | moves `11957.dat` (in `42063 - bike.ldr`) to 0 27.823 298.023 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
 | [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42068-1](#42068-1-gearbox-axle-pushed-in-to-its-stop) | gearbox-axle-pushed-in-to-its-stop | moves `87083.dat` (in `42068 - gearbox.ldr`) to -20 -40 72 | Proposed, not applied until signed off |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
@@ -3994,6 +3995,22 @@ In `42064 - helico.ldr` (p1326 6589), the line
 ```
 
 is read with its part at -17 -40 160.
+
+### 42068-1: gearbox-axle-pushed-in-to-its-stop
+
+Proposed, not applied until signed off.
+
+Step 83 (page 45, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245299.pdf#page=45) pushes the 4 long axle with a stop through the beam and its 16 tooth gear until the stop meets the beam; step 86 (page 46, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245299.pdf#page=46) puts the red joiner on its end, which carries the turn on to the turntable. The file draws the axle 20 LDU too far out: its end stands 2 LDU short of the joiner p318 and its stop 20 LDU off the beam. Moved in, checked from the parts' own shapes: the stop lies flush on the beam's outer face (p305), the axle grips the joiner by 18 LDU and still carries its gear p311, and it is no thicker (6 LDU) than the holes of the beams p301 and p305 it runs through, so it is pushed into no part.
+
+In `42068 - gearbox.ldr` (p310 87083), the line
+
+```
+1 72 -20 -40 92 0 0 -1 0 1 0 1 0 0 87083.dat
+```
+
+is read with its part at -20 -40 72.
+
+With it the knob slews the boom (function 8).
 
 ### 42069-1: roof-bevel-inside-the-fork
 
