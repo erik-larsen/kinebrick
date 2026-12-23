@@ -14,6 +14,7 @@ import { actuatorScrews, linearActuators } from './inference/actuators.ts';
 import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
 import { holdLevers, leverStops } from './valves.ts';
 import { slidersOnRods, slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
+import { heldOnShafts } from './inference/drivenPins.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
@@ -887,6 +888,10 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const carriedParts = new Set(carriedGroups.flat());
   for (let i = loose.length - 1; i >= 0; i--) if (carriedParts.has(loose[i])) loose.splice(i, 1);
   if (scenery.size) connections.push(...rideAlong(parts, cyls, connections, [...scenery], new Set(rails.map((r) => r.part))));
+
+  // Parts that only a pin at the end of a driven shaft carries go round with it: read of the bodies as
+  // they would be without, so after every connection is found.
+  heldOnShafts(parts.map((p) => p.name), cyls, connections, (c) => groupIntoBodies(parts.length, frameRoles, c, new Set(models.flat()), parts.map((p) => p.matrix.elements[13])), frictionRigid, freed);
 
   // 3. Bodies, from every connection above: first, a part riding on parallel axles that a
   // linkage slides along them, which two hinges would otherwise hold fast.

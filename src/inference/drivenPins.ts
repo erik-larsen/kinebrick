@@ -1,0 +1,54 @@
+// Parts that a driven shaft carries round on a pin with friction.
+
+import { Vector3 } from 'three';
+import type { Connection } from '../mechanism.ts';
+import { coaxial } from './bodies.ts';
+import { turnsStiffly } from './fits.ts';
+import { findGears, findMeshes } from './gears.ts';
+import { UNREAD_FRICTION } from './pins.ts';
+import type { WorldCylinder } from './shared.ts';
+
+// Some pins with friction are read as turning freely (see UNREAD_FRICTION). A part that only such a pin
+// holds, by its round hole, then turns alone, even where the pin sits on a shaft that gears drive: the
+// 42057's rear propeller (15790), on the 32054 at the end of its shaft, turned on the pin and the
+// engine stood still. There the pin holds it, as a friction pin holds what it joins, and it can be
+// freed likewise. Only where all three are so:
+// - the pin is all that joins the part, with what is fixed to it, to anything else;
+// - the pin's own body is not the frame, and turns on the pin's line against something other than what
+//   the pin carries. On a pin that stands still a part is there to be turned: the 42092's side panels;
+// - a gear of the pin's body, on the pin's line too, meshes, so that something drives it. Not a gear
+//   anywhere on the body: a body of 424 parts of the 42114 has one, and is no shaft.
+// `names`: the parts' names; `bodyOf`: the parts' bodies by the connections so far. Marks the
+// connections it holds, and returns the pins.
+export function heldOnShafts(names: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: (connections: Connection[]) => number[], frictionRigid: boolean, freed: Set<number>): number[] {
+  const unread = names.map((name) => UNREAD_FRICTION.includes(name.replace(/^.* - /, '').replace(/\.dat$/, '')));
+  const onPin = (c: Connection) => c.kind === 'revolute' && !c.stiff && unread[c.male];
+  if (!connections.some(onPin)) return [];
+  const body = bodyOf(connections);
+  // What joins each body to the others.
+  const joins = new Map<number, Connection[]>();
+  for (const c of connections) {
+    const [a, b] = [body[c.male], body[c.female]];
+    if (a === b) continue;
+    for (const x of [a, b]) (joins.get(x) ?? joins.set(x, []).get(x)!).push(c);
+  }
+  // The bodies one such pin alone carries, by the pin.
+  const carried = new Map<number, number>();
+  for (const [b, own] of joins) if (b !== 0 && own.every((c) => onPin(c) && c.male === own[0].male && body[c.female] === b)) carried.set(b, own[0].male);
+  if (!carried.size) return [];
+  const gears = findGears(cyls, body);
+  const meshing = [...new Set(findMeshes(gears).flatMap((m) => [gears[m.gearA], gears[m.gearB]]))];
+  const pins = new Set<number>();
+  for (const [b, pin] of carried) {
+    const shaft = body[pin];
+    if (shaft === 0) continue;
+    const [fit] = joins.get(b)!;
+    if (!meshing.some((g) => g.body === shaft && coaxial(fit, { from: g.center, to: g.center.clone().add(g.axis) }))) continue;
+    const along = (c: Connection) => new Vector3().subVectors(c.to, c.from).lengthSq() > 0;
+    const turns = joins.get(shaft)!.some((c) => c.kind === 'revolute' && along(c) && carried.get(body[c.male] === shaft ? body[c.female] : body[c.male]) !== pin && coaxial(fit, c));
+    if (!turns) continue;
+    for (const c of joins.get(b)!) turnsStiffly(c, frictionRigid, freed.has(pin));
+    pins.add(pin);
+  }
+  return [...pins];
+}
