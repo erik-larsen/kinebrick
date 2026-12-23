@@ -85,12 +85,13 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
     // move together across that surface. The thread is a helix leaning at the lead angle λ
     // (tan λ = lead ÷ circumference), so the surface faces mostly along the worm's axis,
     // tipped by λ towards the way the worm's surface moves: as the worm turns once, the gear's
-    // tooth is pushed one lead along. The gear may be built a little further from the worm than their
-    // two pitch radii (the 8856's hoist, 2 LDU): the point is on the gear's own pitch circle, so that
-    // the gear still goes one tooth for each turn of the worm.
+    // tooth is pushed one lead along. Where the gear is built further from the worm than
+    // their two pitch radii (more than 0.5 LDU; the 8856's hoist, 2 LDU), the point is on the gear's own
+    // pitch circle, so that the gear still goes one tooth for each turn of the worm.
     const closest = closestPoints(ca, axisA, cb, axisB);
     const out = new Vector3().subVectors(closest.onB, closest.onA).normalize();
-    const reach = closest.onA.distanceTo(closest.onB) - b.radius;
+    const between = closest.onA.distanceTo(closest.onB) - b.radius;
+    const reach = between > a.radius + 0.5 ? between : a.radius;
     const pitchPoint = closest.onA.clone().addScaledVector(out, reach);
     const surface = new Vector3().crossVectors(axisA, out); // how the worm's surface moves there
     const lean = Math.atan(a.worm / (2 * Math.PI * reach));
