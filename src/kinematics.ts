@@ -190,6 +190,13 @@ const WILD_RATE = 50;
 // How fast a steering body's joint may turn, for each turn of the wheel that rolls the car, before the
 // steering counts as not held in that roll (see holdSteeringLeftFree).
 const STEERING_DRIFT = 1e-3;
+// The null spaces' cut (in place of RANK_TOLERANCE) for a settling step where no motion moves some springs
+// at all, though others move (see targetMotion). Doubled links side by side, each read a hair off true, allow a motion as built
+// and, a little way on, just not: each wheel of the 8880 Super Car hangs on two pairs of parallel beams and
+// two shock absorbers, and after one drag step of 0.02 radian its links tied the wheel by some 2e-6. The
+// springs then came to rest up to 1.3 LDU out, one wheel locked. A step so chosen counts only where its
+// loops close as a drag's do.
+const LOCKED_CUT = 1e-5;
 // Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
 // allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
 // its loops a little open, and a part free to spin then seems to turn others by a hair.
@@ -5734,7 +5741,7 @@ export class Kinematics {
   // `known`: the three null spaces below, worked out already (see grownNull); `raw` is given them as
   // used, for nullKept.
   private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}, far: number[][] = []): [number[][], number[][]] {
-    const motions = known ? known.motions : orthonormalize(nullSpace(rows, q));
+    const motions = known ? known.motions : orthonormalize(nullSpace(rows, q, this.rankCut));
     raw.motions = motions;
     raw.onSprings = raw.parked = motions;
     if (lift.length === 0 || motions.length === 0) return [motions, []]; // nothing on the ground (see grounded)
@@ -5742,8 +5749,8 @@ export class Kinematics {
     // the motion that scrubs least, and with its suspension free it mixed in the car sinking and
     // tipping to scrub a hair less (the 8880 Super Car, pushed along on sliding shock absorbers,
     // didn't come back). Moving on its suspension is left to the suspension's own motions, below.
-    const onSprings = known ? known.onSprings : springs.length ? orthonormalize(nullSpace([...rows, ...springs], q)) : motions;
-    const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q));
+    const onSprings = known ? known.onSprings : springs.length ? orthonormalize(nullSpace([...rows, ...springs], q, this.rankCut)) : motions;
+    const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q, this.rankCut));
     raw.onSprings = onSprings;
     raw.parked = parked;
     const judgedLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
@@ -6264,6 +6271,12 @@ export class Kinematics {
         first ??= { exact, play };
         const past = this.targetShares(exact, play, 1, allowed);
         if (past === true) return true;
+        // Refused on the coarser cut's motion: the rest of this drag's settling goes without it.
+        if (this.coarseTargets) {
+          this.lockedFor = this.drag;
+          first = null;
+          continue;
+        }
         const out = past.filter((j) => !driven.has(j) && !this.endHeld.has(j));
         if (!out.length) return this.targetShares(exact, play, 4, allowed, 0.5) === true;
         for (const j of out) this.endHeld.add(j);
@@ -6295,7 +6308,8 @@ export class Kinematics {
     let past: number[] = [];
     for (let n = share === 1 ? 0 : 1; n < tries; n++, share /= 2) {
       const state = this.snapshot();
-      const went = play ? this.stepOnPlay(play, share) : (this.advance(exact!, share), true);
+      const gap = play ? 0 : this.advance(exact!, share);
+      const went = play ? this.stepOnPlay(play, share) : !this.coarseTargets || gap <= DEAD_POINT_GAP;
       past = this.slidesPastEnds().filter((j) => !this.noFurther(j));
       if (went && this.atLimit() === null && (!allowed || allowed())) {
         if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
@@ -6378,14 +6392,39 @@ export class Kinematics {
     }
   }
 
+  private rankCut: number | undefined = undefined; // the null spaces' cut in place of RANK_TOLERANCE (see LOCKED_CUT)
+  private coarseTargets = false; // targetMotion's last motion was found with LOCKED_CUT
+  private lockedFor: Drag | null = null; // the drag whose locked targets the coarser cut doesn't free, or whose step it chose was refused
+
   // The motion targetStep takes, or null where none moves a target.
   targetMotion(targets: Target[]): number[] | null {
     return this.nearOrigin((toModel) => {
       const basis = this.treeBasis();
-      const [usual, suspension] = this.freeMotionsApart();
-      const motions = orthonormalize([...usual, ...suspension]);
-      if (motions.length === 0) return null;
+      const free = () => {
+        const [usual, suspension] = this.freeMotionsApart();
+        return orthonormalize([...usual, ...suspension]);
+      };
+      let motions = free();
       const rows = inBasis(targets.map((t) => t.row), basis);
+      // A target no motion moves at all, where some move others: asked again with the coarser cut (see
+      // LOCKED_CUT), and that taken where it moves more of them. Where none moves any, they return on play
+      // (see returnOnPlay).
+      const locked = (list: number[][]) => rows.filter((row) => list.every((m) => Math.abs(dot(row, m)) < RANK_TOLERANCE)).length;
+      this.coarseTargets = false;
+      const stuck = this.lockedFor === this.drag ? 0 : locked(motions);
+      if (stuck && stuck < rows.length) {
+        this.rankCut = LOCKED_CUT;
+        try {
+          const coarse = free();
+          if (locked(coarse) < stuck) {
+            motions = coarse;
+            this.coarseTargets = true;
+          } else this.lockedFor = this.drag;
+        } finally {
+          this.rankCut = undefined;
+        }
+      }
+      if (motions.length === 0) return null;
       const roots = targets.map((t) => Math.sqrt(t.weight));
       // A c = b: each target's row on each motion, and its rate, both times the root of its weight.
       const a = rows.map((row, k) => motions.map((m) => roots[k] * dot(row, m)));

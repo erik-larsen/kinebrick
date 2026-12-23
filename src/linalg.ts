@@ -1137,7 +1137,7 @@ function checkPlaces(r: Row, known: number[], n: number) {
 // over those only: a step's rows have a few places each out of hundreds (decision 277). A row inBasis
 // made comes with its places (see placesOf), and isn't gone over whole. The pivots, and every sum,
 // are those of the plain elimination (the test keeps it, oldNullSpace).
-export function nullSpace(rows: Row[], n: number): number[][] {
+export function nullSpace(rows: Row[], n: number, cut = RANK_TOLERANCE): number[][] {
   kernelSpy.on?.('nullSpace', [rows, n]);
   // Each row as a line: its numbers; its places that may not be 0 (all those that aren't, and some
   // that came to 0), with a mark for each, so that the search for a row's largest goes over these only;
@@ -1235,14 +1235,14 @@ export function nullSpace(rows: Row[], n: number): number[][] {
       if (done) break;
       c = k;
     }
-    if (Math.abs(lines[best].x[c]) < RANK_TOLERANCE) {
+    if (Math.abs(lines[best].x[c]) < cut) {
       for (let i = r; i < lines.length; i++) {
         if (lines[i].tiny) continue;
         const k = largestInRow(i);
-        if (Math.abs(lines[i].x[k]) < RANK_TOLERANCE) lines[i].tiny = true;
+        if (Math.abs(lines[i].x[k]) < cut) lines[i].tiny = true;
         if (Math.abs(lines[i].x[k]) > Math.abs(lines[best].x[c])) [best, c] = [i, k];
       }
-      if (Math.abs(lines[best].x[c]) < RANK_TOLERANCE) break;
+      if (Math.abs(lines[best].x[c]) < cut) break;
     }
     used[c] = 1;
     [lines[r], lines[best]] = [lines[best], lines[r]];
