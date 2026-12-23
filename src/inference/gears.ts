@@ -28,6 +28,13 @@ const BEVEL_APART = 1;
 // round its 30 LDU pitch radius), and a spur gear over any of it engages (an official crane's
 // boom drive has one 2 LDU out).
 const CROWN_BAND = 3.5;
+// A crown gear's teeth side by side with a spur gear's: how wide they are along its axle, and how
+// far their middle lies behind the crown's pitch plane, where its centre is put, in LDU. Measured
+// on the shapes of the 3650a, 3650b and 3650c: at the pitch radius the teeth run from 5 LDU one
+// side of the gear's own middle to 5 the other, and the pitch plane is 3 LDU along from it. (The
+// 8464's 8 tooth gear stands 7 LDU behind the pitch plane, with half its width in the teeth.)
+const CROWN_TEETH = 10;
+const CROWN_BEHIND = 3;
 // How far a gear meshing with a crown gear may sit from its pitch radius above the crown's pitch
 // plane, in LDU, either way.
 const CROWN_DEPTH = 3.5;
@@ -186,7 +193,10 @@ function spurMesh(ga: Gear, gb: Gear): boolean {
   const offset = new Vector3().subVectors(gb.center, ga.center);
   const along = offset.dot(ga.axis);
   const across = offset.clone().addScaledVector(ga.axis, -along).length();
-  if ((ga.width + gb.width) / 2 - Math.abs(along) < MIN_OVERLAP) return false; // teeth don't face each other
+  // Along the axis, from ga's centre: each gear's teeth's middle.
+  const middle = (g: Gear) => (g.crown ? -CROWN_BEHIND * g.crown * g.axis.dot(ga.axis) : 0);
+  const width = (g: Gear) => (g.crown ? CROWN_TEETH : g.width);
+  if ((width(ga) + width(gb)) / 2 - Math.abs(along + middle(gb) - middle(ga)) < MIN_OVERLAP) return false; // teeth don't face each other
   // Inclusive, with a hair to spare: the 8850's 24 and 8 tooth gears sit exactly 2 LDU short.
   return Math.abs(across - (ga.radius + gb.radius)) <= MESH_TOLERANCE + 0.01;
 }
@@ -207,7 +217,8 @@ function internalMesh(ring: Gear, gear: Gear): boolean {
 }
 
 // A worm meshes with a spur gear of the same tooth size when their axes are at right angles,
-// exactly their two pitch radii apart where they pass closest, and that closest point lies
+// their two pitch radii apart where they pass closest (within MESH_TOLERANCE, as two spur gears
+// may be: the 8856's hoist has its 16 tooth gear 2 LDU off its worm), and that closest point lies
 // along the worm, and the gear's teeth come near enough to the worm's axis for its threads to
 // reach them. Seen along the worm, the threads stand above the worm's core for as far either
 // side of its axis as the core is round, and there they reach well into the gear's teeth (the
@@ -221,7 +232,7 @@ function wormMesh(worm: Gear, gear: Gear): boolean {
   if (Math.abs(worm.axis.dot(gear.axis)) > 0.01) return false;
   if (Math.abs(worm.worm - 2 * Math.PI * (gear.radius / gear.teeth)) > 0.01) return false; // tooth size
   const closest = closestPoints(worm.center, worm.axis, gear.center, gear.axis);
-  if (Math.abs(closest.distance - (worm.radius + gear.radius)) > AXIS_TOLERANCE) return false;
+  if (Math.abs(closest.distance - (worm.radius + gear.radius)) > MESH_TOLERANCE + 0.01) return false;
   const alongWorm = new Vector3().subVectors(closest.onA, worm.center).dot(worm.axis);
   const alongGear = new Vector3().subVectors(closest.onB, gear.center).dot(gear.axis);
   const core = worm.radius - 1.2 * (worm.worm / Math.PI);
@@ -272,7 +283,11 @@ export function rackMesh(gear: Gear, rack: Gear, within = true): boolean {
   // From the pitch line (a round rack's axis) to the gear's axis, in the gear's own plane.
   const apart = offset.clone().addScaledVector(rack.axis, -offset.dot(rack.axis)).addScaledVector(gear.axis, -offset.dot(gear.axis));
   if (!rack.radius && apart.dot(face) < Math.cos(RACK_TILT) * apart.length()) return false;
-  if (Math.abs(apart.length() - rack.radius - gear.radius) > RACK_TOLERANCE) return false;
+  // A gear on a tipped axle reaches the rack with the edge of its teeth, half its width out along
+  // the axle, so nearer by that times the sine of the tip (the 8840's steering column, tipped 20
+  // degrees, its 16 tooth gear 4.8 LDU off the rack's line, the edge 1.6 nearer).
+  const edge = rack.radius ? 0 : (gear.width / 2) * Math.abs(gear.axis.dot(face));
+  if (Math.abs(apart.length() - rack.radius - gear.radius) > RACK_TOLERANCE + edge) return false;
   return (gear.width + rack.width) / 2 - Math.abs(offset.dot(gear.axis)) >= MIN_OVERLAP;
 }
 

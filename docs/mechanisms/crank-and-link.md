@@ -107,7 +107,7 @@ Each detail by the set it first appears in.
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
-- *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (partly)
+- *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (works)
 - Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
 - Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
 

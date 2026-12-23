@@ -133,7 +133,7 @@ Each detail by the set it first appears in.
 
 - Pushed along, the six wheels roll freely on their axle pins. (works)
 
-**1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
+**1990, [8840 Rally Shock n' Roll Racer](https://erik-larsen.github.io/kinebrick/?model=8840-1%20Rally%20Shock%20n'%20Roll%20Racer)**
 
 - Pushed along, the four wheels roll freely; the right rear wheel turns on its own half-shaft, free of the engine. (works)
 

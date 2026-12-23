@@ -114,13 +114,13 @@
     ]
   },
   "generated": {
-    "commit": "828880d98",
+    "commit": "8cffd55f7",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 4,
+    "date": "2026-12-23",
+    "seconds": 5,
     "counts": {
-      "partly": 1,
-      "works": 5
+      "works": 6,
+      "pivoted": 1
     },
     "loose": [],
     "standing": [
@@ -148,31 +148,26 @@
     },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.83,
+            -0.83
           ]
-        ],
-        "still": [
-          "p51 4261 against p0 3703",
-          "p52 4261 against p0 3703",
-          "p143 2719 against p0 3703"
         ],
         "rates": [
           {
             "p51 4261 against p0 3703": [
-              0,
-              0
+              0.515,
+              4.22e-14
             ],
             "p52 4261 against p0 3703": [
-              0,
-              0
+              0.515,
+              1.76e-14
             ],
             "p143 2719 against p0 3703": [
               0,
-              0
+              20.6
             ],
             "p210 4266 against p0 3703": [
               0,
@@ -187,32 +182,56 @@
         "back": [
           [
             [
-              0,
-              0
+              0.09,
+              0.09
             ],
             [
-              0,
-              0
+              0.09,
+              0.09
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.09,
+              0.09
             ],
             [
-              0,
-              0
+              0.09,
+              0.09
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p51 4261 against p0 3703",
+        "collisionStops": [
+          [
+            0,
+            1,
+            12,
+            51,
+            0.83,
+            0.83
+          ],
+          [
+            0,
+            -1,
+            4,
+            52,
+            0.83,
+            0.83
+          ]
+        ],
+        "pivoted": {
+          "slide": 1.88,
+          "rise": 1.58,
+          "tyre": "p209 2857"
+        },
         "seconds": 0.2
       },
       {
@@ -238,11 +257,11 @@
               29.9
             ],
             "p120 2851 against p86 3701": [
-              2.81e-8,
+              5.62e-8,
               20.6
             ],
             "p121 2851 against p86 3701": [
-              8.43e-8,
+              2.81e-8,
               16.8
             ]
           }
@@ -370,7 +389,7 @@
           [
             [
               0.04,
-              0.03
+              0.02
             ]
           ]
         ],
@@ -378,7 +397,7 @@
           [
             [
               0.04,
-              0.03
+              0.02
             ]
           ]
         ],
@@ -444,7 +463,7 @@
           [
             [
               0.02,
-              0
+              0.01
             ],
             [
               0.01,
@@ -500,20 +519,20 @@
           [],
           []
         ],
-        "seconds": 1.9
+        "seconds": 2.5
       },
       {
         "result": "works",
         "seconds": 0.1
       }
     ],
-    "peak": 373,
+    "peak": 377,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "7a0f512ebf876a47ff6345f2bd01a8b1121bae04b5e341792c440cd2f387d27f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d3ae95888348e44ba7afaaa3a77f240f63e2cb8ed4773d4f701f79cc787af2d2"
+      "readings": "9a6f6462bbc8c018e167d286743875518f2e3f039d0b8c6af430e8d21c2065de"
     }
   }
 }
