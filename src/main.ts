@@ -2418,7 +2418,7 @@ async function start() {
     const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
     return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
   };
-  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string) => void, next: (text: string, on: boolean) => void): string | null => {
+  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean) => void, next: (text: string, on: boolean) => void): string | null => {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
     const note = () => `Control ${inTurn.place()} of ${controls.length}: ${controls[inTurn.place() - 1].ref}`;
     const work = (c: RowControl): string | null =>
@@ -2455,7 +2455,7 @@ async function start() {
       }
     };
     const why = work(controls[0]);
-    if (why === null) tell(note());
+    if (why === null) tell(note(), true);
     return why;
   };
   // With Play Hints on, the row of the card under the pointer lights the parts its list names, or,

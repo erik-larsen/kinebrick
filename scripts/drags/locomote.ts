@@ -36,6 +36,7 @@ import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
 import { modelName } from '../green.ts';
+import { MESSAGE } from '../../src/mechanisms-panel.ts';
 import { functionName } from '../../src/panel-rows.ts';
 
 const base = process.argv[2] ?? 'http://localhost:5174';
@@ -598,11 +599,11 @@ async function rows(page: Page, info: Info, set: string) {
         lifted = true;
         break;
       }
-      message = (await page.evaluate((k) => {
-        const li = document.querySelectorAll('ul.mechanisms li:not(.cannot)')[k];
-        const n = li?.querySelector('.note') as HTMLElement | null;
-        return n && !n.hidden && !(n.textContent ?? '').endsWith('…') ? (n.textContent ?? '') : '';
-      }, i)) as string;
+      message = (await page.evaluate(([k, sel]) => {
+        const li = document.querySelectorAll('ul.mechanisms li:not(.cannot)')[k as number];
+        const n = li?.querySelector(sel as string) as HTMLElement | null;
+        return n && !n.hidden ? (n.textContent ?? '') : '';
+      }, [i, MESSAGE] as const)) as string;
       if (message) break;
       // The parts may be read afresh (a first step's shift): counted from the wheels found again.
       now = await snap(page, info.wheels.map((w) => w.part));
