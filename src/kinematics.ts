@@ -646,6 +646,7 @@ class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  gripsOnPlay = false; // whether its friction pins have been held for a motion on play (see jointMotionNearOrigin)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
@@ -8726,11 +8727,35 @@ export class Kinematics {
     // Nor where the roll waits for more scrub (see withMoreScrub): on play, the 9392's wheels turned on
     // the spot, and the page was not asked for it.
     if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint || (this.drag.needsScrub && this.scrubNeeded !== null))) return null;
+    // On play too, a friction pin holds until the motion needs it: the drag's stiff joints are held for
+    // it first, as the free-parts rule holds a joint, and give way where the loops can't close otherwise
+    // (see closeLoops). The motion on play is the one that opens the loops least, whatever it turns:
+    // the 42040's joystick, tilted sideways for the ailerons, turned the friction pin (p331) in the
+    // elevators' linkage as well, though the loops open as little with it held, and the elevators
+    // came back 2 LDU out.
+    if (!this.drag.gripsOnPlay) {
+      this.drag.gripsOnPlay = true;
+      const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
+      if (pins.length) {
+        for (const j of pins) this.drag.heldJoints.add(j);
+        this.syncHeldColumns();
+        const held = this.jointMotionNearOrigin(joint, play);
+        if (held) return held;
+        for (const j of pins) this.drag.heldJoints.delete(j);
+        this.syncHeldColumns();
+      }
+    }
     if (TRACE) traceJam(this, joint, rate);
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
     return played ? fromBasis(played, basis) : null;
+  }
+
+  // The stiff turning joints (friction pins, clips, click hinges) but those between the two bodies `joint` joins.
+  private stiffBesides(joint: number): number[] {
+    const own = [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB];
+    return this.mech.joints.flatMap((j, i) => (j.stiff && j.kind === 'revolute' && !(own.includes(j.bodyA) && own.includes(j.bodyB)) ? [i] : []));
   }
 
   // With loopPlay: how far each joint that closes a loop may open, in LDU. A loop may open as far
