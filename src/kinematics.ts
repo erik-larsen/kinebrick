@@ -227,6 +227,15 @@ function upright(axis: Vector3): boolean {
 // playMotion). A turning row counts as how far it moves a point a stud (STUD, LDU) away, so it
 // compares with the rest.
 const PLAY_RATE = 1;
+// A step on play moves only what it must: a body its motion moves less than this against the frame, as
+// a part of the fastest body's, is left still if that opens the loops no further (see playMotion).
+const PLAY_HAIR = 0.01;
+// How many times as far leaving them still may open the loops, but for 0.01 LDU for each radian.
+const QUIET_OPENS = 1.1;
+// How much a body left still counts in closing loops that can't close, against the loops' own rows (see
+// closeQuietly), and how much further than the usual closing that may leave them.
+const QUIET_CLOSE = 1000;
+const QUIET_GAP = 1.5;
 const PLAY = 0.1;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
@@ -782,6 +791,7 @@ export class Kinematics {
   traceNames: string[] | null = null; // with TRACE, each row's kind of connection, as buildEquations adds it (see traceJam in trace.ts)
   private traceName = ''; // with TRACE, the kind of connection whose rows buildEquations is adding
   private nearOriginDepth = 0; // how deep in calls that have moved the model to near the origin (see nearOrigin)
+  private closingQuietly = false; // the loops are closed again with the bodies a step left still held (see closeQuietly)
   private closingStill: number[] = []; // least motion: the bodies a step left still, kept so as the loops close (see advance)
   private closingFollowers = new Set<number>(); // resting bodies whose support moves in the step: they follow it as the loops close (see advance)
   private gripped = false; // whether the motion last chosen was one of those
@@ -5029,6 +5039,28 @@ export class Kinematics {
     return closed;
   }
 
+  // Where a step's loops can't close (`gap` LDU is left, taken up as play), they are closed again from
+  // where the step left them (`moved`) with every body the step leaves still held still, and left so if
+  // that leaves them about as close, and within their play. Closed as usual, what can't close is shared out over the whole model:
+  // the 9395 Pick-Up Tow Truck's gear lever turns only on play, and setting it moved 195 other bodies by
+  // up to 0.002 LDU, so every shaft in the truck stood that far out of line with its holes. The winch's
+  // own motion was then allowed or not by the last digits; where it wasn't, the truck rolled 1,585 LDU
+  // for each radian of the winch instead, or the winch stopped (December 2026).
+  private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
+    const usual = this.snapshot();
+    this.restore(moved);
+    this.closingQuietly = true;
+    try {
+      this.seatShafts();
+      const quiet = this.closeLoopsHeld(keep);
+      if (quiet <= gap * QUIET_GAP && this.withinPlay()) return quiet;
+    } finally {
+      this.closingQuietly = false;
+    }
+    this.restore(usual);
+    return gap;
+  }
+
   private closeLoopsHeld(keep: number): number {
     if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
     let last = 0;
@@ -5127,7 +5159,7 @@ export class Kinematics {
       // by the gaps' least-squares closing plus the mix of free motions (which keep every
       // equation, and the dragged joint where it is) the tiers choose, rather than with what the
       // step left still weighted to stay so.
-      const one = this.options.oneProblem && keep >= 0 && this.drag.turning?.joint === keep && this.stepByTiers;
+      const one = this.options.oneProblem && keep >= 0 && this.drag.turning?.joint === keep && this.stepByTiers && !this.closingQuietly;
       let keepRow: BodyRow | null = null;
       if (keep >= 0) {
         const row = new BodyRow(6 * this.bodyCount);
@@ -5155,7 +5187,7 @@ export class Kinematics {
           row.sub(k, 1);
           rows.push(row);
           gaps.push(0);
-          weights.push(this.options.closeStill);
+          weights.push(this.closingQuietly ? QUIET_CLOSE : this.options.closeStill);
         }
       }
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
@@ -8584,15 +8616,33 @@ export class Kinematics {
     // each pair of them opens the loops together, and turns the joints together times TIE_BREAK²:
     // a = G⁻¹ rates / (ratesᵀ G⁻¹ rates). (Not smallestTurning, which leaves out as no motion at
     // all a way to move that costs next to nothing, as a loop that all but fits does.)
-    const cost = motions.map((m) => [...apply(m), ...size(m).map((x) => x * TIE_BREAK)]);
-    const gram = gramOf(cost, cost);
-    const rates = motions.map(rate);
-    const scale = Math.max(...gram.map((row, i) => row[i]));
-    if (!(scale > 0)) return null;
-    const mix = solveSymmetric(gram, rates, 1e-12 * scale);
-    const turns = mix.reduce((sum, a, k) => sum + a * rates[k], 0);
-    if (Math.abs(turns) < EPSILON) return null;
-    const z = combine(motions, mix.map((a) => a / turns));
+    const least = (motions: number[][]): number[] | null => {
+      const cost = motions.map((m) => [...apply(m), ...size(m).map((x) => x * TIE_BREAK)]);
+      const gram = gramOf(cost, cost);
+      const rates = motions.map(rate);
+      const scale = Math.max(...gram.map((row, i) => row[i]));
+      if (!(scale > 0)) return null;
+      const mix = solveSymmetric(gram, rates, 1e-12 * scale);
+      const turns = mix.reduce((sum, a, k) => sum + a * rates[k], 0);
+      return Math.abs(turns) < EPSILON ? null : combine(motions, mix.map((a) => a / turns));
+    };
+    const shared = least(motions);
+    if (!shared) return null;
+    // Spread so, the least opening moves the whole model by a hair (the 9395's gear lever: 278 of 283
+    // bodies). The bodies it moves by no more than that (PLAY_HAIR) are left still, where the rest can
+    // move without them and open the loops no further.
+    const against = (z: number[], b: number) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * b + k], z) - dot(basis[k], z));
+    const speeds = Array.from({ length: this.bodyCount }, (_, b) => Math.max(...against(shared, b).map(Math.abs)));
+    const most = Math.max(...speeds);
+    const hairs = speeds.flatMap((v, b) => (b > 0 && v < PLAY_HAIR * most ? [b] : []));
+    let z = shared;
+    if (hairs.length) {
+      const rows = hairs.flatMap((b) => [0, 1, 2, 3, 4, 5].map((k) => basis[6 * b + k].map((x, c) => x - basis[k][c])));
+      const quiet = orthonormalize(mixes(motions, nullSpace(dotsWith(rows, motions), motions.length)));
+      const own = quiet.length ? least(quiet) : null;
+      const opens = (m: number[]) => Math.hypot(...apply(m)) / Math.abs(rate(m));
+      if (own && opens(own) <= opens(shared) * QUIET_OPENS + 0.01) z = own;
+    }
     // With loopPlay, at any rate: how far the loops may open is the budgets' to say (see
     // withinPlay), a step at a time.
     return this.options.loopPlay || Math.hypot(...apply(z)) <= PLAY_RATE * Math.abs(rate(z)) ? z : null;
@@ -9068,7 +9118,9 @@ export class Kinematics {
         }
         let gap: number;
         try {
+          const moved = this.options.loopPlay && this.closingStill.length ? this.snapshot() : null;
           gap = this.closeLoops(keep);
+          if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
         } finally {
           this.closingStill = [];
           this.closingFollowers = new Set();
