@@ -193,13 +193,15 @@ const ROCKS_LEVEL = 0.5;
 // How fast a steering body's joint may turn, for each turn of the wheel that rolls the car, before the
 // steering counts as not held in that roll (see holdSteeringLeftFree).
 const STEERING_DRIFT = 1e-3;
-// The null spaces' cut (in place of RANK_TOLERANCE) for a settling step where no motion moves some springs
-// at all, though others move (see targetMotion). Doubled links side by side, each read a hair off true, allow a motion as built
-// and, a little way on, just not: each wheel of the 8880 Super Car hangs on two pairs of parallel beams and
-// two shock absorbers, and after one drag step of 0.02 radian its links tied the wheel by some 2e-6. The
-// springs then came to rest up to 1.3 LDU out, one wheel locked. A step so chosen counts only where its
-// loops close as a drag's do.
-const LOCKED_CUT = 1e-5;
+// The null spaces' cuts (in place of RANK_TOLERANCE), tried in turn, for a drag's turn that ends short with
+// nothing refusing it (see turnJointPastLock) and for a settling step where no motion moves some springs
+// at all, though others move (see targetMotion). Doubled links side by side, each read a hair off true,
+// allow a motion as built and, a little way on, just not: each wheel of the 8880 Super Car hangs on two
+// pairs of parallel beams and two shock absorbers, and after one drag step of 0.02 radian its links tied
+// the wheel by some 2e-6, after 0.1 radian by more than 1e-5. Its rear arms then stopped, and its springs
+// came to rest up to 1.3 LDU out, one wheel locked. What is so chosen counts only where the loops close as
+// a drag's do.
+const LOCKED_CUTS = [1e-5, 1e-4];
 // Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
 // allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
 // its loops a little open, and a part free to spin then seems to turn others by a hair.
@@ -648,6 +650,8 @@ class Drag {
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
+  cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
+  locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
   // how far each free joint has moved over the drag, and how far the control has.
@@ -5792,7 +5796,8 @@ export class Kinematics {
   // `known`: the three null spaces below, worked out already (see grownNull); `raw` is given them as
   // used, for nullKept.
   private freeMotionsOf(rows: number[][], sideways: number[][], travel: number[][], lift: number[][], rise: number[][], springs: number[][], frameStill: number[][], q: number, known: NullSpaces | null = null, raw: Partial<NullSpaces> = {}, far: number[][] = []): [number[][], number[][]] {
-    const motions = known ? known.motions : orthonormalize(nullSpace(rows, q, this.rankCut));
+    const cut = this.rankCut ?? this.drag.cut;
+    const motions = known ? known.motions : orthonormalize(nullSpace(rows, q, cut));
     raw.motions = motions;
     raw.onSprings = raw.parked = motions;
     if (lift.length === 0 || motions.length === 0) return [motions, []]; // nothing on the ground (see grounded)
@@ -5800,8 +5805,8 @@ export class Kinematics {
     // the motion that scrubs least, and with its suspension free it mixed in the car sinking and
     // tipping to scrub a hair less (the 8880 Super Car, pushed along on sliding shock absorbers,
     // didn't come back). Moving on its suspension is left to the suspension's own motions, below.
-    const onSprings = known ? known.onSprings : springs.length ? orthonormalize(nullSpace([...rows, ...springs], q, this.rankCut)) : motions;
-    const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q, this.rankCut));
+    const onSprings = known ? known.onSprings : springs.length ? orthonormalize(nullSpace([...rows, ...springs], q, cut)) : motions;
+    const parked = known ? known.parked : orthonormalize(nullSpace([...rows, ...springs, ...frameStill], q, cut));
     raw.onSprings = onSprings;
     raw.parked = parked;
     const judgedLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
@@ -6443,8 +6448,8 @@ export class Kinematics {
     }
   }
 
-  private rankCut: number | undefined = undefined; // the null spaces' cut in place of RANK_TOLERANCE (see LOCKED_CUT)
-  private coarseTargets = false; // targetMotion's last motion was found with LOCKED_CUT
+  private rankCut: number | undefined = undefined; // the null spaces' cut in place of RANK_TOLERANCE (see LOCKED_CUTS)
+  private coarseTargets = false; // targetMotion's last motion was found with one of LOCKED_CUTS
   private lockedFor: Drag | null = null; // the drag whose locked targets the coarser cut doesn't free, or whose step it chose was refused
 
   // The motion targetStep takes, or null where none moves a target.
@@ -6457,20 +6462,26 @@ export class Kinematics {
       };
       let motions = free();
       const rows = inBasis(targets.map((t) => t.row), basis);
-      // A target no motion moves at all, where some move others: asked again with the coarser cut (see
-      // LOCKED_CUT), and that taken where it moves more of them. Where none moves any, they return on play
+      // A target no motion moves at all, where some move others: asked again with a coarser cut (see
+      // LOCKED_CUTS), and that taken where it moves more of them. Where none moves any, they return on play
       // (see returnOnPlay).
       const locked = (list: number[][]) => rows.filter((row) => list.every((m) => Math.abs(dot(row, m)) < RANK_TOLERANCE)).length;
       this.coarseTargets = false;
       const stuck = this.lockedFor === this.drag ? 0 : locked(motions);
       if (stuck && stuck < rows.length) {
-        this.rankCut = LOCKED_CUT;
+        let left = stuck;
         try {
-          const coarse = free();
-          if (locked(coarse) < stuck) {
+          for (const cut of LOCKED_CUTS) {
+            this.rankCut = cut;
+            const coarse = free();
+            const still = locked(coarse);
+            if (still >= left) continue;
             motions = coarse;
+            left = still;
             this.coarseTargets = true;
-          } else this.lockedFor = this.drag;
+            if (!left) break;
+          }
+          if (!this.coarseTargets) this.lockedFor = this.drag;
         } finally {
           this.rankCut = undefined;
         }
@@ -6574,10 +6585,58 @@ export class Kinematics {
 
   private turnJointClassified(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     try {
-      return this.turnJointGivingWay(joint, angle, allowed, maxStep);
+      return this.turnJointPastLock(joint, angle, allowed, maxStep);
     } finally {
       if (FREE_COUNT()) this.countFree();
     }
+  }
+
+  // A turn (see turnJointGivingWay) that ends short with nothing refusing it, tried again with a coarser
+  // cut for the free motions (LOCKED_CUTS): doubled links read a hair off true tie a part a little way
+  // into its travel. A rear arm of the 8880 Super Car, dragged on the ground, stopped after 0.02 radian,
+  // where its front arms go 0.72. The turn so tried counts only if every loop in the model then closes to
+  // DEAD_POINT_GAP, which no truly locked mechanism does; the cut that lets it go stays for the rest of
+  // the drag.
+  private turnJointPastLock(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    let refused = false;
+    const asked = allowed ? () => allowed() || ((refused = true), false) : undefined;
+    let turned = this.turnJointGivingWay(joint, angle, asked, maxStep);
+    const way = Math.sign(angle);
+    const drag = this.drag;
+    // How many ways everything can move where the turn ended.
+    const ways = () => this.freeMotionsApart().reduce((sum, motions) => sum + motions.length, 0);
+    for (const cut of LOCKED_CUTS) {
+      // Only a drag's turn, as for play (see jointMotion).
+      if (refused || drag.turning?.joint !== joint || drag.locked.has(way) || Math.abs(turned - angle) <= 1e-12 || way * (angle - turned) <= 0) return turned;
+      const was = drag.cut;
+      if (cut <= (was ?? RANK_TOLERANCE)) continue;
+      const state = this.stepState();
+      // What was found with the finer cut is found again: the motion kept from the step before too.
+      const recut = (to: number | undefined) => {
+        drag.cut = to;
+        this.ws = null;
+        this.lastSearch = null;
+        this.aheadKept = null;
+        this.deadPoint = null;
+      };
+      const free = ways();
+      recut(cut);
+      // Where the coarser cut finds no way to move that the finer doesn't, the turn would end the same.
+      if (ways() === free) {
+        recut(was);
+        this.restoreStepState(state);
+        continue;
+      }
+      const more = this.turnJointGivingWay(joint, angle - turned, asked, maxStep);
+      if (way * more > 1e-9 && this.loopOpening().most <= DEAD_POINT_GAP) turned += more;
+      else {
+        // The cut first: it clears what was found, and the dead point the turn ended at is put back.
+        recut(was);
+        this.restoreStepState(state);
+      }
+    }
+    if (!refused && way * (angle - turned) > 1e-12) drag.locked.add(way);
+    return turned;
   }
 
   // The free-parts rule's holds give way where they block (decision 319): a free part stays where it is
@@ -8597,7 +8656,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, JSON.stringify(this.options)].join('|'),
+      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, this.rankCut ?? d.cut, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
       searched: this.wsActive && this.ws ? this.ws.search : null,
