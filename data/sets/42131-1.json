@@ -133,7 +133,7 @@
           "linear-actuator: blade lift"
         ],
         "source": "book 1 page 15 (arrow at the blade); steps 268-288 and 376-433 (the lift cylinders on their turntables); the gear train is inferred from the model (p3342 94925, p2813 3708, p3944 4519)",
-        "control": "p3168 32073",
+        "control": "p3167 3706",
         "moves": [
           "p4122 62274c01 against p4121 42131 - u9559c01",
           "p4197 62274c01 against p4196 42131 - u9559c01",
@@ -143,7 +143,13 @@
         "stays": [
           "p3399 62274c01 against p3398 42131 - u9559c01"
         ],
-        "note": "The cylinders swing on their turntables (p3938 99010, p3936 99010) as the blade rises; the selector must first be set to blade lift."
+        "note": "The control is the axle in the function L motor p2871 22169 (marked green in the book). The shift motor (p3168 32073) first turns the orange catch a quarter turn, which sets the gearbox to blade lift. The cylinders swing on their turntables (p3938 99010, p3936 99010) as the blade rises.",
+        "first": [
+          {
+            "control": "p3168 32073",
+            "by": 1.57
+          }
+        ]
       },
       {
         "does": "With the gearbox set to blade tilt, the function L motor tilts the blade forward and back: its drive runs out to both sides, through CV joints at the push arms' pivots on the track frames and along each push arm, to a linear actuator on each arm that pushes the top of the blade.",
