@@ -31,6 +31,7 @@ import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
+import { steeredPins } from './inference/steeredPins.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
 import { onBeams } from './inference/clasps.ts';
@@ -515,6 +516,15 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
       pivots = found.pins;
       freed = new Set([...freed, ...found.pins]);
       mech = found.mech ?? build(new Set());
+    }
+  }
+  // An upright friction pin that alone joins two halves of the model, each standing on wheels, turns.
+  if (FRICTION_RIGID && !allFree) {
+    const { gears } = mech;
+    const steered = steeredPins(mech.connections, mech.treads, mech.rails ?? [], mech.roles, mech.meshes.map((m) => [gears[m.gearA].part, gears[m.gearB].part]));
+    if (steered.length) {
+      freed = new Set([...freed, ...steered]);
+      mech = build(new Set());
     }
   }
   const guide = racksToGuide(mech);
