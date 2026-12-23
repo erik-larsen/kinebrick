@@ -53,6 +53,28 @@ describe('errata', () => {
     expect(after.slice(before.length)).toEqual(['3010.dat']);
   });
 
+  it('add a part to a submodel, moved with it and once for each time it is placed, no number moved', () => {
+    // The submodel placed twice, 100 LDU apart, and ended by a NOFILE line; the added line places a
+    // submodel that the entry brings with it.
+    const model = MODEL.replace('1 4 0 -24 0', '1 16 100 0 0 1 0 0 0 1 0 0 0 1 sub.ldr\n1 4 0 -24 0') + '\n0 NOFILE';
+    const add: Errata['entries'][number] = { id: 'a', what: 'add', file: 'Sub.ldr', lines: ['1 15 0 8 0 1 0 0 0 1 0 0 0 1 band.ldr', '0 FILE band.ldr', '1 0 0 0 5 1 0 0 0 1 0 0 0 1 3010.dat'], evidence: '', signedOff: signed };
+    // (And one added to the main model, listed after it: its part comes first all the same.)
+    const main: Errata['entries'][number] = { id: 'b', what: 'add', lines: ['1 14 0 -72 0 1 0 0 0 1 0 0 0 1 3622.dat'], evidence: '', signedOff: signed };
+    const { text, applied, refused } = applyErrata(model, errata([add, main]), false, null);
+    expect([applied, refused]).toEqual([['a', 'b'], []]);
+    const before = names(model);
+    expect(names(text)).toEqual([...before, '3622.dat', '3010.dat', '3010.dat']);
+    expect([1, 2].map((k) => at(text, before.length + k))).toEqual([[0, 8, 5], [100, 8, 5]]);
+    expect(parseModel(text).parts[before.length + 1].within).toEqual(['sub.ldr', 'band.ldr']);
+  });
+
+  it("refuse to add to a submodel the model hasn't got, or to one placement of it", () => {
+    const add: Errata['entries'][number] = { id: 'a', what: 'add', file: 'other.ldr', lines: ['1 14 0 0 0 1 0 0 0 1 0 0 0 1 3010.dat'], evidence: '', signedOff: signed };
+    const one = { ...add, id: 'o', file: 'sub.ldr', within: { file: '', line: '1 16 0 0 0 1 0 0 0 1 0 0 0 1 sub.ldr' } };
+    const { text, applied, refused } = applyErrata(MODEL, errata([add, one]), false, null);
+    expect([text, applied, refused.length]).toEqual([MODEL, [], 2]);
+  });
+
   it('remove a part, which keeps its number, marked removed, with no connection points', () => {
     const { text, applied } = applyErrata(MODEL, errata([{ id: 'r', what: 'remove', file: 'sub.ldr', line: '1 1 0 0 0 1 0 0 0 1 0 0 0 1 3003.dat', part: 'p0 3003', evidence: '', signedOff: signed }]), false, (n) => parseModel(MODEL).parts[n]?.name);
     expect(applied).toEqual(['r']);

@@ -565,6 +565,8 @@ export const PIECES_LAST = '0 !KINEBRICK PIECES LAST';
 // after every other part, the pieces numbered after or last and the hidden lines' parts included,
 // so no part number another part holds moves (decision 746: placed before the pieces numbered last
 // and the hidden lines, the 8110's crane shaft and left front joint moved its four valve levers).
+// In a submodel it marks the lines added there: placed with each placement of the submodel, and
+// numbered after those of the main model, in the order the submodels are placed.
 export const ADDED = '0 !KINEBRICK ADDED';
 // A line an erratum removes (see errata.ts) is commented out behind this, so a drawing program
 // skips it, while the parts it placed keep their numbers here, marked removed.
@@ -603,6 +605,8 @@ export function parseModel(
   const last: typeof after = [];
   // The lines a drawing program hides (see HIDDEN), placed after all of these.
   const hidden: typeof after = [];
+  // The lines an erratum adds to a submodel (see ADDED), for each time it is placed.
+  const addedIn: typeof after = [];
   const shapes: PlacedShape[] = [];
   // A path's caps (a cable's plugs, or the receiver it comes out of) are parts in their own
   // right, not links of it: by path, the parts its submodel names as caps.
@@ -614,7 +618,11 @@ export function parseModel(
     const first = parts.length;
     const caps = (path && capsOf.get(path)) ?? new Set<string>();
     let synth = 0; // inside how many "0 SYNTH BEGIN" blocks
-    for (const line of lines) {
+    for (const [at, line] of lines.entries()) {
+      if (line.trim() === ADDED) {
+        addedIn.push({ lines: lines.slice(at + 1), matrix: placement, color, submodel, depth, within, removed });
+        break;
+      }
       if (/^\s*0\s+SYNTH\s+BEGIN\b/.test(line)) synth++;
       else if (/^\s*0\s+SYNTH\s+END\b/.test(line)) synth = Math.max(0, synth - 1);
       const shown = HIDDEN.exec(line)?.[1];
@@ -670,10 +678,13 @@ export function parseModel(
     parts.push(...kept);
   }
   // The parts an erratum adds (see ADDED), after every other part, the hidden lines' included, and
-  // any pieces such a part is read as right after them.
-  if (addedAt >= 0) {
+  // any pieces such a part is read as right after them: the main model's first, then each submodel's.
+  if (addedAt >= 0) addedIn.unshift({ lines: main.slice(addedAt + 1), matrix: new Matrix4(), color: INHERIT, submodel: undefined, depth: 0, within: [], removed: false });
+  for (let i = 0; i < addedIn.length; i++) {
+    const a = addedIn[i];
     const [afterFrom, lastFrom] = [after.length, last.length];
-    place(main.slice(addedAt + 1), new Matrix4(), INHERIT, undefined, 0);
+    // (As pieces are placed: the submodel's own shapes are there from its first placing.)
+    place(a.lines, a.matrix, a.color, a.submodel, a.depth, true, null, a.within, a.removed);
     for (const piece of [...after.slice(afterFrom), ...last.slice(lastFrom)]) place(piece.lines, piece.matrix, piece.color, piece.submodel, piece.depth, true, null, piece.within, piece.removed);
   }
   // A shape whose submodel places no part (a sticker sheet's stickers, drawn in a file of their
