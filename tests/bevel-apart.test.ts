@@ -1,5 +1,5 @@
 // A bevel pair whose axes pass each other a little apart still meshes: the 42114's 12 tooth gears
-// p806 and p837, on the cross shafts of its two tipping cylinders, pass 0.62 LDU beside the 20
+// p806 and p837, on the cross shafts of its two tipping cylinders, pass 0.67 LDU beside the 20
 // tooth gears p811 and p842.
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

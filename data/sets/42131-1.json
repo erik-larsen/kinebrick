@@ -244,13 +244,13 @@
     ]
   },
   "generated": {
-    "commit": "8c28dafed",
+    "commit": "219c0998c",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 660,
+    "seconds": 1020,
     "counts": {
-      "works": 4,
-      "partly": 5,
+      "works": 7,
+      "partly": 2,
       "skipped": 3,
       "not checked": 1
     },
@@ -291,6 +291,15 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "function-gear-onto-the-rings-shaft",
+        "red-bush-onto-the-catch-shaft",
+        "blade-lift-shaft-in-one-line",
+        "blade-lift-shaft-gear-in-line"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -304,7 +313,7 @@
           {
             "p3610 42529": [
               0.185,
-              7.63e-13
+              5.6e-13
             ],
             "p6163 42131 - 69910": [
               0.466,
@@ -312,7 +321,7 @@
             ],
             "p3613 42529": [
               8.43e-8,
-              5.61e-13
+              3.97e-13
             ]
           }
         ],
@@ -345,8 +354,8 @@
             ]
           ]
         ],
-        "seconds": 70.5,
-        "peak": 1389
+        "seconds": 61.4,
+        "peak": 1408
       },
       {
         "result": "works",
@@ -360,15 +369,15 @@
           {
             "p3613 42529": [
               0.185,
-              8.42e-13
+              6.5e-13
             ],
             "p6105 42131 - 69910": [
               0.466,
               25
             ],
             "p3610 42529": [
-              1.4e-7,
-              7.29e-13
+              5.62e-8,
+              5.14e-13
             ]
           }
         ],
@@ -401,8 +410,8 @@
             ]
           ]
         ],
-        "seconds": 71.3,
-        "peak": 1377
+        "seconds": 68,
+        "peak": 1738
       },
       {
         "result": "works",
@@ -420,21 +429,21 @@
           {
             "p3610 42529": [
               0.185,
-              7.63e-13
+              5.6e-13
             ],
             "p3613 42529": [
               8.43e-8,
-              5.61e-13
+              3.97e-13
             ]
           },
           {
             "p3610 42529": [
-              1.4e-7,
-              7.29e-13
+              5.62e-8,
+              5.14e-13
             ],
             "p3613 42529": [
               0.185,
-              8.42e-13
+              6.5e-13
             ]
           }
         ],
@@ -498,8 +507,8 @@
             "p3613 42529"
           ]
         ],
-        "seconds": 179.6,
-        "peak": 1483
+        "seconds": 113,
+        "peak": 1571
       },
       {
         "result": "works",
@@ -517,36 +526,36 @@
           {
             "p5 62821": [
               0.5,
-              8.02e-13
+              8.47e-13
             ],
             "p3661 2853": [
               1.17,
-              4.06e-13
+              8.5e-13
             ],
             "p3669 2851": [
-              1.4e-7,
+              1.12e-7,
               3.81
             ],
             "p3670 2851": [
-              1.12e-7,
+              5.62e-8,
               10.3
             ]
           },
           {
             "p5 62821": [
               0.5,
-              5.21e-13
+              8.79e-13
             ],
             "p3661 2853": [
               1.17,
-              6.62e-13
+              6.32e-13
             ],
             "p3669 2851": [
-              1.12e-7,
+              2.81e-8,
               3.81
             ],
             "p3670 2851": [
-              1.69e-7,
+              5.62e-8,
               10.3
             ]
           }
@@ -619,20 +628,16 @@
             "p3670 2851"
           ]
         ],
-        "seconds": 181.2,
-        "peak": 1542
+        "seconds": 149.3,
+        "peak": 2185
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p3297 18947",
-          "p3326 18947"
         ],
         "rates": [
           {
@@ -670,48 +675,46 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p3297 18947",
-        "seconds": 15.5,
-        "peak": 1429
+        "seconds": 16.1,
+        "peak": 1485
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            3.6,
+            -3.6
           ]
-        ],
-        "still": [
-          "p3399 62274c01 against p3398 42131 - u9559c01",
-          "p3408 62274c01 against p3407 42131 - u9559c01",
-          "p5917 32524"
         ],
         "rates": [
           {
             "p3399 62274c01 against p3398 42131 - u9559c01": [
-              0,
-              0
+              0.0000907,
+              0.279
             ],
             "p3408 62274c01 against p3407 42131 - u9559c01": [
-              0,
-              0
+              0.0000811,
+              0.279
             ],
             "p5917 32524": [
-              0,
-              0
+              0.000288,
+              0.71
+            ],
+            "p3618 41239": [
+              0.00298,
+              0.357
+            ],
+            "p3619 41239": [
+              0.00298,
+              0.357
             ],
             "p6010 62274c01 against p6009 42131 - u9559c01": [
-              0,
-              0
+              1.52e-7,
+              6.17e-7
             ],
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              0,
-              0
+              0.00000178,
+              0.169
             ]
           }
         ],
@@ -739,16 +742,28 @@
             ]
           ]
         ],
-        "why": [
-          "p5917 32524 is held by friction pins the control doesn't reach: with p5919 42131 - 42924, p5920 42131 - 42924 freed it is loose, and the control leaves it still"
+        "freed": 4,
+        "freedFor": [
+          {
+            "pin": "p3616 42131 - 42924",
+            "for": "p3618 41239"
+          },
+          {
+            "pin": "p3617 42131 - 42924",
+            "for": "p3619 41239"
+          },
+          {
+            "pin": "p5919 42131 - 42924",
+            "for": "p5917 32524"
+          },
+          {
+            "pin": "p5920 42131 - 42924",
+            "for": "p5917 32524"
+          }
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p3399 62274c01 against p3398 42131 - u9559c01",
-        "seconds": 41.4,
-        "peak": 1576
+        "onPlay": 20.4,
+        "seconds": 475.6,
+        "peak": 3240
       },
       {
         "result": "partly",
@@ -815,10 +830,10 @@
         "judged": [
           0
         ],
-        "cause": "part-fixed",
+        "cause": "not-driven",
         "detail": "p4122 62274c01 against p4121 42131 - u9559c01",
-        "seconds": 14.8,
-        "peak": 1521
+        "seconds": 17.4,
+        "peak": 1322
       },
       {
         "result": "partly",
@@ -884,40 +899,36 @@
         "judged": [
           0
         ],
-        "cause": "part-fixed",
-        "detail": "p6208 32525 against p5947 42131 - 32523",
-        "seconds": 14.7,
-        "peak": 1525
+        "cause": "not-driven",
+        "detail": "p6010 62274c01 against p6009 42131 - u9559c01",
+        "seconds": 16.2,
+        "peak": 1273
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p5717 42131 - 71710",
-          "p5746 6536"
-        ],
         "rates": [
           {
             "p5717 42131 - 71710": [
-              0,
-              0
+              0.018,
+              2.74
             ],
             "p5746 6536": [
-              0,
-              0
+              0.018,
+              5.3
             ],
             "p6208 32525": [
-              0,
-              0
+              0.00000152,
+              0.000316
             ],
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              0,
-              0
+              8.43e-8,
+              0.000125
             ]
           }
         ],
@@ -945,13 +956,8 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p5717 42131 - 71710",
-        "seconds": 15.9,
-        "peak": 1550
+        "seconds": 36.9,
+        "peak": 2966
       },
       {
         "result": "skipped"
@@ -967,11 +973,11 @@
       }
     ],
     "replay": {
-      "code": "e487b046f879942db1da775db7e965c5209128f188b5d7a6427a091e81b42ba1",
+      "code": "b7a71b9f3b6ecb37eb5635ac4fa5e16c2e62c18d3f578dc8f09d7b0bd0d30031",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "cff651cbe4238d3a850f530bcccae424ddf811ec8ded5081f5b7cb0f83b2fda5"
+      "readings": "3c7a1b822910407fb54656f5f1960bf598d0dd5354369bece7d303327f3b2476"
     }
   }
 }
