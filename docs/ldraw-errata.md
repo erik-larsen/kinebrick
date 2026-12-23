@@ -733,6 +733,12 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42099-1](#42099-1-rear-side-gear-p45-in-line) | rear-side-gear-p45-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to 17 -40 0 | Signed off by Erik, 2026-11-15 |
 | [42099-1](#42099-1-rear-side-gear-p46-in-line) | rear-side-gear-p46-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to -17 -40 0 | Signed off by Erik, 2026-11-15 |
 | [42100-1](#42100-1-stick-shaft-axle-through-toggle) | stick-shaft-axle-through-toggle | moves `3705.dat` (in `42100 - arm3b.ldr`) to 0 29.698 20.402, turned | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42100-1](#42100-1-bucket-actuator-left-drawn-out) | bucket-actuator-left-drawn-out | removes `92693c01-f2.dat` (in `42100 - arm1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42100-1](#42100-1-bucket-actuator-left) | bucket-actuator-left | adds 3 lines to `42100 - arm1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42100-1](#42100-1-bucket-actuator-left-gear) | bucket-actuator-left-gear | moves `32270.dat` (in `42100 - arm1.ldr`) to -120 477.663 -539.863, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42100-1](#42100-1-bucket-actuator-right-drawn-out) | bucket-actuator-right-drawn-out | removes `92693c01-f2.dat` (in `42100 - arm1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42100-1](#42100-1-bucket-actuator-right) | bucket-actuator-right | adds 3 lines to `42100 - arm1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42100-1](#42100-1-bucket-actuator-right-gear) | bucket-actuator-right-gear | moves `32270.dat` (in `42100 - arm1.ldr`) to 120 477.663 -539.863, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42109-1](#42109-1-no-pin-p381) | no-pin-p381 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-pin-p382) | no-pin-p382 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
@@ -4781,6 +4787,90 @@ In `42100 - arm3b.ldr` (p3388 3705), the line
 ```
 
 is read with its part at 0 29.698 20.402, turned to 0 0 -1 -0.6 0.8 0 0.8 0.6 0.
+
+### 42100-1: bucket-actuator-left-drawn-out
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Book 2, step 640, page 126 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=126) puts the small linear actuator between the stick and the bucket's back, and step 641, page 127 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=127), joins its rod to the bucket's lever. In the file the left actuator is one line, drawn fully out (180 LDU from its pivot to its rod's hole) and lying along the stick, so the rod's hole is 22.4 LDU off the line of the pin p3722 32556 in the lever p3723 74695, and the rod is joined to nothing. The line is taken out, and its three parts are added again at the length and the angle the lever's pin asks for (bucket-actuator-left).
+
+In `42100 - arm1.ldr` (p3694 92693c01 and p3695 92695 and p3696 92696), the line
+
+```
+1 71 -120 480 -520 -1 0 0 0 1 0 0 0 -1 92693c01-f2.dat
+```
+
+is read as not there. The part keeps its number.
+
+### 42100-1: bucket-actuator-left
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The three parts of the line taken out (bucket-actuator-left-drawn-out), turned by 6.7 degrees about the pivot, which stays where it was (-120 480 -520), with the rod 8.83 LDU further in: 171.17 LDU from the pivot to its hole, which now lies on the line of the lever's pin p3722 (0.00 LDU off; 22.4 before). Book 2, step 641, page 127 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=127). Shapes: before, the actuator touches its pivot's pin, its gear, the bevel gear beside it and two connectors; after, the same but for one connector (59443), which it no longer touches. The rod's end touches its pin and the flat side of the lever p3723, with nothing pushed in (shrunk by 3% it touches the pin only).
+
+Added to `42100 - arm1.ldr`:
+
+```
+1 71 -120 480 -520 -1 0 0 0 0.99315 -0.11684 0 -0.11684 -0.99315 92693c01.dat
+1 25 -120 476.495 -549.795 -1 0 0 0 0.99315 -0.11684 0 -0.11684 -0.99315 92695.dat
+1 72 -120 460 -690 -1 0 0 0 0.99315 -0.11684 0 -0.11684 -0.99315 92696.dat
+```
+
+### 42100-1: bucket-actuator-left-gear
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The 12 tooth gear on the left actuator's input (book 2, step 640, inset 2, page 126, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=126) turns with it: moved with the actuator, by the same 6.7 degrees about the actuator's pivot, so that it stays on the input. It still meshes with the bevel gear p3698 6589.
+
+In `42100 - arm1.ldr` (p3697 32270), the line
+
+```
+1 0 -120 480 -540 -1 0 0 0 1 0 0 0 -1 32270.dat
+```
+
+is read with its part at -120 477.663 -539.863, turned to -1 0 0 0 0.99315 -0.11684 0 -0.11684 -0.99315.
+
+### 42100-1: bucket-actuator-right-drawn-out
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Book 2, step 640, page 126 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=126) puts the small linear actuator between the stick and the bucket's back, and step 641, page 127 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=127), joins its rod to the bucket's lever. In the file the right actuator is one line, drawn fully out (180 LDU from its pivot to its rod's hole) and lying along the stick, so the rod's hole is 22.4 LDU off the line of the pin p3737 32556 in the lever p3738 74695, and the rod is joined to nothing. The line is taken out, and its three parts are added again at the length and the angle the lever's pin asks for (bucket-actuator-right).
+
+In `42100 - arm1.ldr` (p3700 92693c01 and p3701 92695 and p3702 92696), the line
+
+```
+1 71 120 480 -520 1 0 0 0 -1 0 0 0 -1 92693c01-f2.dat
+```
+
+is read as not there. The part keeps its number.
+
+### 42100-1: bucket-actuator-right
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The three parts of the line taken out (bucket-actuator-right-drawn-out), turned by 6.7 degrees about the pivot, which stays where it was (120 480 -520), with the rod 8.83 LDU further in: 171.17 LDU from the pivot to its hole, which now lies on the line of the lever's pin p3737 (0.00 LDU off; 22.4 before). Book 2, step 641, page 127 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=127). Shapes: before, the actuator touches its pivot's pin, its gear, the bevel gear beside it and two connectors; after, the same but for one connector (59443), which it no longer touches. The rod's end touches its pin and the flat side of the lever p3738, with nothing pushed in (shrunk by 3% it touches the pin only).
+
+Added to `42100 - arm1.ldr`:
+
+```
+1 71 120 480 -520 1 0 0 0 -0.99315 -0.11684 0 0.11684 -0.99315 92693c01.dat
+1 25 120 476.495 -549.795 1 0 0 0 -0.99315 -0.11684 0 0.11684 -0.99315 92695.dat
+1 72 120 460 -690 1 0 0 0 -0.99315 -0.11684 0 0.11684 -0.99315 92696.dat
+```
+
+### 42100-1: bucket-actuator-right-gear
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The 12 tooth gear on the right actuator's input (book 2, step 640, inset 2, page 126, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=126) turns with it: moved with the actuator, by the same 6.7 degrees about the actuator's pivot, so that it stays on the input. It still meshes with the bevel gear p3704 6589.
+
+In `42100 - arm1.ldr` (p3703 32270), the line
+
+```
+1 0 120 480 -540 1 0 0 0 -1 0 0 0 -1 32270.dat
+```
+
+is read with its part at 120 477.663 -539.863, turned to 1 0 0 0 -0.99315 -0.11684 0 0.11684 -0.99315.
 
 ### 42109-1: no-pin-p381
 

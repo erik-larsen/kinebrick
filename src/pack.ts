@@ -8,7 +8,7 @@
 
 import { Matrix4 } from 'three';
 import { normalizePartName } from './connections.ts';
-import { embeddedParts, modelFiles, parseModel, partLine, PIECES_AFTER, PIECES_LAST, PlacedPart, PlacedPath, PlacedShape } from './ldr.ts';
+import { embeddedParts, modelFiles, parseModel, partLine, PIECES_AFTER, PIECES_LAST, PlacedPart, PlacedPath, PlacedShape, REMOVED } from './ldr.ts';
 
 export interface Packed {
   text: string; // the packed file
@@ -104,7 +104,8 @@ export async function packModel(
 
   // The files the model places directly, and the lines of those read as their pieces, and of
   // their pieces read as theirs in turn (a linear actuator's old name, moved to its shortcut).
-  const placed = [...new Set([...modelFiles(source).values()].flat().flatMap((line) => references(line)))].sort();
+  // A line an erratum removed counts too: its pieces keep a number each (see REMOVED in ldr.ts).
+  const placed = [...new Set([...modelFiles(source).values()].flat().flatMap((line) => references(line.trim().startsWith(REMOVED) ? line.trim().slice(REMOVED.length) : line)))].sort();
   const pieces: Record<string, string[]> = {};
   // An embedded copy of a shortcut the library reads as its pieces, which comes to the same parts
   // at the same places, is read as the library's (see libraryCopy): the files it takes to tell,
