@@ -7,7 +7,8 @@
 //                faintly; and the parts of the Mechanisms card's row under the pointer (rowParts). With
 //                Tech Hints off, no part changes colour or brightness for the pointer, a drag or the
 //                card, with Play Hints on (playHints) neither: a label names the mechanisms instead
-//                (Erik, 23 December 2026)
+//                (Erik, 23 December 2026). On a yellow part the glow is white, and a white part turns
+//                yellowish (see glowOn)
 //   outline      with Tech Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
@@ -16,7 +17,7 @@
 //                a part kept turning has none either)
 //   see-through  with drivetrain focus, the parts the last drag or spin didn't move
 
-import { Box3, Color, LineSegments, Material, Mesh, MeshStandardMaterial, Object3D, Vector3 } from 'three';
+import { Box3, Color, LineSegments, Material, Mesh, MeshStandardMaterial, Object3D, SRGBColorSpace, Vector3 } from 'three';
 import { CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { Mechanism } from './mechanism.ts';
 import { Outlines } from './outlines.ts';
@@ -27,7 +28,39 @@ const BODY_COLOURS = [
 ];
 const HOVER_GLOW = new Color(0xffd23f);
 const GLOW_STRENGTH = { part: 0.55, body: 0.15, piece: 0.4, carried: 0.12 };
-type Glow = keyof typeof GLOW_STRENGTH;
+export type Glow = keyof typeof GLOW_STRENGTH;
+// A part whose own colour is near the glow's (yellow, white, tan, orange) hardly changes by it: where
+// the glow a part is lit with ('piece') changes none of its red, green and blue by GLOW_SEEN (of 255),
+// the part is lit with white light instead, and turns paler. That changes the darkest of the three
+// most: by GLOW_CHANGE, about what the glow changes a dark part by (seen in the viewer: 94), but to
+// no more than PALEST, so that no part looks white. A part too light for that (white, clear, chrome)
+// takes a yellow tint, as under a yellow lamp: its blue goes down by as much.
+const GLOW_SEEN = 60;
+const GLOW_CHANGE = { part: 110, body: 54, piece: 94, carried: 48 };
+const PALEST = 205;
+const WHITE = new Color(1, 1, 1);
+
+// A colour's red, green and blue as the screen shows them, of 255.
+const shown = (colour: Color) => colour.clone().convertLinearToSRGB().toArray().map((x) => 255 * Math.min(1, x));
+// How much light the screen shows as x, of 255.
+const lightOf = (x: number) => new Color().setRGB(x / 255, 0, 0, SRGBColorSpace).r;
+
+// What lights a part of this colour: the colour it is drawn in, and the light it gives off.
+export function glowOn(colour: Color, glow: Glow): { colour: Color; light: Color; strength: number } {
+  const own = shown(colour);
+  const lit = shown(colour.clone().add(HOVER_GLOW.clone().multiplyScalar(GLOW_STRENGTH.piece)));
+  if (Math.max(...own.map((x, k) => lit[k] - x)) >= GLOW_SEEN) return { colour: colour.clone(), light: HOVER_GLOW, strength: GLOW_STRENGTH[glow] };
+  const darkest = Math.min(...own);
+  const room = PALEST - darkest;
+  if (room >= GLOW_SEEN) {
+    // Where PALEST holds the strong glow back, the faint one is held back in proportion.
+    const change = Math.min(room, (GLOW_CHANGE[glow] * Math.min(room, GLOW_CHANGE.piece)) / GLOW_CHANGE.piece);
+    return { colour: colour.clone(), light: WHITE, strength: lightOf(darkest + change) - lightOf(darkest) };
+  }
+  const [red, green, blue] = own;
+  const less = GLOW_CHANGE[glow];
+  return { colour: new Color().setRGB(red / 255, (green - less / 7) / 255, (blue - less) / 255, SRGBColorSpace), light: WHITE, strength: 0 };
+}
 // How solid a part outside the drivetrain focus is drawn.
 const FADED_OPACITY = 0.12;
 
@@ -188,15 +221,17 @@ export class Appearance {
     this.blockedTimer = setTimeout(() => this.outlines.set('blocked', []), 700);
   }
 
-  // A copy of the material that glows yellow, as strongly as GLOW_STRENGTH says for `glow`. Copies are cached.
+  // A copy of the material that glows as `glow` says (see glowOn). Copies are cached.
   private glowing(material: Material, glow: Glow | null): Material {
     if (!glow || !(material instanceof MeshStandardMaterial)) return material;
     const key = material.uuid + glow;
     let copy = this.glowCache.get(key);
     if (!copy) {
       const lit = material.clone();
-      lit.emissive = HOVER_GLOW;
-      lit.emissiveIntensity = GLOW_STRENGTH[glow];
+      const { colour, light, strength } = glowOn(material.color, glow);
+      lit.color = colour;
+      lit.emissive = light;
+      lit.emissiveIntensity = strength;
       copy = lit;
       this.glowCache.set(key, copy);
     }
