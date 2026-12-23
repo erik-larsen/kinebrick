@@ -187,6 +187,9 @@ const DRIVE_GAP = 1e-6;
 // 312 times), and its steps tear it apart, however small. Gears may turn things far faster, so
 // joints geared to the one turned don't count.
 const WILD_RATE = 50;
+// How much a motion must move the frame for each turn of the joint (radians, and LDU) to count as moving it, where
+// that is set against leaving it still (see motionChoices): above what rounding makes of nothing, scaled up.
+const FRAME_MOVES = 1e-3;
 // How far from level a hinge may lie (its axis along the upright, 1 being upright) for a body with tyres on
 // it to count as rocking, not steering (see findSteeringBodies).
 const ROCKS_LEVEL = 0.5;
@@ -9379,7 +9382,10 @@ export class Kinematics {
     // its ball joints, which turns the steering wheel a hair, more the further it is steered. From 0.48 radian,
     // with its rear link joined, that hair counted: the rod was spun 1,900 times as fast as the wheel so that
     // the car stood still, and the wheel stopped as at a dead point; the car sliding 0.8 LDU a radian, as it did
-    // until there, turns it on.
+    // until there, turns it on. Only where that best way does move the frame: one that turns it by 1e-8 is itself a
+    // way that leaves it, out of rounding. Where the 42042 Crawler Crane's boom cables come taut, its boom and
+    // pulley block go hundreds of times as fast as its lever's gear, a dead point of its own; by such a way, its
+    // frame turning 3e-8, the gear went 0.03 radian further, and its parts came back 4.29 LDU off.
     if (tiers) {
       const fastest = (z: number[]) => {
         const w = this.turningIn(z, basis);
@@ -9390,7 +9396,8 @@ export class Kinematics {
       const spin = fastest(parked);
       if (spin > WILD_RATE) {
         const moving = smallest(all);
-        if (moving && fastest(moving) * WILD_RATE < spin) return { motion: moving, parked: null };
+        const frame = moving ? Math.hypot(...basis.slice(0, 6).map((row) => row.reduce((sum, x, k) => sum + x * moving[k], 0))) : 0;
+        if (moving && frame > FRAME_MOVES && fastest(moving) * WILD_RATE < spin) return { motion: moving, parked: null };
       }
     }
     const { bodyA, bodyB } = this.mech.joints[joint];
