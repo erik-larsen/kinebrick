@@ -1992,9 +1992,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // somewhere since it last did; else it stops.
   function runPush(push: NonNullable<typeof motorPush>, seconds: number) {
     const body = s.mech.bodyOf[motorPart];
-    // Where its joint is, for a control that goes there and back (see Round).
-    const joint = s.kin.parentLink(body)?.joint;
-    const jointAt = () => (joint === undefined ? 0 : s.mech.joints[joint].kind === 'slide' ? s.kin.slideOffset(joint) : s.kin.jointAngles[joint]);
+    // Where its joint is, for a control that goes there and back (see Round). One that hangs on no joint
+    // is measured along its slide, as the check measures it (the 855's outriggers, 20 LDU each way).
+    const joint = s.kin.parentLink(body)?.joint ?? s.mech.joints.findIndex((j) => j.kind === 'slide' && (j.bodyA === body || j.bodyB === body));
+    const slides = s.mech.joints[joint]?.kind === 'slide';
+    const jointAt = () => (joint < 0 ? 0 : slides ? s.kin.slideOffset(joint) * (s.mech.joints[joint].bodyB === body ? 1 : -1) : s.kin.jointAngles[joint]);
     const from = jointAt();
     const distance = push.speed * seconds;
     let moved = 0;

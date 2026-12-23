@@ -51,8 +51,11 @@ import { progress } from '../progress.ts';
 const MOVED = 1; // LDU or degrees, as the check's MOVED
 // The most an air row plays: its two waits for the air at their limit, and 30 s for the lever's turns.
 const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
-// The most a row of several controls plays: the 8012's twelve leg joints turn 55 radians, 9 s at RPM.
+// The most a row of several controls plays: the 8012's twelve leg joints turn 55 radians, 35 s at TURNS_RPM.
 const TURNS_MS = 60_000;
+// Such a row plays at the page's own speed: at RPM a joint of the 8012's that turns 0.4 radians each way was
+// there and back between two samples, and read as not moved.
+const TURNS_RPM = 15;
 const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // Not a whole fraction of a turn at 60 rpm: at every half second, a valve train was seen at the same
 // two crank angles each time, where its valves could both be shut (the 858's, unsteady).
@@ -170,6 +173,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   }
   // Each control of a row of several, and what it is there to show.
   const turns = await Promise.all((row.controls ?? []).map(async (c) => ({ part: c.part, own: await watch(v, c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1), shows: await Promise.all(c.shows.map(([p, a]) => watch(v, p, a))), refs: c.shows, moved: 0, showed: c.shows.map(() => 0) })));
+  await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : RPM})`));
   let turned = null as { played: number[]; rounds: number } | null;
   await v.takeFrames();
   await v.framesOpen(true);
