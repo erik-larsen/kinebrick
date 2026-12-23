@@ -87,15 +87,29 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "97dda9264",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 4,
+    "date": "2026-12-23",
+    "seconds": 2,
     "counts": {
       "works": 4,
       "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42088-1 Cherry Picker.mpd",
+        "ground": [
+          "p93 89201",
+          "p95 89201",
+          "p97 89201",
+          "p100 89201"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -113,10 +127,10 @@
             ],
             "p133 3648b": [
               0.0417,
-              1.41e-13
+              0.000136
             ],
             "p140 32249": [
-              2.81e-8,
+              5.62e-8,
               10
             ],
             "p111 32138": [
@@ -149,7 +163,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -163,7 +177,7 @@
           {
             "p124 11478": [
               1,
-              20.9
+              21
             ],
             "p139 32270": [
               1,
@@ -203,21 +217,21 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -1.5
+            -0.35
           ]
         ],
         "rates": [
           {
             "p140 32249 against p124 11478": [
               1,
-              25
+              86.3
             ],
             "p124 11478": [
               0,
@@ -249,7 +263,23 @@
             ]
           ]
         ],
-        "seconds": 0.1
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            -1,
+            125,
+            153,
+            0.35,
+            0.35
+          ]
+        ],
+        "seconds": 0
       },
       {
         "result": "skipped",
@@ -371,16 +401,16 @@
           [],
           []
         ],
-        "seconds": 1.9
+        "seconds": 0.8
       }
     ],
-    "peak": 324,
+    "peak": 317,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "27f3a1f4c5a6abe8550b7e1b83c0bb9cf9ee5b93ff749b8f34d36c36b18958bf",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "95b34a54768b0ef50a7efb1f98f8e607169d5c78796f38961e1fda7170838afc"
+      "readings": "aa4abadc4f7a43a938924c54e96937620b0435a70d0392d19ff9cc3d4b922122"
     }
   }
 }

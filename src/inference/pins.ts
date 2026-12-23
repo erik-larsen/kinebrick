@@ -107,3 +107,25 @@ export function slipClutches(connections: Connection[], roles: string[], frictio
     else c.stiff = true;
   }
 }
+
+// A shaft joined in line: a round pin joiner (62462) with a friction axle pin (43093) in each end and
+// nothing else on it. The shaft is carried by the friction of the two pin ends: it turns as one until
+// what it drives stands at a stop, then slips in the joiner. So both fits are held as a slip clutch's
+// halves are (see slipClutches), and turn stiffly where friction is free or their pin is in `freed`.
+// The check's slip applies to it, in a function whose list says it slips (see slipClutchParts). The
+// 42113's two wing shafts, which drive its rotors (booklet page 188, step 243). A 43093 anywhere else
+// keeps turning freely: this is not the friction pin's role for it, which decision 441 parked.
+export const SHAFT_JOINER = '62462.dat';
+export const SHAFT_JOINER_PIN = '43093.dat';
+export function shaftJoiners(connections: Connection[], names: string[], frictionRigid: boolean, freed: Set<number>) {
+  const on = new Map<number, Connection[]>();
+  for (const c of connections) for (const p of [c.male, c.female]) if (names[p] === SHAFT_JOINER) on.set(p, [...(on.get(p) ?? []), c]);
+  for (const [joiner, fits] of on) {
+    if (fits.length !== 2 || fits[0].male === fits[1].male) continue;
+    if (!fits.every((c) => c.female === joiner && c.kind === 'revolute' && names[c.male] === SHAFT_JOINER_PIN)) continue;
+    for (const c of fits) {
+      if (frictionRigid && !freed.has(c.male)) [c.kind, c.held] = ['rigid', true];
+      else c.stiff = true;
+    }
+  }
+}
