@@ -58,20 +58,30 @@
         "note": "that the rotors turn opposite ways is inferred from the real aircraft; the owner should check. Unsure whether the rotor sticker means spinning or the blades folding; the lever is p944: it slides ring p931, whose train turns the shaft across the wing (p633) and, through a joiner in each wing (page 188, step 243), both rotors. lifted: the file draws the nacelles level, as in aeroplane mode, where the blades p1761 and p1762 would meet the ground"
       },
       {
-        "does": "With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips.",
+        "does": "With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. The flaps on the wings' trailing edges swing with the nacelles.",
         "mechanisms": [
           "electric-motor",
           "function-selector",
-          "turntable: nacelles"
+          "turntable: nacelles",
+          "hinge: flaps"
         ],
-        "source": "book: pages 333-334 (the two modes, and the tilt with the motor icon), page 335 (the orange nacelle sticker), the turntables p1336 and p1470 at the wing tips",
+        "source": "book: pages 333-334 (the two modes, and the tilt with the motor icon), page 335 (the orange nacelle sticker), the turntables p1336 and p1470 at the wing tips; for the flaps, pages 240-241 (step 306: the arm on the nacelle) and page 249 (step 314: a brown axle and a red bush pin that arm to the flap)",
         "control": "p769 22169",
         "moves": [
           "p1335 99010",
           "p1469 99010",
           "p1729 57585",
-          "p1763 57585"
-        ]
+          "p1763 57585",
+          "p1249 32524",
+          "p1271 32524"
+        ],
+        "first": [
+          {
+            "control": "p955 42113 - 51149",
+            "by": 0.5
+          }
+        ],
+        "note": "the lever is p955: it slides ring p930, which drives both nacelles. The flaps were a function of their own, with the question whether they are linked to the nacelles or simply hinged; step 314 shows them linked, by an arm on each nacelle, so they are part of this one"
       },
       {
         "does": "With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage.",
@@ -160,17 +170,6 @@
           "words": "decision 714: each blade listed as moving against its holder and each rotor hub as staying in its nacelle; the scans' page 319 (step 402) fits the blades; whether the blades fold stays unsure"
         },
         "skip": "the motion is inferred from the parts; no page shows it"
-      },
-      {
-        "does": "The flaps on the wings' trailing edges move with the nacelles.",
-        "mechanisms": [
-          "hinge: flaps"
-        ],
-        "source": "inferred: the flap submodels (flap1, flap2) are linked to the nacelle tilt mechanism at the wing tips",
-        "control": [
-          "p1271 32524"
-        ],
-        "note": "unsure: whether the flaps are linked to the nacelles or simply hinged; the owner should check"
       }
     ],
     "questions": [
@@ -180,15 +179,15 @@
     ]
   },
   "generated": {
-    "commit": "85a542f0d",
+    "commit": "0d39de31a",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 125,
+    "seconds": 178,
     "counts": {
-      "works": 5,
-      "partly": 1,
-      "skipped": 1,
-      "no": 1
+      "works": 6,
+      "not back": 1,
+      "moved whole": 1,
+      "skipped": 1
     },
     "loose": [
       "p593 3713",
@@ -510,7 +509,7 @@
             0.51
           ]
         ],
-        "seconds": 3.3
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -556,72 +555,88 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 5.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            2.8,
+            -2.14
           ]
-        ],
-        "still": [
-          "p1335 99010",
-          "p1469 99010",
-          "p1729 57585",
-          "p1763 57585"
         ],
         "rates": [
           {
             "p1335 99010": [
-              0,
-              0
+              0.0109,
+              0.000644
             ],
             "p1469 99010": [
-              0,
-              0
+              0.0108,
+              0.000368
             ],
             "p1729 57585": [
-              0.00000174,
-              4.67e-8
+              0.0112,
+              1.75
             ],
             "p1763 57585": [
-              0.00000174,
-              4.89e-7
+              0.0111,
+              1.75
+            ],
+            "p1249 32524": [
+              0.00628,
+              0.126
+            ],
+            "p1271 32524": [
+              0.0063,
+              0.126
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.27,
+              0.59
             ],
             [
-              0,
-              0
+              0.18,
+              0.39
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.27,
+              0.59
             ],
             [
-              0,
-              0
+              0.18,
+              0.39
             ]
           ]
         ],
-        "judged": [
-          0
+        "strayed": [
+          "p1789 32054"
         ],
-        "cause": "not-driven",
-        "detail": "p1335 99010",
-        "seconds": 4.4
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            -1,
+            1096,
+            1100,
+            2.14,
+            2.14
+          ]
+        ],
+        "seconds": 51.7
       },
       {
         "result": "works",
@@ -691,7 +706,7 @@
             11.55
           ]
         ],
-        "seconds": 57.2
+        "seconds": 61.8
       },
       {
         "result": "works",
@@ -757,7 +772,7 @@
             5.22
           ]
         ],
-        "seconds": 33.2
+        "seconds": 36.3
       },
       {
         "result": "works",
@@ -927,71 +942,20 @@
           [],
           []
         ],
-        "seconds": 16.3
+        "seconds": 16.7
       },
       {
         "result": "skipped",
         "seconds": 0
-      },
-      {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "stuck",
-            "stuck"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "stopped-early",
-        "onPlay": 0.07,
-        "seconds": 3.4
       }
     ],
-    "peak": 1257,
+    "peak": 1139,
     "replay": {
       "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1bc28c1dfa0b444fbb3e46d2b9e777b1a7ac5baa7dd1735b994d0404e8de5864"
+      "readings": "ed93c39c6945b3fc9e07b8660638e06acaa5fb55c71c0d3a84b8886649fec9cf"
     }
   }
 }
