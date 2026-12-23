@@ -26,7 +26,7 @@ describe("a click on a train's magnet", () => {
     const posed = (m: Mechanism, poses: Matrix4[]) => {
       const k = new Kinematics(m);
       k.scrub = kin.scrub;
-      for (const body of couplings.held(m)) k.toggleFreeze(body);
+      for (const body of couplings.held(m, k)) k.toggleFreeze(body);
       k.poseAs(poses);
       return k;
     };

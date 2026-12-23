@@ -17,9 +17,11 @@ import { coupled, couplingsOf, type Face, type Meeting, magnetsNear, outerFace, 
 // swung to face each other; see magnetsNear): a stud. The solver then draws the cars together.
 export const CLICK_REACH = 20;
 // How near they come before they couple by themselves (LDU, 3 mm: about where a real pair jumps
-// together), once they have been farther apart than CLICK_REACH. Not before that, so that a pair just
-// let go by a click stays apart while the train draws away from it.
+// together), seen from above, once they have been farther apart than CLICK_REACH. Not before that, so
+// that a pair just let go by a click stays apart while the train draws away from it.
 export const MEETS_AT = 8;
+// How much two that meet may differ in height, at most (LDU): 8 on the 7722.
+const MEETS_LEVEL = 10;
 // Two faces farther apart than this (LDU) as they stand are no nearer than CLICK_REACH however their
 // holders swing (each holder's reach is under 50), so that is not worked out for them.
 const FAR = 120;
@@ -48,6 +50,7 @@ export class Couplings {
   private opened = new Set<string>(); // the couplings of the file let go, by their magnets
   private made = new Map<string, Made>(); // those made since, the file's own coupled again among them
   private beenApart = new Set<string>(); // the free pairs that have been farther apart than CLICK_REACH, by their magnets
+  private holds: { mech: Mechanism; bodies: number[] } | null = null;
   // The free magnets' faces and the pairs of them on two cars, of the mechanism they were last asked of.
   private free: { mech: Mechanism; faces: Face[]; pairs: { i: number; j: number; a: number; b: number; key: string }[] } | null = null;
   // `magnets`: the model's, as built (see magnetsOf in inference/trains.ts).
@@ -89,14 +92,21 @@ export class Couplings {
 
   // The magnets' holders to be held where they stand: of each coupling a click made, one of its two,
   // where both swing, as the reading holds one of each coupling it finds (see magnetCouplings in
-  // inference/trains.ts): with both free, they fold aside as the cars are pushed. By their bodies.
-  held(mech: Mechanism): number[] {
+  // inference/trains.ts): with both free, they fold aside as the cars are pushed. By their bodies. The
+  // one held hangs on its car: held, a body that all its car hangs on would hold the car.
+  // (Chosen once for a mechanism: a body held may no longer hang on another as the solver has it.)
+  held(mech: Mechanism, kin: Kinematics): number[] {
+    if (this.holds?.mech !== mech) this.holds = { mech, bodies: this.toHold(mech, kin) };
+    return this.holds.bodies;
+  }
+
+  private toHold(mech: Mechanism, kin: Kinematics): number[] {
     return [...this.made.values()].flatMap(({ a, b }) => {
       const swings = [a, b].map((p) => mech.bodyOf[p]).filter((body) => {
         const on = mech.joints.filter((j) => j.kind !== 'ball' && (j.bodyA === body || j.bodyB === body));
         return on.length === 1 && on[0].kind === 'revolute';
       });
-      return swings.length === 2 ? [swings[0]] : [];
+      return swings.length === 2 ? [swings.find((body) => kin.parentLink(body)) ?? swings[0]] : [];
     });
   }
 
@@ -150,7 +160,7 @@ export class Couplings {
     for (const { i, j, a, b, key } of pairs) {
       const meeting = at[i].distanceTo(at[j]) > FAR ? null : magnetsNear(mech, [faces[i], faces[j]], poses);
       if (!meeting || meeting.apart > CLICK_REACH) this.beenApart.add(key);
-      else if (meeting.apart <= MEETS_AT && this.beenApart.has(key) && (!best || meeting.apart < best.meeting.apart)) best = { a, b, meeting };
+      else if (meeting.level <= MEETS_AT && meeting.apart <= Math.hypot(MEETS_AT, MEETS_LEVEL) && this.beenApart.has(key) && (!best || meeting.level < best.meeting.level)) best = { a, b, meeting };
     }
     return best;
   }

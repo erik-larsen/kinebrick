@@ -768,6 +768,7 @@ export interface Face {
 }
 export interface Meeting {
   apart: number;
+  level: number; // the same seen from above, whatever the two differ in height (8 LDU on the 7722's locomotive and its first car)
   swings: { body: number; turn: Matrix4; by: number }[];
 }
 export function magnetsNear(mech: { joints: Joint[] }, faces: [Face, Face], poses: Matrix4[], but = -1): Meeting {
@@ -791,7 +792,9 @@ export function magnetsNear(mech: { joints: Joint[] }, faces: [Face, Face], pose
     swings.push({ body: faces[k].body, turn, by: there.distanceTo(point) });
     return there;
   });
-  return { apart: swung[0].distanceTo(swung[1]), swings };
+  const off = swung[1].clone().sub(swung[0]);
+  const down = new Vector3(0, 1, 0).transformDirection(poses[0]);
+  return { apart: off.length(), level: off.clone().addScaledVector(down, -off.dot(down)).length(), swings };
 }
 
 // The face a magnet meets another car's with: the one farther from its car's middle (that of the
