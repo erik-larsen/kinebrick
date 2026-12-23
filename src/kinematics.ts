@@ -7260,9 +7260,10 @@ export class Kinematics {
       // joint that fast is one of its. More than one part is a dead point of the mechanism's own: where
       // the 42042 Crawler Crane's boom cables come taut, its boom and its pulley block turn 405 and 213
       // times as fast as the lever's gear.
-      const spinsAlone = (m: number[]) => {
-        const fast = this.mech.joints.filter((j, k) => j.kind === 'revolute' && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > WILD_RATE);
-        return fast.length > 0 && [fast[0].bodyA, fast[0].bodyB].some((b) => fast.every((j) => j.bodyA === b || j.bodyB === b));
+      // `over`: how fast counts, where it is a jump in the rates that stops the turn, not a wild one.
+      const spinsAlone = (m: number[], over = WILD_RATE) => {
+        const fast = this.mech.joints.filter((j, k) => j.kind === 'revolute' && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(this.jointRate(m, k)) > over);
+        return fast.length ? ([fast[0].bodyA, fast[0].bodyB].find((b) => fast.every((j) => j.bodyA === b || j.bodyB === b)) ?? null) : null;
       };
       const step = Math.abs(angle - turned) < most ? angle - turned : Math.sign(angle) * most;
       // How fast the fastest joint in a closed loop turns, for each turn of this one (at least
@@ -7284,7 +7285,8 @@ export class Kinematics {
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
       const why = deadBy(motion);
       if (why) {
-        motion = spinsAlone(motion) ? this.calmMotion(joint, (m) => deadBy(m) !== null) : null;
+        const spun = spinsAlone(motion, why === 'rate' ? Math.min(WILD_RATE, DEAD_POINT_RATE * last!.ratio) : WILD_RATE);
+        motion = spun !== null ? this.calmMotion(joint, (m) => deadBy(m) !== null, spun) : null;
         if (!motion) {
           if (TRACE) trace({ event: 'stopped', joint, turned, why });
           return stop(turned);
@@ -7478,7 +7480,10 @@ export class Kinematics {
         ahead = this.jointMotion(joint);
       }
       const found = ahead !== null;
-      if (ahead && wild(ahead)) ahead = spinsAlone(ahead) ? this.calmMotion(joint, wild) : null;
+      if (ahead && wild(ahead)) {
+        const spun = spinsAlone(ahead);
+        ahead = spun !== null ? this.calmMotion(joint, wild, spun) : null;
+      }
       if (!ahead) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: found ? 'wild ahead' : 'no motion ahead' });
         this.restore(before);
@@ -7519,7 +7524,12 @@ export class Kinematics {
   // other pins by 1.4e-4 of its own turn, most likely as the loops stood up to 4.7e-4 LDU open, and so
   // it was spun 46,000 times as fast as the knob to undo what the knob must turn there: a dead point,
   // both ways, where the real boom swings on.
-  private calmMotion(joint: number, dead: (motion: number[]) => boolean): number[] | null {
+  // Where the coarser cut doesn't leave the spin out, `spun`, the part that spins, is held still in what
+  // carries it and the motion chosen again. The 42113 Osprey's nacelle and its link hang on a small
+  // connector (p1559) whose two hinges are a hair out of line. Spun 3,664 times as fast as the motor, it
+  // shifted them enough for a friction pin to stand still, and the nacelles stopped 1.3 degrees up. On
+  // the way back its twin was spun 10 times as fast, a jump in the rates, and they stopped again.
+  private calmMotion(joint: number, dead: (motion: number[]) => boolean, spun: number): number[] | null {
     // On play there is no exact motion, and one not chosen by the tiers has no cut.
     if (this.played || !this.stepByTiers) return null;
     const search = this.lastSearch;
@@ -7527,14 +7537,23 @@ export class Kinematics {
     this.gripped = false;
     try {
       const motion = this.jointMotion(joint, false);
-      return motion && !dead(motion) ? motion : null;
+      if (motion && !dead(motion)) return motion;
+      const carried = this.parentJoint[spun];
+      if (carried < 0 || carried === joint) return null;
+      this.openLoopCut = false;
+      this.gripped = false;
+      this.spinHeld = carried;
+      const still = this.jointMotion(joint, false);
+      return still && !dead(still) ? still : null;
     } finally {
       // Never taken for the usual search's answer.
       this.openLoopCut = false;
+      this.spinHeld = -1;
       this.lastSearch = search;
     }
   }
   private openLoopCut = false;
+  private spinHeld = -1; // the joint a part that spun wildly turns on, held still as a motion is chosen again (see calmMotion)
 
   // Whether the last turn of `joint` stopped at a dead point (see turnJoint), and nothing has
   // moved since.
@@ -8305,7 +8324,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, JSON.stringify(this.options)].join('|'),
+      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
       searched: this.wsActive && this.ws ? this.ws.search : null,
@@ -8366,6 +8385,10 @@ export class Kinematics {
       }
     }
     const { turning, rateOf, rate, size } = this.measures(joint, basis);
+    if (this.spinHeld >= 0) {
+      const still = (motions: number[][]) => (motions.length ? orthonormalize(mixes(motions, nullSpace([motions.map((z) => rateOf(z, this.spinHeld))], motions.length))) : motions);
+      [usual, suspension] = [still(usual), still(suspension)];
+    }
     // The car moves on its suspension only if nothing else turns the joint without turning the
     // joints SUSPENSION_GAIN times as fast or more (where the only way is a hair of rolling, scaled
     // up, as for the arm a wheel hangs on): rolling, it would mix in a little of its suspension
