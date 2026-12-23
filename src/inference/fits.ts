@@ -71,7 +71,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
         // A bar in a tube closed at one end, where no rule above joins the two: it turns, stiffly, like a
         // hinge.
         c = connect(m, f, align);
-        if (c) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+        if (c) turnsStiffly(c, frictionRigid, freed.has(c.male));
       }
       if (c && (isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) c.click = true;
       if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid, freed.has(c.male));
