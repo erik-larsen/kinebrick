@@ -347,8 +347,11 @@ const PUSH_ENDS = typeof location === 'undefined' || new URLSearchParams(locatio
 // leaves still). None if it hangs on nothing, or that joint has no exact motion. Worked out once a
 // drag, under the drag's holds. With `aim` (see aimJoint in push.ts), for a part whose own joint has
 // no exact motion: the pivots past that joint instead, that its exact motion leaves still, so that
-// the push goes first the way the aim joint carries the part (decision 712).
+// the push goes first the way the aim joint carries the part (decision 712). None for a train car's
+// own body (see carBody in track.ts): it goes along its track, and on a curve its bogies and its
+// magnets' holders must turn. (The 7745's, its holder's swivel kept still, stopped where its curve began.)
 export function stillCandidates(kin: Kinematics, body: number, aim = -1): number[] {
+  if (carBody(kin.mech, body)) return [];
   // The pivots between the joint and what the model stands on (see jointsToStanding): where that is
   // a ground body (decision 717), down to it, so that a slewing machine's boom pushed along its
   // travel keeps its turntable still.
