@@ -7764,10 +7764,49 @@ export class Kinematics {
     return this.advance(motion, step, joint);
   }
 
+  // A push step that found an exact motion no step can follow, or only one that goes off the way pushed:
+  // the part is turned on its own joint by what takes the point as far, and that takes play where a turn
+  // does. The 42076 Hovercraft's roof gear stands on a column with a crank at its foot, so it is pushed,
+  // and its linkage moves on its pins' play only: turned, it went half a radian, and pushed, nowhere.
+  // A joint that has gone so once is turned by every push after it (`pushTurns`): further out, the exact
+  // motion (the truck swinging on its hinge) goes the way pushed again, and, taken in turns with this,
+  // left the truck 26 LDU out of place.
+  private pushTurns = new Set<number>();
+  private pushByTurning(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
+    const joint = this.drag.turning!.joint;
+    if (!this.options.loopPlay || this.mech.joints[joint].kind !== 'revolute') return 'stuck';
+    // How far the point goes the way pushed for each radian of the joint.
+    const at = grab.clone().applyMatrix4(this.poses[body]);
+    const j = this.mech.joints[joint];
+    const lever = at.clone().sub(this.nearestOnAxis(joint, at));
+    const round = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]).cross(lever).multiplyScalar(this.whole(j.bodyB) === this.whole(body) ? 1 : -1);
+    const along = round.dot(dir);
+    if (lever.length() < 1e-6 || Math.abs(along) < round.length() / 2) return 'stuck';
+    const angle = step / along;
+    const before = this.snapshot();
+    let refused = false; // the turn's last step was refused by `allowed`
+    const went = this.turnJointPlain(joint, angle, () => {
+      refused = !allowed();
+      return !refused;
+    });
+    const moved = grab.clone().applyMatrix4(this.poses[body]).sub(at);
+    if (TRACE) trace({ event: 'push turned', body, angle, went, along: moved.dot(dir), moved: moved.length() });
+    if (Math.abs(went) < Math.abs(angle) / 2 || moved.dot(dir) * Math.sign(step) < moved.length() / 2) {
+      this.restore(before);
+      return refused ? 'blocked' : 'stuck';
+    }
+    dir.copy(moved.multiplyScalar(Math.sign(step)).normalize());
+    this.pushTurns.add(joint);
+    this.pushed = null;
+    return 'moved';
+  }
+
   private pushStepByTiersWhole(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
     const joint = this.drag.turning!.joint;
+    if (this.pushTurns.has(joint)) return this.pushByTurning(body, grab, dir, step, allowed);
     const g = grab.clone().applyMatrix4(this.poses[body]);
     let played = false;
+    let offTheWay = false; // the motion found goes off the way pushed
     // On a working set, the step's motion is searched on the set's wider columns, and its loops
     // closed on the set (decision 403; see makeWorkingSet).
     const searching = this.wsSearching;
@@ -7824,6 +7863,7 @@ export class Kinematics {
         // Nowhere to go but well off the way it's pushed.
         const v = velocity(z);
         if (v.length() < 1e-9 || v.clone().normalize().dot(dir) < 0.5) {
+          offTheWay = true;
           if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'off the way', along: v.length() > 1e-9 ? v.clone().normalize().dot(dir) : 0, motions: usual.length + suspension.length });
           return null;
         }
@@ -7832,7 +7872,7 @@ export class Kinematics {
     } finally {
       this.wsSearching = searching;
     }
-    if (!motion) return 'stuck';
+    if (!motion) return offTheWay ? this.pushByTurning(body, grab, dir, step, allowed) : 'stuck';
     // One problem: the step's loops are closed by the tiers too (see closeLoops).
     this.stepByTiers = this.options.oneProblem;
     this.played = false;
@@ -7873,7 +7913,7 @@ export class Kinematics {
       // A step that turned a joint more than a drag's step does (MAX_TURN_STEP: a short lever
       // pushed a stud) may just be too big to follow: taken in pieces that don't, each chosen
       // afresh, it may go. All undone if one can't be taken.
-      if (largest <= MAX_TURN_STEP + 1e-12) return 'stuck';
+      if (largest <= MAX_TURN_STEP + 1e-12) return played ? 'stuck' : this.pushByTurning(body, grab, dir, step, allowed);
       const pieces = Math.ceil(largest / MAX_TURN_STEP);
       const way = dir.clone();
       for (let i = 0; i < pieces; i++) {
