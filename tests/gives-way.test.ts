@@ -1,0 +1,213 @@
+import { readFileSync } from 'node:fs';
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { libraryConnections } from '../src/connections.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import { parseLdr } from '../src/ldr.ts';
+import { inferMechanism } from '../src/mechanism.ts';
+
+// A part that only hangs gives way where it is met (see mayStand). A small model laid out flat: an arm
+// that turns on a frame, and on the arm's end a beam that hangs on one pin, along z as the arm is. It
+// is met by posts: points of the frame, that it may not come nearer than 20 LDU to.
+const table = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
+const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
+
+const alongX = '0 0 1 0 1 0 -1 0 0';
+const alongZ = '1 0 0 0 1 0 0 0 1';
+const beam = (name: string, x: number, y: number, z: number, way: string) => `1 71 ${x} ${y} ${z} ${way} ${name}.dat`;
+const pin = (name: string, x: number, y: number, z: number) => `1 0 ${x} ${y} ${z} 0 -1 0 1 0 0 0 0 1 ${name}.dat`;
+const lines = [
+  ...[0, 20, 40].flatMap((y) => [beam('32278', 0, y, 0, alongX), ...(y ? [pin('2780', -100, y - 10, 0), pin('2780', 100, y - 10, 0)] : [])]),
+  beam('32316', 0, -20, 40, alongZ), // the arm, from z 0, where it turns, to z 80
+  pin('3673', 0, -10, 0),
+  beam('32523', 0, -40, 100, alongZ), // the beam that hangs, from z 80 to z 120
+  pin('3673', 0, -30, 80),
+];
+const [ARM, HANGS] = [lines.indexOf(beam('32316', 0, -20, 40, alongZ)), lines.indexOf(beam('32523', 0, -40, 100, alongZ))];
+const mech = inferMechanism(parseLdr(lines.join('\n')), table, roles);
+
+const setUp = (posts: Vector3[], tellsPair = true) => {
+  const kin = new Kinematics(mech);
+  const joint = kin.parentLink(mech.bodyOf[ARM])!.joint;
+  const hanging = kin.parentLink(mech.bodyOf[HANGS])!.joint;
+  // The nearest a post is to the line through the hanging beam's holes.
+  const nearest = () => {
+    const place = kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[HANGS]]);
+    const [a, b] = [80, 120].map((z) => new Vector3(0, 0, z).applyMatrix4(place).setY(0));
+    const along = b.clone().sub(a).normalize();
+    return Math.min(...posts.map((p) => p.distanceTo(a.clone().addScaledVector(along, Math.min(Math.max(p.clone().sub(a).dot(along), 0), 40)))));
+  };
+  const allowed = () => {
+    const met = nearest() < 20 - 1e-9;
+    if (tellsPair) kin.met = () => (met ? [HANGS, 0] : null);
+    return !met;
+  };
+  // The arm turned by up to `most`, a step at a time, as a drag does.
+  const turn = (most: number) => {
+    let turned = 0;
+    while (Math.abs(turned) < Math.abs(most) - 1e-9) {
+      const piece = Math.sign(most) * Math.min(0.025, Math.abs(most) - Math.abs(turned));
+      const step = kin.turnJoint(joint, piece, allowed);
+      turned += step;
+      expect(nearest()).toBeGreaterThan(20 - 1e-6);
+      if (Math.abs(step) < Math.abs(piece) - 1e-9) break;
+    }
+    return turned;
+  };
+  // How far the hanging beam points from where it hangs.
+  const aside = () => {
+    const place = kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[HANGS]]);
+    return new Vector3(0, 0, 1).transformDirection(place).angleTo(new Vector3(0, 0, 1));
+  };
+  return { kin, joint, hanging, turn, aside };
+};
+
+// The way the arm's end goes along x as it turns the positive way.
+const side = (() => {
+  const { kin, joint } = setUp([]);
+  kin.turnJoint(joint, 0.1);
+  const place = kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[ARM]]);
+  return Math.sign(new Vector3(0, 0, 80).applyMatrix4(place).x);
+})();
+const post = (way: number, x: number, z: number) => new Vector3(way * side * x, 0, z);
+
+describe('a part that only hangs gives way where it is met', () => {
+  it('is a body on one free joint, tied to nothing else', () => {
+    const { kin, hanging } = setUp([]);
+    expect([...kin.hangingParts()]).toEqual([[mech.bodyOf[HANGS], hanging]]);
+  });
+
+  it('stops the turn where nobody says which two parts meet', () => {
+    // The beam goes along with the arm's end, and comes within 20 LDU of the post on the way.
+    const turned = setUp([post(1, 40, 110)], false).turn(0.5);
+    expect(turned).toBeGreaterThan(0.1);
+    expect(turned).toBeLessThan(0.3);
+  });
+
+  it('is turned aside, either way, and hangs again when the turn goes back', () => {
+    for (const way of [1, -1]) {
+      const { turn, aside } = setUp([post(way, 40, 110)]);
+      expect(turn(way * 0.4)).toBeCloseTo(way * 0.4, 6);
+      expect(aside()).toBeGreaterThan(0.2);
+      expect(turn(-way * 0.4)).toBeCloseTo(-way * 0.4, 6);
+      expect(aside()).toBeLessThan(1e-6);
+    }
+  });
+
+  it('ends where it began, to 1e-6 LDU, after a drag past the post and back', () => {
+    for (const most of [0.4, 1.4]) {
+      const { kin, turn } = setUp([post(1, 40, 110)]);
+      const ends = () => [80, 120].map((z) => new Vector3(0, -40, z).applyMatrix4(kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[HANGS]])));
+      const built = ends();
+      expect(turn(most)).toBeCloseTo(most, 9);
+      expect(ends()[1].distanceTo(built[1])).toBeGreaterThan(20);
+      expect(turn(-most)).toBeCloseTo(-most, 9);
+      ends().forEach((p, i) => expect(p.distanceTo(built[i])).toBeLessThan(1e-6));
+    }
+  });
+
+  it('looks once for a way to turn, not at each frame that a hand holds the drag at the stop', () => {
+    const { kin, joint } = setUp([]);
+    // Nothing the hanging beam does clears it: the arm may not pass 0.2 rad, and the beam is said to meet.
+    const frame = (way: number) => {
+      let n = 0;
+      const went = kin.turnJoint(joint, way * 0.025, () => {
+        n++;
+        const clear = Math.abs(kin.jointAngles[joint]) < 0.2;
+        kin.met = () => (clear ? null : [HANGS, 0]);
+        return clear;
+      });
+      return { n, went };
+    };
+    while (Math.abs(frame(1).went) > 1e-12);
+    const held = [frame(1), frame(1)];
+    for (const f of held) {
+      expect(Math.abs(f.went)).toBeLessThan(1e-12);
+      expect(f.n).toBeLessThan(20);
+    }
+    // Back, it goes as ever.
+    expect(frame(-1).went).toBeCloseTo(-0.025, 6);
+  });
+
+  it('asks the collision test no more often where what is met does not hang', () => {
+    // A stop of the arm itself: with the parts that hang known, and with none known.
+    const asks = (none: boolean) => {
+      const { kin, joint } = setUp([]);
+      if (none) kin.hangingParts = () => new Map();
+      let n = 0;
+      let turned = 0;
+      for (let i = 0; i < 20; i++) {
+        turned += kin.turnJoint(joint, 0.025, () => {
+          n++;
+          const clear = Math.abs(kin.jointAngles[joint]) < 0.2;
+          kin.met = () => (clear ? null : [ARM, 0]);
+          return clear;
+        });
+      }
+      expect(turned).toBeGreaterThan(0.15);
+      expect(turned).toBeLessThan(0.2);
+      return n;
+    };
+    expect(asks(false)).toBe(asks(true));
+  });
+
+  it('goes back the way it came where it was pushed over the post', () => {
+    const { turn, aside } = setUp([post(1, 40, 110)]);
+    expect(turn(1.4)).toBeCloseTo(1.4, 6);
+    // In steps of another size than on the way out.
+    for (let i = 0; i < 100; i++) expect(turn(-0.014)).toBeCloseTo(-0.014, 6);
+    expect(aside()).toBeLessThan(1e-6);
+  });
+
+  it('stops the turn where nothing it can turn to is clear', () => {
+    // Its end between two posts, and a third in the way of its pin. (No step ever stands with it nearer a
+    // post than it may be: see turn above.)
+    const { turn } = setUp([post(1, 24, 118), post(-1, 24, 118), post(1, 45, 80)]);
+    const turned = turn(1.4);
+    expect(turned).toBeGreaterThan(0.02);
+    expect(turned).toBeLessThan(0.5);
+  });
+
+  it('does not give way where it is itself what is dragged', () => {
+    const { kin, hanging } = setUp([]);
+    const straight = () => Math.abs(kin.jointAngles[hanging]) < 0.1;
+    let turned = 0;
+    for (let i = 0; i < 10; i++) {
+      turned += kin.turnJoint(hanging, 0.025, () => {
+        kin.met = () => (straight() ? null : [HANGS, 0]);
+        return straight();
+      });
+    }
+    expect(turned).toBeLessThan(0.1);
+  });
+
+  it('does not give way as a pawl on a lobe of its wheel, which that contact steps round', () => {
+    const { kin, turn } = setUp([post(1, 40, 110)]);
+    kin.mech = { ...kin.mech, pinWheels: [{ wheel: 0, wheelPart: 0, lobes: 1, lobeBodies: [0] }] };
+    expect(turn(0.5)).toBeLessThan(0.3);
+  });
+
+  it('is not brought back where it has weight, which brings it down itself', () => {
+    // Laid out flat, so its weight doesn't turn it here: it stays where the post left it.
+    for (const heavy of [false, true]) {
+      const { kin, turn, aside } = setUp([post(1, 40, 110)]);
+      if (heavy) kin.weights.set(HANGS, { weight: 1, at: new Vector3(0, -40, 100) });
+      expect(turn(0.4)).toBeCloseTo(0.4, 6);
+      const pushed = aside();
+      expect(pushed).toBeGreaterThan(0.2);
+      expect(kin.aside.turns.size).toBe(heavy ? 0 : 1);
+      expect(turn(-0.4)).toBeCloseTo(-0.4, 6);
+      if (heavy) expect(aside()).toBeGreaterThan(0.1);
+      else expect(aside()).toBeLessThan(1e-6);
+    }
+  });
+
+  it('is put back with the rest by a snapshot', () => {
+    const { kin, turn, aside } = setUp([post(1, 40, 110)]);
+    const built = kin.snapshot();
+    turn(0.4);
+    kin.restore(built);
+    expect(aside()).toBeLessThan(1e-9);
+    expect(kin.aside.turns.size).toBe(0);
+  });
+});

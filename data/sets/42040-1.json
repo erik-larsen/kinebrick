@@ -90,7 +90,7 @@
           "control-surfaces: ailerons"
         ],
         "source": "book 1: the joystick and its knob wheels (pages 80-90), the wing's axles and ailerons (pages 90-108); inferred: what each tilt does, the book draws no arrows",
-        "control": "p358 6572",
+        "control": "p362 32034",
         "moves": [
           "p381 32072",
           "p384 32072",
@@ -98,7 +98,8 @@
           "p441 32072",
           "p520 32525",
           "p511 32525"
-        ]
+        ],
+        "note": "The control is the joystick's column p362, tilted side to side; turned by its foot p358 the check tilts it fore and aft."
       },
       {
         "does": "Tilted forward and back, the joystick works the elevator: a steering link under it pulls a lever at the tail, which tips the tailplane.",
@@ -146,13 +147,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 15,
+    "date": "2026-12-22",
+    "seconds": 17,
     "counts": {
-      "partly": 4,
-      "works": 3,
+      "works": 5,
+      "partly": 2,
       "skipped": 1,
       "not checked": 1
     },
@@ -168,48 +169,47 @@
     ],
     "errata": {
       "applied": [
-        "seats-on-their-pins"
+        "seats-on-their-pins",
+        "joiner-on-the-crank",
+        "left-aileron-axle-on-its-line",
+        "right-aileron-axle-on-its-line"
       ],
       "refused": []
     },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p557 99012",
-          "p75 2853"
-        ],
         "rates": [
           {
             "p160 6589": [
               1,
-              2.35e-13
+              1.74e-13
             ],
             "p157 32270": [
               1,
-              4.92e-13
+              3.98e-13
             ],
             "p144 6589": [
               1,
-              6.22e-13
+              4.44e-13
             ],
             "p148 6589": [
               1,
-              4.64e-13
+              6.3e-13
             ],
             "p557 99012": [
-              0,
-              4.29e-13
+              1,
+              40
             ],
             "p75 2853": [
-              0,
-              2.14e-13
+              1,
+              6.72e-13
             ]
           }
         ],
@@ -217,7 +217,9 @@
           {
             "p157 32270": 1,
             "p144 6589": 1,
-            "p148 6589": 1
+            "p148 6589": 1,
+            "p557 99012": 1,
+            "p75 2853": 1
           }
         ],
         "back": [
@@ -244,12 +246,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p557 99012",
-        "seconds": 2.4
+        "seconds": 2
       },
       {
         "result": "works",
@@ -263,7 +260,7 @@
           {
             "p75 2853": [
               1,
-              5.87e-13
+              6.51e-13
             ],
             "p76 2852": [
               0.168,
@@ -274,11 +271,11 @@
               10
             ],
             "p78 2851": [
-              0,
+              8.43e-8,
               5.35
             ],
             "p79 2851": [
-              0,
+              8.43e-8,
               7.04
             ]
           }
@@ -312,7 +309,7 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -379,7 +376,7 @@
               0.18
             ]
           ],
-          "seconds": 0.4
+          "seconds": 0.2
         }
       },
       {
@@ -435,54 +432,55 @@
         ],
         "cause": "not-driven",
         "detail": "p226 60483",
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.4,
-            -0.3
+            0.45,
+            -0.45
           ]
-        ],
-        "still": [
-          "p381 32072",
-          "p384 32072",
-          "p405 32072",
-          "p441 32072",
-          "p520 32525",
-          "p511 32525"
         ],
         "rates": [
           {
             "p381 32072": [
-              0,
-              0
+              1,
+              3.99e-13
             ],
             "p384 32072": [
-              0,
-              0
+              1,
+              4.88e-13
             ],
             "p405 32072": [
-              0,
-              2.93e-13
+              1,
+              2.85e-13
             ],
             "p441 32072": [
-              0,
-              1.46e-13
+              1,
+              3.32e-13
             ],
             "p520 32525": [
-              0,
-              1.83e-10
+              1,
+              40
             ],
             "p511 32525": [
-              0,
-              1.83e-10
+              1,
+              40
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p384 32072": 1,
+            "p405 32072": 1,
+            "p441 32072": 1,
+            "p520 32525": 1,
+            "p511 32525": 1
           }
         ],
         "back": [
@@ -515,40 +513,25 @@
             "limit"
           ]
         ],
-        "pushed": [
-          true
-        ],
-        "freed": 1,
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p381 32072",
         "collisionStops": [
           [
             0,
             1,
-            304,
-            328,
-            0.4,
-            0.4
+            318,
+            366,
+            0.45,
+            0.45
           ],
           [
             0,
             -1,
-            304,
-            339,
-            0.3,
-            0.3
+            366,
+            388,
+            0.45,
+            0.45
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p331 2780",
-            "for": "p358 6572"
-          }
-        ],
-        "seconds": 1.2
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -570,7 +553,7 @@
             ],
             "p338 18945": [
               1.56,
-              1.71e-12
+              2.31e-12
             ]
           }
         ],
@@ -632,7 +615,7 @@
             "for": "p358 6572"
           }
         ],
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "not checked",
@@ -754,16 +737,16 @@
           [],
           []
         ],
-        "seconds": 6.2
+        "seconds": 9.8
       }
     ],
-    "peak": 640,
+    "peak": 598,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "8663af216410dca8fd9f1129bc9ae25058ba048cb6e8269a0c8ab958af356472",
       "plan": "one",
-      "readings": "51eb1fca3e7e59597f9f6eb3e46dc2997799e95ff5b8797e11024970d7985259"
+      "readings": "696213e663912a4607f08602cf87e2153ee402de62e40f41baea935e393b1b25"
     }
   }
 }

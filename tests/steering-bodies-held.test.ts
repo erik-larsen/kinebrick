@@ -15,7 +15,7 @@ const deg = Math.PI / 180;
 // Steers the quad lifted by `by`, sets it down so, and rolls its rear wheels together 40 steps of
 // 0.105 rad, the holds chosen again where a step falls short, as the viewer does. The steering's angle
 // after the roll and the roll's length.
-const steerThenRoll = async (by: number) => {
+const steerThenRoll = async (by: number, scrub?: number) => {
   const { mech } = await loadModel(quad, true);
   const up = new Kinematics(mech, { lifted: true });
   const handlebar = mech.bodyOf[194];
@@ -26,6 +26,7 @@ const steerThenRoll = async (by: number) => {
   up.letGoAfterDrag();
   const kin = new Kinematics(mech, { lifted: false });
   kin.poseAs(up.poses, up.jointAngles);
+  if (scrub !== undefined) kin.scrub = scrub;
   const set = kin.jointAngles[steer];
   const wheel = mech.bodyOf[182];
   const other = mech.bodyOf[183];
@@ -44,16 +45,15 @@ const steerThenRoll = async (by: number) => {
     }
     rolled += went;
   }
+  const needed = kin.scrubNeeded;
   kin.letGoAfterDrag();
-  return { set, after: kin.jointAngles[steer], rolled };
+  return { set, after: kin.jointAngles[steer], rolled, needed };
 };
 
 describe('a roll holds the steering bodies', () => {
   afterEach(() => {
     Kinematics.steeringBodiesHeld = 'noInput';
   });
-  // Steered 12 degrees, the quad's tyres would scrub 0.138 of their roll with the steering held, more
-  // than the 0.1 allowed (DEFAULT_SCRUB): there the hold is let go, as before.
   for (const by of [6, -6, 9, -9]) {
     it.skipIf(!ready)(`the 9392 Quad Bike, steered ${by} degrees lifted and rolled on the ground, keeps its steering`, async () => {
       const { set, after, rolled } = await steerThenRoll(by);
@@ -62,6 +62,19 @@ describe('a roll holds the steering bodies', () => {
       expect(Math.abs(after - set)).toBeLessThan(1e-3);
     });
   }
+  // Steered 12 degrees, the quad's tyres scrub 0.138 of their roll with the steering held, more than the
+  // 0.1 allowed (DEFAULT_SCRUB): it doesn't roll, on play or with its steering let go, and says what it
+  // needs; allowed that (as the page and the check then do), it rolls with the steering held.
+  it.skipIf(!ready).each([12, -12])('the 9392 Quad Bike, steered %i degrees, asks for more scrub, and keeps its steering with it', async (by) => {
+    const asks = await steerThenRoll(by);
+    expect(asks.rolled).toBe(0);
+    expect(asks.after).toBeCloseTo(asks.set, 9);
+    expect(asks.needed).toBeGreaterThan(0.1);
+    expect(asks.needed).toBeLessThan(0.15);
+    const { set, after, rolled } = await steerThenRoll(by, asks.needed! + 0.02);
+    expect(rolled).toBeCloseTo(4.2, 6);
+    expect(Math.abs(after - set)).toBeLessThan(1e-3);
+  });
   it.skipIf(!ready)('without the hold the 9392 turns its steering back as it rolls (the gap)', async () => {
     Kinematics.steeringBodiesHeld = 'off';
     const { set, after } = await steerThenRoll(6);

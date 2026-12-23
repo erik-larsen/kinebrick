@@ -161,6 +161,11 @@
           },
           {
             "control": "p2738 11214",
+            "by": 40,
+            "slide": true
+          },
+          {
+            "control": "p2738 11214",
             "by": 0.3
           }
         ],
@@ -173,7 +178,7 @@
           "p2649 64179 against p0 64179",
           "p3076 3703 against p2941 41239"
         ],
-        "note": "the gate knob slides across between three columns (luffing, telescoping, winch) and tilts fore or aft for direction; the model file has it in the middle (telescoping) column, so it must first be slid into the luffing column, which a turn can't say; which way is up is a guess"
+        "note": "the gate knob slides across between three columns (luffing, telescoping, winch) and tilts fore or aft for direction; the model file has it in the middle (telescoping) column, so it is first slid 40 LDU across, along the axle its changeover catch turns on, into the luffing column, and then tilted; which way is up is a guess"
       },
       {
         "does": "The motor extends and retracts the boom: with the red lever on the boom side and the gate knob in the middle (telescoping) column, pushed fore or aft, a shaft runs through the boom's pivot and up the boom to a gear at the outer section's tip, which drives the racks under the grey inner section.",
@@ -221,6 +226,11 @@
           },
           {
             "control": "p2738 11214",
+            "by": -40,
+            "slide": true
+          },
+          {
+            "control": "p2738 11214",
             "by": 0.3
           }
         ],
@@ -232,7 +242,7 @@
           "p2941 41239 against p2649 64179",
           "p3076 3703 against p2941 41239"
         ],
-        "note": "the gate knob must first be slid across into the winch column, which a turn can't say; the drum's 24-tooth clutch gear (p2749 76244) slips at the ends of the rope"
+        "note": "The gate knob p2738 is first slid across, 40 LDU along the axle its changeover catch turns on, from the middle column (telescoping), where the model file has it, into the winch column, and then tilted. The rope runs from the drum over the boom's tip, round the wheel p3383 of the hook block and back up to the boom, so the block goes half as fast as the rope. A real rope only pulls: read this way it also pushes, so the block goes down with the rope even where something would hold it up. In the real crane the drum's 24-tooth clutch gear (p2749 76244) slips at the ends of the rope"
       },
       {
         "does": "The cab door on the superstructure slides open: it hangs on two parallel links, each turning on its own upright pin in the cab, so it moves out from the doorway and back along the cab's side without turning.",
@@ -261,47 +271,19 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "cc5591b63",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 1308,
+    "date": "2026-12-23",
+    "seconds": 1734,
     "counts": {
-      "partly": 4,
+      "partly": 1,
       "not back": 1,
       "torn": 1,
-      "works": 5,
+      "works": 8,
       "not checked": 1
     },
     "loose": [
       "p2378 3706",
-      "p3359 99773",
-      "p3360 6558",
-      "p3361 6558",
-      "p3362 99773",
-      "p3363 42003",
-      "p3364 4519",
-      "p3365 32015",
-      "p3366 32015",
-      "p3367 6558",
-      "p3368 6558",
-      "p3369 32316",
-      "p3370 32316",
-      "p3371 2736",
-      "p3372 2736",
-      "p3373 4519",
-      "p3374 4519",
-      "p3375 41677",
-      "p3376 41677",
-      "p3377 41677",
-      "p3378 41677",
-      "p3379 18651",
-      "p3380 18651",
-      "p3381 32316",
-      "p3382 32556",
-      "p3383 42082 - 13971",
-      "p3384 99773",
-      "p3385 99773",
-      "p3386 32316",
       "p3860 3020",
       "p3861 23969",
       "p3862 23969",
@@ -471,54 +453,28 @@
       "p4026 32278",
       "p4027 2780",
       "p4028 2780",
-      "p4029 32524",
-      "p4090 42082 - 60169k02",
-      "p4091 42082 - 60169k02",
-      "p4092 42082 - 60169k02",
-      "p4093 42082 - 60169k02",
-      "p4094 42082 - 60169k02",
-      "p4095 42082 - 60169k02",
-      "p4096 42082 - 60169k02",
-      "p4097 42082 - 60169k02",
-      "p4098 42082 - 60169k02",
-      "p4099 42082 - 60169k02",
-      "p4100 42082 - 60169k02",
-      "p4101 42082 - 60169k02",
-      "p4102 42082 - 60169k02",
-      "p4103 42082 - 60169k02",
-      "p4104 42082 - 60169k02",
-      "p4105 42082 - 60169k02",
-      "p4106 42082 - 60169k02",
-      "p4107 42082 - 60169k02",
-      "p4108 42082 - 60169k02",
-      "p4109 42082 - 60169k02",
-      "p4110 42082 - 60169k02",
-      "p4116 42082 - 60169k02",
-      "p4117 42082 - 60169k02",
-      "p4118 42082 - 60169k02",
-      "p4119 42082 - 60169k02",
-      "p4120 42082 - 60169k02",
-      "p4121 42082 - 60169k02",
-      "p4122 42082 - 60169k02",
-      "p4123 42082 - 60169k02",
-      "p4124 42082 - 60169k02",
-      "p4125 42082 - 60169k02",
-      "p4126 42082 - 60169k02",
-      "p4127 42082 - 60169k02",
-      "p4128 42082 - 60169k02",
-      "p4129 42082 - 60169k02",
-      "p4130 42082 - 60169k02",
-      "p4131 42082 - 60169k02",
-      "p4132 42082 - 60169k02",
-      "p4133 42082 - 60169k02",
-      "p4134 42082 - 60169k02",
-      "p4135 42082 - 60169k02",
-      "p4136 42082 - 60169k02"
+      "p4029 32524"
+    ],
+    "standing": [
+      {
+        "model": "omr/42082-1 Rough Terrain Crane.mpd",
+        "ground": [
+          "p2284 92912",
+          "p2286 92912",
+          "p2288 92912",
+          "p2290 92912"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "errata": {
       "applied": [
         "gear-p154-on-its-axle",
-        "boom-gear-p3070-on-its-axle"
+        "boom-gear-p3070-on-its-axle",
+        "luffing-gear-on-the-red-axle",
+        "boom-foot-on-its-pivot"
       ],
       "refused": []
     },
@@ -527,8 +483,8 @@
         "result": "partly",
         "turned": [
           [
-            0.05,
-            -0.05
+            0.08,
+            -0.08
           ]
         ],
         "still": [
@@ -543,31 +499,31 @@
           {
             "p743 87761": [
               0,
-              9.13
+              8.85
             ],
             "p569 87761": [
               0,
               9
             ],
             "p679 92908": [
-              0.114,
-              2.28
+              0.111,
+              2.21
             ],
             "p706 92908": [
-              0.114,
-              2.28
+              0.111,
+              2.21
             ],
             "p505 92908": [
-              0.112,
+              0.113,
               2.25
             ],
             "p532 92908": [
-              0.113,
+              0.112,
               2.25
             ],
             "p2649 64179 against p0 64179": [
               0,
-              2.68e-15
+              1.46e-13
             ]
           }
         ],
@@ -579,37 +535,43 @@
         "back": [
           [
             [
-              1.02,
-              2.86
+              1.7,
+              4.54
             ],
             [
-              1.01,
-              2.86
+              1.75,
+              4.78
             ]
           ]
         ],
         "torn": [
           [
             [
-              1.02,
-              2.86
+              1.56,
+              4.54
             ],
             [
-              1.01,
-              2.86
+              1.61,
+              4.78
             ]
           ]
         ],
         "strayed": [
           "p1156 87083"
         ],
+        "stop": [
+          [
+            "dead point",
+            "dead point"
+          ]
+        ],
         "judged": [
-          0
+          1
         ],
         "cause": "stopped-early",
-        "onPlay": 0.1,
-        "seconds": 104,
-        "peak": 3202
+        "onPlay": 0.32,
+        "seconds": 100.7,
+        "peak": 3956
       },
       {
         "result": "works",
@@ -635,7 +597,7 @@
           {
             "p1223 2854": [
               7,
-              2.32e-13
+              1.33e-13
             ],
             "p1235 2851": [
               0,
@@ -655,59 +617,7 @@
             ],
             "p1286 41530": [
               7,
-              2.46e-13
-            ]
-          },
-          {
-            "p1223 2854": [
-              7,
-              1.22e-13
-            ],
-            "p1235 2851": [
-              0,
-              40.5
-            ],
-            "p1236 2851": [
-              0,
-              44.2
-            ],
-            "p1237 2851": [
-              0,
-              45.9
-            ],
-            "p1238 2851": [
-              0,
-              41.3
-            ],
-            "p1286 41530": [
-              7,
-              5.68e-14
-            ]
-          },
-          {
-            "p1223 2854": [
-              7,
-              2.31e-13
-            ],
-            "p1235 2851": [
-              0,
-              40.5
-            ],
-            "p1236 2851": [
-              0,
-              44.2
-            ],
-            "p1237 2851": [
-              0,
-              45.9
-            ],
-            "p1238 2851": [
-              0,
-              41.3
-            ],
-            "p1286 41530": [
-              7,
-              7.58e-14
+              1.52e-13
             ]
           },
           {
@@ -717,6 +627,58 @@
             ],
             "p1235 2851": [
               0,
+              40.5
+            ],
+            "p1236 2851": [
+              0,
+              44.2
+            ],
+            "p1237 2851": [
+              0,
+              45.9
+            ],
+            "p1238 2851": [
+              0,
+              41.3
+            ],
+            "p1286 41530": [
+              7,
+              1.14e-13
+            ]
+          },
+          {
+            "p1223 2854": [
+              7,
+              1.33e-13
+            ],
+            "p1235 2851": [
+              0,
+              40.5
+            ],
+            "p1236 2851": [
+              0,
+              44.2
+            ],
+            "p1237 2851": [
+              0,
+              45.9
+            ],
+            "p1238 2851": [
+              0,
+              41.3
+            ],
+            "p1286 41530": [
+              7,
+              1.89e-14
+            ]
+          },
+          {
+            "p1223 2854": [
+              7,
+              1.95e-13
+            ],
+            "p1235 2851": [
+              0,
               45.9
             ],
             "p1236 2851": [
@@ -733,7 +695,7 @@
             ],
             "p1286 41530": [
               7,
-              3.18e-13
+              1.37e-13
             ]
           }
         ],
@@ -881,8 +843,8 @@
             "p1286 41530"
           ]
         ],
-        "seconds": 249.2,
-        "peak": 3017
+        "seconds": 243.7,
+        "peak": 3960
       },
       {
         "result": "works",
@@ -928,8 +890,8 @@
             ]
           ]
         ],
-        "seconds": 17.8,
-        "peak": 3463
+        "seconds": 10.6,
+        "peak": 4265
       },
       {
         "result": "works",
@@ -958,24 +920,24 @@
               0
             ],
             "p824 92696 against p822 92693c01": [
-              8.32e-8,
+              1.15e-7,
               0.0638
             ],
             "p856 92696 against p854 92693c01": [
-              1.1e-7,
+              1.02e-7,
               0.064
             ],
             "p989 92696 against p987 92693c01": [
-              1.15e-7,
+              9.93e-8,
               0.0639
             ],
             "p1021 92696 against p1019 92693c01": [
-              1.1e-7,
+              1.02e-7,
               0.0639
             ],
             "p2649 64179 against p0 64179": [
               0,
-              6.42e-24
+              6.92e-24
             ]
           }
         ],
@@ -1006,8 +968,8 @@
         "why": [
           "p3557 16646, worked first, went -0.51 of -0.6, stopped by p2501 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "seconds": 443.1,
-        "peak": 3501
+        "seconds": 326.3,
+        "peak": 4641
       },
       {
         "result": "works",
@@ -1064,43 +1026,38 @@
         "why": [
           "p3557 16646, worked first, went -0.51 of -0.6, stopped by p2501 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "seconds": 101.2,
-        "peak": 2991
+        "seconds": 105.1,
+        "peak": 4067
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            13.2,
+            -13.2
           ]
-        ],
-        "still": [
-          "p2941 41239 against p2649 64179",
-          "p2383 62274c01 against p2382 62271c01",
-          "p2386 62274c01 against p2385 62271c01"
         ],
         "rates": [
           {
             "p2941 41239 against p2649 64179": [
-              0,
-              0
+              0.000687,
+              0.824
             ],
             "p2383 62274c01 against p2382 62271c01": [
-              0,
-              0
+              7.02e-8,
+              0.0762
             ],
             "p2386 62274c01 against p2385 62271c01": [
-              0,
-              0
+              0.0000726,
+              0.0763
             ],
             "p2649 64179 against p0 64179": [
               0,
-              2.8e-22
+              0
             ],
             "p3076 3703 against p2941 41239": [
-              0,
-              7.95e-19
+              1.31e-7,
+              0.000453
             ]
           }
         ],
@@ -1131,43 +1088,34 @@
         "why": [
           "p3557 16646, worked first, went 0.51 of 0.6, stopped by p2502 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p2941 41239 against p2649 64179",
-        "seconds": 46.2,
-        "peak": 4178
+        "seconds": 446,
+        "peak": 4807
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p3076 3703 against p2941 41239",
-          "p3268 32270 against p2941 41239"
         ],
         "rates": [
           {
             "p3076 3703 against p2941 41239": [
               0,
-              7.95e-19
+              1
             ],
             "p3268 32270 against p2941 41239": [
-              0,
-              0
+              0.0667,
+              5.41e-7
             ],
             "p2941 41239 against p2649 64179": [
               0,
-              0
+              2.95e-36
             ],
             "p2649 64179 against p0 64179": [
               0,
-              2.8e-22
+              2.47e-17
             ]
           }
         ],
@@ -1198,43 +1146,34 @@
         "why": [
           "p3557 16646, worked first, went 0.51 of 0.6, stopped by p2502 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p3076 3703 against p2941 41239",
-        "seconds": 46.7,
-        "peak": 4164
+        "seconds": 63.6,
+        "peak": 5108
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p2870 3737 against p2649 64179",
-          "p3371 2736 against p3076 3703"
         ],
         "rates": [
           {
             "p2870 3737 against p2649 64179": [
-              0,
+              0.24,
               0
             ],
             "p3371 2736 against p3076 3703": [
               0,
-              0
+              2.06
             ],
             "p2941 41239 against p2649 64179": [
               0,
-              0
+              1.13e-33
             ],
             "p3076 3703 against p2941 41239": [
               0,
-              1.4e-20
+              6.06e-13
             ]
           }
         ],
@@ -1263,16 +1202,10 @@
           ]
         ],
         "why": [
-          "p3371 2736 against p3076 3703 is loose and rides on p3366 32015",
           "p3557 16646, worked first, went 0.51 of 0.6, stopped by p2502 18654.dat against p2534 6641.dat; its catch shifted p2495 18947.dat"
         ],
-        "judged": [
-          0
-        ],
-        "cause": "loose-part",
-        "detail": "p3371 2736",
-        "seconds": 55,
-        "peak": 4290
+        "seconds": 136.6,
+        "peak": 4367
       },
       {
         "result": "works",
@@ -1285,7 +1218,7 @@
         "rates": [
           {
             "p3789 32524 against p2649 64179": [
-              8.1e-7,
+              7.08e-7,
               44.7
             ]
           }
@@ -1359,19 +1292,19 @@
             "for": "p3789 32524"
           }
         ],
-        "seconds": 166.2,
-        "peak": 3673
+        "seconds": 163.5,
+        "peak": 4257
       },
       {
         "result": "not checked"
       }
     ],
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "cbfc0f57e21b440a4355c736a9250d2a170dfff0e9ee2889cc59f84538fcdff9"
+      "readings": "bf0356f3334f108725625a59e50c6e6e24b24da4383036c991349e3692bdd46c"
     }
   }
 }

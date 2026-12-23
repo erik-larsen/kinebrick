@@ -130,7 +130,7 @@
         ]
       },
       {
-        "does": "The black hood over the hub tilts forward once the long axle pin at the front bumper is pulled out, giving access to the hub's batteries.",
+        "does": "The black hood over the hub lifts up at the windscreen once the long axle at the front bumper is pulled out and the grille is tipped forward, giving access to the hub's batteries.",
         "mechanisms": [
           "hinge: hood",
           "catch: pin"
@@ -138,9 +138,20 @@
         "source": "book: page 438 (bottom, 1 and 2)",
         "control": "p2928 64782",
         "moves": [
-          "p2766 32525"
+          "p2928 64782"
         ],
-        "note": "which side the hood hinges on is read from the page 438 picture and the model's bonnet hinge axles p2926 and p2927; the owner should check"
+        "note": "Page 438: picture 1 pulls the axle p2956 with its two half bushes out of the bumper; in picture 2 the grille has tipped forward and down and the hood stands up at the windscreen. The first steps do the two. The hood's side pieces (p2766 and its body) hang on the hood's hinge axle as a body of their own: in the picture they are up as well, and the check does not show them rising.",
+        "first": [
+          {
+            "control": "p2956 32073",
+            "by": -80,
+            "slide": true
+          },
+          {
+            "control": "p2650 24119",
+            "by": 1.2
+          }
+        ]
       }
     ],
     "questions": [
@@ -153,19 +164,19 @@
     ]
   },
   "generated": {
-    "commit": "1ff12e0f3",
+    "commit": "cc5591b63",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 56,
+    "date": "2026-12-23",
+    "seconds": 93,
     "counts": {
-      "works": 4,
-      "partly": 2,
-      "no": 1
+      "works": 5,
+      "partly": 2
     },
     "loose": [
       "p428 23816c02",
       "p603 23816c02",
       "p1032 23816c02",
+      "p2319 32556",
       "p2324 15100",
       "p2325 11947",
       "p2344 15100",
@@ -180,6 +191,9 @@
       "p2444 15712",
       "p2445 3024",
       "p2446 15712",
+      "p2956 32073",
+      "p2957 32123b",
+      "p2958 32123b",
       "p4619 92912",
       "p4625 92912"
     ],
@@ -282,7 +296,7 @@
             ]
           ]
         ],
-        "seconds": 10.4
+        "seconds": 14.2
       },
       {
         "result": "works",
@@ -336,7 +350,7 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 1.9
       },
       {
         "result": "partly",
@@ -447,7 +461,7 @@
             1.86
           ]
         ],
-        "seconds": 32.2
+        "seconds": 40.5
       },
       {
         "result": "partly",
@@ -516,14 +530,14 @@
         ],
         "cause": "part-fixed",
         "detail": "p2038 32140",
-        "seconds": 3.1
+        "seconds": 2.2
       },
       {
         "result": "works",
         "turned": [
           [
-            0.2,
-            -0.2
+            0.22,
+            -0.22
           ]
         ],
         "rates": [
@@ -570,19 +584,19 @@
             1,
             411,
             2085,
-            0.2,
-            0.2
+            0.23,
+            0.22
           ],
           [
             0,
             -1,
             411,
             2085,
-            0.2,
-            0.2
+            0.23,
+            0.22
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -648,24 +662,21 @@
             0.37
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.4
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.45
           ]
-        ],
-        "still": [
-          "p2766 32525"
         ],
         "rates": [
           {
-            "p2766 32525": [
-              0,
-              0
+            "p2928 64782": [
+              1,
+              120
             ]
           }
         ],
@@ -699,11 +710,6 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p2766 32525",
         "collisionStops": [
           [
             0,
@@ -716,22 +722,22 @@
           [
             0,
             -1,
-            2650,
-            2947,
-            0,
-            0
+            2928,
+            2951,
+            1.45,
+            1.45
           ]
         ],
-        "seconds": 2.3
+        "seconds": 26.8
       }
     ],
-    "peak": 1403,
+    "peak": 1905,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "69a1f68d692563da77307994e471649f39597252dee8107cdaf80b9ebdfa4312"
+      "readings": "edebd1ea2330ab2f7e248c2582a6277eb621a87475d25580d45ebc8fedd8f5a3"
     }
   }
 }

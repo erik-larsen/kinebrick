@@ -4,7 +4,7 @@ A part slides by hand, or under its own weight. (Simple motions.)
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The four outriggers slide out on tiles and stand on their feet.
 
-Used in 9 of the 186 surveyed sets, by 10 functions. Kinebrick: 3 works, 3 partly, 2 no, 1 skipped, 1 not checked.
+Used in 9 of the 186 surveyed sets, by 10 functions. Kinebrick: 5 works, 3 partly, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -54,7 +54,7 @@ Each detail by the set it first appears in.
 
 **2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
 
-- *tool tray:* The tool tray, with its axe, extinguisher and other tools, slides into the body from the side and can be taken out. (no)
+- *tool tray:* The tool tray, with its axe, extinguisher and other tools, slides into the body from the side and can be taken out. (works)
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
@@ -62,7 +62,7 @@ Each detail by the set it first appears in.
 
 **2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
 
-- *bridge:* The bridge, on its carriage, slides from side to side along the gantry's black top beam. (no)
+- *bridge:* The bridge, on its carriage, slides from side to side along the gantry's black top beam. (works)
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 

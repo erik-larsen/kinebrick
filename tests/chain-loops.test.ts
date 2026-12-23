@@ -12,3 +12,21 @@ describe('a chain placed link by link', () => {
     expect(wheels).toEqual([mech.bodyOf[17], mech.bodyOf[146]].sort((a, b) => a - b));
   });
 });
+
+// Left and right wheels often turn on one line in the frame, whose beam is nearest each one's middle.
+describe('a track whose wheels turn on the same line as the other track\'s', () => {
+  const racer = 'omr/42065-1 RC Tracked Racer.mpd';
+  it.skipIf(!existsSync(racer))("runs on the 42065 RC Tracked Racer's wheels on its own side only", async () => {
+    const { mech } = await loadModel(racer, true);
+    expect(mech.loops).toHaveLength(2);
+    for (const loop of mech.loops) {
+      const side = Math.sign(loop.path.points[0].center.x);
+      for (const wheel of loop.wheels) {
+        const { from, to } = mech.joints[wheel.joint];
+        expect(Math.sign(from.x + to.x)).toBe(side);
+      }
+    }
+    const bodies = mech.loops.flatMap((loop) => loop.wheels.map((w) => w.body));
+    expect(new Set(bodies).size).toBe(bodies.length);
+  });
+});

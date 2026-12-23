@@ -4,9 +4,15 @@
 // out so its hood can tilt. Most such parts in a model are only play, a bush or two short of
 // held, so a slide is read only for a part a function's `first` step, or the viewer's user,
 // names; nowhere else, so no other reading changes.
+//
+// A pin may be asked too, one that turns in every hole it stands in (the 42095's long pins with a
+// stop bush, which hold its blue top down): it is pulled along its own line, for as long as it is
+// in a hole. A pin held by friction is not. Only a list's first step pulls a pin; the viewer's
+// Shift, which asks through the same function, does not (see slideOnAxle in main.ts).
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
+import { CATCH_REACH } from '../shift.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // Parts that grip an axle by friction: a bush, a half bush, a rubber axle joiner. One that also
@@ -19,11 +25,16 @@ const GRIP_ROLES = new Set(['bush', 'toothed bush']);
 // on two lines would hold it fast, see groupIntoBodies): each connection by which its group is
 // carried, an axle in a round hole, becomes a slide that turns, held where it is built (see
 // Joint.springHeld), with the travel for which the axle stays in the hole. Its grips' ties are
-// dropped. Returns the parts whose slide was made, and why each other one can't slide.
-export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinder[], connections: Connection[], asked: Set<number>): { slid: number[]; why: Map<number, string> } {
+// dropped. Returns the parts whose slide was made, those of them that are pins pulled, and why
+// each other one can't slide. `at` is where each part's middle is.
+//
+// Where a part can't slide so, a changeover catch among what it is fixed to may still slide along the
+// axle it sits on, by its own axle hole (see catchAcross).
+export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinder[], connections: Connection[], asked: Set<number>, at: Vector3[]): { slid: number[]; pulled: number[]; why: Map<number, string> } {
   const slid: number[] = [];
+  const pulled: number[] = [];
   const why = new Map<number, string>();
-  if (!asked.size) return { slid, why };
+  if (!asked.size) return { slid, pulled, why };
   const byPart = new Map<number, WorldCylinder[]>();
   for (const c of cyls) (byPart.get(c.part) ?? byPart.set(c.part, []).get(c.part)!).push(c);
   const grip = (p: number) => GRIPS.has(names[p]) || GRIP_ROLES.has(roles[p]);
@@ -42,7 +53,7 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
   // Whether a turning connection's male slides in its hole: its sections there are all a smooth
   // shaft (axle-shaped, or round no wider than an axle: the middle of an axle with a stop), no pin's
   // ridge or collar, and it is an axle (it has an axle-shaped section somewhere).
-  const slides = (c: Connection) => {
+  const axleSlides = (c: Connection) => {
     if (c.kind !== 'revolute') return false;
     const d = lineOf(c);
     if (!d || !isShaft(c.male)) return false;
@@ -60,6 +71,69 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
       else return false;
     }
     return shaft;
+  };
+  // A gate's knob (or its catch) slid across, along the axle its changeover catch turns on: the 42082
+  // Rough Terrain Crane's, whose catch then serves the driving ring of another column (see
+  // findCatches), and the 42042 Crawler Crane's two. The catch sits on that axle by its own axle hole, so it still
+  // turns with it, and friction holds it along it. Only so where another driving ring stands within
+  // its way: on any other axle such a slide is only play. Its way is as far as the axle's cross
+  // goes, or the next part on it. The part must hang on that axle alone.
+  const catchAcross = (part: number): boolean => {
+    const ties = connections.filter((c) => c.kind === 'rigid' && roles[c.female] === 'changeover catch' && isShaft(c.male));
+    for (const tie of ties) {
+      const d = lineOf(tie);
+      const hole = d && (byPart.get(tie.female) ?? []).find((f) => f.gender === 'F' && f.secs.length === 1 && f.secs[0].shape === 'A' && onLine(f, tie.from, d));
+      const shaft = d && cylOn(tie.male, 'M', tie, d);
+      if (!d || !hole || !shaft) continue;
+      const rings = at.flatMap((q, i) => {
+        if (roles[i] !== 'driving ring') return [];
+        const off = q.clone().sub(at[tie.female]);
+        const along = off.dot(d);
+        return Math.abs(off.addScaledVector(d, -along).length() - CATCH_REACH) < 1 && Math.abs(along) > 1 ? [along] : [];
+      });
+      if (!rings.length) continue;
+      // What the part is joined to, but for the axle: nothing else may hold it.
+      const reached = new Set([part]);
+      const queue = [part];
+      for (let p = queue.pop(); p !== undefined; p = queue.pop()) {
+        for (const c of connections) {
+          if (c === tie || (c.male !== p && c.female !== p)) continue;
+          const next = c.male === p ? c.female : c.male;
+          if (!reached.has(next)) queue.push(next);
+          reached.add(next);
+        }
+      }
+      if (!reached.has(tie.female) || reached.has(tie.male)) continue;
+      // Its way along the axle: where its own hole is, the stretch of cross that is in, and what
+      // else sits on the axle.
+      const spanOf = (cyl: WorldCylinder, from = 0, to = cyl.secs.reduce((sum, s) => sum + s.length, 0)): [number, number] => {
+        const a = new Vector3().subVectors(cyl.start, tie.from).dot(d);
+        const way = Math.sign(cyl.dir.dot(d));
+        return way > 0 ? [a + from, a + to] : [a - to, a - from];
+      };
+      const [lo, hi] = spanOf(hole);
+      let [least, most] = [0, 0];
+      let from = 0;
+      for (const sec of shaft.secs) {
+        const [s, e] = spanOf(shaft, from, from + sec.length);
+        from += sec.length;
+        if (sec.shape === 'A' && s <= lo + 1 && e >= hi - 1) [least, most] = [s - lo, e - hi];
+      }
+      for (const c of connections) {
+        if (c === tie || (c.male !== tie.male && c.female !== tie.male)) continue;
+        for (const f of byPart.get(c.male === tie.male ? c.female : c.male) ?? []) {
+          if (f.gender !== 'F' || !onLine(f, tie.from, d)) continue;
+          const [s, e] = spanOf(f);
+          if (e <= lo + 1) least = Math.max(least, e - lo);
+          else if (s >= hi - 1) most = Math.min(most, s - hi);
+        }
+      }
+      if (!rings.some((along) => along >= least - 1 && along <= most + 1)) continue;
+      // The slide's travel is the axle's against the catch (see slideRange): the other way.
+      Object.assign(tie, { kind: 'slide', springHeld: true, asked: true, extents: { male: [0, 0], female: [-most, -least], overlap: 0 } });
+      return true;
+    }
+    return false;
   };
 
   for (const part of [...asked].sort((a, b) => a - b)) {
@@ -81,12 +155,21 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
         }
       }
     };
+    // Whether a tie lets the asked part out: an axle in a round hole, or, where no axle carries it,
+    // the part itself standing in a hole that it turns in.
+    let pull = false;
+    const slides = (c: Connection) => axleSlides(c) || (pull && c.male === part && c.kind === 'revolute' && !c.stiff && lineOf(c) !== null);
     const fixed = (c: Connection) => (c.kind === 'rigid' || c.kind === 'stud') && !gripTie(c);
     grow(fixed);
     const out = () => connections.filter((c) => group.has(c.male) !== group.has(c.female) && !gripTie(c));
-    const first = out().find((c) => slides(c));
+    let first = out().find((c) => slides(c));
     if (!first) {
-      why.set(part, 'not carried by an axle in a round hole');
+      pull = true;
+      first = out().find((c) => slides(c));
+    }
+    if (!first) {
+      if (catchAcross(part)) slid.push(part);
+      else why.set(part, 'not carried by an axle in a round hole');
       continue;
     }
     const d = lineOf(first)!;
@@ -99,7 +182,8 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
     const ties = out();
     const other = ties.find((c) => !(slides(c) && parallel(c)));
     if (other) {
-      why.set(part, `held by p${other.male} ${names[other.male]} in p${other.female} ${names[other.female]} (${other.kind})`);
+      if (catchAcross(part)) slid.push(part);
+      else why.set(part, `held by p${other.male} ${names[other.male]} in p${other.female} ${names[other.female]} (${other.kind})`);
       continue;
     }
     for (const c of ties) {
@@ -127,6 +211,7 @@ export function slidesAsked(names: string[], roles: string[], cyls: WorldCylinde
       if (gripTie(c) && group.has(c.male) !== group.has(c.female)) connections.splice(k, 1);
     }
     slid.push(part);
+    if (pull) pulled.push(part);
   }
-  return { slid, why };
+  return { slid, pulled, why };
 }

@@ -26,7 +26,7 @@ Each detail by the set it first appears in.
 | handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
 | rudder | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | joystick | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
-| wheel arches | 2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1) | 1 |
+| wheel arches | 2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift) | 1 |
 | seats | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 | cylinder | 2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1) | 1 |
 
@@ -72,7 +72,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - *steering wheel:* The steering wheel in the cab turns on an axle pin but isn't joined to the steering. (works)
 
@@ -152,7 +152,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - *wheel arches:* The two front wheel arches, with their lights, are fixed to the body. (not checked)
 

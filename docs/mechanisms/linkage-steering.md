@@ -4,7 +4,7 @@ An arm, crank or gear at the foot of the steering column pushes the tie rods or 
 
 First appears in 2006, in [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
 
-Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 13 works, 14 partly, 2 no.
+Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 16 works, 10 partly, 3 no.
 
 ## By decade
 
@@ -33,9 +33,9 @@ Each detail by the set it first appears in.
 
 - The handlebars steer the two skis: the steering column turns the red steering arm at its foot, whose two steering links push the skis' spindles round. (partly)
 
-**2009, [8256 Super Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8256-1)**
+**2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
 
-- The steering wheel steers the front wheels: the foot of its slanted column pushes the 9-long tie rod across the front, which swings both steering arms and the wheels on them. (partly)
+- The steering wheel steers the front wheels: the foot of its slanted column pushes the 9-long tie rod across the front, which swings both steering arms and the wheels on them. (works)
 
 **2009, [8261 Rally Truck](https://erik-larsen.github.io/kinebrick/?model=8261-1%20Rally%20Truck)**
 
@@ -65,9 +65,9 @@ Each detail by the set it first appears in.
 
 - Function K: the orange beacons on the two back corners of the cab's roof are knobs that steer the two front axles (the first by up to 28 degrees, the second by 19): each beacon's upright shaft has a 12-tooth gear on the same 20-tooth gear, on a third upright shaft behind the cab, whose 12-tooth bevel gear at the bottom turns a 20-tooth bevel gear on a cross shaft; the cross shaft's towballs push links to both front axles' steering arms. (works)
 
-**2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1)**
+**2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
 
-- The steering wheel steers the front wheels: the column's foot carries a short liftarm with a half pin in the long beam that ties the two front hubs' pivots together, so turning the wheel slides the beam sideways and turns both hubs. (partly)
+- The steering wheel steers the front wheels: the column's foot carries a short liftarm with a half pin in the long beam that ties the two front hubs' pivots together, so turning the wheel slides the beam sideways and turns both hubs. (works)
 
 **2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1)**
 
@@ -83,8 +83,8 @@ Each detail by the set it first appears in.
 
 **2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1)**
 
-- The black knob on the truck's cab roof steers the front wheels: its shaft runs down through the cab and a universal joint to an arm that swings the two steering knuckles. (partly)
-- *rear wheels:* The gear at the reach stacker's back end, the lower of two, steers its rear wheels: an axle runs forward to a link that swings the two rear steering knuckles. (partly)
+- The black knob on the truck's cab roof steers the front wheels: its shaft runs down through the cab and a universal joint to an arm that swings the two steering knuckles. (works)
+- *rear wheels:* The gear at the reach stacker's back end, the lower of two, steers its rear wheels: an axle runs forward to a link that swings the two rear steering knuckles. (works)
 
 **2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
 
@@ -92,13 +92,13 @@ Each detail by the set it first appears in.
 
 **2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
 
-- *front wheels:* The truck: the black gear on its cab roof steers its front wheels. (works)
+- *front wheels:* The truck: the black gear on its cab roof steers its front wheels. (no)
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 
 - The gear on top at the back of the cab roof steers the front wheels: a shaft runs down the back of the cab to an 8 tooth gear and a 24 tooth gear, whose arm works the steering links. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - *rear wheels:* The grey exhaust stack on top at the back steers the rear wheels. (works)
 

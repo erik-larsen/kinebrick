@@ -1,0 +1,193 @@
+// A part that only hangs gives way where another part meets it (decisions 726 and 727).
+
+import type { Kinematics } from './kinematics.ts';
+
+// The turns tried to clear a contact (rad): fine near where the part is, coarser further off. A drag's
+// step takes a part 5 LDU at most, 100 LDU from what it turns on; met 20 LDU from its own pin, the part
+// must turn 0.25 rad to be clear of that.
+const TURNS = [0.01, 0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26, 0.28, 0.3];
+const MOST = TURNS[TURNS.length - 1];
+
+// How far a part that stands aside comes back in one step, and how much at a time (rad).
+const COMES_BACK = 0.08;
+const FINE = 0.01;
+
+// How far aside from where they would hang the parts that gave way stand now (joint -> rad), and the way
+// they went there: for each angle of the joint dragged, how far aside they stood. A new one for each step
+// that changes it, so a snapshot can keep it as it is.
+export interface Aside {
+  turns: Map<number, number>;
+  dragged: number; // the joint dragged on that way
+  way: { at: number; turns: Map<number, number> }[]; // from where nothing had given way yet, in order
+}
+
+export const NONE_ASIDE: Aside = { turns: new Map(), dragged: -1, way: [] };
+
+// The way kept is this long at most: a motor that turns on and on has no way back.
+const LONGEST = 2000;
+
+// Whether a step of a drag may stand, as `allowed` says, a part that only hangs giving way where it is
+// what stops it. `dragged` is the joint dragged, or that carries the body pushed (-1: none), and `from`
+// its angle before the step.
+//
+// - A step that meets a part that hangs freely on one joint: that part is turned aside on its own joint,
+//   the least that clears the contact, and the step stands. Each angle tried is asked of `allowed`, the
+//   whole test, so the part is never put into a third part: where nothing within reach is clear, the
+//   step is refused as before.
+// - A step after that: what stands aside comes back towards where it would hang, as far as it's clear.
+// - The way back: the parts go back the way they came. Pushed over the top of what it met, a part hangs
+//   on its other side, and coming back the drag would push it round the wrong way (the 8848's lever,
+//   0.76 rad out when the drag was back where it began).
+//
+// Nothing gives way with `gives` false: a turn first tries what it had before this rule, the holds of
+// free parts let go (see turnJointGivingWay), so that a part only held too fast is not pushed aside (the
+// 956's gear lever, met by its own engine where it was held on the shaft it hangs on).
+export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: number, from: number, gives = true): boolean {
+  if (!kin.hangingParts().size) return allowed();
+  const at = kin.jointAngles[dragged] ?? 0;
+  if (kin.aside.way.length && kin.aside.dragged === dragged && goneBack(kin, allowed, at)) return true;
+  const stands = allowed() ? comeBack(kin, allowed) : gives && giveWay(kin, allowed, dragged);
+  if (stands) {
+    // What has weight is brought down by that (Kinematics.weightStep), so it isn't kept as standing aside: both would bring it back.
+    if (kin.weights.size) kin.aside = { ...kin.aside, turns: new Map([...kin.aside.turns].filter(([joint]) => ![...kin.weightBodies()].some((b) => kin.hangingParts().get(b) === joint))) };
+    note(kin, dragged, from, at);
+    kin.stood = kin.jointAngles.slice();
+  }
+  return stands;
+}
+
+// Whether what the last step met is a part that only hangs. Where it isn't, no turn is tried again.
+export function meetsHanging(kin: Kinematics): boolean {
+  const met = kin.met?.();
+  return !!met && met.some((part) => kin.hangingParts().has(kin.mech.bodyOf[part]));
+}
+
+// Where nothing could give way: the drag, what was dragged (a joint turned or a body pushed), which way,
+// and the joints' angles there. A hand that holds the drag at that stop asks again at each frame, and the
+// search is some tens of collision tests (60 ms on the 42054 Claas Xerion), so it isn't made twice.
+export interface NoWay {
+  drag: object;
+  what: number;
+  way: number[];
+  angles: number[];
+}
+
+// Whether nothing gave way here already in this drag, for a step the same way and no shorter.
+export function noWayHere(kin: Kinematics, what: number, way: number[]): boolean {
+  const was = kin.noWay;
+  if (!was || was.drag !== kin.drag || was.what !== what) return false;
+  const [long, wasLong] = [Math.hypot(...way), Math.hypot(...was.way)];
+  const along = way.reduce((sum, x, i) => sum + x * was.way[i], 0);
+  return long > 0.999 * wasLong && along > 0.99 * long * wasLong && was.angles.every((a, j) => Math.abs(a - kin.jointAngles[j]) < 1e-9);
+}
+
+export function noteNoWay(kin: Kinematics, what: number, way: number[]) {
+  kin.noWay = { drag: kin.drag, what, way, angles: kin.jointAngles.slice() };
+}
+
+// Turns the parts that stand aside so that they stand `turns` aside.
+function setAside(kin: Kinematics, turns: Map<number, number>) {
+  for (const joint of new Set([...kin.aside.turns.keys(), ...turns.keys()])) kin.jointAngles[joint] += (turns.get(joint) ?? 0) - (kin.aside.turns.get(joint) ?? 0);
+  kin.aside = { ...kin.aside, turns };
+  kin.updatePoses();
+}
+
+// A step back along the way kept: what stands aside goes back to where it stood when the joint dragged was
+// here, or between the two places either side of here. False if this is no step back, or none is clear.
+function goneBack(kin: Kinematics, allowed: () => boolean, at: number): boolean {
+  const was = kin.aside;
+  const { way } = was;
+  const onward = Math.sign(way[way.length - 1].at - way[0].at);
+  if (onward * (at - way[way.length - 1].at) > -1e-12) return false;
+  const next = way.findIndex((w) => onward * (w.at - at) > 1e-12);
+  if (next <= 0) {
+    // Back where nothing had given way.
+    setAside(kin, way[0].turns);
+    if (allowed()) {
+      kin.aside = { ...kin.aside, way: [] };
+      return true;
+    }
+  } else {
+    const [a, b] = [way[next - 1], way[next]];
+    const part = (at - a.at) / (b.at - a.at);
+    const between = new Map([...new Set([...a.turns.keys(), ...b.turns.keys()])].map((j) => [j, (a.turns.get(j) ?? 0) * (1 - part) + (b.turns.get(j) ?? 0) * part]));
+    for (const turns of [between, a.turns, b.turns]) {
+      setAside(kin, turns);
+      if (!allowed()) continue;
+      kin.aside = { ...kin.aside, way: [...way.slice(0, next), { at, turns }] };
+      return true;
+    }
+  }
+  setAside(kin, was.turns);
+  kin.aside = { ...was, way: way.slice(0, Math.max(next, 1)) };
+  return false;
+}
+
+// The parts that stand aside turned back towards where they would hang, a little at a time, while it's clear.
+function comeBack(kin: Kinematics, allowed: () => boolean): boolean {
+  for (const joint of kin.aside.turns.keys()) {
+    for (let turned = 0; turned < COMES_BACK - 1e-9 && kin.aside.turns.has(joint); turned += FINE) {
+      const was = kin.aside.turns;
+      const left = was.get(joint)!;
+      const turns = new Map(was);
+      if (Math.abs(left) <= FINE) turns.delete(joint);
+      else turns.set(joint, left - Math.sign(left) * FINE);
+      setAside(kin, turns);
+      if (allowed()) continue;
+      setAside(kin, was);
+      break;
+    }
+  }
+  return true;
+}
+
+// How many parts may give way in one step: a model built alike on both sides meets one on each.
+const TOGETHER = 4;
+
+// The step met something: if either part of it only hangs, that part is turned the least that clears it:
+// carried along at the angle it had before the step, or else aside, the way it stands aside already
+// first. Where that brings up a contact of another part that only hangs, that one gives way too. False,
+// and nothing turned, if that can't be. `gave`: the joints that gave way in this step already.
+function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave: number[] = []): boolean {
+  const met = kin.met?.();
+  if (!met || gave.length === TOGETHER) return false;
+  // A pawl on a pin wheel's lobe is what steps the wheel (see pawlStrike in steps.ts): the pull ends there.
+  if (met.some((part) => (kin.mech.pinWheels ?? []).some((w) => w.lobeBodies.includes(kin.mech.bodyOf[part])))) return false;
+  const was = kin.aside.turns;
+  for (const part of met) {
+    const body = kin.mech.bodyOf[part];
+    const joint = kin.hangingParts().get(body);
+    if (joint === undefined || joint === dragged || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
+    const already = was.get(joint) ?? 0;
+    const first = already < 0 ? -1 : 1;
+    const tries = [];
+    const carried = kin.stood ? kin.stood[joint] - kin.jointAngles[joint] : 0;
+    if (Math.abs(carried) > 1e-12 && Math.abs(carried) < MOST) tries.push(carried);
+    for (const turn of TURNS) tries.push(first * turn, -first * turn);
+    let next = true; // whether another contact may still be gone on to: once, or the tries multiply
+    for (const turn of tries) {
+      setAside(kin, new Map(was).set(joint, already + turn));
+      if (allowed()) {
+        kin.stopsGivenWay++;
+        return true;
+      }
+      const other = kin.met?.();
+      if (!next || !other || other.some((p) => kin.mech.bodyOf[p] === body)) continue;
+      next = false;
+      if (giveWay(kin, allowed, dragged, [...gave, joint])) return true;
+    }
+    setAside(kin, was);
+  }
+  return false;
+}
+
+// Adds where the parts stand now to the way they came, begun at the place before the first gave way.
+function note(kin: Kinematics, dragged: number, from: number, at: number) {
+  const { turns, way } = kin.aside;
+  const begun = way.length && kin.aside.dragged === dragged ? way : turns.size ? [{ at: from, turns: new Map<number, number>() }] : [];
+  if (!begun.length || Math.abs(at - begun[begun.length - 1].at) < 1e-12) {
+    kin.aside = { turns, dragged, way: begun.length > 1 ? [...begun.slice(0, -1), { at, turns }] : [] };
+    return;
+  }
+  kin.aside = { turns, dragged, way: [...begun, { at, turns }].slice(-LONGEST) };
+}

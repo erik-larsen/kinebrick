@@ -47,7 +47,11 @@
           "p556 3795",
           "p561 3795"
         ],
-        "note": "the stick is gimballed and works two things: forward and back for the elevators, side to side for the ailerons (next function); inferred: which way the elevators tilt for which way the stick goes"
+        "note": "the stick is gimballed and works two things: forward and back for the elevators, side to side for the ailerons (next function); the side-to-side shaft p154 is held, as the hand tips the stick forward and back only; inferred: which way the elevators tilt for which way the stick goes",
+        "held": [
+          "p154 3706"
+        ],
+        "lifted": true
       },
       {
         "does": "Tipping the control stick side to side works the ailerons near the wing tips, one up as the other goes down: the stick's gimbal turns a shaft under the floor whose 16-tooth gear, through an idler, rocks a three-bladed rotor behind the cockpit; two links from the rotor rock a toggle on each wing's inner shaft, which turns through a universal joint and a pair of 8-tooth gears to the shaft that tilts the aileron.",
@@ -55,9 +59,9 @@
           "control-surfaces: ailerons"
         ],
         "source": "book: main steps 10 (page 5, gimbal and its 16-tooth gear), 14 (page 9, three-bladed rotor and gears), 18 (page 17, the two links; the inset shows the wing centre), wing steps 4-6 (pages 15-16, shafts, universal joints, 8-tooth gears and ailerons); inferred: that the two ailerons move opposite ways",
-        "control": "p144 3705",
+        "control": "p154 3706",
         "moves": [
-          "p154 3706",
+          "p144 3705",
           "p336 2712",
           "p530 3706",
           "p541 3706",
@@ -69,7 +73,9 @@
         "stays": [
           "p356 3585",
           "p357 3586"
-        ]
+        ],
+        "lifted": true,
+        "note": "the stick p144 is hinged on the gimbal for tipping forward and back; side to side it turns with the shaft p154 under the floor, so that shaft is the control here and the stick is listed to move"
       },
       {
         "does": "The four small wheels set into the pontoons roll freely, so the seaplane can roll on land.",
@@ -92,13 +98,12 @@
     ]
   },
   "generated": {
-    "commit": "28dcc0a57",
+    "commit": "cc5591b63",
     "freeParts": "wheels",
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "seconds": 8,
     "counts": {
-      "works": 2,
-      "no": 2
+      "works": 4
     },
     "loose": [
       "p572 2698p01",
@@ -194,44 +199,37 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.45,
+            -0.42
           ]
-        ],
-        "still": [
-          "p347 3707",
-          "p369 3708",
-          "p371 3705",
-          "p356 3585",
-          "p357 3586"
         ],
         "rates": [
           {
             "p347 3707": [
-              0,
-              0
+              0.916,
+              2.53e-13
             ],
             "p369 3708": [
-              0,
-              0
+              0.0484,
+              34.8
             ],
             "p371 3705": [
-              0,
-              0
+              0.0484,
+              36.3
             ],
             "p356 3585": [
-              0,
-              0
+              0.907,
+              30
             ],
             "p357 3586": [
-              0,
-              0
+              0.907,
+              30
             ],
             "p556 3795": [
               0,
@@ -269,90 +267,99 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
           true
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 1.1
-      },
-      {
-        "result": "no",
-        "turned": [
+        "collisionStops": [
           [
             0,
-            0
+            1,
+            143,
+            145,
+            0.45,
+            0.45
+          ],
+          [
+            0,
+            -1,
+            365,
+            401,
+            0.42,
+            0.42
           ]
         ],
-        "still": [
-          "p154 3706",
-          "p336 2712",
-          "p530 3706",
-          "p541 3706",
-          "p520 3737",
-          "p522 3737",
-          "p556 3795",
-          "p561 3795"
+        "seconds": 0.7
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.95,
+            -0.95
+          ]
         ],
         "rates": [
           {
-            "p154 3706": [
-              0,
-              0
+            "p144 3705": [
+              1.04,
+              51.7
             ],
             "p336 2712": [
-              0,
+              1,
               0
             ],
             "p530 3706": [
-              0,
+              1.02,
               0
             ],
             "p541 3706": [
-              0,
-              0
+              0.447,
+              4.47e-14
             ],
             "p520 3737": [
-              0,
-              0
+              1.02,
+              5.96e-14
             ],
             "p522 3737": [
-              0,
+              0.447,
               0
             ],
             "p556 3795": [
-              0,
-              0
+              1.02,
+              10.2
             ],
             "p561 3795": [
-              0,
-              0
+              0.447,
+              4.5
             ],
             "p356 3585": [
               0,
-              0
+              5.96e-14
             ],
             "p357 3586": [
               0,
-              0
+              5.96e-14
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p336 2712": 1
           }
         ],
         "back": [
           [
             [
               0,
-              0
+              0.21
             ],
             [
               0,
-              0
+              0.21
             ]
           ]
         ],
@@ -360,28 +367,39 @@
           [
             [
               0,
-              0
+              0.21
             ],
             [
               0,
-              0
+              0.21
             ]
           ]
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "pushed": [
-          true
+        "collisionStops": [
+          [
+            0,
+            1,
+            99,
+            339,
+            0.95,
+            0.95
+          ],
+          [
+            0,
+            -1,
+            100,
+            340,
+            0.95,
+            0.95
+          ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 0.9
+        "seconds": 1
       },
       {
         "result": "works",
@@ -502,13 +520,13 @@
         "seconds": 4.3
       }
     ],
-    "peak": 517,
+    "peak": 533,
     "replay": {
-      "code": "9df1c011bd700e5ada9a66146fc0a541c4c7c6e6e3e8e9922367c5f7cd90d6b3",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "89c5b53de25ac9c5f2417e8aa30179c691a8b193312a7dc0c7b8259b014fcd48"
+      "readings": "8da33e2f1b15e7f742884135e627cdec0247c0520b6f23de10a0fb5146acdb11"
     }
   }
 }

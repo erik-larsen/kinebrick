@@ -155,22 +155,36 @@
         "note": "the ring is slid as the lever would slide it; -10 the other way. The grab hangs on the string"
       },
       {
-        "does": "Two levers on the superstructure, each in an H gate, choose and work the four crane functions: the left lever goes left for A or right for B, the right lever left for C or right for D, and pushed forward or back in its slot it slides that function’s driving ring between its two clutch gears, driving the function one way or the other; in the middle it is in neutral.",
+        "does": "The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral.",
         "mechanisms": [
-          "function-selector: 4 functions, two H gates"
+          "function-selector: 2 of the 4 functions, two H gates"
         ],
-        "source": "book: the controlsticks sub-assemblies; page 234 (the levers A-D with their arrows and icons)",
+        "source": "book: the controlsticks sub-assemblies; page 234 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=234), top middle: the two sticks, each in a gate with two slots, A and B at the left one, C and D at the right one, an arrow both ways along each slot, and the four icons",
+        "first": [
+          {
+            "control": "p831 6587",
+            "by": 20,
+            "slide": true
+          },
+          {
+            "control": "p859 6587",
+            "by": 20,
+            "slide": true
+          }
+        ],
         "control": [
           "p829 15462",
           "p840 15462"
         ],
         "moves": [
           "p575 18947",
+          "p577 18947"
+        ],
+        "stays": [
           "p576 18947",
-          "p577 18947",
           "p578 18947"
         ],
-        "note": "each stick (p829, p840, 15462) carries one changeover catch that sits midway between two driving rings: p829 between p575 and p576, p840 between p577 and p578; sliding a stick sideways picks a ring and turning it shifts that ring. Which ring is A to D is not yet tried: the sticks' sideways slide is not read yet (Erik signed it, \"Sign the two audit rows\", 2026-11-15)"
+        "note": "Each stick (p829, p840, 15462) carries one changeover catch (p830, p858) that stands midway between two driving rings. The stick is slid sideways by its end (p831, p859, 6587), 20 LDU along the axle it turns on, and then pushed along its slot; the slot's walls stop it 0.5 radians from upright, and in the middle the gate stops it at 0.1. The other side of the two gates is function 11."
       },
       {
         "does": "The black knob gear on top of the grab opens and closes its four claws: it turns a 20 tooth bevel gear and a 12 tooth bevel gear on a small linear actuator, whose piston pushes the claws' arms.",
@@ -216,6 +230,38 @@
         ],
         "source": "book: pages 226-233 (the extra section), page 235 (bottom right)",
         "note": "a building option, not a working function; the model file builds the boom with it fitted (its boomext sub-assemblies)"
+      },
+      {
+        "does": "The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral.",
+        "mechanisms": [
+          "function-selector: 2 of the 4 functions, two H gates"
+        ],
+        "source": "book: the controlsticks sub-assemblies; page 234 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=234), top middle: the two sticks, each in a gate with two slots, A and B at the left one, C and D at the right one, an arrow both ways along each slot, and the four icons",
+        "first": [
+          {
+            "control": "p831 6587",
+            "by": -20,
+            "slide": true
+          },
+          {
+            "control": "p859 6587",
+            "by": -20,
+            "slide": true
+          }
+        ],
+        "control": [
+          "p829 15462",
+          "p840 15462"
+        ],
+        "moves": [
+          "p576 18947",
+          "p578 18947"
+        ],
+        "stays": [
+          "p575 18947",
+          "p577 18947"
+        ],
+        "note": "Each stick (p829, p840, 15462) carries one changeover catch (p830, p858) that stands midway between two driving rings. The stick is slid sideways by its end (p831, p859, 6587), 20 LDU along the axle it turns on, and then pushed along its slot; the slot's walls stop it 0.5 radians from upright, and in the middle the gate stops it at 0.1. The other side of the two gates is function 6."
       }
     ],
     "questions": [
@@ -225,13 +271,13 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "803ca1eac",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 143,
+    "seconds": 219,
     "counts": {
-      "works": 6,
-      "partly": 2,
+      "works": 8,
+      "partly": 1,
       "no": 1,
       "not checked": 1
     },
@@ -349,7 +395,7 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 4.5
       },
       {
         "result": "works",
@@ -436,7 +482,7 @@
             ]
           ]
         ],
-        "seconds": 27
+        "seconds": 29.9
       },
       {
         "result": "works",
@@ -522,7 +568,7 @@
             ]
           ]
         ],
-        "seconds": 25.5
+        "seconds": 27.8
       },
       {
         "result": "partly",
@@ -616,7 +662,7 @@
         ],
         "cause": "not-driven",
         "detail": "p906 44294",
-        "seconds": 11.8
+        "seconds": 14.2
       },
       {
         "result": "works",
@@ -704,25 +750,19 @@
             ]
           ]
         ],
-        "seconds": 12.2
+        "seconds": 13.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.12,
-            -0.12
+            0.51,
+            -0.51
           ],
           [
-            0.12,
-            -0.12
+            0.51,
+            -0.51
           ]
-        ],
-        "still": [
-          "p575 18947",
-          "p576 18947",
-          "p577 18947",
-          "p578 18947"
         ],
         "rates": [
           {
@@ -730,11 +770,11 @@
               0,
               0
             ],
-            "p576 18947": [
+            "p577 18947": [
               0,
               0
             ],
-            "p577 18947": [
+            "p576 18947": [
               0,
               0
             ],
@@ -748,11 +788,11 @@
               0,
               0
             ],
-            "p576 18947": [
+            "p577 18947": [
               0,
               0
             ],
-            "p577 18947": [
+            "p576 18947": [
               0,
               0
             ],
@@ -817,50 +857,48 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p575 18947"
+          ],
+          [
+            "p577 18947"
+          ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p575 18947",
         "collisionStops": [
           [
             0,
             1,
-            819,
+            812,
             830,
-            0.12,
-            0.12
+            0.51,
+            0.51
           ],
           [
             0,
             -1,
-            818,
+            813,
             830,
-            0.12,
-            0.12
+            0.51,
+            0.51
           ],
           [
             1,
             1,
-            846,
+            847,
             858,
-            0.12,
-            0.12
+            0.51,
+            0.51
           ],
           [
             1,
             -1,
-            843,
+            839,
             858,
-            0.12,
-            0.12
+            0.51,
+            0.51
           ]
         ],
-        "seconds": 2.4
+        "seconds": 34.9
       },
       {
         "result": "works",
@@ -926,7 +964,7 @@
             ]
           ]
         ],
-        "seconds": 9.1
+        "seconds": 7.8
       },
       {
         "result": "no",
@@ -973,7 +1011,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 10.6
+        "seconds": 18.4
       },
       {
         "result": "works",
@@ -1039,20 +1077,168 @@
           [],
           []
         ],
-        "seconds": 36
+        "seconds": 26.1
       },
       {
         "result": "not checked",
         "seconds": 0
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.51,
+            -0.51
+          ],
+          [
+            0.51,
+            -0.51
+          ]
+        ],
+        "rates": [
+          {
+            "p576 18947": [
+              0,
+              0
+            ],
+            "p578 18947": [
+              0,
+              0
+            ],
+            "p575 18947": [
+              0,
+              0
+            ],
+            "p577 18947": [
+              0,
+              0
+            ]
+          },
+          {
+            "p576 18947": [
+              0,
+              0
+            ],
+            "p578 18947": [
+              0,
+              0
+            ],
+            "p575 18947": [
+              0,
+              0
+            ],
+            "p577 18947": [
+              0,
+              0
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [
+            "p576 18947"
+          ],
+          [
+            "p578 18947"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            816,
+            830,
+            0.51,
+            0.51
+          ],
+          [
+            0,
+            -1,
+            817,
+            830,
+            0.51,
+            0.51
+          ],
+          [
+            1,
+            1,
+            845,
+            858,
+            0.51,
+            0.51
+          ],
+          [
+            1,
+            -1,
+            844,
+            858,
+            0.51,
+            0.51
+          ]
+        ],
+        "seconds": 37.7
       }
     ],
-    "peak": 1855,
+    "peak": 1948,
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "5ceb043dca35e60888628cc497de8a8caf636b5efaf8783e7d2778ea85c3d21e"
+      "readings": "c57ebc887f4bf7ddcd0516c23d3e485279a77a8dbec1b69f7ec099b0c810fb05"
     }
   }
 }
