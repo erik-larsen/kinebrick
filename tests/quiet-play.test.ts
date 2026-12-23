@@ -52,3 +52,25 @@ describe.skipIf(!existsSync(truck))("the 9395's winch, once its gear lever is se
     }, 300_000);
   }
 });
+
+// Only in a motion that is play (see QUIET_PLAY). The 8865 Test Car's rear arm (part p27), pushed up
+// past where it goes, has one that opens the loops by 17,470 LDU for each radian: with the still bodies
+// left out of it, the next step flipped two springs from 1.7 LDU one way to 3.5 the other, and they stayed.
+const testCar = 'omr/8865-1 Test Car.mpd';
+it.skipIf(!existsSync(testCar))("the 8865's rear arm, pushed past its end and let go, comes home on its springs", async () => {
+  const { mech, kin: loaded } = await loadModel(testCar, true);
+  const kin = new Kinematics(mech, { lifted: false });
+  kin.scrub = loaded.scrub;
+  const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+  const lengths = () => springs.map((j) => kin.slideOffset(j));
+  const start = lengths();
+  const out = () => Math.max(...lengths().map((x, i) => Math.abs(x - start[i])));
+  const body = mech.bodyOf[27];
+  const joint = kin.parentLink(body)!.joint;
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  for (let i = 0; i < 10; i++) if (!kin.turnJoint(joint, 0.02)) break;
+  kin.letGoAfterDrag();
+  expect(out()).toBeGreaterThan(1);
+  for (let n = 0; n < 300; n++) if (!kin.settleStep(1 / 30, () => kin.atLimit() === null)) break;
+  expect(out()).toBeLessThan(0.05);
+}, 120_000);
