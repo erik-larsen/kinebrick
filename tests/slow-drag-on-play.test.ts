@@ -33,3 +33,21 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))("the 42122's gear ste
     expect(off).toBeLessThan(0.01);
   }
 }, 120000);
+
+// Its shock absorber p198, turned the same way, has moved its springs by the time such a jump comes: taken on
+// by play, it stayed 4.80 LDU out once let go. It stops there instead, and comes home.
+it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))("the 42122's shock absorber, dragged and let go, comes home", async () => {
+  const { mech, kin: loaded } = await loadModel(FILE, true);
+  const kin = new Kinematics(mech, { lifted: false });
+  kin.scrub = loaded.scrub;
+  const body = mech.bodyOf[198];
+  const joint = kin.parentLink(body)!.joint;
+  const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+  const out = () => Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  for (let i = 0; i < 10; i++) if (!kin.turnJoint(joint, -0.02, () => kin.atLimit() === null)) break;
+  kin.letGoAfterDrag();
+  expect(out()).toBeGreaterThan(0.1);
+  for (let i = 0; i < 300; i++) if (!kin.settleStep(1 / 30, () => kin.atLimit() === null)) break;
+  expect(out()).toBeLessThan(0.02);
+}, 120000);

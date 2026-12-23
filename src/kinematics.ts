@@ -187,6 +187,9 @@ const DRIVE_GAP = 1e-6;
 // 312 times), and its steps tear it apart, however small. Gears may turn things far faster, so
 // joints geared to the one turned don't count.
 const WILD_RATE = 50;
+// How far a drag must have moved a spring's slide, in LDU, to count as moving it (see playPastJump): by the
+// drag's motion or only by closing the loops after its steps, as the 42122's shock absorbers were moved.
+const SPRUNG = 0.01;
 // How far from level a hinge may lie (its axis along the upright, 1 being upright) for a body with tyres on
 // it to count as rocking, not steering (see findSteeringBodies).
 const ROCKS_LEVEL = 0.5;
@@ -669,6 +672,7 @@ class Drag {
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
+  springsFrom: number[] | null = null; // where the springs' slides stood before its first step (see playPastJump)
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
   // how far each free joint has moved over the drag, and how far the control has.
@@ -7577,6 +7581,7 @@ export class Kinematics {
       this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice() };
       return turned;
     };
+    this.drag.springsFrom ??= this.springsAt();
     let turned = 0;
     // The bodies gears tie to the joint being turned (see WILD_RATE).
     const turnedBody = this.parentJoint[this.mech.joints[joint].bodyB] === joint ? this.mech.joints[joint].bodyB : this.mech.joints[joint].bodyA;
@@ -7950,8 +7955,13 @@ export class Kinematics {
   // steering linkage fits exactly only as built: a step of 0.02 radian or less left its own motion just
   // blocked, and the only exact one swung the front axle's hinges 6.5 times as fast as the gear. Dragged so
   // slowly it stopped after one step, where in steps of 0.03, that motion lost too, it steers on play.
+  // Not once the drag has moved a spring: a suspension arm so taken on is somewhere its springs don't bring it
+  // back from. The same Jeep's shock absorber p198, dragged and let go, stayed 4.80 LDU out, where it had
+  // stopped at 0.12 and come home.
   private playPastJump(joint: number, goesOn: (motion: number[]) => boolean): number[] | null {
     if (!this.options.loopPlay || this.drag.turning?.joint !== joint) return null;
+    const from = this.drag.springsFrom;
+    if (from && this.springsAt().some((x, i) => Math.abs(x - from[i]) > SPRUNG)) return null;
     const flags = [this.played, this.stepByTiers, this.gripped] as const;
     this.playFirst = true;
     try {
@@ -7962,6 +7972,10 @@ export class Kinematics {
     }
     [this.played, this.stepByTiers, this.gripped] = flags;
     return null;
+  }
+  // How far along its travel each spring's slide stands, in LDU.
+  private springsAt(): number[] {
+    return this.mech.joints.flatMap((j, i) => (j.kind === 'slide' && j.spring ? [this.slideOffset(i)] : []));
   }
   private playFirst = false; // a motion on play is looked for though there is an exact one (see playPastJump)
   private openLoopCut = false;
