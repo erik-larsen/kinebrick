@@ -72,11 +72,19 @@
           "sliding-gear-gearbox: 2 speeds"
         ],
         "source": "book: engine step 12 shows the lever's axle standing up through the plates; what it does is inferred from the gears it slides between",
-        "control": "p559 3705",
+        "control": "p450 3739",
         "moves": [
-          "p555 3737"
+          "p571 3652",
+          "p577 3652",
+          "p600 3648a"
         ],
-        "note": "checked by tests/sets/956-auto-chassis.test.ts; Kinebrick lets the lever slide its shaft through the SLIDE line in this file's curated.settings"
+        "note": "checked by tests/sets/956-auto-chassis.test.ts; Kinebrick lets the lever slide its shaft through the SLIDE line in this file's curated.settings. The lever's shaft is slid first, then a rear wheel is turned: the crown shaft p600 turns 5 times for each turn of the wheel, against 15 as built, so the lever makes the ratio three times lower, as the text says",
+        "first": [
+          {
+            "control": "p555 3737",
+            "by": 20
+          }
+        ]
       },
       {
         "name": "Rack and pinion: right seat",
@@ -130,14 +138,13 @@
     }
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "f9b656cfe",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 11,
+    "seconds": 15,
     "counts": {
-      "works": 6,
-      "pivoted": 1,
-      "partly": 1
+      "works": 7,
+      "pivoted": 1
     },
     "loose": [],
     "standing": [
@@ -221,7 +228,7 @@
           "rise": 0.21,
           "tyre": "p343 3740"
         },
-        "seconds": 1.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -389,7 +396,7 @@
             "p600 3648a"
           ]
         ],
-        "seconds": 3.3
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -455,25 +462,37 @@
           [],
           []
         ],
-        "seconds": 3.7
+        "seconds": 4.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.14,
-            -0.14
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p555 3737"
         ],
         "rates": [
           {
-            "p555 3737": [
-              0,
-              0
+            "p571 3652": [
+              1.12e-7,
+              32.2
+            ],
+            "p577 3652": [
+              5.62e-8,
+              35.5
+            ],
+            "p600 3648a": [
+              5,
+              0.0272
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p600 3648a": 5,
+            "p571 3652": 32.2,
+            "p577 3652": 35.5
           }
         ],
         "back": [
@@ -500,36 +519,7 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p555 3737",
-        "collisionStops": [
-          [
-            0,
-            1,
-            521,
-            612,
-            0.14,
-            0.14
-          ],
-          [
-            0,
-            -1,
-            523,
-            612,
-            0.14,
-            0.14
-          ]
-        ],
-        "seconds": 0.7
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -575,7 +565,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -621,7 +611,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -674,16 +664,16 @@
             0.36
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.3
       }
     ],
-    "peak": 299,
+    "peak": 465,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ea9558ff301d8c7554d14846820faf52af86a5bdcb9d80683dd172488851d66a"
+      "readings": "2ccdfb1ec75c349e1dc45d1d8229eb87c803b2080e864a837793c4ec1892f26d"
     }
   }
 }

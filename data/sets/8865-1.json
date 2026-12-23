@@ -61,18 +61,22 @@
           "sliding-gear-gearbox: 3 speeds"
         ],
         "source": "book: step 14 (selector shaft, universal joint and blue knob), step 18 diagrams on page 17 (lever in positions 1, 2 and 3)",
-        "control": "p405 4589",
+        "control": "p900 3739",
         "moves": [
           "p400 3707",
           "p406 3708",
           "p408 4019",
-          "p410 3648a"
-        ],
-        "stays": [
+          "p410 3648a",
           "p514 3708",
           "p178 3737"
         ],
-        "note": "Kinebrick today: doesn't. The lever turns round the selector shaft instead of sliding it, and the shaft can't slide. The probe needs a push along the car for this control (about 20 LDU between positions?), not a turn. Which position is first gear, and how far apart are the three positions?"
+        "note": "Kinebrick lets the lever slide its shaft through the SLIDE line in this file's curated.settings. The shaft is slid to first speed, then a rear wheel is turned; which place is which speed is read from page 17, where first is foremost, and the places are where the gears mesh in full",
+        "first": [
+          {
+            "control": "p400 3707",
+            "by": -60
+          }
+        ]
       },
       {
         "does": "The differential lets the rear wheels turn at different speeds in a bend: with the engine held, turning one rear wheel turns the other the opposite way.",
@@ -216,19 +220,25 @@
     ],
     "questions": [
       {
-        "question": "Does the red lever raise the headlights? How far apart are the gear lever's three positions? Should the reclining seats be functions or `skip`?"
+        "question": "Does the red lever raise the headlights? Should the reclining seats be functions or `skip`?"
       }
-    ]
+    ],
+    "settings": {
+      "8865-Test Car": [
+        "0 // Kinebrick: its gear lever slides the gearbox's selector shaft to three places, as the booklet's page 17 draws them: first speed foremost, second 40 LDU back, third another 20 LDU back (as built)",
+        "0 !KINEBRICK SLIDE [part=3707.dat] [at=0 -70 280] [dir=0 0 1] [positions=-60,-20,0]"
+      ]
+    }
   },
   "generated": {
-    "commit": "12a52e5f5",
+    "commit": "f9b656cfe",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 51,
+    "seconds": 60,
     "counts": {
-      "works": 7,
-      "partly": 3,
-      "no": 1
+      "works": 8,
+      "no": 1,
+      "partly": 2
     },
     "loose": [],
     "standing": [
@@ -314,7 +324,7 @@
             ]
           ]
         ],
-        "seconds": 9.4
+        "seconds": 9.5
       },
       {
         "result": "works",
@@ -384,47 +394,41 @@
             ]
           ]
         ],
-        "seconds": 7.1
+        "seconds": 7.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.06,
-            -0.05
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p400 3707",
-          "p406 3708",
-          "p408 4019",
-          "p410 3648a"
         ],
         "rates": [
           {
             "p400 3707": [
-              0,
-              0
+              1.33,
+              1.28e-13
             ],
             "p406 3708": [
-              0,
-              0
+              1.33,
+              1.14e-13
             ],
             "p408 4019": [
-              0,
-              0
+              1.33,
+              1.14e-13
             ],
             "p410 3648a": [
-              0,
-              0
+              1.33,
+              1.14e-13
             ],
             "p514 3708": [
-              0,
-              0
+              4,
+              2.92e-13
             ],
             "p178 3737": [
-              0,
-              0
+              2,
+              3.3e-13
             ]
           }
         ],
@@ -452,36 +456,7 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p400 3707",
-        "collisionStops": [
-          [
-            0,
-            1,
-            402,
-            447,
-            0.06,
-            0.06
-          ],
-          [
-            0,
-            -1,
-            404,
-            452,
-            0.05,
-            0.05
-          ]
-        ],
-        "seconds": 1.9
+        "seconds": 10
       },
       {
         "result": "works",
@@ -535,7 +510,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1.8
       },
       {
         "result": "no",
@@ -620,7 +595,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 13.4
+        "seconds": 14.8
       },
       {
         "result": "works",
@@ -758,7 +733,7 @@
             "p260 4254 against p926 4255"
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.3
       },
       {
         "result": "partly",
@@ -815,10 +790,10 @@
         ],
         "stop": [
           [
-            "stuck"
+            "no motion"
           ],
           [
-            "stuck"
+            "no motion"
           ],
           [
             null
@@ -857,7 +832,7 @@
         ],
         "cause": "shock-on-play",
         "detail": "p246 4254 against p912 4255",
-        "seconds": 3.8
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -917,7 +892,7 @@
             null
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -973,7 +948,7 @@
             null
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -1118,7 +1093,7 @@
             "for": "p863 3036"
           }
         ],
-        "seconds": 5
+        "seconds": 5.2
       },
       {
         "result": "partly",
@@ -1212,16 +1187,16 @@
             0.06
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       }
     ],
-    "peak": 799,
+    "peak": 870,
     "replay": {
-      "code": "4c884d00def0a2e8393b3bdd3bea80f513282577dea13ee0ae36696416c264cc",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "119d834034a1fc0bb1874567e3186ae69e93ad33d29ec9021cecd0794bbe4071"
+      "readings": "f5733fe63ea37b287878e62440089f61a58ef687a26a3f29b87e948fa2d70877"
     }
   }
 }

@@ -4,7 +4,7 @@ Speeds, ranges, or forward and reverse are chosen by sliding driving rings onto 
 
 First appears in 1994, in [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car): The gear lever moves in an H gate with four slots: tilted into each, its foot slides one of the gearbox's two driving rings to one side or the other, giving four speeds; in the middle, neutral.
 
-Used in 8 of the 186 surveyed sets, by 13 functions. Kinebrick: 9 works, 2 partly, 1 no, 1 not checked.
+Used in 8 of the 186 surveyed sets, by 13 functions. Kinebrick: 10 works, 1 partly, 1 no, 1 not checked.
 
 ## By decade
 
@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
-- *reverse, neutral and drive:* The gear lever on the centre console between the seats selects reverse, neutral or drive: it moves a changeover catch that slides a driving ring between the forward and reverse gears. (partly)
+- *reverse, neutral and drive:* The gear lever on the centre console between the seats selects reverse, neutral or drive: it moves a changeover catch that slides a driving ring between the forward and reverse gears. (works)
 
 **2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader)**
 
