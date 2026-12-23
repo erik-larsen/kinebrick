@@ -44,11 +44,18 @@
         ],
         "source": "book: page 335 (the rotor sticker), page 333 (both modes), steps 396-417 (the rotors on their hubs, pages 316-332)",
         "control": "p769 22169",
+        "first": [
+          {
+            "control": "p944 42113 - 51149",
+            "by": 0.5
+          }
+        ],
+        "lifted": true,
         "moves": [
           "p1729 57585",
           "p1763 57585"
         ],
-        "note": "that the rotors turn opposite ways is inferred from the real aircraft; the owner should check. Unsure whether the rotor sticker means spinning or the blades folding"
+        "note": "that the rotors turn opposite ways is inferred from the real aircraft; the owner should check. Unsure whether the rotor sticker means spinning or the blades folding; the lever is p944: it slides ring p931, whose train turns the shaft across the wing (p633) and, through a joiner in each wing (page 188, step 243), both rotors. lifted: the file draws the nacelles level, as in aeroplane mode, where the blades p1761 and p1762 would meet the ground"
       },
       {
         "does": "With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips.",
@@ -76,13 +83,20 @@
         ],
         "source": "book: page 334 (middle: the main gear folding, with arrows), page 335 (the landing gear sticker), steps 12-22 (the gear legs), the actuator in the motor submodel",
         "control": "p769 22169",
-        "moves": [
-          "p882 92693c01",
-          "p105 42610",
-          "p130 42610",
-          "p353 42610"
+        "first": [
+          {
+            "control": "p594 42113 - 51149",
+            "by": -0.5
+          }
         ],
-        "note": "which actuator works the gear and which the ramp is inferred from where they sit: p882 alongside the motor, p974 at the tail"
+        "lifted": true,
+        "moves": [
+          "p884 92696",
+          "p95 41677",
+          "p120 41677",
+          "p343 41677"
+        ],
+        "note": "which actuator works the gear and which the ramp is inferred from where they sit: p882 alongside the motor, p974 at the tail. The lever is p594: it slides ring p932, whose shaft turns the actuator's gear p883; the actuator's rod p884 is listed, not its housing p882, which only tips a little on its pins, and each leg by its arm (p95 and p120 the main legs, p343 the nose leg), not its wheel. The check sees only the start of the fold: driven on by the actuator's own gear, with no collision test, the main legs fold 84 degrees one way, and 8 the other. lifted: on the ground the legs carry the model"
       },
       {
         "does": "With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door.",
@@ -144,7 +158,8 @@
           "by": "orchestrator (decision 424)",
           "date": "2026-12-09",
           "words": "decision 714: each blade listed as moving against its holder and each rotor hub as staying in its nacelle; the scans' page 319 (step 402) fits the blades; whether the blades fold stays unsure"
-        }
+        },
+        "skip": "the motion is inferred from the parts; no page shows it"
       },
       {
         "does": "The flaps on the wings' trailing edges move with the nacelles.",
@@ -165,13 +180,14 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "cc5591b63",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 92,
+    "seconds": 140,
     "counts": {
-      "works": 3,
-      "partly": 4,
+      "works": 5,
+      "partly": 1,
+      "skipped": 1,
       "no": 1
     },
     "loose": [
@@ -197,6 +213,26 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "bevel-gear-on-the-rotor-shaft",
+        "gear-crank-on-its-bearings",
+        "gear-crank-rod-kept",
+        "gear-crank-rod-pin-kept",
+        "right-gear-beam-on-its-axle",
+        "right-gear-beam-pin",
+        "right-gear-beam-side-pin",
+        "left-gear-beam-on-its-axle",
+        "left-gear-beam-pin",
+        "left-gear-beam-side-pin",
+        "left-gear-leg-as-the-right",
+        "left-gear-link",
+        "right-gear-link",
+        "nose-gear-beam-pin",
+        "nose-gear-link"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -474,62 +510,53 @@
             0.51
           ]
         ],
-        "seconds": 5.4
+        "seconds": 2.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p1729 57585",
-          "p1763 57585"
-        ],
         "rates": [
           {
             "p1729 57585": [
-              0,
-              0
+              0.996,
+              0.0269
             ],
             "p1763 57585": [
-              0,
-              0
+              1,
+              0.283
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
+              0.01,
+              0.01
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p1729 57585",
-        "seconds": 4
+        "seconds": 5.8
       },
       {
         "result": "partly",
@@ -556,12 +583,12 @@
               0
             ],
             "p1729 57585": [
-              0,
-              0
+              0.00000174,
+              4.67e-8
             ],
             "p1763 57585": [
-              0,
-              0
+              0.00000174,
+              4.89e-7
             ]
           }
         ],
@@ -594,39 +621,33 @@
         ],
         "cause": "part-fixed",
         "detail": "p1335 99010",
-        "seconds": 3.4
+        "seconds": 5.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            11.55,
+            -17.7
           ]
-        ],
-        "still": [
-          "p882 92693c01",
-          "p105 42610",
-          "p130 42610",
-          "p353 42610"
         ],
         "rates": [
           {
-            "p882 92693c01": [
-              0,
-              0
+            "p884 92696": [
+              0.000585,
+              0.304
             ],
-            "p105 42610": [
-              0,
-              0
+            "p95 41677": [
+              0.000995,
+              1.36e-14
             ],
-            "p130 42610": [
-              0,
-              0
+            "p120 41677": [
+              0.000995,
+              1.04e-14
             ],
-            "p353 42610": [
-              0,
-              0
+            "p343 41677": [
+              0.00277,
+              3.85e-14
             ]
           }
         ],
@@ -654,15 +675,23 @@
             ]
           ]
         ],
-        "why": [
-          "p882 92693c01 is held by friction pins the control doesn't reach: with p881 6558 freed it is loose, and the control leaves it still"
+        "stop": [
+          [
+            "limit",
+            null
+          ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            79,
+            99,
+            1.02,
+            11.55
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p882 92693c01",
-        "seconds": 9.3
+        "seconds": 55.4
       },
       {
         "result": "works",
@@ -728,7 +757,7 @@
             5.22
           ]
         ],
-        "seconds": 26.8
+        "seconds": 31.5
       },
       {
         "result": "works",
@@ -898,164 +927,11 @@
           [],
           []
         ],
-        "seconds": 21.3
+        "seconds": 12.3
       },
       {
-        "result": "partly",
-        "turned": [
-          [
-            0.36,
-            -0.03
-          ],
-          [
-            0.03,
-            -0.11
-          ]
-        ],
-        "still": [
-          "p1760 42113 - 65422 against p1742 6536",
-          "p1794 42113 - 65422 against p1776 6536"
-        ],
-        "rates": [
-          {
-            "p1760 42113 - 65422 against p1742 6536": [
-              4.68e-7,
-              3.26e-12
-            ],
-            "p1794 42113 - 65422 against p1776 6536": [
-              0,
-              0
-            ],
-            "p1729 57585 against p1305 27940": [
-              0,
-              0
-            ],
-            "p1763 57585 against p1439 27940": [
-              0,
-              0
-            ]
-          },
-          {
-            "p1760 42113 - 65422 against p1742 6536": [
-              0,
-              0
-            ],
-            "p1794 42113 - 65422 against p1776 6536": [
-              0,
-              2.26e-12
-            ],
-            "p1729 57585 against p1305 27940": [
-              0,
-              0
-            ],
-            "p1763 57585 against p1439 27940": [
-              0,
-              1.28e-13
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true,
-          true
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          1
-        ],
-        "cause": "control-jammed",
-        "collisionStops": [
-          [
-            0,
-            1,
-            1760,
-            1805,
-            0.36,
-            0.36
-          ],
-          [
-            0,
-            -1,
-            1734,
-            1743,
-            0.03,
-            0.03
-          ],
-          [
-            1,
-            1,
-            1768,
-            1777,
-            0.03,
-            0.03
-          ],
-          [
-            1,
-            -1,
-            1777,
-            1801,
-            0.11,
-            0.11
-          ]
-        ],
-        "seconds": 12.9
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "no",
@@ -1105,16 +981,16 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 6.2
+        "seconds": 24.9
       }
     ],
-    "peak": 1171,
+    "peak": 1285,
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f499257ac9e32f095b78e4a34e2bc533bb5d6153a54c1cdb2e7c4fc210958ddb"
+      "readings": "4e08ce0002bca6de8e3d432ba863a748fc62aaca96ec79784338bd82d1f44209"
     }
   }
 }

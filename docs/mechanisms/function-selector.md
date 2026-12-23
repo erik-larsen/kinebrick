@@ -4,14 +4,14 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 97 functions. Kinebrick: 63 works, 30 partly, 4 not checked.
+Used in 26 of the 186 surveyed sets, by 98 functions. Kinebrick: 73 works, 21 partly, 4 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
 | Sets | 0 of 9 | 0 of 18 | 1 of 32 | 1 of 23 | 20 of 83 | 4 of 21 |
-| Functions | 0 | 0 | 2 | 5 | 76 | 14 |
+| Functions | 0 | 0 | 2 | 5 | 77 | 14 |
 
 ## Details
 
@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | 2 functions | 1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1) | 8 |
 | 4 functions | 2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) | 8 |
 | 3 functions | 2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1) | 2 |
-| 4 functions, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
+| 2 of the 4 functions, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | 2 functions, forwards or backwards | 2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1) | 1 |
 | drive or crane | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
 | crane functions | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
@@ -117,7 +117,8 @@ Each detail by the set it first appears in.
 - Lever C: the motor slews the superstructure round on the crawler: the driving ring's shaft turns an 8 tooth gear, a 24 tooth clutch gear and a shaft forward to an 8 tooth gear, a 24 tooth gear and a 20 tooth bevel gear, and a 12 tooth gear at the front meshes the turntable's teeth. (works)
 - Lever A: the motor raises and lowers the boom: the driving ring's shaft turns a 20 tooth bevel gear that drives a 12 tooth bevel gear on the worm's shaft, the worm turns the boom winch's drum, and its cables pull the boom up through the pulleys on the A-frame. (partly)
 - Lever D: the motor raises and lowers the grab: the driving ring's shaft turns a 20 tooth bevel gear, a 12 tooth bevel gear and a worm, which winds the hoist winch's drum; the string runs up the boom over the pulley at its tip and down to the grab. (works)
-- *4 functions, two H gates:* Two levers on the superstructure, each in an H gate, choose and work the four crane functions: the left lever goes left for A or right for B, the right lever left for C or right for D, and pushed forward or back in its slot it slides that function’s driving ring between its two clutch gears, driving the function one way or the other; in the middle it is in neutral. (partly)
+- *2 of the 4 functions, two H gates:* The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
+- *2 of the 4 functions, two H gates:* The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
@@ -144,9 +145,9 @@ Each detail by the set it first appears in.
 
 **2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
 
-- *3 functions:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (partly)
-- With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (partly)
-- With the middle knob pushed forward, the left knob, pushed forward or back, drives the excavator forward or back on its two crawler tracks; the wheel and belts stop. The drive goes down a shaft through the middle of the slewing turntable to an axle carrying both tracks' sprockets, so the two tracks always run together. (partly)
+- *3 functions:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (works)
+- With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (works)
+- With the middle knob pushed forward, the left knob, pushed forward or back, drives the excavator forward or back on its two crawler tracks; the wheel and belts stop. The drive goes down a shaft through the middle of the slewing turntable to an axle carrying both tracks' sprockets, so the two tracks always run together. (works)
 
 **2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1)**
 
@@ -173,9 +174,9 @@ Each detail by the set it first appears in.
 
 - The motor lowers and raises the four outriggers: with the red lever on the superstructure set to the chassis functions, the lever on the chassis side away from the cab picks up or down, and the drive goes down through the turntable to the chassis gearbox, which turns a small linear actuator at each outrigger, swinging its leg out and down onto its foot pad, or back up. (works)
 - The motor slews the superstructure round, all the way round: with the red lever on the superstructure set to the chassis functions, the lever on the chassis's cab side picks left or right, and the chassis gearbox turns the turntable. (works)
-- The motor raises and lowers the boom: with the red lever on the superstructure set to the boom functions, the knob in the gate on top of the superstructure is moved into the luffing column and pushed fore or aft for up or down, and two big linear actuators push the boom up or let it down. (partly)
-- The motor extends and retracts the boom: with the red lever on the boom side and the gate knob in the middle (telescoping) column, pushed fore or aft, a shaft runs through the boom's pivot and up the boom to a gear at the outer section's tip, which drives the racks under the grey inner section. (partly)
-- The motor winds the winch, raising or lowering the hook: with the red lever on the boom side and the gate knob in the winch column, pushed fore or aft, the drum on top of the superstructure turns through a slipping clutch gear, and the hook block rises or falls on its rope over the boom tip's pulleys. (partly)
+- The motor raises and lowers the boom: with the red lever on the superstructure set to the boom functions, the knob in the gate on top of the superstructure is moved into the luffing column and pushed fore or aft for up or down, and two big linear actuators push the boom up or let it down. (works)
+- The motor extends and retracts the boom: with the red lever on the boom side and the gate knob in the middle (telescoping) column, pushed fore or aft, a shaft runs through the boom's pivot and up the boom to a gear at the outer section's tip, which drives the racks under the grey inner section. (works)
+- The motor winds the winch, raising or lowering the hook: with the red lever on the boom side and the gate knob in the winch column, pushed fore or aft, the drum on top of the superstructure turns through a slipping clutch gear, and the hook block rises or falls on its rope over the boom tip's pulleys. (works)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
@@ -189,9 +190,9 @@ Each detail by the set it first appears in.
 **2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
 
 - *4 functions:* The motor in the fuselage, run from the hub, drives whichever function is selected by four red levers on the fuselage sides (two each side, behind the wing): each lever, turned, slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor. (works)
-- With the rotor button pushed in, the motor spins both three-bladed rotors together, in opposite directions, through shafts out along the wing and up into the nacelles. (partly)
+- With the rotor button pushed in, the motor spins both three-bladed rotors together, in opposite directions, through shafts out along the wing and up into the nacelles. (works)
 - With the nacelle button pushed in, the motor tilts both engine nacelles together between upright (helicopter mode) and level (aeroplane mode), turning them on turntables at the wingtips. (partly)
-- With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (partly)
+- With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (works)
 - With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door. (works)
 
 **2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**

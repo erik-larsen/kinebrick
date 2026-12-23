@@ -128,7 +128,8 @@
         "control": "p50 32524",
         "moves": [
           "p50 32524"
-        ]
+        ],
+        "note": "The shell does not tilt in the check. The fender blocks p1086 and p1103 hold the shell's axles; an axle needs about 40 LDU along its line to let go, and in the finished model there are 2. The booklet shows no page where a hand frees the shell: step 103 (page 61) has arrows on two axles, but there it fits the shell."
       },
       {
         "does": "The headlights (two Power Functions LEDs) light up when the battery box's orange slide switch, on its side under the cab, is switched on.",
@@ -148,15 +149,15 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 38,
+    "date": "2026-12-22",
+    "seconds": 81,
     "counts": {
-      "partly": 2,
+      "works": 3,
+      "partly": 1,
       "no": 2,
-      "skipped": 2,
-      "works": 2
+      "skipped": 2
     },
     "loose": [
       "p308 32270",
@@ -193,60 +194,60 @@
     },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.4,
-            -0.4
+            1.5,
+            -1.5
           ],
           [
-            0.4,
-            -0.4
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
           {
             "p94 62821": [
               0.429,
-              7.29e-15
+              1.77e-13
             ],
             "p192 62821": [
               0.429,
-              7.13e-14
+              2.98e-13
             ],
             "p1539 44772": [
               0.154,
-              0
+              8.53e-14
             ],
             "p1541 44772": [
               0.154,
-              0
+              1.89e-14
             ],
             "p1543 44772": [
               0.154,
-              7.11e-14
+              1.14e-13
             ],
             "p1545 44772": [
               0.154,
-              3.55e-14
+              8.03e-14
             ]
           },
           {
             "p94 62821": [
               0.429,
-              2.57e-14
+              1.16e-13
             ],
             "p192 62821": [
               0.429,
-              1.07e-13
+              2.61e-13
             ],
             "p1539 44772": [
               0.154,
-              0
+              9.47e-15
             ],
             "p1541 44772": [
               0.154,
-              3.55e-14
+              2.84e-14
             ],
             "p1543 44772": [
               0.154,
@@ -302,16 +303,6 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
         "movedBy": [
           [
             "p94 62821",
@@ -330,43 +321,7 @@
             "p1545 44772"
           ]
         ],
-        "cause": "stopped-endless",
-        "detail": "p366 32270: p351 32054 against p362 2780",
-        "collisionStops": [
-          [
-            0,
-            1,
-            351,
-            362,
-            0.4,
-            0.4
-          ],
-          [
-            0,
-            -1,
-            342,
-            363,
-            0.4,
-            0.4
-          ],
-          [
-            1,
-            1,
-            351,
-            362,
-            0.4,
-            0.4
-          ],
-          [
-            1,
-            -1,
-            342,
-            363,
-            0.4,
-            0.4
-          ]
-        ],
-        "seconds": 11.5
+        "seconds": 57.5
       },
       {
         "result": "partly",
@@ -441,7 +396,7 @@
         ],
         "cause": "not-driven",
         "detail": "p299 87761",
-        "seconds": 2.8
+        "seconds": 2
       },
       {
         "result": "no",
@@ -526,7 +481,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 2.1
+        "seconds": 1.3
       },
       {
         "result": "skipped",
@@ -582,17 +537,17 @@
             ]
           ]
         ],
-        "seconds": 3.4
+        "seconds": 2
       },
       {
         "result": "works",
         "turned": [
           [
             0,
-            -1.3
+            -1.35
           ],
           [
-            1.3,
+            1.35,
             0
           ]
         ],
@@ -694,16 +649,16 @@
             -1,
             1177,
             1524,
-            1.3,
-            1.3
+            1.35,
+            1.35
           ],
           [
             1,
             1,
             1222,
             1534,
-            1.3,
-            1.3
+            1.35,
+            1.35
           ],
           [
             1,
@@ -714,7 +669,7 @@
             0
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2.8
       },
       {
         "result": "no",
@@ -817,13 +772,13 @@
         "seconds": 0
       }
     ],
-    "peak": 1034,
+    "peak": 1040,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "dc66b730e62c2aedb643781a709c7db03e4f5801993015701069f9171c49ca16"
+      "readings": "857c5092454df9c9cdf81db905c7c43a898c51e7183e7d40d709fa642b06f1ae"
     }
   }
 }

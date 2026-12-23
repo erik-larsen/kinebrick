@@ -29,7 +29,8 @@
           "p119 48989",
           "p372 56145",
           "p378 56145"
-        ]
+        ],
+        "note": "The end of the column's liftarm (p157, with its half pin p158) stands loose between two parts of the tie beam (p135, p136) and pushes one or the other: Kinebrick ties it to the beam across the two, so the beam follows at once, where the real column first turns 0.14 radians before its pin touches."
       },
       {
         "does": "The red gear lever on the seat's left has three positions, 1, N and 2: it turns a cross shaft under the seat, whose liftarm on the right side pushes a black link back to rock the changeover catch at the back, which slides the driving ring on the rear axle to lock one of the two 16-tooth clutch gears to the axle, or neither.",
@@ -95,52 +96,44 @@
     ]
   },
   "generated": {
-    "commit": "8248c9c82",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
     "date": "2026-12-22",
-    "seconds": 5,
+    "seconds": 10,
     "counts": {
-      "partly": 1,
-      "works": 3
+      "works": 4
     },
     "loose": [],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.14,
-            -0.14
+            0.55,
+            -0.55
           ]
-        ],
-        "still": [
-          "p132 40490",
-          "p118 48989",
-          "p119 48989",
-          "p372 56145",
-          "p378 56145"
         ],
         "rates": [
           {
             "p132 40490": [
               0,
-              0
+              19.2
             ],
             "p118 48989": [
-              0,
-              0
+              0.48,
+              9.61
             ],
             "p119 48989": [
-              0,
-              0
+              0.48,
+              9.61
             ],
             "p372 56145": [
-              0,
-              0
+              0.708,
+              24
             ],
             "p378 56145": [
-              0,
-              0
+              0.708,
+              24
             ]
           }
         ],
@@ -174,30 +167,25 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p132 40490",
         "collisionStops": [
           [
             0,
             1,
-            135,
-            157,
-            0.14,
-            0.14
+            30,
+            128,
+            0.55,
+            0.55
           ],
           [
             0,
             -1,
-            136,
-            157,
-            0.14,
-            0.14
+            30,
+            129,
+            0.55,
+            0.55
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -275,7 +263,7 @@
             0.65
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -293,19 +281,19 @@
           {
             "p63 44294": [
               1,
-              3.79e-14
+              1.04e-13
             ],
             "p222 44294": [
               0.333,
-              7e-30
+              3.79e-14
             ],
             "p246 3648b": [
               0.333,
-              0
+              3.79e-14
             ],
             "p235 32270": [
               0.667,
-              1.89e-14
+              4.74e-14
             ],
             "p233 2851": [
               0,
@@ -315,19 +303,19 @@
           {
             "p63 44294": [
               1,
-              3.79e-14
+              1.04e-13
             ],
             "p222 44294": [
               0.333,
-              7e-30
+              3.79e-14
             ],
             "p246 3648b": [
               0.333,
-              0
+              3.79e-14
             ],
             "p235 32270": [
               0.667,
-              1.89e-14
+              4.74e-14
             ],
             "p233 2851": [
               0,
@@ -409,7 +397,7 @@
             "p233 2851"
           ]
         ],
-        "seconds": 1.8
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -527,16 +515,16 @@
           [],
           []
         ],
-        "seconds": 2.1
+        "seconds": 4.1
       }
     ],
-    "peak": 590,
+    "peak": 379,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "33f699f3bb817b6467648d3b3e5b9969699d7370e5162e09a47d852d308c4afe"
+      "readings": "5cc5c66b95870e9770cfa2b6f4c622e02cfacc9ecacd877d6b17d9d0c4c79ed2"
     }
   }
 }

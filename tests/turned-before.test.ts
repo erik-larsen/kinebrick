@@ -124,6 +124,15 @@ describe('the turns kept over a reading', () => {
     const two = mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0, 1, 2], [3, 4]]);
     expect(turnedBefore(mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0, 1], [2, 3, 4]]), { ...two }, [0.4])[0]).toBeCloseTo(0.4, 9);
   });
+  it('are kept by both halves of a body read as two now, and none between them', () => {
+    const one = mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0], [1, 2]]);
+    const now = (bodyA: number, bodyB: number) => mechOf(V(0, 0, 0), V(0, 0, 20), bodyA, bodyB, [[0], [1], [2]]);
+    expect([now(0, 1), now(0, 2), now(1, 2)].map((m) => turnedBefore(m, one, [0.4])[0])).toEqual([0.4, 0.4, 0]);
+  });
+  it('are kept by a body read of two as large now, whichever of them had turned', () => {
+    const now = mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0], [1, 2]]);
+    for (const turned of [1, 2]) expect(turnedBefore(now, mechOf(V(0, 0, 0), V(0, 0, 20), 0, turned, [[0], [1], [2]]), [0.4])[0]).toBeCloseTo(0.4, 9);
+  });
   it('are none for a pin freed, whose two sides were one body before', () => {
     const one = mechOf(V(0, 0, 0), V(0, 0, 20), 0, 1, [[0, 1], [2]]);
     expect(turnedBefore({ ...mechOf(V(0, 0, 0), V(0, 0, 20)), bodyOf: [0, 1, 2] } as Mechanism, one, [0.4])[0]).toBe(0);

@@ -90,11 +90,12 @@ import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
 import { aimJoint, holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
-import { slidePart } from '../src/slide.ts';
+import { slidePart, staysWhereSlid } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
+import { slidInstead } from './slid-control.ts';
 import { Catch, catchShifts, findCatches, findSliders, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
@@ -568,6 +569,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // The limit that last refused a step (see mayGo): what checkByLever says stopped a drive.
   let limitBy: [number, number] | null = null;
   const mayGo = () => {
+    kin.met = null;
     const limit = kin.atLimit();
     if (limit !== null) {
       limitBy = limit;
@@ -577,6 +579,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const now = matricesNow();
     const hit = stopping.check(now) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
+    // What only hangs gives way there (see mayStand), as in the viewer.
+    kin.met = () => hit;
     return hit === null;
   };
   // The parts' shapes, read with the model (see partShapes), one for each part: if they don't
@@ -721,6 +725,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   };
   // The bodies turned with the one worked, for a function whose controls are worked together.
   let together: number[] = [];
+  // The pushed control now worked along a slide instead, and that slide (see slidInstead).
+  let slidNow: { body: number; joint: number } | null = null;
   // Controls worked together that are two wheels across one differential (see
   // Kinematics.togetherAcross): the body turned in their place (the casing, or its drive's pinion) and
   // how far for each radian of `body` straight ahead (see casingRate). Null for any others.
@@ -922,6 +928,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     for (let b: number | undefined = body; b !== undefined; b = kin.parentLink(b)?.parent) if (b === below) return kin.parentLink(below)!.parent;
     return below;
   };
+  // Whether a body hangs on another alone: no joint leads from it to a frame but through that one.
+  const ridesOn = (body: number, on: number) => {
+    const seen = new Set([on, body]);
+    for (const b of seen) {
+      if (b === on) continue;
+      if (kin.frames.includes(b)) return false;
+      for (const j of mech.joints) {
+        if (j.bodyA === b) seen.add(j.bodyB);
+        else if (j.bodyB === b) seen.add(j.bodyA);
+      }
+    }
+    return true;
+  };
   // The slide a control with no turning joint of its own slides on: a body that is the root of a
   // tree of its own, held to the rest by a slide (see buildTree), as an outrigger's beam slides in
   // a chassis. -1 if it has none.
@@ -929,12 +948,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // (revolutes), such as what hangs from it turning on its pins (a telescopic fork's shock rod,
   // with the wheel's axle holder on it: the 8838's and the 42036's). A body that also hangs on
   // something else in another way (the 42063's handlebars, on a fork top that rides the legs and
-  // hangs on a ball), or slides two ways, is pushed at a point, as any other.
+  // hangs on a ball), or slides two ways, is pushed at a point, as any other. A slide that carries
+  // something riding on the body alone doesn't count: the rack in the 42076's crane carriage.
+  // Or a pushed control being worked along its slide after all (`slidNow`, see slidInstead).
   const slideOf = (body: number) => {
+    if (body === slidNow?.body) return slidNow.joint;
     if (kin.frames.includes(body) || kin.parentLink(body)) return -1;
     const own = mech.joints.flatMap((j, k) => (j.bodyA === body || j.bodyB === body ? [k] : []));
-    const slides = own.filter((k) => mech.joints[k].kind === 'slide');
-    return slides.length === 1 && own.every((k) => k === slides[0] || mech.joints[k].kind === 'revolute') ? slides[0] : -1;
+    const slides = own.filter((k) => mech.joints[k].kind === 'slide' && !ridesOn(mech.joints[k].bodyA === body ? mech.joints[k].bodyB : mech.joints[k].bodyA, body));
+    return slides.length === 1 && own.every((k) => k === slides[0] || mech.joints[k].kind === 'revolute' || mech.joints[k].kind === 'slide' && ridesOn(mech.joints[k].bodyA === body ? mech.joints[k].bodyB : mech.joints[k].bodyA, body)) ? slides[0] : -1;
   };
   // A control that slides (see slideOf) pushed along its slide by `amount` LDU, as a drag of it in
   // the viewer pushes it, each step the way the slide now points: how far it slid along it
@@ -1952,11 +1974,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // Whether each control is worked the longer turn from the start (see slowPartsRule): for a
     // function whose controls share out its parts, their cause together too-little.
     let longShared = false;
+    // The parts held still while control `ref` is worked (see Fn.held).
+    const heldFor = (ref: string) => (Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const workWay = (ref: string, wi: number) => {
       // The collision test is set for each way (see mayGo): none before, as the mechanism may be
       // worked out afresh (pins freed, a shift) before the way starts.
       stopping = null;
       together = [];
+      slidNow = null;
       use(asLoaded);
       kin.reset();
       freed = new Set(shiftFreed);
@@ -1971,13 +1996,23 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const c = part(ref);
         const l = kin.parentLink(worked(c));
         const noGrab = () => !fn.together && isPushed(worked(c)) && grabOf(worked(c), c) === null;
+        // The parts the function's text says are held are held here too, while it's asked whether
+        // the control goes and which pins must turn for it, or it would go by moving them: the
+        // 8273's front knob slewed the whole crane, and nobody asked for the pins of its arm.
+        const heldParts = heldFor(ref).map((r) => part(r));
+        const asHeld = (goes: () => boolean) => {
+          kin.frozen = new Set(heldParts.map((p) => mech.bodyOf[p]));
+          const does = goes();
+          kin.frozen = new Set();
+          return does;
+        };
         // Whether the control can move, in the model as it's now worked out.
-        const controlGoes = () => {
+        const controlGoes = () => asHeld(() => {
           // The frame of a model that stands on a ground body goes on its aim joint (see aimFor).
           if (worked(c) === 0 && kin.groundBody() > 0) return !fn.together && aimFor(0, c) >= 0;
           const link = kin.parentLink(worked(c));
           return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null || noGrab());
-        };
+        });
         // Whether `ok` holds with `pins` freed too: the model worked out again so, then as it was.
         const withFreed = (pins: Set<number>, ok: () => boolean) => {
           use(loaded.read(asLoaded.parts, new Set([...freed, ...pins]), slid));
@@ -1993,13 +2028,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (airStill.length) why.push(`${ref} is held by the air in ${airStill.map((j) => airCylinderName(j)).join(', ')}`);
         if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
-          const forControl = pinsToFree(allFree, c);
+          const forControl = pinsToFree(allFree, c, heldParts);
           noteFreed(forControl, ref);
           freed = new Set([...shiftFreed, ...forControl]);
           // A push with no point to push can't start, on play or not (see grabOf). No pins are
           // tried for a control that sits in the frame even with every pin free (see
           // freeWithEveryPin), as the viewer tries none.
-          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !dragGoes(c, true))) for (const pin of byTrial(c, controlGoes)) {
+          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !asHeld(() => dragGoes(c, true)))) for (const pin of byTrial(c, controlGoes)) {
             freed.add(pin);
             noteFreed([pin], ref);
           }
@@ -2013,7 +2048,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const held = (fn.moves ?? []).map(against).filter((m) => mech.bodyOf[m.part] === m.body);
         if (held.length) {
           // Whether the control goes a hair, holding what a drag of it holds.
-          const goes = () => {
+          const goes = () => asHeld(() => {
             if (kin.frames.includes(worked(c)) || !l || kin.jointMotion(l.joint, false) === null || noGrab()) return false;
             const before = kin.snapshot();
             kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(l.joint) !== null, l.joint);
@@ -2021,7 +2056,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             kin.letGoAfterDrag();
             kin.restore(before);
             return Math.abs(went) > 1e-6;
-          };
+          });
           // What holds such a part, where the control goes and the part stays fast (decision 556):
           // - With every friction pin free (allFree) it is still in its reference's body: no pin holds
           //   it. It "is fixed to" the part it joins in that body, by that connection's kind (the 8074's
@@ -2115,11 +2150,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         if (first.slide) {
           const how = slideFirst(p, (first.by ?? 0));
           if (how) why.push(`${first.control}, slid first, ${how}`);
-          // A part slid on the body of the function's control (the 8837's knob, pulled up and then
-          // turned; decision 709) is no longer asked to slide: the mechanism is read where it now
-          // is, so its axle turns again there. A slid part off that body (the 42078's door pins)
-          // stays as it is.
-          if (slid.has(p) && controls.some((c) => mech.bodyOf[part(c)] === mech.bodyOf[p])) {
+          // One that is to stay where it now is, no longer asked to slide (see staysWhereSlid).
+          if (slid.has(p) && staysWhereSlid(mech, p, controls.map(part))) {
             slid.delete(p);
             use(loaded.read(readNow(), freed, slid));
           }
@@ -2251,17 +2283,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // (the cause too-little) is worked again, further (see LONG_REACH), and judged then; it
       // still counts as having gone far enough at half its usual reach.
       let reach = mech.joints[link.joint].kind === 'slide' ? PUSH : REACH;
-      const half = reach / 2;
+      let half = reach / 2;
       if (longShared && mech.joints[link.joint].kind !== 'slide') reach = LONG_REACH;
       if (fn.together) together = controls.map((r) => worked(part(r)));
       // What the function's text says is held is frozen, as a user would freeze it in the viewer
       // (Alt-click) before working the control.
-      const heldNow = Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []);
-      kin.frozen = new Set(heldNow.map((r) => mech.bodyOf[part(r)]));
+      kin.frozen = new Set(heldFor(ref).map((r) => mech.bodyOf[part(r)]));
       const start = kin.snapshot();
       const startPoses = kin.poses.map((m) => m.clone());
       // Worked by a push, as the viewer would (see isPushed), or by a turn on its joint.
-      const pushed = isPushed(b);
+      let pushed = isPushed(b);
       const listed = [...moves, ...stays];
       // What the gears say, for listed parts measured against the frame (not those on the
       // control's own body, which turn with it whatever the gears do).
@@ -2283,6 +2314,21 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const otherEnd = (joint: number, body: number) => (mech.joints[joint].bodyA === body ? mech.joints[joint].bodyB : mech.joints[joint].bodyA);
       const explain = (still: string[], wrong: string[], turned: number): Explained =>
         early ?? causeOf(kin, { body: b, parent: link.parent >= 0 ? link.parent : otherEnd(link.joint, b), drag: dragOf(b) }, moves.filter((m) => still.includes(m.ref)).map(listedAs), stays.filter((x) => wrong.includes(x.ref)).map(listedAs), new Set(geared.keys()), Math.abs(turned) >= half, !pushed);
+      // How far the control really turns: against what its shaft turns in (see housing), not
+      // just its joint's angle, which a shaft spinning back under it makes up without the
+      // control turning at all (the 8865 Test Car's seats, on axles free in their holes).
+      let slides = mech.joints[link.joint].kind === 'slide';
+      // (A control that slides, against what it slides on: see slideOf; one on a ball, against
+      // what it turns on: see ballOf.)
+      const slidOn = slideOf(b) >= 0 ? mech.joints[slideOf(b)] : ballOf(b) >= 0 ? mech.joints[ballOf(b)] : null;
+      let housedIn = slidOn ? (slidOn.bodyA === b ? slidOn.bodyB : slidOn.bodyA) : standingAim >= 0 ? acrossAim(standingAim, b) : kin.housing(b);
+      // From here on, a pushed control is worked along its slide `joint` instead (see slidInstead).
+      const workAlong = (joint: number) => {
+        slidNow = { body: b, joint };
+        [link.parent, link.joint] = [-1, joint];
+        [reach, half] = [PUSH, PUSH / 2];
+        [pushed, slides, housedIn] = [false, true, otherEnd(joint, b)];
+      };
       if (causesOnly) {
         // As the check would have it: from the way its cause was judged from (see judged), and
         // of controls that share out the parts, only those whose way didn't work, each from the
@@ -2292,6 +2338,9 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const judgedHere = prior!.judged?.[wi];
         const turnedHere = judgedHere === undefined ? Math.max(0, ...turnedBoth.map(Math.abs)) : Math.abs(turnedBoth[judgedHere] ?? 0);
         const wrongHere = prior!.wrongBy?.[wi] ?? prior!.moved ?? [];
+        // A control the check pushed first, and recorded as not pushed, was worked along its slide.
+        const slidThen = pushed && !prior!.pushed?.[wi] ? slidInstead(mech.joints, b, []) : -1;
+        if (slidThen >= 0) workAlong(slidThen);
         if (shared && prior!.movedBy) {
           const movedHere = prior!.movedBy[wi] ?? [];
           const farHere = turnedHere >= half || ((prior!.stop?.[wi] ?? [])[judgedHere ?? 0] === 'limit' && turnedHere > 1e-3);
@@ -2300,14 +2349,6 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         }
         return nothing(explain(prior!.still ?? [], wrongHere, turnedHere));
       }
-      // How far the control really turns: against what its shaft turns in (see housing), not
-      // just its joint's angle, which a shaft spinning back under it makes up without the
-      // control turning at all (the 8865 Test Car's seats, on axles free in their holes).
-      const slides = mech.joints[link.joint].kind === 'slide';
-      // (A control that slides, against what it slides on: see slideOf; one on a ball, against
-      // what it turns on: see ballOf.)
-      const slidOn = slideOf(b) >= 0 ? mech.joints[slideOf(b)] : ballOf(b) >= 0 ? mech.joints[ballOf(b)] : null;
-      const housedIn = slidOn ? (slidOn.bodyA === b ? slidOn.bodyB : slidOn.bodyA) : standingAim >= 0 ? acrossAim(standingAim, b) : kin.housing(b);
       const itself = { part: mech.bodies[b].parts[0], body: housedIn };
       // The pistons in `moves`, each with its slider-crank (see sliderCranks): how far it should
       // slide in its cylinder is set by how far its crank turns, whatever turned the crank.
@@ -2413,7 +2454,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         else settleKicks(kin);
         // A guard: a held part doesn't turn against what its shaft turns in, as a frozen part is
         // held (see holds in constraints/holds.ts). It should never be noted.
-        for (const r of heldNow) {
+        for (const r of heldFor(ref)) {
           const held = mech.bodyOf[part(r)];
           if (!kin.parentLink(held)) continue;
           const h = kin.housing(held);
@@ -2528,8 +2569,18 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const TIE = 1e-9;
       const further = (x: { turned: number }, y: { turned: number }) => (Math.abs(Math.abs(y.turned) - Math.abs(x.turned)) > TIE ? Math.abs(y.turned) - Math.abs(x.turned) : 0);
       const bestOf = (both: ReturnType<typeof bothWays>) => [...both].sort((x, y) => Number(y.works) - Number(x.works) || x.still.length + x.moved.length - (y.still.length + y.moved.length) || further(x, y))[0];
+      const stopsBefore = collisionStops.length;
       let each = bothWays();
       kin.restore(start);
+      // A pushed control that turned neither way, on a slide of its own: worked again along that
+      // slide, and counted by how far it slid (see slidInstead).
+      const along = pushed ? slidInstead(mech.joints, b, each.map((w) => w.turned)) : -1;
+      if (along >= 0) {
+        workAlong(along);
+        collisionStops.length = stopsBefore;
+        each = bothWays();
+        kin.restore(start);
+      }
       let best = bestOf(each);
       // Parts the control moves too slowly to see over the usual reach are too-little, not
       // part-fixed or not-driven (see slowPartsRule).
@@ -2547,6 +2598,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       kin.frozen = new Set();
       together = [];
+      slidNow = null;
       const something = each.some((w) => (!controlMovedRule || w.controlMoved) && (Math.abs(w.turned) >= 0.01 || w.still.length < moves.length));
       // A function that names a loose part can't work, whatever the drag did (see loosePart), nor
       // one that runs a track not read round its wheel (see trackRead), nor one whose control worked

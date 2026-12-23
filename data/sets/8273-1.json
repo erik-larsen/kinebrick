@@ -104,7 +104,11 @@
         ],
         "stays": [
           "p212 48168"
-        ]
+        ],
+        "held": [
+          "p187 32270"
+        ],
+        "note": "The rear knob p187, which slews the crane (function 4), is held still. On the real model that knob's gear train and its friction keep the crane from slewing while the front knob turns; here nothing resists, and the front knob would slew the crane instead of lifting its arm. The booklet does not show a hand holding it."
       },
       {
         "does": "The gear knob at the top of the red arm folds the black jib up and down: it turns a worm inside the arm, which drives an 8-tooth gear and a linkage to the jib.",
@@ -227,14 +231,14 @@
     ]
   },
   "generated": {
-    "commit": "008e90016",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 72,
+    "date": "2026-12-22",
+    "seconds": 40,
     "counts": {
-      "works": 6,
+      "works": 7,
       "no": 1,
-      "partly": 4,
+      "partly": 3,
       "skipped": 1
     },
     "loose": [
@@ -252,22 +256,6 @@
       "p737 8273 - ls51",
       "p738 8273 - ls51",
       "p750 8273 - ls50"
-    ],
-    "standing": [
-      {
-        "model": "omr/8273-1 Off Road Truck.mpd",
-        "ground": [
-          "p4001 55976",
-          "p4003 55976",
-          "p4005 55976",
-          "p4007 55976",
-          "p4009 55976",
-          "p4011 55976"
-        ],
-        "tipped": [
-          0
-        ]
-      }
     ],
     "errata": {
       "applied": [
@@ -312,11 +300,11 @@
             ],
             "p4004 56145": [
               0,
-              2.29e-17
+              5.4e-16
             ],
             "p4006 56145": [
               0,
-              2.29e-17
+              5.4e-16
             ]
           }
         ],
@@ -344,7 +332,7 @@
             ]
           ]
         ],
-        "seconds": 2.9
+        "seconds": 1.8
       },
       {
         "result": "no",
@@ -374,7 +362,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -426,7 +414,7 @@
             null
           ]
         ],
-        "seconds": 3.9
+        "seconds": 2.2
       },
       {
         "result": "partly",
@@ -446,15 +434,15 @@
             {
               "p136 32270": [
                 1,
-                2.97e-9
+                5.69e-14
               ],
               "p212 48168": [
                 0.143,
-                1.47e-8
+                0.000174
               ],
               "p455 32525": [
                 0.143,
-                3.03
+                3.02
               ],
               "p489 32524": [
                 0.143,
@@ -462,54 +450,51 @@
               ],
               "p4000 56145": [
                 0,
-                1.09e-9
+                1.83e-11
               ]
             }
           ],
           "back": [
             [
               [
-                0,
-                0
+                0.08,
+                0.11
               ],
               [
-                0,
-                0
+                0.06,
+                0.08
               ]
             ]
           ],
           "torn": [
             [
               [
-                0,
-                0
+                0.08,
+                0.11
               ],
               [
-                0,
-                0
+                0.06,
+                0.08
               ]
             ]
           ],
           "onPlay": 6,
-          "seconds": 14.6
+          "seconds": 6.5
         }
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "moved": [
-          "p212 48168"
-        ],
         "rates": [
           {
             "p130 32270": [
               1,
-              1.52e-13
+              0
             ],
             "p199 32270": [
               1,
@@ -520,16 +505,16 @@
               0
             ],
             "p446 3650c": [
-              1,
-              40
+              0.0417,
+              2.66e-13
             ],
             "p455 32525": [
-              1,
-              21.4
+              0.0521,
+              3.13
             ],
             "p212 48168": [
-              1,
-              4.74e-14
+              0,
+              0
             ]
           }
         ],
@@ -557,12 +542,18 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p473 2780",
+            "for": "p184 32270"
+          },
+          {
+            "pin": "p474 2780",
+            "for": "p184 32270"
+          }
         ],
-        "cause": "stay-forced",
-        "detail": "p212 48168",
-        "seconds": 2.9
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -576,11 +567,11 @@
           {
             "p463 4716": [
               1,
-              0.00237
+              6.77e-13
             ],
             "p470 3647": [
               0.125,
-              0.000296
+              2.05e-20
             ],
             "p489 32524": [
               0.125,
@@ -616,7 +607,7 @@
             ]
           ]
         ],
-        "seconds": 3.4
+        "seconds": 1.5
       },
       {
         "result": "partly",
@@ -638,7 +629,7 @@
             "tilt": 0.1,
             "tiltAt": 1,
             "unsettled": 0,
-            "carried": 30.09
+            "carried": 30.08
           },
           "back": [
             [
@@ -648,7 +639,7 @@
               ]
             ]
           ],
-          "seconds": 16
+          "seconds": 8.6
         }
       },
       {
@@ -663,7 +654,7 @@
           {
             "p114 6538b": [
               1,
-              2.38e-13
+              5.68e-14
             ],
             "p296 40490": [
               0.373,
@@ -675,11 +666,11 @@
             ],
             "p4008 56145": [
               0,
-              3.48e-16
+              7.28e-16
             ],
             "p212 48168": [
               0,
-              9.18e-41
+              1.91e-42
             ]
           }
         ],
@@ -723,7 +714,7 @@
             0
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.1
       },
       {
         "result": "partly",
@@ -747,7 +738,7 @@
               ],
               "p370 40490": [
                 0,
-                2.84e-63
+                1.18e-64
               ]
             }
           ],
@@ -794,7 +785,7 @@
               0
             ]
           ],
-          "seconds": 1.3
+          "seconds": 1.1
         }
       },
       {
@@ -802,7 +793,7 @@
         "turned": [
           [
             0.08,
-            -0.22
+            -0.2
           ]
         ],
         "rates": [
@@ -865,11 +856,11 @@
             -1,
             77,
             233,
-            0.22,
-            0.22
+            0.2,
+            0.2
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -1039,20 +1030,20 @@
           [],
           []
         ],
-        "seconds": 20.8
+        "seconds": 11
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 498,
+    "peak": 819,
     "replay": {
-      "code": "526141935f86126b0feab32359fba5f47dd1760e9a88e9df5db5b5841d9a6e7e",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "bf86c507759fc150ea921b7c1376666d4dfa972cd02170cbe45ebf0219266337",
       "plan": "one",
-      "readings": "0ca5f521a7a0e8456742c4d124fc8cd5b5764d51ae5be34ebe59b02d966b180c"
+      "readings": "9c0a2c9dc008d80f6773627657d46532ebac4392e84fcd6294d218fc406a2f21"
     }
   }
 }
