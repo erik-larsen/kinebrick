@@ -1,0 +1,19 @@
+{
+  "set": "42068-1",
+  "entries": [
+    {
+      "id": "gearbox-axle-pushed-in-to-its-stop",
+      "what": "move",
+      "file": "42068 - gearbox.ldr",
+      "line": "1 72 -20 -40 92 0 0 -1 0 1 0 1 0 0 87083.dat",
+      "part": "p310 87083",
+      "position": [
+        -20,
+        -40,
+        72
+      ],
+      "evidence": "Step 83 (page 45, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245299.pdf#page=45) pushes the 4 long axle with a stop through the beam and its 16 tooth gear until the stop meets the beam; step 86 (page 46, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245299.pdf#page=46) puts the red joiner on its end, which carries the turn on to the turntable. The file draws the axle 20 LDU too far out: its end stands 2 LDU short of the joiner p318 and its stop 20 LDU off the beam. Moved in, checked from the parts' own shapes: the stop lies flush on the beam's outer face (p305), the axle grips the joiner by 18 LDU and still carries its gear p311, and it is no thicker (6 LDU) than the holes of the beams p301 and p305 it runs through, so it is pushed into no part.",
+      "note": "With it the knob slews the boom (function 8)."
+    }
+  ]
+}
