@@ -158,16 +158,16 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "0ec9df1dc",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 34,
+    "date": "2026-12-23",
+    "seconds": 29,
     "counts": {
-      "works": 5,
+      "works": 6,
       "not back": 1,
       "torn": 1,
       "pivoted": 1,
-      "no": 3,
+      "no": 2,
       "partly": 1
     },
     "loose": [
@@ -302,6 +302,20 @@
       "p818 11946",
       "p819 11947"
     ],
+    "standing": [
+      {
+        "model": "omr/42076-1 Hovercraft.mpd",
+        "ground": [
+          "p33 42076 - 92402",
+          "p43 42076 - 92402",
+          "p196 42076 - 92409",
+          "p197 42076 - 92409"
+        ],
+        "tipped": [
+          0.7
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "ramp-joint-end-left-on-actuator-input",
@@ -326,21 +340,21 @@
           {
             "p615 15790": [
               2.78,
-              1.31e-12
+              1.17e-12
             ],
             "p647 15790": [
               2.78,
-              1.45e-12
+              1.48e-12
             ]
           },
           {
             "p615 15790": [
               2.78,
-              1.31e-12
+              1.17e-12
             ],
             "p647 15790": [
               2.78,
-              1.45e-12
+              1.48e-12
             ]
           }
         ],
@@ -398,25 +412,25 @@
             "p647 15790"
           ]
         ],
-        "seconds": 6.4
+        "seconds": 4.6
       },
       {
         "result": "works",
         "turned": [
           [
-            0.33,
-            -0.33
+            0.36,
+            -0.36
           ]
         ],
         "rates": [
           {
             "p596 87080": [
-              1.05,
-              75.8
+              1.06,
+              76.6
             ],
             "p628 87080": [
-              1.05,
-              75.8
+              1.06,
+              76.6
             ],
             "p194 42610": [
               2.9,
@@ -435,24 +449,24 @@
         "back": [
           [
             [
-              0.61,
-              0.68
+              0.68,
+              0.76
             ],
             [
-              0.61,
-              0.68
+              0.68,
+              0.76
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.61,
-              0.68
+              0.68,
+              0.76
             ],
             [
-              0.61,
-              0.68
+              0.68,
+              0.76
             ]
           ]
         ],
@@ -471,16 +485,16 @@
             1,
             177,
             189,
-            0.33,
-            0.33
+            0.36,
+            0.36
           ],
           [
             0,
             -1,
             177,
             183,
-            0.33,
-            0.33
+            0.36,
+            0.36
           ]
         ],
         "pivoted": {
@@ -488,7 +502,7 @@
           "rise": 0.71,
           "tyre": "p196 42076 - 92409"
         },
-        "seconds": 1.3
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -624,7 +638,7 @@
             0.64
           ]
         ],
-        "seconds": 5.5
+        "seconds": 5
       },
       {
         "result": "no",
@@ -696,7 +710,7 @@
             "for": "p697 64781"
           }
         ],
-        "seconds": 5.8
+        "seconds": 4
       },
       {
         "result": "no",
@@ -768,29 +782,25 @@
             "for": "p697 64781"
           }
         ],
-        "seconds": 5.1
+        "seconds": 3.9
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.57,
+            -0.6
           ]
-        ],
-        "still": [
-          "p982 55982",
-          "p989 55982"
         ],
         "rates": [
           {
             "p982 55982": [
-              0,
-              0
+              0.514,
+              18.5
             ],
             "p989 55982": [
-              0,
-              0
+              0.52,
+              18.8
             ],
             "p985 55982": [
               0,
@@ -824,18 +834,25 @@
         ],
         "stop": [
           [
-            "stuck",
-            "stuck"
+            "no motion",
+            "limit"
           ]
         ],
         "pushed": [
           true
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            -1,
+            835,
+            867,
+            0.6,
+            0.6
+          ]
         ],
-        "cause": "stopped-early",
-        "seconds": 0.5
+        "onPlay": 2.35,
+        "seconds": 4.5
       },
       {
         "result": "partly",
@@ -920,7 +937,7 @@
         ],
         "cause": "not-driven",
         "detail": "p883 4254",
-        "seconds": 1.7
+        "seconds": 1
       },
       {
         "result": "works",
@@ -1038,7 +1055,7 @@
           [],
           []
         ],
-        "seconds": 3.7
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -1104,16 +1121,16 @@
           [],
           []
         ],
-        "seconds": 1.6
+        "seconds": 1
       }
     ],
-    "peak": 761,
+    "peak": 909,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "6545b82819696fd0a7e5c78d3142f941a86bd78e453986993e849e07e3ca0642",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b9ca51a07c215caea3e7a3470cc0252d67e92a4831966a15de2bcf7c724a69ff"
+      "readings": "a7b9209fed5a2d68049bbb9d91fe05025475491b0b8dc2f0dcbc11e5572bfbbd"
     }
   }
 }
