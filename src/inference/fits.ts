@@ -67,6 +67,12 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
+      else if (goesInForTechnic(m) && isBar(m) && isClosedTube(f)) {
+        // A bar in a tube closed at one end, where no rule above joins the two: it turns, stiffly, like a
+        // hinge. (A pneumatic hose's end takes a nozzle as a stud does, above.)
+        c = connect(m, f, align);
+        if (c) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      }
       if (c && (isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) c.click = true;
       if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
       if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
@@ -192,6 +198,12 @@ function isBottomPin(c: WorldCylinder): boolean {
 // tile can sit half a stud off the grid, crosswise over a row of Technic bricks.
 function isHollowStud(c: WorldCylinder): boolean {
   return c.caps === 'one' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
+}
+
+// A tube of a bar's radius closed at one end, deeper than a hollow stud's hole (4 LDU): a bar goes
+// into it and stays. In a stud's hole it only stands, and that joins nothing here.
+function isClosedTube(c: WorldCylinder): boolean {
+  return isHollowStud(c) && c.secs[0].length > 4;
 }
 
 // A swivel hinge's pin: a thin round peg with a lip at its end (a 1 x 4 swivel hinge plate's
