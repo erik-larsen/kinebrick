@@ -1148,7 +1148,7 @@ async function start() {
       return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
-    for (const body of couplings.held(mech)) kin.toggleFreeze(body);
+    for (const body of couplings.held(mech, kin)) kin.toggleFreeze(body);
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
@@ -1680,7 +1680,7 @@ async function start() {
   let keepTurn = (_part: number, _angle: number) => {}; // keeps a part's turn (radians, counter-clockwise) in the address, once that's set up (below)
   function showFrozen() {
     // (Not the holders a coupling holds: see Couplings.held.)
-    const held = new Set(couplings.held(mech));
+    const held = new Set(couplings.held(mech, kin));
     appearance.frozenBodies = new Set(kin.frozenBodies().filter((body) => !held.has(body)));
     appearance.update();
     unfreezeButton?.show(appearance.frozenBodies.size > 0);
@@ -1804,7 +1804,7 @@ async function start() {
     const click = couplings.click(mech, parts, kin.poses, part);
     if (!click) return null;
     if (click.does === 'nothing') return 'No other magnet is near enough to couple: bring the cars together, then click again';
-    const held = couplings.held(mech);
+    const held = couplings.held(mech, kin);
     const frozen = kin.frozenBodies().filter((body) => !held.includes(body)).map((body) => mech.bodies[body].parts[0]);
     if (click.does === 'uncouple') couplings.open(click.a, click.b);
     else couplings.close(mech, parts, kin.poses, click.a, click.b, click.meeting);
@@ -2066,7 +2066,7 @@ async function start() {
   };
   const unfreezeAll = () => {
     kin.unfreezeAll();
-    for (const body of couplings.held(mech)) kin.toggleFreeze(body); // (held by a coupling, not by hand)
+    for (const body of couplings.held(mech, kin)) kin.toggleFreeze(body); // (held by a coupling, not by hand)
     showFrozen();
   };
   // The title card's three buttons. Pause and Reverse are greyed until a part is kept turning
