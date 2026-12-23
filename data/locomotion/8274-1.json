@@ -1,11 +1,11 @@
 {
   "set": "8274-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:57:12.661Z",
-  "load": 13.1,
+  "commit": "b205d5034",
+  "date": "2026-12-23T21:07:28.441Z",
+  "load": 3.5,
   "model": "8274-1 Combine Harvester",
   "opened": "file",
-  "loadSeconds": 1.2,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       965,
@@ -23,7 +23,7 @@
     "way": 1,
     "strokeLdu": 1285.7,
     "caughtUp": true,
-    "travel": 956.1,
+    "travel": 960.2,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 965,
-    "wheelTurned": 20.2,
+    "wheelTurned": 20.8,
     "caughtUp": true,
-    "travel": 1430.7,
+    "travel": 1475.5,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -59,43 +59,42 @@
   "motor": {
     "part": 965,
     "started": true,
-    "seconds": 6.1,
-    "verdict": "fails",
+    "seconds": 6.6,
+    "verdict": "passes",
     "tread": 969,
-    "rolled": 643.3,
+    "rolled": 690.6,
     "turn": 642.9,
-    "travel": 643.3,
-    "least": 482.5,
+    "travel": 690.6,
+    "least": 517.9,
     "share": 1,
-    "seen": false,
+    "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "tread did not move on screen",
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "rows": [
     {
       "name": "Rack and pinion steering: rear wheels",
       "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3.1,
+      "seconds": 3,
       "verdict": "passes",
       "tread": 969,
-      "rolled": 350.2,
+      "rolled": 343,
       "halfTurn": 321.4,
-      "travel": 350.2,
-      "least": 262.7,
+      "travel": 343,
+      "least": 257.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -105,9 +104,7 @@
       "passes": true
     }
   ],
-  "seconds": 36.7,
-  "passes": false,
-  "fails": [
-    "motor"
-  ]
+  "seconds": 33.2,
+  "passes": true,
+  "fails": []
 }
