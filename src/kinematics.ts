@@ -8809,9 +8809,50 @@ export class Kinematics {
       for (let link = this.parentLink(body); link; link = this.parentLink(link.parent)) path.push(link.joint);
       return path;
     };
+    const rootOf = (body: number) => {
+      let at = body;
+      for (let link = this.parentLink(at); link; link = this.parentLink(at)) at = link.parent;
+      return at;
+    };
+    const on: number[][] = Array.from({ length: this.bodyCount }, () => []);
+    this.mech.joints.forEach((joint, j) => {
+      on[joint.bodyA].push(j);
+      on[joint.bodyB].push(j);
+    });
+    // The joints of the shortest way from one of joint `j`'s bodies to the other but by it; none if there's none.
+    const round = (j: number): number[] => {
+      const { bodyA, bodyB } = this.mech.joints[j];
+      const by = new Map<number, number>([[bodyA, -1]]);
+      const queue = [bodyA];
+      for (const body of queue) {
+        if (body === bodyB) break;
+        for (const k of on[body]) {
+          if (k === j) continue;
+          const next = this.mech.joints[k].bodyA === body ? this.mech.joints[k].bodyB : this.mech.joints[k].bodyA;
+          if (!by.has(next)) {
+            by.set(next, k);
+            queue.push(next);
+          }
+        }
+      }
+      const path: number[] = [];
+      for (let body = bodyB; by.has(body) && by.get(body)! >= 0; ) {
+        const k = by.get(body)!;
+        path.push(k);
+        body = this.mech.joints[k].bodyA === body ? this.mech.joints[k].bodyB : this.mech.joints[k].bodyA;
+      }
+      return path;
+    };
     this.budgets = new Map();
     this.mech.joints.forEach((joint, j) => {
       if (this.inTree(j) || clearance(j) === 0) return;
+      // Two bodies in no one tree (a link or a knuckle held by its balls alone hangs in none): the joints of
+      // the shortest way round the loop through the others. Taken as none, the 8466 4 X 4 Off-Roader's track
+      // links had one ball's clearance for a loop of two arms, two pins and four balls.
+      if (rootOf(joint.bodyA) !== rootOf(joint.bodyB)) {
+        this.budgets!.set(j, clearance(j) + round(j).reduce((sum, k) => sum + clearance(k), 0));
+        return;
+      }
       const a = up(joint.bodyA);
       const b = new Set(up(joint.bodyB));
       // The joints on one path and not the other: those between the two bodies.
