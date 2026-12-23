@@ -679,6 +679,32 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42063-1](#42063-1-rear-tyre-on-its-rim) | rear-tyre-on-its-rim | moves `11957.dat` (in `42063 - bike.ldr`) to 0 27.823 298.023 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
 | [42064-1](#42064-1-tail-bevel-onto-its-mate) | tail-bevel-onto-its-mate | moves `6589.dat` (in `42064 - helico.ldr`) to -17 -40 160 | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [42066-1](#42066-1-motor-group-motor) | motor-group-motor | moves `42066 - powerFuncMotorM-LQ-1.ldr` (in `42066 - jet.ldr`) to 20 20 30 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-long-beam) | motor-group-long-beam | moves `32278.dat` (in `42066 - jet.ldr`) to -20 40 60 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-axle-5) | motor-group-axle-5 | moves `32073.dat` (in `42066 - jet.ldr`) to -40 40 160 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-bush) | motor-group-bush | moves `3713.dat` (in `42066 - jet.ldr`) to -40 40 160 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-gear-18948) | motor-group-gear-18948 | moves `18948.dat` (in `42066 - jet.ldr`) to 20 40 160 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-axle-9) | motor-group-axle-9 | moves `60485.dat` (in `42066 - jet.ldr`) to 40 40 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-liftarm-32056) | motor-group-liftarm-32056 | moves `32056.dat` (in `42066 - jet.ldr`) to -5 0 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-liftarm-32056-2) | motor-group-liftarm-32056-2 | moves `32056.dat` (in `42066 - jet.ldr`) to 5 0 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-cross-block-42003) | motor-group-cross-block-42003 | moves `42003.dat` (in `42066 - jet.ldr`) to 20 20 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-bush-2) | motor-group-bush-2 | moves `3713.dat` (in `42066 - jet.ldr`) to 40 40 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-pin) | motor-group-pin | moves `2780.dat` (in `42066 - jet.ldr`) to 20 20 210 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-long-beam-2) | motor-group-long-beam-2 | moves `32278.dat` (in `42066 - jet.ldr`) to 60 40 60 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-liftarm-60484) | motor-group-liftarm-60484 | moves `60484.dat` (in `42066 - jet.ldr`) to 80 0 60 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-liftarm-32140) | motor-group-liftarm-32140 | moves `32140.dat` (in `42066 - jet.ldr`) to -60 40 160 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-gear-32269) | motor-group-gear-32269 | moves `32269.dat` (in `42066 - jet.ldr`) to 80 40 160 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-gear-32270) | motor-group-gear-32270 | moves `32270.dat` (in `42066 - jet.ldr`) to 80 40 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-axle-joiner) | motor-group-axle-joiner | moves `59443.dat` (in `42066 - jet.ldr`) to -50 40 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-axle-pin) | motor-group-axle-pin | moves `3749.dat` (in `42066 - jet.ldr`) to -70 40 200 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-beam-7) | motor-group-beam-7 | moves `32524.dat` (in `42066 - jet.ldr`) to -80 40 140 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-crank) | motor-group-crank | moves `42066 - 33299a.dat` (in `42066 - jet.ldr`) to 100 40 160 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-axle-4) | motor-group-axle-4 | moves `3705.dat` (in `42066 - jet.ldr`) to 20 0 210.001 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-liftarm-60483) | motor-group-liftarm-60483 | moves `60483.dat` (in `42066 - jet.ldr`) to 20 0 220.001 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-rim-56908) | motor-group-rim-56908 | moves `56908.dat` (in `42066 - jet.ldr`) to 20 0 250 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-axle-pin-2) | motor-group-axle-pin-2 | moves `3749.dat` (in `42066 - jet.ldr`) to 70 -1.846 145.463 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-link) | motor-group-link | moves `32523.dat` (in `42066 - jet.ldr`) to 80 3.169 164.827 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42066-1](#42066-1-motor-group-link-pin) | motor-group-link-pin | moves `43093.dat` (in `42066 - jet.ldr`) to 100 8.129 184.205 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42068-1](#42068-1-gearbox-axle-pushed-in-to-its-stop) | gearbox-axle-pushed-in-to-its-stop | moves `87083.dat` (in `42068 - gearbox.ldr`) to -20 -40 72 | Proposed, not applied until signed off |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
@@ -3996,6 +4022,370 @@ In `42064 - helico.ldr` (p1326 6589), the line
 ```
 
 is read with its part at -17 -40 160.
+
+### 42066-1: motor-group-motor
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 20 16.925 29.447 -1 0 0 0 -1 0 0 0 1 42066 - powerFuncMotorM-LQ-1.ldr
+```
+
+is read with its part at 20 20 30.
+
+### 42066-1: motor-group-long-beam
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 -20 36.925 59.447 0 -1 0 -1 0 0 0 0 -1 32278.dat
+```
+
+is read with its part at -20 40 60.
+
+### 42066-1: motor-group-axle-5
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 14 -40 36.925 159.447 1 0 0 0 0.797 0.605 0 -0.605 0.797 32073.dat
+```
+
+is read with its part at -40 40 160.
+
+### 42066-1: motor-group-bush
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 4 -40 36.925 159.447 0 0 1 -0.96 -0.283 0 0.283 -0.96 0 3713.dat
+```
+
+is read with its part at -40 40 160.
+
+### 42066-1: motor-group-gear-18948
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 15 20 36.925 159.447 0 0 1 -0.798 -0.606 0 0.606 -0.798 0 18948.dat
+```
+
+is read with its part at 20 40 160.
+
+### 42066-1: motor-group-axle-9
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 14 40 36.925 199.447 1 0 0 0 1 0 0 0 1 60485.dat
+```
+
+is read with its part at 40 40 200.
+
+### 42066-1: motor-group-liftarm-32056
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 -5 -3.075 199.447 0 -1 0 0 0 1 -1 0 0 32056.dat
+```
+
+is read with its part at -5 0 200.
+
+### 42066-1: motor-group-liftarm-32056-2
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 5 -3.075 199.447 0 -1 0 0 0 1 -1 0 0 32056.dat
+```
+
+is read with its part at 5 0 200.
+
+### 42066-1: motor-group-cross-block-42003
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 20 16.925 199.447 -1 0 0 0 -1 0 0 0 1 42003.dat
+```
+
+is read with its part at 20 20 200.
+
+### 42066-1: motor-group-bush-2
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 4 40 36.925 199.447 0 0 1 0 -1 0 1 0 0 3713.dat
+```
+
+is read with its part at 40 40 200.
+
+### 42066-1: motor-group-pin
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 20 16.925 209.447 0 -1 0 0 0 1 -1 0 0 2780.dat
+```
+
+is read with its part at 20 20 210.
+
+### 42066-1: motor-group-long-beam-2
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 60 36.925 59.447 0 -1 0 -1 0 0 0 0 -1 32278.dat
+```
+
+is read with its part at 60 40 60.
+
+### 42066-1: motor-group-liftarm-60484
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 72 80 -3.075 59.447 0 -1 0 0 0 1 -1 0 0 60484.dat
+```
+
+is read with its part at 80 0 60.
+
+### 42066-1: motor-group-liftarm-32140
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 -60 36.925 159.447 0 -1 0 0.606 0 -0.798 0.798 0 0.606 32140.dat
+```
+
+is read with its part at -60 40 160.
+
+### 42066-1: motor-group-gear-32269
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 19 80 36.925 159.447 0 0 -1 0.764 -0.646 0 -0.646 -0.764 0 32269.dat
+```
+
+is read with its part at 80 40 160.
+
+### 42066-1: motor-group-gear-32270
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 80 36.925 199.447 0 0 -1 1 0 0 0 -1 0 32270.dat
+```
+
+is read with its part at 80 40 200.
+
+### 42066-1: motor-group-axle-joiner
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 -50 36.925 199.447 0 0 -1 -1 0 0 0 1 0 59443.dat
+```
+
+is read with its part at -50 40 200.
+
+### 42066-1: motor-group-axle-pin
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 19 -70 36.925 199.447 1 0 0 0 1 0 0 0 1 3749.dat
+```
+
+is read with its part at -70 40 200.
+
+### 42066-1: motor-group-beam-7
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 72 -80 36.925 139.447 0 1 0 -1 0 0 0 0 1 32524.dat
+```
+
+is read with its part at -80 40 140.
+
+### 42066-1: motor-group-crank
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 100 36.925 159.447 0 -1 0 0.605 0 -0.797 0.797 0 0.605 42066 - 33299a.dat
+```
+
+is read with its part at 100 40 160.
+
+### 42066-1: motor-group-axle-4
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 20 -3.075 209.448 0 0 1 0 1 0 -1 0 0 3705.dat
+```
+
+is read with its part at 20 0 210.001.
+
+### 42066-1: motor-group-liftarm-60483
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 20 -3.075 219.448 -1 0 0 0 0 1 0 1 0 60483.dat
+```
+
+is read with its part at 20 0 220.001.
+
+### 42066-1: motor-group-rim-56908
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 71 20 -3.075 249.447 -1 0 0 0 -1 0 0 0 1 56908.dat
+```
+
+is read with its part at 20 0 250.
+
+### 42066-1: motor-group-axle-pin-2
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 19 70 -4.921 144.91 -1 0 0 0 -0.242 -0.969 0 -0.969 0.242 3749.dat
+```
+
+is read with its part at 70 -1.846 145.463.
+
+### 42066-1: motor-group-link
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 0 80 0.094 164.274 0 -1 0 -0.969 0 -0.248 0.248 0 -0.969 32523.dat
+```
+
+is read with its part at 80 3.169 164.827.
+
+### 42066-1: motor-group-link-pin
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+A group of 26 lines, the motor's sub-model and 25 others, is drawn 3.075 LDU aside in y and 0.553 in z from the pins and holes it sits on: the two 15 long beams stand at y 36.925 z 59.447 and their pins at y 40 z 60. Step 22 (page 18, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=18) pushes the first beam onto two pins and an axle beside the motor, and step 34 (page 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6196569.pdf#page=26) fits the second one, with its pins, on the other side. The whole group is moved back by 3.075 and 0.553; this line is one of the 26.
+
+In `42066 - jet.ldr`, the line
+
+```
+1 1 100 5.054 183.652 -1 0 0 0 -1 -0.023 0 -0.023 1 43093.dat
+```
+
+is read with its part at 100 8.129 184.205.
 
 ### 42068-1: gearbox-axle-pushed-in-to-its-stop
 
