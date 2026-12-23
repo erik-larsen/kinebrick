@@ -18,6 +18,7 @@ import { type BeforeGuides, copyOf, guidesNow } from './inference/attached.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
+import { heldOnShafts } from './inference/drivenPins.ts';
 import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
@@ -976,6 +977,10 @@ function attached(parts: PlacedPart[], table: ConnectionTable, roleList: Record<
 
 function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null, onGear = new Set<number>(), kept: KeptBuild | null = null): Mechanism {
   const { roles, frameRoles, cyls, connections, rails, airPairs, air, toFrame, actuators, joined, clasps, models, carried, accessories, missedJoints, shapes, ropes, hanging, hooked, loose, ridingOnHung } = attached(parts, table, roleList, frictionRigid, guide, paths, freed, touching, onGear, kept);
+
+  // Parts that only a pin at the end of a driven shaft carries go round with it: read of the bodies as
+  // they would be without, so after every connection is found.
+  heldOnShafts(parts.map((p) => p.name), cyls, connections, (c) => groupIntoBodies(parts.length, frameRoles, c, new Set(models.flat()), parts.map((p) => p.matrix.elements[13])), frictionRigid, freed);
 
   // 3. Bodies, from every connection above: first, a part riding on parallel axles that a
   // linkage slides along them, which two hinges would otherwise hold fast.

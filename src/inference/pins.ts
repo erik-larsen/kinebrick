@@ -4,6 +4,13 @@ import { Line3, Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { turnsStiffly } from './fits.ts';
 
+// Pins with friction that the reading takes as turning freely: the axle pins with friction (the
+// 43093's role was tried and left out, with the 32054's: see docs/plan.md, the entries on "the
+// 43093's role"), their long forms, the half pin, and the two connectors with four friction pins.
+// Weight does not turn a part on one (see unreadFrictionJoints in src/weigh.ts), and a part that one
+// carries at the end of a driven shaft goes with it (see heldOnShafts in drivenPins.ts).
+export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
+
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
 // with doesn't matter, so it's locked to one (the one it goes furthest into, or the first in
 // the model), saving a body that only spins to no purpose. But for a pin with a stud end (a half

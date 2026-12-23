@@ -88,18 +88,30 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "dca608c60",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 6,
+    "date": "2026-12-23",
+    "seconds": 5,
     "counts": {
-      "works": 4,
-      "partly": 1
+      "works": 5
     },
     "loose": [
       "p144 22961",
       "p145 2780",
       "p146 32013"
+    ],
+    "standing": [
+      {
+        "model": "omr/42057-1 Ultralight Helicopter.mpd",
+        "ground": [
+          "p8 42057 - 61254",
+          "p176 42057 - 92409",
+          "p189 42057 - 92409"
+        ],
+        "tipped": [
+          1
+        ]
+      }
     ],
     "functions": [
       {
@@ -114,7 +126,7 @@
           {
             "p73 2854": [
               1,
-              3.25e-13
+              0.00504
             ],
             "p72 2851": [
               2.81e-8,
@@ -126,7 +138,7 @@
             ],
             "p68 87083": [
               1.67,
-              6.21e-13
+              0.0168
             ]
           }
         ],
@@ -162,30 +174,32 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.3
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p113 32209",
-          "p73 2854"
-        ],
         "rates": [
           {
             "p113 32209": [
-              0,
-              0
+              0.6,
+              0.00756
             ],
             "p73 2854": [
-              0,
-              0
+              0.6,
+              0.00302
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p113 32209": 0.6,
+            "p73 2854": 0.6
           }
         ],
         "back": [
@@ -212,12 +226,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p113 32209",
-        "seconds": 0.2
+        "seconds": 1
       },
       {
         "result": "works",
@@ -347,7 +356,7 @@
             0.05
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -440,16 +449,16 @@
           []
         ],
         "scrub": 18,
-        "seconds": 2.2
+        "seconds": 1.7
       }
     ],
-    "peak": 423,
+    "peak": 454,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "1609cce9e2679c188115b488e524f5498b678fec705be9975a76473b326aec2b",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3843b6ed8ec360755b7dc216a99550a7eb102c54f1a0f16c09b2b057d1b21c86"
+      "readings": "419de3f060ca7ab5bf042ebffb9e8a395e1429a0620331901469ff5f910784de"
     }
   }
 }

@@ -8,6 +8,7 @@
 import { Box3, type Matrix4, Vector3 } from 'three';
 import type { MeshBVH } from 'three-mesh-bvh';
 import { Collisions, connectedPairs, pairNumber, type PartMesh } from './collisions.ts';
+import { UNREAD_FRICTION } from './inference/pins.ts';
 import type { Kinematics } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
 
@@ -31,13 +32,9 @@ export function weigh(parts: { matrix: Matrix4 }[], shapes: PartMesh[][] | null)
 }
 
 
-// Pins with friction that the reading takes as turning freely: the axle pins with friction (the
-// 43093's role was tried and left out, with the 32054's: see docs/plan.md, the entries on "the
-// 43093's role"), their long forms, the half pin, and the two connectors with four friction pins.
-// Here they hold, as on the built model; `holds` counts them, so the report can say how many.
-export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
+export { UNREAD_FRICTION };
 
-// The joints of those pins (see UNREAD_FRICTION): each a revolute joint, not stiff, between a pin's
+// The joints of the pins of UNREAD_FRICTION (see src/inference/pins.ts): each a revolute joint, not stiff, between a pin's
 // body and what it turns in. `names`: the parts' names as placed.
 export function unreadFrictionJoints(mech: Mechanism, names: string[]): number[] {
   const unread = new Set(UNREAD_FRICTION);

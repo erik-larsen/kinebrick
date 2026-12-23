@@ -95,7 +95,7 @@ Each detail by the set it first appears in.
 **2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
 
 - *rear propeller:* Turning the main rotor runs the three-cylinder engine behind the pilot: the rotor's mast turns the crankshaft through a pair of 12 tooth bevel gears, the three pistons pump up and down, and a 20 tooth gear on the crankshaft's back end turns the rear propeller's shaft through a 12 tooth gear, faster than the rotor. (works)
-- *rear propeller:* The rear propeller turns with the engine and the main rotor. (partly)
+- *rear propeller:* The rear propeller turns with the engine and the main rotor. (works)
 
 **2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
