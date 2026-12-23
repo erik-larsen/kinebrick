@@ -4,7 +4,7 @@ The vehicle's drive turns an output for an implement: a tractor's power take-off
 
 First appears in 1977, in [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls.
 
-Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 9 works, 5 partly.
+Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 10 works, 4 partly.
 
 ## By decade
 
@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | rotary harrow | 1977, [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor) | 1 |
 | harrow | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | harrow rotors | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
-| tedder | 2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1) | 1 |
+| tedder | 2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor) | 1 |
 | header reel | 2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1) | 1 |
 | hay tedder | 2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1) | 1 |
 | rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
@@ -52,9 +52,9 @@ Each detail by the set it first appears in.
 
 - The axle sticking out of the back of the chassis turns as the truck rolls: its 8 tooth gear is driven by the 24 tooth gear on the prop shaft, ready to drive something hitched behind. (works)
 
-**2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
+**2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor)**
 
-- *tedder:* Pushing the tractor along spins the tedder's three toothed rotors: the rear axle's 20-tooth bevel gear drives a 12-tooth bevel gear on a shaft running back along the lever, through an offset axle joiner to a 16-tooth gear in the tedder, which turns the middle 24-tooth crown gear rotor, and that turns the two outer ones the other way. (partly)
+- *tedder:* Pushing the tractor along spins the tedder's three toothed rotors: the rear axle's 20-tooth bevel gear drives a 12-tooth bevel gear on a shaft running back along the lever, through an offset axle joiner to a 16-tooth gear in the tedder, which turns the middle 24-tooth crown gear rotor, and that turns the two outer ones the other way. (works)
 
 **2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
 

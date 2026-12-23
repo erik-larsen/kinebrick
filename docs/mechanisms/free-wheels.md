@@ -174,7 +174,7 @@ Each detail by the set it first appears in.
 
 - The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering. (works)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - The four wheels roll freely; nothing drives them. The two under the boom end steer, the two at the cab end are on a fixed axle. (works)
 
@@ -241,7 +241,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely on pins; there's no steering (a skid loader). (works)
 
-**2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
+**2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor)**
 
 - The front wheels roll freely on their axle; nothing steers them. (works)
 

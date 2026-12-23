@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 57 of the 186 surveyed sets, by 80 functions. Kinebrick: 52 works, 23 partly, 3 no, 1 skipped, 1 not checked.
+Used in 57 of the 186 surveyed sets, by 80 functions. Kinebrick: 53 works, 22 partly, 3 no, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -116,9 +116,9 @@ Each detail by the set it first appears in.
 - *loader arms:* The crank on the right side raises and lowers the loader arms with the bucket: it turns a worm, which turns a 24-tooth gear and, through a pair of bevel gears, a cross axle under the front of the chassis; two arms on that axle push the black arms up through a pair of black links. (works)
 - *bucket:* The crank on the left side tips the bucket: a crank arm on its axle pushes and pulls a pair of flex cables running forward along the arms to a lever between the arms' tips, which tips the bucket on its pivot through two black links. (works)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
-- *bucket:* The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates. (partly)
+- *bucket:* The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates. (works)
 
 **1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set)**
 

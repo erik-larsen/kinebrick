@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 74 of the 186 surveyed sets, by 126 functions. Kinebrick: 84 works, 19 partly, 16 no, 3 skipped, 4 not checked.
+Used in 74 of the 186 surveyed sets, by 126 functions. Kinebrick: 84 works, 19 partly, 15 no, 4 skipped, 4 not checked.
 
 ## By decade
 
@@ -44,7 +44,7 @@ Each detail by the set it first appears in.
 | back leg | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | gull-wing doors | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
 | left arm | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
-| hitch lever | 2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1) | 1 |
+| hitch lever | 2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor) | 1 |
 | wheel-lift arm | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | locker doors | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
@@ -117,7 +117,7 @@ Each detail by the set it first appears in.
 
 **1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
 
-- *front bar:* The front bar, an axle held in two toggle joints on short yellow liftarms at the ends of the bumper, swings up and down on the liftarms' pins, and the bar itself turns freely in the toggle joints. (no)
+- *front bar:* The front bar, an axle held in two toggle joints on short yellow liftarms at the ends of the bumper, swings up and down on the liftarms' pins, and the bar itself turns freely in the toggle joints. (skipped)
 
 **1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer)**
 
@@ -185,7 +185,7 @@ Each detail by the set it first appears in.
 - *right arm:* The black lever at the top of the back swings the right arm up and down: the lever carries a 20-tooth double bevel gear on its pivot axle, which turns the 16-tooth gear on the right arm's shoulder axle. (works)
 - *left arm:* The left arm swings at the shoulder on a long pin. (works)
 
-**2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
+**2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor)**
 
 - *hitch lever:* The red knob low at the front, under the bonnet, raises and lowers the tedder: it's the front end of a long lever of two thin beams that runs under the tractor and pivots on the rear axle, so pushing the knob down lifts the hitch and the tedder behind. (works)
 

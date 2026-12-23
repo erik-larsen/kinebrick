@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 19 works, 4 partly, 6 skipped.
+Used in 12 of the 186 surveyed sets, by 29 functions. Kinebrick: 21 works, 2 partly, 6 skipped.
 
 ## By decade
 
@@ -53,10 +53,10 @@ Each detail by the set it first appears in.
 - *dipper arm:* The cylinder along the top of the boom swings the dipper arm in and out. (partly)
 - *bucket:* The cylinder on the dipper arm curls and opens the backhoe bucket through a short linkage. (partly)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
-- *boom:* Pump with the black hand pump and push the lever of the inner valve (the two valves stand side by side at the upper body's back, the end away from the boom; this one is nearer the middle, away from the grey tower), and the big yellow cylinder raises or lowers the boom, carrying the stick and bucket with it. The cylinder's rod pushes on a pair of half-beams under the boom tip. (partly)
-- *bucket:* The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates. (partly)
+- *boom:* Pump with the black hand pump and push the lever of the inner valve (the two valves stand side by side at the upper body's back, the end away from the boom; this one is nearer the middle, away from the grey tower), and the big yellow cylinder raises or lowers the boom, carrying the stick and bucket with it. The cylinder's rod pushes on a pair of half-beams under the boom tip. (works)
+- *bucket:* The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates. (works)
 
 **1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
 

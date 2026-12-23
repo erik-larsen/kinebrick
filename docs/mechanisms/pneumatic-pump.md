@@ -36,7 +36,7 @@ Each detail by the set it first appears in.
 
 - Pumping the pump, whose knob stands up through the bonnet, with one of the three valves at the back of the cab's left side pushed one way or the other, works that valve's cylinder. (skipped)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - *hand:* The hand pump: pushing the black knob down blows air through the valves, and its spring pushes it back up. (skipped)
 

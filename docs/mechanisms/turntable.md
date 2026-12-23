@@ -60,7 +60,7 @@ Each detail by the set it first appears in.
 
 - *crane:* The round yellow knob high on the tower's side slews the crane: its 6-long axle turns a 14-tooth bevel gear, which turns a vertical 4-long axle whose 8-tooth gear runs round the turntable's teeth, so the whole cab, counter-jib and jib turn on top of the tower. (works)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - The same knob, pulled up and turned, slews the whole upper body with the boom round on the turntable: lifted, its axle's 8-tooth gear leaves the crown gear and meshes with an 8-tooth gear on a pin under the turntable instead. (works)
 

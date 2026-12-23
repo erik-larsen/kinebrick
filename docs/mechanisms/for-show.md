@@ -56,7 +56,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on an axle pin and turns, but isn't linked to the wheels. (works)
 
-**2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
+**2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor)**
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels. (works)
 
