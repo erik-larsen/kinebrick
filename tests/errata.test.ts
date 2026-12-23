@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
 import { parseModel } from '../src/ldr.ts';
-import { readErrata } from '../scripts/load-model.ts';
+import { readErrata, readParts } from '../scripts/load-model.ts';
 import { PAGE, pageWithSection } from '../scripts/errata.ts';
 
 // A small model: a main model placing a submodel and a part.
@@ -126,16 +126,15 @@ describe('errata', () => {
   });
 
   // The OMR files are not in the repository: a checkout on GitHub has none, and skips this.
-  it.skipIf(!existsSync('omr'))("apply each set's entries to its own OMR file: each line found once, each number naming its part", () => {
-    for (const [set, file] of [['42064-1', 'omr/42064-1 Ocean Explorer.mpd'], ['8258-1', 'omr/8258-1 Crane Truck.mpd'], ['9396-1', 'omr/9396-1 Helicopter.mpd'], ['8838-1', 'omr/8838-1 Shock Cycle.mpd'], ['42083-1', 'omr/42083-1 Bugatti Chiron.mpd'], ['42109-1', 'omr/42109-1 App-Controlled Top Gear Rally Car.mpd'], ['850-1', 'omr/850-1 Fork Lift.mpd'], ['42078-1', 'omr/42078-1 Mack Anthem.mpd']]) {
-      const original = readFileSync(file, 'utf-8');
-      const found = readErrata(file);
-      expect(found?.set).toBe(set);
-      const { refused, applied } = applyErrata(original, found, true, null);
-      expect(refused, set).toEqual([]);
-      expect(applied.length, set).toBe(found!.entries.length);
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("apply each set's entries to its own OMR file: each line found once, each number naming its part", () => {
+    for (const name of readdirSync('data/errata')) {
+      // The entries are for the OMR's file, also where the set is played on a model of our own.
+      const file = readdirSync('omr').find((f) => f.startsWith(name.replace('.json', ' ')) && f.endsWith('.mpd'))!;
+      const { applied, refused } = readParts(`omr/${file}`, true).errata;
+      expect(refused, name).toEqual([]);
+      expect(applied.length, name).toBe(readErrata(`omr/${file}`)!.entries.filter((e) => e.signedOff).length);
     }
-  });
+  }, 120_000);
 
   it('are listed on the errata page as the entries have them (npm run errata)', () => {
     const page = readFileSync(PAGE, 'utf-8');

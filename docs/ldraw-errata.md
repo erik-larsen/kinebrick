@@ -4403,7 +4403,7 @@ Signed off by orchestrator (decision 424), 2026-12-23.
 
 Book 2, step 640, page 126 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=126) puts the small linear actuator between the stick and the bucket's back, and step 641, page 127 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=127), joins its rod to the bucket's lever. In the file the left actuator is one line, drawn fully out (180 LDU from its pivot to its rod's hole) and lying along the stick, so the rod's hole is 22.4 LDU off the line of the pin p3722 32556 in the lever p3723 74695, and the rod is joined to nothing. The line is taken out, and its three parts are added again at the length and the angle the lever's pin asks for (bucket-actuator-left).
 
-In `42100 - arm1.ldr` (p3694 92693c01, p3695 92695, p3696 92696), the line
+In `42100 - arm1.ldr` (p3694 92693c01 and p3695 92695 and p3696 92696), the line
 
 ```
 1 71 -120 480 -520 -1 0 0 0 1 0 0 0 -1 92693c01-f2.dat
@@ -4445,7 +4445,7 @@ Signed off by orchestrator (decision 424), 2026-12-23.
 
 Book 2, step 640, page 126 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=126) puts the small linear actuator between the stick and the bucket's back, and step 641, page 127 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=127), joins its rod to the bucket's lever. In the file the right actuator is one line, drawn fully out (180 LDU from its pivot to its rod's hole) and lying along the stick, so the rod's hole is 22.4 LDU off the line of the pin p3737 32556 in the lever p3738 74695, and the rod is joined to nothing. The line is taken out, and its three parts are added again at the length and the angle the lever's pin asks for (bucket-actuator-right).
 
-In `42100 - arm1.ldr` (p3700 92693c01, p3701 92695, p3702 92696), the line
+In `42100 - arm1.ldr` (p3700 92693c01 and p3701 92695 and p3702 92696), the line
 
 ```
 1 71 120 480 -520 1 0 0 0 -1 0 0 0 -1 92693c01-f2.dat
