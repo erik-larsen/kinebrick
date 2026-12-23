@@ -4,7 +4,7 @@ Speeds, ranges, or forward and reverse are chosen by sliding driving rings onto 
 
 First appears in 1994, in [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car): The gear lever moves in an H gate with four slots: tilted into each, its foot slides one of the gearbox's two driving rings to one side or the other, giving four speeds; in the middle, neutral.
 
-Used in 8 of the 186 surveyed sets, by 13 functions. Kinebrick: 9 works, 2 partly, 1 no, 1 not checked.
+Used in 8 of the 186 surveyed sets, by 13 functions. Kinebrick: 10 works, 1 partly, 1 no, 1 not checked.
 
 ## By decade
 
@@ -42,7 +42,7 @@ Each detail by the set it first appears in.
 
 **2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1)**
 
-- Pushing the off-roader along turns all four wheels together and runs the V8 engine: the front and rear differentials drive shafts to a third, central differential, which drives the five-speed gearbox's output; through whichever gear is engaged, the gearbox turns the engine's input shaft, whose 24-tooth gear turns the crankshaft, so the eight pistons go up and down. (partly)
+- Pushing the off-roader along turns all four wheels together and runs the V8 engine: the front and rear differentials drive shafts to a third, central differential, which drives the five-speed gearbox's output; through whichever gear is engaged, the gearbox turns the engine's input shaft, whose 24-tooth gear turns the crankshaft, so the eight pistons go up and down. (works)
 - *5 speeds and reverse:* The gear lever between the seats picks one of five speeds or reverse, in the H-shaped gate shown by the stickers on the tiles beside it (1, 3, 5 on one side; 2, 4, R on the other): moving it sideways chooses one of the gearbox's three shafts, and moving it fore and aft slides that shaft's driving ring to lock one of its two clutch gears. (not checked)
 
 **2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
