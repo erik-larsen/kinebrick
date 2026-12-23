@@ -206,14 +206,13 @@
     ]
   },
   "generated": {
-    "commit": "bc891a8d9",
+    "commit": "89acebf12",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 26,
+    "date": "2026-12-23",
+    "seconds": 24,
     "counts": {
       "works": 7,
-      "partly": 2,
-      "no": 1
+      "partly": 3
     },
     "loose": [
       "p54 90370",
@@ -256,11 +255,11 @@
           {
             "p131 15462": [
               1,
-              9.15e-14
+              9.29e-14
             ],
             "p199 99008": [
               0.6,
-              6.55e-14
+              6.64e-14
             ],
             "p288 87761": [
               6.36e-8,
@@ -284,15 +283,15 @@
             ],
             "p471 56908": [
               0,
-              1.89e-12
+              1.92e-12
             ],
             "p473 56908": [
               0,
-              1.61e-12
+              1.6e-12
             ],
             "p390 2854": [
               0,
-              5.29e-28
+              3.35e-28
             ]
           }
         ],
@@ -344,7 +343,7 @@
             0.66
           ]
         ],
-        "seconds": 2.9
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -362,27 +361,27 @@
           {
             "p8 62821": [
               1,
-              2.7e-13
+              2e-13
             ],
             "p56 59426": [
               1.4,
-              4.83e-14
+              3.8e-27
             ],
             "p210 94925": [
               1.4,
-              1.52e-13
+              3.93e-27
             ],
             "p217 18946": [
               1.4,
-              2e-13
+              6.98e-14
             ],
             "p386 94925": [
               1.4,
-              2.18e-13
+              1.04e-13
             ],
             "p390 2854": [
               1.4,
-              2.89e-13
+              1.04e-13
             ],
             "p402 2851": [
               0,
@@ -390,57 +389,57 @@
             ],
             "p443 18946": [
               1.25,
-              4.59e-13
+              1.85e-13
             ],
             "p136 18575": [
-              2.81e-8,
-              1.07e-13
+              0,
+              4.12e-27
             ],
             "p288 87761": [
-              2.81e-8,
-              3.43e-13
+              0,
+              1.7e-15
             ]
           },
           {
             "p8 62821": [
               1,
-              2.14e-13
+              1.84e-13
             ],
             "p56 59426": [
               1.4,
-              5.94e-14
+              6.03e-27
             ],
             "p210 94925": [
               1.4,
-              1.57e-13
+              6.18e-27
             ],
             "p217 18946": [
               1.4,
-              1.96e-13
+              6.68e-14
             ],
             "p386 94925": [
               1.4,
-              2.61e-13
+              1.12e-13
             ],
             "p390 2854": [
               1.4,
-              4.1e-13
+              1.12e-13
             ],
             "p402 2851": [
-              5.62e-8,
+              0,
               11.7
             ],
             "p443 18946": [
               1.25,
-              5.61e-13
+              1.94e-13
             ],
             "p136 18575": [
-              5.62e-8,
-              1.26e-13
+              0,
+              6.79e-27
             ],
             "p288 87761": [
-              5.62e-8,
-              3.09e-13
+              0,
+              7.81e-14
             ]
           }
         ],
@@ -518,7 +517,7 @@
             "p443 18946"
           ]
         ],
-        "seconds": 11.3
+        "seconds": 10.5
       },
       {
         "result": "works",
@@ -560,7 +559,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -594,7 +593,7 @@
             ],
             "p471 56908": [
               0,
-              8.87e-30
+              8.03e-30
             ]
           },
           {
@@ -616,7 +615,7 @@
             ],
             "p471 56908": [
               0,
-              3.8e-30
+              9.3e-30
             ]
           }
         ],
@@ -718,7 +717,7 @@
             0.23
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.6
       },
       {
         "result": "partly",
@@ -770,90 +769,88 @@
         ],
         "cause": "stopped-early",
         "detail": "p431 4254 against p430 4255",
-        "seconds": 0.9
+        "seconds": 0.7
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p471 56908",
-          "p473 56908",
-          "p8 62821"
-        ],
-        "rates": [
-          {
-            "p471 56908": [
-              0,
-              0
-            ],
-            "p473 56908": [
-              0,
-              0
-            ],
-            "p8 62821": [
-              0,
-              0
-            ],
-            "p136 18575": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check since the rule for a joint's middle held by its mounts; not yet seen in the viewer.",
+          "date": "2026-12-21"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.05,
+              -0.05
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p471 56908": [
+                2.05,
+                353
+              ],
+              "p473 56908": [
+                2.05,
+                35.7
+              ],
+              "p8 62821": [
+                2.05,
+                158
+              ],
+              "p136 18575": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0.02,
+                0.02
+              ],
+              [
+                0,
+                0.02
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0.02,
+                0.02
+              ],
+              [
+                0,
+                0.02
+              ]
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "stuck",
-            "stuck"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "freed": 2,
-        "judged": [
-          0
-        ],
-        "cause": "stopped-early",
-        "freedFor": [
-          {
-            "pin": "p93 6558",
-            "for": "p0 92910"
-          },
-          {
-            "pin": "p96 6558",
-            "for": "p0 92910"
-          }
-        ],
-        "seconds": 1.4
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "freed": 2,
+          "freedFor": [
+            {
+              "pin": "p93 6558",
+              "for": "p0 92910"
+            },
+            {
+              "pin": "p96 6558",
+              "for": "p0 92910"
+            }
+          ],
+          "seconds": 1.9
+        }
       },
       {
         "result": "partly",
@@ -895,18 +892,18 @@
         "onPlayLoop": [
           {
             "shock": "p102 4254 against p101 4255",
-            "opening": 0.65,
+            "opening": 0.61,
             "joint": "p105 4255 and p106 4254"
           },
           {
             "shock": "p106 4254 against p105 4255",
-            "opening": 0.65,
+            "opening": 0.61,
             "joint": "p105 4255 and p106 4254"
           }
         ],
         "why": [
-          "p102 4254 against p101 4255 moves only on play: a step on play leaves its loop open 0.65 LDU, at the joint of p105 4255 and p106 4254",
-          "p106 4254 against p105 4255 moves only on play: a step on play leaves its loop open 0.65 LDU, at the joint of p105 4255 and p106 4254"
+          "p102 4254 against p101 4255 moves only on play: a step on play leaves its loop open 0.61 LDU, at the joint of p105 4255 and p106 4254",
+          "p106 4254 against p105 4255 moves only on play: a step on play leaves its loop open 0.61 LDU, at the joint of p105 4255 and p106 4254"
         ],
         "cause": "shock-on-play",
         "detail": "p102 4254 against p101 4255",
@@ -998,7 +995,7 @@
             ],
             "p471 56908": [
               0,
-              2.29e-51
+              2.47e-51
             ]
           }
         ],
@@ -1045,7 +1042,7 @@
             0
           ]
         ],
-        "seconds": 2.1
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -1141,13 +1138,13 @@
         "seconds": 2
       }
     ],
-    "peak": 1044,
+    "peak": 975,
     "replay": {
-      "code": "4bff90b60c591c8304a5192d8cc013d9b3f2ef2a3df5c927d8176c616825f4d8",
+      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "f652a251d4b26c2869840bfb59c240af5365995524817fc2c9d9a612f5751a62",
       "plan": "one",
-      "readings": "4fce6efc99ad3a86de38db1882f1fb4090b8d7cd2b4669f1425511a8ce35d039"
+      "readings": "e324ae8a4aa8eca10c218f826f99ec93e592f8a32a3185b4f391d36055cc4ac4"
     }
   }
 }
