@@ -67,7 +67,13 @@
           "p421 2854",
           "p398 2851"
         ],
-        "note": "the engine only turns with a gear engaged; with the gearbox in neutral, the wheels and differentials turn but the engine stays still"
+        "note": "the engine only turns with a gear engaged; with the gearbox in neutral, the wheels and differentials turn but the engine stays still; so the middle driving ring p955 is slid 10 LDU into its gear first",
+        "first": [
+          {
+            "control": "p955 6539",
+            "by": 10
+          }
+        ]
       },
       {
         "does": "The gear lever between the seats picks one of five speeds or reverse, in the H-shaped gate shown by the stickers on the tiles beside it (1, 3, 5 on one side; 2, 4, R on the other): moving it sideways chooses one of the gearbox's three shafts, and moving it fore and aft slides that shaft's driving ring to lock one of its two clutch gears.",
@@ -96,13 +102,13 @@
           "p638 6589"
         ],
         "stays": [
-          "p802 6573",
+          "p634 6573",
           "p1049 22969"
         ],
         "held": [
-          "p802 6573"
+          "p634 6573"
         ],
-        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the drive shaft is held, as the function says (\"with the drive shaft held\"): p802, which it lists to stay and function 3 names in the drive, is frozen while the wheel is turned, as a user freezes it in the viewer"
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the drive shaft is held, as the function says (\"with the drive shaft held\"): the casing of the front differential p634 (not the centre one, p802), which it lists to stay, is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
         "does": "The rear differential does the same for the rear wheels.",
@@ -112,15 +118,18 @@
         "source": "book: rear axle (page 53); inferred: what it's for",
         "control": "p1049 22969",
         "lifted": true,
-        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74)",
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the drive shaft is held, as for the front axle: the casing of the rear differential, p1017, is frozen while the wheel is turned",
         "moves": [
           "p1067 22969",
           "p1019 6589",
           "p1020 6589"
         ],
         "stays": [
-          "p802 6573",
+          "p1017 6573",
           "p655 22969"
+        ],
+        "held": [
+          "p1017 6573"
         ]
       },
       {
@@ -211,14 +220,14 @@
     ]
   },
   "generated": {
-    "commit": "486bf37ed",
+    "commit": "7eb58b11a",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 42,
+    "seconds": 70,
     "counts": {
-      "works": 3,
-      "partly": 5,
+      "works": 7,
       "not checked": 1,
+      "partly": 1,
       "skipped": 2,
       "no": 1
     },
@@ -233,8 +242,6 @@
       "p851 32555",
       "p880 32555",
       "p881 32555",
-      "p951 6539",
-      "p955 6539",
       "p1050 32298",
       "p1068 32298",
       "p1075 32073",
@@ -268,7 +275,8 @@
         "steering-wheel-turned",
         "steering-axle-turned",
         "steering-joint-turned",
-        "front-hub-right-turned"
+        "front-hub-right-turned",
+        "gearbox-joiners-inside-two-rings"
       ],
       "refused": []
     },
@@ -288,7 +296,7 @@
               0.0149
             ],
             "p705 6592": [
-              0.00651,
+              0.0065,
               10
             ],
             "p788 2739a": [
@@ -304,11 +312,11 @@
               0.00754
             ],
             "p1046 32495": [
-              2.39e-7,
+              2.83e-7,
               0.00000177
             ],
             "p1064 32495": [
-              1.51e-7,
+              3.27e-7,
               0.00000172
             ]
           }
@@ -321,24 +329,24 @@
         "back": [
           [
             [
-              0.15,
-              0
+              0.05,
+              0.03
             ],
             [
-              0.15,
-              0
+              0.05,
+              0.03
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.03
             ],
             [
-              0,
-              0
+              0.01,
+              0.03
             ]
           ]
         ],
@@ -366,7 +374,7 @@
             0.95
           ]
         ],
-        "seconds": 8.3
+        "seconds": 12.4
       },
       {
         "result": "works",
@@ -413,44 +421,36 @@
         "back": [
           [
             [
-              0.3,
+              0.06,
               0.02
             ],
             [
-              0.08,
-              0
+              0.28,
+              0.05
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.01,
+              0.02
             ],
             [
-              0,
-              0
+              0.03,
+              0.05
             ]
           ]
         ],
-        "seconds": 11.2
+        "seconds": 14.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p1017 6573",
-          "p634 6573",
-          "p802 6573",
-          "p944 3737",
-          "p421 2854",
-          "p398 2851"
         ],
         "rates": [
           {
@@ -467,34 +467,34 @@
               0.0299
             ],
             "p1017 6573": [
-              0,
-              1.8e-29
+              1,
+              0.232
             ],
             "p634 6573": [
-              0,
-              1.8e-29
+              1,
+              0.0299
             ],
             "p802 6573": [
-              0,
-              0
+              1,
+              0.0149
             ],
             "p944 3737": [
-              0,
-              1.8e-29
+              1.5,
+              0.0613
             ],
             "p421 2854": [
-              0,
-              1.8e-29
+              4.5,
+              0.0167
             ],
             "p398 2851": [
               0,
-              2.38e-13
+              27.7
             ]
           }
         ],
         "expected": [
           {
-            "p398 2851": 0
+            "p398 2851": 27.7
           }
         ],
         "back": [
@@ -521,47 +521,37 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p1017 6573",
-        "seconds": 3.5
+        "seconds": 12.5
       },
       {
         "result": "not checked",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p676 22969",
-          "p637 6589",
-          "p638 6589"
-        ],
         "rates": [
           {
             "p676 22969": [
-              0,
-              0
+              1,
+              0.0299
             ],
             "p637 6589": [
-              0,
-              0
+              1,
+              0.0299
             ],
             "p638 6589": [
-              0,
-              0
+              1,
+              0.0299
             ],
-            "p802 6573": [
+            "p634 6573": [
               0,
-              0
+              4.18e-13
             ],
             "p1049 22969": [
               0,
@@ -569,72 +559,9 @@
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p676 22969",
-        "seconds": 0.6
-      },
-      {
-        "result": "partly",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "still": [
-          "p1067 22969",
-          "p1019 6589",
-          "p1020 6589"
-        ],
-        "rates": [
+        "expected": [
           {
-            "p1067 22969": [
-              0,
-              0
-            ],
-            "p1019 6589": [
-              0,
-              0
-            ],
-            "p1020 6589": [
-              0,
-              0
-            ],
-            "p802 6573": [
-              0,
-              0
-            ],
-            "p655 22969": [
-              0,
-              0
-            ]
+            "p638 6589": 1
           }
         ],
         "back": [
@@ -661,34 +588,88 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p1067 22969",
-        "seconds": 0.6
+        "seconds": 1.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p1017 6573",
-          "p804 6589"
+        "rates": [
+          {
+            "p1067 22969": [
+              1,
+              0.232
+            ],
+            "p1019 6589": [
+              1,
+              0.232
+            ],
+            "p1020 6589": [
+              1,
+              0.232
+            ],
+            "p1017 6573": [
+              2.81e-8,
+              5.33e-13
+            ],
+            "p655 22969": [
+              0,
+              0
+            ]
+          }
+        ],
+        "expected": [
+          {
+            "p1020 6589": 1
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1.6
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
         ],
         "rates": [
           {
             "p1017 6573": [
-              0,
-              0
+              0.5,
+              0.116
             ],
             "p804 6589": [
-              0,
-              0
+              0.5,
+              0.00747
             ],
             "p655 22969": [
               0,
@@ -724,222 +705,200 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p1017 6573",
-        "seconds": 0.6
+        "seconds": 3.3
       },
       {
         "result": "partly",
-        "hold": {
-          "reason": "An early stop, by the hand judgement of decision 529: page 3 shows the body pressed down between the wheels and the arms turn 0.4 and 0.63 rad to the shock absorbers' ends, but the viewer stops them at 0 to 0.03 rad where they meet the wheel's drive (the axle driver 32494 on axle p641), which is joined to nothing and stays still. The check passes it on its 0.03 rad.",
-          "date": "2026-12-04"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
+        "turned": [
+          [
+            0.33,
+            -0.33
+          ],
+          [
+            0.33,
+            -0.32
+          ],
+          [
+            0.09,
+            -0.05
+          ],
+          [
+            0.1,
+            -0.1
+          ]
+        ],
+        "rates": [
+          {},
+          {},
+          {},
+          {}
+        ],
+        "back": [
+          [
             [
-              0.05,
-              0
+              0,
+              0.02
             ],
             [
-              0.05,
-              0
-            ],
-            [
-              0.05,
-              0
-            ],
-            [
-              0.05,
-              0
+              0.01,
+              0.02
             ]
           ],
-          "rates": [
-            {},
-            {},
-            {},
-            {}
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "movedBy": [
-            [],
-            [],
-            [],
-            []
-          ],
-          "collisionStops": [
+          [
             [
               0,
-              1,
-              648,
-              659,
-              0.05,
-              0.05
+              0.02
             ],
             [
-              0,
-              -1,
-              627,
-              1151,
+              0.01,
+              0.02
+            ]
+          ],
+          [
+            [
               0,
               0
             ],
             [
-              1,
-              1,
-              666,
-              675,
-              0.05,
-              0.05
-            ],
-            [
-              1,
-              -1,
-              626,
-              1147,
-              0,
-              0
-            ],
-            [
-              2,
-              1,
-              1039,
-              1048,
-              0.05,
-              0.05
-            ],
-            [
-              2,
-              -1,
-              1048,
-              1134,
-              0,
-              0
-            ],
-            [
-              3,
-              1,
-              1057,
-              1066,
-              0.05,
-              0.05
-            ],
-            [
-              3,
-              -1,
-              1066,
-              1136,
               0,
               0
             ]
           ],
-          "onPlay": 0.07,
-          "seconds": 2
-        }
+          [
+            [
+              0,
+              0.02
+            ],
+            [
+              0,
+              0.01
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0.02
+            ],
+            [
+              0.01,
+              0.02
+            ]
+          ],
+          [
+            [
+              0,
+              0.02
+            ],
+            [
+              0.01,
+              0.02
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0.02
+            ],
+            [
+              0,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "dead point",
+            "dead point"
+          ]
+        ],
+        "movedBy": [
+          [],
+          [],
+          [],
+          []
+        ],
+        "judged": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "cause": "one-link-too-many",
+        "collisionStops": [
+          [
+            0,
+            1,
+            647,
+            658,
+            0.33,
+            0.33
+          ],
+          [
+            0,
+            -1,
+            648,
+            658,
+            0.33,
+            0.33
+          ],
+          [
+            1,
+            1,
+            665,
+            674,
+            0.33,
+            0.33
+          ],
+          [
+            1,
+            -1,
+            666,
+            674,
+            0.33,
+            0.32
+          ],
+          [
+            2,
+            1,
+            1042,
+            1129,
+            0.09,
+            0.09
+          ],
+          [
+            2,
+            -1,
+            1042,
+            1129,
+            0.05,
+            0.05
+          ]
+        ],
+        "seconds": 6.4
       },
       {
         "result": "skipped",
@@ -1059,7 +1018,7 @@
             0
           ]
         ],
-        "seconds": 3.4
+        "seconds": 3.3
       },
       {
         "result": "skipped",
@@ -1144,16 +1103,16 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 6.7
+        "seconds": 9
       }
     ],
-    "peak": 1077,
+    "peak": 1248,
     "replay": {
-      "code": "aa35764be6ff6621ad1b62ce39a17fa277a1938939a7ef4e214dd183affa6627",
+      "code": "93977d3613b43e4e83ea149b9248486b499e2312b2c6e438398fa49d9b09ae09",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "56848e805f7700dfb5e33af86de97967a9810c4c1f128518e3cb9469211b43d1",
       "plan": "one",
-      "readings": "7570aeeb68896160e6e6c9c9148526899f286346ebf7f04febed06047762c634"
+      "readings": "32291f3ced13b5cc134530d0bf6923078258d8375214d2d78434d6326a8369f4"
     }
   }
 }

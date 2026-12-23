@@ -577,6 +577,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8466-1](#8466-1-steering-axle-turned) | steering-axle-turned | moves `4519.dat` (in `8466 - 8466m2.ldr`) to 60 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [8466-1](#8466-1-steering-joint-turned) | steering-joint-turned | moves `3712.dat` (in `8466 - 8466m2.ldr`) to 40 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [8466-1](#8466-1-front-hub-right-turned) | front-hub-right-turned | moves `32496.dat` (in `8466 - 8466b.ldr`) to -20 -20 160, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-gearbox-joiners-inside-two-rings) | gearbox-joiners-inside-two-rings | adds 2 lines to `8466 - 8466l.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -2561,6 +2562,19 @@ In `8466 - 8466b.ldr` (p674 32496), the line
 ```
 
 is read with its part at -20 -20 160, turned to 0.5 -0.866 0 -0.866 -0.5 0 0 0 -1.
+
+### 8466-1: gearbox-joiners-inside-two-rings
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Steps 1, 4 and 5 of the gearbox (pages 38 and 39, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=38, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=39) each list one axle joiner 6538a and slide a driving ring 6539 over it. The file has the first joiner only (p942): on the other two shafts the two axles meet end to end inside the ring, joined by nothing, so no turn passes along the gearbox. Added in the pose of the first; each crosses only its own driving ring, as the first does.
+
+Added to `8466 - 8466l.ldr`:
+
+```
+1 8 -70 0 -20 0 0 -1 0 1 0 1 0 0 6538a.dat
+1 8 -70 0 -60 0 0 -1 0 1 0 1 0 0 6538a.dat
+```
 
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
