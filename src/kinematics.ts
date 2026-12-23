@@ -6362,6 +6362,10 @@ export class Kinematics {
       this.steeringHome.clear();
       return 0;
     }
+    if (this.trail?.homing) {
+      const back = this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+      if (back > 0) return back;
+    }
     const sprung = this.mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
     const bands = this.mech.bands ?? [];
     const before = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
@@ -6411,8 +6415,65 @@ export class Kinematics {
       }
     }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
-    return went ? moved() : 0;
+    return went ? moved() : this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
   }
+
+  // How far the springs stand from rest, the most of any one, in LDU.
+  private springsOut(): number {
+    const slides = this.mech.joints.map((j, i) => (j.spring && j.kind === 'slide' ? Math.abs(this.slideOffset(i) - j.spring.rest) : 0));
+    return Math.max(0, ...slides, ...(this.mech.bands ?? []).map((band) => this.bandLength(band) - band.rest));
+  }
+
+  // A settling step back along the poses the drag kept (see Kinematics.trail), where the springs find no way of
+  // their own and everything stands where the drag left it: as far as brings the spring furthest out nearer to
+  // rest by what one step of `dt` seconds brings it, and no further than the poses bring it nearer. Then the
+  // rest of the way too (`homing`). A drag on play goes on through poses the pins' play allows, and a step of the
+  // springs from there, exact or on play, may be refused: the 8466 4 X 4 Off-Roader's rear arm p1057, 14 LDU of
+  // its shock absorber out, never moved once let go. How far the springs went, in LDU, 0 where there's no such way.
+  private springsBackOnTrail(dt: number, allowed?: () => boolean): number {
+    const trail = this.keepsPoses ? this.trail : null;
+    if (!trail?.onPlay || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
+    const from = this.stepState();
+    const out = this.springsOut();
+    const aim = out * Math.exp(-dt / Math.max(...Object.values(SPRING_CLASSES).map((c) => c.tau)));
+    const poses = trail.poses.slice();
+    let now = out;
+    while (poses.length > 1 && now > aim) {
+      const last = poses.at(-1)!;
+      const before = poses.at(-2)!;
+      this.restore(before.state);
+      const next = this.springsOut();
+      if (next >= now) break;
+      if (next >= aim) {
+        poses.pop();
+        now = next;
+        continue;
+      }
+      // Part of the way between the two.
+      const part = (aim - next) / (now - next);
+      this.restore(between(before.state, last.state, part));
+      poses.pop();
+      poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
+      now = this.springsOut();
+      break;
+    }
+    if (now >= out) {
+      this.restoreStepState(from);
+      return 0;
+    }
+    this.restore(poses.at(-1)!.state);
+    if (allowed && !allowed()) {
+      this.restoreStepState(from);
+      this.trail = null;
+      return 0;
+    }
+    [this.deadPoint, this.lastStep, this.aheadKept] = [null, null, null];
+    this.springsHomeKept += out - now;
+    this.trail = { ...trail, poses, homing: true };
+    return out - now;
+  }
+  // How far springs have come home through kept poses so far, in LDU (see springsBackOnTrail).
+  springsHomeKept = 0;
 
   // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames
   // allow (see freeMotionsApart), the one nearest the targets' rates, each counted by its weight
@@ -6688,7 +6749,7 @@ export class Kinematics {
   // turn's end is kept, and once one went on play (`onPlay`), a turn the other way of the same joint, everything still
   // where the last one left it, goes back through them, part of a turn between two of them. `at`: how far
   // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
-  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
+  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; homing?: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
   // Whether a turn back goes through the kept poses (off only while the check measures the solver's own way back),
   // and how far turns have gone back through them so far, in radians.
@@ -9205,15 +9266,15 @@ export class Kinematics {
       // Two bodies in no one tree (a link or a knuckle held by its balls alone hangs in none): the joints of
       // the shortest way round the loop through the others. Taken as none, the 8466 4 X 4 Off-Roader's track
       // links had one ball's clearance for a loop of two arms, two pins and four balls.
-      if (rootOf(joint.bodyA) !== rootOf(joint.bodyB)) {
-        this.budgets!.set(j, clearance(j) + round(j).reduce((sum, k) => sum + clearance(k), 0));
-        return;
-      }
+      const allRound = rootOf(joint.bodyA) === rootOf(joint.bodyB) ? [] : round(j);
       const a = up(joint.bodyA);
       const b = new Set(up(joint.bodyB));
       // The joints on one path and not the other: those between the two bodies.
       const between = [...a.filter((k) => !b.has(k)), ...[...b].filter((k) => !a.includes(k))];
-      this.budgets!.set(j, clearance(j) + between.reduce((sum, k) => sum + clearance(k), 0));
+      // The wider of the two: with the way round alone, some joints had less than before (a ball of the 8110
+      // Unimog, 0.05 LDU, which opened 0.051), and its axle arm p1146 stopped at once in steps of 0.02 radian.
+      const widest = (way: number[]) => way.reduce((sum, k) => sum + clearance(k), 0);
+      this.budgets!.set(j, clearance(j) + Math.max(widest(between), widest(allRound)));
     });
     return this.budgets;
   }

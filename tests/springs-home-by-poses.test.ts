@@ -1,0 +1,44 @@
+// The 8466 4 X 4 Off-Roader's rear arm p1057 is dragged on play, 14 LDU of its shock absorber out. Let go, no step
+// of the springs went from there, and it stayed out; it now goes home by the poses its drag kept.
+import { existsSync } from 'node:fs';
+import { Vector3 } from 'three';
+import { expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
+
+const drag = (kin: Kinematics, body: number, step: number, turns: number) => {
+  const { joint } = kin.parentLink(body)!;
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  let turned = 0;
+  for (let i = 0; i < turns; i++) turned += kin.turnJoint(joint, step, () => kin.atLimit() === null);
+  kin.letGoAfterDrag();
+  return turned;
+};
+
+const offRoader = 'omr/8466-1 4 X 4 Off-Roader.mpd';
+it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts')).each([[0.02], [-0.02]])("the 8466's rear arm, let go after steps of %d radian, comes home", async (step) => {
+  const { mech, parts } = await loadModel(offRoader, true);
+  const kin = new Kinematics(mech, { lifted: true });
+  const places = () => parts.map((p, i) => new Vector3().setFromMatrixPosition(p.matrix).applyMatrix4(kin.poses[mech.bodyOf[i]]).applyMatrix4(kin.poses[0].clone().invert()));
+  const springs = mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
+  const out = () => Math.max(...springs.map((i) => Math.abs(kin.slideOffset(i) - mech.joints[i].spring!.rest)));
+  const start = places();
+  expect(Math.abs(drag(kin, mech.bodyOf[1057], step, 9))).toBeCloseTo(0.18, 3);
+  let was = out();
+  expect(was).toBeGreaterThan(8);
+  // Every step brings the springs nearer to rest: home, not to and fro.
+  for (let i = 0; i < 120 && kin.springTargets(1 / 30).length && kin.settleStep(1 / 30, () => kin.atLimit() === null) > 0; i++) {
+    expect(out()).toBeLessThan(was);
+    was = out();
+  }
+  expect(out()).toBeLessThan(0.011);
+  expect(kin.springsHomeKept).toBeGreaterThan(8);
+  expect(Math.max(...places().map((v, i) => v.distanceTo(start[i])))).toBeLessThan(0.1);
+}, 120_000);
+
+const unimog = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
+it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle arm p1146 goes in steps of 0.02 radian", async () => {
+  const { mech } = await loadModel(unimog, true);
+  const kin = new Kinematics(mech, { lifted: true });
+  expect(drag(kin, mech.bodyOf[1146], 0.02, 2)).toBeGreaterThan(0.035);
+}, 120_000);
