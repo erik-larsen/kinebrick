@@ -259,6 +259,9 @@ const QUIET_GAP = 1.5;
 // How far closing the loops must have moved a body the step left still, against the frame (LDU, or its axes'
 // parts), for them to be closed again with those bodies held (see closeQuietly).
 const QUIET_STIRRED = 1e-8;
+// How many times running closing again may be put back before it is tried less, and then how often.
+const QUIET_IDLE = 3;
+const QUIET_AGAIN = 8;
 const PLAY = 0.1;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
@@ -649,6 +652,7 @@ class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  quietIdle = 0; // how many times running closing the loops again was put back (see closeQuietly)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
@@ -5152,21 +5156,28 @@ export class Kinematics {
   // up to 0.002 LDU, so every shaft in the truck stood that far out of line with its holes. The winch's
   // own motion was then allowed or not by the last digits; where it wasn't, the truck rolled 1,585 LDU
   // for each radian of the winch instead, or the winch stopped (December 2026).
-  // Not where closing as usual stirred none of them (QUIET_STIRRED): the 42100 Excavator's bucket motor
-  // turns on play, with 262 of its 388 bodies still, and closing moved none by more than 6e-10 LDU; closing
-  // again took a quarter of each step's time.
+  // Not where closing as usual stirred none of them (QUIET_STIRRED) and turned no joint from where the step
+  // left it. Where it stirred none but turned some, closing again may still leave them nearer: the 42060
+  // Roadwork Crew's first control went 0.23 radian each way with it and 0.14 without. Where it stirred none
+  // and closing again was put back QUIET_IDLE times running in this drag, it is tried only each QUIET_AGAIN'th
+  // time: turning the 42100 Excavator's bucket motor on play it is nearly always put back, and took a quarter
+  // of each step's time.
   private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
-    if (!this.stirred(moved)) return gap;
+    const calm = !this.stirred(moved);
     const usual = this.snapshot();
     // How far closing has turned any joint from where the step left it.
     const strayed = () => this.jointAngles.reduce((most, a, k) => Math.max(most, Math.abs(a - moved.jointAngles[k])), 0);
     const most = strayed();
+    if (calm && most < 1e-9) return gap;
+    if (calm && this.drag.quietIdle >= QUIET_IDLE && ++this.drag.quietIdle % QUIET_AGAIN !== 0) return gap;
     this.restore(moved);
     this.closingQuietly = true;
     try {
       this.seatShafts();
       const quiet = this.closeLoopsHeld(keep);
-      if (quiet <= gap * QUIET_GAP && strayed() <= most + 1e-6 && this.withinPlay()) return quiet;
+      const taken = quiet <= gap * QUIET_GAP && strayed() <= most + 1e-6 && this.withinPlay();
+      if (calm) this.drag.quietIdle = taken ? 0 : this.drag.quietIdle + (this.drag.quietIdle < QUIET_IDLE ? 1 : 0);
+      if (taken) return quiet;
     } finally {
       this.closingQuietly = false;
     }
