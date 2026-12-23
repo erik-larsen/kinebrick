@@ -446,7 +446,7 @@ Each detail by the set it first appears in.
 
 - The front wheel rolls freely. (works)
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
 - The ship rolls on hidden wheels under its hull: a single wheel under the bow, a pair in the middle, and a pair on a bogie at the stern. (works)
 

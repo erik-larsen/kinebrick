@@ -4,7 +4,7 @@ The drive spins a propeller, rotor or fan: rolling the model, a knob, a motor or
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.
 
-Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 17 works, 8 partly.
+Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 18 works, 7 partly.
 
 ## By decade
 
@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 | fan | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 1 |
 | coaxial rotors | 2016, [42052 Heavy Lift Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42052-1) | 1 |
 | rear propeller | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
-| propellers | 2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) | 2 |
+| propellers | 2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) | 2 |
 | rotors | 2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1) | 1 |
 | fans | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
 
@@ -97,9 +97,9 @@ Each detail by the set it first appears in.
 - *rear propeller:* Turning the main rotor runs the three-cylinder engine behind the pilot: the rotor's mast turns the crankshaft through a pair of 12 tooth bevel gears, the three pistons pump up and down, and a 20 tooth gear on the crankshaft's back end turns the rear propeller's shaft through a 12 tooth gear, faster than the rotor. (works)
 - *rear propeller:* The rear propeller turns with the engine and the main rotor. (partly)
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
-- *main and tail rotors:* The helicopter's black gear under the rotor mast turns the main rotor, and through a pair of 12 tooth gears and a bevel gear pair a shaft back to the tail turns the tail rotor. (partly)
+- *main and tail rotors:* The helicopter's black gear under the rotor mast turns the main rotor, and through a pair of 12 tooth gears and a bevel gear pair a shaft back to the tail turns the tail rotor. (works)
 - *propellers:* The submarine's rear knob on top turns its two propellers: a bevel gear pair takes the knob's turn down to a 20 tooth gear, which turns a 12 tooth gear on each propeller shaft. (works)
 
 **2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
