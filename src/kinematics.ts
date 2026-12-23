@@ -228,10 +228,13 @@ function upright(axis: Vector3): boolean {
 // compares with the rest.
 const PLAY_RATE = 1;
 // A step on play moves only what it must: a body its motion moves less than this against the frame, as
-// a part of the fastest body's, is left still if that opens the loops no further (see playMotion).
-const PLAY_HAIR = 0.01;
-// How many times as far leaving them still may open the loops, but for 0.01 LDU for each radian.
-const QUIET_OPENS = 1.1;
+// a part of the fastest body's, is left still if that opens the loops no further (see playMotion). The
+// 9395's gear lever moved the rest of the truck by 1 to 2 parts in 10,000. A part geared far down moves
+// more: at 1 in 100, the 42052's cargo doors, behind their worm, were left still.
+const PLAY_HAIR = 5e-4;
+// How many times as far leaving them still may open the loops, but for QUIET_LEAST LDU for each radian.
+const QUIET_OPENS = 1.001;
+const QUIET_LEAST = 1e-4;
 // How much a body left still counts in closing loops that can't close, against the loops' own rows (see
 // closeQuietly), and how much further than the usual closing that may leave them.
 const QUIET_CLOSE = 1000;
@@ -5041,19 +5044,22 @@ export class Kinematics {
 
   // Where a step's loops can't close (`gap` LDU is left, taken up as play), they are closed again from
   // where the step left them (`moved`) with every body the step leaves still held still, and left so if
-  // that leaves them about as close, and within their play. Closed as usual, what can't close is shared out over the whole model:
+  // that leaves them about as close, within their play, and turns no joint further from where the step left it. Closed as usual, what can't close is shared out over the whole model:
   // the 9395 Pick-Up Tow Truck's gear lever turns only on play, and setting it moved 195 other bodies by
   // up to 0.002 LDU, so every shaft in the truck stood that far out of line with its holes. The winch's
   // own motion was then allowed or not by the last digits; where it wasn't, the truck rolled 1,585 LDU
   // for each radian of the winch instead, or the winch stopped (December 2026).
   private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
     const usual = this.snapshot();
+    // How far closing has turned any joint from where the step left it.
+    const strayed = () => this.jointAngles.reduce((most, a, k) => Math.max(most, Math.abs(a - moved.jointAngles[k])), 0);
+    const most = strayed();
     this.restore(moved);
     this.closingQuietly = true;
     try {
       this.seatShafts();
       const quiet = this.closeLoopsHeld(keep);
-      if (quiet <= gap * QUIET_GAP && this.withinPlay()) return quiet;
+      if (quiet <= gap * QUIET_GAP && strayed() <= most + 1e-6 && this.withinPlay()) return quiet;
     } finally {
       this.closingQuietly = false;
     }
@@ -5178,7 +5184,7 @@ export class Kinematics {
         }
         rows.push(row);
         gaps.push(0);
-        weights.push(1);
+        weights.push(this.closingQuietly ? QUIET_CLOSE : 1);
       }
       if (!one) for (const b of this.closingStill) {
         for (let k = 0; k < 6; k++) {
@@ -8641,7 +8647,7 @@ export class Kinematics {
       const quiet = orthonormalize(mixes(motions, nullSpace(dotsWith(rows, motions), motions.length)));
       const own = quiet.length ? least(quiet) : null;
       const opens = (m: number[]) => Math.hypot(...apply(m)) / Math.abs(rate(m));
-      if (own && opens(own) <= opens(shared) * QUIET_OPENS + 0.01) z = own;
+      if (own && opens(own) <= opens(shared) * QUIET_OPENS + QUIET_LEAST) z = own;
     }
     // With loopPlay, at any rate: how far the loops may open is the budgets' to say (see
     // withinPlay), a step at a time.
