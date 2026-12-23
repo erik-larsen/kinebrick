@@ -58,3 +58,14 @@ it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle ar
   const kin = new Kinematics(mech, { lifted: true });
   expect(drag(kin, mech.bodyOf[1146], 0.02, 2)).toBeGreaterThan(0.035);
 }, 120_000);
+
+it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle arm p1094, let go with its tyres left crosswise off the ground, comes home", async () => {
+  const { mech, kin: loaded } = await loadModel(unimog, true);
+  const kin = new Kinematics(mech, { lifted: false });
+  kin.scrub = loaded.scrub;
+  expect(drag(kin, mech.bodyOf[1094], 0.02, 1)).toBeCloseTo(0.02, 6);
+  expect(kin.standsOnItsTyres(1)).toBe(false);
+  for (let i = 0; i < 120 && kin.settleStep(1 / 30, () => kin.atLimit() === null) > 0; i++);
+  expect(kin.springsOut()).toBeLessThan(0.011);
+  expect(kin.standsOnItsTyres(0.05)).toBe(true);
+}, 120_000);

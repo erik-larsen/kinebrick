@@ -190,6 +190,8 @@ const WILD_RATE = 50;
 // How far a drag must have moved a spring's slide, in LDU, to count as moving it (see playPastJump): by the
 // drag's motion or only by closing the loops after its steps, as the 42122's shock absorbers were moved.
 const SPRUNG = 0.01;
+// How far off the ground a drag may leave a tyre, in LDU, for the springs' own way home still to be taken (see settleStep).
+const TYRES_DOWN = 0.05;
 // How far from level a hinge may lie (its axis along the upright, 1 being upright) for a body with tyres on
 // it to count as rocking, not steering (see findSteeringBodies).
 const ROCKS_LEVEL = 0.5;
@@ -6364,8 +6366,11 @@ export class Kinematics {
     }
     // Before their own way where the drag left its loops open: an exact motion found there holds only for
     // loops that are closed. The 8466 4 X 4 Off-Roader's rear arm p1057, on the ground, let go with its loops 0.33
-    // LDU open: the other springs crept home by such motions, its own stayed 12.65 LDU out.
-    if (this.trail?.homing || (this.trail && this.loopOpening().most > DEAD_POINT_GAP)) {
+    // LDU open: the other springs crept home by such motions, its own stayed 12.65 LDU out. Nor does one put back
+    // tyres the drag left off the ground: the 8110 Unimog's axle arm p1094, one step of it, leaves two 1.76 LDU up
+    // and two as far down, crosswise, which setting the truck down whole can't mend (see settleFrame), and its
+    // springs stayed 0.90 LDU out.
+    if (this.trail?.homing || (this.trail && (this.loopOpening().most > DEAD_POINT_GAP || !this.standsOnItsTyres(TYRES_DOWN)))) {
       const back = this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
       if (back > 0) return back;
     }
