@@ -60,7 +60,17 @@
           "p211 4519",
           "p223 4519"
         ],
-        "note": "Only in a gear with D or R selected; in N the engine stands still. p2606 and p2608 are the left wheels, p2613 and p2611 the right."
+        "note": "Only in a gear with D or R selected; in N the engine stands still. The model is built in N and between HI and LO (the rings p330 and p331 stand midway between their two click places). Drive goes through the HI-LO shaft and Reverse goes past it, so the first steps put the HI-LO lever p368 in a range and then the D-N-R lever p377 in D. p2606 and p2608 are the left wheels, p2613 and p2611 the right.",
+        "first": [
+          {
+            "control": "p368 6641",
+            "by": 0.4
+          },
+          {
+            "control": "p377 6641",
+            "by": 0.4
+          }
+        ]
       },
       {
         "does": "Open differentials in the front and rear axles and a centre differential between them let every wheel turn at its own speed: with the engine held, turning one front wheel turns the other the opposite way.",
@@ -206,13 +216,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 171,
+    "date": "2026-12-22",
+    "seconds": 149,
     "counts": {
-      "works": 11,
-      "partly": 2,
+      "works": 12,
+      "partly": 1,
       "skipped": 2
     },
     "loose": [
@@ -235,7 +245,14 @@
     "errata": {
       "applied": [
         "front-driver-at-z-minus-177-on-its-hub-axis",
-        "front-driver-at-z-plus-177-on-its-hub-axis"
+        "front-driver-at-z-plus-177-on-its-hub-axis",
+        "forward-ring-extension-against-its-gear",
+        "rear-hub-at-x-plus-203-as-at-the-front",
+        "rear-hub-at-x-minus-203-as-at-the-front",
+        "rear-rim-at-x-plus-203-with-its-hub",
+        "rear-tyre-at-x-plus-203-with-its-hub",
+        "rear-tyre-at-x-minus-203-with-its-hub",
+        "rear-rim-at-x-minus-203-with-its-hub"
       ],
       "refused": []
     },
@@ -264,11 +281,11 @@
             ],
             "p509 42110 - 23801": [
               0,
-              5.91e-14
+              5.68e-14
             ],
             "p516 42110 - 23801": [
               0,
-              4.74e-14
+              5.68e-14
             ]
           }
         ],
@@ -296,7 +313,7 @@
             ]
           ]
         ],
-        "seconds": 26.7
+        "seconds": 15.8
       },
       {
         "result": "works",
@@ -338,35 +355,35 @@
             ]
           ]
         ],
-        "seconds": 24.6
+        "seconds": 14.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p242 3708",
-          "p211 4519",
-          "p223 4519"
-        ],
         "rates": [
           {
             "p242 3708": [
-              0,
-              3.26e-29
+              2.33,
+              8.32e-13
             ],
             "p211 4519": [
               0,
-              4.05e-9
+              13.3
             ],
             "p223 4519": [
-              2.81e-8,
-              2.25e-7
+              0,
+              6.67
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p242 3708": 2.33
           }
         ],
         "back": [
@@ -393,12 +410,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p242 3708",
-        "seconds": 32.8
+        "seconds": 26.8
       },
       {
         "result": "works",
@@ -416,11 +428,11 @@
             ],
             "p38 62821": [
               0.492,
-              4.07e-13
+              6.55e-13
             ],
             "p242 3708": [
               0,
-              5.78e-45
+              7.88e-46
             ]
           }
         ],
@@ -448,7 +460,7 @@
             ]
           ]
         ],
-        "seconds": 7.8
+        "seconds": 7.5
       },
       {
         "result": "partly",
@@ -534,7 +546,7 @@
               0.19
             ]
           ],
-          "seconds": 3.3
+          "seconds": 2.5
         }
       },
       {
@@ -601,7 +613,7 @@
             0.5
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -667,7 +679,7 @@
             0.5
           ]
         ],
-        "seconds": 2.6
+        "seconds": 3
       },
       {
         "result": "works",
@@ -709,7 +721,7 @@
             ]
           ]
         ],
-        "seconds": 6.1
+        "seconds": 6.3
       },
       {
         "result": "skipped",
@@ -830,7 +842,7 @@
             "for": "p1902 64782"
           }
         ],
-        "seconds": 35.3
+        "seconds": 40.7
       },
       {
         "result": "works",
@@ -883,21 +895,21 @@
             0
           ]
         ],
-        "seconds": 2.2
+        "seconds": 2.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.2,
+            0.5,
             -0.1
           ]
         ],
         "rates": [
           {
             "p1504 32065": [
-              0,
-              40
+              0.18,
+              38.4
             ]
           }
         ],
@@ -940,8 +952,8 @@
             1,
             1480,
             1507,
-            0.2,
-            0.2
+            0.3,
+            0.5
           ],
           [
             0,
@@ -952,7 +964,7 @@
             0.1
           ]
         ],
-        "seconds": 2.8
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -1024,7 +1036,7 @@
             "for": "p2586 32739"
           }
         ],
-        "seconds": 9.6
+        "seconds": 9.3
       },
       {
         "result": "works",
@@ -1088,20 +1100,20 @@
             "for": "p2473 11212"
           }
         ],
-        "seconds": 10
+        "seconds": 9.9
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 3262,
+    "peak": 3524,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "f6e0e512d86ab4bdecef904b80d1268aec0639ae21e155cdb8736a24b86792d4",
       "plan": "one",
-      "readings": "0254bf6f8bdbc65831d39c7e4aaef7359f084ef989f88eb2b8200d2536d53356"
+      "readings": "9bd9c0e82517d91da9ea85ebd9d0eef10131dae4b29b9bde4ba52f74557c91d2"
     }
   }
 }

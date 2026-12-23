@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 73 works, 27 partly, 21 no, 2 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 127 functions. Kinebrick: 81 works, 21 partly, 19 no, 2 skipped, 4 not checked.
 
 ## By decade
 
@@ -54,7 +54,7 @@ Each detail by the set it first appears in.
 | tailgate | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 3 |
 | unloading auger | 2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1) | 1 |
 | hitch | 2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1) | 2 |
-| drawbar | 2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1) | 1 |
+| drawbar | 2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) | 1 |
 | doors | 2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1) | 12 |
 | stabiliser legs | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 1 |
 | tedder arms | 2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1) | 1 |
@@ -172,13 +172,13 @@ Each detail by the set it first appears in.
 - *shell:* The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor. (partly)
 - *head:* The head on the front end of the shell, with its red-tipped sensors, folds down against the body. (works)
 - *arms:* Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim. (partly)
-- *elbows:* Each twin blaster bends at the elbow of its arm. (partly)
+- *elbows:* Each twin blaster bends at the elbow of its arm. (works)
 - *front legs:* The two front legs fold back under the body for rolling and swing down to stand on. (partly)
 - *back leg:* The single back leg swings up over the back to close the wheel, and down again to stand on. (partly)
 
 **2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1)**
 
-- *gull-wing doors:* The two doors swing up and out like gull wings: each is a black frame running from the roof edge down to the front fender, with green panels, hinged at the roof. (works)
+- *gull-wing doors:* The two doors swing up and out like gull wings: each is a black frame running from the roof edge down to the front fender, with green panels, hinged at the roof. (partly)
 
 **2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid)**
 
@@ -187,11 +187,11 @@ Each detail by the set it first appears in.
 
 **2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
 
-- *hitch lever:* The red knob low at the front, under the bonnet, raises and lowers the tedder: it's the front end of a long lever of two thin beams that runs under the tractor and pivots on the rear axle, so pushing the knob down lifts the hitch and the tedder behind. (partly)
+- *hitch lever:* The red knob low at the front, under the bonnet, raises and lowers the tedder: it's the front end of a long lever of two thin beams that runs under the tractor and pivots on the rear axle, so pushing the knob down lifts the hitch and the tedder behind. (works)
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
-- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (partly)
+- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (works)
 - *wheel-lift arm:* The wheel-lift arm hinges at the back of the deck, so it swings up and down as the cylinder works it, carrying the grey wheel forks. (works)
 - *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 - *locker doors:* The two side lockers behind the cab open: each door, with a handle, hinges up at its top edge. (no)
@@ -214,7 +214,7 @@ Each detail by the set it first appears in.
 - *unloading auger:* The white unloading auger swings out from the grain tank to the side and back in along the body. (partly)
 - *hitch:* For road travel the header comes off the front and is hitched behind the combine, where it rolls on its two small wheels at one end. (not checked)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - *drawbar:* The trailer's drawbar is hitched behind the tractor and swivels on its pin, so the trailer follows round bends. (not checked)
 
@@ -303,7 +303,7 @@ Each detail by the set it first appears in.
 **2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1)**
 
 - *legs:* The crane's two legs fold down from its base to stand on the ground, and lock there. (works)
-- *bonnet:* The bonnet tips up, giving access to the battery box. (partly)
+- *bonnet:* The bonnet tips up, giving access to the battery box. (works)
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
@@ -317,7 +317,7 @@ Each detail by the set it first appears in.
 
 **2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1)**
 
-- *semi-trailer coupling:* The semi-trailer turns on its coupling behind the cab as the truck steers. (partly)
+- *semi-trailer coupling:* The semi-trailer turns on its coupling behind the cab as the truck steers. (works)
 - *spreader:* The spreader turns on the boom's tip to line up with a container. (works)
 
 **2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
@@ -326,7 +326,7 @@ Each detail by the set it first appears in.
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (partly)
+- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (works)
 
 **2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1)**
 
@@ -350,7 +350,7 @@ Each detail by the set it first appears in.
 
 **2018, [42077 Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42077-1)**
 
-- *bonnet:* The bonnet lifts up at its back edge, hinged at the front. (partly)
+- *bonnet:* The bonnet lifts up at its front edge, hinged at the windscreen, with the nose flap folding on its front edge. (works)
 - *doors:* The two doors swing open. (partly)
 - *rear body:* The rear of the body, with the rear roof, rear wings and spoiler, tilts up from the back to show the engine and rear suspension; the engine and rear axle stay on the chassis. (works)
 
@@ -359,7 +359,7 @@ Each detail by the set it first appears in.
 - *bonnet:* The bonnet, with the grille, headlights and front wings, tips forward to show the engine. (partly)
 - *doors:* The cab doors swing open. (works)
 - *king pin:* The trailer swings on its king pin behind the tractor. (works)
-- *container doors:* The container's two end doors swing open, each once its lock bar is lifted. (partly)
+- *container doors:* The container's two end doors swing open, each once its lock bar is lifted: about 12 degrees on the trailer, where the front crane stands before them; wide with the container set down. (works)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
@@ -381,7 +381,7 @@ Each detail by the set it first appears in.
 
 **2019, [42095 Remote-Controlled Stunt Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42095-1)**
 
-- *top:* The blue top hinges forward on pins at its front to reach the battery box: unplug the two flexible hoses, pull out the pin that holds it down, and tip it up and over. (no)
+- *top:* The blue top hinges forward to reach the battery box: take off the two flexible hoses, pull out the two pins that hold it down, and tip it up and over. (partly)
 
 **2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
 
@@ -433,7 +433,7 @@ Each detail by the set it first appears in.
 
 **2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
 
-- *hood:* The black hood over the hub tilts forward once the long axle pin at the front bumper is pulled out, giving access to the hub's batteries. (no)
+- *hood:* The black hood over the hub lifts up at the windscreen once the long axle at the front bumper is pulled out and the grille is tipped forward, giving access to the hub's batteries. (works)
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 

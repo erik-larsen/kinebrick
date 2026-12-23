@@ -32,6 +32,7 @@ import { holdRows, holds } from './constraints/holds.ts';
 import { joints } from './constraints/joints.ts';
 import { loops } from './constraints/loops.ts';
 import { rails } from './constraints/rails.ts';
+import { caught } from './constraints/caught.ts';
 import { rests, restingOn } from './constraints/rests.ts';
 import { screws } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
@@ -40,13 +41,14 @@ import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
-import { hangingJoints, loneJoints } from './lone.ts';
+import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere } from './givesWay.ts';
+import { hangingJoints, loneJoints, tieGraph } from './lone.ts';
 // The inference (src/inference/racks.ts and rests.ts) imports these from here.
 export { acrossDirections, nullSpace };
 
 // Each kind of connection's equations (see src/constraints/), in the order they're written: the
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
-const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, tyres, rails, loops, strings];
+const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, caught, tyres, rails, loops, strings];
 
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
@@ -536,6 +538,7 @@ export interface KinematicsState {
   // valves' levers stand, and a lever's place is in jointAngles. Absent, a restore leaves them as
   // they are.
   airHeld?: [number, number][];
+  aside?: Aside; // the parts that gave way (see mayStand); absent, none
 }
 
 // For each tyre on the ground, a row for how fast it scrubs sideways, and one for how fast it
@@ -1954,7 +1957,7 @@ export class Kinematics {
   }
 
   // Rebuilds every body's pose from the root poses and joint angles.
-  private updatePoses() {
+  updatePoses() {
     this.basis = null;
     this.basisClose = null;
     this.basisSmall = null;
@@ -2395,21 +2398,33 @@ export class Kinematics {
       const offset = this.slideOffset(j);
       if ((offset < range[0] - LIMIT_TOLERANCE || offset > range[1] + LIMIT_TOLERANCE) && !this.noFurther(j)) return sliding;
     }
-    // A gear on a rack (or on a row of racks): where it touches must be within the teeth of
-    // one of them.
-    const rackMeshes = this.mech.meshes.filter((m) => m.kind === 'rack');
-    for (const gearIndex of new Set(rackMeshes.map((m) => m.gearA))) {
-      let nearest: [number, number] | null = null;
-      let onTeeth = false;
-      for (const mesh of rackMeshes.filter((m) => m.gearA === gearIndex)) {
-        const contact = meshContact(this, mesh)!;
-        const rack = contact.b;
-        const middle = rack.center.clone().applyMatrix4(this.poses[rack.body]);
-        const along = Math.abs(new Vector3().subVectors(contact.pitchPoint, middle).dot(contact.across));
-        if (along <= rack.length / 2 + 1e-9) onTeeth = true;
-        nearest = nearest ?? [contact.a.part, rack.part];
-      }
-      if (!onTeeth && nearest) return nearest;
+    // A gear on a rack (or on a row of racks): where it touches must be within the teeth of one of
+    // them. But a rack goes on while any gear is still on the teeth of its body: the 8466 4x4
+    // Off-Roader's steering rack has four gears side by side, the outer two 70 LDU either side of the
+    // middle of its 144 LDU of teeth, and those two stopped it after 2 LDU each way.
+    const nearest = new Map<number, { parts: [number, number]; racks: number[]; onTeeth: boolean }>(); // by gear
+    const engaged = new Set<number>(); // the bodies with a gear on their teeth
+    for (const mesh of this.mech.meshes) {
+      if (mesh.kind !== 'rack') continue;
+      const contact = meshContact(this, mesh)!;
+      const rack = contact.b;
+      const middle = rack.center.clone().applyMatrix4(this.poses[rack.body]);
+      const along = Math.abs(new Vector3().subVectors(contact.pitchPoint, middle).dot(contact.across));
+      const g = nearest.get(mesh.gearA) ?? { parts: [contact.a.part, rack.part], racks: [], onTeeth: false };
+      nearest.set(mesh.gearA, g);
+      g.racks.push(rack.body);
+      if (along > rack.length / 2 + 1e-9) continue;
+      g.onTeeth = true;
+      engaged.add(rack.body);
+    }
+    for (const g of nearest.values()) if (!g.onTeeth && !g.racks.some((r) => engaged.has(r))) return g.parts;
+    // An arm's end caught between two walls that has gone past the end of one: it no longer pushes them.
+    for (const { arm, rods, parts, walls, at, ends } of this.mech.caught ?? []) {
+      const past = rods.findIndex((rod) => {
+        const gone = at.clone().applyMatrix4(this.poses[arm]).applyMatrix4(this.poses[rod].clone().invert()).sub(at);
+        return ends.some(({ dir, from, to }) => gone.dot(dir) < from - LIMIT_TOLERANCE || gone.dot(dir) > to + LIMIT_TOLERANCE);
+      });
+      if (past >= 0) return [parts[0], walls[past]];
     }
     return null;
   }
@@ -2985,6 +3000,7 @@ export class Kinematics {
     for (const g of mech.gears) tied.add(g.body);
     for (const c of mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
     for (const r of mech.rests ?? []) tied.add(r.body);
+    for (const c of mech.caught ?? []) for (const b of [c.arm, ...c.rods]) tied.add(b);
     for (const t of mech.treads) tied.add(t.body);
     const next = new Map<number, number[]>();
     mech.joints.forEach((j, k) => {
@@ -3074,6 +3090,7 @@ export class Kinematics {
     for (const g of this.mech.gears) tied.add(g.body);
     for (const c of this.mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
     for (const r of this.mech.rests ?? []) tied.add(r.body);
+    for (const c of this.mech.caught ?? []) for (const b of [c.arm, ...c.rods]) tied.add(b);
     const treads = new Set(this.mech.treads.map((tr) => tr.body));
     const next = new Map<number, [number, number][]>();
     this.mech.joints.forEach((j, k) => {
@@ -3852,6 +3869,7 @@ export class Kinematics {
     for (const s of mech.strings ?? []) tie([...[s.drum, ...s.pulleys].flatMap((w) => (w ? [w.body, w.mount] : [])), ...(s.start ? [s.start.body] : []), s.end.body, ...(s.hook ? [s.hook.body] : [])]);
     for (const screw of mech.screws ?? []) tie([screw.input, screw.piston]);
     for (const rest of mech.rests ?? []) tie([rest.body, ...rest.on.map((o) => o.body)]);
+    for (const { arm, rods } of mech.caught ?? []) tie([arm, ...rods]);
     const reached = new Set<number>([grabbed, ...this.drag.together, ...this.contactTreads.map((i) => mech.treads[i].body)]);
     const queue = [...reached];
     while (queue.length) {
@@ -3891,6 +3909,7 @@ export class Kinematics {
     for (const { shafts } of this.couplings) ties.push(shafts.flatMap((sh) => [sh.body, sh.mount]));
     for (const screw of this.mech.screws ?? []) ties.push([screw.input, screw.piston]);
     for (const rest of this.mech.rests ?? []) ties.push([rest.body, ...rest.on.map((c) => c.body)]);
+    for (const { arm, rods } of this.mech.caught ?? []) ties.push([arm, ...rods]);
     for (const loop of this.mech.loops ?? []) ties.push([...loop.wheels.flatMap((w) => [w.body, w.mount]), ...(loop.hooks ?? []).map((h) => this.mech.joints[h.joint].bodyB)]);
     for (const st of this.mech.strings ?? []) {
       const wheels = [...(st.drum ? [st.drum] : []), ...st.pulleys];
@@ -5956,10 +5975,10 @@ export class Kinematics {
   // unread friction pins (weightFriction) turns, as a friction pin's purpose in a model is to hold a
   // part against its weight. (A spring may turn one: see settleStep.) How far the centre of weight
   // came down (LDU); 0 where it can't: at its lowest place, on a stop, or held.
-  // Worked with the drag going on put aside (see aside): what a drag holds, a hanging part on what
+  // Worked with the drag going on put aside (see withDragAside): what a drag holds, a hanging part on what
   // carries it among it, holds for the drag's own steps, not against a weight.
   weightStep(allowed?: () => boolean): number {
-    return this.weights.size === 0 ? 0 : this.aside(() => this.weightStepAlone(allowed));
+    return this.weights.size === 0 ? 0 : this.withDragAside(() => this.weightStepAlone(allowed));
   }
 
   // Steps of weight until the hanging parts are at rest (see WEIGHT_REST), at most `most`: how many
@@ -5982,7 +6001,7 @@ export class Kinematics {
   // Works something out with the drag going on put aside: its holds, its working set and what its
   // last step found, all put back after. The motion kept for the drag's next step is dropped, as
   // where the model stands has changed.
-  private aside<T>(work: () => T): T {
+  private withDragAside<T>(work: () => T): T {
     const { drag, ws, settleKeys, moving } = this;
     const found = this.stepState();
     this.drag = new Drag();
@@ -6386,6 +6405,29 @@ export class Kinematics {
   // How many times the free-parts rule's holds have given way where `allowed` stopped a turn, and the
   // turn then went on (see turnJointGivingWay): a stop the turn got past, which the check doesn't note.
   stopsGivenWay = 0;
+  // The two parts that the last `allowed` found meeting, or null: set by whoever tests the collisions (the
+  // viewer, the function check). Without it nothing gives way (see mayStand).
+  met: (() => [number, number] | null) | null = null;
+  // The parts that gave way where something met them, and how far aside they stand now.
+  aside: Aside = NONE_ASIDE;
+  noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)
+  stood: number[] | null = null; // the joints' angles where the model last stood, before the step under way
+  private hangingKept: Map<number, number> | null = null;
+  // The bodies that only hang: on one revolute joint that turns freely (not stiff, no places it clicks
+  // into), and tied to nothing else (see tieGraph). Each with that joint.
+  hangingParts(): Map<number, number> {
+    if (this.hangingKept) return this.hangingKept;
+    const { from, to, jointOf } = tieGraph(this.mech, this.frames, this.mech.treads.map((t) => t.body));
+    const ties = this.mech.bodies.map(() => 0);
+    for (const b of [...from, ...to]) if (b < ties.length) ties[b]++;
+    const out = new Map<number, number>();
+    this.mech.joints.forEach((j, k) => {
+      const free = j.kind === 'revolute' && !j.stiff && !j.turnPlaces && jointOf.includes(k);
+      const body = this.parentLink(j.bodyB)?.joint === k ? j.bodyB : this.parentLink(j.bodyA)?.joint === k ? j.bodyA : -1;
+      if (free && body > 0 && ties[body] === 1) out.set(body, k);
+    });
+    return (this.hangingKept = out);
+  }
   // How many times the free-parts rule has taken a drag again from where it began (see takeAgainOnce).
   retakes = 0;
   // Told each time the model is put back where it was (see restore): a step undone (halved, wild ahead,
@@ -6416,7 +6458,14 @@ export class Kinematics {
   // the truck at a dead point.)
   private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
-    const asked = allowed ? () => (allowed() ? true : ((refused = true), false)) : undefined;
+    let hangingMet = false;
+    const from = this.jointAngles[joint];
+    const refuse = () => {
+      refused = true;
+      hangingMet ||= meetsHanging(this);
+      return false;
+    };
+    const asked = allowed ? () => mayStand(this, allowed, joint, from, false) || refuse() : undefined;
     let turned = this.turnJointGuarded(joint, angle, asked, maxStep);
     // The steering bodies a roll holds (see steeringHeldInRoll) give way where they block, and not
     // because `allowed` said no: let go for the rest of the drag, and the rest of the turn taken
@@ -6531,6 +6580,12 @@ export class Kinematics {
       if (stopped) this.stopsGivenWay++;
     }
     this.takeAgainLoosened(joint, asked, maxStep);
+    // Still stopped by what it meets: what only hangs gives way there (see mayStand).
+    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
+      const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
+      if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [Math.sign(angle)]);
+      turned += more;
+    }
     return turned;
   }
 
@@ -7534,7 +7589,7 @@ export class Kinematics {
   snapshot(): KinematicsState {
     const roots = new Map<number, Matrix4>();
     for (const [root, pose] of this.rootPoses) roots.set(root, pose.clone());
-    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld] };
+    const state = { roots, jointAngles: this.jointAngles.slice(), treadTravel: this.treadTravel.slice(), treadScrub: this.treadScrub.slice(), airHeld: [...this.airHeld], aside: this.aside };
     Kinematics.madeBy.set(state, this);
     return state;
   }
@@ -7571,6 +7626,8 @@ export class Kinematics {
     this.treadTravel = state.treadTravel.slice();
     this.treadScrub = state.treadScrub.slice();
     if (state.airHeld) this.airHeld = new Map(state.airHeld);
+    this.aside = state.aside ?? NONE_ASIDE;
+    this.stood = state.jointAngles;
     this.updatePoses();
     this.onRestore?.();
   }

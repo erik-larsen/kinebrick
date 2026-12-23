@@ -180,7 +180,25 @@ export function findWheel(point: PathPoint, index: number, parts: PlacedPart[], 
   // 428): swapped, the 8074 crane's last pulley went from its boom (b33) to a link pinned to it
   // (b34), and its string drove the linkage. A true rule for a string over a pin waits for the
   // strings' own work (decision 345).
-  if (!forString && (steps[wheel.mount] ?? Infinity) > (steps[wheel.body] ?? Infinity)) [wheel.body, wheel.mount] = [wheel.mount, wheel.body];
+  if (!forString && (steps[wheel.mount] ?? Infinity) > (steps[wheel.body] ?? Infinity)) {
+    [wheel.body, wheel.mount] = [wheel.mount, wheel.body];
+    // More than one wheel may turn on that axle or beam along this line: the one nearest the circle's
+    // middle is this track's. The 42065 RC Tracked Racer's idlers turn left and right on one line in the
+    // frame, whose beam is nearest each middle: both tracks had the left ones as their wheels.
+    let nearest = Infinity;
+    joints.forEach((joint, j) => {
+      if (joint.kind !== 'revolute' || (joint.bodyA !== wheel.mount && joint.bodyB !== wheel.mount)) return;
+      const body = joint.bodyA === wheel.mount ? joint.bodyB : joint.bodyA;
+      const d = new Vector3().subVectors(joint.to, joint.from).normalize();
+      if (Math.abs(Math.abs(d.dot(point.axis)) - 1) > 0.01 || (steps[body] ?? Infinity) <= (steps[wheel.mount] ?? Infinity)) return;
+      const off = new Vector3().subVectors(point.center, joint.from);
+      const along = off.dot(d);
+      if (off.addScaledVector(d, -along).length() > reach) return;
+      // How far the middle is from the stretch the two turn on together.
+      const away = Math.max(0, -along, along - joint.to.distanceTo(joint.from));
+      if (away < nearest - 1e-6) [nearest, wheel.joint, wheel.body] = [away, j, body];
+    });
+  }
   return wheel;
 }
 

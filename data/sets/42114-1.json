@@ -130,7 +130,7 @@
         ]
       },
       {
-        "does": "The black hood over the hub tilts forward once the long axle pin at the front bumper is pulled out, giving access to the hub's batteries.",
+        "does": "The black hood over the hub lifts up at the windscreen once the long axle at the front bumper is pulled out and the grille is tipped forward, giving access to the hub's batteries.",
         "mechanisms": [
           "hinge: hood",
           "catch: pin"
@@ -138,9 +138,20 @@
         "source": "book: page 438 (bottom, 1 and 2)",
         "control": "p2928 64782",
         "moves": [
-          "p2766 32525"
+          "p2928 64782"
         ],
-        "note": "which side the hood hinges on is read from the page 438 picture and the model's bonnet hinge axles p2926 and p2927; the owner should check"
+        "note": "Page 438: picture 1 pulls the axle p2956 with its two half bushes out of the bumper; in picture 2 the grille has tipped forward and down and the hood stands up at the windscreen. The first steps do the two. The hood's side pieces (p2766 and its body) hang on the hood's hinge axle as a body of their own: in the picture they are up as well, and the check does not show them rising.",
+        "first": [
+          {
+            "control": "p2956 32073",
+            "by": -80,
+            "slide": true
+          },
+          {
+            "control": "p2650 24119",
+            "by": 1.2
+          }
+        ]
       }
     ],
     "questions": [

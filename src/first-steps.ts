@@ -9,10 +9,10 @@
 
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
-import { endOfSlide } from './slide.ts';
+import { endOfSlide, letGoOwnSlides, staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
-// (setup.slideOnAxle), then a drag along it, which pushes its slide joint, `by` LDU along the
+// (setup.slideOnAxle; a list's step may pull a pin too, which Shift does not), then a drag along it, which pushes its slide joint, `by` LDU along the
 // part's own axis that runs along the slide (as the check's slidePart), a step at a time with the
 // viewer's collision stop; the drag's end reads the model where it now is (afterSlide). How far it
 // went, or null if it can't slide.
@@ -24,7 +24,7 @@ export function slideFirst(k: any, part: number, by: number): number | null {
 // the end of its slide, where the part is out of its hole (the 42114's axle p2956, asked 80, goes 40),
 // and not on something in its way.
 export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, { went: number; atEnd: boolean } | null> {
-  if (!k.setup.slideOnAxle?.(part)) return null;
+  if (!k.setup.slideOnAxle?.(part, true)) return null;
   // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree
   // (the 42078's lock bar's closes a loop, and the body has no parent link). A user's drag of such
   // a part pushes it (the viewer's push: pushStep), as here.
@@ -40,6 +40,9 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   const dir = axis.clone().multiplyScalar(Math.sign(own[kAxis].dot(axis)) * Math.sign(by));
   const start = new V().setFromMatrixPosition(m);
   const grab = start.clone().applyMatrix4(k.kin.poses[body].clone().invert());
+  // Its own slide is held where it stands as friction holds it: let go for the push, as in the check, or
+  // what else can go goes first (the 42082's superstructure slewed 4 degrees, its gate's knob stayed).
+  const putBack = letGoOwnSlides(k.mech, body);
   const directions = k.pointDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
@@ -56,6 +59,7 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
     }
   } finally {
     k.kin.letGoAfterDrag();
+    putBack();
   }
   k.setup.onDragEnded();
   return { went: moved, atEnd };
@@ -65,10 +69,26 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
 // the one it moves with (see Kinematics.whole).
 const bodyAt = (k: any, part: number): number => k.kin.whole(k.mech.bodyOf[part]);
 
-// A part slid on the body of one of the function's controls is read where it now is and no
-// longer asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
+// A part slid that is to stay where it now stands, no longer asked to slide (see staysWhereSlid), as in
+// the check.
 export function keepIfOnControl(k: any, part: number, controls: number[]) {
-  if (controls.some((c) => bodyAt(k, c) === bodyAt(k, part))) k.setup.keepSlidHere(part);
+  if (staysWhereSlid(k.mech, part, controls)) k.setup.keepSlidHere(part);
+}
+
+// A row's held parts, frozen again just before its motor starts (`start`), and what `start` gives.
+// They are frozen as the row is prepared, but a frozen body belongs to the solver it was frozen in:
+// where friction pins are freed after that, or a first step slides a part, the mechanism is worked
+// out afresh and nothing in it is frozen. The 8273's function 5 (its knob p187 held) slewed the
+// crane instead of lifting the arm, and the 8012's function 3 did not move. By part, since the
+// bodies are numbered afresh too. `frozen` is the card's own list of what it froze, to let go later.
+export function startHeld<T>(k: any, held: number[], frozen: number[], start: () => T): T {
+  for (const part of held) {
+    const body = bodyAt(k, part);
+    if (k.kin.isFrozen(body)) continue;
+    k.kin.toggleFreeze(body);
+    if (!frozen.includes(part)) frozen.push(part);
+  }
+  return start();
 }
 
 // Whether a control has no joint of its own as read and is not a driving ring: friction pins hold

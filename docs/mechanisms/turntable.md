@@ -4,7 +4,7 @@ A part slews round on a turntable or an upright pivot, geared or by hand. (Movin
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The cab slews round on its turntable, carrying the boom with it.
 
-Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 28 works, 10 partly, 1 no.
+Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 32 works, 6 partly, 1 no.
 
 ## By decade
 
@@ -58,7 +58,7 @@ Each detail by the set it first appears in.
 
 **1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
 
-- *crane:* The round yellow knob high on the tower's side slews the crane: its 6-long axle turns a 14-tooth bevel gear, which turns a vertical 4-long axle whose 8-tooth gear runs round the turntable's teeth, so the whole cab, counter-jib and jib turn on top of the tower. (partly)
+- *crane:* The round yellow knob high on the tower's side slews the crane: its 6-long axle turns a 14-tooth bevel gear, which turns a vertical 4-long axle whose 8-tooth gear runs round the turntable's teeth, so the whole cab, counter-jib and jib turn on top of the tower. (works)
 
 **1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
 
@@ -90,7 +90,7 @@ Each detail by the set it first appears in.
 
 **2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
 
-- *crane:* The black gear at the back of the trailer slews the crane: a long axle under the trailer bed carries its turn forward to a bevel gear, which turns a 20-tooth bevel gear on an upright axle, whose 8-tooth gear drives the turntable under the crane. (partly)
+- *crane:* The black gear at the back of the trailer slews the crane: a long axle under the trailer bed carries its turn forward to a bevel gear, which turns a 20-tooth bevel gear on an upright axle, whose 8-tooth gear drives the turntable under the crane. (works)
 
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 
@@ -132,12 +132,12 @@ Each detail by the set it first appears in.
 
 **2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
 
-- *upper works:* With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (partly)
+- *upper works:* With the middle knob back, the right knob, pushed forward or back, slews the whole upper works round on the crawler base one way or the other, while the wheel and belts keep running: two worms turn on a big ring gear made of four quarters on the base. (works)
 - *discharge belt:* With the red lever at the back of the upper works in the middle (N), the black gear behind it, used as a knob, swings the discharge belt round on its own turntable, so it can be aimed over the mine truck: its shaft runs forward through two universal joints and bevel gears to a 12 tooth gear on the turntable. (works)
 
 **2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
 
-- *crane:* Knob B, the right of the two black gears on the bridge roof, slews the crane round on its turntable: its shaft runs down through a universal joint and bevel gears to three 16 tooth gears under the deck and a shaft back to the crane, where a 12 tooth gear turns the turntable. (partly)
+- *crane:* Knob B, the right of the two black gears on the bridge roof, slews the crane round on its turntable: its shaft runs down through a universal joint and bevel gears to a shaft under the deck, back to the crane, where a 12 tooth gear turns the turntable. (works)
 
 **2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
 

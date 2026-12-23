@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 146 works, 4 partly, 2 skipped, 1 not checked.
+Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 147 works, 3 partly, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -166,11 +166,11 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own axle pin; there's no drive. (works)
 
-**1992, [8828 Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8828-1)**
+**1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**
 
 - The four wheels roll freely; nothing drives them. The front wheels are on fixed pins, the rear wheels on the steering arms. (works)
 
-**1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
+**1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
 
 - The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering. (works)
 
@@ -270,12 +270,12 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; only the front pair drives anything. (works)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - The front wheels roll freely. (works)
 - The trailer's four wheels roll freely. (works)
 
-**2009, [8256 Super Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8256-1)**
+**2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
 
 - The wheels roll freely: the two rear wheels together on their 7-long axle, the two front wheels each on its own axle pin in its steering arm. (works)
 
@@ -353,7 +353,7 @@ Each detail by the set it first appears in.
 
 **2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
 
-- The two small front wheels roll freely on their axle. (partly)
+- The two small front wheels roll freely on their axle. (works)
 
 **2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike)**
 
@@ -388,7 +388,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely on their own 12-long axle; there's no steering. (works)
 
-**2016, [42048 Race Kart](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42048-1)**
+**2016, [42048 Race Kart](https://erik-larsen.github.io/kinebrick/?model=42048-1%20Race%20Kart)**
 
 - The four wheels roll; the rear wheels share one axle (made of two 7-long axles joined by the driving ring's joiner), and the front wheels turn on their hubs. (works)
 
@@ -492,7 +492,7 @@ Each detail by the set it first appears in.
 - The front wheels roll freely; they aren't driven. (works)
 - The trailer's four wheels roll freely. (works)
 
-**2018, [42079 Heavy Duty Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42079-1)**
+**2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift)**
 
 - The rear wheels roll freely; they aren't driven. (works)
 

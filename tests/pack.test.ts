@@ -4,7 +4,9 @@ import { ConnectionTable, libraryConnections } from '../src/connections.ts';
 import { modelFiles } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { packModel, drawnDirectly } from '../src/pack.ts';
-import { loadModel } from '../scripts/load-model.ts';
+import { applyErrata } from '../src/errata.ts';
+import { loadModel, readErrata } from '../scripts/load-model.ts';
+import { modelName } from '../scripts/green.ts';
 
 // A model opened from your own computer is packed in the browser, its parts fetched from an LDraw
 // library online, and connected by the table for the whole library. Opening one of Kinebrick's
@@ -33,25 +35,48 @@ describe('packModel', () => {
   // Packs a model, reading the library's files from its packed copy, which holds every file it
   // uses, but for the parts read as their pieces, whose lines packed/models.json has.
   const models: Record<string, { pieces: Record<string, string[]> }> = JSON.parse(readFileSync('packed/models.json', 'utf-8'));
-  const repack = (file: string) => {
-    const base = file.replace(/\.(ldr|mpd)$/, '');
+  const repack = (base: string, text: string) => {
     const packed = readFileSync(`packed/${base}.mpd`, 'utf-8');
     const files = modelFiles(packed);
     const readFile = async (name: string) => (files.get(name) ?? files.get('parts/' + name) ?? files.get('p/' + name) ?? models[base].pieces[name])?.join('\n') ?? null;
-    return { packed, result: packModel(base, readFileSync(`models/${file}`, 'utf-8'), colours, readFile, (name) => drawnDirectly(name, primitives), roles) };
+    return { packed, result: packModel(base, text, colours, readFile, (name) => drawnDirectly(name, primitives), roles) };
+  };
+
+  // The first line where the two texts differ, or null. The library's files end their lines with
+  // CR LF, as they come; compared here with LF.
+  const firstDifference = (wanted: string, made: string) => {
+    const want = wanted.replaceAll('\r\n', '\n').split('\n');
+    const got = made.replaceAll('\r\n', '\n').split('\n');
+    const line = Array.from({ length: Math.max(want.length, got.length) }).findIndex((_, i) => want[i] !== got[i]);
+    return line === -1 ? null : { line: line + 1, want: want[line], got: got[line] };
   };
 
   for (const file of readdirSync('models').filter((f) => /\.(ldr|mpd)$/.test(f))) {
     it(`packs ${file} as npm run pack did`, async () => {
-      const { packed, result } = repack(file);
+      const { packed, result } = repack(file.replace(/\.(ldr|mpd)$/, ''), readFileSync(`models/${file}`, 'utf-8'));
       const out = await result;
       expect(out.missing).toEqual([]);
-      // The library's files end their lines with CR LF, as they come; read back here, with LF.
-      const want = packed.replaceAll('\r\n', '\n').split('\n');
-      const got = out.text.split('\n');
-      const differs = want.findIndex((line, i) => line !== got[i]);
-      expect(differs === -1 ? null : { line: differs + 1, want: want[differs], got: got[differs] }).toBe(null);
-      expect(got.length).toBe(want.length);
+      expect(firstDifference(packed, out.text)).toBe(null);
+    });
+  }
+
+  // The green sets packed from the OMR's files. An erratum signed after a set was packed left the
+  // viewer opening the set uncorrected (the 850 and the 8012, 17 to 22 December 2026). Where one
+  // of these fails, run npm run pack -- <the set's number>.
+  const omrFiles: string[] = JSON.parse(readFileSync('data/packed-omr.json', 'utf-8'));
+  for (const file of omrFiles) {
+    const base = modelName(file);
+    it.skipIf(!existsSync(file))(`has ${base} packed with the errata signed for it now`, () => {
+      const corrected = applyErrata(readFileSync(file, 'utf-8'), readErrata(file), false, null);
+      expect(corrected.refused).toEqual([]);
+      expect(firstDifference(readFileSync(`packed/omr/${base}.mpd`, 'utf-8'), corrected.text)).toBe(null);
+    });
+
+    it(`packs ${base}, as corrected, as npm run pack did`, async () => {
+      const { packed, result } = repack(base, readFileSync(`packed/omr/${base}.mpd`, 'utf-8'));
+      const out = await result;
+      expect(out.missing).toEqual([]);
+      expect(firstDifference(packed, out.text)).toBe(null);
     });
   }
 

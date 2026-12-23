@@ -155,22 +155,36 @@
         "note": "the ring is slid as the lever would slide it; -10 the other way. The grab hangs on the string"
       },
       {
-        "does": "Two levers on the superstructure, each in an H gate, choose and work the four crane functions: the left lever goes left for A or right for B, the right lever left for C or right for D, and pushed forward or back in its slot it slides that function’s driving ring between its two clutch gears, driving the function one way or the other; in the middle it is in neutral.",
+        "does": "The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral.",
         "mechanisms": [
-          "function-selector: 4 functions, two H gates"
+          "function-selector: 2 of the 4 functions, two H gates"
         ],
-        "source": "book: the controlsticks sub-assemblies; page 234 (the levers A-D with their arrows and icons)",
+        "source": "book: the controlsticks sub-assemblies; page 234 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=234), top middle: the two sticks, each in a gate with two slots, A and B at the left one, C and D at the right one, an arrow both ways along each slot, and the four icons",
+        "first": [
+          {
+            "control": "p831 6587",
+            "by": 20,
+            "slide": true
+          },
+          {
+            "control": "p859 6587",
+            "by": 20,
+            "slide": true
+          }
+        ],
         "control": [
           "p829 15462",
           "p840 15462"
         ],
         "moves": [
           "p575 18947",
+          "p577 18947"
+        ],
+        "stays": [
           "p576 18947",
-          "p577 18947",
           "p578 18947"
         ],
-        "note": "each stick (p829, p840, 15462) carries one changeover catch that sits midway between two driving rings: p829 between p575 and p576, p840 between p577 and p578; sliding a stick sideways picks a ring and turning it shifts that ring. Which ring is A to D is not yet tried: the sticks' sideways slide is not read yet (Erik signed it, \"Sign the two audit rows\", 2026-11-15)"
+        "note": "Each stick (p829, p840, 15462) carries one changeover catch (p830, p858) that stands midway between two driving rings. The stick is slid sideways by its end (p831, p859, 6587), 20 LDU along the axle it turns on, and then pushed along its slot; the slot's walls stop it 0.5 radians from upright, and in the middle the gate stops it at 0.1. The other side of the two gates is function 11."
       },
       {
         "does": "The black knob gear on top of the grab opens and closes its four claws: it turns a 20 tooth bevel gear and a 12 tooth bevel gear on a small linear actuator, whose piston pushes the claws' arms.",
@@ -216,6 +230,38 @@
         ],
         "source": "book: pages 226-233 (the extra section), page 235 (bottom right)",
         "note": "a building option, not a working function; the model file builds the boom with it fitted (its boomext sub-assemblies)"
+      },
+      {
+        "does": "The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral.",
+        "mechanisms": [
+          "function-selector: 2 of the 4 functions, two H gates"
+        ],
+        "source": "book: the controlsticks sub-assemblies; page 234 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=234), top middle: the two sticks, each in a gate with two slots, A and B at the left one, C and D at the right one, an arrow both ways along each slot, and the four icons",
+        "first": [
+          {
+            "control": "p831 6587",
+            "by": -20,
+            "slide": true
+          },
+          {
+            "control": "p859 6587",
+            "by": -20,
+            "slide": true
+          }
+        ],
+        "control": [
+          "p829 15462",
+          "p840 15462"
+        ],
+        "moves": [
+          "p576 18947",
+          "p578 18947"
+        ],
+        "stays": [
+          "p575 18947",
+          "p577 18947"
+        ],
+        "note": "Each stick (p829, p840, 15462) carries one changeover catch (p830, p858) that stands midway between two driving rings. The stick is slid sideways by its end (p831, p859, 6587), 20 LDU along the axle it turns on, and then pushed along its slot; the slot's walls stop it 0.5 radians from upright, and in the middle the gate stops it at 0.1. The other side of the two gates is function 6."
       }
     ],
     "questions": [
