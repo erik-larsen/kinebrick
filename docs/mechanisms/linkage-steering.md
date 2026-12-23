@@ -4,7 +4,7 @@ An arm, crank or gear at the foot of the steering column pushes the tie rods or 
 
 First appears in 2006, in [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
 
-Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 16 works, 10 partly, 3 no.
+Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 17 works, 9 partly, 3 no.
 
 ## By decade
 
@@ -128,7 +128,7 @@ Each detail by the set it first appears in.
 
 **2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
 
-- *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (partly)
+- *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (works)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**
 
