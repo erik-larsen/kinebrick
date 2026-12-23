@@ -1011,3 +1011,11 @@
 0 FILE 24121.dat
 0 // Technic Gear Ring Quarter 11 x 11 with 35 Teeth: a quarter of a ring of 140 inward teeth at 175 LDU, 20 wide, read as the whole ring, as the pinions inside it see it (the 42055's bucket wheel and slewing ring). It had no teeth, so nothing drove either.
 0 !KINEBRICK GEAR [teeth=140] [radius=175] [width=20] [internal=true] [center=true]
+
+0 FILE 2815.dat
+0 // Wedge Belt Wheel Tyre: sits in the wedge belt wheel's groove (4185)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=T 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 4185a.dat
+0 // Wedge Belt Wheel: its groove is a seat for its tyre (2815)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=T 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
