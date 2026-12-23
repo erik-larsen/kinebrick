@@ -60,6 +60,28 @@ describe('two-speed gearbox', () => {
     expect(gearbox(10).outputTurned).toBeCloseTo(QUARTER, 6);
   });
 
+  it('in neutral, a clutch gear idling on a plain axle leaves that axle still too', () => {
+    // A third shaft beside the output shaft, its clutch gear meshing with the output shaft's 16
+    // tooth one: the input turns both gears, and each turns freely on its shaft (as the 9396
+    // Helicopter's idler does on its winch's axle).
+    const library = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
+    const text = readFileSync('models/gearbox.ldr', 'utf-8').replaceAll('3894.dat', '3895.dat');
+    const parts = parseLdr(text + '\n1 4 -60 -38 50 0 0 1 0 1 0 -1 0 0 3705.dat\n1 4 -60 -38 40 1 0 0 0 1 0 0 0 1 18946.dat\n');
+    const [axle, idler] = [parts.length - 2, parts.length - 1];
+    const mech = inferMechanism(parts, library, roles);
+    expect(mech.gears.filter((g) => g.clutch).map((g) => parts[g.part].name).sort()).toEqual(['18946.dat', '18946.dat', '2471.dat']);
+    const kin = new Kinematics(mech);
+    const body = (name: string) => mech.bodyOf[parts.findIndex((p) => p.name === name)];
+    const input = kin.parentLink(body('3707.dat'))!.joint;
+    kin.holdWhatTheDragDoesntNeed(body('3707.dat'), () => kin.jointMotion(input) !== null, input);
+    kin.turnJoint(input, QUARTER);
+    kin.letGoAfterDrag();
+    const turned = (b: number) => 2 * Math.acos(Math.min(1, Math.abs(new Quaternion().setFromRotationMatrix(kin.poses[b]).w)));
+    expect(turned(mech.bodyOf[idler])).toBeCloseTo(QUARTER, 2);
+    expect(turned(mech.bodyOf[axle])).toBeLessThan(0.02);
+    expect(turned(body('18948.dat'))).toBeLessThan(0.02);
+  });
+
   it('is fully attached in every position', () => {
     for (const p of [-10, 0, 10]) expect(gearbox(p).mech.loose).toEqual([]);
   });

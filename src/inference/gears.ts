@@ -30,6 +30,7 @@ const CROWN_DEPTH = 3.5;
 
 export function findGears(cyls: WorldCylinder[], bodyOf: number[]): Gear[] {
   const gears: Gear[] = [];
+  const takesRing = new Set(cyls.filter((c) => c.gender === 'F' && c.secs.some((s) => s.shape === 'K')).map((c) => c.part));
   for (const c of cyls) {
     const sec = c.secs[0];
     if (c.secs.length !== 1 || sec.shape !== 'G') continue;
@@ -50,6 +51,7 @@ export function findGears(cyls: WorldCylinder[], bodyOf: number[]): Gear[] {
       crown: sec.crown === '+' ? 1 : sec.crown === '-' ? -1 : 0,
       worm: sec.worm ?? 0,
       ...(sec.internal ? { internal: true } : {}),
+      ...(takesRing.has(c.part) ? { clutch: true } : {}),
       face: c.face ?? null,
       length: sec.rack ? sec.length : 0,
     });

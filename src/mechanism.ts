@@ -217,6 +217,7 @@ export interface Gear {
   crown: number; // crown teeth facing +1 (along axis) or -1, their pitch plane through center; 0 for none
   worm: number; // a worm: its thread's advance per turn (right-handed about axis), else 0
   internal?: boolean; // a ring whose teeth face inward (a turntable base's), radius its pitch radius
+  clutch?: boolean; // a clutch gear: one a driving ring fits into, made to spin free on its shaft
   // A rack: the way its teeth face, else null. For a rack, center is the middle of its pitch
   // line, axis the way that line runs, length its length, and radius 0; or for a round rack (its
   // teeth rings round a bar, facing every way, as on the 2790 steering rack), the middle of the
