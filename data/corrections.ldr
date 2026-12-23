@@ -494,6 +494,16 @@
 0 FILE 2428.dat
 0 // Rack 1 x 20 (the 8854 Power Crane's telescopic boom): its teeth are drawn as the slots between them (quads), each slot 6 LDU wide at the top face (y = 0) and 2 LDU wide at its root 5 LDU down, 8 LDU apart, with half slots at the ends: so 50 teeth from x = -200 to 200, their tips on the top face, 12 LDU wide (z = -6 to 6). Its pitch line is 2 LDU below the tips, as the other racks': y = 2. The 8854's 14 tooth bevel gear p907 (4143, pitch radius 17.5) turns 16 LDU above the top face, 0.5 LDU off it.
 0 !KINEBRICK RACK [teeth=50] [length=400] [width=12] [pos=-200 2 0] [dir=1 0 0] [face=0 -1 0]
+0 // Its underside holds 20 studs, as a plate's 1 wide does; neither library gives them. Without them the boom's inner section, built on the rack, was joined to nothing (the 8854's 25 parts).
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=0 14 0] [grid=C 20 1 20 0]
+
+0 FILE 32133.dat
+0 // Technic Competition Arrow Shaft: the neck behind its round head, 10.5 LDU in radius and 4 long (its shape's 4-4cylc from z 69 to 73), which the rubber tip 32134 is pushed over and stays on: a seat (shape N, read as fixed).
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=N 10.5 4] [center=true] [pos=0 0 71] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 32134.dat
+0 // Technic Competition Arrow Rubber Tip: its bore, 10.5 LDU in radius and 4 long (its shape's 4-4cylo from z 7.5 to 11.5), closes round the neck of the arrow's shaft (see 32133), which the sets place 61 LDU behind it (the 8245 and the 8257).
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=N 10.5 4] [center=true] [pos=0 0 9.5] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 32185.dat
 0 // Technic Gear Rack 1 x 14 with Holes: 26 teeth along its top (toothr.dat, scaled 0.8 in y), drawn 8 LDU apart from x = -100 to 100, their bases on the top face (y = 0) and their tips 4 LDU above it; a peghole at each end, x = -130 and 130. Its pitch line is 2 LDU below the tips, as 3743's, 6574's and 18942's are: 2 LDU above the top face. The 8448 Super Street Sensation's two 8 tooth pinions (3647, pitch radius 10) turn on axles 10 LDU above the top face, at x = -60 and 60: 2 LDU into the rack, as official models set them.
