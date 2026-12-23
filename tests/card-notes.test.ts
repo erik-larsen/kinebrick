@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { mechanismsPanel, type PanelHooks } from '../src/mechanisms-panel.ts';
 import type { PanelRow } from '../src/panel-rows.ts';
 
-// Under a row, the card shows how the row gets on ("Control 1 of 4", a wait) or a message (why it can't
+// Under a row, the card shows how the row gets on ("Wheel 1 of 4", a wait) or a message (why it can't
 // play, why it stopped), marked apart: the menu's test (scripts/drags/menu.ts) fails a row for a message only.
 // Read by the words, 110 rows of several controls failed it for the line that says which one plays (gate
 // 758, 23 December 2026). A stand-in for the page, as the tests run without one.
@@ -26,24 +26,24 @@ const row = (n: number, more: Partial<PanelRow> = {}): PanelRow => ({ n, name: `
 
 describe('the notes under the rows of the Mechanisms card', () => {
   // The card with the given rows, and what its hooks were called with.
-  const card = (rows: PanelRow[], start: PanelHooks['start']) => {
+  const card = (rows: PanelRow[], start: PanelHooks['start'], techHints = false) => {
     const element = new Item();
-    const state = { running: false, ended: null as string | null };
-    const hooks = { start, pause() {}, stop() { state.running = false; }, running: () => state.running, ended: () => state.ended, paused: () => false, motorPart: () => 1, aim() {}, hover() {}, playing() {}, warnings: () => false };
+    const state = { running: false, ended: null as string | null, techHints };
+    const hooks = { start, pause() {}, stop() { state.running = false; }, running: () => state.running, ended: () => state.ended, paused: () => false, motorPart: () => 1, aim() {}, hover() {}, playing() {}, warnings: () => false, techHints: () => state.techHints };
     const update = mechanismsPanel(element as unknown as HTMLElement, { set: '1-1', rows, cannot: [], trial: [] }, hooks);
     const [button, , note] = [0, 1, 2].map((k) => (i: number) => element.children[0].children[i].children[k]);
-    return { state, update, play: (i: number) => button(i).onclick(), note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden] };
+    return { state, update, play: (i: number) => button(i).onclick(), note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title };
   };
 
   it("marks a row's progress and a refusal apart", () => {
     const c = card([row(1), row(2)], (r, tell) => {
       if (r.n === 2) return "This part can't move";
       c.state.running = true;
-      tell('Control 1 of 2: p1 3482', true);
+      tell('Wheel 1 of 2', true);
       return null;
     });
     c.play(0);
-    expect(c.note(0)).toEqual(['note progress', 'Control 1 of 2: p1 3482', false]);
+    expect(c.note(0)).toEqual(['note progress', 'Wheel 1 of 2', false]);
     c.play(1);
     expect(c.note(1)).toEqual(['note', "This part can't move", false]);
     expect(c.note(0)[2]).toBe(true);
@@ -62,10 +62,24 @@ describe('the notes under the rows of the Mechanisms card', () => {
     let next = (_text: string, _on: boolean) => {};
     const c = card([row(1)], (_row, _tell, n) => ((next = n), (c.state.running = true), null));
     c.play(0);
-    next('Control 2 of 2: p2 3482', true);
+    next('Wheel 2 of 2', true);
     expect(c.note(0)[0]).toBe('note progress');
     next("This part can't move", false);
     expect(c.note(0)).toEqual(['note', "This part can't move", false]);
+  });
+
+  it("the part's number is the line's tooltip, with Tech Hints on only", () => {
+    let next = (_text: string, _on: boolean, _tip?: string) => {};
+    const c = card([row(1)], (_row, tell, n) => ((next = n), (c.state.running = true), tell('Wheel 1 of 2', true, 'p1 3482'), null));
+    c.play(0);
+    expect(c.tip(0)).toBe('');
+    c.state.techHints = true; // ticked while the row plays
+    c.update();
+    expect(c.tip(0)).toBe('p1 3482');
+    next('Wheel 2 of 2', true, 'p2 3482');
+    expect(c.tip(0)).toBe('p2 3482');
+    next("This part can't move", false);
+    expect(c.tip(0)).toBe('');
   });
 
   it('why a row stopped by itself is a message', () => {

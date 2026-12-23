@@ -69,7 +69,7 @@ import { RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
-import { controlsInTurn, type InTurn } from './row-controls.ts';
+import { areWheels, controlsInTurn, type InTurn } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -1041,8 +1041,8 @@ async function start() {
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
   // option=hints: the label that names what the pointer is on, its glow and that of what a drag
-  // carries (not with Play Hints on, see Appearance.pointerGlows), the arrow or arc of a drag, and
-  // the frozen, kept-turning and collision outlines (see Appearance.hints); off unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
+  // carries, the arrow or arc of a drag, and the frozen, kept-turning and collision outlines (see
+  // Appearance.hints); off unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
   appearance.hints = OPTIONS.includes('hints');
   appearance.playHints = OPTIONS.includes(PLAY_HINTS_OPTION) !== PLAY_HINTS && !OPTIONS.includes('plain');
   appearance.drawWarnings = OPTIONS.includes('warnings');
@@ -1767,6 +1767,7 @@ async function start() {
   gui.add(settings, 'hints').name('Tech Hints').onChange((on: boolean) => {
     appearance.hints = on;
     appearance.update();
+    showMechanisms();
     keepOption('hints', on);
   });
   gui.add(settings, 'playHints').name('Play Hints').onChange((on: boolean) => {
@@ -2418,9 +2419,15 @@ async function start() {
     const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
     return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
   };
-  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean) => void, next: (text: string, on: boolean) => void): string | null => {
+  // The rows whose controls are wheels, by their parts' titles: their note says "Wheel 1 of 4", another's "1 of 2".
+  const wheelRows = new Set<number>();
+  for (const row of [...(mechanisms?.rows ?? []), ...(mechanisms?.trial ?? [])]) {
+    if (row.controls) Promise.all(row.controls.map((c) => partTitle(startParts[c.part].name))).then((all) => areWheels(all) && wheelRows.add(row.n));
+  }
+  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void): string | null => {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
-    const note = () => `Control ${inTurn.place()} of ${controls.length}: ${controls[inTurn.place() - 1].ref}`;
+    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
+    const tip = () => controls[inTurn.place() - 1].ref;
     const work = (c: RowControl): string | null =>
       interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
     const done = () => {
@@ -2432,7 +2439,7 @@ async function start() {
         interaction.stopMotor();
         next(text, text.endsWith('…'));
       };
-      next(note(), true);
+      next(note(), true, tip());
       if (kin.parentLink(bodyAt(c.part))) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
@@ -2440,7 +2447,7 @@ async function start() {
       pinsToFree(c.part).then((pins) => {
         if (!interaction.stillAsked(ask)) return;
         if (pins.length) freePins(pins, row.n);
-        next(note(), true);
+        next(note(), true, tip());
         why(work(c));
       });
     };
@@ -2455,7 +2462,7 @@ async function start() {
       }
     };
     const why = work(controls[0]);
-    if (why === null) tell(note(), true);
+    if (why === null) tell(note(), true, tip());
     return why;
   };
   // With Play Hints on, the row of the card under the pointer lights the parts its list names, or,
@@ -2541,6 +2548,7 @@ async function start() {
       hover: lightRow,
       playing: (row) => (playingRow = row),
       warnings: () => appearance.drawWarnings,
+      techHints: () => appearance.hints,
     }, OPTIONS.includes('paneltest'));
   }
   showMotor();

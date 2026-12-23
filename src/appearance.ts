@@ -5,10 +5,10 @@
 //                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
 //                body glows evenly, as one piece, and what a drag of it carries (carried) more
 //                faintly. With Tech Hints off, no part changes colour or brightness for the pointer or
-//                a drag. With Play Hints on (playHints), no part glows for the pointer or a drag, also
-//                with Tech Hints on: a label names the mechanisms instead (Erik, 23 December 2026). Only
-//                the parts of the Mechanisms card's row under the pointer glow (rowParts). On a
-//                yellow part the glow is white, and a white part turns yellowish (see glowOn)
+//                a drag, with Play Hints on (playHints) neither: a label names the mechanisms instead
+//                (Erik, 23 December 2026), and only the parts of the Mechanisms card's row under the
+//                pointer glow (rowParts). On a yellow part the glow is white, and a white part turns
+//                yellowish (see glowOn)
 //   outline      with Tech Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
@@ -164,22 +164,15 @@ export class Appearance {
     return this.mech.loops[loop].wheels.some((w) => bodies.has(w.body));
   }
 
-  // Whether anything glows for the pointer or a drag as the options are: else a new part under the pointer
-  // changes no look, and needs no update.
-  pointerGlows(): boolean {
-    return this.hints && !this.playHints;
-  }
-
   // Applies everything above. Call after changing any of the public fields.
   update() {
     // Fill, with a yellow glow on the hovered part and a fainter one on the rest of its body
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
-    const pointerGlows = this.pointerGlows();
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
       const glow: Glow | null = this.rowParts?.has(part)
         ? 'piece'
-        : !pointerGlows
+        : !this.hints
         ? null
         : this.evenGlow
         ? group === hoveredGroup

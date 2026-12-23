@@ -111,39 +111,39 @@ describe('the glow with Tech Hints off (decision 695)', () => {
 });
 
 describe('Play Hints: no part glows for the pointer (Erik, 23 December 2026)', () => {
-  it('with the pointer on a part, or in a drag, whether Tech Hints is on or off', () => {
-    for (const hints of [false, true]) for (const evenGlow of [false, true]) {
-      const { appearance, glow } = scene(hints);
+  it('with the pointer on a part, or in a drag', () => {
+    for (const evenGlow of [false, true]) {
+      const { appearance, glow } = scene(false);
       Object.assign(appearance, { playHints: true, evenGlow, hoveredPart: 3, carried: new Set([1, 2]) });
       for (const hovering of [true, false]) {
         appearance.hovering = hovering;
         appearance.update();
         expect(glow().every((g) => g === 0)).toBe(true);
       }
-      expect(appearance.pointerGlows()).toBe(false);
     }
   });
 
-  it('Tech Hints alone glows as before', () => {
-    const { appearance, glow } = scene(true);
-    appearance.hoveredPart = 3;
-    appearance.update();
-    expect(appearance.pointerGlows()).toBe(true);
-    expect(glow()[3]).toBeGreaterThan(0);
-  });
-
-  it("a card row's parts glow, and no others, whether Tech Hints is on or off", () => {
-    for (const hints of [false, true]) {
-      const { appearance, glow } = scene(hints);
-      appearance.playHints = true;
-      appearance.hoveredPart = 3;
-      appearance.rowParts = new Set([4, 5]);
+  it('Tech Hints glows as before, with Play Hints on or off', () => {
+    const glows = [false, true].map((playHints) => {
+      const { appearance, glow } = scene(true);
+      Object.assign(appearance, { playHints, evenGlow: true, hoveredPart: 3, carried: new Set([1, 2]) });
       appearance.update();
-      const g = glow();
-      expect(g[4]).toBeGreaterThan(0);
-      expect(g[5]).toBe(g[4]);
-      expect(g.filter((x) => x > 0).length).toBe(2);
-    }
+      return glow();
+    });
+    expect(glows[0][3]).toBeGreaterThan(0);
+    expect(glows[1]).toEqual(glows[0]);
+  });
+
+  it("a card row's parts glow, and no others", () => {
+    const { appearance, glow } = scene(false);
+    appearance.playHints = true;
+    appearance.hoveredPart = 3;
+    appearance.rowParts = new Set([4, 5]);
+    appearance.update();
+    const g = glow();
+    expect(g[4]).toBeGreaterThan(0);
+    expect(g[5]).toBe(g[4]);
+    expect(g.filter((x) => x > 0).length).toBe(2);
   });
 });
 

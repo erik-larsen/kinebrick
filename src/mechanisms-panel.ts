@@ -15,8 +15,9 @@ export type PanelHooks = {
   // held parts, the model lifted; see PanelRow); a reason if it can't, or what it waits for, ending
   // in "…" (`tell` says later; `progress`: how the row gets on, not why it can't). A row of several
   // controls goes on from one to the next by itself (see PanelRow.controls): `next` is called as it
-  // does, with the row's note, and whether it still goes on.
-  start: (row: PanelRow, tell: (text: string, progress?: boolean) => void, next: (text: string, on: boolean) => void) => string | null;
+  // does, with the row's note, and whether it still goes on. `tip`: the note's tooltip, a part's number,
+  // shown with Tech Hints on only (see techHints).
+  start: (row: PanelRow, tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void) => string | null;
   pause: (paused: boolean) => void;
   // Ends the motor at once and for good, playing or paused (another row's Play, see below).
   stop: () => void;
@@ -31,6 +32,7 @@ export type PanelHooks = {
   hover: (row: PanelRow | null) => void;
   playing: (row: PanelRow | null) => void;
   warnings: () => boolean;
+  techHints: () => boolean;
 };
 
 // What a row's note is found by where it is a message: why the row can't play, or why it stopped. How the
@@ -60,8 +62,11 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
   list.className = 'mechanisms';
   element.replaceChildren(list);
 
-  const tell = (row: PanelRow, text: string, progress = text.endsWith('…')) => {
+  const tips = new Map<PanelRow, string>(); // the notes' tooltips
+  const tell = (row: PanelRow, text: string, progress = text.endsWith('…'), tip = '') => {
     const note = notes.get(row)!;
+    tips.set(row, tip);
+    note.title = hooks.techHints() ? tip : '';
     note.className = progress ? 'note progress' : 'note';
     note.textContent = text;
     note.hidden = !text;
@@ -89,14 +94,14 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       // when the bed was played, and the bed did not rise).
       if (hooks.running() || asked) hooks.stop();
       asked = row;
-      const next = (text: string, on: boolean) => {
+      const next = (text: string, on: boolean, tip?: string) => {
         playing = null;
         asked = on ? row : null;
-        tell(row, text, on);
+        tell(row, text, on, tip);
         // While the control before still runs, the next one's start updates the card.
         if (!hooks.running()) update();
       };
-      const why = hooks.start(row, (text, progress) => tell(row, text, progress), next);
+      const why = hooks.start(row, (text, progress, tip) => tell(row, text, progress, tip), next);
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless it waits for something (friction pins being looked for, its first
@@ -165,6 +170,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       button.classList.toggle('on', shared);
       button.title = button.ariaLabel = `${on ? 'Pause' : 'Play'}: ${row.name}`;
     }
+    for (const [row, note] of notes) note.title = hooks.techHints() ? (tips.get(row) ?? '') : '';
     // Every function the card can't play is listed, marked (the orchestrator's ruling of 2026-12-12).
     for (const item of greyed) item.hidden = false;
   };

@@ -470,8 +470,8 @@ export function setUpInteraction(s: InteractionSetup) {
         const now = carriedOf(s.appearance.hoveredPart);
         if (!now || now === s.appearance.carried) return;
         s.appearance.carried = now;
-        if (s.appearance.pointerGlows()) s.appearance.update();
-        else if (!drag && !showingMessage) nameHovered();
+        if (s.appearance.hints) s.appearance.update();
+        if (!drag && !showingMessage) nameHovered();
       })
     : null;
   // What a drag of `part` carries, if it is known: for a link of a loop, a drag of any of
@@ -755,7 +755,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(-1);
     if (s.appearance.hoveredPart >= 0) {
       s.appearance.hoveredPart = -1;
-      if (s.appearance.pointerGlows()) s.appearance.update();
+      if (s.appearance.hints) s.appearance.update();
     }
     if (!showingMessage) hideLabel();
   });
@@ -811,7 +811,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
       if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
-      if (s.appearance.pointerGlows()) s.appearance.update();
+      if (s.appearance.hints) s.appearance.update();
     }
     hoverAt = { x: clientX, y: clientY };
     askSoon(hit);
@@ -2616,7 +2616,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if ((drag && !coasting) || shifting) return;
     setCursor(-1);
     s.appearance.hoveredPart = -1;
-    if (s.appearance.pointerGlows()) s.appearance.update();
+    if (s.appearance.hints) s.appearance.update();
     askSoon(null);
     hideLabel();
   });
