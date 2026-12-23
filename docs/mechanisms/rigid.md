@@ -4,7 +4,7 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 11 works, 7 no, 1 skipped, 1 not checked.
+Used in 20 of the 186 surveyed sets, by 20 functions. Kinebrick: 12 works, 6 no, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -72,7 +72,7 @@ Each detail by the set it first appears in.
 
 **1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
 
-- The cab and roll cage hold their shape: the two sloping beams on the cab sides, running from the top of the windscreen down and back to the doors, stay fixed to the chassis. (no)
+- The cab and roll cage hold their shape: the two sloping beams on the cab sides, running from the top of the windscreen down and back to the doors, stay fixed to the chassis. (works)
 
 **1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
 
