@@ -4,7 +4,7 @@ The machine bends at an upright hinge between its front and rear halves. (Steeri
 
 First appears in 2001, in [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1): The steering wheel in the cab steers the loader by bending it in the middle: an 8-tooth pinion at the foot of its column runs on a 40-tooth gear lying flat on the joint between the two frames, so the front frame, with its wheels, boom and bucket, swings left and right against the rear about a vertical pivot.
 
-Used in 6 of the 186 surveyed sets, by 7 functions. Kinebrick: 4 works, 3 partly.
+Used in 6 of the 186 surveyed sets, by 7 functions. Kinebrick: 6 works, 1 partly.
 
 ## By decade
 
@@ -17,8 +17,8 @@ Used in 6 of the 186 surveyed sets, by 7 functions. Kinebrick: 4 works, 3 partly
 
 **2001, [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1)**
 
-- The steering wheel in the cab steers the loader by bending it in the middle: an 8-tooth pinion at the foot of its column runs on a 40-tooth gear lying flat on the joint between the two frames, so the front frame, with its wheels, boom and bucket, swings left and right against the rear about a vertical pivot. (partly)
-- The round yellow knob on top of the tall shaft behind the cab steers too: the shaft's 8-tooth gear turns a 16-tooth gear on the 40-tooth gear at the joint, and the steering wheel turns along with it. (partly)
+- The steering wheel in the cab steers the loader by bending it in the middle: an 8-tooth pinion at the foot of its column runs on a 40-tooth gear lying flat on the joint between the two frames, so the front frame, with its wheels, boom and bucket, swings left and right against the rear about a vertical pivot. (works)
+- The round yellow knob on top of the tall shaft behind the cab steers too: the shaft's 8-tooth gear turns a 16-tooth gear on the 40-tooth gear at the joint, and the steering wheel turns along with it. (works)
 
 **2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 

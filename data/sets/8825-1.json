@@ -73,17 +73,23 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "375113f02",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 1,
+    "date": "2026-12-23",
+    "seconds": 2,
     "counts": {
-      "works": 3,
-      "partly": 1
+      "works": 4
     },
     "loose": [
       "p85 4274",
       "p94 2717"
+    ],
+    "standing": [
+      {
+        "model": "omr/8825-1 Night Chopper.mpd",
+        "ground": [],
+        "tipped": []
+      }
     ],
     "functions": [
       {
@@ -145,30 +151,32 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p45 3708 against p0 2825",
-          "p95 2711 against p0 2825"
-        ],
         "rates": [
           {
             "p45 3708 against p0 2825": [
-              0,
-              0
+              1.71,
+              9.47e-14
             ],
             "p95 2711 against p0 2825": [
-              0,
-              0
+              1.71,
+              7.58e-14
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p45 3708 against p0 2825": 1.71,
+            "p95 2711 against p0 2825": 1.71
           }
         ],
         "back": [
@@ -195,11 +203,6 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p45 3708 against p0 2825",
         "seconds": 0.2
       },
       {
@@ -237,20 +240,20 @@
             ]
           ]
         ],
-        "seconds": 0
+        "seconds": 0.1
       },
       {
         "result": "works",
-        "seconds": 0.1
+        "seconds": 0.3
       }
     ],
-    "peak": 300,
+    "peak": 286,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
-      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "code": "a4bbcb2172d5e432ce7b4b7400b330fa25ec59c7451f834c734923c0e1a3bf22",
+      "options": "c47018b162a915fd045899bfd79aee91e3c8c2ddcf964d03b9d01a02a300a411",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "4ef287c3ce069e192f75263a10fcf2fc46a21c26bb0de99692514879e6fb2695"
+      "readings": "27cdc221f7d6c67c0f542675c912b0343e450b6b567f5ec13c0f3587c321dcb1"
     }
   }
 }
