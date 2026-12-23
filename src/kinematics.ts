@@ -9718,7 +9718,7 @@ export class Kinematics {
   }
 
   // For each two spur gears in mesh whose middles can come apart, how fast they do, as a row in the tree
-  // basis's coordinates. See leastTiers' parting.
+  // basis's coordinates, in radians (see below). See leastTiers' parting.
   private partingRows(basis: number[][]): number[][] {
     const n = 6 * this.bodyCount;
     // Up the tree from a gear's body, the bodies its middle stands still on: each joint about its own axis.
@@ -9745,7 +9745,12 @@ export class Kinematics {
       const d = q.clone().sub(p);
       // Across their axles alone: a clutch gear slid along its axle parts from nothing (the 9395's gearbox).
       const along = a.axis.clone().transformDirection(this.poses[a.body]);
-      d.addScaledVector(along, -d.dot(along)).normalize();
+      d.addScaledVector(along, -d.dot(along));
+      // Over their distance, so an angle, as what tells a tier's cost from rounding is (NOISE in linalg.ts). In
+      // LDU the rounding of gears far from the origin counted as parting them: closing the loops, the 9395
+      // Pick-Up Tow Truck's boom went 0.003 to 0.08 LDU a step where its worm takes it 0.022, and came back
+      // 0.35 LDU out.
+      d.divideScalar(d.lengthSq() || 1);
       const row = new BodyRow(n);
       for (let k = 0; k < 3; k++) {
         addPointVelocity(row, b.body, q, k, d.getComponent(k));
