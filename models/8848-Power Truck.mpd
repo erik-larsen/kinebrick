@@ -343,7 +343,8 @@
 1 0 -8 8 49 1 0 0 0 1 0 0 0 1 3700.dat
 1 0 -8 8 69 1 0 0 0 1 0 0 0 1 3700.dat
 1 71 -8 18 139 1 0 0 0 1 0 0 0 1 9244.dat
-1 0 -8 18 240 0 0 -1 0 1 0 1 0 0 3707.dat
+0 // Corrected for Kinebrick (decision 424, erratum front-drive-axle-clear-of-the-differential): this axle was at -8 18 240, its end 18 LDU from the centre of the differential 73071, inside the turning cage; moved 8 LDU away, to z 232, it ends 26 LDU from the centre, as the axle on the other side does (scan 005, steps 6 and 7).
+1 0 -8 18 232 0 0 -1 0 1 0 1 0 0 3707.dat
 1 0 -8 8 288 1 0 0 0 1 0 0 0 1 3700.dat
 1 71 -8 18 301 -1 0 0 0 1 0 0 0 -1 4143.dat
 1 0 -8 8 228 1 0 0 0 1 0 0 0 1 3701.dat

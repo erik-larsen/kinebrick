@@ -187,7 +187,7 @@ A correction would take out both lines and lay the chain's rear end round the re
 | Author | Allard van Efferen (rabbitdesign.nl) |
 | Licence | CCAL 2.0 (CC BY 2.0) |
 | Original | [LDraw Official Model Repository, set 1197](https://library.ldraw.org/omr/sets/1197) |
-| In Kinebrick | Used as published, not corrected: [`models/8848-Power Truck.mpd`](../models/8848-Power%20Truck.mpd) |
+| In Kinebrick | [`models/8848-Power Truck.mpd`](../models/8848-Power%20Truck.mpd): the struts below are used as published, not corrected; the front drive axle is corrected ([front-drive-axle-clear-of-the-differential](#8848-1-front-drive-axle-clear-of-the-differential)) |
 
 ### One of the tipper body's struts is placed 0.36 LDU off the other (not corrected)
 
@@ -584,6 +584,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8840-1](#8840-1-v2-piston-p120-on-its-rod) | v2-piston-p120-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -7.586 35.907, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-rod-p117-to-its-piston) | v2-rod-p117-to-its-piston | moves `2852.dat` (in `8840 - step4b.ldr`) to 0 10 0, turned | Signed off by Erik, 2026-11-17 |
 | [8840-1](#8840-1-v2-piston-p121-on-its-rod) | v2-piston-p121-on-its-rod | moves `2851.dat` (in `8840 - step4b.ldr`) to 0 -8.044 -35.711, turned | Signed off by Erik, 2026-11-17 |
+| [8848-1](#8848-1-front-drive-axle-clear-of-the-differential) | front-drive-axle-clear-of-the-differential | moves `3707.dat` (in `8848 - power_train_front.ldr`) to -8 18 232 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 37.855 -24.708 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -621,6 +622,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [9397-1](#9397-1-plough-link-beam-level) | plough-link-beam-level | moves `32316.dat` (in `9397 - 9397B.ldr`) to 0 -83.3547 -529.8725, turned | Signed off by Erik, 2026-11-18 |
 | [9397-1](#9397-1-plough-link-pin-in-its-hole) | plough-link-pin-in-its-hole | moves `32556.dat` (in `9397 - 9397B.ldr`) to 0 -43.3514 -529.886 | Signed off by Erik, 2026-11-18 |
 | [41999-1](#41999-1-shock-absorbers-the-file-lacks) | shock-absorbers-the-file-lacks | adds 16 lines to the main model | Signed off by Erik, 2026-11-15 |
+| [41999-1](#41999-1-steering-shaft-on-its-axles-line) | steering-shaft-on-its-axles-line | moves `99008.dat` (in `41999 - step20-2.ldr`) to 0 -6.104 -49.626, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [41999-1](#41999-1-steering-shafts-yoke-with-it) | steering-shafts-yoke-with-it | moves `62520.dat` (in `41999 - step20-2.ldr`) to 0 0 0, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [41999-1](#41999-1-steering-servo-the-file-lacks) | steering-servo-the-file-lacks | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [41999-1](#41999-1-xl-motors-the-file-lacks) | xl-motors-the-file-lacks | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42000-1](#42000-1-right-rear-driver-in-its-hub) | right-rear-driver-in-its-hub | moves `32494.dat` (in `42000 - 42000.L3B.ldr`) to 220 -60 640 | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-left-rear-driver-in-its-hub) | left-rear-driver-in-its-hub | moves `32494.dat` (in `42000 - 42000.L3B.ldr`) to -220 -60 640 | Signed off by Erik, 2026-11-18 |
 | [42000-1](#42000-1-left-front-rocker-p559) | left-front-rocker-p559 | moves `32056.dat` (in `42000 - 42000.L3B.ldr`) to -60 -85 -260, turned | Signed off by Erik, 2026-11-18 |
@@ -2653,6 +2658,20 @@ In `8840 - step4b.ldr` (p121 2851), the line
 
 is read with its part at 0 -8.044 -35.711, turned to 0 0 -1 -0.777 0.629 0 0.629 0.777 0.
 
+### 8848-1: front-drive-axle-clear-of-the-differential
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Steps 6 and 7 (scan 005 of https://lego.brickinstructions.com/en/lego_instructions/set/8848; LEGO has no PDF of it): the inset looks into the differential's cage from above, and no axle end reaches into it from the front. The file sets the 8 long axle 8 LDU too near: its end stands 18 LDU from the centre of the differential 73071, inside the turning cage, which strikes it. The axle on the other side ends 26 LDU from the centre, and so does this one moved. The page does not give the distance; the shapes do: 6 LDU out it is still struck, 8 LDU out it is clear. Its other end still sits in the joint 3712, 4.5 LDU short of the joint's cross.
+
+In `8848 - power_train_front.ldr` (p47 3707), the line
+
+```
+1 0 -8 18 240 0 0 -1 0 1 0 1 0 0 3707.dat
+```
+
+is read with its part at -8 18 232.
+
 ### 8850-1: v6-piston-onto-its-rod-241
 
 Signed off by orchestrator (decision 424), 2026-12-17.
@@ -3182,6 +3201,59 @@ Added to the main model:
 1 1 -80 -160.075 250.002 0 0 -1 -0.008 1 0 1 0.008 0 43093.dat
 1 0 -60 -0.155 261.282 1 0 0 0 1 -0.008 0 0.008 1 2910.dat
 1 0 -60 -0.235 271.282 0 0 1 0.008 1 0 -1 0.008 0 2780.dat
+```
+
+### 41999-1: steering-shaft-on-its-axles-line
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Steps 20 and 21 (book 1, pages 22 and 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=22, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=23) push a jointed shaft into each side of the steering servo; each runs into an axle's middle. The file draws the shaft (99008, with its yoke 62520) level, while each axle hangs 7.01 degrees tilted about the ball joint at the same place, so the shaft cuts the axle's bearing 32034, its ball 92911 and its 12 tooth gear 32270 and jams the steering. Turned about the joint's middle onto the axle's line, it cuts none of them. The submodel is placed twice, once for each axle.
+
+In `41999 - step20-2.ldr`, the line
+
+```
+1 19 0 0 -50 0 0 -1 0 1 0 1 0 0 99008.dat
+```
+
+is read with its part at 0 -6.104 -49.626, turned to 0 0 -1 0.12208 0.99252 0 0.99252 -0.12208 0.
+
+### 41999-1: steering-shafts-yoke-with-it
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The yoke at the shaft's end, turned with it about the joint's middle (see steering-shaft-on-its-axles-line).
+
+In `41999 - step20-2.ldr`, the line
+
+```
+1 71 0 0 0 0 -1 0 -1 0 0 0 0 -1 62520.dat
+```
+
+is read with its part at 0 0 0, turned to 0 -1 0 -0.99252 0 -0.12208 0.12208 0 -0.99252.
+
+### 41999-1: steering-servo-the-file-lacks
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Step 20 (book 1, page 22, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=22) shows the servo in the frame, a jointed shaft going into its side. The file names it only as the start cap of its cable's LDCad path (41999 - step5-motor.ldr) and places no such part. Added where that path starts; it crosses only the pins and axles in its own holes and outputs (6558, 2780, 32062, 4519).
+
+Added to the main model:
+
+```
+1 71 0 0 -70 1 0 0 0 1 0 0 0 1 99498.dat
+```
+
+### 41999-1: xl-motors-the-file-lacks
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Step 48 (book 1, pages 77 and 78, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=77, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=78) and step 61 (book 2, pages 10 and 11, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064367.pdf#page=10, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064367.pdf#page=11) give each axle an XL motor with a 3 long beam on two pins, an axle and a 12 tooth gear. The file names the motors only as the start caps of their cables' LDCad paths (41999 - step48-motor.ldr, 41999 - step61-motor.ldr) and places no such parts, so each beam (p364, p437) is fastened to nothing and turns with the axle. Added where those paths start; each crosses only the pins in its own holes (32054, 2780).
+
+Added to the main model:
+
+```
+1 71 0 -14.062 -333.313 1 0 0 0 0.993 -0.122 0 0.122 0.993 99499.dat
+1 71 0 -14.062 333.313 -1 0 0 0 0.993 -0.122 0 -0.122 -0.993 99499.dat
 ```
 
 ### 42000-1: right-rear-driver-in-its-hub

@@ -45,7 +45,7 @@
           "p1543 44772",
           "p1545 44772"
         ],
-        "note": "the XL motors themselves are only LDCad cable paths in the model file (step48-motor, step61-motor), so the controls named are the gears on the motors' outputs; each motor drives only its own axle"
+        "note": "the two XL motors are named in the model file only as the ends of their LDCad cable paths (step48-motor, step61-motor) and are added by an erratum; the controls named are the gears on their outputs; each motor drives only its own axle"
       },
       {
         "does": "Steering (remote, other stick): the Power Functions servo turns a shaft running front and back under the chassis; through universal joints it turns a gear on each axle's steering rack, so the front and rear wheels steer together, the rear the opposite way (four-wheel steering, crab-free).",
@@ -65,7 +65,7 @@
           "p249 92909",
           "p262 92909"
         ],
-        "note": "the servo is only an LDCad cable path (step5-motor), so the control named is the servo's output shaft; whether the rear wheels steer opposite to the front is inferred from the photo"
+        "note": "the servo is named in the model file only as the end of its LDCad cable path (step5-motor) and is added by an erratum; the control named is its output shaft; whether the rear wheels steer opposite to the front is inferred from the photo"
       },
       {
         "does": "Each axle is a live axle hung on the chassis with shock absorbers and links, so it can tilt and rise over rough ground (articulation).",
@@ -149,19 +149,17 @@
     ]
   },
   "generated": {
-    "commit": "e0e8fb504",
+    "commit": "d95894dd4",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 58,
+    "seconds": 45,
     "counts": {
-      "works": 3,
-      "partly": 1,
+      "works": 4,
+      "pivoted": 1,
       "no": 2,
       "skipped": 2
     },
     "loose": [
-      "p308 32270",
-      "p325 32270",
       "p604 58119",
       "p605 2780",
       "p606 2780",
@@ -202,7 +200,11 @@
     ],
     "errata": {
       "applied": [
-        "shock-absorbers-the-file-lacks"
+        "shock-absorbers-the-file-lacks",
+        "steering-shaft-on-its-axles-line",
+        "steering-shafts-yoke-with-it",
+        "steering-servo-the-file-lacks",
+        "xl-motors-the-file-lacks"
       ],
       "refused": []
     },
@@ -222,54 +224,54 @@
         "rates": [
           {
             "p94 62821": [
-              0.429,
-              0.0291
+              0.428,
+              0.029
             ],
             "p192 62821": [
-              0.429,
-              0.0291
+              0.428,
+              0.029
             ],
             "p1539 44772": [
               0.154,
-              0.0142
+              0.0141
             ],
             "p1541 44772": [
               0.154,
-              0.0142
+              0.0141
             ],
             "p1543 44772": [
               0.154,
-              0.0142
+              0.0141
             ],
             "p1545 44772": [
               0.154,
-              0.0142
+              0.0141
             ]
           },
           {
             "p94 62821": [
-              0.429,
-              0.0291
+              0.428,
+              0.029
             ],
             "p192 62821": [
-              0.429,
-              0.0291
+              0.428,
+              0.029
             ],
             "p1539 44772": [
               0.154,
-              0.0142
+              0.0141
             ],
             "p1541 44772": [
               0.154,
-              0.0142
+              0.0141
             ],
             "p1543 44772": [
               0.154,
-              0.0142
+              0.0141
             ],
             "p1545 44772": [
               0.154,
-              0.0142
+              0.0141
             ]
           }
         ],
@@ -335,82 +337,74 @@
             "p1545 44772"
           ]
         ],
-        "seconds": 36.9
+        "seconds": 17.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p299 87761",
-          "p316 87761",
-          "p151 92909",
-          "p164 92909",
-          "p249 92909",
-          "p262 92909"
-        ],
         "rates": [
           {
             "p299 87761": [
               0,
-              0
+              15.2
             ],
             "p316 87761": [
-              0,
-              0
+              2.81e-8,
+              15.2
             ],
             "p151 92909": [
-              0,
-              0
+              0.229,
+              15.1
             ],
             "p164 92909": [
-              0,
-              0
+              0.229,
+              15.2
             ],
             "p249 92909": [
-              0,
-              0
+              0.229,
+              15.1
             ],
             "p262 92909": [
-              0,
-              0
+              0.229,
+              15.2
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.02,
+              0.03
             ],
             [
-              0,
-              0
+              0.02,
+              0.03
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.03
             ],
             [
-              0,
-              0
+              0.02,
+              0.03
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p299 87761",
-        "seconds": 1.9
+        "pivoted": {
+          "slide": 2.47,
+          "rise": 2.16,
+          "tyre": "p1542 54120"
+        },
+        "seconds": 5.3
       },
       {
         "result": "no",
@@ -495,7 +489,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 1.3
+        "seconds": 2.2
       },
       {
         "result": "skipped",
@@ -551,7 +545,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -683,7 +677,7 @@
             0
           ]
         ],
-        "seconds": 2.6
+        "seconds": 2.2
       },
       {
         "result": "no",
@@ -737,7 +731,7 @@
         "pushed": [
           true
         ],
-        "freed": 2,
+        "freed": 4,
         "judged": [
           0
         ],
@@ -767,24 +761,32 @@
             "for": "p50 32524"
           },
           {
+            "pin": "p588 2780",
+            "for": "p50 32524"
+          },
+          {
+            "pin": "p1434 2780",
+            "for": "p50 32524"
+          },
+          {
             "pin": "p1462 2780",
             "for": "p50 32524"
           }
         ],
-        "seconds": 10.2
+        "seconds": 14
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1078,
+    "peak": 1131,
     "replay": {
-      "code": "908bc84caf970bc987b20d22bdf64811ca3d5c65474257f008f5a25b2af028a3",
+      "code": "93977d3613b43e4e83ea149b9248486b499e2312b2c6e438398fa49d9b09ae09",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "46e77231c096e28ce6c491927e4f4b364a18b7727cde704db1e75fb6f009191c"
+      "readings": "78844139752580000c131118639884cb27058f8dc9966562168966661e895121"
     }
   }
 }
