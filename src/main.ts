@@ -48,7 +48,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { ropesOf } from './inference/ropes.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
@@ -2407,7 +2407,7 @@ async function start() {
         next(text, text.endsWith('…'));
       };
       next(note(), true);
-      if (kin.parentLink(bodyAt(c.part))) return why(work(c));
+      if (kin.parentLink(bodyAt(motorRunPart(mech, c.part)))) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
       const ask = interaction.askMotor();
@@ -2502,7 +2502,10 @@ async function start() {
         };
         if (steps) return later(row.shift ? steps.then((ready) => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
         if (row.shift) shift();
-        if (kin.parentLink(bodyAt(row.control))) return go();
+        // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
+        // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
+        // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
+        if (kin.parentLink(bodyAt(motorRunPart(mech, row.control)))) return go();
         return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
