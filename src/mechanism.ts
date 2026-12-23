@@ -28,6 +28,7 @@ import { bracePins } from './inference/bracePins.ts';
 import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
+import { onePinLinks } from './inference/onePin.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
@@ -515,6 +516,14 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
       pivots = found.pins;
       freed = new Set([...freed, ...found.pins]);
       mech = found.mech ?? build(new Set());
+    }
+  }
+  // A link that one friction pin holds, where holding it locks a triangle, turns on that pin.
+  if (FRICTION_RIGID && !allFree) {
+    const links = onePinLinks(mech.connections, mech.bodyOf);
+    if (links.length) {
+      freed = new Set([...freed, ...links]);
+      mech = build(new Set());
     }
   }
   const guide = racksToGuide(mech);

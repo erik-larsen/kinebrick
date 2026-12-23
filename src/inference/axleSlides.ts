@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { findGears, rackMesh } from './gears.ts';
 import { axialOverlap, AXIS_TOLERANCE, axleStops, rigidGroups, type WorldCylinder } from './shared.ts';
+import { across, betweenBodies, closesTriangle, oneLine, oneWay, otherBody, wayOf } from './triangles.ts';
 
 // A part turning on an axle may slide along it too, as far as the parts either side of it on
 // the axle let it, if a linkage works it that way: its body turns on another body about an
@@ -205,17 +206,7 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
 // Returns the bodies made to slide.
 const ROOM = 10; // LDU, half a hole: less is only play
 export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): number[] {
-  const ONE_WAY = 0.02; // the sine of the angle by which two lines may differ and still run one way
-  const wayOf = (c: Connection) => new Vector3().subVectors(c.to, c.from).normalize();
-  const oneWay = (a: Vector3, b: Vector3) => new Vector3().crossVectors(a, b).length() < ONE_WAY;
-  const oneLine = (from: Vector3, at: Vector3, way: Vector3) => new Vector3().subVectors(from, at).cross(way).length() < AXIS_TOLERANCE;
-  const otherOf = (c: Connection, body: number) => (bodyOf[c.male] === body ? bodyOf[c.female] : bodyOf[c.male]);
-  const byBody = new Map<number, Connection[]>();
-  for (const c of connections) {
-    const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
-    if (a === b) continue;
-    for (const x of [a, b]) (byBody.get(x) ?? byBody.set(x, []).get(x)!).push(c);
-  }
+  const byBody = betweenBodies(connections, bodyOf);
   const found: number[] = [];
   for (const [body, own] of byBody) {
     if (body === 0 || own.some((c) => c.kind !== 'revolute')) continue;
@@ -223,27 +214,13 @@ export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connection
     if (!first) continue;
     const line = wayOf(first);
     const holder = bodyOf[first.female];
-    const bearings = own.filter((c) => otherOf(c, body) === holder);
+    const bearings = own.filter((c) => otherBody(c, body, bodyOf) === holder);
     if (!bearings.every((c) => bodyOf[c.male] === body && roles[c.male] === 'axle' && oneWay(wayOf(c), line) && oneLine(c.from, first.from, line))) continue;
     const pins = own.filter((c) => !bearings.includes(c));
     if (!pins.length) continue;
-    const across = wayOf(pins[0]);
-    if (Math.abs(across.dot(line)) > ONE_WAY || !pins.every((c) => oneWay(wayOf(c), across) && oneLine(c.from, pins[0].from, across))) continue;
-
-    // The way back to the holder, by hinges the same way as the pin: over two hinge lines more.
-    const queue = pins.map((c) => ({ at: otherOf(c, body), lines: [pins[0]], seen: [body] }));
-    let triangle = false;
-    while (queue.length && !triangle) {
-      const { at, lines, seen } = queue.shift()!;
-      for (const c of byBody.get(at) ?? []) {
-        const next = otherOf(c, at);
-        if (c.kind !== 'revolute' || seen.includes(next) || !oneWay(wayOf(c), across)) continue;
-        const over = lines.some((k) => oneLine(c.from, k.from, across)) ? lines : [...lines, c];
-        if (next === holder) triangle ||= over.length === 3;
-        else if (over.length < 3) queue.push({ at: next, lines: over, seen: [...seen, at] });
-      }
-    }
-    if (!triangle) continue;
+    const way = wayOf(pins[0]);
+    if (!across(way, line) || !pins.every((c) => oneWay(wayOf(c), way) && oneLine(c.from, pins[0].from, way))) continue;
+    if (!closesTriangle(byBody, bodyOf, body, pins, holder)) continue;
 
     // Where a part's cylinders of one gender lie on the axle's line, from the first bearing's start.
     const spans = (part: number, gender: 'M' | 'F'): [number, number][] =>
