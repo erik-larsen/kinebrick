@@ -123,28 +123,37 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "2992f634b",
     "freeParts": "wheels",
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "seconds": 7,
     "counts": {
-      "partly": 3,
-      "pivoted": 1,
-      "works": 3
+      "works": 4,
+      "partly": 2
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
+        "ground": [
+          "p312 32180",
+          "p314 32180",
+          "p316 32180",
+          "p318 32180"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.08,
-            -0.63
+            -0.64
           ]
-        ],
-        "still": [
-          "p83 32069 against p65 32524",
-          "p88 32069 against p65 32524"
         ],
         "rates": [
           {
@@ -158,19 +167,19 @@
             ],
             "p54 3648b against p65 32524": [
               0.333,
-              0
+              3.29e-14
             ],
-            "p83 32069 against p65 32524": [
-              0,
-              8.46e-30
+            "p80 6587 against p65 32524": [
+              0.644,
+              10.6
             ],
-            "p88 32069 against p65 32524": [
-              0,
-              1.86e-29
+            "p85 6587 against p65 32524": [
+              0.644,
+              10.6
             ],
             "p311 6595 against p65 32524": [
               0,
-              0
+              1.06e-31
             ],
             "p105 32525 against p65 32524": [
               0,
@@ -207,21 +216,12 @@
             ]
           ]
         ],
-        "why": [
-          "p83 32069 against p65 32524 is fixed to p56 32525 by revolutes that lock in a loop",
-          "p88 32069 against p65 32524 is fixed to p74 32525 by revolutes that lock in a loop"
-        ],
         "stop": [
           [
             "limit",
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p83 32069 against p65 32524",
         "collisionStops": [
           [
             0,
@@ -236,16 +236,11 @@
             -1,
             59,
             84,
-            0.63,
-            0.63
+            0.64,
+            0.64
           ]
         ],
-        "pivoted": {
-          "slide": 0.01,
-          "rise": 0,
-          "tyre": "p314 32180"
-        },
-        "seconds": 0.8
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -366,7 +361,7 @@
             "for": "p174 32270"
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -473,7 +468,7 @@
           {
             "p205 4716 against p223 41239": [
               1,
-              4.07e-13
+              3.7e-13
             ],
             "p202 3647 against p223 41239": [
               0.125,
@@ -631,7 +626,7 @@
           [],
           []
         ],
-        "seconds": 3.2
+        "seconds": 3
       },
       {
         "result": "works",
@@ -671,13 +666,13 @@
         "seconds": 0.2
       }
     ],
-    "peak": 376,
+    "peak": 362,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "44463c667954f0ff04a209d97f1c0e15ef2a8c88a90b535bdc1cabc049b167c8"
+      "readings": "f0d0b18b7dab868d018113c7212802d923810220d1507585306a1f814c8d7dba"
     }
   }
 }

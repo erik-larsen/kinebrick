@@ -162,7 +162,7 @@ Each detail by the set it first appears in.
 
 - The three landing gear wheels roll freely. (works)
 
-**1992, [8826 ATX Sport Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8826-1)**
+**1992, [8826 ATX Sport Cycle](https://erik-larsen.github.io/kinebrick/?model=8826-1%20ATX%20Sport%20Cycle)**
 
 - The four wheels roll freely, each on its own axle pin; there's no drive. (works)
 
@@ -203,7 +203,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own pin in the yellow chassis; there's no steering. (works)
 
-**1998, [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1)**
+**1998, [8208 Custom Cruiser](https://erik-larsen.github.io/kinebrick/?model=8208-1%20Custom%20Cruiser)**
 
 - Both wheels roll freely: the front one on an axle between the fork's two toggle joints, the rear one on an axle at the back of the frame; nothing is driven, and the cams of the engine are fixed. (works)
 

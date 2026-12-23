@@ -57,7 +57,7 @@ Each kind by the year it first appears, the newest last.
 | 1998 | [Scissor linkage](scissor-linkage.md) | Moving and lifting | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 1998 | [Pull-back motor](pull-back-motor.md) | Power | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) |
 | 1998 | [Stored-energy launcher](launcher.md) | Power | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
-| 1998 | [Friction brake](friction-brake.md) | Holding | [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1), [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer) |
+| 1998 | [Friction brake](friction-brake.md) | Holding | [8208 Custom Cruiser](https://erik-larsen.github.io/kinebrick/?model=8208-1%20Custom%20Cruiser), [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer) |
 | 1998 | [Catch](catch.md) | Holding | [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 2000 | [Accessory](accessory.md) | Not mechanisms | [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) |
 | 2001 | [Articulated steering](articulated-steering.md) | Steering | [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1) |
@@ -95,12 +95,12 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Rack and pinion steering](rack-steering.md) | 74 | 1977 | 6 | 13 | 11 | 8 | 29 | 7 | 71 works, 4 partly, 1 no |
-| [Linkage steering](linkage-steering.md) | 28 | 2006 |  |  |  | 4 | 18 | 6 | 16 works, 10 partly, 3 no |
+| [Linkage steering](linkage-steering.md) | 28 | 2006 |  |  |  | 4 | 18 | 6 | 17 works, 9 partly, 3 no |
 | [Swivelling axle steering](swivel-axle-steering.md) | 4 | 1993 |  |  | 1 |  | 3 |  | 4 works |
 | [Articulated steering](articulated-steering.md) | 6 | 2001 |  |  |  | 1 | 4 | 1 | 4 works, 3 partly |
 | [Multi-axle steering](multi-axle-steering.md) | 12 | 1990 |  |  | 2 | 1 | 7 | 2 | 10 works, 4 partly |
 | [Steering mode selector](steering-mode-selector.md) | 1 | 2016 |  |  |  |  | 1 |  | 1 partly |
-| [Fork steering](fork-steering.md) | 8 | 1991 |  |  | 5 |  | 2 | 1 | 4 works, 4 partly |
+| [Fork steering](fork-steering.md) | 8 | 1991 |  |  | 5 |  | 2 | 1 | 7 works, 1 partly |
 | [Skid steering](skid-steering.md) | 5 | 2007 |  |  |  | 1 | 3 | 1 | 4 works, 1 not checked |
 | [Rudder](rudder.md) | 3 | 2017 |  |  |  |  | 2 | 1 | 2 works, 1 partly |
 
@@ -192,7 +192,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Ratchet](ratchet.md) | 7 | 1978 | 1 | 1 | 2 | 2 | 1 |  | 7 skipped |
-| [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 1 works, 1 partly, 4 skipped |
+| [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 2 works, 4 skipped |
 | [Catch](catch.md) | 13 | 1998 |  |  | 2 | 2 | 7 | 2 | 9 works, 2 partly, 3 no, 4 skipped |
 | [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 15 works, 13 partly, 2 no, 31 skipped |
 
