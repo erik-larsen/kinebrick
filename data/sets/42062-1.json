@@ -31,7 +31,8 @@
         ],
         "stays": [
           "p188 32525"
-        ]
+        ],
+        "note": "The steering arm (p90) lies loose between two levers of the tie rod (p87, p88) and pushes one or the other: Kinebrick ties it to them across the two, so they follow at once, where the real arm first turns 0.04 radians before it touches."
       },
       {
         "does": "The semi-trailer turns on its coupling behind the cab as the truck steers.",
@@ -39,9 +40,12 @@
           "hinge: semi-trailer coupling"
         ],
         "source": "book: bag 2 step 28 and page 85 (the truck and trailer)",
-        "control": "p32 11214",
+        "control": "p188 32525",
         "moves": [
-          "p188 32525"
+          "p254 48989"
+        ],
+        "stays": [
+          "p34 32525"
         ]
       },
       {
@@ -99,7 +103,8 @@
         "stays": [
           "p603 55981",
           "p510 18940"
-        ]
+        ],
+        "note": "The ball on the end of the steering arm (p411, on p410) stands loose between two bushes on pins of the tie bar (p404, p405) and pushes one or the other: Kinebrick ties it to the bar across the two, so the bar follows at once, where the real arm first turns 0.04 radians before it touches."
       },
       {
         "does": "The upper gear at the reach stacker's back end raises and lowers the boom: a worm on its axle turns a 20 tooth gear, whose crank arm and links push the boom up about its pivot.",
@@ -178,48 +183,42 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "b6ccfdc61",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 78,
+    "date": "2026-12-22",
+    "seconds": 76,
     "counts": {
-      "partly": 4,
-      "no": 2,
-      "works": 4
+      "works": 7,
+      "partly": 1,
+      "no": 2
     },
     "loose": [],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.04,
-            -0.04
+            0.39,
+            -0.39
           ]
-        ],
-        "still": [
-          "p87 48989",
-          "p88 48989",
-          "p183 55981",
-          "p186 55981"
         ],
         "rates": [
           {
             "p87 48989": [
-              0,
-              0
+              1,
+              20
             ],
             "p88 48989": [
-              0,
-              0
+              1,
+              20
             ],
             "p183 55981": [
-              0,
-              0
+              1.27,
+              30
             ],
             "p186 55981": [
-              0,
-              0
+              1.27,
+              30
             ],
             "p188 32525": [
               0,
@@ -257,47 +256,43 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p87 48989",
         "collisionStops": [
           [
             0,
             1,
-            87,
-            90,
-            0.04,
-            0.04
+            73,
+            187,
+            0.39,
+            0.39
           ],
           [
             0,
             -1,
-            88,
-            90,
-            0.04,
-            0.04
+            73,
+            184,
+            0.39,
+            0.39
           ]
         ],
-        "seconds": 1
+        "seconds": 1.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
-            -1.5
+            -0.35
           ]
-        ],
-        "still": [
-          "p188 32525"
         ],
         "rates": [
           {
-            "p188 32525": [
-              2.81e-8,
-              3.08e-13
+            "p254 48989": [
+              1,
+              20
+            ],
+            "p34 32525": [
+              0,
+              0
             ]
           }
         ],
@@ -325,12 +320,23 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p188 32525",
-        "seconds": 3.4
+        "collisionStops": [
+          [
+            0,
+            -1,
+            217,
+            606,
+            0.35,
+            0.35
+          ]
+        ],
+        "seconds": 2.3
       },
       {
         "result": "partly",
@@ -578,7 +584,7 @@
             0.7
           ]
         ],
-        "seconds": 15.5
+        "seconds": 11.9
       },
       {
         "result": "no",
@@ -693,39 +699,33 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 2.8
+        "seconds": 15.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.04,
-            -0.04
+            0.26,
+            -0.26
           ]
-        ],
-        "still": [
-          "p406 48989",
-          "p407 48989",
-          "p597 55981",
-          "p601 55981"
         ],
         "rates": [
           {
             "p406 48989": [
-              0,
-              0
+              1,
+              20
             ],
             "p407 48989": [
-              0,
-              0
+              1,
+              20
             ],
             "p597 55981": [
-              0,
-              0
+              1.26,
+              30
             ],
             "p601 55981": [
-              0,
-              0
+              1.26,
+              30
             ],
             "p603 55981": [
               0,
@@ -767,30 +767,25 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p406 48989",
         "collisionStops": [
           [
             0,
             1,
-            403,
-            411,
-            0.04,
-            0.04
+            409,
+            410,
+            0.26,
+            0.26
           ],
           [
             0,
             -1,
-            402,
-            411,
-            0.04,
-            0.04
+            409,
+            410,
+            0.26,
+            0.26
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -811,7 +806,7 @@
               6.32
             ],
             "p547 32524": [
-              8.43e-8,
+              1.69e-7,
               20.4
             ],
             "p508 32270": [
@@ -844,7 +839,7 @@
             ]
           ]
         ],
-        "seconds": 6.8
+        "seconds": 5.3
       },
       {
         "result": "works",
@@ -861,12 +856,12 @@
               69.8
             ],
             "p547 32524 against p510 18940": [
-              0.00000496,
+              0.00000499,
               69.8
             ],
             "p510 18940": [
               0,
-              8.59e-13
+              1e-12
             ]
           }
         ],
@@ -913,7 +908,7 @@
             0
           ]
         ],
-        "seconds": 2.7
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -927,7 +922,7 @@
           {
             "p511 18942": [
               0,
-              4.88e-13
+              4.72e-13
             ]
           }
         ],
@@ -971,7 +966,7 @@
             0.26
           ]
         ],
-        "seconds": 4.3
+        "seconds": 4.2
       },
       {
         "result": "no",
@@ -1044,7 +1039,7 @@
             0
           ]
         ],
-        "seconds": 27.4
+        "seconds": 20.3
       },
       {
         "result": "works",
@@ -1162,16 +1157,16 @@
           [],
           []
         ],
-        "seconds": 11.6
+        "seconds": 8.9
       }
     ],
-    "peak": 757,
+    "peak": 746,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "495700e01118a7e98cb2688281d7879c7f560052f98febb14ffe9f055d3b7ef2"
+      "readings": "1dd0855cae4289a6126e1a2f2981a24c0b8bb2feeefa6f8e8211e8b28da61298"
     }
   }
 }

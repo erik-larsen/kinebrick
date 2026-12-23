@@ -568,6 +568,15 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-1) | gear-on-the-worm-half-bush-1 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 55 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm-half-bush-2) | gear-on-the-worm-half-bush-2 | moves `32123b.dat` (in `8285 - chassis3.ldr`) to 25 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8416-1](#8416-1-crank-connector-axle-right) | crank-connector-axle-right | moves `4519.dat` (in `8416 - Car.ldr`) to 40 0 220 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [8416-1](#8416-1-crank-connector-axle-left) | crank-connector-axle-left | moves `4519.dat` (in `8416 - Car.ldr`) to -40 0 220 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [8466-1](#8466-1-steering-shaft-upper) | steering-shaft-upper | moves `8466 - 8466x3.ldr` (in `8466 - 8466x1.ldr`) to -98.085 -160.438 -80, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-shaft-lower) | steering-shaft-lower | moves `8466 - 8466x4.ldr` (in `8466 - 8466x1.ldr`) to -219.989 0 0, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-cross-upper) | steering-cross-upper | moves `3326b.dat` (in `8466 - 8466x1.ldr`) to -98.085 -160.438 -80, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-wheel-turned) | steering-wheel-turned | moves `2741.dat` (in `8466 - 8466m2.ldr`) to 88 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-axle-turned) | steering-axle-turned | moves `4519.dat` (in `8466 - 8466m2.ldr`) to 60 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-steering-joint-turned) | steering-joint-turned | moves `3712.dat` (in `8466 - 8466m2.ldr`) to 40 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [8466-1](#8466-1-front-hub-right-turned) | front-hub-right-turned | moves `32496.dat` (in `8466 - 8466b.ldr`) to -20 -20 160, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -650,10 +659,22 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42038-1](#42038-1-rear-left-tread-on-its-unit) | rear-left-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to -165 161.666 300.4165 | Signed off by Erik, 2026-11-18 |
 | [42038-1](#42038-1-rear-right-tread-on-its-unit) | rear-right-tread-on-its-unit | moves `42038 - technicChainTread38Closed-1.ldr` to 165 161.666 300.4155 | Signed off by Erik, 2026-11-18 |
 | [42040-1](#42040-1-seats-on-their-pins) | seats-on-their-pins | moves `42040 - seats.ldr` to -160 -211.6552 -70.6371 | Signed off by Erik, 2026-11-15 |
+| [42040-1](#42040-1-joiner-on-the-crank) | joiner-on-the-crank | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42040-1](#42040-1-left-aileron-axle-on-its-line) | left-aileron-axle-on-its-line | moves `42040 - tailside.ldr` (in `42040 - tail.ldr`) to -40 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42040-1](#42040-1-right-aileron-axle-on-its-line) | right-aileron-axle-on-its-line | moves `42040 - tailside2.ldr` (in `42040 - tail.ldr`) to 80 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42042-1](#42042-1-left-tread-on-its-wheels) | left-tread-on-its-wheels | moves `42042 - technicChainTread38Closed-1.ldr` to -210 -70 60 | Signed off by Erik, 2026-11-18 |
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
 | [42052-1](#42052-1-no-third-link-pin-p586) | no-third-link-pin-p586 | removes `3673.dat` | Signed off by Erik, 2026-11-15 |
+| [42055-1](#42055-1-bucket-in-line-1) | bucket-in-line-1 | moves `32073.dat` (in `42055 - diggerbucketring.ldr`) to 40 141.421 141.421, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-2) | bucket-in-line-2 | moves `3713.dat` (in `42055 - diggerbucketring.ldr`) to 20 141.421 141.421, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-3) | bucket-in-line-3 | moves `32054.dat` (in `42055 - diggerbucketring.ldr`) to 20 100 173.205, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-4) | bucket-in-line-4 | moves `43857.dat` (in `42055 - diggerbucketring.ldr`) to 20 109.953 174.174, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-5) | bucket-in-line-5 | moves `6558.dat` (in `42055 - diggerbucketring.ldr`) to 40 119.906 175.142, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-6) | bucket-in-line-6 | moves `11214.dat` (in `42055 - diggerbucketring.ldr`) to 60 100 173.205, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-7) | bucket-in-line-7 | moves `43857.dat` (in `42055 - diggerbucketring.ldr`) to 60 109.953 174.174, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-8) | bucket-in-line-8 | moves `3713.dat` (in `42055 - diggerbucketring.ldr`) to 60 141.421 141.421, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
+| [42055-1](#42055-1-bucket-in-line-9) | bucket-in-line-9 | moves `42055 - 24120.dat` (in `42055 - diggerbucketring.ldr`) to 40 130.664 158.282, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [42063-1](#42063-1-front-tyre-on-its-rim) | front-tyre-on-its-rim | moves `11957.dat` (in `42063 - frontfork.ldr`) to 40 -20 -140 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42063-1](#42063-1-rear-tyre-on-its-rim) | rear-tyre-on-its-rim | moves `11957.dat` (in `42063 - bike.ldr`) to 0 27.823 298.023 | Signed off by orchestrator (decision 424), 2026-12-12 |
 | [42064-1](#42064-1-hatch-20-high) | hatch-20-high | moves `42064 - hatch.ldr` (in `42064 - ship.ldr`) to 0 -110 -380 | Signed off by Erik, 2026-11-14 |
@@ -672,6 +693,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42078-1](#42078-1-door-2-black-pins-for-its-11L-beam) | door-2-black-pins-for-its-11L-beam | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [42082-1](#42082-1-gear-p154-on-its-axle) | gear-p154-on-its-axle | moves `24505.dat` (in `42082 - gearbox4.ldr`) to 0 -80 -80 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
+| [42082-1](#42082-1-luffing-gear-on-the-red-axle) | luffing-gear-on-the-red-axle | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42082-1](#42082-1-boom-foot-on-its-pivot) | boom-foot-on-its-pivot | moves `42082 - boom.ldr` to 0 -980.803 -961.352, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42083-1](#42083-1-twelve-tooth-gear-beside-the-blue-gear) | twelve-tooth-gear-beside-the-blue-gear | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-18 |
@@ -688,9 +711,30 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42110-1](#42110-1-front-driver-at-z-minus-177-on-its-hub-axis) | front-driver-at-z-minus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 -177.81 | Signed off by Erik, 2026-11-18 |
 | [42110-1](#42110-1-front-driver-at-z-plus-177-on-its-hub-axis) | front-driver-at-z-plus-177-on-its-hub-axis | moves `32494.dat` (in `42110 - frontaxle.ldr`) to -40 -17.188 177.81 | Signed off by Erik, 2026-11-18 |
+| [42110-1](#42110-1-forward-ring-extension-against-its-gear) | forward-ring-extension-against-its-gear | moves `35186.dat` (in `42110 - frontgearbox.ldr`) to -30 -80 -60 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-hub-at-x-plus-203-as-at-the-front) | rear-hub-at-x-plus-203-as-at-the-front | moves `42110 - 92909.dat` (in `42110 - rearaxle.ldr`) to 207.81 20.812 0 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-hub-at-x-minus-203-as-at-the-front) | rear-hub-at-x-minus-203-as-at-the-front | moves `42110 - 92909.dat` (in `42110 - rearaxle.ldr`) to -207.81 20.812 0 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-rim-at-x-plus-203-with-its-hub) | rear-rim-at-x-plus-203-with-its-hub | moves `42110 - 49294.dat` (in `42110 - chassis.ldr`) to 207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-tyre-at-x-plus-203-with-its-hub) | rear-tyre-at-x-plus-203-with-its-hub | moves `56907.dat` (in `42110 - chassis.ldr`) to 207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-tyre-at-x-minus-203-with-its-hub) | rear-tyre-at-x-minus-203-with-its-hub | moves `56907.dat` (in `42110 - chassis.ldr`) to -207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42110-1](#42110-1-rear-rim-at-x-minus-203-with-its-hub) | rear-rim-at-x-minus-203-with-its-hub | moves `42110 - 49294.dat` (in `42110 - chassis.ldr`) to -207.81 -19.188 -100 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42111-1](#42111-1-rear-shock-cylinder-on-the-rods-axis) | rear-shock-cylinder-on-the-rods-axis | moves `4255.dat` (in `42111 - rear-shock-assy.ldr`) to 0 9.819 0 | Signed off by Erik, 2026-11-15 |
 | [42112-1](#42112-1-drive-shaft-bevel-on-the-shaft) | drive-shaft-bevel-on-the-shaft | moves `18575.dat` to 20 0 184 | Signed off by Erik, 2026-11-17 |
 | [42113-1](#42113-1-bevel-gear-on-the-rotor-shaft) | bevel-gear-on-the-rotor-shaft | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-gear-crank-on-its-bearings) | gear-crank-on-its-bearings | moves `42113 - arm1.ldr` to 10 21.213 98.787, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-gear-crank-rod-kept) | gear-crank-rod-kept | moves `32526.dat` (in `42113 - arm1.ldr`) to -50 3.786 -89.362, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-gear-crank-rod-pin-kept) | gear-crank-rod-pin-kept | moves `32556.dat` (in `42113 - arm1.ldr`) to -50 3.786 -89.362, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-beam-on-its-axle) | right-gear-beam-on-its-axle | moves `32140.dat` to 100 0 120, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-beam-pin) | right-gear-beam-pin | moves `3673.dat` to 110 28.271 148.28, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-beam-side-pin) | right-gear-beam-side-pin | moves `6628.dat` to 110 28.267 176.556, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-beam-on-its-axle) | left-gear-beam-on-its-axle | moves `32140.dat` to -100 0 120, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-beam-pin) | left-gear-beam-pin | moves `3673.dat` to -110 28.271 148.28, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-beam-side-pin) | left-gear-beam-side-pin | moves `6628.dat` to -110 28.267 176.556, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-leg-as-the-right) | left-gear-leg-as-the-right | moves `42113 - land1.ldr` to -110 40 200, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-left-gear-link) | left-gear-link | moves `32523.dat` (in `42113 - land1.ldr`) to -10 -36.483 -8.671, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-right-gear-link) | right-gear-link | moves `32523.dat` (in `42113 - land2.ldr`) to -10 -36.483 -8.671, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-nose-gear-beam-pin) | nose-gear-beam-pin | moves `3673.dat` (in `42113 - front.ldr`) to -30 -13.109 69.612 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42113-1](#42113-1-nose-gear-link) | nose-gear-link | moves `32523.dat` (in `42113 - landfront.ldr`) to -10 -35.93 -7.847, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42114-1](#42114-1-front-shaft-axle-a-stud-back) | front-shaft-axle-a-stud-back | moves `99008.dat` (in `42114 - cabin.ldr`) to 0 -20 -210 | Signed off by Erik, 2026-11-25 |
 | [42114-1](#42114-1-torque-limiter-placed) | torque-limiter-placed | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-21 |
 
@@ -2386,6 +2430,132 @@ In `8285 - chassis3.ldr` (p613 32123b), the line
 
 is read with its part at 25 40 20.
 
+### 8416-1: crank-connector-axle-right
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+One of the two 3 long axles that hold the crank's connector p404 (32034) at the back (book 1, step 19 on page 15, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4280297.pdf#page=15, where both are pushed in from the sides; step 20 on page 16, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4280297.pdf#page=16, shows their ends flush with the cross blocks). As drawn it ends 0.5 LDU short of the connector and stands out 20 LDU past the cross block p337, so nothing holds the connector, which turns with the crank and strikes the axle after 0.17 radians. One stud further in it fills the connector's axle hole, the round hole of the angled beam p332 (32009) and the cross block, and ends flush, as the twin axle p327 does 40 LDU along (connector p328).
+
+In `8416 - Car.ldr` (p410 4519), the line
+
+```
+1 71 60 0 220 1 0 0 0 1 0 0 0 1 4519.dat
+```
+
+is read with its part at 40 0 220.
+
+### 8416-1: crank-connector-axle-left
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The other axle of the same connector p404: see crank-connector-axle-right. As drawn it ends 0.5 LDU short of the connector and stands out 20 LDU past the cross block p338; one stud further in it fills the connector's other axle hole, the round hole of the angled beam p320 (32009) and the cross block, and ends flush, as the twin axle p326 does.
+
+In `8416 - Car.ldr` (p411 4519), the line
+
+```
+1 71 -60 0 220 1 0 0 0 1 0 0 0 1 4519.dat
+```
+
+is read with its part at -40 0 220.
+
+### 8466-1: steering-shaft-upper
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering shaft between the column and the row of 8 tooth gears (book pages 48 to 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=50). The column's end is seated by the frame (its axle p980 turns in the cross block p978, 0.000 LDU off) and so is the shaft's lower end (its cross p1144 is 0.000 LDU off the middle of the joint half p731); the shaft's upper cross p1145 is placed by hand, 4.7 LDU off the middle of the column's joint half p981, so the joint was not read as whole. This move turns the shaft's upper half 0.9 degrees onto the line between the two joints' middles, its joint half flush as drawn. The shaft was drawn 219.9 LDU long where the joints are 216.7 apart; the 3.2 LDU go into the connector p1140, where the two axles meet out of sight.
+
+In `8466 - 8466x1.ldr` (p1139 4519), the line
+
+```
+1 0 -94.137 -160.431 -82.586 0.572 0.61 0.549 -0.729 0.684 0 -0.375 -0.4 0.836 8466 - 8466x3.ldr
+```
+
+is read with its part at -98.085 -160.438 -80, turned to 0.5625 0.6188 0.549 -0.7403 0.6729 0 -0.3691 -0.4061 0.836.
+
+### 8466-1: steering-shaft-lower
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering shaft between the column and the row of 8 tooth gears (book pages 48 to 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=50). The column's end is seated by the frame (its axle p980 turns in the cross block p978, 0.000 LDU off) and so is the shaft's lower end (its cross p1144 is 0.000 LDU off the middle of the joint half p731); the shaft's upper cross p1145 is placed by hand, 4.7 LDU off the middle of the column's joint half p981, so the joint was not read as whole. This move turns the shaft's lower half onto the line between the two joints' middles; its cross moves 0.011 LDU.
+
+In `8466 - 8466x1.ldr` (p1142 3706), the line
+
+```
+1 0 -220 0 0 0.572 0.61 0.549 -0.729 0.684 0 -0.375 -0.4 0.836 8466 - 8466x4.ldr
+```
+
+is read with its part at -219.989 0 0, turned to 0.5625 0.6188 0.549 -0.7403 0.6729 0 -0.3691 -0.4061 0.836.
+
+### 8466-1: steering-cross-upper
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering shaft between the column and the row of 8 tooth gears (book pages 48 to 50, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=50). The column's end is seated by the frame (its axle p980 turns in the cross block p978, 0.000 LDU off) and so is the shaft's lower end (its cross p1144 is 0.000 LDU off the middle of the joint half p731); the shaft's upper cross p1145 is placed by hand, 4.7 LDU off the middle of the column's joint half p981, so the joint was not read as whole. This move brings the upper cross to 0.005 LDU from the middle of the column's joint half, its arms in both halves.
+
+In `8466 - 8466x1.ldr` (p1145 3326b), the line
+
+```
+1 7 -94.137 -160.431 -82.586 -0.549 0.306 0.778 0 0.93 -0.366 -0.836 -0.201 -0.51 3326b.dat
+```
+
+is read with its part at -98.085 -160.438 -80, turned to -0.549 0.4121 0.7277 0 0.8705 -0.493 -0.836 -0.2705 -0.4775.
+
+### 8466-1: steering-wheel-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering column's wheel, axle and joint half (book page 48, step 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48) sit on one axle that turns freely in the cross block, so the file's turn of it about its own line is a free choice; it is turned so that the joint half's arms meet the shaft's upper cross. This move turns the steering wheel with it.
+
+In `8466 - 8466m2.ldr` (p979 2741), the line
+
+```
+1 0 88 -40 -20 0 -1 0 0 0 -1 1 0 0 2741.dat
+```
+
+is read with its part at 88 -40 -20, turned to 0 -1 0 0.2705 0 -0.9627 0.9627 0 0.2704.
+
+### 8466-1: steering-axle-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering column's wheel, axle and joint half (book page 48, step 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48) sit on one axle that turns freely in the cross block, so the file's turn of it about its own line is a free choice; it is turned so that the joint half's arms meet the shaft's upper cross. This move turns the axle.
+
+In `8466 - 8466m2.ldr` (p980 4519), the line
+
+```
+1 0 60 -40 -20 1 0 0 0 0 -1 0 1 0 4519.dat
+```
+
+is read with its part at 60 -40 -20, turned to 1 0 0 0 0.2705 -0.9627 0 0.9627 0.2704.
+
+### 8466-1: steering-joint-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The steering column's wheel, axle and joint half (book page 48, step 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=48) sit on one axle that turns freely in the cross block, so the file's turn of it about its own line is a free choice; it is turned so that the joint half's arms meet the shaft's upper cross. This move turns the joint half.
+
+In `8466 - 8466m2.ldr` (p981 3712), the line
+
+```
+1 7 40 -40 -20 0 0 1 1 0 0 0 1 0 3712.dat
+```
+
+is read with its part at 40 -40 -20, turned to 0 0 1 0.9627 0.2705 0 -0.2704 0.9627 0.
+
+### 8466-1: front-hub-right-turned
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+The right front hub 32496 (submodel 8466b) stands half a turn round about its axle from the other three: they stand at 120 degrees to their rims and it stands at -60, so its three pins miss the three holes of its rim p676, and the rim and its tyre were loose parts. Turned half a turn about its own axle, on which it turns freely, all three pins are in the holes, as at the other three wheels.
+
+In `8466 - 8466b.ldr` (p674 32496), the line
+
+```
+1 0 -20 -20 160 -0.5 0.866 0 0.866 0.5 0 0 0 -1 32496.dat
+```
+
+is read with its part at -20 -20 160, turned to 0.5 -0.866 0 -0.866 -0.5 0 0 0 -1.
+
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
 Signed off by Erik, 2026-11-16.
@@ -3545,6 +3715,46 @@ In the main model, the line
 
 is read with its part at -160 -211.6552 -70.6371.
 
+### 42040-1: joiner-on-the-crank
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The booklet puts a red axle joiner on the crankshaft's rear end (book 1, page 15, step 11, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=15), and pushes the axle with stop p147 through its half bush into it (page 24, step 10, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=24; page 25 shows the half bush still against the fork, as the file has it). The file lacks the joiner: the axle p147 and the crank p80 meet end to end with nothing holding them, so the wheels do not turn the engine (function 1). Between the half bush p149 and the crank's body there are 40 LDU, the joiner's length. Added there, on the crank's axis, turned as the half bush.
+
+Added to the main model:
+
+```
+1 4 -120 -216.8909 -170.4976 1 0 0 0 0.9986 0.0523 0 -0.0523 0.9986 59443.dat
+```
+
+### 42040-1: left-aileron-axle-on-its-line
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The aileron's axle is two axles joined end to end: p403 3705 in the tail submodel and p504 3707 in the main model. The file has the first 0.016 LDU off the second's line (-284.2110, 73.3707 against -284.2232, 73.3607), so their bearings are not on one line and the axle does not turn (function 6). The other line of this submodel is off by the same amount (-286.3030, 33.4267 against -286.3166, 33.4155). The cause is rounding: tail.ldr is placed with its tilt of 3 degrees written to four decimals (0.0523), and this submodel stands 320 LDU out from its middle. Both sides are off alike. Moved by that amount onto the main model's line.
+
+In `42040 - tail.ldr`, the line
+
+```
+1 0 -40 0 -320 0 0 -1 0 1 0 1 0 0 42040 - tailside.ldr
+```
+
+is read with its part at -40 -0.0117 -320.0106.
+
+### 42040-1: right-aileron-axle-on-its-line
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The aileron's axle is two axles joined end to end: p439 3705 in the tail submodel and p503 3707 in the main model. The file has the first 0.016 LDU off the second's line (-284.2110, 73.3707 against -284.2232, 73.3607), so their bearings are not on one line and the axle does not turn (function 6). The other line of this submodel is off by the same amount (-286.3030, 33.4267 against -286.3166, 33.4155). The cause is rounding: tail.ldr is placed with its tilt of 3 degrees written to four decimals (0.0523), and this submodel stands 320 LDU out from its middle. Both sides are off alike. Moved by that amount onto the main model's line.
+
+In `42040 - tail.ldr`, the line
+
+```
+1 4 80 0 -320 0 0 1 0 -1 0 1 0 0 42040 - tailside2.ldr
+```
+
+is read with its part at 80 -0.0117 -320.0106.
+
 ### 42042-1: left-tread-on-its-wheels
 
 Signed off by Erik, 2026-11-18.
@@ -3600,6 +3810,132 @@ In the main model (p586 3673), the line
 ```
 
 is read as not there. The part keeps its number.
+
+### 42055-1: bucket-in-line-1
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its axle from x 18 to 40, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2460 32073), the line
+
+```
+1 14 18 141.421 141.421 1 0 0 0 0.707 0.707 0 -0.707 0.707 32073.dat
+```
+
+is read with its part at 40 141.421 141.421, turned to 1 0 0 0 0.707 0.707 0 -0.707 0.707.
+
+### 42055-1: bucket-in-line-2
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its bush from x -2 to 20, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2461 3713), the line
+
+```
+1 4 -2 141.421 141.421 0 0 -1 0.707 -0.707 0 -0.707 -0.707 0 3713.dat
+```
+
+is read with its part at 20 141.421 141.421, turned to 0 0 -1 0.707 -0.707 0 -0.707 -0.707 0.
+
+### 42055-1: bucket-in-line-3
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its outer pin from x -2 to 20, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2462 32054), the line
+
+```
+1 71 -2 100 173.205 -1 0 0 0 -0.097 0.995 0 0.995 0.097 32054.dat
+```
+
+is read with its part at 20 100 173.205, turned to -1 0 0 0 -0.097 0.995 0 0.995 0.097.
+
+### 42055-1: bucket-in-line-4
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its beam from x -2 to 20, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2463 43857), the line
+
+```
+1 14 -2 109.953 174.174 0 1 0 -0.097 0 0.995 0.995 0 0.097 43857.dat
+```
+
+is read with its part at 20 109.953 174.174, turned to 0 1 0 -0.097 0 0.995 0.995 0 0.097.
+
+### 42055-1: bucket-in-line-5
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its pin in the bucket from x 18 to 40, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2464 6558), the line
+
+```
+1 1 18 119.906 175.142 1 0 0 0 -0.995 0.097 0 -0.097 -0.995 6558.dat
+```
+
+is read with its part at 40 119.906 175.142, turned to 1 0 0 0 -0.995 0.097 0 -0.097 -0.995.
+
+### 42055-1: bucket-in-line-6
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its inner pin from x 38 to 60, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2465 11214), the line
+
+```
+1 72 38 100 173.205 -1 0 0 0 0.995 0.097 0 0.097 -0.995 11214.dat
+```
+
+is read with its part at 60 100 173.205, turned to -1 0 0 0 0.995 0.097 0 0.097 -0.995.
+
+### 42055-1: bucket-in-line-7
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its beam from x 38 to 60, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2466 43857), the line
+
+```
+1 14 38 109.953 174.174 0 1 0 -0.097 0 0.995 0.995 0 0.097 43857.dat
+```
+
+is read with its part at 60 109.953 174.174, turned to 0 1 0 -0.097 0 0.995 0.995 0 0.097.
+
+### 42055-1: bucket-in-line-8
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its bush from x 38 to 60, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2467 3713), the line
+
+```
+1 4 38 141.421 141.421 0 0 1 0.707 0.707 0 -0.707 0.707 0 3713.dat
+```
+
+is read with its part at 60 141.421 141.421, turned to 0 0 1 0.707 0.707 0 -0.707 0.707 0.
+
+### 42055-1: bucket-in-line-9
+
+Signed off by orchestrator (decision 424), 2026-12-21.
+
+One of the bucket wheel's eight buckets, with its axle, bushes, beams and pins (nine parts, lines 3009 to 3017 of the file), stands 22 LDU to the side of the other seven along the wheel's axis. The booklet builds all eight alike between the two rings (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=309 to page 317) and shows them in one line from the side (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6198466.pdf#page=318). As drawn, this bucket's outer pin p2462 ran into the boom's beam p2286 after about 2.5 degrees of the wheel. This move puts its bucket from x 18 to 40, where the same part of the other seven stands.
+
+In `42055 - diggerbucketring.ldr` (p2468 42055 - 24120), the line
+
+```
+1 14 18 130.664 158.282 1 0 0 0 -0.538 -0.843 0 0.843 -0.538 42055 - 24120.dat
+```
+
+is read with its part at 40 130.664 158.282, turned to 1 0 0 0 -0.538 -0.843 0 0.843 -0.538.
 
 ### 42063-1: front-tyre-on-its-rim
 
@@ -3862,6 +4198,32 @@ In `42082 - boom2.ldr` (p3070 24505), the line
 
 is read with its part at 20 -20 -60.
 
+### 42082-1: luffing-gear-on-the-red-axle
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The two linear actuators that raise the boom are driven through two 20-tooth gears (18575, p2370 and p2373, at x -40 and 40, y -379, z 100). Step 684 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=12) puts a black 12-tooth double bevel gear on the red 8-long axle, and step 687's inset (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245460.pdf#page=13) shows it between the two tan gears. The file has the axle (3707, p2437, along z at x 0, y -379) and both tan gears, and nothing in the gap one gear wide between the beams on that axle (40490 at z 80, 32523 at z 120), so the two tan gears mesh with nothing and the actuators stand still. Added on the axle in that gap, 40 LDU from each tan gear, it meshes both. Its cross fits the axle as the file draws it, so its teeth, like those of the two tan gears, stand with one straight at the other gear (at 0 degrees on each): they are drawn 4 LDU into each other, as gears on unturned axles are; the real axle stands 15 degrees further.
+
+Added to the main model:
+
+```
+1 0 0 -379 100 0 1 0 -1 0 0 0 0 1 32270.dat
+```
+
+### 42082-1: boom-foot-on-its-pivot
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The main file places the boom (42082 - boom.ldr) from a point 1,200 LDU up from its pivot. The boom's own parts stand on a 10 LDU grid, on which the pivot belongs 40 LDU across from that point; as placed it is 39.42, so the boom's foot is 0.58 LDU to one side of the pivot (the axle joiner 60485, p2939, and the bevel gear 87407, p2940, both exactly on the turntable frame's pivot line at y -459, z 120). The bevel gear at the foot of the shaft up the boom (6589, p3051), whose axis must cross the pivot's, misses it by as much and does not mesh. Turned by 0.00048 rad (0.03 degrees) about the line's own point, the shaft's axis crosses the pivot (0.000 LDU off) and the two gears mesh; the reading keeps its other joints and bodies. The parts of the boom's tip, placed by their own lines within 430 LDU of that point, are then up to 0.21 LDU off against the boom. It is the rounding of the line: 0.885648 and 0.464357 are written 0.886 and 0.464, and over 1,173 LDU that is the 0.58. What the move costs: the foot is on its pivot, but the two linear actuators' heads (p3260 in p2386, p3262 in p2383) stand 0.41 LDU off their forks where they stand 0.14 off as filed, and the pins of the boom's tip (p3340, p3341) 0.17 where 0.14; no joint is lost.
+
+In the main model, the line
+
+```
+1 71 0 -980.803 -961.352 1 0 0 0 0.886 0.464 0 -0.464 0.886 42082 - boom.ldr
+```
+
+is read with its part at 0 -980.803 -961.352, turned to 1 0 0 0 0.885648 0.464357 0 -0.464357 0.885648.
+
 ### 42083-1: speed-key-in-its-hole
 
 Signed off by orchestrator (decision 424), 2026-12-04.
@@ -4082,6 +4444,104 @@ In `42110 - frontaxle.ldr`, the line
 
 is read with its part at -40 -17.188 177.81.
 
+### 42110-1: forward-ring-extension-against-its-gear
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The gearbox has two driving rings 18947, each with a yellow extension 35186 between it and the clutch gear on its far side. The extension of the HI-LO ring (p326) stands 40 LDU from its ring and 20 from its gear, against it. The D-N-R ring's (p334) stands 30 from its ring p330 and 30 from its gear p335 18946, a gap of 10, so it is joined to the shaft and to no gear, and the ring locks nothing on that side: with Drive selected the engine turns no wheel. The booklet pushes the gear and the extension onto the axle together (page 132, step 235, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=132). Moved 10 LDU against the gear, as its twin stands.
+
+In `42110 - frontgearbox.ldr` (p334 35186), the line
+
+```
+1 14 -30 -80 -50 1 0 0 0 1 0 0 0 1 35186.dat
+```
+
+is read with its part at -30 -80 -60.
+
+### 42110-1: rear-hub-at-x-plus-203-as-at-the-front
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rear wheel hub p512 (92909) on the +x side stands 26.00 LDU from its knuckle p509 (23801) along the wheel's axis; the same two parts at the front stand 30.00 apart, left and right (207.81 against 177.81). The booklet puts them together alike, the hub pushed fully in (page 16, step 20, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=16; page 19, step 24, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=19). Drawn 4 LDU too far in, the hub does not meet the drive shaft's outer joint (32494), so the shaft turns free, the centre differential gives way to it, and pushing the car in Drive does not turn the engine (function 3). Moved 4 LDU outward, to stand as at the front. No pair of near parts comes or goes.
+
+In `42110 - rearaxle.ldr` (p512 42110 - 92909), the line
+
+```
+1 72 203.81 20.812 0 0 0 -1 0 1 0 1 0 0 42110 - 92909.dat
+```
+
+is read with its part at 207.81 20.812 0.
+
+### 42110-1: rear-hub-at-x-minus-203-as-at-the-front
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rear wheel hub p519 (92909) on the -x side stands 26.00 LDU from its knuckle p516 (23801) along the wheel's axis; the same two parts at the front stand 30.00 apart, left and right (207.81 against 177.81). The booklet puts them together alike, the hub pushed fully in (page 16, step 20, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=16; page 19, step 24, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6323003.pdf#page=19). Drawn 4 LDU too far in, the hub does not meet the drive shaft's outer joint (32494), so the shaft turns free, the centre differential gives way to it, and pushing the car in Drive does not turn the engine (function 3). Moved 4 LDU outward, to stand as at the front. No pair of near parts comes or goes.
+
+In `42110 - rearaxle.ldr` (p519 42110 - 92909), the line
+
+```
+1 72 -203.81 20.812 0 0 0 1 0 1 0 -1 0 0 42110 - 92909.dat
+```
+
+is read with its part at -207.81 20.812 0.
+
+### 42110-1: rear-rim-at-x-plus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rim on the rear hub p512, moved 4 LDU outward with it (see rear-hub-at-x-plus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2608 42110 - 49294), the line
+
+```
+1 0 203.81 -19.188 -100 0 0 -1 0 -1 0 -1 0 0 42110 - 49294.dat
+```
+
+is read with its part at 207.81 -19.188 -100.
+
+### 42110-1: rear-tyre-at-x-plus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The tyre on the rear hub p512, moved 4 LDU outward with it (see rear-hub-at-x-plus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2609 56907), the line
+
+```
+1 256 203.81 -19.188 -100 0 0 -1 0 -1 0 -1 0 0 56907.dat
+```
+
+is read with its part at 207.81 -19.188 -100.
+
+### 42110-1: rear-tyre-at-x-minus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The tyre on the rear hub p519, moved 4 LDU outward with it (see rear-hub-at-x-minus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2610 56907), the line
+
+```
+1 256 -203.81 -19.188 -100 0 0 1 0 -1 0 1 0 0 56907.dat
+```
+
+is read with its part at -207.81 -19.188 -100.
+
+### 42110-1: rear-rim-at-x-minus-203-with-its-hub
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The rim on the rear hub p519, moved 4 LDU outward with it (see rear-hub-at-x-minus-203-as-at-the-front).
+
+In `42110 - chassis.ldr` (p2611 42110 - 49294), the line
+
+```
+1 0 -203.81 -19.188 -100 0 0 1 0 -1 0 1 0 0 42110 - 49294.dat
+```
+
+is read with its part at -207.81 -19.188 -100.
+
 ### 42111-1: rear-shock-cylinder-on-the-rods-axis
 
 Signed off by Erik, 2026-11-15.
@@ -4121,6 +4581,202 @@ Added to the main model:
 ```
 1 19 -3 -140 100 0 0 -1 0 -1 0 -1 0 0 6589.dat
 ```
+
+### 42113-1: gear-crank-on-its-bearings
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The crank that folds the main landing gear is drawn turned 6 degrees too little about its cross axle. The booklet's step 12 (page 16, https://lego.brickinstructions.com/en/lego_instructions/set/42113) puts two pairs of dark grey cams on a cross axle and a tan axle with a stop through each pair; step 13 (page 17) sets the tan axles in the fuselage's sides, and steps 18 and 19 (pages 24 and 25) push the two dark grey L-shaped beams of the legs onto the tan axles' ends. So the tan axles are what the crank turns on. The holes for them in the sides are at y 0, z 120, and so are the beams' axle holes; the file has the tan axles at y 2.34, z 122.10, 3.1 LDU off, in nothing. The cross axle, at y 21.21, z 98.79, is 30.0 LDU from that line at 45 degrees, as the cams' holes are apart: with the crank at 45 degrees where the file has 39, the tan axles stand in their holes to 0.001 LDU. 
+
+In the main model, the line
+
+```
+1 19 10 21.213 98.787 1 0 0 0 0.629 0.777 0 -0.777 0.629 42113 - arm1.ldr
+```
+
+is read with its part at 10 21.213 98.787, turned to 1 0 0 0 0.7071 0.7071 0 -0.7071 0.7071.
+
+### 42113-1: gear-crank-rod-kept
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the light grey L-shaped rod turns freely on the cross axle (step 12), so it stays where the file draws it, to the slide it is pinned to, while the crank turns.
+
+In `42113 - arm1.ldr`, the line
+
+```
+1 71 -50 13.12 -88.475 0 -1 0 0.82 0 -0.574 0.574 0 0.82 32526.dat
+```
+
+is read with its part at -50 3.786 -89.362, turned to 0 -1 0 0.8756 0 -0.485 0.485 0 0.8756.
+
+### 42113-1: gear-crank-rod-pin-kept
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the tan pin at the rod's end (step 12, page 16) stays where the file draws it, in the slide's connector.
+
+In `42113 - arm1.ldr`, the line
+
+```
+1 19 -50 13.12 -88.475 -1 0 0 0 0.996 0.088 0 0.088 -0.996 32556.dat
+```
+
+is read with its part at -50 3.786 -89.362, turned to -1 0 0 0 0.9997 -0.0167 0 -0.0167 -0.9997.
+
+### 42113-1: right-gear-beam-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the right leg's beam sits on the tan axle by an axle hole (step 19, page 25), so it stands at the crank's 45 degrees, where the file has 39.
+
+In the main model, the line
+
+```
+1 72 100 0 120 0 1 0 -0.629 0 0.777 0.777 0 0.629 32140.dat
+```
+
+is read with its part at 100 0 120, turned to 0 1 0 -0.7071 0 0.7071 0.7071 0 0.7071.
+
+### 42113-1: right-gear-beam-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with right-gear-beam-on-its-axle: the pin in the beam's hole, moved with it.
+
+In the main model, the line
+
+```
+1 71 110 31.076 145.165 1 0 0 0 0.105 -0.994 0 0.994 0.105 3673.dat
+```
+
+is read with its part at 110 28.271 148.28, turned to 1 0 0 0 0 -1 0 1 0.
+
+### 42113-1: right-gear-beam-side-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with right-gear-beam-on-its-axle: the pin in the beam's hole, moved with it.
+
+In the main model, the line
+
+```
+1 0 110 34.032 173.286 -1 0 0 0 0.105 0.994 0 0.994 -0.105 6628.dat
+```
+
+is read with its part at 110 28.267 176.556, turned to -1 0 0 0 0 1 0 1 0.
+
+### 42113-1: left-gear-beam-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with gear-crank-on-its-bearings: the left leg's beam sits on the other tan axle by an axle hole (step 18, page 24), so it stands as the right one does, at 45 degrees, where the file has 40.
+
+In the main model, the line
+
+```
+1 72 -100 0 120 0 1 0 -0.642 0 0.766 0.766 0 0.642 32140.dat
+```
+
+is read with its part at -100 0 120, turned to 0 1 0 -0.7071 0 0.7071 0.7071 0 0.7071.
+
+### 42113-1: left-gear-beam-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with left-gear-beam-on-its-axle: the pin in the beam's hole. The file has it 1.8 LDU from the hole.
+
+In the main model, the line
+
+```
+1 71 -110 32.418 145.339 1 0 0 0 0.088 -0.996 0 0.996 0.088 3673.dat
+```
+
+is read with its part at -110 28.271 148.28, turned to 1 0 0 0 0 -1 0 1 0.
+
+### 42113-1: left-gear-beam-side-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with left-gear-beam-on-its-axle: the pin in the beam's hole.
+
+In the main model, the line
+
+```
+1 0 -110 33.136 173.848 1 0 0 0 0.088 -0.996 0 0.996 0.088 6628.dat
+```
+
+is read with its part at -110 28.267 176.556, turned to 1 0 0 0 0 -1 0 1 0.
+
+### 42113-1: left-gear-leg-as-the-right
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The left leg stands as the right one does: both are worked by one crank through equal beams and links (steps 18 to 24, pages 24 to 33). The file has it 1 degree off the right one's place.
+
+In the main model, the line
+
+```
+1 71 -110 40 200 1 0 0 0 0.155 -0.988 0 0.988 0.155 42113 - land1.ldr
+```
+
+is read with its part at -110 40 200, turned to 1 0 0 0 0.172 -0.9851 0 0.9851 0.172.
+
+### 42113-1: left-gear-link
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The left link, from its beam's pin to the leg's axle: with the beam at 45 degrees and the leg as the right one stands, its two holes are 40.0 LDU apart, as the link's are.
+
+In `42113 - land1.ldr`, the line
+
+```
+1 15 -10 -37.59 -10.49 0 1 0 0.476 0 0.88 0.88 0 -0.476 32523.dat
+```
+
+is read with its part at -10 -36.483 -8.671, turned to 0 1 0 0.5664 0 0.8241 0.8241 0 -0.5664.
+
+### 42113-1: right-gear-link
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The right link, from its beam's pin to the leg's axle: with the beam at 45 degrees and the leg where the file has it, its two holes are 40.0 LDU apart, as the link's are.
+
+In `42113 - land2.ldr`, the line
+
+```
+1 15 -10 -37.59 -10.49 0 1 0 0.476 0 0.88 0.88 0 -0.476 32523.dat
+```
+
+is read with its part at -10 -36.483 -8.671, turned to 0 1 0 0.5664 0 0.8241 0.8241 0 -0.5664.
+
+### 42113-1: nose-gear-beam-pin
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+The pin between the nose leg's link and the dark grey L-shaped beam that works it stands 1.9 LDU from the beam's hole. The booklet's step 80 (page 71, https://lego.brickinstructions.com/en/lego_instructions/set/42113) shows a light grey pin and a black one in that beam, and step 81 (page 73) the leg's white link going onto the light grey one. The file draws the pin as if the beam stood at 45 degrees; the beam, which the long beam to the main legs sets, stands at 42. Moved into the beam's hole.
+
+In `42113 - front.ldr`, the line
+
+```
+1 71 -30 -11.716 68.284 1 0 0 0 0 1 0 -1 0 3673.dat
+```
+
+is read with its part at -30 -13.109 69.612.
+
+### 42113-1: nose-gear-link
+
+Signed off by orchestrator (decision 424), 2026-12-22.
+
+Goes with nose-gear-beam-pin: the white link, from that pin to the leg's axle. The two are 40.1 LDU apart, as the link's holes are (40.0), so the leg stays where the file draws it.
+
+In `42113 - landfront.ldr`, the line
+
+```
+1 15 -10 -36.479 -8.649 0 1 0 0.568 0 0.824 0.824 0 -0.568 32523.dat
+```
+
+is read with its part at -10 -35.93 -7.847, turned to 0 1 0 0.6059 0 0.7955 0.7955 0 -0.6059.
 
 ### 42114-1: front-shaft-axle-a-stud-back
 

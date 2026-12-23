@@ -4,7 +4,7 @@ The drive spins a propeller, rotor or fan: rolling the model, a knob, a motor or
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.
 
-Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 16 works, 9 partly.
+Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 17 works, 8 partly.
 
 ## By decade
 
@@ -78,7 +78,7 @@ Each detail by the set it first appears in.
 
 **2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
 
-- *propeller:* Pushed along on the little wheels under its floats, the plane turns its propeller and engine: the front wheels' cross axle drives a 12 tooth bevel gear, a vertical shaft carries the turn up through the nose, and 12 tooth bevel gears at the top turn the crankshaft behind the propeller, so the pistons pump. (partly)
+- *propeller:* Pushed along on the little wheels under its floats, the plane turns its propeller and engine: the front wheels' cross axle drives a 12 tooth bevel gear, a vertical shaft carries the turn up through the nose, and 12 tooth bevel gears at the top turn the crankshaft behind the propeller, so the pistons pump. (works)
 
 **2016, [42045 Hydroplane Racer](https://erik-larsen.github.io/kinebrick/?model=42045-1%20Hydroplane%20Racer)**
 

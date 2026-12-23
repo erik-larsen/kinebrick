@@ -29,7 +29,7 @@ Each detail by the set it first appears in.
 
 - The four rear wheels are on a bogie that rocks on one cross axle through the frame, so both rear axles stay on the ground over bumps. (works)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - Each side's two trailer wheels sit at the ends of a beam that rocks on its middle, so all four stay on the ground. (skipped)
 

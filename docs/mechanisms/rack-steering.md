@@ -4,7 +4,7 @@ A pinion slides a toothed rack across, and the rack pushes the steering arms. (S
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The steering wheel steers the back wheels: its upright axle turns a crown gear, which drives a 24-tooth gear on a lengthwise axle, whose 8-tooth gear at the back slides the steering rack between the two wheel turntables.
 
-Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 69 works, 6 partly, 1 no.
+Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 71 works, 4 partly, 1 no.
 
 ## By decade
 
@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| rear wheels | 1992, [8828 Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8828-1) | 3 |
+| rear wheels | 1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader) | 3 |
 
 ## Sets
 
@@ -119,7 +119,7 @@ Each detail by the set it first appears in.
 
 - The steering wheel steers the front wheels: its column runs down at a slant to an 8-tooth gear that slides the steering rack across, and the rack's ends swing the two steering arms. (works)
 
-**1992, [8828 Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8828-1)**
+**1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**
 
 - *rear wheels:* The round knob on the cab roof steers the rear wheels: its long vertical axle turns a pair of bevel gears and an 8-tooth pinion on a shaft running back to a rack, which swings both rear steering arms. (works)
 
@@ -146,8 +146,8 @@ Each detail by the set it first appears in.
 
 **2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1)**
 
-- The steering wheel steers the front wheels: its column, through two universal joints, turns the second from the right of a row of four 8-tooth gears behind the front axle; the row turns the rack, and the rack's two links turn the front hubs. (partly)
-- The black knob on top of the roof also steers the front wheels: its long upright shaft has a 12-tooth bevel gear at the foot, which turns a long shaft running forward under the floor to the row of 8-tooth gears at the steering rack. The steering wheel turns with it. (partly)
+- The steering wheel steers the front wheels: its column, through two universal joints, turns the second from the right of a row of four 8-tooth gears behind the front axle; the row turns the rack, and the rack's two links turn the front hubs. (works)
+- The black knob on top of the roof also steers the front wheels: its long upright shaft has a 12-tooth bevel gear at the foot, which turns a long shaft running forward under the floor to the row of 8-tooth gears at the steering rack. The steering wheel turns with it. (works)
 
 **2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
 
@@ -169,7 +169,7 @@ Each detail by the set it first appears in.
 
 - *rear wheels:* The 20-tooth gear on top behind the cab steers the rear wheels: its shaft runs down to a knob gear that meshes with the knob gear on the 8-tooth pinions' shaft, which drive the rack between the rear wheels. (works)
 
-**2009, [8063 Tractor with Trailer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8063-1)**
+**2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
 - The black 20 tooth gear on the cab roof steers the front wheels: its shaft runs down to a pair of knob wheels, which turn a shaft running forward to two 16 tooth gears and on to two 8 tooth gears on the steering rack. (works)
 

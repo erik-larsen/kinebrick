@@ -81,6 +81,23 @@ describe('a part slid on its axle when asked (decision 206)', () => {
     expect(mech.slideWhy?.[1]).toBe('not carried by an axle in a round hole');
   });
 
+  // Two beams, one on the other, and a pin through both.
+  const pinned = (name: string) => [placed('32278.dat', 0, 0, 0, BEAM), placed('32278.dat', 0, -20, 0, BEAM), placed(name, 0, -10, 0, UPRIGHT)];
+
+  it('pulls a pin that turns in its holes (32054) when asked, and says that it is a pin', () => {
+    const mech = read(pinned('32054.dat'), new Set([2]));
+    expect(mech.slid).toEqual([2]);
+    expect(mech.pulled).toEqual([2]);
+    expect(mech.joints.filter((j) => j.kind === 'slide' && j.asked).length).toBeGreaterThan(0);
+    expect(read(model(), new Set([LATCH])).pulled).toBeUndefined();
+  });
+
+  it('does not pull a pin that friction holds (6558)', () => {
+    const mech = read(pinned('6558.dat'), new Set([2]));
+    expect(mech.slid).toEqual([]);
+    expect(mech.pulled).toBeUndefined();
+  });
+
   it('lifts the latch until its bush meets the door beam, and then the door turns', () => {
     const slid = new Set([LATCH]);
     let parts = model();

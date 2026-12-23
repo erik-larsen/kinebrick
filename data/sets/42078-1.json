@@ -99,7 +99,7 @@
         ],
         "source": "inferred: page 421 (top left photo) draws a long arrow along the tractor's rear frame beside the fifth wheel plate",
         "control": "p17 32278",
-        "note": "unsure which part slides, or whether the arrow only shows where the trailer hooks on"
+        "note": "unsure which part slides, or whether the arrow only shows where the trailer hooks on. Does not work today: the plate is read as turning on a hinge, not as sliding"
       },
       {
         "does": "The trailer swings on its king pin behind the tractor.",
@@ -177,7 +177,7 @@
         "note": "unsure whether the legs telescope by hand or are driven"
       },
       {
-        "does": "The container's two end doors swing open, each once its lock bar is lifted.",
+        "does": "The container's two end doors swing open, each once its lock bar is lifted: about 12 degrees on the trailer, where the front crane stands before them; wide with the container set down.",
         "mechanisms": [
           "hinge: container doors"
         ],
@@ -185,12 +185,12 @@
         "first": [
           {
             "control": "p2641 99008",
-            "by": -25,
+            "by": -20,
             "slide": true
           },
           {
             "control": "p2675 99008",
-            "by": -25,
+            "by": -20,
             "slide": true
           }
         ],
@@ -225,13 +225,13 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "803ca1eac",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 524,
+    "seconds": 995,
     "counts": {
-      "works": 8,
-      "partly": 5
+      "works": 9,
+      "partly": 4
     },
     "loose": [
       "p1258 3710",
@@ -364,8 +364,8 @@
             "for": "p1146 18575"
           }
         ],
-        "seconds": 21.6,
-        "peak": 1102
+        "seconds": 62.4,
+        "peak": 983
       },
       {
         "result": "works",
@@ -434,8 +434,8 @@
             ]
           ]
         ],
-        "seconds": 14,
-        "peak": 926
+        "seconds": 26,
+        "peak": 690
       },
       {
         "result": "works",
@@ -501,8 +501,8 @@
           [],
           []
         ],
-        "seconds": 28.8,
-        "peak": 890
+        "seconds": 46.9,
+        "peak": 912
       },
       {
         "result": "partly",
@@ -585,8 +585,8 @@
               0.03
             ]
           ],
-          "seconds": 2.7,
-          "peak": 808
+          "seconds": 5.3,
+          "peak": 721
         }
       },
       {
@@ -708,8 +708,8 @@
             "for": "p889 32524"
           }
         ],
-        "seconds": 15,
-        "peak": 1062
+        "seconds": 42.3,
+        "peak": 863
       },
       {
         "result": "partly",
@@ -757,8 +757,8 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 5.5,
-        "peak": 928
+        "seconds": 16,
+        "peak": 868
       },
       {
         "result": "works",
@@ -828,8 +828,8 @@
             0.63
           ]
         ],
-        "seconds": 7.3,
-        "peak": 975
+        "seconds": 12.6,
+        "peak": 791
       },
       {
         "result": "works",
@@ -899,8 +899,8 @@
             0.63
           ]
         ],
-        "seconds": 6.9,
-        "peak": 919
+        "seconds": 13.1,
+        "peak": 822
       },
       {
         "result": "partly",
@@ -977,8 +977,8 @@
           "p1933 62520": 0.39,
           "p2161 62520": 0.39
         },
-        "seconds": 8.7,
-        "peak": 984
+        "seconds": 22.7,
+        "peak": 864
       },
       {
         "result": "partly",
@@ -1051,19 +1051,19 @@
         ],
         "cause": "not-driven",
         "detail": "p1980 92696",
-        "seconds": 7.4,
-        "peak": 995
+        "seconds": 22.2,
+        "peak": 785
       },
       {
         "result": "works",
         "turned": [
           [
-            0.01,
-            -1.01
+            0.11,
+            -1.05
           ],
           [
-            1.01,
-            -0.01
+            1.05,
+            -0.11
           ]
         ],
         "rates": [
@@ -1117,10 +1117,10 @@
         "stop": [
           [
             "limit",
-            "limit"
+            "stuck"
           ],
           [
-            "limit",
+            "stuck",
             "limit"
           ]
         ],
@@ -1140,23 +1140,23 @@
             2060,
             2061,
             0.01,
-            0.01
+            0.11
           ],
           [
             0,
             -1,
             2060,
             2060,
-            1.01,
-            1.01
+            1.02,
+            1.05
           ],
           [
             1,
             1,
             2279,
             2279,
-            1.01,
-            1.01
+            1.02,
+            1.05
           ],
           [
             1,
@@ -1164,7 +1164,7 @@
             2279,
             2280,
             0.01,
-            0.01
+            0.11
           ]
         ],
         "freedFor": [
@@ -1177,177 +1177,170 @@
             "for": "p2051 18942"
           }
         ],
-        "seconds": 31.7,
-        "peak": 1566
+        "seconds": 77.2,
+        "peak": 1271
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "In the viewer the lock bars hardly slide (p2641 0 of 25 LDU, p2675 4 of 25): a collision stops the push at once at parts 2618/2641, so the doors do not open; the check makes the same slide and passes. Viewer sweep, decision 289.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0,
-              -0.22
-            ],
-            [
-              0.22,
-              0
-            ]
+        "result": "works",
+        "turned": [
+          [
+            0,
+            -0.22
           ],
-          "rates": [
-            {
-              "p2631 64782 against p2619 32184": [
-                1,
-                60
-              ],
-              "p2665 64782 against p2620 32184": [
-                0,
-                5.23e-15
-              ]
-            },
-            {
-              "p2631 64782 against p2619 32184": [
-                0,
-                0
-              ],
-              "p2665 64782 against p2620 32184": [
-                1,
-                60
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "why": [
-            "p2631 64782 against p2619 32184 is held by friction pins the control doesn't reach",
-            "p2665 64782 against p2620 32184 is held by friction pins the control doesn't reach"
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "freed": 4,
-          "movedBy": [
-            [
-              "p2631 64782 against p2619 32184"
-            ],
-            [
-              "p2665 64782 against p2620 32184"
-            ]
-          ],
-          "shiftPressed": [
-            2626,
-            2627,
-            2660,
-            2661
-          ],
-          "collisionStops": [
-            [
-              0,
+          [
+            0.22,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p2631 64782 against p2619 32184": [
               1,
-              2588,
-              2651,
+              60
+            ],
+            "p2665 64782 against p2620 32184": [
+              0,
+              5.23e-15
+            ]
+          },
+          {
+            "p2631 64782 against p2619 32184": [
+              0,
+              0
+            ],
+            "p2665 64782 against p2620 32184": [
+              1,
+              60
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
               0,
               0
             ],
             [
               0,
-              -1,
-              2126,
-              2645,
-              0.22,
-              0.22
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
             ],
             [
-              1,
-              1,
-              2126,
-              2673,
-              0.22,
-              0.22
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
             ],
             [
-              1,
-              -1,
-              2588,
-              2685,
               0,
               0
             ]
           ],
-          "freedFor": [
-            {
-              "pin": "p2626 6558",
-              "for": "p2631 64782"
-            },
-            {
-              "pin": "p2627 6558",
-              "for": "p2631 64782"
-            },
-            {
-              "pin": "p2660 6558",
-              "for": "p2665 64782"
-            },
-            {
-              "pin": "p2661 6558",
-              "for": "p2665 64782"
-            }
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p2631 64782 against p2619 32184 is held by friction pins the control doesn't reach",
+          "p2665 64782 against p2620 32184 is held by friction pins the control doesn't reach"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
           ],
-          "seconds": 263.2,
-          "peak": 2212
-        }
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "freed": 4,
+        "movedBy": [
+          [
+            "p2631 64782 against p2619 32184"
+          ],
+          [
+            "p2665 64782 against p2620 32184"
+          ]
+        ],
+        "shiftPressed": [
+          2626,
+          2627,
+          2660,
+          2661
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            2588,
+            2651,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            2127,
+            2642,
+            0.22,
+            0.22
+          ],
+          [
+            1,
+            1,
+            2126,
+            2673,
+            0.22,
+            0.22
+          ],
+          [
+            1,
+            -1,
+            2588,
+            2685,
+            0,
+            0
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p2626 6558",
+            "for": "p2631 64782"
+          },
+          {
+            "pin": "p2627 6558",
+            "for": "p2631 64782"
+          },
+          {
+            "pin": "p2660 6558",
+            "for": "p2665 64782"
+          },
+          {
+            "pin": "p2661 6558",
+            "for": "p2665 64782"
+          }
+        ],
+        "seconds": 425.7,
+        "peak": 1778
       },
       {
         "result": "works",
@@ -1465,16 +1458,16 @@
           [],
           []
         ],
-        "seconds": 57.8,
-        "peak": 926
+        "seconds": 94.5,
+        "peak": 828
       }
     ],
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "3e4bd12a8f88137182a0841840e9dc8cb84bacd9bfef7218103dcd9f29c1eae5",
+      "holds": "5fac441c3864d51f87591317e375651fdaa9bfa4d9729f2f481d38c819118f73",
       "plan": "functions",
-      "readings": "cd82cb40d14932f2d7115d4885fa2ea5cd5d4582d1734536cfde3991ccdeaba5"
+      "readings": "6a87f3c9ff9929045b09405a72516f0f5c590c515b08a533ef8517f1b5f03dc2"
     }
   }
 }

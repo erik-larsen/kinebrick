@@ -168,8 +168,7 @@
         "stays": [
           "p856 3958",
           "p887 2741"
-        ],
-        "note": "Kinebrick today: doesn't. The seat is held as turning on one rail rather than sliding along both, so the gear is locked."
+        ]
       },
       {
         "does": "The 16-tooth gear outside the right seat slides that seat fore and aft, as on the left.",
@@ -184,8 +183,7 @@
         ],
         "stays": [
           "p833 3958"
-        ],
-        "note": "Kinebrick today: doesn't, as the left seat."
+        ]
       },
       {
         "does": "Each seat's backrest reclines on its hinge plates, and the headrest tilts on its own hinge.",
@@ -223,14 +221,14 @@
     ]
   },
   "generated": {
-    "commit": "008e90016",
+    "commit": "cc5591b63",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 83,
+    "seconds": 31,
     "counts": {
-      "works": 5,
+      "works": 7,
       "partly": 3,
-      "no": 3
+      "no": 1
     },
     "loose": [],
     "standing": [
@@ -264,11 +262,11 @@
             ],
             "p423 2737": [
               0.184,
-              1.23e-11
+              1.24e-11
             ],
             "p424 2737": [
               0.16,
-              4.7e-12
+              4.79e-12
             ],
             "p898 3739": [
               0.191,
@@ -288,7 +286,7 @@
             ],
             "p833 3958": [
               0,
-              0
+              2.67e-13
             ]
           }
         ],
@@ -316,7 +314,7 @@
             ]
           ]
         ],
-        "seconds": 12.7
+        "seconds": 6.1
       },
       {
         "result": "works",
@@ -330,27 +328,27 @@
           {
             "p904 3739": [
               1,
-              7.98e-13
+              1.34e-12
             ],
             "p149 73071": [
               1,
-              8.08e-13
+              1.17e-12
             ],
             "p175 3706": [
               2,
-              2.43e-13
+              3.47e-13
             ],
             "p178 3737": [
               2,
-              1.73e-13
+              3.43e-13
             ],
             "p400 3707": [
               1.33,
-              1.44e-13
+              7.95e-14
             ],
             "p514 3708": [
               1.33,
-              2.89e-13
+              1.64e-13
             ],
             "p536 3652": [
               5.62e-8,
@@ -358,7 +356,7 @@
             ],
             "p659 4032a": [
               1.33,
-              3.07e-13
+              2.2e-13
             ]
           }
         ],
@@ -386,7 +384,7 @@
             ]
           ]
         ],
-        "seconds": 10
+        "seconds": 5
       },
       {
         "result": "partly",
@@ -483,7 +481,7 @@
             0.05
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -537,7 +535,7 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 1.1
       },
       {
         "result": "no",
@@ -622,7 +620,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 17.3
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -760,7 +758,7 @@
             "p260 4254 against p926 4255"
           ]
         ],
-        "seconds": 3.1
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -817,10 +815,10 @@
         ],
         "stop": [
           [
-            "stuck"
+            "no motion"
           ],
           [
-            "stuck"
+            "no motion"
           ],
           [
             null
@@ -859,29 +857,25 @@
         ],
         "cause": "shock-on-play",
         "detail": "p246 4254 against p912 4255",
-        "seconds": 4.6
+        "seconds": 1.8
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.5
           ]
-        ],
-        "still": [
-          "p833 3958",
-          "p331 3647"
         ],
         "rates": [
           {
             "p833 3958": [
               0,
-              0
+              10
             ],
             "p331 3647": [
-              0,
-              0
+              1,
+              10
             ],
             "p856 3958": [
               0,
@@ -919,37 +913,29 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            null
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 10.3
+        "seconds": 0.9
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.5
           ]
-        ],
-        "still": [
-          "p856 3958",
-          "p332 3647"
         ],
         "rates": [
           {
             "p856 3958": [
               0,
-              0
+              10
             ],
             "p332 3647": [
-              0,
-              0
+              1,
+              10
             ],
             "p833 3958": [
               0,
@@ -983,15 +969,11 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            null
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 10.2
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -1136,7 +1118,7 @@
             "for": "p863 3036"
           }
         ],
-        "seconds": 6.1
+        "seconds": 3
       },
       {
         "result": "partly",
@@ -1230,16 +1212,16 @@
             0.06
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.3
       }
     ],
-    "peak": 527,
+    "peak": 897,
     "replay": {
-      "code": "526141935f86126b0feab32359fba5f47dd1760e9a88e9df5db5b5841d9a6e7e",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "070501c91ceabc8fd089c11c87a31235de374103d2b07cd848343aaecc6a5b25"
+      "readings": "751f77723db41b53a254aa0a58987ed3057fd321d5de2b3806cb786f61b7a4a0"
     }
   }
 }

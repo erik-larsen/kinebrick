@@ -12,9 +12,9 @@ import { CLUTCH_GEARS, SHAFT_JOINER, SHAFT_JOINER_PIN } from './inference/pins.t
 // The clutches on the path of a drive of `body`, as the parts to free: each clutch gear (a 76019)
 // in a body its gears reach, and each slip clutch (46834 and 46835, role "slip clutch") there, by
 // its male half, as slipClutches frees it. One freed already is named too (a slip clutch's halves
-// turn on each other only then). And each shaft joiner held by two friction pins (see shaftJoiners), by
-// one of its pins only, the one freed already if there is one: it slips at one end, and the joiner
-// stays with the other end's shaft. `names`: the parts' library names.
+// turn on each other only then). And each shaft joiner held by two friction pins (see
+// shaftJoiners), by one of its pins only, the one freed already if there is one: it slips at one end, and
+// the joiner stays with the other end's shaft. `names`: the parts' library names.
 export function slipClutchParts(kin: Kinematics, mech: Mechanism, names: string[], body: number): number[] {
   const reached = kin.gearedTo(body, true);
   const out: number[] = [];

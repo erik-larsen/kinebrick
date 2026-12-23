@@ -2,6 +2,7 @@
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
+import { findGears, rackMesh } from './gears.ts';
 import { axialOverlap, AXIS_TOLERANCE, axleStops, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A part turning on an axle may slide along it too, as far as the parts either side of it on
@@ -41,6 +42,10 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
     }
   }
   const near = cylindersNear(cyls);
+  // The hinges made slides below. Each still turns its part across another axle, so it still counts as
+  // the hinge a linkage swings that part on (see linked), whichever axle comes first in the model: the
+  // 8855 Prop Plane's elevator rod, whose hinge had become a slide on an axle before it, was held fast.
+  const made = new Set<Connection>();
   for (const axle of cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle')) {
     const length = axle.secs.reduce((sum, sec) => sum + sec.length, 0);
     const at = (p: Vector3) => new Vector3().subVectors(p, axle.start).dot(axle.dir);
@@ -76,7 +81,7 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
     };
     const linked = (part: number) =>
       (byBody.get(bodyOf[part]) ?? []).some((c) => {
-        if (c.kind !== 'revolute') return false;
+        if (c.kind !== 'revolute' && !made.has(c)) return false;
         const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
         const other = a === bodyOf[part] ? b : b === bodyOf[part] ? a : -1;
         const across = new Vector3().subVectors(c.to, c.from).normalize().cross(axle.dir).length() > 0.5;
@@ -161,6 +166,7 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
         // How far the axle may slide against the part, along from -> to.
         const way = new Vector3().subVectors(c.to, c.from).dot(axle.dir) >= 0 ? 1 : -1;
         const room: [number, number] = a === shaft ? [-above, below] : [-below, above];
+        made.add(c);
         c.kind = 'slide';
         c.turns = true;
         // Held where it is built, as a shock absorber's spring holds its slide (see
@@ -181,6 +187,100 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
     }
   }
   return result;
+}
+
+// An axle that a linkage slides in the holes it turns in (the orchestrator's ruling of 2026-12-22):
+// the 42113's landing gear, whose red 6L axle, connector and 8L axle, one rod, slide in the
+// fuselage's holes, as the actuator pushes, and turn the legs' crank through a link.
+// Anywhere else an axle in round holes only turns, and stays where it is built along them: bushes, or
+// friction, hold it, and a slide read for each would let half a model's shafts wander (which is why
+// a function's first step has to name one that slides, see slidesAsked). Here the parts themselves
+// say that it slides. A pin across the axle joins it to links that lead back to the body whose holes
+// it lies in over two more hinge lines, all one way: the pin would swing the links out of their
+// plane if the axle turned, so it can't turn; and if it can't slide either, the three hinge lines are
+// a triangle and nothing of it can move. Over more lines than that the linkage moves with the axle
+// still, and says nothing of a slide. And it must have ROOM on its line, or it is a brace.
+// Its hinges in the holes become slides that turn, for as far as the axle stays in each hole; what
+// it carries stops against the holes as any parts that meet do (see collisions.ts).
+// Returns the bodies made to slide.
+const ROOM = 10; // LDU, half a hole: less is only play
+export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): number[] {
+  const ONE_WAY = 0.02; // the sine of the angle by which two lines may differ and still run one way
+  const wayOf = (c: Connection) => new Vector3().subVectors(c.to, c.from).normalize();
+  const oneWay = (a: Vector3, b: Vector3) => new Vector3().crossVectors(a, b).length() < ONE_WAY;
+  const oneLine = (from: Vector3, at: Vector3, way: Vector3) => new Vector3().subVectors(from, at).cross(way).length() < AXIS_TOLERANCE;
+  const otherOf = (c: Connection, body: number) => (bodyOf[c.male] === body ? bodyOf[c.female] : bodyOf[c.male]);
+  const byBody = new Map<number, Connection[]>();
+  for (const c of connections) {
+    const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
+    if (a === b) continue;
+    for (const x of [a, b]) (byBody.get(x) ?? byBody.set(x, []).get(x)!).push(c);
+  }
+  const found: number[] = [];
+  for (const [body, own] of byBody) {
+    if (body === 0 || own.some((c) => c.kind !== 'revolute')) continue;
+    const first = own.find((c) => bodyOf[c.male] === body && roles[c.male] === 'axle');
+    if (!first) continue;
+    const line = wayOf(first);
+    const holder = bodyOf[first.female];
+    const bearings = own.filter((c) => otherOf(c, body) === holder);
+    if (!bearings.every((c) => bodyOf[c.male] === body && roles[c.male] === 'axle' && oneWay(wayOf(c), line) && oneLine(c.from, first.from, line))) continue;
+    const pins = own.filter((c) => !bearings.includes(c));
+    if (!pins.length) continue;
+    const across = wayOf(pins[0]);
+    if (Math.abs(across.dot(line)) > ONE_WAY || !pins.every((c) => oneWay(wayOf(c), across) && oneLine(c.from, pins[0].from, across))) continue;
+
+    // The way back to the holder, by hinges the same way as the pin: over two hinge lines more.
+    const queue = pins.map((c) => ({ at: otherOf(c, body), lines: [pins[0]], seen: [body] }));
+    let triangle = false;
+    while (queue.length && !triangle) {
+      const { at, lines, seen } = queue.shift()!;
+      for (const c of byBody.get(at) ?? []) {
+        const next = otherOf(c, at);
+        if (c.kind !== 'revolute' || seen.includes(next) || !oneWay(wayOf(c), across)) continue;
+        const over = lines.some((k) => oneLine(c.from, k.from, across)) ? lines : [...lines, c];
+        if (next === holder) triangle ||= over.length === 3;
+        else if (over.length < 3) queue.push({ at: next, lines: over, seen: [...seen, at] });
+      }
+    }
+    if (!triangle) continue;
+
+    // Where a part's cylinders of one gender lie on the axle's line, from the first bearing's start.
+    const spans = (part: number, gender: 'M' | 'F'): [number, number][] =>
+      cyls.filter((k) => k.part === part && k.gender === gender && oneWay(k.dir, line) && oneLine(k.start, first.from, line)).map((k) => {
+        const a = new Vector3().subVectors(k.start, first.from).dot(line);
+        const b = a + Math.sign(k.dir.dot(line)) * k.secs.reduce((sum, sec) => sum + sec.length, 0);
+        return [Math.min(a, b), Math.max(a, b)];
+      });
+    // The room between what the axle carries (a bush, a connector) and the holes it lies in.
+    const carried = bodyOf.flatMap((b, i) => (b === body ? spans(i, 'F') : []));
+    const holes = [...new Set(bearings.map((c) => c.female))].flatMap((p) => spans(p, 'F'));
+    let [down, up] = [Infinity, Infinity];
+    for (const [a, b] of carried) {
+      for (const [c, d] of holes) {
+        if (c >= b - 0.5) up = Math.min(up, c - b);
+        else if (d <= a + 0.5) down = Math.min(down, a - d);
+        else [down, up] = [0, 0];
+      }
+    }
+    if (Math.max(down, up) < ROOM) continue;
+
+    found.push(body);
+    for (const c of bearings) {
+      // The axle's own length and this hole's, along from -> to (see slideRange).
+      const way = wayOf(c).dot(line) >= 0 ? 1 : -1;
+      const start = new Vector3().subVectors(c.from, first.from).dot(line);
+      const along = (part: number, gender: 'M' | 'F'): [number, number] => {
+        const length = c.from.distanceTo(c.to);
+        const own = spans(part, gender).map((ends) => ends.map((x) => way * (x - start)).sort((x, y) => x - y)).find(([lo, hi]) => lo < length && hi > 0);
+        return own ? [own[0], own[1]] : [0, length];
+      };
+      c.kind = 'slide';
+      c.turns = true;
+      c.extents = { male: along(c.male, 'M'), female: along(c.female, 'F'), overlap: 0 };
+    }
+  }
+  return found;
 }
 
 // The cylinders that may overlap a given one along its axis (see axialOverlap), in their order:
@@ -219,13 +319,16 @@ function cylindersNear(cyls: WorldCylinder[]): (c: WorldCylinder) => WorldCylind
 // a hinge across them (or a ball) on another body. Its travel is what every axle allows: the
 // parts either side of it on each axle, and the axles' stops. Turns those hinges into slides
 // along the axles, which don't turn.
+// Axles that nothing grips, each turning in the rider's holes and in one other body's, are rails
+// too, where the rider carries a gear on a rack of that body along them: the rack and its gear are
+// the need (the 8865 Test Car's seats, each on two loose axles in the floor, moved by a knob).
 export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cyls: WorldCylinder[], connections: Connection[], count: number): void {
   const TOUCH = 0.5; // LDU: parts along an axle this close touch
   const group = rigidGroups(count, connections);
   const axles = cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle');
   const onLine = (axle: WorldCylinder, c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, axle.start).cross(axle.dir).length())) < AXIS_TOLERANCE;
   // Each rider and holder (by their groups), with the axles the rider turns on.
-  const rides = new Map<string, { rider: number; holder: number; axles: WorldCylinder[] }>();
+  const rides = new Map<string, { rider: number; holder: number; axles: WorldCylinder[]; loose?: boolean }>();
   // Each part's connections, and each group's, in the connections' order, found once: the loops
   // below looked through every connection for each axle, and for each group a search reached
   // (joinsHolder, 7 s of the 42082's reading). What kind each is is read when it's used, as before:
@@ -258,14 +361,45 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
   const structure = new Map<number, number>();
   for (let i = 0; i < count; i++) if (frameRoles[i] === 'structure') structure.set(group[i], (structure.get(group[i]) ?? 0) + 1);
   const frame = [...structure].reduce((a, b) => (b[1] > a[1] ? b : a), [-1, 0])[0];
-  for (const { rider, holder, axles: on } of rides.values()) {
+  // The loose rails. The other body of a connection from the body `g`, and the riders found.
+  const otherOf = (c: Connection, g: number) => (group[c.male] === g ? group[c.female] : group[c.male]);
+  const joined = (g: number) => (ofGroup.get(g) ?? []).filter((c) => group[c.male] !== group[c.female]);
+  const gears = cyls.some((c) => c.face) ? findGears(cyls, group) : [];
+  // Whether `rider` carries a gear, on a hinge of its own, that a rack of `holder` along `way` meshes.
+  const driven = (rider: number, holder: number, way: Vector3) =>
+    gears.some((rack) => {
+      if (!rack.face || rack.body !== holder || rack.axis.clone().cross(way).length() > 0.01) return false;
+      return gears.some((g) => {
+        if (g.face || !rackMesh(g, rack)) return false;
+        const holds = joined(g.body).filter((c) => c.kind === 'revolute').map((c) => otherOf(c, g.body));
+        return holds.includes(rider) && !holds.includes(holder);
+      });
+    });
+  if (gears.some((g) => g.face)) {
+    for (const axle of axles) {
+      const g = group[axle.part];
+      const holes = joined(g);
+      if (!holes.length || !holes.every((c) => c.kind === 'revolute' && onLine(axle, c))) continue;
+      const bodies = [...new Set(holes.map((c) => otherOf(c, g)))];
+      if (bodies.length !== 2) continue;
+      for (const [rider, holder] of [bodies, bodies.slice().reverse()]) {
+        if (rider === frame || joined(rider).some((c) => otherOf(c, rider) === holder) || !driven(rider, holder, axle.dir)) continue;
+        const key = `${rider} ${holder} loose`;
+        if (!rides.has(key)) rides.set(key, { rider, holder, axles: [], loose: true });
+        rides.get(key)!.axles.push(axle);
+      }
+    }
+  }
+  for (const { rider, holder, axles: on, loose } of rides.values()) {
     if (rider === frame || on.length < 2) continue;
     const ref = on[0].dir;
     if (on.some((a) => new Vector3().crossVectors(a.dir, ref).length() > 1e-3)) continue;
     const lines = on.filter((a, k) => !on.slice(0, k).some((b) => new Vector3().subVectors(a.start, b.start).cross(ref).length() < AXIS_TOLERANCE));
     if (lines.length < 2) continue;
-    // Every hinge between the two must be on those axles, or the rider is held some other way.
-    const between = connections.filter((c) => c.kind === 'revolute' && [group[c.male], group[c.female]].sort().join() === [rider, holder].sort().join());
+    // Every hinge between the two must be on those axles, or the rider is held some other way. (On
+    // loose axles the two have none: the hinges are between the rider and the axles.)
+    const holding = loose ? on.map((a) => group[a.part]) : [holder];
+    const between = connections.filter((c) => c.kind === 'revolute' && ((group[c.male] === rider && holding.includes(group[c.female])) || (group[c.female] === rider && holding.includes(group[c.male]))));
     if (!between.every((c) => on.some((a) => onLine(a, c)))) continue;
     // The test of need: a hinge across the axles, or a ball, from the rider to another body
     // that joins back to the holder without the rider.
@@ -295,7 +429,7 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       if (c.kind === 'revolute' && new Vector3().subVectors(c.to, c.from).normalize().cross(ref).length() <= 0.5) return false;
       return joinsHolder(other);
     });
-    if (!linked) continue;
+    if (!linked && !loose) continue;
     // The room either side of the rider on each axle, measured along the first axle's way.
     let [below, above] = [Infinity, Infinity];
     for (const axle of on) {
@@ -329,10 +463,20 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       [below, above] = [Math.min(below, down), Math.min(above, up)];
     }
     if (!(below + above >= TOUCH)) continue;
+    const measured: Connection[] = [];
     for (const c of between) {
+      // One line, its travel once (see findJoints): said for each of the rider's holes on a line, it
+      // came out longer by the distance between the holes (the 42000 Grand Prix Racer's 5.8 LDU
+      // as 45.8).
+      const dir = new Vector3().subVectors(c.to, c.from).normalize();
+      if (measured.some((m) => new Vector3().subVectors(m.from, c.from).cross(dir).length() < AXIS_TOLERANCE)) {
+        c.kind = 'slide';
+        continue;
+      }
+      measured.push(c);
       // How far the axles may slide against the rider, along from -> to.
       const way = new Vector3().subVectors(c.to, c.from).dot(ref) >= 0 ? 1 : -1;
-      const room: [number, number] = group[c.male] === holder ? [-above, below] : [-below, above];
+      const room: [number, number] = group[c.male] !== rider ? [-above, below] : [-below, above];
       c.kind = 'slide';
       c.extents = { male: [0, 0], female: way > 0 ? room : [-room[1], -room[0]], overlap: 0 };
     }
