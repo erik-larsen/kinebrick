@@ -16,6 +16,10 @@
 // (see REMOVED in ldr.ts), the parts it placed keeping their numbers, marked removed: drawn as
 // nothing, with no connection points, never loose.
 //
+// A rubber band that MLCad drew is a block: "0 MLCAD RUBBER_BELT ...", then its pieces between
+// "0 MLCAD SKIP_BEGIN" and "0 MLCAD SKIP_END". A remove that names the block's first line takes out
+// the whole block (the 8844's band, which an added path draws in its place).
+//
 // A submodel placed more than once is one file, so a change to its line changes every use of it.
 // An entry with `within` changes only one: it names the placement of its submodel (`file`) in a
 // parent, by the parent file and the placement's line, as `file` and `line` name a part. That
@@ -40,7 +44,7 @@ export interface Erratum {
   id: string; // short and unique within the set, e.g. "hatch-20-high"
   what: 'move' | 'add' | 'remove';
   file?: string; // the file the line is in, or the added lines go in ("" or none for the main model)
-  line?: string; // move, remove: the line, as the OMR file has it
+  line?: string; // move, remove: the line, as the OMR file has it (or the first line of a band MLCad drew, to remove it whole)
   part?: string; // move, remove: the part number the line gives today, e.g. "p1059 15458"
   position?: [number, number, number]; // move: where the line places its part now
   orientation?: number[]; // move: its orientation's nine numbers, if that changes too
@@ -64,6 +68,9 @@ export function setOfFile(path: string): string | null {
 }
 
 const even = (line: string) => line.trim().split(/\s+/).join(' ');
+
+// The first line of a rubber band that MLCad drew.
+export const MLCAD_BAND = /^\s*0\s+MLCAD\s+RUBBER_BELT\b/;
 
 // The name of the copy of submodel `file` that one placement in `parent` is pointed at.
 export const COPY_NAME = (file: string, parent: string) => `${file.replace(/\.(ldr|dat)$/i, '')} [as placed in ${parent || 'the main model'}].ldr`;
@@ -154,7 +161,15 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
       continue;
     }
     if (e.what === 'remove') {
-      target[found[0]] = `${REMOVED} ${target[found[0]].trim()}`;
+      let last = found[0];
+      if (MLCAD_BAND.test(target[last])) {
+        while (last < target.length && inFile(last) && !/^\s*0\s+MLCAD\s+SKIP_END\b/.test(target[last])) last++;
+        if (last === target.length || !inFile(last)) {
+          refused.push(`${e.id}: the band's block has no SKIP_END in ${e.file || 'the main model'}`);
+          continue;
+        }
+      }
+      for (let i = found[0]; i <= last; i++) target[i] = `${REMOVED} ${target[i].trim()}`;
       applied.push(e.id);
       continue;
     }

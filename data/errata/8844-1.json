@@ -306,7 +306,19 @@
     "date": "2026-12-23",
     "words": "Accepted under decision 424, on my own reading of the file and the scan. The file draws the rubber band in 8844-tail-1.ldr as an MLCAD RUBBER_BELT block round the wheel 4185a at 15 10 110 and the half bush 4265a at 15 10 150, which the reading does not take in; step 11 on the scan 008 lists one black band and picture 3 shows it running from the wheel to the bush on the tail rotor's axle. The band is written as a path round those two parts, with radii at the bottoms of their grooves; in the bundled file it stands in place of the drawn block, and for the OMR file it is an added sub-model."
    },
-   "note": "No general rule for reading MLCad's belts is made: only two sets have them, this one and the 8859, whose four hold down the cultivator's tines. The path is drawn as 28 straight pieces, so that a drawing program shows it too; the OMR file's own drawn block stays beside it."
+   "note": "No general rule for reading MLCad's belts is made: only two sets have them, this one and the 8859, whose four hold down the cultivator's tines. The path is drawn as 28 straight pieces, so that a drawing program shows it too; the file's own drawn block is taken out by tail-rotor-band-as-drawn."
+  },
+  {
+   "id": "tail-rotor-band-as-drawn",
+   "what": "remove",
+   "file": "8844 - tail-1.ldr",
+   "line": "0 MLCAD RUBBER_BELT 0 17 10 146.777 0 0 1 0 1 0 -1 0 0 38 0 12 30 3 16 1",
+   "evidence": "The file's own drawing of the tail rotor's rubber band: an MLCAD RUBBER_BELT block of 34 pieces, whose two circles stand 3.2 and 1.2 LDU off the two axles. The band is added as a path round the same wheel and bush (see tail-rotor-band), so the drawn block is taken out, from this line down to its \"0 MLCAD SKIP_END\": else the band would show twice.",
+   "signedOff": {
+    "by": "orchestrator (decision 424)",
+    "date": "2026-12-23",
+    "words": "Accepted under decision 424, on my own reading of the file and the scan. The file draws the rubber band in 8844-tail-1.ldr as an MLCAD RUBBER_BELT block round the wheel 4185a at 15 10 110 and the half bush 4265a at 15 10 150, which the reading does not take in; step 11 on the scan 008 lists one black band and picture 3 shows it running from the wheel to the bush on the tail rotor's axle. The band is written as a path round those two parts, with radii at the bottoms of their grooves; in the bundled file it stands in place of the drawn block, and for the OMR file it is an added sub-model. The file's own drawn block is taken out, so that the band is drawn once."
+   }
   }
  ]
 }

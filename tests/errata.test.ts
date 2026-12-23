@@ -83,6 +83,19 @@ describe('errata', () => {
     expect(parts.map((p) => !!p.removed)).toEqual([true, false, false]);
   });
 
+  it('remove a rubber band that MLCad drew, all its pieces with it, and refuse a block without an end (the 8844)', () => {
+    const piece = '1 0 17 20 152 0 0 1.5 1 0 0 0 1 0 4-4cyli.dat';
+    const block = ['0 MLCAD RUBBER_BELT 0 17 10 146 0 0 1 0 1 0 -1 0 0 38 0 12 30 3 16 1', '0 MLCAD SKIP_BEGIN', piece, piece, '0 MLCAD SKIP_END'];
+    const last = '1 3 80 0 0 1 0 0 0 1 0 0 0 1 3005.dat';
+    const entry = { id: 'b', what: 'remove' as const, file: 'sub.ldr', line: block[0], evidence: '', signedOff: signed };
+    const { text, applied, refused } = applyErrata([MODEL, ...block, last].join('\n'), errata([entry]), false, null);
+    expect([applied, refused]).toEqual([['b'], []]);
+    expect(parseModel(text).parts.filter((p) => !p.removed).map((p) => p.name)).toEqual(names([MODEL, last].join('\n')));
+    const open = [MODEL, ...block.slice(0, -1), last].join('\n');
+    const not = applyErrata(open, errata([entry]), false, null);
+    expect([not.text, not.applied, not.refused.length]).toEqual([open, [], 1]);
+  });
+
   it('move a part in one placement of a submodel placed twice, the other placement and every number unchanged', () => {
     const twice = MODEL.replace('1 16 0 0 0 1 0 0 0 1 0 0 0 1 sub.ldr', '1 16 0 0 0 1 0 0 0 1 0 0 0 1 sub.ldr\n1 16 0 0 100 1 0 0 0 1 0 0 0 1 sub.ldr');
     const entry = { id: 'o', what: 'move' as const, file: 'sub.ldr', within: { file: '', line: '1 16 0 0 100 1 0 0 0 1 0 0 0 1 sub.ldr' }, line: '1 2 40 0 0 1 0 0 0 1 0 0 0 1 3004.dat', part: 'p3 3004', position: [40, 8, 0] as [number, number, number], evidence: '', signedOff: signed };
