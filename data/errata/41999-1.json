@@ -28,6 +28,91 @@
         "date": "2026-11-15",
         "words": "Sign 41999"
       }
+    },
+    {
+      "id": "steering-shaft-on-its-axles-line",
+      "what": "move",
+      "file": "41999 - step20-2.ldr",
+      "line": "1 19 0 0 -50 0 0 -1 0 1 0 1 0 0 99008.dat",
+      "position": [
+        0,
+        -6.104,
+        -49.626
+      ],
+      "orientation": [
+        0,
+        0,
+        -1,
+        0.12208,
+        0.99252,
+        0,
+        0.99252,
+        -0.12208,
+        0
+      ],
+      "evidence": "Steps 20 and 21 (book 1, pages 22 and 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=22, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=23) push a jointed shaft into each side of the steering servo; each runs into an axle's middle. The file draws the shaft (99008, with its yoke 62520) level, while each axle hangs 7.01 degrees tilted about the ball joint at the same place, so the shaft cuts the axle's bearing 32034, its ball 92911 and its 12 tooth gear 32270 and jams the steering. Turned about the joint's middle onto the axle's line, it cuts none of them. The submodel is placed twice, once for each axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-23",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. The file names the servo 99498 and two XL motors 99499 only as the start caps of LDCad cable paths (lines 565, 1075 and 1145 of the OMR file) and places no such part; decision 30 signed this set's shock absorbers on the same kind of evidence. Book 1, page 22, step 20, rendered from the PDF on disk, shows the servo in the frame with a jointed shaft pushed into its side; page 77 shows an XL motor getting a 3 long beam on two pins, an axle and a 12 tooth gear. The servo and the two motors are added where their cable paths start, and the two shafts are tilted with the axles they run into, so that they no longer cut the bearing, the ball and the 12 tooth gear."
+      }
+    },
+    {
+      "id": "steering-shafts-yoke-with-it",
+      "what": "move",
+      "file": "41999 - step20-2.ldr",
+      "line": "1 71 0 0 0 0 -1 0 -1 0 0 0 0 -1 62520.dat",
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "orientation": [
+        0,
+        -1,
+        0,
+        -0.99252,
+        0,
+        -0.12208,
+        0.12208,
+        0,
+        -0.99252
+      ],
+      "evidence": "The yoke at the shaft's end, turned with it about the joint's middle (see steering-shaft-on-its-axles-line).",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-23",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. The file names the servo 99498 and two XL motors 99499 only as the start caps of LDCad cable paths (lines 565, 1075 and 1145 of the OMR file) and places no such part; decision 30 signed this set's shock absorbers on the same kind of evidence. Book 1, page 22, step 20, rendered from the PDF on disk, shows the servo in the frame with a jointed shaft pushed into its side; page 77 shows an XL motor getting a 3 long beam on two pins, an axle and a 12 tooth gear. The servo and the two motors are added where their cable paths start, and the two shafts are tilted with the axles they run into, so that they no longer cut the bearing, the ball and the 12 tooth gear."
+      }
+    },
+    {
+      "id": "steering-servo-the-file-lacks",
+      "what": "add",
+      "file": "",
+      "lines": [
+        "1 71 0 0 -70 1 0 0 0 1 0 0 0 1 99498.dat"
+      ],
+      "evidence": "Step 20 (book 1, page 22, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=22) shows the servo in the frame, a jointed shaft going into its side. The file names it only as the start cap of its cable's LDCad path (41999 - step5-motor.ldr) and places no such part. Added where that path starts; it crosses only the pins and axles in its own holes and outputs (6558, 2780, 32062, 4519).",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-23",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. The file names the servo 99498 and two XL motors 99499 only as the start caps of LDCad cable paths (lines 565, 1075 and 1145 of the OMR file) and places no such part; decision 30 signed this set's shock absorbers on the same kind of evidence. Book 1, page 22, step 20, rendered from the PDF on disk, shows the servo in the frame with a jointed shaft pushed into its side; page 77 shows an XL motor getting a 3 long beam on two pins, an axle and a 12 tooth gear. The servo and the two motors are added where their cable paths start, and the two shafts are tilted with the axles they run into, so that they no longer cut the bearing, the ball and the 12 tooth gear."
+      }
+    },
+    {
+      "id": "xl-motors-the-file-lacks",
+      "what": "add",
+      "file": "",
+      "lines": [
+        "1 71 0 -14.062 -333.313 1 0 0 0 0.993 -0.122 0 0.122 0.993 99499.dat",
+        "1 71 0 -14.062 333.313 -1 0 0 0 0.993 -0.122 0 -0.122 -0.993 99499.dat"
+      ],
+      "evidence": "Step 48 (book 1, pages 77 and 78, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=77, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064360.pdf#page=78) and step 61 (book 2, pages 10 and 11, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064367.pdf#page=10, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6064367.pdf#page=11) give each axle an XL motor with a 3 long beam on two pins, an axle and a 12 tooth gear. The file names the motors only as the start caps of their cables' LDCad paths (41999 - step48-motor.ldr, 41999 - step61-motor.ldr) and places no such parts, so each beam (p364, p437) is fastened to nothing and turns with the axle. Added where those paths start; each crosses only the pins in its own holes (32054, 2780).",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-23",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. The file names the servo 99498 and two XL motors 99499 only as the start caps of LDCad cable paths (lines 565, 1075 and 1145 of the OMR file) and places no such part; decision 30 signed this set's shock absorbers on the same kind of evidence. Book 1, page 22, step 20, rendered from the PDF on disk, shows the servo in the frame with a jointed shaft pushed into its side; page 77 shows an XL motor getting a 3 long beam on two pins, an axle and a 12 tooth gear. The servo and the two motors are added where their cable paths start, and the two shafts are tilted with the axles they run into, so that they no longer cut the bearing, the ball and the 12 tooth gear."
+      }
     }
   ]
 }
