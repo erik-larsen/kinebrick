@@ -80,7 +80,14 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   // (a 1 x 1 round brick, 3062b, turns on the stud under it, as it does in the real set). A stud
   // joint with no turn between the same two parts on the same axis (a half pin's end in the
   // underside of a plate, a brick on its studs) still holds.
-  return connections.filter((s) => s.kind !== 'stud' || !connections.some((r) => r.kind === 'revolute' && r.male === s.male && r.female === s.female && onOneAxis(r, s, align)));
+  const turning = new Map<string, Connection[]>(); // the turning joints between each two parts
+  for (const r of connections) {
+    if (r.kind !== 'revolute') continue;
+    const key = `${r.male},${r.female}`;
+    if (!turning.has(key)) turning.set(key, []);
+    turning.get(key)!.push(r);
+  }
+  return connections.filter((s) => s.kind !== 'stud' || !turning.get(`${s.male},${s.female}`)?.some((r) => onOneAxis(r, s, align)));
 }
 
 // Whether two connections lie on one axis: parallel, and each one's line through the other's.

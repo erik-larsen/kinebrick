@@ -1381,21 +1381,15 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       // slidePart), a step at a time with the viewer's collision stop; the drag's end reads the
       // model where it now is (afterSlide).
       // (src/first-steps.ts: slideFirst, the same for the Mechanisms card's Play.)
-      const went = await v.page.evaluate(({ part, by }) => {
-        const k = (window as any).kinebrick;
-        return k.firstSteps.slideFirst(k, part, by);
-      }, { part, by: by });
-      if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
-      else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
       // A part slid on the body of the function's control is read where it now is and no longer
       // asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
       const onControl = controls.map((c) => refOf(c).part);
-      if (went !== null) {
-        await v.page.evaluate(({ part, onControl }) => {
-          const k = (window as any).kinebrick;
-          k.firstSteps.keepIfOnControl(k, part, onControl);
-        }, { part, onControl });
-      }
+      const went = await v.page.evaluate(({ part, by, onControl }) => {
+        const k = (window as any).kinebrick;
+        return k.firstSteps.slideFirst(k, part, by, onControl);
+      }, { part, by, onControl });
+      if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
+      else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
       // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
       // collision test ready for it, where a fixed 2 s stood.)
       await frames(v.page);

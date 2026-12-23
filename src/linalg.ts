@@ -62,7 +62,11 @@ export function freeCut(values: number[], tiny: number, unit: number, tolerance 
 export function smallestTurning(motions: number[][], rate: (m: number[]) => number, size: (m: number[]) => number[]): number[] | null {
   const rates = motions.map(rate);
   const sizes = motions.map(size);
-  const gram = sizes.map((a) => sizes.map((b) => a.reduce((sum, x, i) => sum + x * b[i], 0)));
+  // The same both ways round, so each pair is worked out once.
+  const gram = sizes.map(() => new Array<number>(sizes.length).fill(0));
+  sizes.forEach((a, i) => {
+    for (let j = i; j < sizes.length; j++) gram[i][j] = gram[j][i] = a.reduce((sum, x, k) => sum + x * sizes[j][k], 0);
+  });
   // How fast joints turn in the motions at all. Motions are made to unit size, and moving a body
   // far from the model's origin counts for more and more (its speed there), so a car driven far
   // off has motions in which every joint turns slowly: whether this joint turns is judged

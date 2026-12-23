@@ -596,6 +596,9 @@ export function shapesFrom(meshes: PartMesh[][]): PartShapes {
     return out;
   };
   const boxes = new Map<number, Box3 | null>();
+  // The answers of `round`, by what was asked, in the part's own coordinates: a model's reading builds
+  // its mechanism up to a few times over, and asks the same each time.
+  const rounds = new Map<string, number | null>();
   return {
     box(part, matrix) {
       if (!boxes.has(part)) {
@@ -610,6 +613,10 @@ export function shapesFrom(meshes: PartMesh[][]): PartShapes {
       const inverse = matrix.clone().invert();
       const o = from.clone().applyMatrix4(inverse);
       const d = dir.clone().transformDirection(inverse);
+      const asked = [part, ...o.toArray(), ...d.toArray(), along, half, sectors, spread].join();
+      const known = rounds.get(asked);
+      if (known !== undefined) return known;
+      if (rounds.size > 10000) rounds.clear();
       const across1 = Math.abs(d.x) < 0.9 ? new Vector3(1, 0, 0).cross(d).normalize() : new Vector3(0, 1, 0).cross(d).normalize();
       const across2 = d.clone().cross(across1);
       const far = new Array<number>(sectors).fill(-1);
@@ -635,14 +642,18 @@ export function shapesFrom(meshes: PartMesh[][]): PartShapes {
         return out;
       };
       const all = trianglesOf(part);
+      const w0 = new Vector3();
       for (let k = 0; k + 2 < all.length; k += 3) {
         let poly = [all[k], all[k + 1], all[k + 2]];
+        const at = poly.map((p) => w0.copy(p).sub(o).dot(d));
+        if (at.every((a) => a < lo) || at.every((a) => a > hi)) continue; // beside the slice
         poly = clip(poly, (a) => a >= lo, lo);
         if (poly.length) poly = clip(poly, (a) => a <= hi, hi);
         for (const p of poly) note(p);
       }
-      if (far.some((r) => r < 0)) return null;
-      return Math.max(...far) - Math.min(...far) <= spread ? Math.max(...far) : null;
+      const round = !far.some((r) => r < 0) && Math.max(...far) - Math.min(...far) <= spread ? Math.max(...far) : null;
+      rounds.set(asked, round);
+      return round;
     },
   };
 }

@@ -22,15 +22,22 @@ import { turnsStiffly } from './fits.ts';
 // can only slide along the line it was built on, and the arm it is pinned to stops at once at a
 // dead point (the 42000's rear suspension, its cylinders held by friction pins p462 and p463).
 export function fixPins(connections: Connection[], roles: string[], frictionRigid: boolean, freed: Set<number>, swinging: Set<number> = new Set()) {
+  // Each part's connections as the male one, in the connections' order.
+  const ofMale = new Map<number, Connection[]>();
+  for (const c of connections) {
+    if (!ofMale.has(c.male)) ofMale.set(c.male, []);
+    ofMale.get(c.male)!.push(c);
+  }
   roles.forEach((role, pin) => {
     if (role !== 'pin' && role !== 'friction pin') return;
-    const turning = connections.filter((c) => c.male === pin && c.kind === 'revolute');
+    const own = ofMale.get(pin) ?? [];
+    const turning = own.filter((c) => c.kind === 'revolute');
     if (turning.length === 0) return;
     const length = (c: Connection) => c.from.distanceTo(c.to);
     const swings = (c: Connection) => swinging.has(c.female);
     turning.sort((a, b) => Number(swings(a)) - Number(swings(b)) || length(b) - length(a) || a.female - b.female);
     // A pin with a stud end: first the parts fixed to the stud's part without this pin.
-    const studIn = connections.find((c) => c.male === pin && c.kind === 'stud')?.female;
+    const studIn = own.find((c) => c.kind === 'stud')?.female;
     if (studIn !== undefined && turning.length > 1) {
       const leader = new Map<number, number>();
       const find = (i: number): number => {
