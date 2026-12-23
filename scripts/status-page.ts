@@ -15,6 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
 import { framesOf, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
 const SETS_DIR = join('data', 'sets');
@@ -81,6 +82,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,
     loose: (set.generated.loose ?? []).length,
+    // Its functions that come home only through the poses their drag kept (see ownBack in check-functions.ts).
+    kept: results.filter(homeByKeptPoses).length,
     // Its track links that are on no path, if its track isn't read as a track (see unread-tracks.ts).
     unreadTracks: set.generated.unreadTracks ?? null,
     // Its model's name in the viewer on the preview site, if that has it, and its page in the OMR.

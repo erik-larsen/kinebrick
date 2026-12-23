@@ -8,6 +8,8 @@
 // check of every set said 0 worse (22 December 2026).
 // And a model that stands worse than it did is worse: a wheel off the ground, or tipped further (see
 // standing.ts).
+// A way back that went through the poses its drag kept is judged twice: as a person sees it, and by the
+// way the solver finds without them (`ownBack`), so that a fault the kept poses hide can't grow unseen.
 // (Coming back is counted by the ways worked that leave a part out of place, from `back`, not by
 // the parts the check names in `strayed`: it names the one part left furthest each way, and where
 // two parts are left as far as each other to the eighth decimal, as the 9394's are, which one it
@@ -34,13 +36,20 @@ export interface Checked {
   hold?: unknown; // held at its result by a ruling (see holds.ts): what was found is in `found`
   found?: Checked;
   back?: [number, number][][]; // there and back was measured: for each control, each way, the furthest a part is left (LDU, degrees)
+  ownBack?: ([number, number] | null)[][]; // where a way back went through the poses its drag kept: how far out the solver's own way back ends
   wrong?: string[];
 }
 
 // As BACK in check-functions.ts: how far from its start, in LDU or degrees, a part counts as not back.
 const BACK = 0.5;
 // How many of the ways a function's controls were worked leave a part not back.
-const notBack = (c: Checked) => (c.back ?? []).flat().filter(([ldu, degrees]) => ldu > BACK || degrees > BACK).length;
+const away = ([ldu, degrees]: [number, number]) => ldu > BACK || degrees > BACK;
+const notBack = (c: Checked) => (c.back ?? []).flat().filter(away).length;
+// The same by the solver's own way back: a way that came home through kept poses counts by what the solver finds
+// without them. In a record made before that was measured, every way back was the solver's own.
+export const notBackOwn = (c: Checked) => (c.back ?? []).flatMap((ways, k) => ways.map((w, i) => c.ownBack?.[k]?.[i] ?? w)).filter(away).length;
+// A function that comes home only through kept poses.
+export const homeByKeptPoses = (c: Checked) => !!c.ownBack && notBack(c) === 0 && notBackOwn(c) > 0;
 
 // A way that went less far than this before has no travel to lose: figures are kept to 0.01.
 const TRAVEL = 0.02;
@@ -105,8 +114,9 @@ function main(ref: string) {
       }
       if ((c.wrong?.length ?? 0) > (b.wrong?.length ?? 0)) lines.push(`${c.wrong!.length} parts by the wrong amount, had ${b.wrong?.length ?? 0}`);
       if (notBack(c) > notBack(b)) lines.push(`${notBack(c)} ways not back, had ${notBack(b)}`);
+      else if (notBackOwn(c) > notBackOwn(b)) lines.push(`${notBackOwn(c)} ways not back by the solver's own way, had ${notBackOwn(b)}`);
       if (lines.length) worse.push(`${what}: ${lines.join('; ')}`);
-      else if (RANK[c.result] < RANK[b.result] || (c.wrong?.length ?? 0) < (b.wrong?.length ?? 0) || notBack(c) < notBack(b)) better++;
+      else if (RANK[c.result] < RANK[b.result] || (c.wrong?.length ?? 0) < (b.wrong?.length ?? 0) || notBack(c) < notBack(b) || notBackOwn(c) < notBackOwn(b)) better++;
     });
   }
 

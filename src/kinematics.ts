@@ -6553,7 +6553,22 @@ export class Kinematics {
   // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
   private trail: { joint: number; way: number; frozen: string; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
+  // Whether a turn back goes through the kept poses (off only while the check measures the solver's own way back),
+  // and how far turns have gone back through them so far, in radians.
+  keepsPoses = true;
+  wentBackKept = 0;
+
+  // What the solver carries from one drag to the next besides where everything is: put back with a snapshot, the
+  // same drag can be worked again from there, another way. The check does so to measure a way back twice.
+  carriedOver() {
+    return { trail: this.trail, choice: this.lastFreeChoice, deadPoint: this.deadPoint, lastStep: this.lastStep, aheadKept: this.aheadKept, scrub: this.scrub, onPlay: this.onPlay };
+  }
+  carryOver(c: ReturnType<Kinematics['carriedOver']>) {
+    [this.trail, this.lastFreeChoice, this.deadPoint, this.lastStep, this.aheadKept, this.scrub, this.onPlay] = [c.trail, c.choice, c.deadPoint, c.lastStep, c.aheadKept, c.scrub, c.onPlay];
+  }
+
   private noteTrail(joint: number, turned: number, from: KinematicsState, played: number) {
+    if (!this.keepsPoses) return;
     if (this.drag.turning?.joint !== joint || Math.abs(turned) < 1e-12) return;
     const way = Math.sign(turned);
     const on = this.trail && this.trail.joint === joint && this.trail.way === way && this.atTrailEnd(from);
@@ -6578,7 +6593,7 @@ export class Kinematics {
 
   // As much of a turn as goes back along the trail (0 where there is none, or it no longer holds).
   private turnBackOnTrail(joint: number, angle: number, allowed?: () => boolean): number {
-    const trail = this.trail;
+    const trail = this.keepsPoses ? this.trail : null;
     if (!trail || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
     const from = this.stepState();
     const poses = trail.poses.slice();
@@ -6598,6 +6613,7 @@ export class Kinematics {
     if (part > 0) poses.push({ at: to, state: this.snapshot(), played: last.played * part });
     [this.deadPoint, this.lastStep, this.aheadKept] = [null, null, null];
     if (last.played > 0) this.onPlay += Math.abs(to - start);
+    this.wentBackKept += Math.abs(to - start);
     this.trail = poses.length > 1 ? { ...trail, poses } : null;
     return to - start;
   }

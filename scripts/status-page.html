@@ -338,7 +338,7 @@ if (DATA) {
   const checked = sum('checked');
   document.getElementById('when').textContent = `${sets.length} sets. Results as stored at commit ${DATA.commit}, page made ${DATA.date}. Share working = functions that work ÷ functions checked.`;
   const totals = document.getElementById('totals');
-  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working']]) {
+  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working'], ...(sum('kept') ? [[sum('kept'), 'come back only along the way they went (the solver alone ends elsewhere)']] : [])]) {
     const span = el('span');
     span.append(el('b', '', n.toLocaleString('en')), ' ' + text);
     totals.append(span);
