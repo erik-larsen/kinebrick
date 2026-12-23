@@ -116,22 +116,6 @@ export interface TrainChecked {
   swung?: number; // a coupling again's: how far the free magnet swung on its holder to meet the other (LDU)
 }
 
-// What is known of a function that the check finds not working, said in its place (by set, by
-// function kind), from what the check found: what is true of the model, where the check's own
-// reasons don't say it.
-export const KNOWN: Record<string, Partial<Record<TrainFunction['kind'], (found: TrainChecked) => string>>> = {
-  // Decision 483 (1), its figures the check's own (decision 494), so that the text can't drift
-  // from the record: how far across its rear driver stood, and the play its trailing wheels have
-  // on its oval's rail.
-  '10194-1': {
-    run: (found) => {
-      const driver = found.across?.find((a) => a.wheel === '85489a');
-      const trailing = found.across?.find((a) => a.wheel === '55423');
-      return `The frame holds its two flanged driver axles and its trailing axle rigidly; on an R40 curve they need up to ${driver?.most.toFixed(1) ?? '?'} LDU across the track, and the wheels' shapes give none at the drivers and ${trailing?.play.toFixed(1) ?? '?'} at the trailing wheels. The real locomotive gets round on play its parts' shapes do not show.`;
-    },
-  },
-};
-
 // A part named as the function lists name it ("p483 70720c01").
 const partOf = (ref: string) => Number(/^p(\d+)\b/.exec(ref.trim())![1]);
 
@@ -382,11 +366,6 @@ export async function checkTrainSet(set: { set?: string; curated: { model: strin
     }
     checked[checked.length - 1].keptStill = Kinematics.othersKeptStill;
   }
-  // (What is known of a function not working, in place of the check's reasons.)
-  checked.forEach((c, k) => {
-    const known = set.set ? KNOWN[set.set]?.[functions[k].kind] : undefined;
-    if (known && c.result !== 'works') c.why = [known(c)];
-  });
   const counts: Record<string, number> = {};
   for (const c of checked) counts[c.result] = (counts[c.result] ?? 0) + 1;
   return { counts, loose, functions: checked };
