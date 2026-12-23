@@ -175,10 +175,14 @@ export function racksWithNoExactSlide(mech: Mechanism): Set<number> {
     const mesh = mech.meshes.find((ms) => ms.kind === 'rack' && mech.gears[ms.gearB].part === part);
     return mesh ? mech.gears[mesh.gearA].body : -1;
   };
-  for (const { part } of asked) {
+  const linked = asked.flatMap(({ part }) => {
     const link = kin.parentLink(gearOf(part));
-    if (link && kin.jointMotion(link.joint, false) === null) found.add(part);
-  }
+    return link ? [{ part, joint: link.joint }] : [];
+  });
+  const turns = kin.turnExactly(linked.map((l) => l.joint));
+  linked.forEach(({ part }, i) => {
+    if (!turns[i]) found.add(part);
+  });
   // With it, the other such racks whose gears turn on the same shaft as its gear: the two go together
   // (the 8848 Power Truck's body-tipping racks, p114 and p121, on one shaft's two gears: with p114 off
   // its straight guide alone, p121's still slid, the lever went 0.55 rad on play and the body came back

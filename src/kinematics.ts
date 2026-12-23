@@ -8276,6 +8276,32 @@ export class Kinematics {
     return this.jointMotionAll(joint, play);
   }
 
+  // Whether each of the joints has an exact motion at all: jointMotion(joint, false) !== null, without
+  // choosing one, which is most of that call, and with the free motions worked out once for them all. With
+  // nothing dragged or held and no tyre on the ground, what is chosen among the free motions can't be
+  // refused: the smallest mix that turns the joint is there wherever some free motion turns it (judged as
+  // smallestTurning judges it). Anything else is asked in full.
+  turnExactly(joints: number[]): boolean[] {
+    const inFull = () => joints.map((j) => this.jointMotion(j, false) !== null);
+    const d = this.drag;
+    if (!joints.length || d.turning || d.held.size || d.heldToFrame.size || d.heldJoints.size || d.choosingHolds || this.contactTreads.length || this.turnWay !== 0 || this.spinHeld >= 0) return inFull();
+    try {
+      return this.nearOrigin(() => {
+        const basis = this.treeBasis();
+        const [usual, suspension] = this.freeMotionsApart();
+        const all = orthonormalize([...usual, ...suspension]);
+        return joints.map((joint) => {
+          const { rate, size } = this.measures(joint, basis);
+          const scale = Math.max(0, ...all.map((z) => size(z).reduce((sum, x) => sum + x * x, 0)));
+          return scale > 0 && all.reduce((sum, z) => sum + rate(z) ** 2, 0) >= EPSILON * scale;
+        });
+      });
+    } catch (err) {
+      if (!(err instanceof NotFinite)) throw err;
+      return inFull();
+    }
+  }
+
   private jointMotionAll(joint: number, play: boolean): number[] | null {
     this.syncHeldColumns();
     const searching = this.wsSearching;
