@@ -607,7 +607,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8844-1](#8844-1-rear-shaft-front-bush) | rear-shaft-front-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 9.865 10, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-rear-shaft-rear-bush) | rear-shaft-rear-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 10.135 50, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-rotor-band) | tail-rotor-band | adds 36 lines to `8844 - tail-1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [8844-1](#8844-1-tail-rotor-band-as-drawn) | tail-rotor-band-as-drawn | removes the drawn rubber band (in `8844 - tail-1.ldr`) | Proposed, not applied until signed off |
+| [8844-1](#8844-1-tail-rotor-band-as-drawn) | tail-rotor-band-as-drawn | removes the drawn rubber band (in `8844 - tail-1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 37.855 -24.708 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -2905,7 +2905,7 @@ No general rule for reading MLCad's belts is made: only two sets have them, this
 
 ### 8844-1: tail-rotor-band-as-drawn
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-23.
 
 The file's own drawing of the tail rotor's rubber band: an MLCAD RUBBER_BELT block of 34 pieces, whose two circles stand 3.2 and 1.2 LDU off the two axles. The band is added as a path round the same wheel and bush (see tail-rotor-band), so the drawn block is taken out, from this line down to its "0 MLCAD SKIP_END": else the band would show twice.
 
