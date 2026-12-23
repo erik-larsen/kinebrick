@@ -53,6 +53,13 @@ export function onePinLinks(connections: Connection[], bodyOf: number[]): number
       const out = (byBody.get(body) ?? []).filter(inPiece);
       if (!out.length || !out.every((c) => c.kind === 'revolute' && oneWay(wayOf(c), way) && oneLine(c.from, out[0].from, way))) return false;
       if (out[0].from.clone().sub(held.from).cross(way).length() < APART) return false;
+      // Where the shaft through the link's other end runs in every piece the pin joins, shaft and pin
+      // hold them together: with the pin free nothing more would turn. In the 42113's gearbox such a
+      // pin (p759, by the shaft p691) holds the frame round the gears, and freeing it let that frame
+      // go, so the motor turned the rotors no more. (The 8272's wishbones are two beams side by side
+      // on one shaft, but the piece they carry has no part of it: they turn.)
+      const onShaft = (byBody.get(body) ?? []).filter((c) => c.kind === 'revolute' && oneWay(wayOf(c), way) && oneLine(c.from, out[0].from, way)).map((c) => (bodyOf[c.male] === body ? c.male : c.female));
+      if (pieces.every((p) => onShaft.some((part) => (p ? p.has(part) : !pieces.some((q) => q?.has(part)))))) return false;
       return closesTriangle(byBody, bodyOf, body, out, body, (c) => !inPiece(c));
     });
     if (turns) found.push(pin);

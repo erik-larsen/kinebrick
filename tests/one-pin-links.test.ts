@@ -30,6 +30,12 @@ describe('a link that one friction pin holds', () => {
     expect(onePinLinks([...crank, ...link, ...second, ...arm], [0, 1, 1, 1, 1, 2, 1])).toEqual([]);
     expect(onePinLinks([...crank, ...link, join('revolute', 4, 5, 60, 80, new Vector3(0, 1, 0)), arm[1]], bodies)).toEqual([]);
   });
+  it('is held where the shaft at its other end runs in every piece the pin joins', () => {
+    expect(onePinLinks([...crank, ...link, ...arm, join('revolute', 2, 5, 60, 80)], bodies)).toEqual([]);
+  });
+  it('turns where it is two beams side by side on that shaft, and the rest has no part of it', () => {
+    expect(onePinLinks([...crank, ...link, ...arm, held(3, 6, 60, 0), join('revolute', 6, 5, 60, 80)], [0, 1, 1, 1, 1, 2, 1])).toEqual([3]);
+  });
   it('is no link where its two ends lie on one line, or where no friction pin holds it', () => {
     expect(onePinLinks([...crank, ...link, join('revolute', 4, 5, 60, 0), arm[1]], bodies)).toEqual([]);
     expect(onePinLinks([...crank, join('rigid', 3, 2, 60, 0), join('rigid', 3, 4, 60, 0), ...arm], bodies)).toEqual([]);
