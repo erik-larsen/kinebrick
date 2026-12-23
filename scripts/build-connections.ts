@@ -685,12 +685,13 @@ function isDecoration(name: string): boolean {
 
 // Parts that are flexible by what the LDraw library calls them, drawn as one part where a model
 // does not bend them along a path: the Flex-System Hoses ("Technic Flex-System Hose 11L (220LDU)"),
-// with no collision shape, as a path's part has none (see isFlexible in src/connections.ts).
+// and the short pieces a model may draw any hose of, one by one ("~Technic Ribbed Hose Mid
+// Segment"), with no collision shape, as a path's part has none (see isFlexible in src/connections.ts).
 function isFlexible(name: string): boolean {
   const text = readLdrawFile(name) ?? '';
   const moved = /^0\s+~Moved to\s+(\S+)/.exec(text);
   if (moved) return isFlexible(normalizePartName(moved[1].replace(/(\.dat)?$/i, '.dat')));
-  return /^0\s+Technic Flex-System Hose\b/.test(text);
+  return /^0\s+(?:Technic Flex-System Hose\b|~(?:Technic Flex-System Hose|Technic Ribbed Hose|Hose Flexible)\b.*\b(?:Segment|End)\b)/.test(text);
 }
 
 const about =
