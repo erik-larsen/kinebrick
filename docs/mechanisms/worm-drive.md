@@ -4,7 +4,7 @@ A worm turns a gear, slowly, and holds it where it's left. (Drivetrain.)
 
 First appears in 1986, in [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor): The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.
 
-Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 66 works, 15 partly, 2 skipped.
+Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 67 works, 14 partly, 2 skipped.
 
 ## By decade
 
@@ -238,7 +238,7 @@ Each detail by the set it first appears in.
 
 **2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
 
-- The black knob at the back of the truck works the boom, through a gearbox chosen by the yellow lever on top: with the lever one way the knob raises and lowers the boom (a long shaft forward and up the turntable's centre to a worm under the boom's 24 tooth gear); with it the other way the knob slews the boom round on its turntable (a shaft forward to a 12 tooth bevel gear on the turntable's teeth). (partly)
+- The black knob at the back of the truck raises and lowers the boom, with the yellow lever on top set for raising: the lever slides a driving ring into a clutch gear, and a long shaft runs forward and up the turntable's centre to a worm under the boom's 24 tooth gear. (works)
 - The black knob at the foot of the boom unfolds and folds the boom's upper section: through bevel gears and a shaft along the boom it turns a worm at the elbow, which turns the upper section's 8 tooth gear. (works)
 
 **2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
