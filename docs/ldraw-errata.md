@@ -459,6 +459,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-upper-axle-to-the-gear-side) | upper-axle-to-the-gear-side | moves `3737.dat` to 20 -238 -100 | Signed off by orchestrator (decision 424), 2026-12-18 |
+| [4543-1](#4543-1-loader-arm-on-its-hinge) | loader-arm-on-its-hinge | moves `4543 - tractor - loader.ldr` (in `4543 - tractor.ldr`) to 76.584 -77 0.09 | Proposed, not applied until signed off |
 | [4544-1](#4544-1-first-ramp-plate-on-its-base) | first-ramp-plate-on-its-base | moves `4315.DAT` (in `4544 - train car.ldr`) to -150 -79 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-first-ramp-tile-on-its-plate) | first-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to -160 -99 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-second-ramp-tile-on-its-plate) | second-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to 160 -99 0.1 | Signed off by orchestrator (decision 424), 2026-12-21 |
@@ -891,6 +892,20 @@ In the main model (p184 3737), the line
 ```
 
 is read with its part at 20 -238 -100.
+
+### 4543-1: loader-arm-on-its-hinge
+
+Proposed, not applied until signed off.
+
+The front loader's arm (3314) stands 2.50 LDU off the hinge of the brick it turns in (3317, placed at 76.584 -86 0.09). By the shapes: the 3317's hinge is drawn round y 9 (its '20 9 0 ... 2-4edge.dat' and its three mirrors, radius 5), which is 76.584 -77 0.09 in the tractor; the arm turns about its own origin, which the file puts at 77.3053 -79.3922 -0.11, so 0.72 forward and 2.39 above it. Booklet page 7 (https://lego.brickinstructions.com/instructions/04000/4543/007.jpg), step 14, snaps the arm on this hinge.
+
+In `4543 - tractor.ldr`, the line
+
+```
+1 16 77.3053 -79.3922 -0.11 1 0 0 0 1 0 0 0 1 4543 - tractor - loader.ldr
+```
+
+is read with its part at 76.584 -77 0.09.
 
 ### 4544-1: first-ramp-plate-on-its-base
 
