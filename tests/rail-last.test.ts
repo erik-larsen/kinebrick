@@ -36,6 +36,23 @@ describe('on a train layout, a rail is the last thing to ride with', () => {
     expect(figureWith(60)).toBe(1);
   });
 
+  // A figure whose feet are at y, by a car's part 5 LDU from it, the rail heads at y -16 (up is -y).
+  const standing = (y: number, joined = false) => {
+    const legsAt = { ...placed(0, 'figure.ldr'), matrix: new Matrix4().makeTranslation(0, y - 28, 0) };
+    const legs = { ...point(0, 0), start: new Vector3(0, y, 0) };
+    const fit = joined ? [{ male: 0, female: 2, kind: 'rigid' as const, from: new Vector3(), to: new Vector3() }] : [];
+    return decorations([legsAt, placed(60, 'track.ldr'), placed(5)], ['figure', 'rail', 'structure'], [legs, point(1, 60), point(2, 5)], fit, new Map(), [{ part: 1, from: new Vector3(60, -16, 0) }]);
+  };
+  it("a figure on the ground beside a train is held to the track, though a car's part is nearer", () => {
+    expect(standing(0)).toMatchObject([{ male: 0, female: 1, kind: 'rigid' }]);
+  });
+  it('a figure standing higher than the rail heads rides with the car', () => {
+    expect(standing(-30)[0].female).toBe(2);
+  });
+  it('a figure joined to a car by a fit is left alone', () => {
+    expect(standing(0, true)).toEqual([]);
+  });
+
   // A part of the track's own submodel (a loose sleeper) rides with its rails, whatever train stands above it.
   it("a part of the track's own submodel rides with the rails", () => {
     const ps = [placed(0, 'track.ldr'), placed(5, 'track.ldr'), placed(30)];

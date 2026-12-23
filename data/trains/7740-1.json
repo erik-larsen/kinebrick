@@ -10,7 +10,7 @@
       {
         "kind": "run",
         "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p305 996",
+        "control": "p757 996",
         "wheelsets": [
           "p305 996",
           "p316 996",
@@ -24,8 +24,7 @@
           "p769 996",
           "p791 458",
           "p792 458"
-        ],
-        "way": -1
+        ]
       },
       {
         "kind": "drag",
@@ -39,14 +38,14 @@
       {
         "kind": "uncouple",
         "does": "Uncoupled there, the train run by its wheel 640 LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails",
-        "control": "p305 996",
-        "coupling": "p321 2959c01 to p507 2959c01"
+        "control": "p757 996",
+        "coupling": "p486 2959c01 to p786 2959c01"
       },
       {
         "kind": "couple",
         "does": "Uncoupled there, run 640 LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car",
-        "control": "p305 996",
-        "coupling": "p321 2959c01 to p507 2959c01",
+        "control": "p757 996",
+        "coupling": "p486 2959c01 to p786 2959c01",
         "wheelsets": [
           "p305 996",
           "p316 996",
@@ -60,23 +59,22 @@
           "p769 996",
           "p791 458",
           "p792 458"
-        ],
-        "way": -1
+        ]
       },
       {
         "kind": "meet",
         "does": "Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them 640 LDU on",
-        "control": "p305 996",
-        "coupling": "p321 2959c01 to p507 2959c01"
+        "control": "p757 996",
+        "coupling": "p486 2959c01 to p786 2959c01"
       }
     ],
     "offLine": 2.2
   },
   "generated": {
-    "commit": "900a91f80",
+    "commit": "37c58ae51",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 266,
+    "seconds": 306,
     "counts": {
       "works": 6
     },
@@ -148,7 +146,7 @@
       },
       {
         "result": "works",
-        "travelled": 644,
+        "travelled": 642,
         "length": 640,
         "offTrack": 0,
         "stood": 0,
@@ -167,27 +165,27 @@
             "most": 2.3
           }
         ],
-        "apart": 0,
+        "apart": 0.5,
         "rolled": 20,
         "radius": 20,
         "stood": 0,
-        "met": 0,
-        "swung": 0,
+        "met": 0.5,
+        "swung": 1.1,
         "keptStill": 0
       },
       {
         "result": "works",
-        "travelled": 641,
+        "travelled": 643,
         "length": 640,
         "offTrack": 0,
         "apart": 0,
         "stood": 0,
-        "met": 3.9,
-        "swung": 10.1,
-        "magnets": "p342 2959c01 to p748 2959c01",
+        "met": 1.6,
+        "swung": 7,
+        "magnets": "p748 2959c01 to p342 2959c01",
         "keptStill": 0
       }
     ],
-    "peak": 628
+    "peak": 664
   }
 }

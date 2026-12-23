@@ -702,7 +702,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const air = findAirLines(parts, roles, roleList, table, cyls, paths, new Map(airPairs.map((a) => [a.cylinder, a.piston])));
   const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
   const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors, !rails.length).filter((i) => !toFrame.has(i));
-  connections.push(...decorations(parts, roles, cyls, connections, air.rides));
+  connections.push(...decorations(parts, roles, cyls, connections, air.rides, rails));
   // Each air junction rides with the part at the other end of the hose that leads back toward
   // its valve's outlet (decision 513, applied by decision 558): a T-piece hangs on its hoses, and
   // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that nothing

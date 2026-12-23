@@ -19,7 +19,7 @@ describe('trains on track', () => {
     // A lap of 16 curves, 10 straights, a switch and a crossing, in LDU.
     expect(run.travelled).toBeGreaterThan(8200);
     expect(run.offTrack).toBeLessThan(1);
-    expect(run.rolled).toBeCloseTo(22, 0);
+    expect(run.rolled).toBeCloseTo(20, 0); // the wheel of the car with the motor, which runs it
     // Its own time limit, with room: the lap takes 134 to 152 s on a busy machine (a full check
     // running beside it), over the 120 s every other test has.
   }, 300_000);

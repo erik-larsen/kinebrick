@@ -10,7 +10,7 @@
       {
         "kind": "run",
         "does": "Turning a wheel of the train runs it the full length of the track (on a loop, a full lap back to its start), every wheelset on the track and its cars coupled",
-        "control": "p95 996",
+        "control": "p516 996",
         "wheelsets": [
           "p95 996",
           "p101 996",
@@ -24,8 +24,7 @@
           "p522 996",
           "p733 458",
           "p734 458"
-        ],
-        "way": -1
+        ]
       },
       {
         "kind": "drag",
@@ -85,14 +84,14 @@
       {
         "kind": "uncouple",
         "does": "Uncoupled there, the train run by its wheel 640 LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails",
-        "control": "p95 996",
-        "coupling": "p112 2959c01 to p333 2959c01"
+        "control": "p516 996",
+        "coupling": "p312 2959c01 to p534 2959c01"
       },
       {
         "kind": "couple",
         "does": "Uncoupled there, run 640 LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car",
-        "control": "p95 996",
-        "coupling": "p112 2959c01 to p333 2959c01",
+        "control": "p516 996",
+        "coupling": "p312 2959c01 to p534 2959c01",
         "wheelsets": [
           "p95 996",
           "p101 996",
@@ -106,23 +105,22 @@
           "p522 996",
           "p733 458",
           "p734 458"
-        ],
-        "way": -1
+        ]
       },
       {
         "kind": "meet",
         "does": "Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them 640 LDU on",
-        "control": "p95 996",
-        "coupling": "p112 2959c01 to p333 2959c01"
+        "control": "p516 996",
+        "coupling": "p312 2959c01 to p534 2959c01"
       }
     ],
     "offLine": 2.2
   },
   "generated": {
-    "commit": "900a91f80",
+    "commit": "37c58ae51",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 483,
+    "seconds": 318,
     "counts": {
       "works": 8
     },
@@ -154,6 +152,7 @@
       "p560 4166a",
       "p561 4166a",
       "p630 3710",
+      "p727 3070b",
       "p728 3070b"
     ],
     "functions": [
@@ -163,7 +162,7 @@
       },
       {
         "result": "works",
-        "travelled": 6940,
+        "travelled": 6942,
         "length": 6947,
         "offTrack": 0,
         "across": [
@@ -464,7 +463,7 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 10.4
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -1102,11 +1101,11 @@
           }
         ],
         "keptStill": 0,
-        "seconds": 28.8
+        "seconds": 23
       },
       {
         "result": "works",
-        "travelled": 648,
+        "travelled": 641,
         "length": 640,
         "offTrack": 0,
         "stood": 0,
@@ -1115,7 +1114,7 @@
       },
       {
         "result": "works",
-        "travelled": 6940,
+        "travelled": 6942,
         "length": 6947,
         "offTrack": 0,
         "across": [
@@ -1125,34 +1124,34 @@
             "most": 2.3
           }
         ],
-        "apart": 0,
+        "apart": 0.5,
         "rolled": 20,
         "radius": 20,
         "stood": 0,
-        "met": 0,
-        "swung": 0,
+        "met": 0.5,
+        "swung": 1.1,
         "keptStill": 0
       },
       {
         "result": "works",
-        "travelled": 641,
+        "travelled": 646,
         "length": 640,
         "offTrack": 0,
         "apart": 0,
         "stood": 0,
-        "met": 3.2,
-        "swung": 7.4,
-        "magnets": "p105 2959c01 to p526 2959c01",
+        "met": 1.9,
+        "swung": 5.3,
+        "magnets": "p526 2959c01 to p105 2959c01",
         "keptStill": 0
       }
     ],
-    "peak": 774,
+    "peak": 624,
     "replay": {
-      "code": "3f4301a4eda30aeb65ca6ee2dfc9347036f5ecda94ff280dc0a96ded4bf2da4b",
+      "code": "86b4188560a018237e6f017460cf3287a0e8ee8dd1104448fe1aa4fead79e8df",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ead28b6a8292d3125c379513bd950d295b85223f629b0e42da128da835ff988f"
+      "readings": "3e9f12315026f90159ad51502ac268fb72c524bc5bf5a787b367ed85178494f3"
     }
   }
 }
