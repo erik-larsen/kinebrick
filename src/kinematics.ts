@@ -6362,7 +6362,10 @@ export class Kinematics {
       this.steeringHome.clear();
       return 0;
     }
-    if (this.trail?.homing) {
+    // Before their own way where the drag left its loops open: an exact motion found there holds only for
+    // loops that are closed. The 8466 4 X 4 Off-Roader's rear arm p1057, on the ground, let go with its loops 0.33
+    // LDU open: the other springs crept home by such motions, its own stayed 12.65 LDU out.
+    if (this.trail?.homing || (this.trail && this.loopOpening().most > DEAD_POINT_GAP)) {
       const back = this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
       if (back > 0) return back;
     }
@@ -6426,51 +6429,66 @@ export class Kinematics {
 
   // A settling step back along the poses the drag kept (see Kinematics.trail), where the springs find no way of
   // their own and everything stands where the drag left it: as far as brings the spring furthest out nearer to
-  // rest by what one step of `dt` seconds brings it, and no further than the poses bring it nearer. Then the
-  // rest of the way too (`homing`). A drag on play goes on through poses the pins' play allows, and a step of the
+  // rest by what one step of `dt` seconds brings it, and no further than to the pose that has it nearest. Then
+  // the rest of the way too (`homing`). Where it goes out further first, as the drag took it over a hump, a pose
+  // a step (the 8466's p1124: 1.19, 2.38 and 2.01 LDU out as it was dragged). A drag on play goes on through poses the pins' play allows, and a step of the
   // springs from there, exact or on play, may be refused: the 8466 4 X 4 Off-Roader's rear arm p1057, 14 LDU of
   // its shock absorber out, never moved once let go. How far the springs went, in LDU, 0 where there's no such way.
   private springsBackOnTrail(dt: number, allowed?: () => boolean): number {
     const trail = this.keepsPoses ? this.trail : null;
-    if (!trail?.onPlay || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
+    if (!trail || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
     const from = this.stepState();
     const out = this.springsOut();
     const aim = out * Math.exp(-dt / Math.max(...Object.values(SPRING_CLASSES).map((c) => c.tau)));
     const poses = trail.poses.slice();
-    let now = out;
-    while (poses.length > 1 && now > aim) {
-      const last = poses.at(-1)!;
-      const before = poses.at(-2)!;
-      this.restore(before.state);
-      const next = this.springsOut();
-      if (next >= now) break;
-      if (next >= aim) {
-        poses.pop();
-        now = next;
-        continue;
-      }
-      // Part of the way between the two.
-      const part = (aim - next) / (now - next);
-      this.restore(between(before.state, last.state, part));
-      poses.pop();
-      poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
-      now = this.springsOut();
-      break;
-    }
-    if (now >= out) {
+    const outs = poses.map(({ state }) => {
+      this.restore(state);
+      return this.springsOut();
+    });
+    // The pose that has them nearest, the last of equals: as far back as there is any use going.
+    const nearest = outs.lastIndexOf(Math.min(...outs));
+    if (nearest === poses.length - 1) {
       this.restoreStepState(from);
       return 0;
     }
+    let now = out;
+    while (poses.length - 1 > nearest && now > aim) {
+      const last = poses.pop()!;
+      const next = outs[poses.length - 1];
+      if (next >= now) {
+        now = next;
+        break;
+      }
+      if (next < aim) {
+        // Part of the way between the two.
+        const before = poses.at(-1)!;
+        const part = (aim - next) / (now - next);
+        this.restore(between(before.state, last.state, part));
+        poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
+        now = this.springsOut();
+        break;
+      }
+      now = next;
+    }
     this.restore(poses.at(-1)!.state);
-    if (allowed && !allowed()) {
+    // A slide's end doesn't stop it: the drag went through here, and part of the way between two poses that stand
+    // at the end of an axle's play lies a hair past it (the 42037's front arms). Parts that touch do.
+    this.pastBefore = new Map(this.mech.joints.flatMap((j, i) => (j.range ? [[i, Infinity] as const] : [])));
+    let may: boolean;
+    try {
+      may = !allowed || allowed();
+    } finally {
+      this.pastBefore = null;
+    }
+    if (!may) {
       this.restoreStepState(from);
       this.trail = null;
       return 0;
     }
     [this.deadPoint, this.lastStep, this.aheadKept] = [null, null, null];
-    this.springsHomeKept += out - now;
+    this.springsHomeKept += Math.max(0, out - now);
     this.trail = { ...trail, poses, homing: true };
-    return out - now;
+    return Math.max(SPRING_REST, Math.abs(out - now));
   }
   // How far springs have come home through kept poses so far, in LDU (see springsBackOnTrail).
   springsHomeKept = 0;
@@ -6576,10 +6594,14 @@ export class Kinematics {
     // With the coarser cut, or the steering on its way home, a step counts only where its loops close as a
     // drag's do.
     const strict = this.coarseTargets || this.steeringReturns;
+    const stood = !this.options.loopPlay || this.withinPlay();
     for (let n = share === 1 ? 0 : 1; n < tries; n++, share /= 2) {
       const state = this.snapshot();
       const gap = play ? 0 : this.advance(exact!, share);
-      const went = play ? this.stepOnPlay(play, share) : !strict || gap <= DEAD_POINT_GAP;
+      // An exact step from where a drag on play left the loops open may throw them apart as it closes them (the
+      // 8466's rear arm p1057, let go 12.65 LDU out: 190 LDU). One that leaves them past their play is refused,
+      // unless they stood so before it.
+      const went = play ? this.stepOnPlay(play, share) : gap <= DEAD_POINT_GAP || (!strict && (!this.options.loopPlay || this.withinPlay() || !stood));
       past = this.slidesPastEnds().filter((j) => !this.noFurther(j));
       if (went && this.atLimit() === null && (!allowed || allowed())) {
         if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
