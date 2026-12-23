@@ -10,10 +10,9 @@ import { axialOverlap, AXIS_TOLERANCE, axleStops, findLooseParts, type WorldCyli
 // nothing that sets its path but the gear (a steering rack on tie rods, which in the real
 // model slides in a channel of bricks). A rack whose linkage sets its path already (a tie bar
 // fixed to the tops of two turntables) needs no guide, and a straight one would jam it.
-// Returns the rack parts to guide.
-export function racksToGuide(mech: Mechanism): Set<number> {
+// Returns the rack parts to guide. `kin`: the mechanism's solver, as built, if there is one already.
+export function racksToGuide(mech: Mechanism, kin = new Kinematics(mech)): Set<number> {
   const guide = new Set<number>();
-  const kin = new Kinematics(mech);
   for (const mesh of mech.meshes) {
     if (mesh.kind !== 'rack') continue;
     const gear = mech.gears[mesh.gearA];
