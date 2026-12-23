@@ -137,10 +137,10 @@
     ]
   },
   "generated": {
-    "commit": "dd246711a",
+    "commit": "85a542f0d",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 5,
+    "seconds": 7,
     "counts": {
       "partly": 2,
       "works": 6
@@ -189,12 +189,12 @@
               0
             ],
             "p73 32316": [
-              0.00475,
+              0.00474,
               24
             ],
             "p159 32525": [
               0,
-              1.6e-16
+              1.33e-16
             ]
           }
         ],
@@ -238,7 +238,7 @@
         ],
         "cause": "one-link-too-many",
         "onPlay": 0.87,
-        "seconds": 0.4
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -315,7 +315,7 @@
             "for": "p30 59443"
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -433,7 +433,7 @@
           [],
           []
         ],
-        "seconds": 1.9
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -499,7 +499,7 @@
             0.31
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -513,7 +513,7 @@
           {
             "p244 42060 - 18575": [
               0.05,
-              4.71e-13
+              3.77e-13
             ],
             "p277 32316": [
               0.11,
@@ -521,7 +521,7 @@
             ],
             "p228 11214": [
               0,
-              1.27e-13
+              5.1e-14
             ]
           }
         ],
@@ -565,7 +565,7 @@
             1.03
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -630,7 +630,6 @@
           "pushed": [
             true
           ],
-          "freed": 1,
           "collisionStops": [
             [
               0,
@@ -649,13 +648,7 @@
               0.2
             ]
           ],
-          "freedFor": [
-            {
-              "pin": "p281 2780",
-              "for": "p287 59443"
-            }
-          ],
-          "seconds": 0.2
+          "seconds": 0.1
         }
       },
       {
@@ -748,7 +741,7 @@
           [],
           []
         ],
-        "seconds": 0.4
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -759,7 +752,16 @@
           ]
         ],
         "rates": [
-          {}
+          {
+            "p294 30394 against p293 30552": [
+              1,
+              0.009
+            ],
+            "p293 30552": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -784,6 +786,9 @@
               0
             ]
           ]
+        ],
+        "why": [
+          "p294 30394 against p293 30552 is held by friction pins the control doesn't reach"
         ],
         "stop": [
           [
@@ -819,16 +824,16 @@
             "for": "p294 30394"
           }
         ],
-        "seconds": 0.2
+        "seconds": 0.5
       }
     ],
-    "peak": 417,
+    "peak": 542,
     "replay": {
-      "code": "fca073d6383b3735d8612272b2db2aad1c7806ea576378373835d9ec9774a55a",
+      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d02127ec53ed911a381aee412446d61e9341763718afbf93da7b49822e8616e0",
       "plan": "one",
-      "readings": "b78c65ebe8c8eefc7afa62f69695e7ec60972e5652a35e4d1f120ac9bde78654"
+      "readings": "86993eb88e5fb4413ba92f2449ca3e5716e6b88c6abf149eb9696a8444e976a2"
     }
   }
 }
