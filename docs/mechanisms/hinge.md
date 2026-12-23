@@ -328,7 +328,7 @@ Each detail by the set it first appears in.
 
 - *canopy:* The canopy lifts by hand. (works)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - *hatch:* The grey hatch on the side of the body, just behind the cab, swings open. (not checked)
 

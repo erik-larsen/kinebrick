@@ -86,7 +86,7 @@ Each detail by the set it first appears in.
 - The black knob on the truck's cab roof steers the front wheels: its shaft runs down through the cab and a universal joint to an arm that swings the two steering knuckles. (works)
 - *rear wheels:* The gear at the reach stacker's back end, the lower of two, steers its rear wheels: an axle runs forward to a link that swings the two rear steering knuckles. (works)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - The tan gear on top of the body, behind the boom, steers the front and rear axles together, the front wheels further (20 degrees) than the rear (12 degrees); the middle axle doesn't steer. (works)
 

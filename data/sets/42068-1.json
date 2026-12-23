@@ -153,14 +153,13 @@
     ]
   },
   "generated": {
-    "commit": "486bf37ed",
+    "commit": "9b98cfb8c",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 71,
+    "seconds": 57,
     "counts": {
-      "works": 6,
-      "not checked": 1,
-      "partly": 1
+      "works": 7,
+      "not checked": 1
     },
     "loose": [
       "p908 6141",
@@ -184,6 +183,12 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "gearbox-axle-pushed-in-to-its-stop"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -265,7 +270,7 @@
             0.39
           ]
         ],
-        "seconds": 1.9
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -283,15 +288,15 @@
           {
             "p52 62821": [
               1,
-              1.82e-13
+              1.58e-13
             ],
             "p4 94925": [
               1.4,
-              7.02e-14
+              3.91e-14
             ],
             "p493 2853": [
               1.4,
-              0
+              1.22e-13
             ],
             "p496 2851": [
               0,
@@ -301,15 +306,15 @@
           {
             "p52 62821": [
               1,
-              1.35e-13
+              8.97e-14
             ],
             "p4 94925": [
               1.4,
-              3.32e-14
+              1.06e-14
             ],
             "p493 2853": [
               1.4,
-              3.79e-14
+              1.04e-13
             ],
             "p496 2851": [
               0,
@@ -383,7 +388,7 @@
             "p496 2851"
           ]
         ],
-        "seconds": 8.9
+        "seconds": 11
       },
       {
         "result": "works",
@@ -397,11 +402,11 @@
           {
             "p471 3648b against p425 99010": [
               0.0417,
-              4.93e-13
+              2.27e-13
             ],
             "p968 32271 against p425 99010": [
               0.0417,
-              4.94e-13
+              2.51e-13
             ]
           }
         ],
@@ -445,7 +450,7 @@
             0.37
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -467,11 +472,11 @@
             ],
             "p1002 10928": [
               0.125,
-              3.22e-17
+              5.37e-17
             ],
             "p471 3648b": [
               0,
-              3.29e-18
+              5.48e-18
             ],
             "p425 99010": [
               0,
@@ -519,7 +524,7 @@
             0.08
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1
       },
       {
         "result": "not checked",
@@ -560,7 +565,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -730,25 +735,27 @@
           [],
           []
         ],
-        "seconds": 29.8
+        "seconds": 31
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            18.85,
-            -18.85
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p425 99010"
         ],
         "rates": [
           {
             "p425 99010": [
-              0.00000721,
+              0.0857,
               0
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p425 99010": 0.0857
           }
         ],
         "back": [
@@ -775,21 +782,16 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "too-little",
-        "detail": "p425 99010",
-        "seconds": 24.4
+        "seconds": 5.8
       }
     ],
-    "peak": 1029,
+    "peak": 1024,
     "replay": {
-      "code": "aa35764be6ff6621ad1b62ce39a17fa277a1938939a7ef4e214dd183affa6627",
+      "code": "855ad1c876231419b76c3aa0f0fc0f10016da314222583c0c9534364f2e6d56a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b6c39dd7b340c111b0e9673770b710a22ab04ba8a4878734b2596055f445ffd6"
+      "readings": "c3722509e7444c5a86dcdb18a8f03f9daa6aecfbfe414669e2df3fc52d1d8356"
     }
   }
 }

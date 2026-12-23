@@ -454,7 +454,7 @@ Each detail by the set it first appears in.
 
 - The two main wheels and the twin nose wheels roll freely. (works)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - The six wheels roll freely. (works)
 
