@@ -4418,6 +4418,7 @@ export class Kinematics {
     return held;
   }
   private bodyParts: number[] | null = null;
+  private loopWheels: Set<number> | null = null; // the joints of the wheels tracks and chains run round
 
   // A joint's rate in a motion in the tree basis's coordinates: a turning joint's turning (rateOf), a
   // slide's sliding along its axis.
@@ -9197,6 +9198,11 @@ export class Kinematics {
     const leaves = this.pivotLeaves ??= this.leafBodies();
     const grabbedGroup = leaves.groups.get(grabbed)?.root ?? -1;
     const level = this.levelGrouped ??= this.levelGroups();
+    // A wheel a track or a chain runs round (see Loop) is balanced on its axle, whatever links lie on it as
+    // built: a link is a part of the wheel it was read with, but runs on round the loop. Taken for weight that
+    // hangs off the axle, the links kept the 8851 Excavator's idlers from turning, and the beam the two are in
+    // rocked on its pin to turn them less, till it met the beam below after 0.12 radian of the sprocket.
+    const looped = this.loopWheels ??= new Set((this.mech.loops ?? []).flatMap((l) => l.wheels.map((w) => w.joint)));
     const against = bodies.map((b) => {
       const link = this.options.balanced && centers ? this.parentLink(b) : null;
       if (!link) return 0;
@@ -9217,7 +9223,7 @@ export class Kinematics {
       if (level.has(b)) return 0;
       const j = this.mech.joints[link.joint];
       if (j.kind !== 'revolute') return 0;
-      if (couplings.has(b)) return link.parent;
+      if (couplings.has(b) || looped.has(link.joint)) return link.parent;
       const from = j.from.clone().applyMatrix4(this.poses[j.bodyA]);
       if (leaves.leaves.has(b)) return link.parent;
       const d = axisOf(j.from, j.to).transformDirection(this.poses[j.bodyA]);
