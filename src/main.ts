@@ -51,6 +51,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { ropesOf } from './inference/ropes.ts';
+import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -741,9 +742,6 @@ async function start() {
   // mechanism's string goes) nor a band's (carried by its first wheel, below).
   const stringPathsNow = new Set(mech.strings.map((st) => st.path.points[0].center.toArray().join()));
   const cylinders = paths.some((path) => !path.looped) ? carrierCylinders(startParts, table) : [];
-  // The hoses drawn in pieces, which bend between the parts that hold their ends (see hoses.ts): with each
-  // part where it is drawn as loaded, which may differ from the file's place in the last digits.
-  const hoses = new Hoses(startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })), cylinders, new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])));
   shapeObjects.forEach((obj, i) => {
     const shape = drawnShapes[i];
     const band = mech.loops.find((loop) => !loop.links.length && loop.path === shape.path);
@@ -752,6 +750,16 @@ async function start() {
     const ends = shape.path && !shape.path.looped && !stringPathsNow.has(shape.path.points[0].center.toArray().join()) && !placesParts ? pathCarrier(shape.path, cylinders, (p) => startParts[p].within?.includes(shape.submodel) ?? false) : -1;
     obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : ends >= 0 ? ends : shape.nearPart;
   });
+  // The hoses, which bend between the parts that hold their ends (see hoses.ts): with each part where it is
+  // drawn as loaded, which may differ from the file's place in the last digits.
+  const hoses = new Hoses(
+    startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })),
+    cylinders,
+    new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])),
+    drawnShapes.map((shape, i) => ({ ...shape, nearPart: shapeObjects[i].userData.nearPart })),
+  );
+  // The copies drawn of the shapes that have been bent (see bentShapes.ts), by the shape's number.
+  const bentShapes = new Map<number, BentShape>();
 
   // The friction pins freed so far, so that a part they held can move (see pinsToFree), until
   // Reset. The helper beside the page (pinWorker.ts) finds them, from the model built with every
@@ -1411,10 +1419,27 @@ async function start() {
   // Moves every part and joint axis to where the kinematics says its body is.
   function showPoses() {
     // A hose whose ends have moved against each other, bent between them; its pieces are left out below.
-    hoses.show(placeByBody, (piece, place) => {
-      const obj = partObjects[piece];
-      obj.matrix.copy(place);
-      obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+    hoses.show(
+      placeByBody,
+      (piece, place) => {
+        const obj = partObjects[piece];
+        obj.matrix.copy(place);
+        obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+      },
+      (shape, place, frames, hose) => {
+        let bent = bentShapes.get(shape);
+        if (!bent) {
+          bentShapes.set(shape, (bent = new BentShape(shapeObjects[shape], loadedShapeMatrices[shape], hose.line)));
+          ldrawSpace.add(bent.object);
+        }
+        if (frames) bent.bend(frames);
+        bent.place(place);
+      },
+    );
+    // A bent shape's copy is drawn, and the shape itself, which follows its body, is not.
+    bentShapes.forEach((bent, shape) => {
+      bent.object.visible = hoses.bentShapes.has(shape);
+      shapeObjects[shape].visible = !bent.object.visible;
     });
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       if (hoses.bent.has(obj.userData.partIndex)) continue;
