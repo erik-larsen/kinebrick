@@ -97,15 +97,16 @@
         "note": "nothing drives the track; it only rolls"
       },
       {
-        "does": "The track unit is pinned to the body at two places and doesn't pivot.",
+        "does": "The track unit hangs on one line of pins and rocks up and down as the snowmobile goes over the snow.",
         "mechanisms": [
-          "rigid: track unit"
+          "hinge: track unit"
         ],
-        "source": "book: steps 17-19 (one pin in step 17, another in step 18, then two beams in step 19)",
-        "stays": [
-          "p51 32009",
-          "p0 14720"
-        ]
+        "source": "book 2: the track unit's steps 4 and 6 (pages 22 and 23, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094171.pdf#page=22) and steps 17 and 18 (pages 26 and 27, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094171.pdf#page=26): one pin without friction on each side, both on one line",
+        "control": "p81 32525",
+        "moves": [
+          "p0 14720 against p95 41239"
+        ],
+        "note": "The tips of the skis p182 and p173 32062 hang free, so they need not come back to where they were."
       }
     ],
     "questions": [

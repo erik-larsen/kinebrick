@@ -118,19 +118,28 @@
         "skip": "the rubber bands only matter under force; they aren't in the model file"
       },
       {
-        "does": "The cab frame, its sloping front legs, the bonnet and the exhaust stack stay rigid on the chassis.",
+        "does": "The cab frame and its sloping front legs stay rigid on the chassis.",
         "mechanisms": [
           "rigid"
         ],
-        "source": "inferred: steps 17-20 pin the cab and bonnet to the chassis; nothing in the book swings",
+        "source": "inferred: steps 17-20 pin the cab to the chassis; nothing in the book swings",
         "stays": [
           "p482 3703",
           "p335 3895",
-          "p336 3895",
-          "p564 3666",
-          "p348 3705"
+          "p336 3895"
         ],
-        "note": "Today the cab p482 3703 turns alone on its rear axle p57 3708, each front leg (p335, p336 3895) turns on its own on the axle p54 3737, and the bonnet p564 3666 swings on the right front leg."
+        "note": "The bonnet p564 3666 and the exhaust p348 3705 are not named here, because they are loose in the booklet as well (steps 19 and 20): the bonnet sits on two pins on one line, the exhaust on one pin. This row works because it claims less than it did; the bonnet has a row of its own."
+      },
+      {
+        "does": "The bonnet lies on the engine and lifts on two pins at its back.",
+        "mechanisms": [
+          "hinge: bonnet"
+        ],
+        "source": "inferred: steps 19 and 20, where the bonnet goes on two pins on one line",
+        "control": "p564 3666",
+        "stays": [
+          "p482 3703"
+        ]
       }
     ],
     "questions": [
