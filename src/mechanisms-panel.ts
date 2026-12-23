@@ -25,6 +25,10 @@ export type PanelHooks = {
   paused: () => boolean;
   motorPart: () => number;
   aim: (parts: number[]) => void;
+  // The row the pointer is on, or null as it leaves the row or plays it (the Play hints option);
+  // and the row now playing, or null.
+  hover: (row: PanelRow | null) => void;
+  playing: (row: PanelRow | null) => void;
   warnings: () => boolean;
 };
 
@@ -65,6 +69,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     button.textContent = PLAY;
     button.title = button.ariaLabel = `Play: ${row.name}`;
     button.onclick = () => {
+      hooks.hover(null);
       const pausing = playing !== null && same(playing.row, row);
       // A row of several controls, paused or set going again, keeps its note: which of them plays.
       for (const other of rows) if (!pausing || other !== row || !row.controls) tell(other, '');
@@ -104,6 +109,9 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     const note = document.createElement('div');
     note.className = 'note';
     note.hidden = true;
+    // A mouse's or pen's pointer only: a finger doesn't hover.
+    item.onpointerenter = (e) => e.pointerType !== 'touch' && hooks.hover(row);
+    item.onpointerleave = () => hooks.hover(null);
     item.append(button, name, note);
     list.append(item);
     buttons.set(row, button);
@@ -142,6 +150,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       if (why) tell(playing.row, why);
       playing = null;
     }
+    hooks.playing(playing?.row ?? null);
     for (const [row, button] of buttons) {
       // A row asked for and still waiting (its first steps, the mechanism read afresh) is marked too.
       const shared = playing ? same(playing.row, row) : !!asked && same(asked, row);
