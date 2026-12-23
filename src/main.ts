@@ -948,23 +948,13 @@ async function start() {
     showSlid();
     return true;
   };
-  // Takes a part out of the parts asked to slide and works the mechanism out where it now stands
-  // (decision 709): a first step that slides the function's own control (the 8837's knob, pulled up
-  // and then turned) leaves it to turn on its axle there. Unlike unslideOnAxle, nothing goes back
-  // to where it was built. Used by the sweep's first steps; the pointer's Shift is unchanged.
-  // Whether it was asked.
-  const keepSlidHere = (part: number) => {
-    if (!slid.has(part)) return false;
-    slid.delete(part);
-    keptReadings.clear();
-    readAsBuilt(new Map());
-    showSlid();
-    return true;
-  };
   // After a drag, a part asked to slide that has moved along its slide is read where it now is
   // against the body it slides on (see readAsBuilt), so that an axle it took out of a hole no
   // longer holds what the hole is in (the 42078's door, once its lock bar is lifted).
-  const afterSlide = () => {
+  // `stays`: a part a first step slid that is no longer asked to slide from there (decision 709; see
+  // staysWhereSlid): the 8837's knob, pulled up and then turned, turns on its axle where it stands. Unlike
+  // unslideOnAxle, nothing goes back to where it was built. The pointer's Shift asks for none.
+  const afterSlide = (stays = -1) => {
     const moves = new Map<number, Matrix4>();
     const posedAs = new Map<number, number>();
     const back = kin.poses[0].clone().invert();
@@ -991,8 +981,12 @@ async function start() {
         }
       }
     }
-    if (!moves.size) return;
-    slidMoved = true;
+    if (stays >= 0) {
+      slid.delete(stays);
+      keptReadings.clear();
+      showSlid();
+    } else if (!moves.size) return;
+    if (moves.size) slidMoved = true;
     readAsBuilt(moves, posedAs);
   };
 
@@ -1795,12 +1789,12 @@ async function start() {
       const sense = interaction.turnSense(part, startCamera.position);
       if (sense !== null) keepTurn(part, angle * sense);
     },
-    onDragEnded: (firstStep) => {
+    onDragEnded: (firstStep, stays) => {
       // The air's drive read afresh where the drag left the levers (see AirPlay.again): a drive the
       // page's frames began during the drag, under its holds, stopped where it stood.
       airPlay?.again();
       meshAfresh(firstStep);
-      if (slid.size) afterSlide();
+      if (slid.size) afterSlide(stays);
     },
     // Asked after each step of a part kept turning, with the parts placed as partsNow places them.
     shiftDue: () => {
@@ -1844,7 +1838,6 @@ async function start() {
     readingAhead: () => aside.size > 0,
     slideOnAxle,
     unslideOnAxle,
-    keepSlidHere,
   };
   summary.textContent = 'Setting up… Look round it meanwhile: it can be played with once this goes';
   await shown();
@@ -2259,7 +2252,7 @@ async function start() {
     };
     // A part slid on its axle back where it was built: turned back to its angle as loaded first (see
     // uprightSteps in first-steps.ts), and asked to slide again, where its step had left it read
-    // where it stood (keepSlidHere). Whether it went.
+    // where it stood (afterSlide). Whether it went.
     const unslide = async (part: number): Promise<boolean> => {
       if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE)))) return false;
       return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
@@ -2309,12 +2302,11 @@ async function start() {
       if (f.slide) {
         // Tilted by a row's motor or by hand, and never slid: upright first, all the same.
         if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE)))) return false;
-        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, true);
+        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, controls, true);
         let gone: { went: number; atEnd: boolean } | null = null;
         const all = (function* () { gone = yield* slid; })();
         if (!(await runInFrames(all))) return false;
         const slide = gone as { went: number; atEnd: boolean } | null;
-        if (slide) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
         const far = Math.abs(f.by ?? 0);
         if (!slide || (!slide.atEnd && slide.went < far - firstSteps.SLIDE_SHORT)) return cannotSlide(f.control, slide ? `went ${Math.round(slide.went)} of ${far} LDU` : 'cannot slide from here');
       } else {

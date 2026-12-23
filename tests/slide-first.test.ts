@@ -51,4 +51,27 @@ describe('a first step that slides a part (slideFirst)', () => {
     expect(k.kin.poses[k.mech.bodyOf[BLOCK]].clone().invert().multiply(k.kin.poses[k.mech.bodyOf[FRAME]]).elements[0]).toBeCloseTo(1, 6);
     expect(slide.springHeld).toBe(true);
   });
+
+  // The steps grow to 8 LDU where nothing is in the way; what is met stops it where steps of 1 would.
+  it.each([[Infinity, 30, 7], [12.5, 12, 0]])('with something in its way after %d LDU, it goes %d', (free, goes, pushes) => {
+    const k = viewer();
+    const before = place(k.matrices()[KNOB]);
+    k.setup.blockedBy = () => (place(k.matrices()[KNOB]).distanceTo(before) > free ? [KNOB, FRAME] : null) as any;
+    let pushed = 0;
+    const push = k.pushStep;
+    k.pushStep = (...args) => (pushed++, push(...args));
+    expect(slideFirst(k, KNOB, 30)).toBeCloseTo(goes, 6);
+    expect(place(k.matrices()[KNOB]).distanceTo(before)).toBeCloseTo(goes, 4);
+    if (pushes) expect(pushed).toBeLessThanOrEqual(pushes);
+  });
+
+  it('says at its end which part no longer slides: one on the body of the control', () => {
+    for (const [controls, stays] of [[[KNOB], KNOB], [[FRAME], -1]] as const) {
+      const k = viewer();
+      const ends: unknown[][] = [];
+      k.setup.onDragEnded = (...args: unknown[]) => void ends.push(args);
+      slideFirst(k, KNOB, 5, [...controls]);
+      expect(ends).toEqual([[false, stays]]);
+    }
+  });
 });

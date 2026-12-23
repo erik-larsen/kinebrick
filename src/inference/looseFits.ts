@@ -45,10 +45,10 @@ export function onAxleTips(roles: string[], cyls: WorldCylinder[], connections: 
   const loose = new Set(findLooseParts(count, connections, anchorsOf(roles)));
   if (loose.size === 0) return [];
   const pushed: Connection[] = [];
-  for (const axle of cyls.filter((c) => c.gender === 'M' && c.secs[c.secs.length - 1].shape === 'A')) {
+  const holes = cyls.filter((c) => c.gender === 'F' && loose.has(c.part));
+  for (const axle of cyls.filter((c) => c.gender === 'M' && c.secs[c.secs.length - 1].shape === 'A' && !loose.has(c.part))) {
     const tip = axle.start.clone().addScaledVector(axle.dir, axle.secs.reduce((sum, sec) => sum + sec.length, 0));
-    for (const hole of cyls) {
-      if (hole.gender !== 'F' || hole.part === axle.part || !loose.has(hole.part) || loose.has(axle.part)) continue;
+    for (const hole of holes) {
       if (new Vector3().crossVectors(axle.dir, hole.dir).length() > ANGLE_TOLERANCE) continue;
       // Where each of the hole's sections starts and ends, along the axle from its tip.
       let at = new Vector3().subVectors(hole.start, tip).dot(axle.dir);

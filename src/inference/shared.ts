@@ -129,7 +129,8 @@ export function axialOverlap(m: WorldCylinder, f: WorldCylinder, align = ALIGN_T
 export function findLooseParts(count: number, connections: Connection[], anchors: Set<number> = new Set()): number[] {
   const leader = Array.from({ length: count }, (_, i) => i);
   const find = (i: number): number => {
-    while (leader[i] !== i) i = leader[i];
+    // Each part passed on the way is put nearer its leader, so that the next search is shorter.
+    while (leader[i] !== i) i = leader[i] = leader[leader[i]];
     return i;
   };
   for (const c of connections) leader[find(c.male)] = find(c.female);
