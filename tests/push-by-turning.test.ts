@@ -7,7 +7,8 @@ import { holdForPush, pushStep } from '../src/push.ts';
 
 // A push whose exact motion no step can follow turns the part on its own joint, on play (see
 // Kinematics.pushTurns). The 42076 Hovercraft's roof gear p935 steers its truck through a crank at the
-// foot of its column, on the play of the linkage's pins: pushed, it went nowhere.
+// foot of its column, on the play of the linkage's pins: pushed, it went nowhere. (The gear turns like a
+// knob since the truck is held by its largest body, but a push of it still goes on play alone.)
 const model = 'omr/42076-1 Hovercraft.mpd';
 it.skipIf(!existsSync(model))("the 42076's roof gear, pushed, steers its truck and comes home", async () => {
   const { mech, kin: loaded, parts } = await loadModel(model, true);
@@ -15,7 +16,6 @@ it.skipIf(!existsSync(model))("the 42076's roof gear, pushed, steers its truck a
   kin.scrub = loaded.scrub;
   const body = mech.bodyOf[935];
   const link = kin.parentLink(body)!;
-  expect(kin.turnsLikeAKnob(body)).toBe(false);
   const wheel = mech.bodyOf[982];
   const from = new Vector3().setFromMatrixPosition(kin.poses[wheel]);
   const startAngle = kin.jointAngles[link.joint];
@@ -42,4 +42,5 @@ it.skipIf(!existsSync(model))("the 42076's roof gear, pushed, steers its truck a
   expect(Math.abs(kin.jointAngles[link.joint] - startAngle)).toBeGreaterThan(0.4);
   expect(push(-1, 5)).toBe(5);
   expect(new Vector3().setFromMatrixPosition(kin.poses[wheel]).distanceTo(from)).toBeLessThan(0.5);
+  expect((kin as unknown as { pushTurns: Set<number> }).pushTurns.has(link.joint)).toBe(true); // it went by turning
 }, 120_000);
