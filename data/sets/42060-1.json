@@ -131,13 +131,13 @@
     ]
   },
   "generated": {
-    "commit": "12a52e5f5",
+    "commit": "dd246711a",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 7,
+    "seconds": 5,
     "counts": {
-      "partly": 3,
-      "works": 5
+      "partly": 2,
+      "works": 6
     },
     "loose": [
       "p192 3837",
@@ -183,12 +183,12 @@
               0
             ],
             "p73 32316": [
-              0.00478,
+              0.00475,
               24
             ],
             "p159 32525": [
               0,
-              1.77e-16
+              1.6e-16
             ]
           }
         ],
@@ -232,7 +232,7 @@
         ],
         "cause": "one-link-too-many",
         "onPlay": 0.87,
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -309,7 +309,7 @@
             "for": "p30 59443"
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -427,7 +427,7 @@
           [],
           []
         ],
-        "seconds": 2.6
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -493,7 +493,7 @@
             0.31
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -507,7 +507,7 @@
           {
             "p244 42060 - 18575": [
               0.05,
-              4.13e-13
+              4.71e-13
             ],
             "p277 32316": [
               0.11,
@@ -515,7 +515,7 @@
             ],
             "p228 11214": [
               0,
-              8.37e-14
+              1.27e-13
             ]
           }
         ],
@@ -649,15 +649,15 @@
               "for": "p287 59443"
             }
           ],
-          "seconds": 0.4
+          "seconds": 0.2
         }
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0,
-            -0.95
+            1.5,
+            -1.5
           ],
           [
             1.5,
@@ -735,20 +735,6 @@
               0,
               0
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            null,
-            null
-          ],
-          [
-            null,
-            null
           ]
         ],
         "movedBy": [
@@ -756,34 +742,14 @@
           [],
           []
         ],
-        "cause": "stopped-endless",
-        "detail": "p308 94925: p202 41239 against p304 48989",
-        "collisionStops": [
-          [
-            0,
-            1,
-            202,
-            304,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            202,
-            233,
-            0.95,
-            0.95
-          ]
-        ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
         "turned": [
           [
-            0.01,
-            -0.97
+            0.57,
+            -0.26
           ]
         ],
         "rates": [
@@ -819,37 +785,44 @@
             "limit"
           ]
         ],
-        "pushed": [
-          true
+        "freed": 1,
+        "shiftPressed": [
+          293
         ],
         "collisionStops": [
           [
             0,
             1,
-            202,
-            304,
-            0.01,
-            0.01
+            159,
+            294,
+            0.57,
+            0.57
           ],
           [
             0,
             -1,
-            202,
-            233,
-            0.97,
-            0.97
+            294,
+            308,
+            0.26,
+            0.26
           ]
         ],
-        "seconds": 0.8
+        "freedFor": [
+          {
+            "pin": "p293 30552",
+            "for": "p294 30394"
+          }
+        ],
+        "seconds": 0.2
       }
     ],
-    "peak": 397,
+    "peak": 417,
     "replay": {
-      "code": "4c884d00def0a2e8393b3bdd3bea80f513282577dea13ee0ae36696416c264cc",
+      "code": "fca073d6383b3735d8612272b2db2aad1c7806ea576378373835d9ec9774a55a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d02127ec53ed911a381aee412446d61e9341763718afbf93da7b49822e8616e0",
       "plan": "one",
-      "readings": "4fd7c8f2c8353f66ac48083c25cf85c6184f8205fd7b2281c58449751be74d8b"
+      "readings": "b78c65ebe8c8eefc7afa62f69695e7ec60972e5652a35e4d1f120ac9bde78654"
     }
   }
 }
