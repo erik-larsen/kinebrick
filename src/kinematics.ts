@@ -668,6 +668,7 @@ class Drag {
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
+  jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
   // how far each free joint has moved over the drag, and how far the control has.
@@ -6547,11 +6548,11 @@ export class Kinematics {
   // The poses a drag passed on play, to go back by. A step on play is one of many the pins' play allows,
   // each found from the pose before it, so turned back the model found another way: the 42114 Articulated
   // Hauler's motor bends it at its hitch through two links that fit exactly only as built, and turned back
-  // its rear half lagged, caught up in a jump and rolled in the hitch, 303 LDU out at the far end. From the
-  // first step on play, each turn's end is kept; a turn the other way of the same joint, everything still
+  // its rear half lagged, caught up in a jump and rolled in the hitch, 303 LDU out at the far end. Each
+  // turn's end is kept, and once one went on play (`onPlay`), a turn the other way of the same joint, everything still
   // where the last one left it, goes back through them, part of a turn between two of them. `at`: how far
   // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
-  private trail: { joint: number; way: number; frozen: string; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
+  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
   // Whether a turn back goes through the kept poses (off only while the check measures the solver's own way back),
   // and how far turns have gone back through them so far, in radians.
@@ -6572,11 +6573,8 @@ export class Kinematics {
     if (this.drag.turning?.joint !== joint || Math.abs(turned) < 1e-12) return;
     const way = Math.sign(turned);
     const on = this.trail && this.trail.joint === joint && this.trail.way === way && this.atTrailEnd(from);
-    if (!on && !(played > 0)) {
-      this.trail = null;
-      return;
-    }
-    if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), poses: [{ at: 0, state: from, played: 0 }] };
+    if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), onPlay: false, poses: [{ at: 0, state: from, played: 0 }] };
+    if (played > 0) this.trail!.onPlay = true;
     this.trail!.poses.push({ at: this.trail!.poses.at(-1)!.at + turned, state: this.snapshot(), played });
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
@@ -6594,7 +6592,7 @@ export class Kinematics {
   // As much of a turn as goes back along the trail (0 where there is none, or it no longer holds).
   private turnBackOnTrail(joint: number, angle: number, allowed?: () => boolean): number {
     const trail = this.keepsPoses ? this.trail : null;
-    if (!trail || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
+    if (!trail?.onPlay || trail.joint !== joint || this.drag.turning?.joint !== joint || Math.sign(angle) !== -trail.way || !this.atTrailEnd(this.snapshot())) return 0;
     const from = this.stepState();
     const poses = trail.poses.slice();
     const start = poses.at(-1)!.at;
@@ -7670,9 +7668,16 @@ export class Kinematics {
       const compared = last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k]);
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
       const why = deadBy(motion);
+      // An exact motion that jumped once in this drag is there still a step on: play again, if it goes on.
+      const jump = this.drag.jump;
+      if (!why && !this.played && jump !== undefined && ratioOf(motion) > DEAD_POINT_RATE * jump) motion = this.playPastJump(joint, (m) => !wild(m) && ratioOf(m) <= DEAD_POINT_RATE * jump) ?? motion;
       if (why) {
         const spun = spinsAlone(motion, why === 'rate' ? Math.min(WILD_RATE, DEAD_POINT_RATE * last!.ratio) : WILD_RATE);
         motion = spun !== null ? this.calmMotion(joint, (m) => deadBy(m) !== null, spun) : null;
+        if (!motion && why === 'rate') {
+          motion = this.playPastJump(joint, (m) => !wild(m) && ratioOf(m) <= DEAD_POINT_RATE * last!.ratio);
+          if (motion) this.drag.jump = last!.ratio;
+        }
         if (!motion) {
           if (TRACE) trace({ event: 'stopped', joint, turned, why });
           return stop(turned);
@@ -7940,6 +7945,25 @@ export class Kinematics {
       this.lastSearch = search;
     }
   }
+  // Where the exact motion found to turn a joint jumps to other joints (a jump in the rates, see deadBy in
+  // turnJointNearOrigin), one on play that goes on as the last step went, or null. The 42122 Jeep Wrangler's
+  // steering linkage fits exactly only as built: a step of 0.02 radian or less left its own motion just
+  // blocked, and the only exact one swung the front axle's hinges 6.5 times as fast as the gear. Dragged so
+  // slowly it stopped after one step, where in steps of 0.03, that motion lost too, it steers on play.
+  private playPastJump(joint: number, goesOn: (motion: number[]) => boolean): number[] | null {
+    if (!this.options.loopPlay || this.drag.turning?.joint !== joint) return null;
+    const flags = [this.played, this.stepByTiers, this.gripped] as const;
+    this.playFirst = true;
+    try {
+      const motion = this.jointMotion(joint);
+      if (motion && this.played && goesOn(motion)) return motion;
+    } finally {
+      this.playFirst = false;
+    }
+    [this.played, this.stepByTiers, this.gripped] = flags;
+    return null;
+  }
+  private playFirst = false; // a motion on play is looked for though there is an exact one (see playPastJump)
   private openLoopCut = false;
   private spinHeld = -1; // the joint a part that spun wildly turns on, held still as a motion is chosen again (see calmMotion)
 
@@ -8874,7 +8898,7 @@ export class Kinematics {
     // One problem: a step chosen by the tiers has its loops closed by them too (see closeLoops).
     this.stepByTiers = tiers !== undefined && this.options.oneProblem && z !== null;
     this.played = false;
-    if (z) return fromBasis(z, basis);
+    if (z && !this.playFirst) return fromBasis(z, basis);
     // Play only lets a drag go where nothing else would, not choose what it holds: a hold that
     // left the drag only play would be kept, and the drag would turn a joint it needn't (the
     // 42112 Concrete Mixer Truck's wheels, which stopped partway round).
