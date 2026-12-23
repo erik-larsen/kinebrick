@@ -202,7 +202,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 |---|---|---|---|---|---|---|---|---|---|
 | [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 147 works, 3 partly, 2 skipped, 1 not checked |
 | [Hinge](hinge.md) | 75 | 1978 | 2 | 2 | 10 | 11 | 38 | 12 | 90 works, 18 partly, 10 no, 6 skipped, 4 not checked |
-| [Slide](slide.md) | 9 | 1978 | 1 |  | 1 | 2 | 5 |  | 5 works, 3 partly, 1 skipped, 1 not checked |
+| [Slide](slide.md) | 9 | 1978 | 1 |  | 1 | 2 | 5 |  | 5 works, 2 partly, 1 no, 1 skipped, 1 not checked |
 | [Posable joint](posable-joint.md) | 10 | 1988 |  | 3 |  | 4 | 3 |  | 10 works, 1 skipped |
 | [Hangs free](hangs-free.md) | 16 | 1978 | 1 | 1 | 2 | 3 | 9 |  | 6 works, 3 partly, 6 skipped, 1 not checked |
 

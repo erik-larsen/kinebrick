@@ -4,7 +4,7 @@ A part slides by hand, or under its own weight. (Simple motions.)
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The four outriggers slide out on tiles and stand on their feet.
 
-Used in 9 of the 186 surveyed sets, by 10 functions. Kinebrick: 5 works, 3 partly, 1 skipped, 1 not checked.
+Used in 9 of the 186 surveyed sets, by 10 functions. Kinebrick: 5 works, 2 partly, 1 no, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -66,7 +66,7 @@ Each detail by the set it first appears in.
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 
-- *king pin latch:* The fifth wheel's latch locks the trailer's king pin: a bar across the tractor, behind the plate, slides sideways by one stud, and an axle on it passes behind the king pin. (partly)
+- *king pin latch:* The fifth wheel's latch locks the trailer's king pin: a bar across the tractor, behind the plate, slides sideways by one stud, and an axle on it passes behind the king pin. (no)
 - *crane legs:* Each crane leg is a rack in a housing that telescopes, so the leg can reach the ground as it swings out. (works)
 
 ---
