@@ -50,6 +50,7 @@ import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from 
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
+import { NextSlide } from './next-slide.ts';
 import { ropesOf } from './inference/ropes.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -907,10 +908,22 @@ async function start() {
     else params.delete('slide');
     history.replaceState(null, '', address());
   };
+  // A row's next slide, asked for in the reading that the step before it makes (see next-slide.ts).
+  const nextSlide = new NextSlide(
+    slid,
+    () => mech,
+    (part) => firstSteps.turnToUpright(viewerApi, part) === null,
+    () => readAsBuilt(new Map()),
+    () => {
+      keptReadings.clear();
+      showSlid();
+    },
+  );
   // Asks for a part to slide on its axle, working the mechanism out afresh as built: whether it
   // can (else it stays as it was). A pin is pulled out of its holes only where a list's first step
   // asks (`pull`): Shift on a pin stays what it was, and does not take the model apart.
   const slideOnAxle = (part: number, pull = false) => {
+    nextSlide.begin(part);
     if (mech.slid?.includes(part)) return true;
     slid.add(part);
     keptReadings.clear();
@@ -1793,8 +1806,10 @@ async function start() {
       // The air's drive read afresh where the drag left the levers (see AirPlay.again): a drive the
       // page's frames began during the drag, under its holds, stopped where it stood.
       airPlay?.again();
-      meshAfresh(firstStep);
-      if (slid.size) afterSlide(stays);
+      nextSlide.during(() => {
+        meshAfresh(firstStep);
+        if (slid.size) afterSlide(stays);
+      });
     },
     // Asked after each step of a part kept turning, with the parts placed as partsNow places them.
     shiftDue: () => {
@@ -2059,6 +2074,7 @@ async function start() {
     drivePins.clear();
     showFreed();
     slid.clear();
+    nextSlide.forget();
     slidMoved = false;
     showSlid();
     if (collisions) collisions.keepNearAsLoaded = false;
@@ -2156,6 +2172,7 @@ async function start() {
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
       cardSet.undone++;
+      nextSlide.takeBack();
       for (const part of back.unfreeze) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
       if (back.unfreeze.length) showFrozen();
       cardSet.frozen = [];
@@ -2299,6 +2316,10 @@ async function start() {
         if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
       }
       if (!before) cardSet.steps.push({ control: f.control, slide: !!f.slide });
+      // The next step's slide is asked for in this one's reading, but for a part the card has slid before:
+      // that goes back to its place first.
+      const next = first[i + 1];
+      nextSlide.wants(next?.slide && !cardSet.steps.some((s) => s.control === next.control && s.slide) ? next.control : -1);
       if (f.slide) {
         // Tilted by a row's motor or by hand, and never slid: upright first, all the same.
         if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE)))) return false;
@@ -2318,12 +2339,16 @@ async function start() {
         }
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE)))) return false;
       }
+      nextSlide.wants(-1);
       return step(i + 1);
     };
-    return putBack(0).then((went): boolean | string | Promise<boolean | string> => {
+    return putBack(0).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
-      return step(0);
+      const done = await step(0);
+      // The row does not start (where another row or Reset stopped it, they have done this).
+      if (done !== true && cardSet.undone === undone) nextSlide.takeBack();
+      return done;
     });
   };
   // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever

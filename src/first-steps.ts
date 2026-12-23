@@ -161,11 +161,17 @@ export const SLIDE_SHORT = 1;
 // its 40 LDU, and the 42042's sticks stopped in the middle (22 December 2026). Whole turns are left
 // (a shaft that has spun). Where it can't turn back, the slide after it shows whether that matters.
 export function* uprightSteps(k: any, part: number, slice: number): Generator<void, void> {
+  const upright = turnToUpright(k, part);
+  if (upright !== null) yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
+}
+
+// The angle a part's body must be turned to for that, or null where it stands so, or has no turn.
+export function turnToUpright(k: any, part: number): number | null {
   const link = k.kin.parentLink(bodyAt(k, part));
-  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
+  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return null;
   const angle = turnsOf(k, link.joint);
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
-  if (Math.abs(angle - upright) > BACK_TURN) yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
+  return Math.abs(angle - upright) > BACK_TURN ? upright : null;
 }
 
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
