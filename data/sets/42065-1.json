@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42065-1-1.pdf (one book: motors steps 40-49, battery box and receiver 50-55, body tilting down onto the chassis step 97, remote step 100, driving page 69)",
     "functions": [
       {
+        "name": "Crawler track: right",
         "does": "The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket.",
         "mechanisms": [
           "electric-motor: M",
@@ -31,6 +32,7 @@
         "note": "The motor (p133 58120) turns the control, the axle on its shaft. It is worked from the IR remote's right lever."
       },
       {
+        "name": "Crawler track: left",
         "does": "The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket.",
         "mechanisms": [
           "electric-motor: M",
@@ -64,6 +66,7 @@
         ]
       },
       {
+        "name": "Crawler tracks: idlers and road wheels",
         "does": "The idler sprockets and the eight white road wheels turn freely as the tracks run round them.",
         "mechanisms": [
           "crawler-tracks"

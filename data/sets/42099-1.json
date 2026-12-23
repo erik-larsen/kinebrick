@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42099-1-1.pdf (one book, 224 pages: front axle with both front motors steps 1-126, rear axle and its motor steps 127-202, frame and hub steps 203-238, body steps 239-335, wheels steps 336-337; the app's controls are drawn on pages 218-219)",
     "functions": [
       {
+        "name": "Drive: front wheels",
         "does": "The front XL motor drives the front wheels: the 20 tooth gear on its shaft drives a 12 tooth gear on a long shaft running forward to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the front differential; constant velocity joints take the drive out to the planetary reduction hubs.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -38,6 +39,7 @@
         "lifted": true
       },
       {
+        "name": "Drive: rear wheels",
         "does": "The rear XL motor drives the rear wheels the same way: the 20 tooth gear on its shaft drives a 12 tooth gear on a shaft running back to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the rear differential, then constant velocity joints and the planetary reduction hubs.",
         "mechanisms": [
           "electric-motor: Control+ XL",
