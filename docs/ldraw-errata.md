@@ -8,7 +8,7 @@ This page lists the errors Kinebrick has found that way in the LDraw models it u
 | --- | --- | --- | --- | --- | --- |
 | [852-1](#852-1-helicopter) | Helicopter (1977) | Allard van Efferen | LDraw OMR | 1 | Not corrected |
 | [858-1](#858-1-auto-engines-inline-and-v-6-engines) | Auto Engines (1980), Inline and V-6 Engines | Takeshi Takahashi | LDraw forum | 2 | Corrected in Kinebrick |
-| [8844-1](#8844-1-helicopter) | Helicopter (1981) | Allard van Efferen | LDraw OMR | 1 | Not corrected |
+| [8844-1](#8844-1-helicopter) | Helicopter (1981) | Allard van Efferen | LDraw OMR | 4 | 3 of 4 corrected in Kinebrick |
 | [8848-1](#8848-1-power-truck) | Power Truck (1981) | Allard van Efferen | LDraw OMR | 1 | Not corrected |
 | [8849-1](#8849-1-tractor) | Tractor (1986) | Stefan Frenz | LDraw OMR | 1 | Corrected in Kinebrick |
 | [8854-1](#8854-1-power-crane) | Power Crane (1989) | Stefan Frenz | LDraw OMR | 1 | Not corrected |
@@ -599,7 +599,14 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8844-1](#8844-1-tail-shaft-front-connector) | tail-shaft-front-connector | moves `3651.dat` (in `8844 - model.ldr`) to -20 -164.906 240.036 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-shaft-rear-connector) | tail-shaft-rear-connector | moves `3651.dat` (in `8844 - model.ldr`) to -20 -169.094 359.963 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-shaft-itself) | tail-shaft-itself | moves `3737.dat` (in `8844 - model.ldr`) to -40 -167.374 301.302 | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [8844-1](#8844-1-tail-shaft-gear) | tail-shaft-gear | moves `3647.dat` (in `8844 - model.ldr`) to -40 -164.374 211.29 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-tail-shaft-gear) | tail-shaft-gear | moves `3647.dat` (in `8844 - model.ldr`) to -40 -164.231 211.29, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-rear-shaft-itself) | rear-shaft-itself | moves `3737.dat` (in `8844 - tail-1.ldr`) to -60 9.73 -9.999, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-rear-shaft-connector) | rear-shaft-connector | moves `3651.dat` (in `8844 - tail-1.ldr`) to -40 10 30, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-rear-shaft-joint) | rear-shaft-joint | moves `3712c03.dat` (in `8844 - tail-1.ldr`) to -60 8.92 -129.996, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-rear-shaft-gear) | rear-shaft-gear | moves `4019.dat` (in `8844 - tail-1.ldr`) to -60 10.337 79.999, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-rear-shaft-front-bush) | rear-shaft-front-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 9.865 10, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-rear-shaft-rear-bush) | rear-shaft-rear-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 10.135 50, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-tail-rotor-band) | tail-rotor-band | adds 36 lines to `8844 - tail-1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 37.855 -24.708 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -2752,7 +2759,7 @@ is read with its part at -40 -167.374 301.302.
 
 Signed off by orchestrator (decision 424), 2026-12-23.
 
-The 8 tooth gear at the front end of the tail rotor's drive shaft, moved with it (see tail-shaft-front-connector). It still meshes with the crown gear p121 3650b.
+The 8 tooth gear at the front end of the tail rotor's drive shaft, moved with it (see tail-shaft-front-connector) and set square on it. The file turns the gear 2 degrees one way about the model's length where the shaft lies 2 degrees the other way, so the gear stood 4 degrees askew on its own axle; its height follows from the shaft's line at its place. It still meshes with the crown gear p121 3650b.
 
 In `8844 - model.ldr` (p127 3647), the line
 
@@ -2760,7 +2767,140 @@ In `8844 - model.ldr` (p127 3647), the line
 1 7 -40 -165.292 211 1 0 0 0 0.999391 0.0348995 0 -0.0348995 0.999391 3647.dat
 ```
 
-is read with its part at -40 -164.374 211.29.
+is read with its part at -40 -164.231 211.29, turned to 1 0 0 0 0.999391 -0.0348995 0 0.0348995 0.999391.
+
+### 8844-1: rear-shaft-itself
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The tail rotor's drive runs from the front shaft p123 3737 through the universal joint 3712c03 to the rear shaft p143 3737, whose connector p135 3651 sits on the peg p140 3749. With the front shaft on its two pegs (see tail-shaft-front-connector), the joint's front half lies 1.13 LDU off that shaft's line, more than the 1 LDU a connection may be off, so nothing passes from the one shaft to the other. Picture 4 of step 11 of the booklet (omr/instructions/8844-1/008.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8844) shows the joint pushed onto the front shaft. The rear shaft and the five things on it are tipped together by 0.39 degrees about the peg's own axis: the joint is then on the front shaft's end, the shafts, gears and joint cut into nothing they did not meet before, and the connector comes clear of the beam p129 3703. This entry is the shaft.
+
+In `8844 - tail-1.ldr` (p143 3737), the line
+
+```
+1 0 -60 10 -10 0 0 1 0 1 0 -1 0 0 3737.dat
+```
+
+is read with its part at -60 9.73 -9.999, turned to 0 0 1 -0.00675 0.999977 0 -0.999977 -0.00675 0.
+
+### 8844-1: rear-shaft-connector
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The rear shaft's connector on its peg, tipped with the shaft (see rear-shaft-itself).
+
+In `8844 - tail-1.ldr` (p135 3651), the line
+
+```
+1 7 -40 10 30 0 0 1 0 1 0 -1 0 0 3651.dat
+```
+
+is read with its part at -40 10 30, turned to 0 0 1 -0.00675 0.999977 0 -0.999977 -0.00675 0.
+
+### 8844-1: rear-shaft-joint
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The universal joint at the rear shaft's front end, tipped with the shaft (see rear-shaft-itself): its front half comes onto the front shaft's end.
+
+In `8844 - tail-1.ldr` (p144 3712), the line
+
+```
+1 7 -60 10 -130 1 0 0 0 1 0 0 0 1 3712c03.dat
+```
+
+is read with its part at -60 8.92 -129.996, turned to 1 0 0 0 0.999977 0.00675 0 -0.00675 0.999977.
+
+### 8844-1: rear-shaft-gear
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The 16 tooth gear on the rear shaft, tipped with the shaft (see rear-shaft-itself). It still meshes with the crown gear p134 3650b.
+
+In `8844 - tail-1.ldr` (p139 4019), the line
+
+```
+1 7 -60 10 80 1 0 0 0 1 0 0 0 1 4019.dat
+```
+
+is read with its part at -60 10.337 79.999, turned to 1 0 0 0 0.999977 0.00675 0 -0.00675 0.999977.
+
+### 8844-1: rear-shaft-front-bush
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The bush on the rear shaft in front of its connector, tipped with the shaft (see rear-shaft-itself).
+
+In `8844 - tail-1.ldr` (p145 3713), the line
+
+```
+1 7 -60 10 10 1 0 0 0 1 0 0 0 1 3713.dat
+```
+
+is read with its part at -60 9.865 10, turned to 1 0 0 0 0.999977 0.00675 0 -0.00675 0.999977.
+
+### 8844-1: rear-shaft-rear-bush
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The bush on the rear shaft behind its connector, tipped with the shaft (see rear-shaft-itself).
+
+In `8844 - tail-1.ldr` (p146 3713), the line
+
+```
+1 7 -60 10 50 -1 0 0 0 1 0 0 0 -1 3713.dat
+```
+
+is read with its part at -60 10.135 50, turned to -1 0 0 0 0.999977 -0.00675 0 -0.00675 -0.999977.
+
+### 8844-1: tail-rotor-band
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The rubber band that turns the tail rotor runs from the wedge belt wheel p133 4185a to the half bush p136 4265a on the rotor's axle p131 3706. Step 11 of the booklet (omr/instructions/8844-1/008.jpg, https://lego.brickinstructions.com/en/lego_instructions/set/8844) lists one black band, and its picture 3 shows it there. The file draws it as an MLCAD RUBBER_BELT block of 34 pieces, which Kinebrick does not read as a band, and whose two circles stand 3.2 and 1.2 LDU off the two axles. The path goes round the two axles' own lines at the wheel's place, with the radii of the two grooves' bottoms and half the band's thickness, 29 and 8.2 LDU. With it and the rear shaft tipped (see rear-shaft-itself) the handwheel turns the tail rotor, 7.07 turns for one.
+
+Added to `8844 - tail-1.ldr`:
+
+```
+1 0 0 0 0 1 0 0 0 1 0 0 0 1 8844 - band.ldr
+0 FILE 8844 - band.ldr
+0 Rubber band
+0 Name: 8844 - band.ldr
+0 !LDCAD CONTENT [type=path] [looped=true]
+0 !LDCAD PATH_POINT [type=circle] [posOri=15 10 150 0 0 1 0 1 0 -1 0 0] [cirR=8.2] [cirDir=xyCW]
+0 !LDCAD PATH_POINT [type=circle] [posOri=15 10 110 0 0 1 0 1 0 -1 0 0] [cirR=29] [cirDir=xyCW]
+0 !LDCAD PATH_SKIN [donPart=ldcRubberBandRndSeg.dat]
+1 16 15 17.0042 154.264 0 0 1 0.7808 -1.3079 0 0.6248 1.6345 0 4-4cyli.dat
+1 16 15 15.6963 155.8985 0 0 1 0.5972 -1.6791 0 0.8021 1.2501 0 4-4cyli.dat
+1 16 15 14.0172 157.1486 0 0 1 0.3746 -1.9409 0 0.9272 0.7842 0 4-4cyli.dat
+1 16 15 12.0762 157.9328 0 0 1 0.1276 -2.0762 0 0.9918 0.2672 0 4-4cyli.dat
+1 16 15 10 158.2 0 0 1 -0.1276 -2.0762 0 0.9918 -0.2672 0 4-4cyli.dat
+1 16 15 7.9238 157.9328 0 0 1 -0.3746 -1.9409 0 0.9272 -0.7842 0 4-4cyli.dat
+1 16 15 5.9828 157.1486 0 0 1 -0.5972 -1.6791 0 0.8021 -1.2501 0 4-4cyli.dat
+1 16 15 4.3037 155.8985 0 0 1 -0.7808 -1.3079 0 0.6248 -1.6345 0 4-4cyli.dat
+1 16 15 2.9958 154.264 0 0 1 -0.8542 -17.7667 0 0.52 -29.184 0 4-4cyli.dat
+1 16 15 -14.7708 125.08 0 0 1 -0.9093 -2.833 0 0.4161 -6.1903 0 4-4cyli.dat
+1 16 15 -17.6039 118.8897 0 0 1 -0.9813 -1.3118 0 0.1927 -6.6802 0 4-4cyli.dat
+1 16 15 -18.9157 112.2095 0 0 1 -0.9991 0.2817 0 -0.0414 -6.802 0 4-4cyli.dat
+1 16 15 -18.6341 105.4075 0 0 1 -0.962 1.8596 0 -0.2732 -6.5489 0 4-4cyli.dat
+1 16 15 -16.7744 98.8586 0 0 1 -0.8718 3.3351 0 -0.4899 -5.9349 0 4-4cyli.dat
+1 16 15 -13.4393 92.9237 0 0 1 -0.7335 4.6268 0 -0.6796 -4.9939 0 4-4cyli.dat
+1 16 15 -8.8125 87.9299 0 0 1 -0.5549 5.6636 0 -0.8319 -3.7776 0 4-4cyli.dat
+1 16 15 -3.1489 84.1523 0 0 1 -0.3457 6.3882 0 -0.9384 -2.3532 0 4-4cyli.dat
+1 16 15 3.2393 81.7991 0 0 1 -0.1174 6.7607 0 -0.9931 -0.7991 0 4-4cyli.dat
+1 16 15 10 81 0 0 1 0.1174 6.7607 0 -0.9931 0.7991 0 4-4cyli.dat
+1 16 15 16.7607 81.7991 0 0 1 0.3457 6.3882 0 -0.9384 2.3532 0 4-4cyli.dat
+1 16 15 23.1489 84.1523 0 0 1 0.5549 5.6636 0 -0.8319 3.7776 0 4-4cyli.dat
+1 16 15 28.8125 87.9299 0 0 1 0.7335 4.6268 0 -0.6796 4.9939 0 4-4cyli.dat
+1 16 15 33.4393 92.9237 0 0 1 0.8718 3.3351 0 -0.4899 5.9349 0 4-4cyli.dat
+1 16 15 36.7744 98.8586 0 0 1 0.962 1.8596 0 -0.2732 6.5489 0 4-4cyli.dat
+1 16 15 38.6341 105.4075 0 0 1 0.9991 0.2817 0 -0.0414 6.802 0 4-4cyli.dat
+1 16 15 38.9157 112.2095 0 0 1 0.9813 -1.3118 0 0.1927 6.6802 0 4-4cyli.dat
+1 16 15 37.6039 118.8897 0 0 1 0.9093 -2.833 0 0.4161 6.1903 0 4-4cyli.dat
+1 16 15 34.7708 125.08 0 0 1 0.8542 -17.7667 0 0.52 29.184 0 4-4cyli.dat
+```
+
+No general rule for reading MLCad's belts is made: only two sets have them, this one and the 8859, whose four hold down the cultivator's tines. The path is drawn as 28 straight pieces, so that a drawing program shows it too; the OMR file's own drawn block stays beside it.
 
 ### 8850-1: v6-piston-onto-its-rod-241
 
