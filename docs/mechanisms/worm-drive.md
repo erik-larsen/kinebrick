@@ -4,7 +4,7 @@ A worm turns a gear, slowly, and holds it where it's left. (Drivetrain.)
 
 First appears in 1986, in [8849 Tractor](https://erik-larsen.github.io/kinebrick/?model=8849-Tractor): The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.
 
-Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 67 works, 14 partly, 2 skipped.
+Used in 53 of the 186 surveyed sets, by 83 functions. Kinebrick: 68 works, 13 partly, 2 skipped.
 
 ## By decade
 
@@ -41,7 +41,7 @@ Each detail by the set it first appears in.
 **1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane)**
 
 - The handwheel low on the chassis's right side lowers and raises both rear stabiliser legs together: a worm on its long shaft turns a 24-tooth gear, and a shaft with a universal joint and bevel gears at the back turns both legs' parallel arms. (works)
-- The handwheel at the boom's pivot, on the right, extends and retracts the boom's grey inner section: a worm at the pivot drives two 8-tooth gears and a shaft with a universal joint along the boom to bevel gears at its tip, which drive the rack under the grey section. (partly)
+- The handwheel at the boom's pivot, on the right, extends and retracts the boom's grey inner section: a worm at the pivot drives two 8-tooth gears and a shaft with a universal joint along the boom to bevel gears at its tip, which drive the rack under the grey section. (works)
 
 **1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe)**
 
