@@ -175,7 +175,7 @@ A universal joint 3712c03 passes the drive from the front shaft to a second shaf
 
 ### The tail rotor's rubber band is drawn off its two axles (corrected)
 
-The band from the wheel 4185a to the half bush 4265a on the tail rotor's axle is in `8844 - tail-1.ldr` as an `MLCAD RUBBER_BELT` block of 34 drawn pieces, which Kinebrick does not read as a band. Its two circles stand 3.2 and 1.2 LDU off the two axles. Kinebrick writes it as an LDCad path round the two axles, in the grooves of the wheel and the bush, and the handwheel then turns the tail rotor. For the OMR's own file this is the signed entry [tail-rotor-band](#8844-1-tail-rotor-band).
+The band from the wheel 4185a to the half bush 4265a on the tail rotor's axle is in `8844 - tail-1.ldr` as an `MLCAD RUBBER_BELT` block of 34 drawn pieces, which Kinebrick does not read as a band. Its two circles stand 3.2 and 1.2 LDU off the two axles. Kinebrick writes it as an LDCad path round the two axles, in the grooves of the wheel and the bush, and the handwheel then turns the tail rotor. For the OMR's own file these are the entries [tail-rotor-band](#8844-1-tail-rotor-band), which adds the path, and [tail-rotor-band-as-drawn](#8844-1-tail-rotor-band-as-drawn), which takes the drawn block out.
 
 ### The landing gear chain goes round a second copy of each of its gears (not corrected)
 
@@ -607,6 +607,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8844-1](#8844-1-rear-shaft-front-bush) | rear-shaft-front-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 9.865 10, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-rear-shaft-rear-bush) | rear-shaft-rear-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 10.135 50, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-rotor-band) | tail-rotor-band | adds 36 lines to `8844 - tail-1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8844-1](#8844-1-tail-rotor-band-as-drawn) | tail-rotor-band-as-drawn | removes the drawn rubber band (in `8844 - tail-1.ldr`) | Proposed, not applied until signed off |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-246) | v6-piston-onto-its-rod-246 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 37.855 -24.708 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -2900,7 +2901,21 @@ Added to `8844 - tail-1.ldr`:
 1 16 15 34.7708 125.08 0 0 1 0.8542 -17.7667 0 0.52 29.184 0 4-4cyli.dat
 ```
 
-No general rule for reading MLCad's belts is made: only two sets have them, this one and the 8859, whose four hold down the cultivator's tines. The path is drawn as 28 straight pieces, so that a drawing program shows it too; the OMR file's own drawn block stays beside it.
+No general rule for reading MLCad's belts is made: only two sets have them, this one and the 8859, whose four hold down the cultivator's tines. The path is drawn as 28 straight pieces, so that a drawing program shows it too; the file's own drawn block is taken out by tail-rotor-band-as-drawn.
+
+### 8844-1: tail-rotor-band-as-drawn
+
+Proposed, not applied until signed off.
+
+The file's own drawing of the tail rotor's rubber band: an MLCAD RUBBER_BELT block of 34 pieces, whose two circles stand 3.2 and 1.2 LDU off the two axles. The band is added as a path round the same wheel and bush (see tail-rotor-band), so the drawn block is taken out, from this line down to its "0 MLCAD SKIP_END": else the band would show twice.
+
+In `8844 - tail-1.ldr`, the line
+
+```
+0 MLCAD RUBBER_BELT 0 17 10 146.777 0 0 1 0 1 0 -1 0 0 38 0 12 30 3 16 1
+```
+
+and the drawn pieces after it, down to the block's "0 MLCAD SKIP_END", are read as not there.
 
 ### 8850-1: v6-piston-onto-its-rod-241
 
