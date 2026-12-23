@@ -51,6 +51,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { ropesOf } from './inference/ropes.ts';
+import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
@@ -739,7 +740,10 @@ async function start() {
   // axles followed a front wheel's part and turned with it. Not a string's (it is drawn as the
   // mechanism's string goes) nor a band's (carried by its first wheel, below).
   const stringPathsNow = new Set(mech.strings.map((st) => st.path.points[0].center.toArray().join()));
-  const cylinders = drawnShapes.some((shape) => shape.path && !shape.path.looped) ? carrierCylinders(startParts, table) : [];
+  const cylinders = paths.some((path) => !path.looped) ? carrierCylinders(startParts, table) : [];
+  // The hoses drawn in pieces, which bend between the parts that hold their ends (see hoses.ts): with each
+  // part where it is drawn as loaded, which may differ from the file's place in the last digits.
+  const hoses = new Hoses(startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })), cylinders, new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])));
   shapeObjects.forEach((obj, i) => {
     const shape = drawnShapes[i];
     const band = mech.loops.find((loop) => !loop.links.length && loop.path === shape.path);
@@ -1223,6 +1227,7 @@ async function start() {
     catches = findCatches(parts, sliders, mech.roles, catches);
     partObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
     shapeObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
+    hoses.read(mech.bodyOf);
     // Where each chain's or track's links go as it moves round (see paths.ts).
     placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined) : null));
 
@@ -1341,7 +1346,6 @@ async function start() {
     showFrozen();
   }
 
-  // Moves every part and joint axis to where the kinematics says its body is.
   // Each part where its model stands at the start, settled onto its footing (see
   // Kinematics.settleFooting): what the floor test takes as built. Kept for the solver it was made for.
   let settledFor: Kinematics | null = null;
@@ -1401,8 +1405,19 @@ async function start() {
     if (OPTIONS.includes('debug')) console.log(`hanging parts settled: ${went.steps} steps, ${went.drop.toFixed(2)} LDU, ${Math.round(performance.now() - t0)} ms`);
   }
 
+  // Where a part is by its body.
+  const placeByBody = (part: number) => standing.get(part) ?? kin.poses[mech.bodyOf[part]].clone().multiply(partObjects[part].userData.startMatrix);
+
+  // Moves every part and joint axis to where the kinematics says its body is.
   function showPoses() {
+    // A hose whose ends have moved against each other, bent between them; its pieces are left out below.
+    hoses.show(placeByBody, (piece, place) => {
+      const obj = partObjects[piece];
+      obj.matrix.copy(place);
+      obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+    });
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
+      if (hoses.bent.has(obj.userData.partIndex)) continue;
       const near = obj.userData.nearPart;
       const body =
         obj.userData.partIndex !== undefined ? mech.bodyOf[obj.userData.partIndex] : near !== undefined ? (near >= 0 ? mech.bodyOf[near] : 0) : obj.userData.body;
@@ -1489,6 +1504,8 @@ async function start() {
     const moved = frame.clone().multiply(kin.settlingOf(0).invert());
     const back = frame.clone().invert();
     movePaths(paths, parts, mech.bodyOf, kin.poses.map((pose) => back.clone().multiply(pose)));
+    // (A bent hose's pieces as their bodies have them, not as they are drawn.)
+    for (const piece of hoses.bent) partObjects[piece].matrix.copy(placeByBody(piece));
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     const partsBefore = parts;
     if (collisions) collisions.keepNearAsLoaded = true;
@@ -1878,7 +1895,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
+  const viewerApi = { hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
