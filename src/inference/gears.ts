@@ -19,6 +19,10 @@ const RACK_TILT = 0.55;
 // Teeth still overlap a tooth's depth (4 LDU, on the old 14 tooth bevel gear) apart: an
 // official model sets one of a pair 20 LDU from where the axles cross, the other at 17.
 const BEVEL_TOLERANCE = 3.5;
+// How far apart the axes of two bevel gears may pass each other, in LDU, where square ones cross:
+// a quarter of the 4 LDU their teeth are deep. The 42114's two 12 tooth gears on its actuators'
+// cross shafts pass 0.67 LDU beside the 20 tooth gears they turn.
+const BEVEL_APART = 1;
 // How far a spur gear meshing with a crown gear may be from over its pitch circle, in LDU: the
 // crown teeth stand in a band across its face (from 26 to 33 LDU out on the 24 tooth crown gear,
 // round its 30 LDU pitch radius), and a spur gear over any of it engages (an official crane's
@@ -318,7 +322,7 @@ function crownMesh(crown: Gear, gear: Gear): boolean {
 // 20 tooth gear it meshes with has its tip 10 LDU the other side.)
 function bevelMesh(ga: Gear, gb: Gear): boolean {
   if (!ga.bevel || !gb.bevel) return false;
-  const crossing = axesCrossing(ga.center, ga.axis, gb.center, gb.axis);
+  const crossing = axesCrossing(ga.center, ga.axis, gb.center, gb.axis, BEVEL_APART);
   if (!crossing) return false;
   if (Math.abs(ga.radius / ga.teeth - gb.radius / gb.teeth) > 0.01) return false; // different tooth sizes (a knob wheel's knobs and a bevel gear's teeth)
   // LEGO's bevel gears mesh only at right angles: two 12 tooth gears whose tips meet on axes 53
@@ -349,13 +353,13 @@ function coneTipAt(g: Gear, point: Vector3): boolean {
 }
 
 // Where two axes cross: the midpoint of their closest approach, or null if they're parallel
-// or pass more than AXIS_TOLERANCE apart.
-export function axesCrossing(pa: Vector3, da: Vector3, pb: Vector3, db: Vector3): Vector3 | null {
+// or pass more than `apart` from each other.
+export function axesCrossing(pa: Vector3, da: Vector3, pb: Vector3, db: Vector3, apart = AXIS_TOLERANCE): Vector3 | null {
   const n = new Vector3().crossVectors(da, db);
   const nn = n.lengthSq();
   if (nn < 1e-6) return null;
   const w = new Vector3().subVectors(pb, pa);
-  if (Math.abs(w.dot(n)) / Math.sqrt(nn) > AXIS_TOLERANCE) return null;
+  if (Math.abs(w.dot(n)) / Math.sqrt(nn) > apart) return null;
   // Closest points pa + s·da and pb + t·db.
   const s = new Vector3().crossVectors(w, db).dot(n) / nn;
   const t = new Vector3().crossVectors(w, da).dot(n) / nn;
