@@ -64,9 +64,10 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
   let { mech, kin, parts } = whole ? (model as any) : readModel(start, new Set());
-  // A few parts' shapes are read from a text of their own.
+  // A few parts' shapes are read from a text of their own, under a name no packed file has: partShapes
+  // reads the packed file of a set that has one, and that holds the whole model.
   const line = ({ color, name, matrix: { elements: e } }: PlacedPart) => ['1', color, e[12], e[13], e[14], e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10], name].join(' ');
-  const shapes = await partShapes(file, whole ? text : start.map(line).join('\n'), start);
+  const shapes = await (whole ? partShapes(file, text, start) : partShapes(file.replace(/\.(ldr|mpd)$/i, ', a few parts.$1'), start.map(line).join('\n'), start));
 
   const spent: Record<string, number> = { read: 0, collide: 0, watch: 0 };
   const count: Record<string, number> = { read: 0, collide: 0, watch: 0 };
