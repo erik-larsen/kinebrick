@@ -1,16 +1,16 @@
 // How parts look. Each kind of information gets its own channel, so they never fight:
 //   fill colour  which body a part belongs to (body colours), or its own LEGO colours
-//   yellow glow  with Hints on (hints, option=hints, decision 695): what the pointer is on: the
+//   yellow glow  with Tech Hints on (hints, option=hints, decision 695): what the pointer is on: the
 //                hovered part, and faintly the rest of its body (for a link of a track or chain:
 //                the rest of its loop, see groupOf). With the feel on (evenGlow, decision 632): the
 //                body glows evenly, as one piece, and what a drag of it carries (carried) more
-//                faintly. With Hints off, no part changes colour or brightness for the pointer or
-//                a drag. With Play hints on (playHints), the same glow with Hints off too, but only
-//                while no button is pressed and nothing plays, and the parts of the Mechanisms
-//                card's row under the pointer (rowParts); and faintly, or not at all, the body under
-//                the pointer that wouldn't move (hoverGlow). On a yellow part the
+//                faintly. With Tech Hints off, no part changes colour or brightness for the pointer or
+//                a drag. With Play Hints on (playHints), no part glows for the pointer or a drag, also
+//                with Tech Hints on: a label names the mechanisms instead (Erik, 23 December 2026). Only
+//                the parts of the Mechanisms card's row under the pointer glow (rowParts). What
+//                glows with Play Hints on is one switch, playGlow. On a yellow part the
 //                glow is white, and a white part turns yellowish (see glowOn)
-//   outline      with Hints on: frozen (cyan), the part kept turning (green), and for a moment
+//   outline      with Tech Hints on: frozen (cyan), the part kept turning (green), and for a moment
 //                the two parts that would have run into each other (red); with Warnings on
 //                (drawWarnings), a loose part in red all the time; with show= in the address,
 //                the parts it points at (magenta)
@@ -73,7 +73,7 @@ export class Appearance {
   // outline of a loose part, and of two parts a drag stopped at.
   drawWarnings = false;
   hoveredPart = -1;
-  // Whether the pointer's part and what a drag carries glow (the Hints option, off unless chosen;
+  // Whether the pointer's part and what a drag carries glow (the Tech Hints option, off unless chosen;
   // decision 695). The interaction reads it too, for the arrow and the arc of a drag.
   hints = false;
   // With the feel on: the hovered part's body (or loop) glows evenly, 'piece', with no
@@ -81,10 +81,13 @@ export class Appearance {
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
   carried: Set<number> | null = null;
-  // The Play hints option (see src/hint.ts): the glow of the pointer's body and of what a drag of it
-  // would move, with Hints off too, while a mouse or pen is over the model with no button pressed
+  // The Play Hints option (see src/hint.ts): the glow of the pointer's body and of what a drag of it
+  // would move, with Tech Hints off too, while a mouse or pen is over the model with no button pressed
   // (hovering) and no part is kept turning (playing); and the parts of the card's row under the pointer.
   playHints = false;
+  // What glows with Play Hints on: 'rows', the parts of the card's row under the pointer; 'none', nothing;
+  // 'all', the pointer's body and what a drag of it would move too, as until 23 December 2026.
+  playGlow: 'none' | 'rows' | 'all' = 'rows';
   // How the pointer's body glows then: 'piece' where a drag moves it as it stands, 'carried' (faintly)
   // where nothing moves until something is freed, null where it never moves (the frame).
   hoverGlow: 'piece' | 'carried' | null = 'piece';
@@ -177,17 +180,24 @@ export class Appearance {
     return this.mech.loops[loop].wheels.some((w) => bodies.has(w.body));
   }
 
+  // Whether anything glows for the pointer or a drag as the options are: else a new part under the pointer
+  // changes no look, and needs no update.
+  pointerGlows(): boolean {
+    return this.playHints ? this.playGlow === 'all' : this.hints;
+  }
+
   // Applies everything above. Call after changing any of the public fields.
   update() {
     const start = performance.now();
     // Fill, with a yellow glow on the hovered part and a fainter one on the rest of its body
     const hoveredGroup = this.hoveredPart >= 0 ? this.groupOf(this.hoveredPart) : -1;
-    const hinting = this.playHints && this.hovering && !this.playing;
+    const pointerGlows = this.pointerGlows();
+    const hinting = pointerGlows && this.playHints && this.hovering && !this.playing;
     this.meshesOfPart.forEach((meshes, part) => {
       const group = this.groupOf(part);
-      const glow: Glow | null = this.rowParts?.has(part)
+      const glow: Glow | null = this.playGlow !== 'none' && this.rowParts?.has(part)
         ? 'piece'
-        : !this.hints && !hinting
+        : !pointerGlows || (!this.hints && !hinting)
         ? null
         : this.evenGlow || hinting
         ? group === hoveredGroup
@@ -211,7 +221,7 @@ export class Appearance {
 
     // Outlines
     const partsOf = (test: (part: number) => boolean) => this.partObjects.filter((_, part) => test(part));
-    // With Hints off, only the model in its own colours (Erik's goal, decision 695): no frozen or
+    // With Tech Hints off, only the model in its own colours (Erik's goal, decision 695): no frozen or
     // kept-turning outline. The loose parts' (Warnings) and the address's (show=) are their own choices.
     this.outlines.set('frozen', this.hints ? partsOf((p) => this.among(this.frozenBodies, p)) : []);
     this.outlines.set('loose', this.drawWarnings ? partsOf((p) => this.looseParts.has(p)) : []);
@@ -234,11 +244,11 @@ export class Appearance {
     if (this.glowTimes.length === 10 && [...this.glowTimes].sort((a, b) => a - b)[5] > GLOW_MS) this.faint = false;
   }
 
-  // Outlines two parts in red for a moment, with Hints on: they'd have run into each other, so the drag stopped.
+  // Outlines two parts in red for a moment, with Tech Hints on: they'd have run into each other, so the drag stopped.
   flashBlocked(parts: number[]) {
     // Named in the browser's console too, for anyone asking what a model ran into.
     console.debug('blocked by', parts.map((p) => `p${p} ${this.partObjects[p]?.userData?.fileName ?? ''}`).join(' and '));
-    if (!this.hints) return; // with Hints on (decision 695; under Warnings before)
+    if (!this.hints) return; // with Tech Hints on (decision 695; under Warnings before)
     this.outlines.set('blocked', parts.map((p) => this.partObjects[p]));
     clearTimeout(this.blockedTimer);
     this.blockedTimer = setTimeout(() => this.outlines.set('blocked', []), 700);

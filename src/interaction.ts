@@ -1,8 +1,8 @@
 // Pointer interaction in the 3D view (see "Viewer" in the README):
 //   hover    highlight the part under the pointer, tint its body, label it
 //            (a link of a track or chain stands for its whole loop: see linkOnWheel)
-//   press    show how the grabbed point can move: an arrow (push) or an arc (turn), with Hints
-//            on (Appearance.hints, decision 695); with Hints off, neither is drawn
+//   press    show how the grabbed point can move: an arrow (push) or an arc (turn), with Tech Hints
+//            on (Appearance.hints, decision 695); with Tech Hints off, neither is drawn
 //   drag     move the mechanism so the grabbed point follows the pointer
 //   release  leave the model where it is
 //   Alt-click   freeze a part, or unfreeze it
@@ -238,6 +238,9 @@ export interface InteractionSetup {
   kin: Kinematics;
   appearance: Appearance;
   partTitle: (name: string) => Promise<string>;
+  // The names of the Mechanisms card's rows a part belongs to (see RowsAt in src/hint.ts); `carried`: the
+  // bodies a drag of it would move, where known. None where the model has no card.
+  rowsAt?: (part: number, carried: Set<number> | null) => string[];
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
@@ -459,7 +462,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // again, the one it moves with (see Kinematics.whole).
   const bodyAt = (part: number) => s.kin.whole(s.mech.bodyOf[part]);
   // What a drag of each body carries (decision 632, the glow), kept so that a second hover shows it
-  // at once: with the feel on, the bodies a drag's first step moved; with Play hints on, found beside
+  // at once: with the feel on, the bodies a drag's first step moved; with Play Hints on, found beside
   // the page before any drag (see src/hint.ts), as on a large model that takes a second.
   const carried = new Carried();
   const asker = s.startHintHelper
@@ -468,7 +471,8 @@ export function setUpInteraction(s: InteractionSetup) {
         if (!now || now === s.appearance.carried) return;
         s.appearance.carried = now;
         s.appearance.hoverGlow = hoverGlow(s.appearance.hoveredPart);
-        s.appearance.update();
+        if (s.appearance.pointerGlows()) s.appearance.update();
+        else if (!drag && !showingMessage) nameHovered();
       })
     : null;
   // What a drag of `part` carries, if it is known: for a link of a loop, a drag of any of
@@ -752,7 +756,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(-1);
     if (s.appearance.hoveredPart >= 0) {
       s.appearance.hoveredPart = -1;
-      s.appearance.update();
+      if (s.appearance.pointerGlows()) s.appearance.update();
     }
     if (!showingMessage) hideLabel();
   });
@@ -770,7 +774,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
-  // How the body under the pointer glows with Play hints on (see Appearance.hoverGlow). Strongly until
+  // How the body under the pointer glows with Play Hints on (see Appearance.hoverGlow). Strongly until
   // it is known not to move: that nothing would move as it stands is the helper's answer (it can't
   // tell whether freeing friction pins would help: that is a search of its own, made by a press).
   function hoverGlow(part: number): 'piece' | 'carried' | null {
@@ -785,7 +789,7 @@ export function setUpInteraction(s: InteractionSetup) {
   const REST_MS = 120;
   let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
-  // With Play hints on: asks what a drag of the part under the pointer would move, once the pointer
+  // With Play Hints on: asks what a drag of the part under the pointer would move, once the pointer
   // has rested on its body. Not while something moves, nor for a part that jumps from place to place
   // (a gearbox's ring, a lever), which isn't dragged.
   function askSoon(hit: { part: number; point: Vector3 } | null) {
@@ -796,7 +800,9 @@ export function setUpInteraction(s: InteractionSetup) {
     clearTimeout(resting?.timer);
     asker?.forget();
     resting = null;
-    if (!hit || !s.appearance.playHints || !s.appearance.hovering || !s.appearance.faint) return;
+    if (!hit || !s.appearance.playHints || !s.appearance.hovering) return;
+    // For the glow, or for the names of the rows, where the part is in no row's own parts.
+    if (s.appearance.pointerGlows() ? !s.appearance.faint : !s.rowsAt || s.rowsAt(hit.part, null).length) return;
     const timer = setTimeout(() => {
       const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
       if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
@@ -819,8 +825,9 @@ export function setUpInteraction(s: InteractionSetup) {
       s.appearance.hoveredPart = part;
       if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
       if (s.appearance.playHints) s.appearance.hoverGlow = hoverGlow(part);
-      s.appearance.update();
+      if (s.appearance.pointerGlows()) s.appearance.update();
     }
+    hoverAt = { x: clientX, y: clientY };
     askSoon(hit);
     if (showingMessage) {
       const recent = performance.now() - messageTime < MESSAGE_TIME;
@@ -828,19 +835,28 @@ export function setUpInteraction(s: InteractionSetup) {
       if (recent && near) return; // leave the message up
       showingMessage = false;
     }
-    if (part < 0) {
-      hideLabel();
-      return;
-    }
+    nameHovered();
+  }
+
+  // The label at the pointer: with Play Hints on, the names of the card's rows the part belongs to, a line
+  // each, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
+  // part's own number, name, role and body. With neither, none.
+  let hoverAt = { x: 0, y: 0 };
+  function nameHovered() {
+    const part = s.appearance.hoveredPart;
+    const showing = s.appearance.playHints && s.appearance.hovering && !s.appearance.playing;
+    const rows = part >= 0 && showing ? (s.rowsAt?.(part, s.appearance.carried) ?? []) : [];
+    const show = (own: string[]) => (rows.length + own.length ? showLabel([...rows, ...own].join('\n'), hoverAt.x, hoverAt.y) : hideLabel());
+    if (part < 0 || !s.appearance.hints) return show([]);
     const name = s.partNames[part];
     const number = name.replace(/\.dat$/, '');
     const role = s.mech.roles[part];
     // A link of a track or chain is named by its loop, not by the body it is filed under.
     const loop = s.mech.loops[loopOfLink(part)];
     const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
-    showLabel(`${number} · ${role} · ${body}`, clientX, clientY);
+    show([`${number} · ${role} · ${body}`]);
     s.partTitle(name).then((title) => {
-      if (s.appearance.hoveredPart === part && !drag && !showingMessage) showLabel(`${number} ${title} · ${role} · ${body}`, clientX, clientY);
+      if (s.appearance.hoveredPart === part && s.appearance.hints && !drag && !showingMessage) show([`${number} ${title} · ${role} · ${body}`]);
     });
   }
 
@@ -2613,7 +2629,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if ((drag && !coasting) || shifting) return;
     setCursor(-1);
     s.appearance.hoveredPart = -1;
-    s.appearance.update();
+    if (s.appearance.pointerGlows()) s.appearance.update();
     askSoon(null);
     hideLabel();
   });

@@ -1,5 +1,5 @@
-// With Hints off, nothing is drawn but the model in its own colours (Erik's goal, decision 695): no
-// frozen (cyan), kept-turning (green) or collision (red flash) outline. With Hints on, all three. The
+// With Tech Hints off, nothing is drawn but the model in its own colours (Erik's goal, decision 695): no
+// frozen (cyan), kept-turning (green) or collision (red flash) outline. With Tech Hints on, all three. The
 // loose parts' outline (Warnings) and the address's (show=) are their own choices, drawn either way.
 import { describe, expect, it } from 'vitest';
 import { BoxGeometry, Mesh, MeshStandardMaterial, Object3D } from 'three';
@@ -25,14 +25,14 @@ function scene(hints: boolean) {
   return { count };
 }
 
-describe('the outlines and Hints', () => {
-  it('with Hints off: no frozen, kept-turning or collision outline; loose (Warnings) and show= still drawn', () => {
+describe('the outlines and Tech Hints', () => {
+  it('with Tech Hints off: no frozen, kept-turning or collision outline; loose (Warnings) and show= still drawn', () => {
     const { count } = scene(false);
     expect([count('frozen'), count('driven'), count('blocked')]).toEqual([0, 0, 0]);
     expect([count('loose'), count('shown')]).toEqual([1, 1]);
   });
 
-  it('with Hints on: all of them', () => {
+  it('with Tech Hints on: all of them', () => {
     const { count } = scene(true);
     expect([count('frozen'), count('driven'), count('blocked'), count('loose'), count('shown')]).toEqual([1, 1, 2, 1, 1]);
   });

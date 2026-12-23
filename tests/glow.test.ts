@@ -1,4 +1,4 @@
-// The glow of decision 632 (Appearance.evenGlow, with the feel on), drawn with Hints on (decision
+// The glow of decision 632 (Appearance.evenGlow, with the feel on), drawn with Tech Hints on (decision
 // 695; Appearance.hints, option=hints): the body under the pointer
 // glows evenly, as one piece, with no part of it standing out; what a drag of it carries (the
 // bodies its first step moved, see src/interaction.ts) glows more faintly; a loop's links glow as
@@ -82,7 +82,7 @@ describe('the glow with the feel off', () => {
   });
 });
 
-describe('the glow with Hints off (decision 695)', () => {
+describe('the glow with Tech Hints off (decision 695)', () => {
   for (const feel of [true, false]) {
     it(`lights nothing for the pointer or a drag, the feel ${feel ? 'on' : 'off'}`, () => {
       const { appearance, glow } = scene(false);
@@ -99,7 +99,7 @@ describe('the glow with Hints off (decision 695)', () => {
     });
   }
 
-  it('lights them again when Hints is turned on', () => {
+  it('lights them again when Tech Hints is turned on', () => {
     const { appearance, glow } = scene(false);
     appearance.hoveredPart = 2;
     appearance.update();
@@ -110,10 +110,45 @@ describe('the glow with Hints off (decision 695)', () => {
   });
 });
 
-describe('the play hints, with Hints off', () => {
+describe('Play Hints: no part glows for the pointer (Erik, 23 December 2026)', () => {
+  it('with the pointer on a part, or in a drag, whether Tech Hints is on or off', () => {
+    for (const hints of [false, true]) for (const evenGlow of [false, true]) {
+      const { appearance, glow } = scene(hints);
+      Object.assign(appearance, { playHints: true, evenGlow, hoveredPart: 3, carried: new Set([1, 2]) });
+      for (const hovering of [true, false]) {
+        appearance.hovering = hovering;
+        appearance.update();
+        expect(glow().every((g) => g === 0)).toBe(true);
+      }
+      expect(appearance.pointerGlows()).toBe(false);
+    }
+  });
+
+  it('Tech Hints alone glows as before', () => {
+    const { appearance, glow } = scene(true);
+    appearance.hoveredPart = 3;
+    appearance.update();
+    expect(appearance.pointerGlows()).toBe(true);
+    expect(glow()[3]).toBeGreaterThan(0);
+  });
+
+  it("a card row's parts glow, or with the switch at 'none' nothing does", () => {
+    const { appearance, glow } = scene(true);
+    appearance.playHints = true;
+    appearance.rowParts = new Set([4]);
+    appearance.update();
+    expect(glow().map((g) => g > 0)).toEqual([4].reduce((lit, k) => ((lit[k] = true), lit), Array(8).fill(false)));
+    appearance.playGlow = 'none';
+    appearance.update();
+    expect(glow().every((g) => g === 0)).toBe(true);
+  });
+});
+
+describe("the play hints' glow, with Tech Hints off (playGlow 'all', as until 23 December 2026)", () => {
   it("lights the pointer's body and what a drag of it would move, only while the pointer hovers", () => {
     const { appearance, glow } = scene(false);
     appearance.playHints = true;
+    appearance.playGlow = 'all';
     appearance.hoveredPart = 3;
     appearance.carried = new Set([1, 2]);
     appearance.update();
@@ -133,6 +168,7 @@ describe('the play hints, with Hints off', () => {
   it("lights a card row's parts, and no others", () => {
     const { appearance, glow } = scene(false);
     appearance.playHints = true;
+    appearance.playGlow = 'all';
     appearance.rowParts = new Set([4, 5]);
     appearance.update();
     const g = glow();
@@ -144,6 +180,7 @@ describe('the play hints, with Hints off', () => {
   it('leaves off what goes along once most changes of the glow are slow', () => {
     const { appearance, glow } = scene(false);
     appearance.playHints = appearance.hovering = true;
+    appearance.playGlow = 'all';
     appearance.hoveredPart = 3;
     appearance.carried = new Set([1, 2]);
     for (const ms of [30, 30, 30, 30, 1, 1, 1, 1, 1, 1]) appearance.noteGlowTime(ms);
@@ -166,6 +203,7 @@ describe('the play hints, with Hints off', () => {
   it("shows by the strength of the pointer's own glow whether it would move", () => {
     const { appearance, glow } = scene(false);
     appearance.playHints = appearance.hovering = true;
+    appearance.playGlow = 'all';
     appearance.hoveredPart = 3;
     appearance.update();
     const strong = glow()[3];
