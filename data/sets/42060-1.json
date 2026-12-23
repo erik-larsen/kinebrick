@@ -124,17 +124,23 @@
         "mechanisms": [
           "posable-joint: bucket"
         ],
-        "source": "book: step 95 (the bucket on its hinge arm)",
+        "source": "book 1 page 73 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6181998.pdf#page=73), step 95: the bucket clicked onto the toothed hinge arm; inferred: that it is set by hand, for the book draws no arrow at the bucket and page 83 shows no function of it",
         "control": "p294 30394",
-        "note": "a click hinge, set by hand; unsure whether it's meant as a function"
+        "moves": [
+          "p294 30394 against p293 30552"
+        ],
+        "stays": [
+          "p293 30552"
+        ],
+        "note": "a click hinge, set by hand: the bucket is measured against its own hinge arm, so that a swing of the whole arm is not counted; unsure whether it's meant as a function"
       }
     ]
   },
   "generated": {
-    "commit": "12a52e5f5",
+    "commit": "e0e8fb504",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 7,
+    "seconds": 8,
     "counts": {
       "partly": 3,
       "works": 5
@@ -188,7 +194,7 @@
             ],
             "p159 32525": [
               0,
-              1.77e-16
+              1.02e-16
             ]
           }
         ],
@@ -232,7 +238,7 @@
         ],
         "cause": "one-link-too-many",
         "onPlay": 0.87,
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -309,7 +315,7 @@
             "for": "p30 59443"
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -507,7 +513,7 @@
           {
             "p244 42060 - 18575": [
               0.05,
-              4.13e-13
+              2.41e-13
             ],
             "p277 32316": [
               0.11,
@@ -515,7 +521,7 @@
             ],
             "p228 11214": [
               0,
-              8.37e-14
+              2.12e-14
             ]
           }
         ],
@@ -559,7 +565,7 @@
             1.03
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -624,7 +630,6 @@
           "pushed": [
             true
           ],
-          "freed": 1,
           "collisionStops": [
             [
               0,
@@ -643,13 +648,7 @@
               0.2
             ]
           ],
-          "freedFor": [
-            {
-              "pin": "p281 2780",
-              "for": "p287 59443"
-            }
-          ],
-          "seconds": 0.4
+          "seconds": 0.1
         }
       },
       {
@@ -776,18 +775,27 @@
             0.95
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
         "turned": [
           [
-            0.01,
-            -0.97
+            0.57,
+            -0.26
           ]
         ],
         "rates": [
-          {}
+          {
+            "p294 30394 against p293 30552": [
+              1,
+              0.009
+            ],
+            "p293 30552": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -813,43 +821,53 @@
             ]
           ]
         ],
+        "why": [
+          "p294 30394 against p293 30552 is held by friction pins the control doesn't reach"
+        ],
         "stop": [
           [
             "limit",
             "limit"
           ]
         ],
-        "pushed": [
-          true
+        "freed": 1,
+        "shiftPressed": [
+          293
         ],
         "collisionStops": [
           [
             0,
             1,
-            202,
-            304,
-            0.01,
-            0.01
+            159,
+            294,
+            0.57,
+            0.57
           ],
           [
             0,
             -1,
-            202,
-            233,
-            0.97,
-            0.97
+            294,
+            308,
+            0.26,
+            0.26
           ]
         ],
-        "seconds": 0.8
+        "freedFor": [
+          {
+            "pin": "p293 30552",
+            "for": "p294 30394"
+          }
+        ],
+        "seconds": 0.4
       }
     ],
-    "peak": 397,
+    "peak": 538,
     "replay": {
-      "code": "4c884d00def0a2e8393b3bdd3bea80f513282577dea13ee0ae36696416c264cc",
+      "code": "908bc84caf970bc987b20d22bdf64811ca3d5c65474257f008f5a25b2af028a3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d02127ec53ed911a381aee412446d61e9341763718afbf93da7b49822e8616e0",
       "plan": "one",
-      "readings": "4fd7c8f2c8353f66ac48083c25cf85c6184f8205fd7b2281c58449751be74d8b"
+      "readings": "aeaccec66549ab4a5a82d6063e09499441414f5e2a674852d39b0109b508ecf0"
     }
   }
 }

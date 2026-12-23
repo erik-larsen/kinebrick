@@ -649,6 +649,7 @@ class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  gripsOnPlay = false; // whether its friction pins have been held for a motion on play (see jointMotionNearOrigin)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
@@ -6681,6 +6682,9 @@ export class Kinematics {
       const loosened = this.drag.loosened;
       refused = false;
       const state = this.stepState();
+      // The trials here ask what moves with nothing held, so they hold no friction pins for a motion on
+      // play either (see gripsOnPlay); what the drag has done of that is put back after each.
+      const grips = this.drag.gripsOnPlay;
       const held = [...this.drag.heldJoints];
       const holdAgain = () => {
         if (!stopped) return;
@@ -6689,9 +6693,11 @@ export class Kinematics {
         this.aheadKept = null;
       };
       this.drag.heldJoints = new Set();
+      this.drag.gripsOnPlay = true;
       this.lastSearch = null;
       const m = this.jointMotion(joint);
       this.restoreStepState(state);
+      this.drag.gripsOnPlay = grips;
       this.lastSearch = null;
       if (!m) {
         if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: no motion`);
@@ -6709,10 +6715,12 @@ export class Kinematics {
         let was = rel();
         const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
         this.drag.heldJoints = new Set();
+        this.drag.gripsOnPlay = true;
         this.deadPoint = null;
         let went = this.turnJointGuarded(joint, step, asked, maxStep);
         let now = rel();
         this.restoreStepState(state);
+        this.drag.gripsOnPlay = grips;
         this.lastSearch = null;
         // Stopped, and no step without the holds either: the holds may have brought a part where it meets
         // on the way here (the 8840 Safari's p104, at 0.033 rad where free it meets at 0.07). The drag so
@@ -6720,6 +6728,7 @@ export class Kinematics {
         const far = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
         if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12) {
           this.restoreStepState(this.drag.begun);
+          this.drag.gripsOnPlay = true;
           this.drag.heldJoints = new Set();
           this.lastSearch = null;
           this.deadPoint = null;
@@ -6727,6 +6736,7 @@ export class Kinematics {
           went = this.turnJointGuarded(joint, far, undefined, maxStep);
           now = rel();
           this.restoreStepState(state);
+          this.drag.gripsOnPlay = grips;
           this.lastSearch = null;
           refused = false;
         }
@@ -8314,6 +8324,8 @@ export class Kinematics {
     if (this.scrubTried?.drag === this.drag && this.scrubTried.key === key) return motion;
     this.scrubTried = { drag: this.drag, key };
     const kept = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    // Friction pins that a trial holds for a motion on play go with the trial's own set (see gripsOnPlay).
+    const grips = this.drag.gripsOnPlay;
     this.drag.heldJoints = new Set();
     this.syncHeldColumns();
     const free = this.jointMotionWhole(joint, play);
@@ -8327,12 +8339,14 @@ export class Kinematics {
     // so the way back (3.82 degrees, where it comes back to 0 with the rule off).
     for (const j of moved.length > 1 ? [...moved] : []) {
       const trial = moved.filter((x) => x !== j);
+      this.drag.gripsOnPlay = grips;
       this.drag.heldJoints = new Set([...held].filter((x) => !trial.includes(x)));
       this.syncHeldColumns();
       const m = this.jointMotionWhole(joint, play);
       if (m && this.scrubNeeded === null && Math.abs(this.anyJointRate(m, joint)) > 0) moved = trial;
     }
     this.drag.heldJoints = new Set([...held].filter((j) => !moved.includes(j)));
+    this.drag.gripsOnPlay = grips;
     this.syncHeldColumns();
     if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: a held step scrubs ${kept[0]}; ${moved.length ? `let go ${moved.join(' ')}` : 'the free step scrubs too, nothing let go'}`);
     if (!moved.length) {
@@ -8790,7 +8804,48 @@ export class Kinematics {
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
     this.played = played !== null;
-    return played ? fromBasis(played, basis) : null;
+    if (!played) return null;
+    const motion = fromBasis(played, basis);
+    // On play too, a friction pin holds until the motion needs it. The motion on play is the one that
+    // opens the loops least, whatever it turns: the 42040's joystick, tilted sideways for the ailerons,
+    // turned the friction pin (p331) in the elevators' linkage as well, though the loops open as little
+    // with it held, and the elevators came back 2 LDU out. So the drag's stiff joints are held for it, as
+    // the free-parts rule holds a joint, where there is a motion with them held that opens the loops no
+    // further; they give way later where the loops can't close otherwise (see closeLoops). One that opens
+    // them further forces the parts: the 42036's handlebars, which turn on the pin freed for them, with it
+    // held opened the loops a tenth further, and came back 0.34 LDU out. What is held goes on to the next
+    // drag of the same control (see lastFreeChoice), whose exact steps begin with it. A push on play
+    // doesn't come through here, and knows no friction; and with the free-parts rule off, a pin that costs
+    // scrub stays held (see letGoForScrub). Not in a call that has just chosen the rule's holds, whose basis
+    // was made before them: it is made again after (see jointMotionAll), and the pins are held then.
+    // Asked once in a drag, at its first motion on play, for one search and one motion on play more; a
+    // pin that comes to open the loops further later on stays held until they can't close.
+    if (!this.options.loopPlay || heldHere || this.drag.gripsOnPlay) return motion;
+    this.drag.gripsOnPlay = true;
+    const pins = this.stiffBesides(joint).filter((j) => !this.drag.heldJoints.has(j));
+    if (!pins.length) return motion;
+    const opened = this.playOpened;
+    const scrub = [this.scrubNeeded, this.leastScrub, this.slipRows] as const;
+    const found = [this.gripped, this.stepByTiers] as const;
+    for (const j of pins) this.drag.heldJoints.add(j);
+    this.syncHeldColumns();
+    const held = this.jointMotionNearOrigin(joint, play);
+    // Where the motion with them held is an exact one, playOpened is still the plain motion's, and it is
+    // taken: an exact motion opens nothing.
+    if (held && this.playOpened <= opened * QUIET_OPENS + QUIET_LEAST) return held;
+    // Let go again: what the search with them held found isn't this one's.
+    [this.scrubNeeded, this.leastScrub, this.slipRows] = scrub;
+    [this.gripped, this.stepByTiers] = found;
+    this.played = true;
+    for (const j of pins) this.drag.heldJoints.delete(j);
+    this.syncHeldColumns();
+    return motion;
+  }
+
+  // The stiff turning joints (friction pins, clips, click hinges) but those between the two bodies `joint` joins.
+  private stiffBesides(joint: number): number[] {
+    const own = [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB];
+    return this.mech.joints.flatMap((j, i) => (j.stiff && j.kind === 'revolute' && !(own.includes(j.bodyA) && own.includes(j.bodyB)) ? [i] : []));
   }
 
   // With loopPlay: how far each joint that closes a loop may open, in LDU. A loop may open as far
@@ -8931,6 +8986,7 @@ export class Kinematics {
   // at most PLAY_RATE. Null if there's none. (A loop that fits only as built moves exactly for a
   // step, to first order, and not after: its rows, which repeat each other there, don't a hair
   // further on.)
+  private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
   private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
     const play: number[] = [];
@@ -9002,6 +9058,7 @@ export class Kinematics {
     }
     // With loopPlay, at any rate: how far the loops may open is the budgets' to say (see
     // withinPlay), a step at a time.
+    this.playOpened = opens(z);
     return this.options.loopPlay || Math.hypot(...apply(z)) <= PLAY_RATE * Math.abs(rate(z)) ? z : null;
   }
 

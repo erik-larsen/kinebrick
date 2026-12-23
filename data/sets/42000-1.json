@@ -184,16 +184,16 @@
     ]
   },
   "generated": {
-    "commit": "9b98cfb8c",
+    "commit": "e0e8fb504",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 115,
+    "seconds": 105,
     "counts": {
-      "works": 7,
+      "works": 6,
       "not back": 2,
       "torn": 1,
-      "moved whole": 1,
-      "partly": 1
+      "partly": 2,
+      "moved whole": 1
     },
     "loose": [
       "p461 22977",
@@ -403,7 +403,7 @@
             ]
           ]
         ],
-        "seconds": 11.8
+        "seconds": 11.3
       },
       {
         "result": "works",
@@ -428,7 +428,7 @@
         "back": [
           [
             [
-              15.85,
+              15.82,
               100.26
             ],
             [
@@ -440,7 +440,7 @@
         "torn": [
           [
             [
-              15.85,
+              15.82,
               100.26
             ],
             [
@@ -458,43 +458,43 @@
             null
           ]
         ],
-        "freed": 2,
+        "freed": 1,
         "freedFor": [
           {
             "pin": "p244 2780",
             "for": "p246 6641, worked first"
-          },
-          {
-            "pin": "p250 2780",
-            "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 42.2
+        "seconds": 42.3
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            7.1,
-            -0.45
+            0.05,
+            -0.07
           ]
+        ],
+        "still": [
+          "p1089 92693c01",
+          "p1161 92693c01"
         ],
         "rates": [
           {
             "p1089 92693c01": [
-              0.00249,
-              7.33e-13
+              0.00277,
+              1.07e-13
             ],
             "p1161 92693c01": [
-              0.00249,
-              6.77e-13
+              0.00277,
+              8.53e-13
             ]
           }
         ],
         "back": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
@@ -506,7 +506,7 @@
         "torn": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
@@ -517,40 +517,40 @@
         ],
         "stop": [
           [
-            null,
+            "limit",
             "limit"
           ]
         ],
-        "freed": 2,
+        "freed": 1,
+        "judged": [
+          1
+        ],
+        "cause": "stopped-early",
         "collisionStops": [
           [
             0,
-            -1,
-            473,
-            1236,
-            0.45,
-            0.45
+            1,
+            809,
+            890,
+            0.05,
+            0.05
           ],
           [
             0,
             -1,
-            473,
-            1236,
-            0.45,
-            0.45
+            811,
+            889,
+            0.07,
+            0.07
           ]
         ],
         "freedFor": [
           {
             "pin": "p244 2780",
             "for": "p246 6641, worked first"
-          },
-          {
-            "pin": "p250 2780",
-            "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 31.6
+        "seconds": 18.3
       },
       {
         "result": "works",
@@ -684,7 +684,7 @@
             0.09
           ]
         ],
-        "seconds": 4.5
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -808,7 +808,7 @@
             "p459 4254"
           ]
         ],
-        "seconds": 4.3
+        "seconds": 5.4
       },
       {
         "result": "partly",
@@ -878,7 +878,7 @@
         ],
         "cause": "stopped-early",
         "detail": "p565 4254 against p566 4255",
-        "seconds": 2.4
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -944,16 +944,16 @@
           [],
           []
         ],
-        "seconds": 12.8
+        "seconds": 13.5
       }
     ],
-    "peak": 1106,
+    "peak": 1005,
     "replay": {
-      "code": "855ad1c876231419b76c3aa0f0fc0f10016da314222583c0c9534364f2e6d56a",
+      "code": "908bc84caf970bc987b20d22bdf64811ca3d5c65474257f008f5a25b2af028a3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1e9be3d0c71884b0115751c2b3f7b0c7ae8118707c8aa14679e6b8126f994418"
+      "readings": "0c0833fb7e2618bc90b7c4f7416bbe46fdf1d542be41b1f07dabca6fa3750edc"
     }
   }
 }
