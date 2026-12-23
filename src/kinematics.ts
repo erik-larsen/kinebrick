@@ -9387,7 +9387,10 @@ export class Kinematics {
     return inBasis(this.partingMeshes.map((m) => {
       const [a, b] = [this.mech.gears[m.gearA], this.mech.gears[m.gearB]];
       const [p, q] = [a, b].map((g) => g.center.clone().applyMatrix4(this.poses[g.body]));
-      const d = q.clone().sub(p).normalize();
+      const d = q.clone().sub(p);
+      // Across their axles alone: a clutch gear slid along its axle parts from nothing (the 9395's gearbox).
+      const along = a.axis.clone().transformDirection(this.poses[a.body]);
+      d.addScaledVector(along, -d.dot(along)).normalize();
       const row = new BodyRow(n);
       for (let k = 0; k < 3; k++) {
         addPointVelocity(row, b.body, q, k, d.getComponent(k));
