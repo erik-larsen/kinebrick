@@ -410,8 +410,9 @@ export interface Options {
   // default; KINEBRICK_LEAST_PUSH=0 turns it off.
   leastPush: boolean;
   // Least motion: a gear that turns on a body carrying a driving ring (a clutch gear on a
-  // gearbox's output shaft, which the ring locks to the shaft only when it's shifted into it)
-  // costs nothing for turning against that body: it's made to spin free there (see leastTiers).
+  // gearbox's output shaft, which the ring locks to the shaft only when it's shifted into it), and
+  // a clutch gear on any other shaft, costs next to nothing for turning against that body: it's
+  // made to spin free there (see leastTiers).
   // Counted, a free clutch gear was carried round with its shaft in neutral and drove what it meshes
   // with: the 9397 Logging Truck's p185, on the ring shaft, drove its idle gears into the plough's
   // actuator, which held them, and they were left 1/150 radian round at single steps (its function 1
@@ -9165,7 +9166,7 @@ export class Kinematics {
       const off = centers![b].clone().applyMatrix4(this.poses[b]).sub(from);
       return off.sub(d.multiplyScalar(off.dot(d))).length() < BALANCE ? link.parent : 0;
     });
-    // A clutch gear, turning on a body that carries a driving ring (see Options.freeClutch),
+    // A gear turning on a body that carries a driving ring (see Options.freeClutch), a clutch gear,
     // costs FREE_CLUTCH_WEIGHT of a body: it's made to spin free on its shaft, which is what a
     // gearbox in neutral is. Counted, it and the other clutch gear on the shaft, each driven round
     // at its own rate, carried the free shaft round with them, two joints against one: the gearbox
@@ -9175,8 +9176,12 @@ export class Kinematics {
     // free clutch gear p62 meshing on to the engine, spun the engine 31.6 times as fast as itself
     // and rolled the truck 58.7 LDU in a step of a thirtieth of a radian, flipping two long pins
     // in their holes; the winch then wound on, and came back 70.55 LDU and 151.3 degrees out.
+    // The same for a clutch gear on a shaft that carries no ring, where it only idles between two
+    // others: counted, its shaft turning round with it cost just what the shaft standing still did,
+    // and the free clutch gear on the ring's shaft tipped it (the 9396 Helicopter's idler p1072 on
+    // its winch's axle p570: the winch ran in neutral, and as the gears and the ramp were worked).
     const rings = this.ringBodies ??= new Set(this.mech.roles.flatMap((r, i) => (r === 'driving ring' ? [this.mech.bodyOf[i]] : [])));
-    const free = bodies.map((b, i) => this.options.freeClutch && against[i] > 0 && rings.has(against[i]) && !rings.has(b) && this.mech.gears.some((g) => g.body === b));
+    const free = bodies.map((b, i) => this.options.freeClutch && against[i] > 0 && !rings.has(b) && this.mech.gears.some((g) => g.body === b && (g.clutch || rings.has(against[i]))));
     const turns = (z: number[]) => {
       const w = turning(z);
       return bodies.flatMap((b, i) => {

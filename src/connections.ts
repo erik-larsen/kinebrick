@@ -95,8 +95,8 @@ export interface ConnectionTable {
   // or a cable's segments): decoration, moving with what they're stuck on or lie next to (see
   // decorations in inference/rideAlong.ts).
   stickers?: string[];
-  // Flexible parts drawn as one part (the Flex-System Hoses, by what the LDraw library calls them;
-  // see isFlexible).
+  // Flexible parts drawn as one part (the Flex-System Hoses, and the pieces a hose may be drawn of,
+  // by what the LDraw library calls them; see isFlexible).
   flexible?: string[];
 }
 
@@ -106,6 +106,9 @@ export interface ConnectionTable {
 // (ruled 2026-12-10, L1). Its connections stay as they are: a hose with a connector on its far end
 // holds that connector in the real set (in 7 of the 13 models with one, a hose is what holds a
 // part: the 8012's arms hang on two), so the reading is unchanged.
+// The same for a hose drawn piece by piece with no path to say they are one hose: the 42000's
+// exhausts are 232 loose segments, some read on the frame, some on the engine cover and some on an
+// axle, and they stopped each other as the cover opened, after 0.05 of a radian.
 export const isFlexible = (part: { name: string; path?: unknown }, table: ConnectionTable): boolean => !part.path && !!table.flexible?.includes(part.name);
 // Marks the model's flexible parts (PlacedPart.flexible) as it is read, for the collision shapes.
 export function markFlexible<T extends { name: string; path?: unknown; flexible?: boolean }>(parts: T[], table: ConnectionTable): T[] {
