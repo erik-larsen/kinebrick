@@ -1,0 +1,80 @@
+// A train uncoupled and coupled by clicks on its magnets (gap 9 of decision 451, its fourth step; see
+// src/couplings.ts): what a click would do, and what the mechanism then is.
+
+import { existsSync, readFileSync } from 'node:fs';
+import { Matrix4 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel, readParts } from '../scripts/load-model.ts';
+import { CLICK_REACH, type Click, Couplings, drawTogether } from '../src/couplings.ts';
+import { worldCylinders } from '../src/inference/shared.ts';
+import { magnetsOf } from '../src/inference/trains.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import type { Mechanism } from '../src/mechanism.ts';
+import { couplingsOf } from '../src/track.ts';
+
+describe("a click on a train's magnet", () => {
+  const record = 'data/trains/4563-1.json';
+  const model = existsSync(record) ? JSON.parse(readFileSync(record, 'utf-8')).curated.model : null;
+  // It reads the LDraw parts library, which GitHub's checkout doesn't have: skipped there.
+  it.skipIf(!model || !existsSync('ldraw/LDConfig.ldr'))('the 4563: lets go, says when it is too far off to couple, and draws the cars together from near', async () => {
+    const { parts, mech, kin } = await loadModel(model, true);
+    const couplings = new Couplings(magnetsOf(mech.roles, worldCylinders(parts, readParts(model, true).table)));
+    const [a, b] = [69, 170]; // the locomotive's and the first wagon's (see uncouple.test.ts)
+    const pairs = (m: Mechanism) => couplingsOf(m, parts).map((c) => [c.a, c.b].sort((x, y) => x - y).join(' '));
+    // The solver on `m`, posed as another, as the viewer makes one.
+    const posed = (m: Mechanism, poses: Matrix4[]) => {
+      const k = new Kinematics(m);
+      k.scrub = kin.scrub;
+      for (const body of couplings.held(m)) k.toggleFreeze(body);
+      k.poseAs(poses);
+      return k;
+    };
+    const gap = (m: Mechanism, k: Kinematics) => {
+      const c = couplingsOf(m, parts).find((x) => [x.a, x.b].includes(a) && [x.a, x.b].includes(b))!;
+      const j = m.joints[c.joint];
+      return j.from.clone().applyMatrix4(k.poses[j.bodyA]).distanceTo((j.onB ?? j.from).clone().applyMatrix4(k.poses[j.bodyB]));
+    };
+
+    // As its file has it: nothing changed, and either magnet of a coupling lets go.
+    expect(couplings.applied(mech, parts)).toBe(mech);
+    expect(couplings.click(mech, parts, kin.poses, 74)).toBeNull(); // a wheel
+    expect([a, b].map((p) => couplings.click(mech, parts, kin.poses, p)?.does)).toEqual(['uncouple', 'uncouple']);
+    expect(couplings.click(mech, parts, kin.poses, 68)).toEqual({ does: 'uncouple', a, b }); // the beam that holds p69
+    expect(couplings.carsWith(mech, parts, a)).toBe(4);
+    couplings.open(a, b);
+    const open = couplings.applied(mech, parts);
+    expect(pairs(open)).toEqual(pairs(mech).filter((p) => p !== `${a} ${b}`));
+    expect(couplings.carsWith(open, parts, a) + couplings.carsWith(open, parts, b)).toBe(4);
+
+    // The locomotive's side moved off along the straight track by `by` LDU.
+    const joint = open.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(open.bodyOf[74]));
+    const off = (by: number) => {
+      const k = posed(open, kin.poses);
+      k.holdWhatTheDragDoesntNeed(open.bodyOf[74], () => k.jointMotion(joint) !== null, joint);
+      k.turnJoint(joint, by / 22);
+      return k;
+    };
+    const does = (k: Kinematics): Click => couplings.click(open, parts, k.poses, a)!;
+    expect(does(off(60)).does).toBe('nothing');
+    const k = off(15);
+    const click = does(k);
+    if (click.does !== 'couple') throw new Error(`a click there would do ${click.does}`);
+    expect(click.b).toBe(b);
+    expect(click.meeting.apart).toBeGreaterThan(5);
+    expect(click.meeting.apart).toBeLessThanOrEqual(CLICK_REACH);
+
+    couplings.close(open, parts, k.poses, a, b, click.meeting);
+    const again = couplings.applied(mech, parts);
+    expect(pairs(again).sort()).toEqual(pairs(mech).sort());
+    expect(couplings.carsWith(again, parts, b)).toBe(4);
+    const c = posed(again, k.poses.map((p, i) => (click.meeting.swings.find((s) => s.body === i)?.turn.clone() ?? new Matrix4()).multiply(p)));
+    expect(gap(again, c)).toBeGreaterThan(5);
+    expect(drawTogether(again, c, a)).toBe(true);
+    expect(gap(again, c)).toBeLessThan(0.1);
+    // And it lets go again; Reset forgets it all.
+    couplings.open(a, b);
+    expect(pairs(couplings.applied(mech, parts))).toEqual(pairs(open));
+    couplings.clear();
+    expect(couplings.applied(mech, parts)).toBe(mech);
+  }, 60_000);
+});

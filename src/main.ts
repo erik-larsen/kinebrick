@@ -81,6 +81,9 @@ import workingSets from '../data/working-sets.json';
 import { viewKey, Views } from './views.ts';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
+import { Couplings, drawTogether } from './couplings.ts';
+import { magnetsOf } from './inference/trains.ts';
+import { worldCylinders } from './inference/shared.ts';
 // Each set's errata (src/errata.ts), by file name.
 const errataFiles = import.meta.glob('../data/errata/*.json', { eager: true, import: 'default' }) as Record<string, Errata>;
 
@@ -761,6 +764,8 @@ async function start() {
   // pins freed or the parts asked to slide change: a reading made before is never right after
   // that (their keys hold them too; this frees what can't be used again).
   const keptReadings = new KeptReadings();
+  // The couplings a click on a magnet has opened and made, until Reset (see src/couplings.ts).
+  const couplings = new Couplings(mech.track ? magnetsOf(mech.roles, worldCylinders(startParts, table)) : []);
   const showFreed = () => {
     if (freed.size) params.set('free', [...freed].sort((a, b) => a - b).join(','));
     else params.delete('free');
@@ -1102,6 +1107,7 @@ async function start() {
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
     const asLoaded = !slid.size && placed.every((p, i) => p === startParts[i]);
     mech = known ?? keptReadings.mechanism(`${asLoaded ? 'loaded;' : ''}${readingKey(parts, paths, freed, slid)}`, () => inferMechanism(parts, table, roles, paths, freed, false, asLoaded ? keptFor(freed) : null, slid, touching));
+    mech = couplings.applied(mech, placed);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
     const steering = kin && placed !== startParts ? kin.steeringParts() : null;
@@ -1142,6 +1148,7 @@ async function start() {
       return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
+    for (const body of couplings.held(mech)) kin.toggleFreeze(body);
     if (steering) kin.keepSteeringParts(steering);
     kin.scrub = scrub / 100;
     airPlay = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
@@ -1672,9 +1679,11 @@ async function start() {
   let setScrub = (_percent: number) => {}; // sets how far tyres may scrub, once the Options panel is made (below)
   let keepTurn = (_part: number, _angle: number) => {}; // keeps a part's turn (radians, counter-clockwise) in the address, once that's set up (below)
   function showFrozen() {
-    appearance.frozenBodies = new Set(kin.frozenBodies());
+    // (Not the holders a coupling holds: see Couplings.held.)
+    const held = new Set(couplings.held(mech));
+    appearance.frozenBodies = new Set(kin.frozenBodies().filter((body) => !held.has(body)));
     appearance.update();
-    unfreezeButton?.show(kin.frozenBodies().length > 0);
+    unfreezeButton?.show(appearance.frozenBodies.size > 0);
     updateReadout(mech, kin);
   }
 
@@ -1781,6 +1790,36 @@ async function start() {
     const said = flipSwitch(mech, marks, part);
     if (said && summary.textContent?.startsWith('The train stopped at a stop track')) summary.textContent = '';
     return said;
+  };
+  // A click on a magnet between two cars lets it go, or couples it to one near enough (see
+  // src/couplings.ts): the mechanism with its couplings so, posed as the train now stands, with the
+  // same parts frozen. Everything stays where it is, but for the magnets' holders, which swing to
+  // face each other as the two couple.
+  const coupleHint = { uncouple: 'click to uncouple', couple: 'click to couple', nothing: 'uncoupled' };
+  setup.magnetHint = (part) => {
+    const click = couplings.click(mech, parts, kin.poses, part);
+    return click && coupleHint[click.does];
+  };
+  setup.clickMagnet = (part) => {
+    const click = couplings.click(mech, parts, kin.poses, part);
+    if (!click) return null;
+    if (click.does === 'nothing') return 'No other magnet is near enough to couple: bring the cars together, then click again';
+    const held = couplings.held(mech);
+    const frozen = kin.frozenBodies().filter((body) => !held.includes(body)).map((body) => mech.bodies[body].parts[0]);
+    if (click.does === 'uncouple') couplings.open(click.a, click.b);
+    else couplings.close(mech, parts, kin.poses, click.a, click.b, click.meeting);
+    readAsBuilt(new Map());
+    for (const p of frozen) if (!kin.isFrozen(mech.bodyOf[p])) kin.toggleFreeze(mech.bodyOf[p]);
+    if (click.does === 'couple') {
+      kin.poseAs(kin.poses.map((p, i) => (click.meeting.swings.find((s) => s.body === i)?.turn.clone() ?? new Matrix4()).multiply(p)), [...kin.jointAngles]);
+      drawTogether(mech, kin, click.a);
+      showPoses();
+    }
+    interaction.motionsChanged();
+    showFrozen();
+    const cars = (p: number) => couplings.carsWith(mech, parts, p);
+    const said = (n: number) => `${n} car${n === 1 ? '' : 's'}`;
+    return click.does === 'uncouple' ? `Uncoupled: ${said(cars(click.a))} and ${said(cars(click.b))} · click again to couple` : `Coupled: ${said(cars(click.a))} · click again to uncouple`;
   };
   // Their blades drawn the way each is set, once the other forms are loaded.
   // (Their parts fetched say so on the summary line, cleared once they're in.)
@@ -2017,6 +2056,7 @@ async function start() {
     slid.clear();
     slidMoved = false;
     showSlid();
+    couplings.clear();
     read(startParts);
     if (was) {
       kin.carry(alongTheGround(was, kin.poses[kin.standingBody(0)]));
@@ -2026,6 +2066,7 @@ async function start() {
   };
   const unfreezeAll = () => {
     kin.unfreezeAll();
+    for (const body of couplings.held(mech)) kin.toggleFreeze(body); // (held by a coupling, not by hand)
     showFrozen();
   };
   // The title card's three buttons. Pause and Reverse are greyed until a part is kept turning
