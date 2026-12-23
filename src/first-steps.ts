@@ -76,15 +76,17 @@ export function keepIfOnControl(k: any, part: number, controls: number[]) {
 }
 
 // A row's held parts, frozen again just before its motor starts (`start`), and what `start` gives.
-// They are frozen as the row is prepared, but a frozen body belongs to the solver it was frozen in:
-// where friction pins are freed after that, or a first step slides a part, the mechanism is worked
-// out afresh and nothing in it is frozen. The 8273's function 5 (its knob p187 held) slewed the
-// crane instead of lifting the arm, and the 8012's function 3 did not move. By part, since the
-// bodies are numbered afresh too. `frozen` is the card's own list of what it froze, to let go later.
+// They are frozen as the row is prepared, and stay so where the mechanism is then read afresh (see
+// keepFrozen in kept-over.ts), but for one: a part on a pin that only the row before had freed. That
+// pin holds again after the part was frozen, which lets the part go; where this row's Play frees the
+// pin once more, the part would be loose as the motor starts. Not a part that a pin still holds fast
+// to another body: the pin holds it, and frozen as one with the frame it would hold the whole model.
+// By part, since the bodies are numbered afresh. `frozen` is the card's own list of what it froze, to
+// let go later.
 export function startHeld<T>(k: any, held: number[], frozen: number[], start: () => T): T {
   for (const part of held) {
-    const body = bodyAt(k, part);
-    if (k.kin.isFrozen(body)) continue;
+    const body = k.mech.bodyOf[part];
+    if (bodyAt(k, part) !== body || k.kin.isFrozen(body)) continue;
     k.kin.toggleFreeze(body);
     if (!frozen.includes(part)) frozen.push(part);
   }

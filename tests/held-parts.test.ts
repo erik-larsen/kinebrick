@@ -3,9 +3,10 @@ import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { libraryConnections } from '../src/connections.ts';
 import { startHeld } from '../src/first-steps.ts';
+import { keepFrozen } from '../src/kept-over.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
-import { inferMechanism } from '../src/mechanism.ts';
+import { holdAgain, inferMechanism } from '../src/mechanism.ts';
 
 const table = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -23,32 +24,52 @@ const model = (): PlacedPart[] => [
   placed('32073.dat', 140, 0, 0, UPRIGHT),
 ];
 
-// The viewer as far as a row's start needs it: freeing pins works the mechanism out afresh, with a
-// new solver, as main.ts's freePins does.
-const viewer = () => {
-  const read = (freed: Set<number>) => {
-    k.mech = inferMechanism(model(), table, roles, [], freed);
+// The viewer as far as a row's start needs it: freeing pins, or letting them hold again, works the
+// mechanism out afresh, with a new solver that keeps what was frozen, as main.ts's freePins and
+// holdPins do. `before`: whether the row played before had freed the pin.
+const viewer = (before = false) => {
+  const k: any = {};
+  const read = (freed: number[], holding: number[] = []) => {
+    const was = k.kin ? { mech: k.mech, kin: k.kin } : null;
+    const free = inferMechanism(model(), table, roles, [], new Set([...freed, ...holding]));
+    k.mech = holding.length ? holdAgain(free, new Set(holding)) : free;
     k.kin = new Kinematics(k.mech);
+    if (was) keepFrozen(was, k);
   };
-  const k: any = { freePins: (pins: number[]) => read(new Set(pins)) };
-  read(new Set());
+  k.freePins = (pins: number[]) => read(pins);
+  k.holdPins = (pins: number[]) => read([], pins);
+  read(before ? [PIN] : []);
   return k;
 };
+const bodyAt = (k: any, part: number) => k.kin.whole(k.mech.bodyOf[part]);
 
 describe("a row's held parts, where pins are freed before its motor starts", () => {
-  it('are frozen when the motor starts, by part, and in the list of what the card froze', () => {
+  it('are frozen once when the motor starts, by part, and in the list of what the card froze', () => {
     const k = viewer();
-    const before = k.mech.bodyOf[HELD];
-    k.kin.toggleFreeze(before);
+    k.kin.toggleFreeze(k.mech.bodyOf[HELD]);
     const frozen = [HELD];
     expect(k.mech.bodyOf[ARM]).toBe(k.mech.bodyOf[FRAME]);
     k.freePins([PIN]);
-    // The arm is a body of its own now, and nothing is frozen in the new solver.
     expect(k.mech.bodyOf[ARM]).not.toBe(k.mech.bodyOf[FRAME]);
-    expect(k.kin.frozenBodies()).toEqual([]);
-    const atStart = startHeld(k, [HELD], frozen, () => k.kin.frozenBodies());
-    expect(atStart).toEqual([k.mech.bodyOf[HELD]]);
+    expect(startHeld(k, [HELD], frozen, () => k.kin.frozenBodies())).toEqual([k.mech.bodyOf[HELD]]);
     expect(frozen).toEqual([HELD]);
+  });
+  it('a part on a pin that held again and is freed once more is frozen, which the reading alone does not do', () => {
+    const k = viewer(true);
+    k.kin.toggleFreeze(k.mech.bodyOf[ARM]);
+    k.holdPins([PIN]);
+    k.freePins([PIN]);
+    expect(k.kin.frozenBodies()).toEqual([]);
+    expect(startHeld(k, [ARM], [], () => k.kin.frozenBodies())).toEqual([k.mech.bodyOf[ARM]]);
+  });
+  it('a part that a pin still holds fast to the frame is not frozen: it would hold the whole model', () => {
+    const k = viewer(true);
+    k.holdPins([PIN]);
+    expect(k.mech.bodyOf[ARM]).not.toBe(k.mech.bodyOf[FRAME]);
+    expect(bodyAt(k, ARM)).toBe(bodyAt(k, FRAME));
+    const frozen: number[] = [];
+    expect(startHeld(k, [ARM], frozen, () => k.kin.frozenBodies())).toEqual([]);
+    expect(frozen).toEqual([]);
   });
   it('stay as they are where nothing was read afresh, and a row that holds none freezes none', () => {
     const k = viewer();
