@@ -183,6 +183,100 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
   return result;
 }
 
+// An axle that a linkage slides in the holes it turns in (the orchestrator's ruling of 2026-12-22):
+// the 42113's landing gear, whose red 6L axle, connector and 8L axle, one rod, slide in the
+// fuselage's holes, as the actuator pushes, and turn the legs' crank through a link.
+// Anywhere else an axle in round holes only turns, and stays where it is built along them: bushes, or
+// friction, hold it, and a slide read for each would let half a model's shafts wander (which is why
+// a function's first step has to name one that slides, see slidesAsked). Here the parts themselves
+// say that it slides. A pin across the axle joins it to links that lead back to the body whose holes
+// it lies in over two more hinge lines, all one way: the pin would swing the links out of their
+// plane if the axle turned, so it can't turn; and if it can't slide either, the three hinge lines are
+// a triangle and nothing of it can move. Over more lines than that the linkage moves with the axle
+// still, and says nothing of a slide. And it must have ROOM on its line, or it is a brace.
+// Its hinges in the holes become slides that turn, for as far as the axle stays in each hole; what
+// it carries stops against the holes as any parts that meet do (see collisions.ts).
+// Returns the bodies made to slide.
+const ROOM = 10; // LDU, half a hole: less is only play
+export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): number[] {
+  const ONE_WAY = 0.02; // the sine of the angle by which two lines may differ and still run one way
+  const wayOf = (c: Connection) => new Vector3().subVectors(c.to, c.from).normalize();
+  const oneWay = (a: Vector3, b: Vector3) => new Vector3().crossVectors(a, b).length() < ONE_WAY;
+  const oneLine = (from: Vector3, at: Vector3, way: Vector3) => new Vector3().subVectors(from, at).cross(way).length() < AXIS_TOLERANCE;
+  const otherOf = (c: Connection, body: number) => (bodyOf[c.male] === body ? bodyOf[c.female] : bodyOf[c.male]);
+  const byBody = new Map<number, Connection[]>();
+  for (const c of connections) {
+    const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
+    if (a === b) continue;
+    for (const x of [a, b]) (byBody.get(x) ?? byBody.set(x, []).get(x)!).push(c);
+  }
+  const found: number[] = [];
+  for (const [body, own] of byBody) {
+    if (body === 0 || own.some((c) => c.kind !== 'revolute')) continue;
+    const first = own.find((c) => bodyOf[c.male] === body && roles[c.male] === 'axle');
+    if (!first) continue;
+    const line = wayOf(first);
+    const holder = bodyOf[first.female];
+    const bearings = own.filter((c) => otherOf(c, body) === holder);
+    if (!bearings.every((c) => bodyOf[c.male] === body && roles[c.male] === 'axle' && oneWay(wayOf(c), line) && oneLine(c.from, first.from, line))) continue;
+    const pins = own.filter((c) => !bearings.includes(c));
+    if (!pins.length) continue;
+    const across = wayOf(pins[0]);
+    if (Math.abs(across.dot(line)) > ONE_WAY || !pins.every((c) => oneWay(wayOf(c), across) && oneLine(c.from, pins[0].from, across))) continue;
+
+    // The way back to the holder, by hinges the same way as the pin: over two hinge lines more.
+    const queue = pins.map((c) => ({ at: otherOf(c, body), lines: [pins[0]], seen: [body] }));
+    let triangle = false;
+    while (queue.length && !triangle) {
+      const { at, lines, seen } = queue.shift()!;
+      for (const c of byBody.get(at) ?? []) {
+        const next = otherOf(c, at);
+        if (c.kind !== 'revolute' || seen.includes(next) || !oneWay(wayOf(c), across)) continue;
+        const over = lines.some((k) => oneLine(c.from, k.from, across)) ? lines : [...lines, c];
+        if (next === holder) triangle ||= over.length === 3;
+        else if (over.length < 3) queue.push({ at: next, lines: over, seen: [...seen, at] });
+      }
+    }
+    if (!triangle) continue;
+
+    // Where a part's cylinders of one gender lie on the axle's line, from the first bearing's start.
+    const spans = (part: number, gender: 'M' | 'F'): [number, number][] =>
+      cyls.filter((k) => k.part === part && k.gender === gender && oneWay(k.dir, line) && oneLine(k.start, first.from, line)).map((k) => {
+        const a = new Vector3().subVectors(k.start, first.from).dot(line);
+        const b = a + Math.sign(k.dir.dot(line)) * k.secs.reduce((sum, sec) => sum + sec.length, 0);
+        return [Math.min(a, b), Math.max(a, b)];
+      });
+    // The room between what the axle carries (a bush, a connector) and the holes it lies in.
+    const carried = bodyOf.flatMap((b, i) => (b === body ? spans(i, 'F') : []));
+    const holes = [...new Set(bearings.map((c) => c.female))].flatMap((p) => spans(p, 'F'));
+    let [down, up] = [Infinity, Infinity];
+    for (const [a, b] of carried) {
+      for (const [c, d] of holes) {
+        if (c >= b - 0.5) up = Math.min(up, c - b);
+        else if (d <= a + 0.5) down = Math.min(down, a - d);
+        else [down, up] = [0, 0];
+      }
+    }
+    if (Math.max(down, up) < ROOM) continue;
+
+    found.push(body);
+    for (const c of bearings) {
+      // The axle's own length and this hole's, along from -> to (see slideRange).
+      const way = wayOf(c).dot(line) >= 0 ? 1 : -1;
+      const start = new Vector3().subVectors(c.from, first.from).dot(line);
+      const along = (part: number, gender: 'M' | 'F'): [number, number] => {
+        const length = c.from.distanceTo(c.to);
+        const own = spans(part, gender).map((ends) => ends.map((x) => way * (x - start)).sort((x, y) => x - y)).find(([lo, hi]) => lo < length && hi > 0);
+        return own ? [own[0], own[1]] : [0, length];
+      };
+      c.kind = 'slide';
+      c.turns = true;
+      c.extents = { male: along(c.male, 'M'), female: along(c.female, 'F'), overlap: 0 };
+    }
+  }
+  return found;
+}
+
 // The cylinders that may overlap a given one along its axis (see axialOverlap), in their order:
 // those whose boxes, grown by a hair, meet its box. Each cylinder is filed in a grid of 40 LDU
 // cells by its box, once.

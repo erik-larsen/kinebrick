@@ -34,4 +34,23 @@ describe.skipIf(!existsSync(file))('42099 4x4 X-treme Off-Roader', () => {
     }
     expect(turning).toBeGreaterThan(0.1);
   }, 120000);
+
+  // Each front hub's bearing (46490c02) has two balls, above and below its middle, held by the two
+  // suspension arms (57515; booklet pages 31 and 32, steps 48 and 51), and two links besides.
+  // Without the balls in its data, it hung on the links and its drive shaft alone, and swung.
+  it('each front hub turns on its two suspension arms, one above the other', async () => {
+    const { parts, mech } = await loadModel(file, true);
+    const hubs = parts.flatMap((p, i) => (p.name === '42099 - 46490c02.dat' ? [i] : []));
+    expect(hubs.length).toBe(4);
+    const front = hubs.filter((i) => parts[i].matrix.elements[14] < 0);
+    expect(front.length).toBe(2);
+    for (const hub of front) {
+      const arms = mech.connections.filter((c) => c.kind === 'ball' && c.male === hub && parts[c.female].name === '57515.dat');
+      expect(arms.length).toBe(2);
+      expect(Math.abs(Math.abs(arms[0].from.y - arms[1].from.y) - 80)).toBeLessThan(0.1);
+      expect(Math.hypot(arms[0].from.x - arms[1].from.x, arms[0].from.z - arms[1].from.z)).toBeLessThan(2);
+      const joined = new Set(arms.map((c) => mech.bodyOf[c.female]));
+      expect(mech.joints.filter((j) => j.kind === 'ball' && [j.bodyA, j.bodyB].includes(mech.bodyOf[hub]) && (joined.has(j.bodyA) || joined.has(j.bodyB))).length).toBe(2);
+    }
+  }, 120000);
 });

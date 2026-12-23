@@ -13,7 +13,7 @@ import { PlacedPart, PlacedPath } from './ldr.ts';
 import { actuatorScrews, linearActuators } from './inference/actuators.ts';
 import { type AirCylinder, airCylinders, springPumps } from './inference/airCylinders.ts';
 import { holdLevers, leverStops } from './valves.ts';
-import { slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
+import { slidersOnRods, slidingOnAxles, slidingOnParallelAxles } from './inference/axleSlides.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
@@ -29,7 +29,7 @@ import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
-import { clipPins, clutchGears, fixPins, pinOf, slipClutches } from './inference/pins.ts';
+import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
@@ -727,6 +727,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   fixPins(connections, roles, frictionRigid, freed, new Set(parts.flatMap((p, i) => (shockNames.has(p.name) ? [i] : []))));
   stiffMagnetHinges(connections, roles, frictionRigid, freed);
   slipClutches(connections, roles, frictionRigid, freed);
+  shaftJoiners(connections, parts.map((p) => p.name), frictionRigid, freed);
   clutchGears(connections, parts.map((p) => p.name), freed);
   clipPins(connections, roles, frictionRigid, freed);
   // Parts held by more than their connection points say.
@@ -915,6 +916,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // come before the joints are found.
   connections.push(...slidingOnAxles(roles, cyls, connections, bodyOf));
   racksOnAxles(roles, cyls, connections, bodyOf);
+  slidersOnRods(roles, cyls, connections, bodyOf);
   // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
   const bodies = nameBodies(bodyOf, roles.map((r) => (AIR_STRUCTURE.has(r) ? 'structure' : r)));
   const rests = restingParts(parts, roles, cyls, connections, bodyOf);
