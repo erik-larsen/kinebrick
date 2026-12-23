@@ -232,6 +232,11 @@ const PLAY_RATE = 1;
 // 9395's gear lever moved the rest of the truck by 1 to 2 parts in 10,000. A part geared far down moves
 // more: at 1 in 100, the 42052's cargo doors, behind their worm, were left still.
 const PLAY_HAIR = 5e-4;
+// And only in a motion that opens the loops by no more than this, in LDU for each radian: the lever's
+// opens them by 0.4 to 4. One that opens them by thousands is no play, and is left as it is chosen: the
+// 8865 Test Car's rear arms, pushed past where they go, have one of 17,470, and with the least change to
+// it the step after flipped two springs.
+const QUIET_PLAY = 10;
 // How many times as far leaving them still may open the loops, but for QUIET_LEAST LDU for each radian.
 const QUIET_OPENS = 1.001;
 const QUIET_LEAST = 1e-4;
@@ -8661,7 +8666,8 @@ export class Kinematics {
     // bodies). The bodies it moves by no more than that (PLAY_HAIR) are left still, where the rest can
     // move without them and open the loops no further.
     const against = (z: number[], b: number) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * b + k], z) - dot(basis[k], z));
-    const speeds = Array.from({ length: this.bodyCount }, (_, b) => Math.max(...against(shared, b).map(Math.abs)));
+    const opens = (m: number[]) => Math.hypot(...apply(m)) / Math.abs(rate(m));
+    const speeds = opens(shared) > QUIET_PLAY ? [] : Array.from({ length: this.bodyCount }, (_, b) => Math.max(...against(shared, b).map(Math.abs)));
     const most = Math.max(...speeds);
     const hairs = speeds.flatMap((v, b) => (b > 0 && v < PLAY_HAIR * most ? [b] : []));
     let z = shared;
@@ -8669,7 +8675,6 @@ export class Kinematics {
       const rows = hairs.flatMap((b) => [0, 1, 2, 3, 4, 5].map((k) => basis[6 * b + k].map((x, c) => x - basis[k][c])));
       const quiet = orthonormalize(mixes(motions, nullSpace(dotsWith(rows, motions), motions.length)));
       const own = quiet.length ? least(quiet) : null;
-      const opens = (m: number[]) => Math.hypot(...apply(m)) / Math.abs(rate(m));
       if (own && opens(own) <= opens(shared) * QUIET_OPENS + QUIET_LEAST) z = own;
     }
     // With loopPlay, at any rate: how far the loops may open is the budgets' to say (see
