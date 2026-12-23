@@ -459,16 +459,16 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-upper-axle-to-the-gear-side) | upper-axle-to-the-gear-side | moves `3737.dat` to 20 -238 -100 | Signed off by orchestrator (decision 424), 2026-12-18 |
-| [4543-1](#4543-1-loader-arm-on-its-hinge) | loader-arm-on-its-hinge | moves `4543 - tractor - loader.ldr` (in `4543 - tractor.ldr`) to 76.584 -77 0.09 | Proposed, not applied until signed off |
+| [4543-1](#4543-1-loader-arm-on-its-hinge) | loader-arm-on-its-hinge | moves `4543 - tractor - loader.ldr` (in `4543 - tractor.ldr`) to 76.584 -77 0.09 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [4544-1](#4544-1-first-ramp-plate-on-its-base) | first-ramp-plate-on-its-base | moves `4315.DAT` (in `4544 - train car.ldr`) to -150 -79 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-first-ramp-tile-on-its-plate) | first-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to -160 -99 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-second-ramp-tile-on-its-plate) | second-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to 160 -99 0.1 | Signed off by orchestrator (decision 424), 2026-12-21 |
-| [4551-1](#4551-1-rear-pantograph-shoe) | rear-pantograph-shoe | moves `2922A.DAT` (in `4551 - locomotive.ldr`) to 199.97 -273 4.01 | Proposed, not applied until signed off |
-| [4551-1](#4551-1-rear-pantograph-upper-hinge-plate) | rear-pantograph-upper-hinge-plate | moves `2923.DAT` (in `4551 - locomotive.ldr`) to 169.97 -243 0.01 | Proposed, not applied until signed off |
-| [4551-1](#4551-1-rear-pantograph-lower-hinge-plate) | rear-pantograph-lower-hinge-plate | moves `2923.DAT` (in `4551 - locomotive.ldr`) to 169.97 -235 0.01 | Proposed, not applied until signed off |
-| [4551-1](#4551-1-rear-pantograph-foot) | rear-pantograph-foot | moves `4531.DAT` (in `4551 - locomotive.ldr`) to 169.97 -239 0.01 | Proposed, not applied until signed off |
-| [4551-1](#4551-1-rear-pantograph-first-jumper-plate) | rear-pantograph-first-jumper-plate | moves `3794A.DAT` (in `4551 - locomotive.ldr`) to 159.97 -223 0.01 | Proposed, not applied until signed off |
-| [4551-1](#4551-1-rear-pantograph-second-jumper-plate) | rear-pantograph-second-jumper-plate | moves `3794A.DAT` (in `4551 - locomotive.ldr`) to 179.97 -223 0.01 | Proposed, not applied until signed off |
+| [4551-1](#4551-1-rear-pantograph-shoe) | rear-pantograph-shoe | moves `2922A.DAT` (in `4551 - locomotive.ldr`) to 199.97 -273 4.01 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [4551-1](#4551-1-rear-pantograph-upper-hinge-plate) | rear-pantograph-upper-hinge-plate | moves `2923.DAT` (in `4551 - locomotive.ldr`) to 169.97 -243 0.01 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [4551-1](#4551-1-rear-pantograph-lower-hinge-plate) | rear-pantograph-lower-hinge-plate | moves `2923.DAT` (in `4551 - locomotive.ldr`) to 169.97 -235 0.01 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [4551-1](#4551-1-rear-pantograph-foot) | rear-pantograph-foot | moves `4531.DAT` (in `4551 - locomotive.ldr`) to 169.97 -239 0.01 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [4551-1](#4551-1-rear-pantograph-first-jumper-plate) | rear-pantograph-first-jumper-plate | moves `3794A.DAT` (in `4551 - locomotive.ldr`) to 159.97 -223 0.01 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [4551-1](#4551-1-rear-pantograph-second-jumper-plate) | rear-pantograph-second-jumper-plate | moves `3794A.DAT` (in `4551 - locomotive.ldr`) to 179.97 -223 0.01 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [4555-1](#4555-1-gantry-wheel-line-230-on-its-pin) | gantry-wheel-line-230-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 788 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-231-on-its-pin) | gantry-wheel-line-231-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to 146 453 812 | Signed off by orchestrator (decision 424), 2026-12-05 |
 | [4555-1](#4555-1-gantry-wheel-line-234-on-its-pin) | gantry-wheel-line-234-on-its-pin | moves `2927.dat` (in `4555 - gantry.ldr`) to -165 453 813 | Signed off by orchestrator (decision 424), 2026-12-05 |
@@ -895,7 +895,7 @@ is read with its part at 20 -238 -100.
 
 ### 4543-1: loader-arm-on-its-hinge
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 The front loader's arm (3314) stands 2.50 LDU off the hinge of the brick it turns in (3317, placed at 76.584 -86 0.09). By the shapes: the 3317's hinge is drawn round y 9 (its '20 9 0 ... 2-4edge.dat' and its three mirrors, radius 5), which is 76.584 -77 0.09 in the tractor; the arm turns about its own origin, which the file puts at 77.3053 -79.3922 -0.11, so 0.72 forward and 2.39 above it. Booklet page 7 (https://lego.brickinstructions.com/instructions/04000/4543/007.jpg), step 14, snaps the arm on this hinge.
 
@@ -951,7 +951,7 @@ is read with its part at 160 -99 0.1.
 
 ### 4551-1: rear-pantograph-shoe
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 The rear pantograph of '4551 - locomotive.ldr' stands 4 LDU too high. Its front twin is built of the same parts and shows where it belongs: the front's shoe 2922a, hinge plates 2923 (two), plate 4531 and jumper plates 3794a stand at y -273, -243 and -235, -239 and -223, the rear's at -277, -247 and -239, -243 and -227, each 4 higher, while both stand on a plate 3032 at the same height, y -215. A plate is 8 high, so a jumper plate on the 3032 stands at -223, as the rear's third one (at x 199.97) does. As filed the rear's jumper plates hang 4 LDU clear of the 3032's top. Booklet page 11 (https://lego.brickinstructions.com/instructions/04000/4551/011.jpg), step 5, builds the two alike ('2x') and sets each on the roof.
 
@@ -965,7 +965,7 @@ is read with its part at 199.97 -273 4.01.
 
 ### 4551-1: rear-pantograph-upper-hinge-plate
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
 
@@ -979,7 +979,7 @@ is read with its part at 169.97 -243 0.01.
 
 ### 4551-1: rear-pantograph-lower-hinge-plate
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
 
@@ -993,7 +993,7 @@ is read with its part at 169.97 -235 0.01.
 
 ### 4551-1: rear-pantograph-foot
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
 
@@ -1007,7 +1007,7 @@ is read with its part at 169.97 -239 0.01.
 
 ### 4551-1: rear-pantograph-first-jumper-plate
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
 
@@ -1021,7 +1021,7 @@ is read with its part at 159.97 -223 0.01.
 
 ### 4551-1: rear-pantograph-second-jumper-plate
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-22.
 
 See rear-pantograph-shoe: 4 LDU down, as its front twin stands.
 
