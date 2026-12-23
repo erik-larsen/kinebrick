@@ -96,12 +96,12 @@
           "function-selector: 4 functions"
         ],
         "source": "book 1 steps 62-125 (the gearbox; the insets at steps 104, 110 and 120 show the orange shift parts) and step 198 (the app's gearbox test); that one motor shifts and the other powers comes from reviews of the set (Brickset, The Brothers Brick); which motor is which is inferred from the model",
-        "control": "p3167 3706",
+        "control": "p3168 32073",
         "moves": [
           "p3297 18947",
           "p3326 18947"
         ],
-        "note": "The control is the axle in the L motor p2871 22169 (left of the pair, green-marked in the book). Unsure which motor shifts: the model's gears make the other one (p3018 22169) the drive into both shift shafts, but the orange rotary catch (p3295 35188) sits on that other motor's shaft line. Unsure how the selector moves the driving rings."
+        "note": "The control is the axle in the L motor p3018 22169 (marked blue in the book), which carries the orange rotary catch p3295 35188 (book 1 steps 116-120, pages 114-118, with the file's gear and bush put back by the errata). The other L motor, p2871 22169 (marked green), turns the shaft with the driving rings."
       },
       {
         "does": "With the gearbox set to the ripper, the function L motor raises and lowers the ripper at the back: its drive runs across the gearbox in a row of 16 tooth gears to 20 tooth gears at both sides, back to two linear actuators that push the ripper's arms.",
@@ -111,17 +111,19 @@
           "linear-actuator: ripper"
         ],
         "source": "book 1 page 15 (arrow at the ripper); steps 208-232 (the ripper fitted); the gear train is inferred from the model",
-        "control": "p3168 32073",
+        "control": "p3167 3706",
         "moves": [
           "p3399 62274c01 against p3398 42131 - u9559c01",
           "p3408 62274c01 against p3407 42131 - u9559c01",
-          "p5917 32524"
+          "p5917 32524",
+          "p3618 41239",
+          "p3619 41239"
         ],
         "stays": [
           "p6010 62274c01 against p6009 42131 - u9559c01",
           "p4122 62274c01 against p4121 42131 - u9559c01"
         ],
-        "note": "The control is the axle in the function L motor p3018 22169 (blue-marked in the book); the selector must first be set to the ripper, which the app does. Unsure which gearbox position is which function."
+        "note": "The control is the axle in the function L motor p2871 22169 (marked green in the book). As the file is built, the selector stands at the ripper. p3618 and p3619 are the ripper's two upper links: it hangs on four hinges, and the links turn on their friction pins."
       },
       {
         "does": "With the gearbox set to blade lift, the function L motor raises and lowers the blade: a shaft runs forward from the gearbox through universal joints and up to a cross shaft at the front, which drives the two linear actuators standing on turntables either side of the radiator; they lift the blade on its push arms.",
@@ -172,7 +174,13 @@
           "crank-and-link: ladder"
         ],
         "source": "book 1 page 15 (arrow at the ladder); book 2 steps 878-887 (the ladder fitted); the drive is inferred from the model (p3420 27938, p4867 42131 - 18575, p5038 94925)",
-        "control": "p3168 32073",
+        "first": [
+          {
+            "control": "p3168 32073",
+            "by": -1.57
+          }
+        ],
+        "control": "p3167 3706",
         "moves": [
           "p5717 42131 - 71710",
           "p5746 6536"
@@ -181,7 +189,7 @@
           "p6208 32525",
           "p4122 62274c01 against p4121 42131 - u9559c01"
         ],
-        "note": "The selector must first be set to the ladder. The worm holds the ladder where it stops."
+        "note": "The control is the axle in the function L motor p2871 22169; the first step turns the selector's shaft a quarter turn, to the ladder. The worm holds the ladder where it stops."
       },
       {
         "does": "The red lever in the engine compartment switches the Control+ hub on: pressing it pushes a pin onto the hub's button.",
