@@ -4,7 +4,7 @@ A pinion slides a toothed rack across, and the rack pushes the steering arms. (S
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The steering wheel steers the back wheels: its upright axle turns a crown gear, which drives a 24-tooth gear on a lengthwise axle, whose 8-tooth gear at the back slides the steering rack between the two wheel turntables.
 
-Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 71 works, 4 partly, 1 no.
+Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 72 works, 3 partly, 1 no.
 
 ## By decade
 
@@ -275,7 +275,7 @@ Each detail by the set it first appears in.
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
-- The small handwheel at the very back of the chassis steers all four wheels: a shaft along the chassis turns a pinion on the rear steering rack and, through idler gears, one on the front rack, so the front and rear wheels steer opposite ways. (partly)
+- The small handwheel at the very back of the chassis steers all four wheels: a shaft along the chassis turns a pinion on the rear steering rack and, through idler gears, one on the front rack, so the front and rear wheels steer opposite ways. (works)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 

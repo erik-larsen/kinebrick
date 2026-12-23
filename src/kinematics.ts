@@ -6552,8 +6552,11 @@ export class Kinematics {
     let turned = this.turnJointGivingWay(joint, angle, asked, maxStep);
     const way = Math.sign(angle);
     const drag = this.drag;
+    // How many ways everything can move where the turn ended.
+    const ways = () => this.freeMotionsApart().reduce((sum, motions) => sum + motions.length, 0);
     for (const cut of LOCKED_CUTS) {
-      if (refused || drag.locked.has(way) || Math.abs(turned - angle) <= 1e-12 || way * (angle - turned) <= 0) return turned;
+      // Only a drag's turn, as for play (see jointMotion).
+      if (refused || drag.turning?.joint !== joint || drag.locked.has(way) || Math.abs(turned - angle) <= 1e-12 || way * (angle - turned) <= 0) return turned;
       const was = drag.cut;
       if (cut <= (was ?? RANK_TOLERANCE)) continue;
       const state = this.stepState();
@@ -6565,12 +6568,20 @@ export class Kinematics {
         this.aheadKept = null;
         this.deadPoint = null;
       };
+      const free = ways();
       recut(cut);
+      // Where the coarser cut finds no way to move that the finer doesn't, the turn would end the same.
+      if (ways() === free) {
+        recut(was);
+        this.restoreStepState(state);
+        continue;
+      }
       const more = this.turnJointGivingWay(joint, angle - turned, asked, maxStep);
       if (way * more > 1e-9 && this.loopOpening().most <= DEAD_POINT_GAP) turned += more;
       else {
-        this.restoreStepState(state);
+        // The cut first: it clears what was found, and the dead point the turn ended at is put back.
         recut(was);
+        this.restoreStepState(state);
       }
     }
     if (!refused && way * (angle - turned) > 1e-12) drag.locked.add(way);
