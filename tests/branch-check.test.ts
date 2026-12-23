@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { againstStored, apart, changedSets, detailTable, largestGap, shareOut } from '../scripts/branch-check.ts';
+import { againstStored, apart, changedSets, detailTable, differences, figureList, largestGap, shareOut } from '../scripts/branch-check.ts';
 
 describe('shareOut, the sets split over machines', () => {
   it('gives each share about the same work, every set in one share', () => {
@@ -94,6 +94,30 @@ describe('detailTable, the functions with the same result and other details', ()
 
   it('counts those past the most it names', () => {
     expect(detailTable(details, 1).split('\n').slice(2)).toEqual(['| 42076-1 | 2 | 12 | yes |', '', 'And 3 more.']);
+  });
+});
+
+describe('differences, all that differs between two records of a function', () => {
+  it('names each figure, however small, with its place, before and after', () => {
+    expect(differences({ result: 'works', turned: [[1.5, -1.5]], seconds: 3 }, { result: 'works', turned: [[1.49, -1.5]], seconds: 9 })).toEqual(['turned.0.0 1.5 -> 1.49']);
+  });
+
+  it('names words and entries that only one has', () => {
+    expect(differences({ result: 'works', still: ['p1'] }, { result: 'partly' })).toEqual(['result "works" -> "partly"', 'still ["p1"] -> not there']);
+    expect(differences(undefined, { result: 'works' })).toEqual(['not there -> {"result":"works"}']);
+  });
+
+  it('names the stops by their control and way', () => {
+    expect(differences({ collisionStops: [[0, 1, 38, 2374, 0.7, 0.7]] }, { collisionStops: [[0, 1, 38, 2374, 0.71, 0.7]] })).toEqual(['collisionStops.control 0, way 1.at 0.7 -> 0.71']);
+  });
+
+  it('finds nothing where apart finds nothing', () => {
+    const record = { collisionStops: [[0, 1, 24, 28, 0.47, 0.47]], shiftPressed: [3792], cause: null };
+    expect(differences(record, structuredClone(record))).toEqual([]);
+  });
+
+  it('are listed one line for each function', () => {
+    expect(figureList([{ set: '8416-1', number: 3, gap: 0.010000000000000009, differences: ['back 1 -> 0.99', 'cause "a" -> "b"'] }])).toBe('set\tfunction\tlargest difference\twhat differs, before -> after\n8416-1\t3\t0.01\tback 1 -> 0.99; cause "a" -> "b"\n');
   });
 });
 
