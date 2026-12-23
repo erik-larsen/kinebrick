@@ -12,15 +12,16 @@
 //       Compares the record that the branch stores for each of these sets with the one just made, in
 //       the folder, and prints as Markdown where they differ. Fails if a function's result differs,
 //       or if a set's record was not made.
-//   npx tsx scripts/branch-check.ts compare <commit>
+//   npx tsx scripts/branch-check.ts compare <commit> [file]
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
 //       Markdown, how many are the same to the last digit, each one whose result differs, and each
 //       one that has the same result with other details, the largest difference first (at most 40). It
 //       names each model that stands on the ground otherwise than it did (see standing.ts), too.
 //       It judges nothing: npm run ratchet says what got worse.
+//       With a file named, writes every difference there, however small (see figureList), and names it.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { keptFileName } from '../src/collisions.ts';
@@ -100,6 +101,36 @@ export function largestGap(a: unknown, b: unknown): number {
     if (key in y && !OF_THE_RUN.includes(key)) most = Math.max(most, largestGap(comparable(key, x[key]), comparable(key, y[key])));
   }
   return most;
+}
+
+// What differs between two records of a function, each with its place in the record, before and after:
+// "turned.0.1 1.5 -> 1.49" (a list's entries count from 0). An entry that only one has is shown whole.
+export function differences(was: unknown, is: unknown, place = ''): string[] {
+  if (was === is) return [];
+  if (typeof was !== 'object' || typeof is !== 'object' || was === null || is === null) {
+    const shown = (value: unknown) => (value === undefined ? 'not there' : JSON.stringify(value));
+    return [`${place} ${shown(was)} -> ${shown(is)}`.trim()];
+  }
+  const [x, y] = [was as Record<string, unknown>, is as Record<string, unknown>];
+  const found: string[] = [];
+  for (const key of new Set([...Object.keys(x), ...Object.keys(y)])) {
+    if (!OF_THE_RUN.includes(key)) found.push(...differences(comparable(key, x[key]), comparable(key, y[key]), place ? `${place}.${key}` : key));
+  }
+  return found;
+}
+
+// The list of all functions whose record differs, for the file kept with the run: one line for each,
+// its set, its number, the largest difference between two numbers (1e-12 or so is the solver's own noise)
+// and all that differs, with tabs between. In the order of the sets, not by size, so that the files of
+// two runs can be held against each other line by line (diff).
+export interface Changed {
+  set: string;
+  number: number;
+  gap: number;
+  differences: string[];
+}
+export function figureList(changed: Changed[]): string {
+  return ['set\tfunction\tlargest difference\twhat differs, before -> after', ...changed.map((c) => `${c.set}\t${c.number}\t${Number(c.gap.toPrecision(3))}\t${c.differences.join('; ')}`)].join('\n') + '\n';
 }
 
 // A function with the same result as before but another record.
@@ -231,13 +262,14 @@ function printStored(folder: string, sets: string[]) {
   if (missing.length || results.length) process.exitCode = 1;
 }
 
-function printCompared(commit: string) {
+function printCompared(commit: string, listFile?: string) {
   let same = 0;
   let standSame = 0;
   const unrecorded: string[] = []; // sets whose record there doesn't say how its models stand
   const standings: string[] = [];
   const details: Detail[] = [];
   const others: string[] = [];
+  const changed: Changed[] = [];
   for (const file of setFiles()) {
     const now = JSON.parse(readFileSync(join(SETS_DIR, file), 'utf-8'));
     let was;
@@ -257,6 +289,7 @@ function printCompared(commit: string) {
     }
     for (let i = 0; i < Math.max(is.length, old.length); i++) {
       const far = apart(is[i], old[i]);
+      if (far !== 0) changed.push({ set: now.set, number: i + 1, gap: largestGap(is[i], old[i]), differences: differences(old[i], is[i]) });
       if (is[i]?.result !== old[i]?.result) others.push(`| ${now.set} | ${i + 1} | ${old[i]?.result ?? 'not there'} | ${is[i]?.result ?? 'not there'} |`);
       else if (far === 0) same++;
       else details.push({ set: now.set, number: i + 1, gap: largestGap(is[i], old[i]), more: far === Infinity });
@@ -267,6 +300,10 @@ function printCompared(commit: string) {
   console.log(`\nHow the models stand on the ground: ${standSame} sets as before, ${standings.length} models otherwise${unrecorded.length ? `, and ${unrecorded.length} sets with nothing to compare, as a record of either time doesn't say` : ''}.`);
   if (standings.length) console.log(`\n| Set | Model | Before | Now |\n| --- | --- | --- | --- |\n${standings.join('\n')}`);
   if (details.length) console.log(`\nThe same result with other details:\n\n${detailTable(details, MOST_DETAILS)}`);
+  if (listFile) {
+    writeFileSync(listFile, figureList(changed));
+    console.log(`\nEvery difference, also those not named above, is in the file ${listFile} among this run's downloads: ${changed.length} functions, ${details.length} of them with the same result.`);
+  }
 }
 
 function main() {
@@ -274,9 +311,9 @@ function main() {
   if (what === 'shares' && Number(value) > 0) printShares(Number(value));
   else if (what === 'changed' && value) printChanged(value);
   else if (what === 'stored' && value) printStored(value, rest);
-  else if (what === 'compare' && value) printCompared(value);
+  else if (what === 'compare' && value) printCompared(value, rest[0]);
   else {
-    console.error('Usage: npx tsx scripts/branch-check.ts shares <count> | changed <commit> | stored <folder> [set …] | compare <commit>');
+    console.error('Usage: npx tsx scripts/branch-check.ts shares <count> | changed <commit> | stored <folder> [set …] | compare <commit> [file]');
     process.exit(2);
   }
 }

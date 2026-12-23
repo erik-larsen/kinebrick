@@ -14,8 +14,8 @@
 #   gh workflow run branch-check.yml --ref <branch>
 #
 # What it finds is on the run's summary page: what got worse against preview (npm run ratchet), and
-# every function whose result differs. The records are kept for a week as the run's "records" files;
-# nothing is committed. The frame rates and the viewer sweep aren't here: they need a graphics card.
+# every function whose result differs. The records are kept for a week as the run's "records" files,
+# and every difference from preview, however small, as its "figures" file; nothing is committed. The frame rates and the viewer sweep aren't here: they need a graphics card.
 #
 # On main only the first job runs. It keeps the sets' model files in GitHub's cache, where every
 # branch can read them: a cache made on another branch can be read by that branch alone.
@@ -222,7 +222,7 @@ jobs:
             echo
             npx tsx scripts/branch-check.ts stored records $CHANGED || code=$?
             echo
-            npx tsx scripts/branch-check.ts compare "$base"
+            npx tsx scripts/branch-check.ts compare "$base" figures.tsv
             echo
             echo '```'
             npm run -s ratchet -- "$base" || code=$?
@@ -231,3 +231,9 @@ jobs:
           } > summary.md
           cat summary.md | tee -a "$GITHUB_STEP_SUMMARY"
           exit $code
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: figures
+          path: figures.tsv
+          retention-days: 7
