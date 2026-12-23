@@ -28,9 +28,11 @@ import { bracePins } from './inference/bracePins.ts';
 import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
+import { onePinLinks } from './inference/onePin.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
+import { steeredPins } from './inference/steeredPins.ts';
 import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
 import { onBeams } from './inference/clasps.ts';
@@ -515,6 +517,21 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
       pivots = found.pins;
       freed = new Set([...freed, ...found.pins]);
       mech = found.mech ?? build(new Set());
+    }
+  }
+  // Friction pins that turn, stiffly, though nothing about the pin itself says so: a link's one pin,
+  // where holding it locks a triangle (see onePinLinks), and an upright pin that alone joins two
+  // halves of the model, each standing on wheels (see steeredPins). Both are asked of this same
+  // reading, every such pin held, so what one finds doesn't depend on the other.
+  if (FRICTION_RIGID && !allFree) {
+    const { gears } = mech;
+    const turning = [
+      ...onePinLinks(mech.connections, mech.bodyOf),
+      ...steeredPins(mech.connections, mech.treads, mech.rails ?? [], mech.roles, mech.meshes.map((m) => [gears[m.gearA].part, gears[m.gearB].part])),
+    ];
+    if (turning.length) {
+      freed = new Set([...freed, ...turning]);
+      mech = build(new Set());
     }
   }
   const guide = racksToGuide(mech);
