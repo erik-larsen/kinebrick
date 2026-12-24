@@ -77,6 +77,106 @@
         "date": "2026-12-22",
         "words": "Accepted under decision 424, on my own measure from the file. The main file places the boom's sub-model with a turn written to three decimals, cosine 0.886 and sine 0.464. The foot's hole lies 1,200 LDU along the boom and 40 across from the line's point, so that rounding puts it 0.60 LDU off its pivot at y -459, z 120, and the bevel gear at the shaft's foot does not mesh. With cosine 0.885648 and sine 0.464357 the foot stands on the pivot to 0.001 LDU. That this is what the author's program held: the line's place is 1200.6667 LDU from the pivot, which is the root of 1200 squared plus 40 squared; the two numbers round to exactly those in the file; and the boom tip's own pins in the main file stand at the same angle, 27.668 degrees. The place is kept and the turn is written to six decimals."
       }
+    },
+    {
+      "id": "outrigger-2-left-gear-by-the-beam",
+      "what": "move",
+      "within": {
+        "file": "",
+        "line": "1 1 0 -119 540 -1 0 0 0 0 -1 0 -1 0 42082 - outrigger.ldr"
+      },
+      "file": "42082 - outrigger.ldr",
+      "line": "1 19 -40 57 20 -0.178 0.984 0 0 0 -1 -0.984 -0.178 0 6589.dat",
+      "position": [
+        -40,
+        23,
+        20
+      ],
+      "orientation": [
+        -0.178,
+        -0.984,
+        0,
+        0,
+        0,
+        1,
+        -0.984,
+        0.178,
+        0
+      ],
+      "evidence": "The file places one sub-model, 42082 - outrigger.ldr, at both ends of the chassis, with its two bevel gears on the forks' far side from the cross beam. Book 1 builds the two units differently. The first has its bevel gear on the fork's far side from the beam: step 280, page 139 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=139). The second has its two on the near side, next to the beam: steps 330 and 342, page 170 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=170) and page 176 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=176). The first unit goes on the end with the orange beams (steps 321 and 322, page 163 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=163) and page 165 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=165)), which is the file's z -540 end; the second goes on the end with the green beams (step 371, page 192 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=192), with both units from above on page 193), the file's z 540 end. So only the placement at z 540 is changed. As filed, both units turn their screws the same way about the chassis, and the end at z 540 raises its legs while the other end lowers its own; with the gears on the near side all four legs move together. The gear moves along its axle from one side of the fork to the other (y 57 to 23 in the sub-model, 17 LDU either side of the screw's gear at y 40) and is turned over."
+    },
+    {
+      "id": "outrigger-2-right-gear-by-the-beam",
+      "what": "move",
+      "within": {
+        "file": "",
+        "line": "1 1 0 -119 540 -1 0 0 0 0 -1 0 -1 0 42082 - outrigger.ldr"
+      },
+      "file": "42082 - outrigger.ldr",
+      "line": "1 19 40 57 20 -0.178 -0.984 0 0 0 -1 0.984 -0.178 0 6589.dat",
+      "position": [
+        40,
+        23,
+        20
+      ],
+      "orientation": [
+        -0.178,
+        0.984,
+        0,
+        0,
+        0,
+        1,
+        0.984,
+        0.178,
+        0
+      ],
+      "evidence": "Goes with outrigger-2-left-gear-by-the-beam: the other leg's bevel gear of the same unit, step 342."
+    },
+    {
+      "id": "tail-light-1-one-hole-in",
+      "what": "move",
+      "file": "",
+      "line": "1 36 -180 -219 540 -1 0 0 0 1 0 0 0 -1 42082 - taillight1.ldr",
+      "position": [
+        -180,
+        -219,
+        520
+      ],
+      "orientation": [
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "evidence": "The file has both tail lights one hole (20 LDU) too far out. The picture beside step 651, page 341 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=341), shows the chassis beam with a blue pin in its end hole and the light plugged into holes 2, 3 and 6; step 659, page 344 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=344), adds the other side the same way. In the file that blue pin (6558.dat of 42082 - rear.ldr) stands in the hole at z 560, and the light's end axle is put into the same hole, so that the two overlap by 20 LDU. The head lights at the other end go into holes 2, 3 and 6 as well (step 633, page 334 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=334)), and the file has them at z -520; so the tail lights belong at z 520. As filed the light's corner beam also stands in the way of the outrigger leg beside it: the legs rise for 7.6 rad of their shaft and no further, where with the lights at z 520 they rise for 106 rad, till they are folded in."
+    },
+    {
+      "id": "tail-light-2-one-hole-in",
+      "what": "move",
+      "file": "",
+      "line": "1 36 180 -219 540 -1 0 0 0 1 0 0 0 -1 42082 - taillight2.ldr",
+      "position": [
+        180,
+        -219,
+        520
+      ],
+      "orientation": [
+        -1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        -1
+      ],
+      "evidence": "The file has both tail lights one hole (20 LDU) too far out. The picture beside step 651, page 341 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=341), shows the chassis beam with a blue pin in its end hole and the light plugged into holes 2, 3 and 6; step 659, page 344 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=344), adds the other side the same way. In the file that blue pin (6558.dat of 42082 - rear.ldr) stands in the hole at z 560, and the light's end axle is put into the same hole, so that the two overlap by 20 LDU. The head lights at the other end go into holes 2, 3 and 6 as well (step 633, page 334 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=334)), and the file has them at z -520; so the tail lights belong at z 520. As filed the light's corner beam also stands in the way of the outrigger leg beside it: the legs rise for 7.6 rad of their shaft and no further, where with the lights at z 520 they rise for 106 rad, till they are folded in."
     }
   ]
 }

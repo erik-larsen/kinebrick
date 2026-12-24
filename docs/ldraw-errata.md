@@ -746,6 +746,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [42082-1](#42082-1-luffing-gear-on-the-red-axle) | luffing-gear-on-the-red-axle | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42082-1](#42082-1-boom-foot-on-its-pivot) | boom-foot-on-its-pivot | moves `42082 - boom.ldr` to 0 -980.803 -961.352, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42082-1](#42082-1-outrigger-2-left-gear-by-the-beam) | outrigger-2-left-gear-by-the-beam | moves `6589.dat` (in `42082 - outrigger.ldr` as placed in `the main model` only) to -40 23 20, turned | Proposed, not applied until signed off |
+| [42082-1](#42082-1-outrigger-2-right-gear-by-the-beam) | outrigger-2-right-gear-by-the-beam | moves `6589.dat` (in `42082 - outrigger.ldr` as placed in `the main model` only) to 40 23 20, turned | Proposed, not applied until signed off |
+| [42082-1](#42082-1-tail-light-1-one-hole-in) | tail-light-1-one-hole-in | moves `42082 - taillight1.ldr` to -180 -219 520, turned | Proposed, not applied until signed off |
+| [42082-1](#42082-1-tail-light-2-one-hole-in) | tail-light-2-one-hole-in | moves `42082 - taillight2.ldr` to 180 -219 520, turned | Proposed, not applied until signed off |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42083-1](#42083-1-twelve-tooth-gear-beside-the-blue-gear) | twelve-tooth-gear-beside-the-blue-gear | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-18 |
@@ -4868,6 +4872,78 @@ In the main model, the line
 ```
 
 is read with its part at 0 -980.803 -961.352, turned to 1 0 0 0 0.885648 0.464357 0 -0.464357 0.885648.
+
+### 42082-1: outrigger-2-left-gear-by-the-beam
+
+Proposed, not applied until signed off.
+
+The file places one sub-model, 42082 - outrigger.ldr, at both ends of the chassis, with its two bevel gears on the forks' far side from the cross beam. Book 1 builds the two units differently. The first has its bevel gear on the fork's far side from the beam: step 280, page 139 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=139). The second has its two on the near side, next to the beam: steps 330 and 342, page 170 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=170) and page 176 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=176). The first unit goes on the end with the orange beams (steps 321 and 322, page 163 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=163) and page 165 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=165)), which is the file's z -540 end; the second goes on the end with the green beams (step 371, page 192 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=192), with both units from above on page 193), the file's z 540 end. So only the placement at z 540 is changed. As filed, both units turn their screws the same way about the chassis, and the end at z 540 raises its legs while the other end lowers its own; with the gears on the near side all four legs move together. The gear moves along its axle from one side of the fork to the other (y 57 to 23 in the sub-model, 17 LDU either side of the screw's gear at y 40) and is turned over.
+
+Only where the main model places `42082 - outrigger.ldr` by the line
+
+```
+1 1 0 -119 540 -1 0 0 0 0 -1 0 -1 0 42082 - outrigger.ldr
+```
+
+which is pointed at a copy of the submodel with the change; its other uses are as the file has them.
+
+In `42082 - outrigger.ldr`, the line
+
+```
+1 19 -40 57 20 -0.178 0.984 0 0 0 -1 -0.984 -0.178 0 6589.dat
+```
+
+is read with its part at -40 23 20, turned to -0.178 -0.984 0 0 0 1 -0.984 0.178 0.
+
+### 42082-1: outrigger-2-right-gear-by-the-beam
+
+Proposed, not applied until signed off.
+
+Goes with outrigger-2-left-gear-by-the-beam: the other leg's bevel gear of the same unit, step 342.
+
+Only where the main model places `42082 - outrigger.ldr` by the line
+
+```
+1 1 0 -119 540 -1 0 0 0 0 -1 0 -1 0 42082 - outrigger.ldr
+```
+
+which is pointed at a copy of the submodel with the change; its other uses are as the file has them.
+
+In `42082 - outrigger.ldr`, the line
+
+```
+1 19 40 57 20 -0.178 -0.984 0 0 0 -1 0.984 -0.178 0 6589.dat
+```
+
+is read with its part at 40 23 20, turned to -0.178 0.984 0 0 0 1 0.984 0.178 0.
+
+### 42082-1: tail-light-1-one-hole-in
+
+Proposed, not applied until signed off.
+
+The file has both tail lights one hole (20 LDU) too far out. The picture beside step 651, page 341 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=341), shows the chassis beam with a blue pin in its end hole and the light plugged into holes 2, 3 and 6; step 659, page 344 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=344), adds the other side the same way. In the file that blue pin (6558.dat of 42082 - rear.ldr) stands in the hole at z 560, and the light's end axle is put into the same hole, so that the two overlap by 20 LDU. The head lights at the other end go into holes 2, 3 and 6 as well (step 633, page 334 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=334)), and the file has them at z -520; so the tail lights belong at z 520. As filed the light's corner beam also stands in the way of the outrigger leg beside it: the legs rise for 7.6 rad of their shaft and no further, where with the lights at z 520 they rise for 106 rad, till they are folded in.
+
+In the main model, the line
+
+```
+1 36 -180 -219 540 -1 0 0 0 1 0 0 0 -1 42082 - taillight1.ldr
+```
+
+is read with its part at -180 -219 520, turned to -1 0 0 0 1 0 0 0 -1.
+
+### 42082-1: tail-light-2-one-hole-in
+
+Proposed, not applied until signed off.
+
+The file has both tail lights one hole (20 LDU) too far out. The picture beside step 651, page 341 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=341), shows the chassis beam with a blue pin in its end hole and the light plugged into holes 2, 3 and 6; step 659, page 344 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=344), adds the other side the same way. In the file that blue pin (6558.dat of 42082 - rear.ldr) stands in the hole at z 560, and the light's end axle is put into the same hole, so that the two overlap by 20 LDU. The head lights at the other end go into holes 2, 3 and 6 as well (step 633, page 334 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=334)), and the file has them at z -520; so the tail lights belong at z 520. As filed the light's corner beam also stands in the way of the outrigger leg beside it: the legs rise for 7.6 rad of their shaft and no further, where with the lights at z 520 they rise for 106 rad, till they are folded in.
+
+In the main model, the line
+
+```
+1 36 180 -219 540 -1 0 0 0 1 0 0 0 -1 42082 - taillight2.ldr
+```
+
+is read with its part at 180 -219 520, turned to -1 0 0 0 1 0 0 0 -1.
 
 ### 42083-1: speed-key-in-its-hole
 
