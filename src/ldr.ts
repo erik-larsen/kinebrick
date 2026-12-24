@@ -41,6 +41,7 @@ export interface PlacedPath {
   halfWidth?: number; // a track placed by hand: how far each side of its middle its links reach along their pins, in LDU (see BY_HAND_LINKS)
   ends?: [Vector3, Vector3]; // a chain placed by hand that doesn't close up: its last link's pin and its first link's end, either side of the gap
   radius?: number; // a rope LDCad draws with round segments: their radius, in LDU (see pathOf)
+  rope?: boolean; // its submodel's keywords call it a rope (see pathOf)
 }
 
 export interface PathPoint {
@@ -81,7 +82,11 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
     const e = segment.trim().split(/\s+/).slice(5, 14).map(Number);
     radius = Math.min(Math.hypot(e[0], e[3], e[6]), Math.hypot(e[2], e[5], e[8]));
   }
-  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}) };
+  // LDCad's own rope template says "0 !KEYWORDS flexible, string, rope". The 8110's winch rope is skinned
+  // with a plain cylinder (4-4cyli.dat), which says nothing by its name: others draw rubber bands with it
+  // (the 8002, the 8844) and a cable (the 8245).
+  const rope = lines.some((line) => /^\s*0\s+!KEYWORDS\b.*\brope\b/i.test(line));
+  return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}), ...(rope ? { rope } : {}) };
 }
 
 // The paths LSynth drew: runs of its segments, one after another in a submodel (a crane's rope,

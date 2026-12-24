@@ -13,6 +13,7 @@ import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath }
 import { collisionKey, keptFileName, keptTouching, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
 import { partShapes } from './part-shapes.ts';
 import { inferMechanism } from '../src/mechanism.ts';
+import { isRope } from '../src/inference/ropes.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
 import type { Mechanism } from '../src/mechanism.ts';
 import { Box3, Vector3 } from 'three';
@@ -107,7 +108,7 @@ export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shap
 // either end (see findStrings). Read only then, if the kept file answers the rest.
 export async function touchingFor(file: string, parts: PlacedPart[], shapes: () => Promise<PartMesh[][]>, paths?: PlacedPath[]): Promise<Touching> {
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
-  const ropy = (paths ?? []).some((p) => !p.looped && roles[p.skin.replace(/^.* - /, '').toLowerCase()] === 'rope');
+  const ropy = (paths ?? []).some((p) => !p.looped && isRope(p, roles));
   const kept = `data/collisions/${keptFileName(file)}.json`;
   if (process.env.KINEBRICK_KEPT_TOUCHES !== '0' && existsSync(kept) && existsSync('data/collisions/library.json')) {
     const { key, near } = JSON.parse(readFileSync(kept, 'utf-8'));
