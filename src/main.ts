@@ -2462,7 +2462,7 @@ async function start() {
     const tip = () => controls[inTurn.place() - 1].ref;
     const work = (c: RowControl): string | null => {
       rowRpm(c.part, c.way, c.rpm);
-      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done }, c.piece);
+      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
     };
     const done = () => {
       if (playing !== inTurn) return;
@@ -2538,12 +2538,12 @@ async function start() {
           // them, and the steering stays as set.
           // (The list's own together rows only, as the check: not a free-wheels row's wheels.)
           const drive = !row.air && row.together ? driveOf(kin, row.together.map(bodyAt)) : null;
-          if (drive) return interaction.startMotor(mech.bodies[drive.body].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(drive.rate), [], false, row.endless === true, undefined, row.piece);
+          if (drive) return interaction.startMotor(mech.bodies[drive.body].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(drive.rate), [], false, row.endless === true);
           // A spring row (see PanelRow.spring): its controls pushed and let go in turn, the springs
           // bringing them back; only with the Springs option.
           if (row.spring) return settings.springs ? interaction.startSpring([row.control, ...row.others.map((ref) => Number(/^p(\d+)/.exec(String(ref))?.[1]))].filter((p) => Number.isInteger(p)), row.moves.map(([part]) => part)) : 'The springs are off: tick Springs in the options to play this row';
           if (row.controls) return playInTurn(row, row.controls, together.length > 1 ? together : [], tell, next);
-          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true, undefined, row.piece);
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
         };
@@ -2613,10 +2613,9 @@ async function start() {
     meshAfresh();
   }
   if (AUTOSPIN && AUTOSPIN.part < startParts.length) {
-    // At its row's speed, as the one who shared the address saw it, and in the row's pieces.
-    const row = AUTOSPIN.rpm ? mechanisms?.rows.find((r) => r.control === AUTOSPIN.part) : undefined;
+    // At its row's speed, as the one who shared the address saw it.
     if (AUTOSPIN.rpm && !rpmChosen) showRpm(Math.min(MAX_RPM, Math.max(1, AUTOSPIN.rpm)));
-    interaction.startMotor(AUTOSPIN.part, startCamera.position, AUTOSPIN.clockwise, undefined, false, undefined, [], false, undefined, undefined, row?.piece);
+    interaction.startMotor(AUTOSPIN.part, startCamera.position, AUTOSPIN.clockwise);
     if (AUTOSPIN.paused && interaction.motorRunning()) interaction.pauseMotor(true);
   }
   unfreezeButton = gui.add({ unfreezeAll }, 'unfreezeAll').name('Unfreeze all');
