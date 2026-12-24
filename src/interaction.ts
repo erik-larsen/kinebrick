@@ -47,7 +47,7 @@ import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from '
 import { Mechanism, motorRunPart } from './mechanism.ts';
 import { rollsAlong, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
-import { runSteps, turnInPieces } from './pieces.ts';
+import { runSteps, turnFar } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
 import { legOver, newRound, room, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
@@ -248,6 +248,7 @@ export interface InteractionSetup {
   ldrawSpace: Object3D; // the group in LDraw coordinates
   model: Object3D;
   partNames: string[];
+  places?: () => Matrix4[]; // where each part now stands (see turnFar in pieces.ts)
   mech: Mechanism;
   kin: Kinematics;
   appearance: Appearance;
@@ -1797,7 +1798,7 @@ export function setUpInteraction(s: InteractionSetup) {
     };
     let turned: number;
     try {
-      turned = yield* turnInPieces(s.kin, link.joint, way * angle, allowed, slice);
+      turned = yield* turnFar(s.kin, link.joint, way * angle, allowed, slice, s.places);
     } finally {
       s.kin.letGoAfterDrag();
     }

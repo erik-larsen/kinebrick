@@ -1810,6 +1810,7 @@ async function start() {
     ldrawSpace,
     model,
     partNames: startParts.map((p) => p.name),
+    places: partMatrices,
     mech,
     kin,
     appearance,

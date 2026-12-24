@@ -961,6 +961,8 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 
 **In pieces.** A step tests for a collision only where it ends, so a part that has an end to meet turns at most 6 degrees at a time. On a row geared far down a piece may turn up to 45, by how far its listed parts move, but only over ground the motor has already turned over in this run, or where the check found no end (`pieceTurn` in `src/interaction.ts`).
 
+**A first step** (what a row of the Mechanisms card, the check and the sweep set before the function) turns in steps of 2 degrees, as a drag does. One of over 2 radians on a control geared far down goes in steps of up to 45 degrees, as far as takes no part of the model over 2 LDU, and its last 6 degrees in small ones (`turnFar` in `src/pieces.ts`): the 42082's legs rise in 106 radians of one shaft. The check, the sweep and the page take the same steps, so a row starts from the place that the check proved.
+
 **Which way.**
 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).
