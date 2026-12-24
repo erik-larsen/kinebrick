@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | engines | 1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter) | 1 |
 | light | 1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1) | 1 |
-| pulley | 1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1) | 1 |
+| pulley | 1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck) | 1 |
 | saw blade | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 2 |
 | tail rotor | 1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp) | 1 |
 | shell | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
@@ -137,7 +137,7 @@ Each detail by the set it first appears in.
 
 - Pushed along, the four wheels roll freely; the right rear wheel turns on its own half-shaft, free of the engine. (works)
 
-**1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
+**1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck)**
 
 - The front wheels roll freely on their stub axles. (works)
 - *pulley:* The grey pulley wheel on the side of the engine turns freely on its pin. (works)

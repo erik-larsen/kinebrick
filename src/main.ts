@@ -1704,7 +1704,7 @@ async function start() {
   const rowsAt = cardRows.length ? new RowsAt(cardRows) : null;
   const mechanismsCard = cardRows.length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
-  let showMechanisms = () => {};
+  let showMechanisms = (_reset?: boolean) => {}; // `reset`: a row that waits to start is let go (see mechanismsPanel)
   let cardMoved = () => {}; // notes what a row of several controls has moved (see playInTurn)
   let playing: InTurn | null = null; // the row of several controls playing, if one is
   let undoCardSettings = () => {}; // puts back what the Mechanisms card set (see cardSet), at Reset
@@ -2068,6 +2068,7 @@ async function start() {
   // grid back where they started.
   const reset = () => {
     resetModel();
+    showMechanisms(true);
     camera.position.copy(startCamera.position);
     controls.target.copy(startCamera.target);
     controls.update();
