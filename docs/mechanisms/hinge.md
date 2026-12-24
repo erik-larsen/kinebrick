@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 91 works, 18 partly, 9 no, 6 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 92 works, 17 partly, 9 no, 6 skipped, 4 not checked.
 
 ## By decade
 
@@ -195,7 +195,7 @@ Each detail by the set it first appears in.
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
-- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (works)
+- *bonnet:* The bonnet, with the grille and front wings, tilts forward to show the engine. (partly)
 - *wheel-lift arm:* The wheel-lift arm hinges at the back of the deck, so it swings up and down as the cylinder works it, carrying the grey wheel forks. (works)
 - *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 - *locker doors:* The two side lockers behind the cab open: each door panel swings up on two clip hinges. (works)
@@ -390,7 +390,7 @@ Each detail by the set it first appears in.
 
 **2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1)**
 
-- *ladder:* The access ladder at the back left of the superstructure swings up out of the way and down to the ground. (partly)
+- *ladder:* The access ladder at the back left of the superstructure swings up out of the way and down to the ground. (works)
 
 **2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1)**
 
@@ -438,7 +438,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (partly)
+- *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (works)
 - *hood:* The front hood lifts, showing the luggage space and the set's bag. (works)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**

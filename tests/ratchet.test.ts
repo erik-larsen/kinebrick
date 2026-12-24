@@ -1,7 +1,7 @@
 // What npm run ratchet counts as worse where a function keeps its result (see lost in
 // scripts/ratchet.ts).
 import { describe, expect, it } from 'vitest';
-import { type Checked, homeByKeptPoses, lost, notBackOwn } from '../scripts/ratchet.ts';
+import { type Checked, homeByKeptPoses, lost, notBackOwn, tornHome } from '../scripts/ratchet.ts';
 
 // The 8466 4x4 Off-Roader's function 3, pushed along the ground, as its records had it on 22 December
 // 2026: before, and with the car tipped onto its two front wheels. The rear wheel p655 stopped.
@@ -55,4 +55,10 @@ describe('a way back through kept poses', () => {
   it('is told from one that comes home by itself', () => {
     expect([alone, kept, cured].map(homeByKeptPoses)).toEqual([false, true, false]);
   });
+});
+
+// The 42124's arm p983 dragged back: its springs came home while its loops stood 230 LDU open.
+it("counts the ways whose loops open as the springs go home, not those that weren't measured", () => {
+  expect(tornHome({ result: 'works', homeOpen: [[230, 0.01], [null, 0.06]] })).toBe(2);
+  expect(tornHome({ result: 'works' })).toBe(0);
 });

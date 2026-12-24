@@ -505,6 +505,7 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorDirection = 1;
   let motorReversed = false; // whether it's been reversed since it started (a third Ctrl-click stops it)
   let motorMoved = false; // whether it's turned at all since it started or last turned back
+  let motorTriedBack = false; // it has turned back since it last moved, or since it started: it is stuck both ways, not one (see runMotorFrame)
   let motorInPieces = false; // within a frame taken in pieces (see runMotor): the poses are shown once, after the last
   let motorWhole = false; // it takes its frames whole, not in pieces: nothing gives it an end, and it has met none in this run (see MOTOR_PIECE)
   // Where the motor's last frame that turned all it was asked began, and the kinematics it was in:
@@ -1485,9 +1486,13 @@ export function setUpInteraction(s: InteractionSetup) {
       });
       return "Finding the pins that hold the motor's output…";
     }
-    motorDirection = way ?? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1);
+    // `way` is the joint's own sense, as the check records it; the motor's direction is the part's about
+    // its joint, the other way round where the part is the joint's first body (see runMotorFrame). Taken as
+    // the part's, it started four bonnets and lids into the stop they stand at (the 42056's p2132).
+    motorDirection = way === undefined ? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1) : way * (s.mech.joints[link.joint].bodyB === body ? 1 : -1);
     motorReversed = false;
     motorMoved = false;
+    motorTriedBack = false;
     motorGoodStart = null; // (a start kept from the motor before: another run's)
     // `endless`: what the card's row says (see PanelRow.endless); by hand, the body's own parts say.
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
@@ -1945,7 +1950,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorStepTime = costWith(motorStepTime, turned, turning);
     // It met something, or came to an end: from here on its frames are taken in pieces.
     if (blocked || Math.abs(turned - angle) > 1e-9) motorWhole = false;
-    if (Math.abs(turned) > 1e-9) motorMoved = true;
+    if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack] = [true, false];
     // A linkage's dead point can leave the motor on a pose where the solver finds no motion either
     // way: a frame that closes on it by halves (see Kinematics.turnJoint) can stop on the dead point
     // itself, and a frame that turns all it was asked can end a hair past it. The 851's three-point
@@ -1992,10 +1997,16 @@ export function setUpInteraction(s: InteractionSetup) {
         if (!motorInPieces) s.onMoved();
         return false;
       }
-      if (atEnd && motorMoved) {
+      // One that starts at an end, turning on into it, has tried one way only: it turns back too, once, as
+      // a pushed part does (see runPush). The 42043's motor, left at its end by row 3, stopped at once when
+      // row 1 played, saying "both ways", where the other way was free (gate 758).
+      if (atEnd && (motorMoved || !motorTriedBack)) {
         endSlip();
+        // What it held on its way into that end is no hold for the way back: chosen afresh.
+        if (!motorMoved) motorHeldIn = null;
         motorDirection = -motorDirection;
         motorMoved = false;
+        motorTriedBack = true;
         s.onMotorChanged();
       } else {
         // Stuck both ways, or it can't turn at all. If that's because its tyres would have to

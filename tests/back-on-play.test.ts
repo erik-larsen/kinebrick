@@ -44,3 +44,32 @@ it.skipIf(!existsSync(model))("the 42122's steering knob, turned back, takes the
   expect(Math.abs(kin.revoluteTurn(link) - rolled)).toBeLessThan(0.1);
   kin.letGoAfterDrag();
 }, 120_000);
+
+// Part of the way between two kept poses the loops may stand open: the 8865 Test Car's arm p37, turned back by
+// steps that fall between them, had its loops 1.8 LDU open, and p912 1.1. They are closed there. The 42037 Formula
+// Off-Roader's p0 stands a hair past a slide's end once closed: it goes to the pose before, and isn't stopped.
+const testCar = 'models/8865-Test Car.mpd';
+const offRoader = 'omr/42037-1 Formula Off-Roader.mpd';
+it.skipIf(!existsSync(testCar) || !existsSync(offRoader)).each([
+  [testCar, 37],
+  [testCar, 912],
+  [offRoader, 0],
+])('%s: the arm p%d, turned back between its kept poses, keeps its loops closed', async (file, part) => {
+  const { mech, kin: loaded } = await loadModel(file, true);
+  const kin = new Kinematics(mech, { lifted: false });
+  kin.scrub = loaded.scrub;
+  const body = mech.bodyOf[part];
+  const { joint } = kin.parentLink(body)!;
+  const allowed = () => kin.atLimit() === null;
+  const at = kin.revoluteTurn(joint);
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  for (let n = 0; n < 5; n++) expect(kin.turnJoint(joint, 0.02, allowed)).toBeCloseTo(0.02, 6);
+  let out = 0.1;
+  for (let n = 0; n < 12 && out > 1e-9; n++) {
+    const went = kin.turnJoint(joint, -Math.min(0.013, out), allowed);
+    expect(went).not.toBe(0);
+    out += went;
+    expect(kin.loopOpening().most).toBeLessThan(0.05);
+  }
+  expect(kin.revoluteTurn(joint)).toBeCloseTo(at, 6);
+}, 60_000);

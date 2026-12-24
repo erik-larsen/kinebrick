@@ -222,10 +222,10 @@
     ]
   },
   "generated": {
-    "commit": "5724b0e51",
+    "commit": "dfa6d025f",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 62,
+    "date": "2026-12-24",
+    "seconds": 76,
     "counts": {
       "works": 7,
       "not checked": 1,
@@ -246,13 +246,6 @@
       "p881 32555",
       "p1050 32298",
       "p1068 32298",
-      "p1075 32073",
-      "p1076 6632",
-      "p1077 6632",
-      "p1078 32062",
-      "p1079 6536",
-      "p1080 6628",
-      "p1092 3713",
       "p1148 3749"
     ],
     "standing": [
@@ -278,7 +271,8 @@
         "steering-axle-turned",
         "steering-joint-turned",
         "front-hub-right-turned",
-        "gearbox-joiners-inside-two-rings"
+        "gearbox-joiners-inside-two-rings",
+        "rear-cross-block-on-its-side"
       ],
       "refused": []
     },
@@ -314,11 +308,11 @@
               0.00754
             ],
             "p1046 32495": [
-              1.07e-7,
-              0.00000177
+              1.95e-7,
+              0.00000176
             ],
             "p1064 32495": [
-              2.83e-7,
+              1.95e-7,
               0.00000172
             ]
           }
@@ -376,7 +370,7 @@
             0.95
           ]
         ],
-        "seconds": 10
+        "seconds": 13
       },
       {
         "result": "works",
@@ -444,7 +438,7 @@
             ]
           ]
         ],
-        "seconds": 12.9
+        "seconds": 14.3
       },
       {
         "result": "works",
@@ -523,7 +517,7 @@
             ]
           ]
         ],
-        "seconds": 10.9
+        "seconds": 11.5
       },
       {
         "result": "not checked",
@@ -615,8 +609,8 @@
               0.232
             ],
             "p1017 6573": [
-              2.81e-8,
-              5.33e-13
+              0,
+              5.98e-13
             ],
             "p655 22969": [
               0,
@@ -653,7 +647,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -711,196 +705,257 @@
       },
       {
         "result": "partly",
-        "turned": [
-          [
-            0.33,
-            -0.33
-          ],
-          [
-            0.33,
-            -0.32
-          ],
-          [
-            0.09,
-            -0.05
-          ],
-          [
-            0.1,
-            -0.1
-          ]
-        ],
-        "rates": [
-          {},
-          {},
-          {},
-          {}
-        ],
-        "back": [
-          [
+        "hold": {
+          "reason": "An early stop, by the hand judgement of decision 529: page 3 shows the body pressed down between the wheels and the arms turn 0.4 and 0.63 rad to the shock absorbers' ends, but the viewer stops them at 0 to 0.03 rad where they meet the wheel's drive (the axle driver 32494 on axle p641), which is joined to nothing and stays still. The check passes it on its 0.03 rad.",
+          "date": "2026-12-04"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0,
-              0.02
+              0.33,
+              -0.33
             ],
             [
-              0.01,
-              0.02
-            ]
-          ],
-          [
-            [
-              0,
-              0.02
+              0.33,
+              -0.32
             ],
             [
-              0.01,
-              0.02
+              0.15,
+              -0.15
+            ],
+            [
+              0.2,
+              -0.23
             ]
           ],
-          [
+          "rates": [
+            {},
+            {},
+            {},
+            {}
+          ],
+          "back": [
+            [
+              [
+                0,
+                0.02
+              ],
+              [
+                0.01,
+                0.02
+              ]
+            ],
+            [
+              [
+                0,
+                0.02
+              ],
+              [
+                0.01,
+                0.02
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "ownBack": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ],
+            [
+              [
+                0,
+                0.02
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0.02
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "springsHome": [
+            [
+              null,
+              null
+            ],
+            [
+              null,
+              null
+            ],
+            [
+              [
+                0.01,
+                9.1
+              ],
+              [
+                0.01,
+                8.4
+              ]
+            ],
+            [
+              [
+                0.01,
+                12.65
+              ],
+              [
+                0.01,
+                13.08
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0.02
+              ],
+              [
+                0.01,
+                0.02
+              ]
+            ],
+            [
+              [
+                0,
+                0.02
+              ],
+              [
+                0.01,
+                0.02
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "dead point"
+            ]
+          ],
+          "movedBy": [
+            [],
+            [],
+            [],
+            []
+          ],
+          "collisionStops": [
             [
               0,
-              0
+              1,
+              647,
+              658,
+              0.33,
+              0.33
             ],
             [
               0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0.01
+              -1,
+              648,
+              658,
+              0.33,
+              0.33
             ],
             [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0.02
+              1,
+              1,
+              665,
+              674,
+              0.33,
+              0.33
             ],
             [
-              0.01,
-              0.02
-            ]
-          ],
-          [
-            [
-              0,
-              0.02
+              1,
+              -1,
+              666,
+              674,
+              0.33,
+              0.32
             ],
             [
-              0.01,
-              0.02
-            ]
-          ],
-          [
-            [
-              0,
-              0
+              2,
+              1,
+              1042,
+              1129,
+              0.15,
+              0.15
             ],
             [
-              0,
-              0
+              2,
+              -1,
+              1042,
+              1129,
+              0.15,
+              0.15
             ]
           ],
-          [
-            [
-              0,
-              0.01
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "movedBy": [
-          [],
-          [],
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "cause": "one-link-too-many",
-        "collisionStops": [
-          [
-            0,
-            1,
-            647,
-            658,
-            0.33,
-            0.33
-          ],
-          [
-            0,
-            -1,
-            648,
-            658,
-            0.33,
-            0.33
-          ],
-          [
-            1,
-            1,
-            665,
-            674,
-            0.33,
-            0.33
-          ],
-          [
-            1,
-            -1,
-            666,
-            674,
-            0.33,
-            0.32
-          ],
-          [
-            2,
-            1,
-            1042,
-            1129,
-            0.09,
-            0.09
-          ],
-          [
-            2,
-            -1,
-            1042,
-            1129,
-            0.05,
-            0.05
-          ]
-        ],
-        "seconds": 5.6
+          "onPlay": 0.8,
+          "seconds": 10.1
+        }
       },
       {
         "result": "skipped",
@@ -1020,7 +1075,7 @@
             0
           ]
         ],
-        "seconds": 3.1
+        "seconds": 3.5
       },
       {
         "result": "skipped",
@@ -1105,16 +1160,16 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 7.5
+        "seconds": 10.7
       }
     ],
-    "peak": 1276,
+    "peak": 1197,
     "replay": {
-      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
+      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "56848e805f7700dfb5e33af86de97967a9810c4c1f128518e3cb9469211b43d1",
       "plan": "one",
-      "readings": "f151f76f634fe070886d78e8c4d8f9018b1fbc1b321bbd3c38f03fdcd08c6879"
+      "readings": "7a43351e2555dfec86f6055c7e971d56215eb7cf6139b24fd4bf2caa4532cd22"
     }
   }
 }
