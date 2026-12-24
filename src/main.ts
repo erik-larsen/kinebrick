@@ -62,6 +62,7 @@ import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
+import { furthest, screwWay } from './glide.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
 import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
@@ -217,6 +218,16 @@ const MAX_RPM = 300;
 // of 6.9 s, and the 42082's outriggers' one of 12.7 s.
 const FIRST_STEP_SLICE = 0.035;
 const FIRST_STEP_SLICE_MS = 50;
+// What such a step moves at once, and what a row puts back before it starts, is drawn on its way there,
+// where a part goes further than GLIDE_FROM LDU (see src/glide.ts): for GLIDE_MS a LDU, to so long (ms) at most.
+const STEP_GLIDE_MS = 250;
+const BACK_GLIDE_MS = 500;
+const GLIDE_MS = 10;
+const GLIDE_FROM = 8;
+// A motor's first frames each go no further than a frame of 60 a second does. What its start takes to
+// work out made the frame after it go 0.1 s on: the 42053's upper body turned 72 to 124 LDU in one frame
+// as its row began, against 20 a frame then.
+const SOFT_FRAMES = 3;
 // What the panel says between the model's first frame and the moment it can be played with (see
 // "Show first, play second" in start), and then for a moment.
 const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
@@ -1836,7 +1847,10 @@ async function start() {
       const back = kin.poses[0].clone().invert();
       return catchShiftDue(parts, (i) => back.clone().multiply(kin.poses[mech.bodyOf[i]]).multiply(parts[i].matrix), table, catches);
     },
-    onMotionStarted: () => startFocus(),
+    onMotionStarted: () => {
+      startFocus();
+      softStart = SOFT_FRAMES;
+    },
     // A motion the tyres' scrub rules out (a car that can't roll with its steering turned so
     // far) has the Tyre scrub option raised to what it needs and SCRUB_MARGIN over, whole
     // percent, as long as that's within MAX_SCRUB.
@@ -2028,6 +2042,7 @@ async function start() {
     for (const body of moved) for (const part of mech.bodies[body].parts) parts.add(part);
     rowMoved.set(playingRow.n, parts);
   };
+  let softStart = 0;
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
@@ -2039,7 +2054,8 @@ async function start() {
     }
     if (interaction.motorRunning()) {
       const before = frameMiddleNow();
-      interaction.runMotor(seconds);
+      interaction.runMotor(softStart > 0 ? Math.min(seconds, 1 / 60) : seconds);
+      softStart--;
       watchRow();
       follow(frameMiddleNow().sub(before));
     }
@@ -2184,7 +2200,9 @@ async function start() {
   // Where a step the earlier row set cannot be put back (it meets something, a ring will not shift
   // from where the mechanism stands), the promise gives the row's note instead, and the row does not
   // start: the card does not fall back on a reset without saying so.
+  const placedNow = () => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
   const prepareRow = (row: PanelRow): Promise<boolean | string> | null => {
+    let fellBack: Matrix4[] | null = null; // where the parts stood before the model was set down as it was lifted
     const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
@@ -2208,6 +2226,7 @@ async function start() {
           const stands = () => setup.blockedBy() === null && kin.standsOnItsTyres(TYRES_AT_GROUND);
           if (!stands()) {
             if (stoodAt) {
+              fellBack = placedNow();
               poseAsBefore(stoodAt.mech, stoodAt.poses, stoodAt.angles);
               stoodAt = null;
               showPoses();
@@ -2261,21 +2280,44 @@ async function start() {
       for (const pin of row.shift ?? []) if (rowPins.has(pin)) rowPins.set(pin, row.n);
     };
     if (!back.undo.length) holdBack();
-    if (!back.undo.length && !first.length) return null;
+    if (!fellBack && !back.undo.length && !first.length) return null;
     if (first.length) cardSet.prepared.add(row.n);
     const controls = [row.control, ...(row.together ?? [])];
     // A frame drawn, and the page free to answer, before each step and before the Play: a step
     // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
     const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     const undone = cardSet.undone;
+    // The parts drawn on their way from where they stood to where they stand now, for `most` ms at most.
+    const glide = async (from: Matrix4[], most: number) => {
+      const far = furthest(from, placedNow());
+      if (far < GLIDE_FROM) return;
+      const ms = Math.min(most, far * GLIDE_MS);
+      const stand = kin.poses;
+      const ways = mech.bodies.map((body, b) => (body.parts.length ? screwWay(from[body.parts[0]].clone().multiply(partObjects[body.parts[0]].userData.startMatrix.clone().invert()), stand[b]) : () => stand[b]));
+      const begun = performance.now();
+      for (let t = 0; t < 1; t = (performance.now() - begun) / ms) {
+        kin.poses = ways.map((way) => way(t * t * (3 - 2 * t)));
+        showPoses();
+        kin.poses = stand;
+        await nextFrame();
+        if (cardSet.undone !== undone) return; // Reset or another row has posed the model since
+      }
+      showPoses();
+    };
     // A step's pieces (see src/pieces.ts), a frame apart once FIRST_STEP_SLICE_MS of work has gone
     // by since the last frame; stopped, its holds let go, where Reset or Play on another row has
     // put the model back since the steps began (decision 716). Whether it ran to its end.
     const runInFrames = async (steps: Generator<void, unknown>): Promise<boolean> => {
       let since = performance.now();
+      let seen = placedNow();
       for (;;) {
-        if (steps.next().done) return true;
+        if (steps.next().done) {
+          await glide(seen, STEP_GLIDE_MS);
+          return cardSet.undone === undone;
+        }
         if (performance.now() - since < FIRST_STEP_SLICE_MS) continue;
+        await glide(seen, STEP_GLIDE_MS);
+        if (cardSet.undone === undone) seen = placedNow();
         await nextFrame();
         if (cardSet.undone !== undone) {
           steps.return(undefined);
@@ -2364,7 +2406,7 @@ async function start() {
       nextSlide.wants(-1);
       return step(i + 1);
     };
-    return putBack(0).then(async (went): Promise<boolean | string> => {
+    return (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(() => putBack(0)).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
       const done = await step(0);
