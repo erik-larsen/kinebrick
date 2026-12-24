@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import type { ConnectionTable } from '../src/connections.ts';
 import { parseLdr } from '../src/ldr.ts';
-import { inferMechanism } from '../src/mechanism.ts';
+import { inferMechanism, meshesChanged } from '../src/mechanism.ts';
 
 const table: ConnectionTable = JSON.parse(readFileSync('data/connections.json', 'utf-8'));
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -54,5 +54,26 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))("the 8275's rip
     afresh.kin.turnJoint(afresh.kin.parentLink(afresh.mech.bodyOf[gear])!.joint, 1);
     const turned = new Vector3().setFromMatrixColumn(before, 1).angleTo(new Vector3().setFromMatrixColumn(afresh.kin.poses[afresh.mech.bodyOf[worm]], 1));
     expect(turned).toBeGreaterThan(0.2);
+  }, 120_000);
+});
+
+// The viewer reads a model where it stands once gears come into mesh in a drag. The 952's steering column
+// has such a joint, and its harrow, lowered by the hitch's lever, meets the power take-off.
+const TRACTOR = 'models/952-Tractor.mpd';
+describe.skipIf(!existsSync(TRACTOR) || !existsSync('ldraw/parts'))("the 952's steering, its harrow lowered once it was turned", () => {
+  it('still turns the front wheels', async () => {
+    const { parts, mech, kin, read } = await loadModel(TRACTOR, false);
+    const [steering, lever, frontWheel] = [68, 235, 247];
+    const wheelTurned = (m: typeof mech, k: typeof kin, by: number) => {
+      const before = k.poses[m.bodyOf[frontWheel]].clone();
+      k.turnJoint(k.parentLink(m.bodyOf[steering])!.joint, by);
+      return new Vector3().setFromMatrixColumn(before, 0).angleTo(new Vector3().setFromMatrixColumn(k.poses[m.bodyOf[frontWheel]], 0));
+    };
+    expect(wheelTurned(mech, kin, 0.8)).toBeGreaterThan(0.1);
+    kin.turnJoint(kin.parentLink(mech.bodyOf[lever])!.joint, -1.39);
+    expect(meshesChanged(mech, kin.poses)).toBe(true);
+    const back = kin.poses[0].clone().invert();
+    const afresh = read(parts.map((p, i) => ({ ...p, matrix: back.clone().multiply(kin.poses[mech.bodyOf[i]]).multiply(p.matrix) })));
+    expect(wheelTurned(afresh.mech, afresh.kin, -0.8)).toBeGreaterThan(0.1);
   }, 120_000);
 });
