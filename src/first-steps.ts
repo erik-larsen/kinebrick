@@ -9,7 +9,7 @@
 
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
-import { endOfSlide, letGoOwnSlides, staysWhereSlid } from './slide.ts';
+import { endOfSlide, LEAST_GAIN, letGoOwnSlides, pullOf, staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
 // (setup.slideOnAxle; a list's step may pull a pin too, which Shift does not), then a drag along it, which pushes its slide joint, `by` LDU along the
@@ -54,6 +54,7 @@ export function* slideFirstSteps(k: any, part: number, by: number, controls: num
   // Its own slide is held where it stands as friction holds it: let go for the push, as in the check, or
   // what else can go goes first (the 42082's superstructure slewed 4 degrees, its gate's knob stayed).
   const putBack = letGoOwnSlides(k.mech, body);
+  const pull = pullOf(k.kin, joint, body, grab, dir);
   const directions = k.pointDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
@@ -61,7 +62,7 @@ export function* slideFirstSteps(k: any, part: number, by: number, controls: num
   try {
     let most = 1;
     let refused = false;
-    while (moved < Math.abs(by) - 1e-9) {
+    while (moved < Math.abs(by) - 1e-6) {
       const step = Math.min(most, Math.abs(by) - moved);
       const [before, way] = [k.kin.snapshot(), dir.clone()];
       const aimed = grab.clone().applyMatrix4(k.kin.poses[body]).addScaledVector(dir, step);
@@ -80,11 +81,15 @@ export function* slideFirstSteps(k: any, part: number, by: number, controls: num
         atEnd = endOfSlide(k.kin, body, grab, dir);
         break;
       }
-      moved += step;
+      const gained = pull.out() - moved;
+      moved += gained;
+      // The body it slides in goes along with it, and it comes no further out.
+      if (gained < LEAST_GAIN * step) break;
       if (!refused) most = Math.min(2 * most, SLIDE_STEP_MOST);
-      if (pause && moved < Math.abs(by) - 1e-9) yield;
+      if (pause && moved < Math.abs(by) - 1e-6) yield;
     }
   } finally {
+    pull.letGo();
     k.kin.letGoAfterDrag();
     putBack();
   }
