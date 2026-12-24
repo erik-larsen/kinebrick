@@ -1,8 +1,8 @@
 {
   "set": "42037-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T00:33:46.269Z",
-  "load": 14.4,
+  "commit": "b205d5034",
+  "date": "2026-12-23T21:01:11.297Z",
+  "load": 5.3,
   "model": "42037-1 Formula Off-Roader",
   "opened": "model",
   "loadSeconds": 1.1,
@@ -23,55 +23,60 @@
     "way": 1,
     "strokeLdu": 1048.6,
     "caughtUp": true,
-    "travel": 648.6,
+    "travel": 413,
     "least": 524.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": [],
+    "passes": false,
+    "stops": [
+      "p76 11949.dat / p85 11478.dat ×46"
+    ],
     "back": {
       "part": 418,
       "way": -1,
       "strokeLdu": 1048.6,
       "caughtUp": true,
-      "travel": 660.9,
+      "travel": 573.6,
       "least": 524.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": true,
-      "stops": []
+      "stops": [
+        "p76 11949.dat / p84 11478.dat ×23"
+      ]
     }
   },
   "wheel": {
     "part": 489,
-    "error": "the viewer turns no axle there",
+    "wheelTurned": 16.6,
+    "caughtUp": true,
+    "travel": 1702.7,
+    "least": 642.9,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 489,
     "started": true,
-    "seconds": 16.8,
-    "verdict": "not judged",
-    "tread": 495,
-    "rolled": 54,
+    "seconds": 4.2,
+    "verdict": "passes",
+    "tread": 489,
+    "rolled": 651.5,
     "turn": 642.9,
-    "travel": 38.3,
-    "least": 40.5,
-    "share": 0.71,
+    "travel": 651.5,
+    "least": 488.7,
+    "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 54 of a turn, 642.9 LDU, in 16.8 s",
-    "said": "Stopped: its tyres would scrub 93%, more than the 30% Tyre scrub can allow",
-    "passes": false,
-    "stops": [
-      "p66 11949.dat / p88 11478.dat ×8",
-      "p49 32526.dat / p91 2739a.dat ×7",
-      "p76 11949.dat / p85 11478.dat ×2"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
@@ -79,11 +84,11 @@
       "drives": true,
       "seconds": 3.1,
       "verdict": "passes",
-      "tread": 489,
-      "rolled": 377,
+      "tread": 495,
+      "rolled": 369,
       "halfTurn": 321.4,
-      "travel": 377,
-      "least": 282.7,
+      "travel": 369,
+      "least": 276.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,28 +100,36 @@
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Double wishbone suspension: front",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
+    },
+    {
+      "name": "Double wishbone suspension: rear",
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 5e3287dda"
+    },
+    {
+      "name": "Spring: suspension",
+      "lifted": true
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     }
   ],
-  "seconds": 60.2,
+  "seconds": 51.4,
   "passes": false,
   "fails": [
-    "wheel",
-    "motor"
+    "push"
   ]
 }

@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 92 works, 17 partly, 9 no, 6 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 91 works, 18 partly, 9 no, 6 skipped, 4 not checked.
 
 ## By decade
 
@@ -327,7 +327,7 @@ Each detail by the set it first appears in.
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (works)
+- *body:* The whole green body tilts up on pins at its front, so the battery box can be reached, and folds back down over the chassis. (partly)
 
 **2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1)**
 

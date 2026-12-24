@@ -17,6 +17,7 @@
     "instructions": "omr/instructions/42100-1-1.pdf (book 1: undercarriage, tracks and slewing steps 1-131, superstructure to step 485) and 42100-1-2.pdf (book 2: boom, stick and bucket from step 486, finished at step 999 on page 362; the app and its two hubs on page 364; the boom, stick and bucket actuators drawn side on, page 157)",
     "functions": [
       {
+        "name": "Crawler track: right",
         "does": "The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -37,6 +38,7 @@
         "note": "The motor (p127 42100 - 22172, a Control+ XL motor) turns the control, the 20 tooth gear on its axle (inferred). Driven from the Control+ app through the hub in the undercarriage (p766 42100 - 22127)."
       },
       {
+        "name": "Crawler track: left",
         "does": "The XL motor on the left drives the left track the same way.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -71,6 +73,7 @@
         ]
       },
       {
+        "name": "Turntable: superstructure",
         "does": "The L motor in the undercarriage slews the whole superstructure on the big turntable: a 12 tooth bevel gear on its axle turns a vertical shaft, and spur gears and a slipping clutch take the drive to a 20 tooth gear that runs round the turntable's teeth.",
         "mechanisms": [
           "electric-motor: Control+ L",

@@ -1,11 +1,11 @@
 {
   "set": "8840-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T01:05:47.340Z",
-  "load": 13.2,
+  "commit": "b205d5034",
+  "date": "2026-12-23T21:07:57.311Z",
+  "load": 2.6,
   "model": "8840-1 Rally Shock n' Roll Racer",
   "opened": "file",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       211,
@@ -23,32 +23,36 @@
     "way": 1,
     "strokeLdu": 766.5,
     "caughtUp": true,
-    "travel": 1213.3,
+    "travel": 546.8,
     "least": 383.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": [],
+    "passes": false,
+    "stops": [
+      "p12 4274.dat / p51 4261.dat ×86"
+    ],
     "back": {
       "part": 67,
       "way": -1,
       "strokeLdu": 766.5,
       "caughtUp": true,
-      "travel": 551.7,
+      "travel": 47.1,
       "least": 383.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "p4 4274.dat / p52 4261.dat ×113"
+      ]
     }
   },
   "wheel": {
     "part": 211,
-    "wheelTurned": 28.7,
+    "wheelTurned": 31,
     "caughtUp": true,
-    "travel": 1749.8,
+    "travel": 1892.1,
     "least": 383.3,
     "standingBody": 0,
     "behind": [],
@@ -61,11 +65,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 207,
-    "rolled": 403.6,
+    "tread": 209,
+    "rolled": 404.7,
     "turn": 383.3,
-    "travel": 403.6,
-    "least": 302.7,
+    "travel": 404.7,
+    "least": 303.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -76,12 +80,54 @@
   },
   "rows": [
     {
+      "name": "Piston engine: V2",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 209,
+      "rolled": 223.6,
+      "halfTurn": 191.6,
+      "travel": 223.6,
+      "least": 167.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
       "name": "Swing arm suspension: rear",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
+    },
+    {
+      "name": "Spring: suspension",
+      "lifted": true
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 207,
+      "rolled": 220.8,
+      "halfTurn": 191.6,
+      "travel": 220.8,
+      "least": 165.6,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 23.4,
-  "passes": true,
-  "fails": []
+  "seconds": 28.8,
+  "passes": false,
+  "fails": [
+    "push"
+  ]
 }

@@ -22,7 +22,8 @@ Each detail by the set it first appears in.
 | 2 functions | 1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator) | 8 |
 | 4 functions | 2009, [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck) | 8 |
 | 3 functions | 2013, [42006 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42006-1) | 2 |
-| 2 of the 4 functions, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
+| boom and slewing, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
+| tracks and hoist, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | 2 functions, forwards or backwards | 2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1) | 1 |
 | drive or crane | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
 | crane functions | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
@@ -117,8 +118,8 @@ Each detail by the set it first appears in.
 - Lever C: the motor slews the superstructure round on the crawler: the driving ring's shaft turns an 8 tooth gear, a 24 tooth clutch gear and a shaft forward to an 8 tooth gear, a 24 tooth gear and a 20 tooth bevel gear, and a 12 tooth gear at the front meshes the turntable's teeth. (works)
 - Lever A: the motor raises and lowers the boom: the driving ring's shaft turns a 20 tooth bevel gear that drives a 12 tooth bevel gear on the worm's shaft, the worm turns the boom winch's drum, and its cables pull the boom up through the pulleys on the A-frame. (partly)
 - Lever D: the motor raises and lowers the grab: the driving ring's shaft turns a 20 tooth bevel gear, a 12 tooth bevel gear and a worm, which winds the hoist winch's drum; the string runs up the boom over the pulley at its tip and down to the grab. (works)
-- *2 of the 4 functions, two H gates:* The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
-- *2 of the 4 functions, two H gates:* The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
+- *boom and slewing, two H gates:* The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
+- *tracks and hoist, two H gates:* The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 

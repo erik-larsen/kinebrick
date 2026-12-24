@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, omrToPack, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, MOST_LOAD, omrToPack, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -41,12 +41,29 @@ describe('the Working sets menu', () => {
   // The all-set frame sweep was stored on 11 December 2026 (decision 738), so the allowance of
   // decision 730 for a set with no frame figure has ended.
   const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
-  const frames = (worst: number) => ({ median: 60, worst, pressMs: 5, loaded: false });
+  const frames = (worst: number, load = 3) => ({ median: 60, worst, pressMs: 5, load });
 
   it('no longer counts a set with no frame figure as green (decision 738)', () => {
     expect(UNMEASURED_COUNTS_GREEN).toBe(false);
     expect(statusOf(record, null, null).bucket).toBe(3);
     expect(statusOf(record, { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' }, null).bucket).toBe(4);
+  });
+
+  it('takes a figure at the bar at any load, one below it only where the machine was quiet enough', () => {
+    const at = (worst: number, load: number, play?: [number, number]) => {
+      const sweep = { functions: [{ function: 1, fps: frames(worst, load) }], date: '', commit: '' };
+      const s = statusOf(record, sweep, play ? { functions: [{ function: 1, verdict: 'plays', fps: frames(...play) }] } : null);
+      return { bucket: s.bucket, below: s.slow.below.map((x) => x[1]), again: s.slow.loaded.map((x) => x[1]) };
+    };
+    // Load only takes frames away: 10 or more is proof whatever the load was.
+    expect(at(10, 40)).toEqual({ bucket: 4, below: [], again: [] });
+    // Under 10 at a load over 12: no proof either way, so not green, and to be measured again.
+    expect(at(9.9, MOST_LOAD + 0.1)).toEqual({ bucket: 3, below: [], again: [9.9] });
+    // Under 10 at a load of 12 or less: it stands.
+    expect(at(9.9, MOST_LOAD)).toEqual({ bucket: 3, below: [9.9], again: [] });
+    // Of two measures of one function, a slow one that stands goes before a slower one without proof.
+    expect(at(4, 20, [8, 3])).toEqual({ bucket: 3, below: [8], again: [] });
+    expect(at(4, 20, [30, 3])).toEqual({ bucket: 3, below: [], again: [4] });
   });
 
   it("counts the card's frames only for a row that plays: a row that does not play is not on the card", () => {

@@ -1,25 +1,25 @@
 {
   "set": "8838-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T10:28:04.878Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "93f9ec775",
+  "date": "2026-12-23T23:43:58.198Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8838-1 Shock Cycle.mpd",
       "verdict": "does not play",
-      "reason": "a part listed to stay moved (p224 by 5.1, p226 by 5.1, p77 by 5.1)",
-      "freezeMs": 156,
-      "load": 2.4,
+      "reason": "a part listed to stay moved (p224 by 67.5, p226 by 67.5, p77 by 67.5); then a part listed to stay moved (p224 by 67.4, p226 by 67.4, p77 by 67.4)",
+      "freezeMs": 457,
+      "load": 2.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
-        "steps": 316,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 0.99,
+        "pressMs": 16,
+        "steps": 619,
+        "frames": 312,
+        "seconds": 5.2,
+        "calib": 1,
         "load": 2.3,
         "cores": 12,
         "pages": 1,
@@ -28,108 +28,108 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 38.6,
+          "controlMoved": 67.5,
           "moves": [
             [
               227,
-              38.6
+              67.5
             ],
             [
               219,
-              38.5
+              67.5
             ],
             [
               220,
-              38.5
+              67.5
             ]
           ],
           "stays": [
             [
               224,
-              5.1
+              67.5
             ],
             [
               226,
-              5.1
+              67.5
             ],
             [
               77,
-              5.1
+              67.5
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 156,
-          "load": 2.4,
+          "freezeMs": 107,
+          "load": 2.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 316,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.99,
+            "pressMs": 16,
+            "steps": 619,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1,
             "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a part listed to stay moved (p224 by 5.1, p226 by 5.1, p77 by 5.1)"
+          "reason": "a part listed to stay moved (p224 by 67.5, p226 by 67.5, p77 by 67.5)"
         },
         {
-          "controlMoved": 36.4,
+          "controlMoved": 66.3,
           "moves": [
             [
               227,
-              36.4
+              66.3
             ],
             [
               219,
-              36.3
+              67.4
             ],
             [
               220,
-              36.3
+              67.4
             ]
           ],
           "stays": [
             [
               224,
-              5.1
+              67.4
             ],
             [
               226,
-              5.1
+              67.4
             ],
             [
               77,
-              5.1
+              67.4
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 41,
-          "load": 2.6,
+          "freezeMs": 457,
+          "load": 2.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.6,
+            "pressMs": 16,
+            "steps": 619,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "a part listed to stay moved (p224 by 5.1, p226 by 5.1, p77 by 5.1)"
+          "reason": "a part listed to stay moved (p224 by 67.4, p226 by 67.4, p77 by 67.4)"
         }
       ]
     },
@@ -137,50 +137,50 @@
       "function": 5,
       "model": "omr/8838-1 Shock Cycle.mpd",
       "verdict": "plays",
-      "freezeMs": 50,
+      "freezeMs": 679,
       "load": 2.6,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 17,
-        "pressMs": 10,
-        "steps": 317,
-        "frames": 317,
-        "seconds": 5.3,
-        "calib": 0.99,
-        "load": 2.5,
+        "longestMs": 18,
+        "pressMs": 15,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 24,
+      "seconds": 31,
       "runs": [
         {
-          "controlMoved": 172.3,
+          "controlMoved": 167,
           "moves": [
             [
               176,
-              172.3
+              167
             ],
             [
               62,
-              169.6
+              178.1
             ],
             [
               63,
-              169.6
+              178.1
             ],
             [
               25,
-              179.8
+              178
             ],
             [
               1,
-              179.8
+              178
             ],
             [
               5,
-              15.5
+              12.3
             ],
             [
               6,
@@ -201,18 +201,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 40,
-          "load": 2.7,
+          "freezeMs": 155,
+          "load": 2.2,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 10,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.5,
+            "longestMs": 18,
+            "pressMs": 15,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -220,35 +220,35 @@
           "reason": null
         },
         {
-          "controlMoved": 172.8,
+          "controlMoved": 167.8,
           "moves": [
             [
               176,
-              172.8
+              167.8
             ],
             [
               62,
-              169.4
+              170.5
             ],
             [
               63,
-              169.4
+              170.5
             ],
             [
               25,
-              160
+              179.5
             ],
             [
               1,
-              160
+              171.8
             ],
             [
               5,
-              15.4
+              12.9
             ],
             [
               6,
-              14.8
+              14.7
             ]
           ],
           "stays": [
@@ -265,18 +265,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 50,
-          "load": 2.6,
+          "freezeMs": 37,
+          "load": 2.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 9,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.6,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -284,27 +284,27 @@
           "reason": null
         },
         {
-          "controlMoved": 173.2,
+          "controlMoved": 164.1,
           "moves": [
             [
               176,
-              173.2
+              163.3
             ],
             [
               62,
-              168.5
+              173.7
             ],
             [
               63,
-              168.5
+              173.7
             ],
             [
               25,
-              174.8
+              175.4
             ],
             [
               1,
-              174.8
+              179.5
             ],
             [
               5,
@@ -312,7 +312,7 @@
             ],
             [
               6,
-              15.4
+              15.5
             ]
           ],
           "stays": [
@@ -329,17 +329,27 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 43,
-          "load": 2.9,
+          "putBack": [
+            [
+              19,
+              0
+            ],
+            [
+              22,
+              0
+            ]
+          ],
+          "freezeMs": 679,
+          "load": 2.6,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 17,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.99,
+            "median": 7,
+            "worst": 4,
+            "longestMs": 700,
+            "pressMs": 0,
+            "steps": 490,
+            "frames": 239,
+            "seconds": 12.1,
+            "calib": 1,
             "load": 2.6,
             "cores": 12,
             "pages": 1,
@@ -353,18 +363,18 @@
       "function": 6,
       "model": "omr/8838-1 Shock Cycle.mpd",
       "verdict": "plays",
-      "freezeMs": 55,
+      "freezeMs": 53,
       "load": 2.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
-        "steps": 314,
-        "frames": 314,
+        "pressMs": 7,
+        "steps": 311,
+        "frames": 311,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 2.8,
+        "calib": 1,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -372,51 +382,25 @@
       "seconds": 23,
       "runs": [
         {
-          "controlMoved": 171.7,
+          "controlMoved": 172.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 48,
-          "load": 2.8,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 11,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 2.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 172.8,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 55,
+          "freezeMs": 41,
           "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 7,
+            "steps": 311,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 2.7,
+            "calib": 1,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -424,24 +408,50 @@
           "reason": null
         },
         {
-          "controlMoved": 173.1,
+          "controlMoved": 173.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 55,
-          "load": 2.5,
+          "freezeMs": 50,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 11,
+            "steps": 311,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
+            "calib": 1,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 53,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 311,
+            "frames": 311,
+            "seconds": 5.2,
+            "calib": 1,
             "load": 2.5,
             "cores": 12,
             "pages": 1,

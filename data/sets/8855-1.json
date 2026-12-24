@@ -98,12 +98,13 @@
     ]
   },
   "generated": {
-    "commit": "cc5591b63",
+    "commit": "d65af7c0d",
     "freeParts": "wheels",
-    "date": "2026-12-23",
+    "date": "2026-12-24",
     "seconds": 8,
     "counts": {
-      "works": 4
+      "works": 3,
+      "partly": 1
     },
     "loose": [
       "p572 2698p01",
@@ -199,100 +200,107 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.8
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.45,
-            -0.42
-          ]
-        ],
-        "rates": [
-          {
-            "p347 3707": [
-              0.916,
-              2.53e-13
-            ],
-            "p369 3708": [
-              0.0484,
-              34.8
-            ],
-            "p371 3705": [
-              0.0484,
-              36.3
-            ],
-            "p356 3585": [
-              0.907,
-              30
-            ],
-            "p357 3586": [
-              0.907,
-              30
-            ],
-            "p556 3795": [
-              0,
-              0
-            ],
-            "p561 3795": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "The check tilts the elevators, but by hand in the viewer the stick's linkage does not move (p347 3707, p369 3708, p371 3705, p356 3585, p357 3586 not moved; gate 758's sweep). Held until a drag of the stick is shown to tilt the elevators.",
+          "date": "2026-12-23"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.45,
+              -0.42
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            143,
-            145,
-            0.45,
-            0.45
           ],
-          [
-            0,
-            -1,
-            365,
-            401,
-            0.42,
-            0.42
-          ]
-        ],
-        "seconds": 0.7
+          "rates": [
+            {
+              "p347 3707": [
+                0.916,
+                2.53e-13
+              ],
+              "p369 3708": [
+                0.0484,
+                34.8
+              ],
+              "p371 3705": [
+                0.0484,
+                36.3
+              ],
+              "p356 3585": [
+                0.907,
+                30
+              ],
+              "p357 3586": [
+                0.907,
+                30
+              ],
+              "p556 3795": [
+                0,
+                0
+              ],
+              "p561 3795": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              143,
+              145,
+              0.45,
+              0.45
+            ],
+            [
+              0,
+              -1,
+              365,
+              401,
+              0.42,
+              0.42
+            ]
+          ],
+          "seconds": 0.8
+        }
       },
       {
         "result": "works",
@@ -399,7 +407,7 @@
             0.95
           ]
         ],
-        "seconds": 1
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -517,14 +525,14 @@
           [],
           []
         ],
-        "seconds": 4.3
+        "seconds": 4.7
       }
     ],
-    "peak": 533,
+    "peak": 466,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "83a649d36e5a6dadc2a91f929365eacb08a929c6e379d5a4d13281596ced3f9f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "14940c858c1831d190a643308a9fd05ce59d85434b3f36cb57467b86c0068b41",
       "plan": "one",
       "readings": "8da33e2f1b15e7f742884135e627cdec0247c0520b6f23de10a0fb5146acdb11"
     }

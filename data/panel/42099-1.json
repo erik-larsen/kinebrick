@@ -1,66 +1,66 @@
 {
   "set": "42099-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T08:17:32.109Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "93f9ec775",
+  "date": "2026-12-23T22:34:36.039Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 2,
+      "function": 1,
       "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
       "verdict": "plays",
-      "freezeMs": 819,
-      "load": 3.1,
+      "freezeMs": 744,
+      "load": 2.8,
       "fps": {
         "median": 60,
-        "worst": 56,
+        "worst": 57,
         "longestMs": 50,
-        "pressMs": 23,
-        "steps": 341,
-        "frames": 341,
-        "seconds": 5.8,
+        "pressMs": 24,
+        "steps": 323,
+        "frames": 323,
+        "seconds": 5.4,
         "calib": 1.01,
-        "load": 3.1,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 17,
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 176.7,
+          "controlMoved": 162.5,
           "moves": [
             [
-              83,
-              179
+              869,
+              178.3
             ],
             [
-              59,
-              179
+              514,
+              178.3
             ],
             [
-              20,
-              170.7
+              469,
+              97.1
             ],
             [
-              43,
-              150.5
+              490,
+              158.6
             ],
             [
-              1864,
-              174.5
+              1862,
+              173.4
             ],
             [
-              1868,
-              174.5
+              1866,
+              173.4
             ]
           ],
           "stays": [
             [
-              1862,
+              1864,
               0
             ],
             [
-              1866,
+              1868,
               0
             ]
           ],
@@ -68,18 +68,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 382,
-          "load": 3.1,
+          "freezeMs": 744,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 52,
-            "longestMs": 133,
-            "pressMs": 37,
-            "steps": 333,
-            "frames": 333,
-            "seconds": 5.7,
+            "longestMs": 150,
+            "pressMs": 38,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.5,
             "calib": 1.01,
-            "load": 3.1,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -87,31 +87,115 @@
           "reason": null
         },
         {
-          "controlMoved": 175.5,
+          "controlMoved": 170.4,
           "moves": [
             [
-              83,
-              172.5
+              869,
+              160.5
             ],
             [
-              59,
-              172.5
+              514,
+              160.5
             ],
             [
-              20,
-              175.7
+              469,
+              103.2
             ],
             [
-              43,
-              176.2
+              490,
+              170.4
             ],
+            [
+              1862,
+              174.6
+            ],
+            [
+              1866,
+              174.6
+            ]
+          ],
+          "stays": [
             [
               1864,
-              164.1
+              0
             ],
             [
               1868,
-              164.1
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 117,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 24,
+            "steps": 323,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
+      "verdict": "plays",
+      "freezeMs": 699,
+      "load": 3.2,
+      "fps": {
+        "median": 60,
+        "worst": 56,
+        "longestMs": 67,
+        "pressMs": 24,
+        "steps": 336,
+        "frames": 336,
+        "seconds": 5.7,
+        "calib": 1.01,
+        "load": 3.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 16,
+      "runs": [
+        {
+          "controlMoved": 172.6,
+          "moves": [
+            [
+              83,
+              167.6
+            ],
+            [
+              59,
+              167.6
+            ],
+            [
+              20,
+              159.3
+            ],
+            [
+              43,
+              173.8
+            ],
+            [
+              1864,
+              167.4
+            ],
+            [
+              1868,
+              165.2
             ]
           ],
           "stays": [
@@ -128,18 +212,288 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 819,
-          "load": 3.1,
+          "freezeMs": 104,
+          "load": 3.2,
           "fps": {
             "median": 60,
             "worst": 56,
-            "longestMs": 50,
-            "pressMs": 23,
-            "steps": 341,
-            "frames": 341,
-            "seconds": 5.8,
+            "longestMs": 67,
+            "pressMs": 24,
+            "steps": 336,
+            "frames": 336,
+            "seconds": 5.7,
             "calib": 1.01,
-            "load": 3.1,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.6,
+          "moves": [
+            [
+              83,
+              167.7
+            ],
+            [
+              59,
+              167.7
+            ],
+            [
+              20,
+              174.4
+            ],
+            [
+              43,
+              161.1
+            ],
+            [
+              1864,
+              165.1
+            ],
+            [
+              1868,
+              165.1
+            ]
+          ],
+          "stays": [
+            [
+              1862,
+              0
+            ],
+            [
+              1866,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 699,
+          "load": 3.2,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 26,
+            "steps": 339,
+            "frames": 339,
+            "seconds": 5.7,
+            "calib": 1.01,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
+      "verdict": "plays",
+      "freezeMs": 629,
+      "load": 3.3,
+      "fps": {
+        "median": 14,
+        "worst": 12,
+        "longestMs": 150,
+        "pressMs": 52,
+        "steps": 258,
+        "frames": 258,
+        "seconds": 18.4,
+        "calib": 1.01,
+        "load": 3.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 66,
+      "runs": [
+        {
+          "controlMoved": 173.5,
+          "moves": [
+            [
+              1864,
+              162.9
+            ],
+            [
+              1868,
+              160.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 878,
+                "moved": 172.7,
+                "shows": [
+                  [
+                    1862,
+                    165.3
+                  ],
+                  [
+                    1866,
+                    167.7
+                  ],
+                  [
+                    1864,
+                    169.7
+                  ],
+                  [
+                    1868,
+                    172
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 629,
+          "load": 3.3,
+          "fps": {
+            "median": 16,
+            "worst": 11,
+            "longestMs": 167,
+            "pressMs": 53,
+            "steps": 271,
+            "frames": 271,
+            "seconds": 18.2,
+            "calib": 1.01,
+            "load": 3.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 175.2,
+          "moves": [
+            [
+              1864,
+              175.9
+            ],
+            [
+              1868,
+              177.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 878,
+                "moved": 169.3,
+                "shows": [
+                  [
+                    1862,
+                    178.5
+                  ],
+                  [
+                    1866,
+                    176.6
+                  ],
+                  [
+                    1864,
+                    174.8
+                  ],
+                  [
+                    1868,
+                    171.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 317,
+          "load": 3.6,
+          "fps": {
+            "median": 14,
+            "worst": 12,
+            "longestMs": 150,
+            "pressMs": 52,
+            "steps": 258,
+            "frames": 258,
+            "seconds": 18.4,
+            "calib": 1.01,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 163.8,
+          "moves": [
+            [
+              1864,
+              178.9
+            ],
+            [
+              1868,
+              179.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 878,
+                "moved": 166.5,
+                "shows": [
+                  [
+                    1862,
+                    178.9
+                  ],
+                  [
+                    1866,
+                    179.2
+                  ],
+                  [
+                    1864,
+                    179
+                  ],
+                  [
+                    1868,
+                    177.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 555,
+          "load": 3.3,
+          "fps": {
+            "median": 15,
+            "worst": 11,
+            "longestMs": 150,
+            "pressMs": 59,
+            "steps": 280,
+            "frames": 280,
+            "seconds": 18.8,
+            "calib": 1.01,
+            "load": 3.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -152,38 +506,38 @@
       "function": 4,
       "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
       "verdict": "plays",
-      "freezeMs": 773,
-      "load": 3.1,
+      "freezeMs": 610,
+      "load": 3.3,
       "fps": {
-        "median": 15,
-        "worst": 12,
-        "longestMs": 367,
-        "pressMs": 46,
-        "steps": 246,
-        "frames": 157,
-        "seconds": 11.1,
+        "median": 10,
+        "worst": 8,
+        "longestMs": 433,
+        "pressMs": 35,
+        "steps": 268,
+        "frames": 130,
+        "seconds": 11.8,
         "calib": 1.01,
-        "load": 3.2,
+        "load": 3.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 42,
+      "seconds": 45,
       "runs": [
         {
-          "controlMoved": 29.7,
+          "controlMoved": 15.5,
           "moves": [
             [
               595,
-              7.8
+              3.8
             ],
             [
               565,
-              7.1
+              5.2
             ],
             [
               577,
-              7.1
+              4.8
             ]
           ],
           "stays": [
@@ -200,114 +554,124 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 773,
-          "load": 3.1,
-          "fps": {
-            "median": 15,
-            "worst": 11,
-            "longestMs": 383,
-            "pressMs": 47,
-            "steps": 252,
-            "frames": 160,
-            "seconds": 11,
-            "calib": 1.01,
-            "load": 3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 29.7,
-          "moves": [
-            [
-              595,
-              7.8
-            ],
-            [
-              565,
-              7.4
-            ],
-            [
-              577,
-              6.9
-            ]
-          ],
-          "stays": [
-            [
-              102,
-              0
-            ],
-            [
-              121,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 306,
-          "load": 3.1,
-          "fps": {
-            "median": 15,
-            "worst": 12,
-            "longestMs": 367,
-            "pressMs": 46,
-            "steps": 246,
-            "frames": 157,
-            "seconds": 11.1,
-            "calib": 1.01,
-            "load": 3.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 29.7,
-          "moves": [
-            [
-              595,
-              7.8
-            ],
-            [
-              565,
-              7.1
-            ],
-            [
-              577,
-              6.8
-            ]
-          ],
-          "stays": [
-            [
-              102,
-              0
-            ],
-            [
-              121,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 237,
+          "freezeMs": 610,
           "load": 3.3,
           "fps": {
-            "median": 14,
-            "worst": 9,
-            "longestMs": 400,
-            "pressMs": 54,
-            "steps": 220,
-            "frames": 141,
-            "seconds": 10.9,
+            "median": 10,
+            "worst": 8,
+            "longestMs": 433,
+            "pressMs": 35,
+            "steps": 268,
+            "frames": 130,
+            "seconds": 11.8,
             "calib": 1.01,
-            "load": 3.2,
+            "load": 3.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 15.5,
+          "moves": [
+            [
+              595,
+              3.8
+            ],
+            [
+              565,
+              5.2
+            ],
+            [
+              577,
+              5.5
+            ]
+          ],
+          "stays": [
+            [
+              102,
+              0
+            ],
+            [
+              121,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 383,
+          "load": 4.1,
+          "fps": {
+            "median": 11,
+            "worst": 8,
+            "longestMs": 400,
+            "pressMs": 34,
+            "steps": 256,
+            "frames": 125,
+            "seconds": 11.2,
+            "calib": 1.01,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 24.4,
+          "moves": [
+            [
+              595,
+              3.8
+            ],
+            [
+              565,
+              5.2
+            ],
+            [
+              577,
+              4.7
+            ]
+          ],
+          "stays": [
+            [
+              102,
+              0
+            ],
+            [
+              121,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "putBack": [
+            [
+              102,
+              0
+            ],
+            [
+              121,
+              0
+            ]
+          ],
+          "freezeMs": 429,
+          "load": 4,
+          "fps": {
+            "median": 12,
+            "worst": 7,
+            "longestMs": 433,
+            "pressMs": 41,
+            "steps": 270,
+            "frames": 130,
+            "seconds": 12.5,
+            "calib": 1.01,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -320,30 +684,30 @@
       "function": 5,
       "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
       "verdict": "plays",
-      "freezeMs": 236,
-      "load": 3.4,
+      "freezeMs": 198,
+      "load": 4.4,
       "fps": {
-        "median": 59,
+        "median": 60,
         "worst": 57,
         "longestMs": 50,
-        "pressMs": 23,
-        "steps": 343,
-        "frames": 343,
-        "seconds": 5.8,
+        "pressMs": 22,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.3,
         "calib": 1.01,
-        "load": 3.5,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 16,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 158.1,
+          "controlMoved": 159.4,
           "moves": [
             [
               1862,
-              158.3
+              159.4
             ]
           ],
           "stays": [
@@ -360,18 +724,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 236,
-          "load": 3.4,
+          "freezeMs": 198,
+          "load": 4.4,
           "fps": {
-            "median": 58,
-            "worst": 56,
-            "longestMs": 67,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
             "pressMs": 22,
-            "steps": 351,
-            "frames": 351,
-            "seconds": 6.1,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
             "calib": 1.01,
-            "load": 3.4,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -379,11 +743,11 @@
           "reason": null
         },
         {
-          "controlMoved": 174.6,
+          "controlMoved": 162.2,
           "moves": [
             [
               1862,
-              168.6
+              162.2
             ]
           ],
           "stays": [
@@ -400,18 +764,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 101,
-          "load": 3.5,
+          "freezeMs": 103,
+          "load": 3.9,
           "fps": {
-            "median": 59,
+            "median": 60,
             "worst": 57,
             "longestMs": 50,
-            "pressMs": 23,
-            "steps": 343,
-            "frames": 343,
-            "seconds": 5.8,
+            "pressMs": 21,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
             "calib": 1.01,
-            "load": 3.5,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -424,18 +788,18 @@
       "function": 6,
       "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
       "verdict": "plays",
-      "freezeMs": 127,
-      "load": 3.3,
+      "freezeMs": 243,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 56,
         "longestMs": 67,
-        "pressMs": 23,
-        "steps": 325,
-        "frames": 325,
-        "seconds": 5.5,
+        "pressMs": 25,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.4,
         "calib": 1.01,
-        "load": 3.3,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -443,11 +807,11 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 178.4,
+          "controlMoved": 152.3,
           "moves": [
             [
               1864,
-              178.4
+              152.3
             ]
           ],
           "stays": [
@@ -464,18 +828,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 123,
-          "load": 3.3,
+          "freezeMs": 243,
+          "load": 4.1,
           "fps": {
             "median": 60,
-            "worst": 54,
-            "longestMs": 100,
-            "pressMs": 36,
-            "steps": 319,
-            "frames": 319,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 25,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.4,
             "calib": 1.01,
-            "load": 3.3,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -483,11 +847,11 @@
           "reason": null
         },
         {
-          "controlMoved": 166,
+          "controlMoved": 157.9,
           "moves": [
             [
               1864,
-              166
+              157.9
             ]
           ],
           "stays": [
@@ -504,18 +868,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 127,
-          "load": 3.3,
+          "freezeMs": 119,
+          "load": 3.8,
           "fps": {
             "median": 60,
             "worst": 56,
             "longestMs": 67,
-            "pressMs": 23,
-            "steps": 325,
-            "frames": 325,
-            "seconds": 5.5,
+            "pressMs": 25,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
             "calib": 1.01,
-            "load": 3.3,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -528,18 +892,18 @@
       "function": 9,
       "model": "omr/42099-1 4x4 X-treme Off-Roader.mpd",
       "verdict": "plays",
-      "freezeMs": 135,
-      "load": 3.1,
+      "freezeMs": 111,
+      "load": 3.9,
       "fps": {
-        "median": 49,
-        "worst": 47,
-        "longestMs": 183,
+        "median": 44,
+        "worst": 44,
+        "longestMs": 133,
         "pressMs": 3,
-        "steps": 491,
-        "frames": 280,
-        "seconds": 5.8,
+        "steps": 482,
+        "frames": 259,
+        "seconds": 5.6,
         "calib": 1.01,
-        "load": 3.1,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -547,51 +911,25 @@
       "seconds": 25,
       "runs": [
         {
-          "controlMoved": 84.1,
+          "controlMoved": 84.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 135,
-          "load": 3.1,
-          "fps": {
-            "median": 49,
-            "worst": 47,
-            "longestMs": 183,
-            "pressMs": 3,
-            "steps": 491,
-            "frames": 280,
-            "seconds": 5.8,
-            "calib": 1.01,
-            "load": 3.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 84.2,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 108,
-          "load": 3.3,
+          "freezeMs": 111,
+          "load": 3.9,
           "fps": {
             "median": 44,
-            "worst": 41,
-            "longestMs": 150,
-            "pressMs": 8,
-            "steps": 474,
-            "frames": 264,
-            "seconds": 5.7,
+            "worst": 44,
+            "longestMs": 133,
+            "pressMs": 3,
+            "steps": 482,
+            "frames": 259,
+            "seconds": 5.6,
             "calib": 1.01,
-            "load": 3.3,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -606,18 +944,44 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 118,
-          "load": 3.2,
+          "freezeMs": 103,
+          "load": 3.9,
           "fps": {
-            "median": 43,
-            "worst": 35,
-            "longestMs": 200,
-            "pressMs": 15,
-            "steps": 461,
-            "frames": 259,
-            "seconds": 5.9,
+            "median": 48,
+            "worst": 29,
+            "longestMs": 150,
+            "pressMs": 12,
+            "steps": 439,
+            "frames": 220,
+            "seconds": 5.5,
             "calib": 1.01,
-            "load": 3.2,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 75.4,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 107,
+          "load": 4.1,
+          "fps": {
+            "median": 46,
+            "worst": 42,
+            "longestMs": 150,
+            "pressMs": 10,
+            "steps": 451,
+            "frames": 249,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
