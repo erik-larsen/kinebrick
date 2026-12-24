@@ -2399,6 +2399,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       };
       // What hangs on a string: its hook, and the pulley in the hook that the string goes round.
       const onAString = new Set((mech.strings ?? []).flatMap((s) => (s.hook ? [s.hook.body, s.pulleys[s.hook.pulley]?.body ?? s.hook.body] : [])));
+      // And what hangs on the hook in turn: the 8285's string is tied to a pin its hook hangs on.
+      const hangsOnAString = (body: number): boolean => {
+        const link = onAString.has(body) ? null : kin.parentLink(body);
+        return onAString.has(body) || (!!link && hangsOnAString(link.parent));
+      };
       // How far a part has gone up from the start, in LDU, seen from the model's frame (LDraw's y is down).
       const riseOf = (part: number) => {
         const [from, to] = [relative(part, 0, startPoses), relative(part, 0, kin.poses)].map((m) => at[part].clone().applyMatrix4(m));
@@ -2484,7 +2489,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           was = now;
         });
         const went = measured.went;
-        const rise = listed.map((m) => (onAString.has(mech.bodyOf[m.part]) ? riseOf(m.part) : null));
+        const rise = listed.map((m) => (hangsOnAString(mech.bodyOf[m.part]) ? riseOf(m.part) : null));
         // A stop on the first step, which no step after it notes: where the control stands.
         if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
         // A stepper's end: the wheel to its step and the control back (see src/steps.ts); or, a
