@@ -89,14 +89,12 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 10,
+    "date": "2026-12-24",
+    "seconds": 22,
     "counts": {
-      "partly": 1,
-      "no": 1,
-      "works": 2,
+      "works": 4,
       "not checked": 1
     },
     "loose": [
@@ -133,40 +131,60 @@
       "p576 6141",
       "p577 59900"
     ],
+    "standing": [
+      {
+        "model": "omr/42121-1 Heavy Duty Excavator.mpd",
+        "ground": [
+          "p332 3873",
+          "p332 3873",
+          "p332 3873",
+          "p332 3873",
+          "p404 3873",
+          "p404 3873",
+          "p404 3873",
+          "p404 3873"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
+    "errata": {
+      "applied": [
+        "boom-pivot-on-its-shaft"
+      ],
+      "refused": []
+    },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.53,
-            -0.53
+            1.5,
+            -0.03
           ]
-        ],
-        "still": [
-          "p84 32271",
-          "p147 24120"
         ],
         "rates": [
           {
             "p84 32271": [
-              0,
-              0
+              0.0101,
+              3.72
             ],
             "p46 92696": [
-              0.0422,
-              0.0437
+              0.0105,
+              2.05
             ],
             "p147 24120": [
-              0,
-              1.58e-32
+              0.0101,
+              4.79
             ],
             "p534 32270": [
-              0,
-              0
+              0.0101,
+              0.0000713
             ],
             "p271 32063": [
               0,
-              3.01e-16
+              0
             ]
           }
         ],
@@ -196,65 +214,85 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
-        "judged": [
-          0
+        "seconds": 1.3
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            7.46,
+            -13.6
+          ]
         ],
-        "cause": "stopped-early",
+        "rates": [
+          {
+            "p131 32525 against p84 32271": [
+              0.0208,
+              2.24
+            ],
+            "p110 92693c01 against p84 32271": [
+              0.0013,
+              0.0000631
+            ],
+            "p147 24120": [
+              0.0553,
+              5.12
+            ],
+            "p84 32271": [
+              3.1e-9,
+              4.89e-13
+            ],
+            "p188 32270": [
+              0,
+              1.16e-43
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.06,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0.06,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
         "collisionStops": [
           [
             0,
             1,
-            45,
-            46,
-            0.53,
-            0.53
-          ],
-          [
-            0,
-            -1,
-            45,
-            46,
-            0.53,
-            0.53
+            122,
+            144,
+            1.18,
+            7.46
           ]
         ],
-        "onPlay": 2.13,
-        "seconds": 2.2
-      },
-      {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p131 32525 against p84 32271",
-          "p110 92693c01 against p84 32271",
-          "p147 24120"
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p534 32270 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.8
+        "seconds": 14.9
       },
       {
         "result": "works",
@@ -271,12 +309,12 @@
               5
             ],
             "p84 32271": [
-              5.62e-8,
-              2.14e-13
+              2.81e-8,
+              2.33e-13
             ],
             "p147 24120 against p84 32271": [
-              5.62e-8,
-              4.48e-13
+              2.81e-8,
+              4.55e-13
             ]
           }
         ],
@@ -304,7 +342,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -422,20 +460,20 @@
           [],
           []
         ],
-        "seconds": 4.4
+        "seconds": 3.1
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 640,
+    "peak": 505,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "869a819b0226f2832ff3ba6d8d80a61537a384df647f9a7ae7e0162c27b631e1"
+      "readings": "ef10673bd224754fbb1bdc84d9d14b51efd41964208a2403db1b5f497199e076"
     }
   }
 }

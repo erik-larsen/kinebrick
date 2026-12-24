@@ -60,7 +60,9 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
     const key = cellOf(middleOf(h)).join();
     grid.set(key, [...(grid.get(key) ?? []), h]);
   }
-  const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
+  const jointsAt = new Map<number, Joint[]>();
+  for (const j of joints) for (const b of new Set([j.bodyA, j.bodyB])) jointsAt.set(b, [...(jointsAt.get(b) ?? []), j]);
+  const jointsOf = (body: number) => jointsAt.get(body) ?? [];
   const joinedTo = (body: number) => jointsOf(body).map((j) => (j.bodyA === body ? j.bodyB : j.bodyA));
   const onOneRod = (a: number, b: number) => joinedTo(a).some((c) => c !== 0 && c !== b && joinedTo(b).includes(c));
   // The body a wall is of. One that does nothing but turn on its own hole's line, a bush on a pin, pushes
@@ -74,6 +76,8 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
     const turns = line.clone().cross(h.dir).length() < ANGLE_TOLERANCE && off.addScaledVector(line, -off.dot(line)).length() < AXIS_TOLERANCE;
     return [h, turns ? joinedTo(body)[0] : body];
   }));
+  // The submodel each hole's part came with, as text.
+  const cameWith = new Map(holes.map((h) => [h, String(parts[h.part].within ?? '')]));
   const found: Caught[] = [];
   for (const end of ends) {
     const last = !inARow(end);
@@ -83,14 +87,16 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
       const [x, y, z] = cellOf(end.start.clone().addScaledVector(end.dir, Math.min(t, lengthOf(end))));
       for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const h of grid.get([x + i, y + j, z + k].join()) ?? []) near.add(h);
     }
-    const others = [...near].filter((h) => bodyOf[h.part] !== arm && wallOf.get(h) !== arm && wallOf.get(h) !== 0);
+    const others = [...near].flatMap((h) => {
+      const body = wallOf.get(h)!;
+      return bodyOf[h.part] !== arm && body !== arm && body !== 0 && inReach(end, h) ? [{ h, body, within: cameWith.get(h) }] : [];
+    });
     // The pair of walls the end stands most squarely between, for each body or two.
     const best = new Map<string, { place: Caught; off: number }>();
-    for (const one of others) {
-      for (const other of others) {
-        const rods: Caught['rods'] = [wallOf.get(one)!, wallOf.get(other)!];
-        if (one.part >= other.part || (rods[0] === rods[1] && !last)) continue;
-        if (String(parts[one.part].within ?? '') !== String(parts[other.part].within ?? '')) continue;
+    for (const { h: one, body, within } of others) {
+      for (const { h: other, body: second, within: withOther } of others) {
+        if (one.part >= other.part || (body === second && !last) || within !== withOther) continue;
+        const rods: Caught['rods'] = [body, second];
         const at = between(end, one, other);
         // The way from the arm's point to each hole's line, square to the hole.
         const [toOne, toOther] = [one, other].map((h) => {
@@ -100,7 +106,7 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
         if ([toOne, toOther].some((to) => to.length() < NEAREST || to.length() > FURTHEST || Math.abs(to.dot(end.dir)) > ASKEW * to.length())) continue;
         if (toOne.dot(toOther) > OPPOSITE * toOne.length() * toOther.length()) continue;
         const across = toOne.clone().sub(toOther).normalize();
-        const ends = wallEnds(at, across, [one, other], holes, end);
+        const ends = wallEnds(at, across, [one, other], ofPart, end);
         if (roomOf(ends) < LEAST_BESIDE || (rods[0] !== rods[1] && !onOneRod(...rods))) continue;
         const off = Math.abs(middleOf(one).add(middleOf(other)).multiplyScalar(0.5).sub(at).dot(one.dir));
         if (off < (best.get(String(rods))?.off ?? Infinity)) best.set(String(rods), { off, place: { arm, rods, parts: [end.part], walls: [one.part, other.part], at, across, ends } });
@@ -138,6 +144,16 @@ function between(end: WorldCylinder, one: WorldCylinder, other: WorldCylinder): 
   return end.start.clone().addScaledVector(end.dir, Math.min(Math.max(t, 0), lengthOf(end)));
 }
 
+// Whether any point of an arm's end is within FURTHEST of a hole's line, so that the hole may be a wall
+// beside it: asked of each hole by itself, before the pairs of them, of which there are thousands.
+function inReach(end: WorldCylinder, h: WorldCylinder): boolean {
+  const square = (v: Vector3) => v.addScaledVector(h.dir, -v.dot(h.dir));
+  const from = square(end.start.clone().sub(h.start));
+  const along = square(end.dir.clone());
+  const t = along.lengthSq() > 1e-12 ? Math.min(Math.max(-from.dot(along) / along.lengthSq(), 0), lengthOf(end)) : 0;
+  return from.addScaledVector(along, t).length() <= FURTHEST + 1e-3;
+}
+
 const middleOf = (c: WorldCylinder) => c.start.clone().addScaledVector(c.dir, lengthOf(c) / 2);
 
 // The least an arm's end may go along the walls, either way, before it leaves one.
@@ -159,7 +175,9 @@ function onOneLine(a: number, b: number, ofA: Joint[], ofB: Joint[]): boolean {
 // reaches half a beam past the last of its part's holes that stand in a row along it. The arm's end reaches
 // along its own line as far as it is long, and half of half a beam to its sides: that far past a wall's
 // edge the gap beside a round end has opened by 1.3 LDU, no more than the play such a gap has.
-function wallEnds(at: Vector3, across: Vector3, walls: WorldCylinder[], holes: WorldCylinder[], end: WorldCylinder): Caught['ends'] {
+// `ofPart`: each part's holes. (Gone over all the model's for each pair of walls, they were half of every
+// reading of the 42043 Mercedes-Benz Arocs, 8 of which find the pins that hold a motor: 22 s.)
+function wallEnds(at: Vector3, across: Vector3, walls: WorldCylinder[], ofPart: Map<number, WorldCylinder[]>, end: WorldCylinder): Caught['ends'] {
   const width = walls[0].dir.clone().addScaledVector(across, -walls[0].dir.dot(across)).normalize();
   const length = new Vector3().crossVectors(across, width);
   return [width, length].map((dir) => {
@@ -167,9 +185,9 @@ function wallEnds(at: Vector3, across: Vector3, walls: WorldCylinder[], holes: W
     for (const wall of walls) {
       const depth = middleOf(wall).sub(at).dot(across);
       let [low, high] = [Infinity, -Infinity];
-      for (const h of holes) {
+      for (const h of ofPart.get(wall.part) ?? []) {
         const off = middleOf(h).sub(at);
-        if (h.part !== wall.part || Math.abs(off.dot(across) - depth) > 1) continue;
+        if (Math.abs(off.dot(across) - depth) > 1) continue;
         const half = dir === width ? (lengthOf(h) / 2) * Math.abs(h.dir.dot(dir)) : HALF_BEAM;
         [low, high] = [Math.min(low, off.dot(dir) - half), Math.max(high, off.dot(dir) + half)];
       }

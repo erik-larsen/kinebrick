@@ -26,7 +26,7 @@
           "crawler-tracks"
         ],
         "source": "book 1 page 15 (the track drawing); steps 1-21 (the two drive motors); the gearing is inferred from the model",
-        "control": "p13 42131 - 69730",
+        "control": "p13 u9367c02",
         "moves": [
           "p3610 42529",
           "p6163 42131 - 69910"
@@ -45,7 +45,7 @@
           "crawler-tracks"
         ],
         "source": "book 1 page 15 and steps 1-21; the gearing is inferred from the model",
-        "control": "p1319 42131 - 69730",
+        "control": "p1319 u9367c02",
         "moves": [
           "p3613 42529",
           "p6105 42131 - 69910"
@@ -62,8 +62,8 @@
         ],
         "source": "book 1 page 15; what the two track motors do together",
         "control": [
-          "p13 42131 - 69730",
-          "p1319 42131 - 69730"
+          "p13 u9367c02",
+          "p1319 u9367c02"
         ],
         "moves": [
           "p3610 42529",
@@ -78,8 +78,8 @@
         ],
         "source": "book 1 steps 241-262 (the engine); that it is driven by the differential between the drive motors is inferred from the model (p5 62821, p2647 42131 - 18575, p2685 32270, p3433 94925, p3413 18946, p3746 94925)",
         "control": [
-          "p13 42131 - 69730",
-          "p1319 42131 - 69730"
+          "p13 u9367c02",
+          "p1319 u9367c02"
         ],
         "moves": [
           "p5 62821",
@@ -96,12 +96,12 @@
           "function-selector: 4 functions"
         ],
         "source": "book 1 steps 62-125 (the gearbox; the insets at steps 104, 110 and 120 show the orange shift parts) and step 198 (the app's gearbox test); that one motor shifts and the other powers comes from reviews of the set (Brickset, The Brothers Brick); which motor is which is inferred from the model",
-        "control": "p3167 3706",
+        "control": "p3168 32073",
         "moves": [
           "p3297 18947",
           "p3326 18947"
         ],
-        "note": "The control is the axle in the L motor p2871 22169 (left of the pair, green-marked in the book). Unsure which motor shifts: the model's gears make the other one (p3018 22169) the drive into both shift shafts, but the orange rotary catch (p3295 35188) sits on that other motor's shaft line. Unsure how the selector moves the driving rings."
+        "note": "The control is the axle in the L motor p3018 22169 (marked blue in the book), which carries the orange rotary catch p3295 35188 (book 1 steps 116-120, pages 114-118, with the file's gear and bush put back by the errata). The other L motor, p2871 22169 (marked green), turns the shaft with the driving rings."
       },
       {
         "does": "With the gearbox set to the ripper, the function L motor raises and lowers the ripper at the back: its drive runs across the gearbox in a row of 16 tooth gears to 20 tooth gears at both sides, back to two linear actuators that push the ripper's arms.",
@@ -111,17 +111,19 @@
           "linear-actuator: ripper"
         ],
         "source": "book 1 page 15 (arrow at the ripper); steps 208-232 (the ripper fitted); the gear train is inferred from the model",
-        "control": "p3168 32073",
+        "control": "p3167 3706",
         "moves": [
           "p3399 62274c01 against p3398 42131 - u9559c01",
           "p3408 62274c01 against p3407 42131 - u9559c01",
-          "p5917 32524"
+          "p5917 32524",
+          "p3618 41239",
+          "p3619 41239"
         ],
         "stays": [
           "p6010 62274c01 against p6009 42131 - u9559c01",
           "p4122 62274c01 against p4121 42131 - u9559c01"
         ],
-        "note": "The control is the axle in the function L motor p3018 22169 (blue-marked in the book); the selector must first be set to the ripper, which the app does. Unsure which gearbox position is which function."
+        "note": "The control is the axle in the function L motor p2871 22169 (marked green in the book). As the file is built, the selector stands at the ripper. p3618 and p3619 are the ripper's two upper links: it hangs on four hinges, and the links turn on their friction pins."
       },
       {
         "does": "With the gearbox set to blade lift, the function L motor raises and lowers the blade: a shaft runs forward from the gearbox through universal joints and up to a cross shaft at the front, which drives the two linear actuators standing on turntables either side of the radiator; they lift the blade on its push arms.",
@@ -131,7 +133,7 @@
           "linear-actuator: blade lift"
         ],
         "source": "book 1 page 15 (arrow at the blade); steps 268-288 and 376-433 (the lift cylinders on their turntables); the gear train is inferred from the model (p3342 94925, p2813 3708, p3944 4519)",
-        "control": "p3168 32073",
+        "control": "p3167 3706",
         "moves": [
           "p4122 62274c01 against p4121 42131 - u9559c01",
           "p4197 62274c01 against p4196 42131 - u9559c01",
@@ -141,7 +143,13 @@
         "stays": [
           "p3399 62274c01 against p3398 42131 - u9559c01"
         ],
-        "note": "The cylinders swing on their turntables (p3938 99010, p3936 99010) as the blade rises; the selector must first be set to blade lift."
+        "note": "The control is the axle in the function L motor p2871 22169 (marked green in the book). The shift motor (p3168 32073) first turns the orange catch a quarter turn, which sets the gearbox to blade lift. The cylinders swing on their turntables (p3938 99010, p3936 99010) as the blade rises.",
+        "first": [
+          {
+            "control": "p3168 32073",
+            "by": 1.57
+          }
+        ]
       },
       {
         "does": "With the gearbox set to blade tilt, the function L motor tilts the blade forward and back: its drive runs out to both sides, through CV joints at the push arms' pivots on the track frames and along each push arm, to a linear actuator on each arm that pushes the top of the blade.",
@@ -172,7 +180,13 @@
           "crank-and-link: ladder"
         ],
         "source": "book 1 page 15 (arrow at the ladder); book 2 steps 878-887 (the ladder fitted); the drive is inferred from the model (p3420 27938, p4867 42131 - 18575, p5038 94925)",
-        "control": "p3168 32073",
+        "first": [
+          {
+            "control": "p3168 32073",
+            "by": -1.57
+          }
+        ],
+        "control": "p3167 3706",
         "moves": [
           "p5717 42131 - 71710",
           "p5746 6536"
@@ -181,7 +195,7 @@
           "p6208 32525",
           "p4122 62274c01 against p4121 42131 - u9559c01"
         ],
-        "note": "The selector must first be set to the ladder. The worm holds the ladder where it stops."
+        "note": "The control is the axle in the function L motor p2871 22169; the first step turns the selector's shaft a quarter turn, to the ladder. The worm holds the ladder where it stops."
       },
       {
         "does": "The red lever in the engine compartment switches the Control+ hub on: pressing it pushes a pin onto the hub's button.",
@@ -236,13 +250,13 @@
     ]
   },
   "generated": {
-    "commit": "8c28dafed",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 660,
+    "date": "2026-12-24",
+    "seconds": 959,
     "counts": {
-      "works": 4,
-      "partly": 5,
+      "works": 8,
+      "partly": 1,
       "skipped": 3,
       "not checked": 1
     },
@@ -283,6 +297,15 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "function-gear-onto-the-rings-shaft",
+        "red-bush-onto-the-catch-shaft",
+        "blade-lift-shaft-in-one-line",
+        "blade-lift-shaft-gear-in-line"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -296,15 +319,15 @@
           {
             "p3610 42529": [
               0.185,
-              7.63e-13
+              7.56e-13
             ],
             "p6163 42131 - 69910": [
               0.466,
               25
             ],
             "p3613 42529": [
-              8.43e-8,
-              5.61e-13
+              5.62e-8,
+              5.55e-13
             ]
           }
         ],
@@ -337,8 +360,8 @@
             ]
           ]
         ],
-        "seconds": 70.5,
-        "peak": 1389
+        "seconds": 35.4,
+        "peak": 2363
       },
       {
         "result": "works",
@@ -352,15 +375,15 @@
           {
             "p3613 42529": [
               0.185,
-              8.42e-13
+              6.24e-13
             ],
             "p6105 42131 - 69910": [
               0.466,
               25
             ],
             "p3610 42529": [
-              1.4e-7,
-              7.29e-13
+              1.69e-7,
+              4.49e-13
             ]
           }
         ],
@@ -393,8 +416,8 @@
             ]
           ]
         ],
-        "seconds": 71.3,
-        "peak": 1377
+        "seconds": 63.5,
+        "peak": 1384
       },
       {
         "result": "works",
@@ -412,21 +435,21 @@
           {
             "p3610 42529": [
               0.185,
-              7.63e-13
+              7.56e-13
             ],
             "p3613 42529": [
-              8.43e-8,
-              5.61e-13
+              5.62e-8,
+              5.55e-13
             ]
           },
           {
             "p3610 42529": [
-              1.4e-7,
-              7.29e-13
+              1.69e-7,
+              4.49e-13
             ],
             "p3613 42529": [
               0.185,
-              8.42e-13
+              6.24e-13
             ]
           }
         ],
@@ -490,8 +513,8 @@
             "p3613 42529"
           ]
         ],
-        "seconds": 179.6,
-        "peak": 1483
+        "seconds": 169.9,
+        "peak": 1313
       },
       {
         "result": "works",
@@ -509,36 +532,36 @@
           {
             "p5 62821": [
               0.5,
-              8.02e-13
+              6.7e-13
             ],
             "p3661 2853": [
               1.17,
-              4.06e-13
+              5.75e-13
             ],
             "p3669 2851": [
-              1.4e-7,
+              5.62e-8,
               3.81
             ],
             "p3670 2851": [
-              1.12e-7,
+              5.62e-8,
               10.3
             ]
           },
           {
             "p5 62821": [
               0.5,
-              5.21e-13
+              7.59e-13
             ],
             "p3661 2853": [
               1.17,
-              6.62e-13
+              5.78e-13
             ],
             "p3669 2851": [
-              1.12e-7,
+              8.43e-8,
               3.81
             ],
             "p3670 2851": [
-              1.69e-7,
+              8.43e-8,
               10.3
             ]
           }
@@ -611,20 +634,16 @@
             "p3670 2851"
           ]
         ],
-        "seconds": 181.2,
-        "peak": 1542
+        "seconds": 107,
+        "peak": 1565
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "still": [
-          "p3297 18947",
-          "p3326 18947"
         ],
         "rates": [
           {
@@ -662,52 +681,62 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p3297 18947",
-        "seconds": 15.5,
-        "peak": 1429
+        "seconds": 12.5,
+        "peak": 1414
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            3.6,
+            -3.6
           ]
-        ],
-        "still": [
-          "p3399 62274c01 against p3398 42131 - u9559c01",
-          "p3408 62274c01 against p3407 42131 - u9559c01",
-          "p5917 32524"
         ],
         "rates": [
           {
             "p3399 62274c01 against p3398 42131 - u9559c01": [
-              0,
-              0
+              0.0000907,
+              0.279
             ],
             "p3408 62274c01 against p3407 42131 - u9559c01": [
-              0,
-              0
+              0.000081,
+              0.279
             ],
             "p5917 32524": [
-              0,
-              0
+              0.000288,
+              0.71
+            ],
+            "p3618 41239": [
+              0.00298,
+              0.357
+            ],
+            "p3619 41239": [
+              0.00298,
+              0.357
             ],
             "p6010 62274c01 against p6009 42131 - u9559c01": [
-              0,
-              0
+              4.68e-8,
+              2.69e-9
             ],
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              0,
-              0
+              4.36e-7,
+              0.0000427
             ]
           }
         ],
         "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "ownBack": [
           [
             [
               0,
@@ -731,48 +760,50 @@
             ]
           ]
         ],
-        "why": [
-          "p5917 32524 is held by friction pins the control doesn't reach: with p5919 42131 - 42924, p5920 42131 - 42924 freed it is loose, and the control leaves it still"
+        "freed": 3,
+        "freedFor": [
+          {
+            "pin": "p3616 42131 - 42924",
+            "for": "p3618 41239"
+          },
+          {
+            "pin": "p5919 42131 - 42924",
+            "for": "p5917 32524"
+          },
+          {
+            "pin": "p5920 42131 - 42924",
+            "for": "p5917 32524"
+          }
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p3399 62274c01 against p3398 42131 - u9559c01",
-        "seconds": 41.4,
-        "peak": 1576
+        "onPlay": 20.4,
+        "seconds": 395.4,
+        "peak": 1767
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            4.6,
+            -4.6
           ]
-        ],
-        "still": [
-          "p4122 62274c01 against p4121 42131 - u9559c01",
-          "p4197 62274c01 against p4196 42131 - u9559c01",
-          "p6208 32525",
-          "p5947 42131 - 32523"
         ],
         "rates": [
           {
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              0,
-              0
+              5.5e-8,
+              0.221
             ],
             "p4197 62274c01 against p4196 42131 - u9559c01": [
-              0,
-              0
+              5.5e-8,
+              0.221
             ],
             "p6208 32525": [
-              0,
-              0
+              0.00264,
+              0.553
             ],
             "p5947 42131 - 32523": [
-              0,
-              0
+              0.000367,
+              0.227
             ],
             "p3399 62274c01 against p3398 42131 - u9559c01": [
               0,
@@ -783,11 +814,11 @@
         "back": [
           [
             [
-              0,
+              0.01,
               0
             ],
             [
-              0,
+              0.01,
               0
             ]
           ]
@@ -795,22 +826,17 @@
         "torn": [
           [
             [
-              0,
+              0.01,
               0
             ],
             [
-              0,
+              0.01,
               0
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p4122 62274c01 against p4121 42131 - u9559c01",
-        "seconds": 14.8,
-        "peak": 1521
+        "seconds": 116.2,
+        "peak": 1775
       },
       {
         "result": "partly",
@@ -876,32 +902,28 @@
         "judged": [
           0
         ],
-        "cause": "part-fixed",
-        "detail": "p6208 32525 against p5947 42131 - 32523",
-        "seconds": 14.7,
-        "peak": 1525
+        "cause": "not-driven",
+        "detail": "p6010 62274c01 against p6009 42131 - u9559c01",
+        "seconds": 9.8,
+        "peak": 1511
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p5717 42131 - 71710",
-          "p5746 6536"
-        ],
         "rates": [
           {
             "p5717 42131 - 71710": [
-              0,
-              0
+              0.018,
+              2.74
             ],
             "p5746 6536": [
-              0,
-              0
+              0.018,
+              5.3
             ],
             "p6208 32525": [
               0,
@@ -937,13 +959,8 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p5717 42131 - 71710",
-        "seconds": 15.9,
-        "peak": 1550
+        "seconds": 17.8,
+        "peak": 1729
       },
       {
         "result": "skipped"
@@ -959,11 +976,11 @@
       }
     ],
     "replay": {
-      "code": "e487b046f879942db1da775db7e965c5209128f188b5d7a6427a091e81b42ba1",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "cff651cbe4238d3a850f530bcccae424ddf811ec8ded5081f5b7cb0f83b2fda5"
+      "readings": "49727f119c16b80d6f21b2ec5c6932ef6555250718fae690f0ac25e6ddfe6ce8"
     }
   }
 }

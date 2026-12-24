@@ -4,7 +4,7 @@ A stick or pedals work the ailerons, elevators or rudder through rods and links.
 
 First appears in 1988, in [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane): Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle.
 
-Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 8 works.
+Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 7 works, 1 partly.
 
 ## By decade
 
@@ -23,14 +23,14 @@ Each detail by the set it first appears in.
 | ailerons | 1988, [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane) | 3 |
 | tailplanes | 2012, [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1) | 1 |
 | elevator | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
-| rudder | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
+| rudder | 2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter) | 1 |
 | rudders | 2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1) | 1 |
 
 ## Sets
 
 **1988, [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane)**
 
-- *elevators:* Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle. (works)
+- *elevators:* Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle. (partly)
 - *ailerons:* Tipping the control stick side to side works the ailerons near the wing tips, one up as the other goes down: the stick's gimbal turns a shaft under the floor whose 16-tooth gear, through an idler, rocks a three-bladed rotor behind the cockpit; two links from the rotor rock a toggle on each wing's inner shaft, which turns through a universal joint and a pair of 8-tooth gears to the shaft that tilts the aileron. (works)
 
 **1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
@@ -46,7 +46,7 @@ Each detail by the set it first appears in.
 - *ailerons:* The red joystick on top behind the wing, tilted side to side, works the ailerons: its column turns knob wheels that turn the axles along the wing, and the axles tip the ailerons at the wing tips, one up and one down. (works)
 - *elevator:* Tilted forward and back, the joystick works the elevator: a steering link under it pulls a lever at the tail, which tips the tailplane. (works)
 
-**2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
+**2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter)**
 
 - *rudder:* The red lever on the helicopter's right side, under the engine, swings the tail rudder: a steering link runs back from the lever's ball to a bellcrank (the beam with the 40 years print) under the engine, and a second steering link runs from the bellcrank to a ball on the rudder. (works)
 

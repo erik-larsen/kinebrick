@@ -4,7 +4,7 @@ The motors are worked from a distance: infrared, a Bluetooth hub or an app. (Pow
 
 First appears in 2007, in [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1): The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket.
 
-Used in 11 of the 186 surveyed sets, by 21 functions. Kinebrick: 18 works, 1 partly, 2 not checked.
+Used in 11 of the 186 surveyed sets, by 21 functions. Kinebrick: 19 works, 2 not checked.
 
 ## By decade
 
@@ -35,7 +35,7 @@ Each detail by the set it first appears in.
 **2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1)**
 
 - Driving (remote, one stick): two Power Functions XL motors, one on each axle, each turn their axle's pinion into its differential, and the differential drives both portal hubs, so all four wheels drive. (works)
-- Steering (remote, other stick): the Power Functions servo turns a shaft running front and back under the chassis; through universal joints it turns a gear on each axle's steering rack, so the front and rear wheels steer together, the rear the opposite way (four-wheel steering, crab-free). (partly)
+- Steering (remote, other stick): the Power Functions servo turns a shaft running front and back under the chassis; through universal joints it turns a gear on each axle's steering rack, so the front and rear wheels steer together, the rear the opposite way (four-wheel steering, crab-free). (works)
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
@@ -66,7 +66,7 @@ Each detail by the set it first appears in.
 - *Control+:* The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend. (works)
 - *Control+:* The Control+ hub runs both motors from the app, with drive and steering controls, gyro steering by tilting the phone, and challenges. (not checked)
 
-**2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
+**2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey)**
 
 - The motor in the fuselage, run from the hub, drives whichever function is selected by four red levers on the fuselage sides (two each side, behind the wing): each lever, turned, slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor. (works)
 

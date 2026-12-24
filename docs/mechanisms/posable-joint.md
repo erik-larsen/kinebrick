@@ -26,7 +26,7 @@ Each detail by the set it first appears in.
 | elbows | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | legs | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | bucket | 2005, [8418 Mini Loader](https://erik-larsen.github.io/kinebrick/?model=8418-1%20Mini%20Loader) | 4 |
-| work light | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
+| work light | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 
 ## Sets
 
@@ -67,7 +67,7 @@ Each detail by the set it first appears in.
 
 - *bucket:* The excavator's bucket sits on a hinge arm at the end of the arm and can be set at an angle by hand. (works)
 
-**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1)**
+**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
 
 - *work light:* The work light on its flexible arm above the rear body can be posed on its ball joints. (skipped)
 

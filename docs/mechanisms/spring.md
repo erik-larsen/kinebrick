@@ -4,7 +4,7 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 53 of the 186 surveyed sets, by 61 functions. Kinebrick: 15 works, 13 partly, 2 no, 31 skipped.
+Used in 53 of the 186 surveyed sets, by 61 functions. Kinebrick: 14 works, 14 partly, 2 no, 31 skipped.
 
 ## By decade
 
@@ -59,7 +59,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
 
-**1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
+**1990, [8840 Rally Shock n' Roll Racer](https://erik-larsen.github.io/kinebrick/?model=8840-1%20Rally%20Shock%20n'%20Roll%20Racer)**
 
 - *suspension:* The shock absorbers' springs hold the rear frame down and let it bounce back. (works)
 
@@ -136,7 +136,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorber's spring pushes the rear wheels back down. (works)
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - *suspension:* The shock absorbers' springs hold the car up and spring back. (skipped)
 
@@ -160,7 +160,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The front and rear axles are each sprung on two shock absorbers, so they can tilt and rise under the body. (skipped)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - *suspension:* The shock absorbers' springs hold the bike up and spring back. (skipped)
 
@@ -202,7 +202,7 @@ Each detail by the set it first appears in.
 
 **2018, [42077 Rally Car](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42077-1)**
 
-- *suspension:* All four wheels have independent suspension: each hub rides on a pair of arms with a stiff yellow shock absorber, so each wheel can rise and fall on its own. (works)
+- *suspension:* All four wheels have independent suspension: each hub rides on a pair of arms with a stiff yellow shock absorber, so each wheel can rise and fall on its own. (partly)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 

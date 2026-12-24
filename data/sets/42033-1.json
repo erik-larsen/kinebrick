@@ -56,9 +56,7 @@
           "p113 2815",
           "p115 2815"
         ],
-        "stays": [
-          "p111 3706"
-        ]
+        "note": "the wheels sit on the axle p111 by their axle holes, so it turns with them"
       },
       {
         "does": "The clear canopy over the cockpit swings up to open.",
@@ -88,15 +86,29 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "9f9aa1140",
     "freeParts": "wheels",
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "seconds": 1,
     "counts": {
       "works": 4,
       "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42033-1 Record Breaker.mpd",
+        "ground": [
+          "p113 2815",
+          "p115 2815",
+          "p119 55978",
+          "p121 55978"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -114,11 +126,11 @@
           {
             "p118 56145 against p12 12799": [
               1,
-              3.79e-14
+              1.03e-13
             ],
             "p120 56145 against p12 12799": [
               1,
-              3.79e-14
+              1.03e-13
             ],
             "p12 12799 against p0 32278": [
               0,
@@ -128,11 +140,11 @@
           {
             "p118 56145 against p12 12799": [
               1,
-              3.79e-14
+              1.03e-13
             ],
             "p120 56145 against p12 12799": [
               1,
-              3.79e-14
+              1.03e-13
             ],
             "p12 12799 against p0 32278": [
               0,
@@ -216,29 +228,21 @@
           {
             "p113 2815": [
               1,
-              1.42e-13
+              2.43e-13
             ],
             "p115 2815": [
-              0,
-              0
-            ],
-            "p111 3706": [
-              0,
-              0
+              1,
+              2.43e-13
             ]
           },
           {
             "p113 2815": [
-              0,
-              0
+              1,
+              2.43e-13
             ],
             "p115 2815": [
               1,
-              1.42e-13
-            ],
-            "p111 3706": [
-              0,
-              0
+              2.43e-13
             ]
           }
         ],
@@ -288,9 +292,11 @@
         ],
         "movedBy": [
           [
-            "p113 2815"
+            "p113 2815",
+            "p115 2815"
           ],
           [
+            "p113 2815",
             "p115 2815"
           ]
         ],
@@ -408,13 +414,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 345,
+    "peak": 343,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "de570f44e1c3c664a8ea9632cc93ff99b55f8aee34141903469b9e9d266c45c6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a30c1ef61760bff09b765d93daa1d8c1021cf9056916db61ae0ed3c86fc9d38e"
+      "readings": "36930dbc97a082c4a4a3558e343307ce1f02152b291b29e62635e3129b105c02"
     }
   }
 }

@@ -1,0 +1,23 @@
+{
+  "set": "8848-1",
+  "entries": [
+    {
+      "id": "front-drive-axle-clear-of-the-differential",
+      "what": "move",
+      "file": "8848 - power_train_front.ldr",
+      "line": "1 0 -8 18 240 0 0 -1 0 1 0 1 0 0 3707.dat",
+      "part": "p47 3707",
+      "position": [
+        -8,
+        18,
+        232
+      ],
+      "evidence": "Steps 6 and 7 (scan 005 of https://lego.brickinstructions.com/en/lego_instructions/set/8848; LEGO has no PDF of it): the inset looks into the differential's cage from above, and no axle end reaches into it from the front. The file sets the 8 long axle 8 LDU too near: its end stands 18 LDU from the centre of the differential 73071, inside the turning cage, which strikes it. The axle on the other side ends 26 LDU from the centre, and so does this one moved. The page does not give the distance; the shapes do: 6 LDU out it is still struck, 8 LDU out it is clear. Its other end still sits in the joint 3712, 4.5 LDU short of the joint's cross.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-23",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. The axle 3707 at -8 18 240 in 8848-power_train_front.ldr runs along the model's length towards the differential 73071 and ends 18 LDU from its centre, inside the turning cage, where the check stops at 0.5 and 0.85 rad on it. Step 7 on scan 005 of the instructions on disk, with its inset from above, shows no axle end inside the cage. Moved 8 LDU away, to z 232, it ends 26 LDU from the centre and still sits in its joint."
+      }
+    }
+  ]
+}

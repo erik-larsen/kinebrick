@@ -17,7 +17,7 @@
 // little towards its middle (by INSET at each face of its box), so parts that only touch,
 // face to face, don't count.
 
-import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Line3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
 
@@ -131,7 +131,7 @@ function shrink(list: PartMesh[]) {
     }
   }
 }
-import { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
+import { ExtendedTriangle, MeshBVH, OrientedBox } from 'three-mesh-bvh';
 
 // Two triangles that lie in one plane do not cross (decision 246 of 2026-11-20). three-mesh-bvh's
 // triangle test (ExtendedTriangle.intersectsTriangle, which MeshBVH.intersectsGeometry and the
@@ -177,6 +177,63 @@ export function inOnePlane(t1: { a: Vector3; b: Vector3; c: Vector3 }, t2: { a: 
   const two = off(t2, [t1.a, t1.b, t1.c]);
   return one !== null && two !== null && one <= tolerance && two <= tolerance;
 }
+
+// How far a turned box is from a box along the axes. This mends three-mesh-bvh 0.9.16, the version
+// installed: its OrientedBox.distanceToBox sets the edges of the box along the axes wrongly (in
+// `start[ f3 ] = i2 ? min[ f3 ] : max[ f2 ]`, and the same for `end[ f3 ]`, max[ f2 ] stands for
+// max[ f3 ]), so that some boxes seem further away than they are. closestPointToGeometry, which
+// shapesNear asks, skips a box that seems further than NEAR, and so missed about 1 in 100 of the
+// pairs of parts that are near as built: those were watched, and could stop a motion at once
+// (found on the 4563's wagon, 23 December 2026: two of its four end flaps, each 0.5 LDU from the
+// brick beside it). The library has it right in 0.10.1: take this out once that is installed
+// (tests/collisions.test.ts fails then). Set once here, as the triangle test above is.
+//
+// Two boxes that don't overlap are nearest at a corner of one or between an edge of each. (Whether
+// they overlap is the library's quick test, which takes some that are only close for overlapping:
+// then the search looks closer than it need, and misses nothing.)
+export const libraryDistanceToBox = OrientedBox.prototype.distanceToBox;
+const EDGES = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [1, 2, 4].filter((bit) => !(i & bit)).map((bit) => [i, i | bit]));
+OrientedBox.prototype.distanceToBox = function (this: OrientedBox, box: Box3, threshold = 0, target1?: Vector3 | null, target2?: Vector3 | null) {
+  // The library's own fields, which its types leave out: the box's corners, numbered by which of
+  // x, y and z is at its largest (bits 1, 2 and 4), brought up to date by update.
+  const own = this as OrientedBox & { points: Vector3[]; update(): void };
+  if (own.needsUpdate) own.update();
+  const onThis = new Vector3();
+  const onBox = new Vector3();
+  if (this.intersectsBox(box)) {
+    if (target1 || target2) {
+      box.getCenter(onBox);
+      this.closestPointToPoint(onBox, onThis);
+      box.clampPoint(onThis, onBox);
+      target1?.copy(onThis);
+      target2?.copy(onBox);
+    }
+    return 0;
+  }
+  let least = Infinity;
+  // Whether the two points found are near enough to stop at (less than the threshold apart).
+  const enough = (squared: number) => {
+    if (squared < least) {
+      least = squared;
+      target1?.copy(onThis);
+      target2?.copy(onBox);
+    }
+    return least < threshold * threshold;
+  };
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+  for (const p of own.points) if (enough(box.clampPoint(onThis.copy(p), onBox).distanceToSquared(p))) return Math.sqrt(least);
+  for (const p of corners) {
+    this.closestPointToPoint(onBox.copy(p), onThis);
+    if (enough(onThis.distanceToSquared(p))) return Math.sqrt(least);
+  }
+  const edge = new Line3();
+  const other = new Line3();
+  for (const [a, b] of EDGES) {
+    edge.set(own.points[a], own.points[b]);
+    for (const [c, d] of EDGES) if (enough(edge.distanceSqToLine3(other.set(corners[c], corners[d]), onThis, onBox))) return Math.sqrt(least);
+  }
+  return Math.sqrt(least);
+};
 
 // One mesh of a part, in the part's own coordinates.
 export interface PartMesh {
@@ -418,8 +475,9 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // The test of the first pass, by number: raised whenever what makes two parts near changes, so
 // that the files kept by an older test go stale. 2 since decision 246 of 2026-11-20 (faces in one
 // plane don't cross), which the files kept before it on 2026-11-18 didn't know: the 9397's had 3
-// near pairs fewer than the test finds now.
-export const PASS = 2;
+// near pairs fewer than the test finds now. 3 since 23 December 2026 (the distance between two boxes
+// mended, see libraryDistanceToBox), which left about 1 near pair in 100 out.
+export const PASS = 3;
 export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean }[], libraryRelease: string): Promise<string> {
   const placement = (m: Matrix4) => [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14].map((k) => Math.round(m.elements[k] * 100) / 100 || 0).join(' ');
   const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}`);
@@ -596,6 +654,9 @@ export function shapesFrom(meshes: PartMesh[][]): PartShapes {
     return out;
   };
   const boxes = new Map<number, Box3 | null>();
+  // The answers of `round`, by what was asked, in the part's own coordinates: a model's reading builds
+  // its mechanism up to a few times over, and asks the same each time.
+  const rounds = new Map<string, number | null>();
   return {
     box(part, matrix) {
       if (!boxes.has(part)) {
@@ -610,6 +671,10 @@ export function shapesFrom(meshes: PartMesh[][]): PartShapes {
       const inverse = matrix.clone().invert();
       const o = from.clone().applyMatrix4(inverse);
       const d = dir.clone().transformDirection(inverse);
+      const asked = [part, ...o.toArray(), ...d.toArray(), along, half, sectors, spread].join();
+      const known = rounds.get(asked);
+      if (known !== undefined) return known;
+      if (rounds.size > 10000) rounds.clear();
       const across1 = Math.abs(d.x) < 0.9 ? new Vector3(1, 0, 0).cross(d).normalize() : new Vector3(0, 1, 0).cross(d).normalize();
       const across2 = d.clone().cross(across1);
       const far = new Array<number>(sectors).fill(-1);
@@ -635,14 +700,18 @@ export function shapesFrom(meshes: PartMesh[][]): PartShapes {
         return out;
       };
       const all = trianglesOf(part);
+      const w0 = new Vector3();
       for (let k = 0; k + 2 < all.length; k += 3) {
         let poly = [all[k], all[k + 1], all[k + 2]];
+        const at = poly.map((p) => w0.copy(p).sub(o).dot(d));
+        if (at.every((a) => a < lo) || at.every((a) => a > hi)) continue; // beside the slice
         poly = clip(poly, (a) => a >= lo, lo);
         if (poly.length) poly = clip(poly, (a) => a <= hi, hi);
         for (const p of poly) note(p);
       }
-      if (far.some((r) => r < 0)) return null;
-      return Math.max(...far) - Math.min(...far) <= spread ? Math.max(...far) : null;
+      const round = !far.some((r) => r < 0) && Math.max(...far) - Math.min(...far) <= spread ? Math.max(...far) : null;
+      rounds.set(asked, round);
+      return round;
     },
   };
 }

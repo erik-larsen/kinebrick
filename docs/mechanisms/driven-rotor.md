@@ -4,7 +4,7 @@ The drive spins a propeller, rotor or fan: rolling the model, a knob, a motor or
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.
 
-Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 17 works, 8 partly.
+Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 22 works, 3 partly.
 
 ## By decade
 
@@ -26,9 +26,9 @@ Each detail by the set it first appears in.
 | twin rotors | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
 | fan | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 1 |
 | coaxial rotors | 2016, [42052 Heavy Lift Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42052-1) | 1 |
-| rear propeller | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
-| propellers | 2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1) | 2 |
-| rotors | 2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1) | 1 |
+| rear propeller | 2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter) | 1 |
+| propellers | 2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) | 2 |
+| rotors | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
 | fans | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
 
 ## Sets
@@ -39,13 +39,13 @@ Each detail by the set it first appears in.
 
 **1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter)**
 
-- *main rotor:* The handwheel high on the left side turns the main rotor: a crown gear on its axle drives the 24 tooth gear at the foot of the rotor mast. (partly)
-- *tail rotor:* The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (partly)
+- *main rotor:* The handwheel high on the left side turns the main rotor: a crown gear on its axle drives the 24 tooth gear at the foot of the rotor mast. (works)
+- *tail rotor:* The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (works)
 
 **1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
 
 - *main rotor:* The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast. (works)
-- *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (partly)
+- *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (works)
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
@@ -92,25 +92,25 @@ Each detail by the set it first appears in.
 
 - *coaxial rotors:* Function A: with the lever on the right side behind the cockpit pushed to A, the motor turns the two coaxial three-blade rotors: the right shaft's driving ring locks its rear 16-tooth clutch gear, which turns through two idler clutch gears and a gear above them to a 16-tooth gear on the rotor drive shaft; its two 12-tooth bevel gears turn the two rotor turntables, one from above and one from below, so the rotors turn opposite ways. (works)
 
-**2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
+**2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter)**
 
 - *rear propeller:* Turning the main rotor runs the three-cylinder engine behind the pilot: the rotor's mast turns the crankshaft through a pair of 12 tooth bevel gears, the three pistons pump up and down, and a 20 tooth gear on the crankshaft's back end turns the rear propeller's shaft through a 12 tooth gear, faster than the rotor. (works)
-- *rear propeller:* The rear propeller turns with the engine and the main rotor. (partly)
+- *rear propeller:* The rear propeller turns with the engine and the main rotor. (works)
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
-- *main and tail rotors:* The helicopter's black gear under the rotor mast turns the main rotor, and through a pair of 12 tooth gears and a bevel gear pair a shaft back to the tail turns the tail rotor. (partly)
+- *main and tail rotors:* The helicopter's black gear under the rotor mast turns the main rotor, and through a pair of 12 tooth gears and a bevel gear pair a shaft back to the tail turns the tail rotor. (works)
 - *propellers:* The submarine's rear knob on top turns its two propellers: a bevel gear pair takes the knob's turn down to a 20 tooth gear, which turns a 12 tooth gear on each propeller shaft. (works)
 
 **2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
 
 - *propellers:* Pushed along, the hovercraft's hidden wheels underneath spin both propellers at the stern: a long shaft runs back to a cross shaft, and bevel gears take the drive up each propeller pod's upright shaft and round to the propeller. (works)
 
-**2019, [42092 Rescue Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42092-1)**
+**2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter)**
 
 - *main and tail rotors:* The 12 tooth gear under the belly spins the main rotor on its upright shaft, and a 20 tooth bevel gear on that shaft drives a long shaft down the tail to bevel gears at its end, which spin the tail rotor. (works)
 
-**2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
+**2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey)**
 
 - *rotors:* With the rotor button pushed in, the motor spins both three-bladed rotors together, in opposite directions, through shafts out along the wing and up into the nacelles. (works)
 

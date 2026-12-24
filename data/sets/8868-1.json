@@ -228,9 +228,9 @@
         "source": "book: steps 30-32",
         "stays": [
           "p2093 3700",
-          "p3282 6143",
-          "p3328 6135"
-        ]
+          "p3282 6143"
+        ],
+        "note": "The roof horn p3328 6135 is not named: it is round and turns on its own axle p3322, without leaving its place. This row works because it claims less than it did."
       }
     ],
     "questions": [
@@ -240,14 +240,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 73,
+    "date": "2026-12-23",
+    "seconds": 22,
     "counts": {
-      "works": 8,
-      "skipped": 1,
-      "no": 1
+      "works": 9,
+      "skipped": 1
     },
     "loose": [
       "p1686 71533k01",
@@ -371,6 +370,22 @@
       "p3352 8868-1 - 166285d",
       "p3353 8868-1 - 166285b"
     ],
+    "standing": [
+      {
+        "model": "omr/8868-1 Air Tech Claw Rig.mpd",
+        "ground": [
+          "p3339 4267",
+          "p3341 4267",
+          "p3343 4267",
+          "p3345 4267",
+          "p3347 4267",
+          "p3349 4267"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "airPast": [
       "p3206 2944c01 in p3204 2947a: 1.46 LDU past its stroke"
     ],
@@ -444,7 +459,7 @@
             ]
           ]
         ],
-        "seconds": 7
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -465,7 +480,7 @@
               0
             ],
             "p132 3743": [
-              8.43e-8,
+              5.62e-8,
               10.2
             ],
             "p3342 4266": [
@@ -502,7 +517,7 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -568,7 +583,7 @@
           [],
           []
         ],
-        "seconds": 14.6
+        "seconds": 5.4
       },
       {
         "result": "works",
@@ -594,7 +609,7 @@
           {
             "p27 3707": [
               2,
-              2.28e-13
+              1.41e-14
             ],
             "p1975 4185a": [
               2,
@@ -602,7 +617,7 @@
             ],
             "p2898 2853": [
               7.18,
-              1.78e-13
+              1.25e-13
             ],
             "p2910 2851": [
               0,
@@ -612,7 +627,7 @@
           {
             "p27 3707": [
               2,
-              8.47e-14
+              8.93e-14
             ],
             "p1975 4185a": [
               2,
@@ -620,7 +635,7 @@
             ],
             "p2898 2853": [
               7.18,
-              2.28e-13
+              2.56e-13
             ],
             "p2910 2851": [
               0,
@@ -630,7 +645,7 @@
           {
             "p27 3707": [
               2,
-              4.64e-14
+              1.21e-13
             ],
             "p1975 4185a": [
               2,
@@ -638,7 +653,7 @@
             ],
             "p2898 2853": [
               7.18,
-              1.68e-13
+              2.58e-13
             ],
             "p2910 2851": [
               0,
@@ -648,7 +663,7 @@
           {
             "p27 3707": [
               2,
-              5.49e-14
+              1.6e-13
             ],
             "p1975 4185a": [
               2,
@@ -656,7 +671,7 @@
             ],
             "p2898 2853": [
               7.18,
-              1.94e-13
+              1.41e-13
             ],
             "p2910 2851": [
               0,
@@ -788,7 +803,7 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 29.9
+        "seconds": 10.7
       },
       {
         "result": "works",
@@ -834,7 +849,7 @@
             ]
           }
         ],
-        "seconds": 2.1
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -872,7 +887,7 @@
             ]
           }
         ],
-        "seconds": 4.4
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -910,7 +925,7 @@
             ]
           }
         ],
-        "seconds": 4.1
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -924,7 +939,7 @@
           {
             "place": "down",
             "drove": {
-              "p3204 2947a": -13.24
+              "p3204 2947a": -13.27
             },
             "stopped": {
               "p3204 2947a": "blocked: p3204 2947a meets p3208 3651"
@@ -938,7 +953,7 @@
           {
             "place": "up",
             "drove": {
-              "p3204 2947a": 13.24
+              "p3204 2947a": 13.27
             },
             "stopped": {
               "p3204 2947a": "end"
@@ -950,35 +965,24 @@
             ]
           }
         ],
-        "seconds": 1.6
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "no",
-        "moved": [
-          "p3328 6135"
-        ],
-        "why": [
-          "p3328 6135 pushed +y moved 3.89 LDU",
-          "p3328 6135 pushed -y moved 4.89 LDU",
-          "p3328 6135 pushed +z moved 4.85 LDU",
-          "p3328 6135 pushed -z moved 3.85 LDU"
-        ],
-        "cause": "rigid-moves",
-        "detail": "p3328 6135",
-        "seconds": 4
+        "result": "works",
+        "seconds": 1
       }
     ],
-    "peak": 941,
+    "peak": 904,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "817b647e68aac64a5930f32a9d8ca9d838c5c64dbfff6d39f3ab3f7c2cf7c2a2"
+      "readings": "dd2ba473c72bab5f787e8b7e0c441f41c57f9e615c2073fc25ca2cc80857bdfc"
     }
   }
 }

@@ -81,6 +81,7 @@ async function viewer(file: string) {
 const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
+const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
 describe('a part kept moving by a push', () => {
@@ -133,4 +134,87 @@ describe('a part kept moving by a push', () => {
     kin.drag.springs = true;
     expect(pointDirections(kin, forks, g)).toBe(1);
   }, 60_000);
+});
+
+// A spring row's control may be a body that no joint holds to a parent: the 8838's p225, half a shock
+// absorber, slides in the arm and carries the front hub on its other end, so it stands at the root of a
+// tree of its own (see buildTree in src/kinematics.ts). The page asks which way round the part kept
+// turning goes as soon as a row starts (showMotor in src/main.ts), and the row stopped there with an error.
+describe('a spring row', () => {
+  it.skipIf(missing(SHOCK_CYCLE))('plays where its control has no joint to a parent, and has no way round (the 8838)', async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    expect(v.s.kin.parentLink(v.mech.bodyOf[225])).toBeNull();
+    let clockwise: boolean | null = null;
+    v.s.onMotorChanged = () => (clockwise = v.interaction.motorClockwiseFrom(v.seenFrom));
+    expect(v.interaction.startSpring([225, 167], [225, 227, 162, 236], true)).toBeNull();
+    expect(clockwise).toBe(false);
+    for (let i = 0; i < 2000 && v.interaction.springAccount()!.rounds < 1; i++) await v.run(1);
+    const account = v.interaction.springAccount()!;
+    expect(account.rounds).toBe(1);
+    for (const shock of account.shocks) expect(shock.most).toBeGreaterThan(0.45);
+  }, 60_000);
+});
+
+// A part kept turning on its joint (runMotorFrame), its stop a stand-in: the 8285's parts turn freely here.
+describe('a part kept turning from a stop', () => {
+  // A part that turns both ways on a joint of its own, as the joint's second body (`sign` 1) or its first, and the joint.
+  const turning = (v: Awaited<ReturnType<typeof viewer>>, sign: 1 | -1) => {
+    const { kin, mech } = v.s;
+    for (let part = 0; part < mech.bodyOf.length; part++) {
+      const body = mech.bodyOf[part];
+      const link = kin.parentLink(body);
+      if (!link || mech.bodies[body].parts[0] !== part || mech.joints[link.joint].kind !== 'revolute' || !kin.turnsLikeAKnob(body)) continue;
+      if ((mech.joints[link.joint].bodyB === body ? 1 : -1) !== sign) continue;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
+      const start = kin.snapshot();
+      const free = [0.05, -0.05].every((by) => {
+        const went = kin.turnJoint(link.joint, by, () => kin.atLimit() === null);
+        kin.restore(start);
+        return Math.abs(went - by) < 1e-6;
+      });
+      kin.letGoAfterDrag();
+      if (free) return { part, joint: link.joint };
+    }
+    throw new Error(`no part turns with sign ${sign}`);
+  };
+
+  // The 42043's motor, left at its end by row 3 of the card, stopped at once when row 1 played ("it ran
+  // into something, both ways"), where its other way was free.
+  for (const free of [1, -1]) {
+    it.skipIf(missing(TOW_TRUCK))(`tries the other way before it stops, its joint free ${free > 0 ? 'up' : 'down'}`, async () => {
+      const v = await viewer(TOW_TRUCK);
+      const { part, joint } = turning(v, 1);
+      const angle = () => v.s.kin.jointAngles[joint] * free;
+      v.s.blockedBy = () => (angle() < -1e-6 ? [0, part] : null);
+      let most = 0;
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, -free)).toBeNull();
+      await v.run(60, () => (most = Math.max(most, angle())));
+      expect(v.interaction.motorRunning()).toBe(true);
+      expect(most).toBeGreaterThan(0.1);
+    }, 60_000);
+  }
+
+  it.skipIf(missing(TOW_TRUCK))('still stops where neither way is free', async () => {
+    const v = await viewer(TOW_TRUCK);
+    const { part, joint } = turning(v, 1);
+    v.s.blockedBy = () => (Math.abs(v.s.kin.jointAngles[joint]) > 1e-9 ? [0, part] : null);
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    await v.run(20);
+    expect(v.interaction.motorRunning()).toBe(false);
+    expect(v.interaction.motorEnded()).toContain('both ways');
+  }, 60_000);
+
+  // The check's way is the joint's own: four bonnets and lids, the first body of their joint (the 42056's
+  // p2132), started the other way, into the stop they stand at.
+  for (const sign of [1, -1] as const) {
+    for (const way of [1, -1]) {
+      it.skipIf(missing(TOW_TRUCK))(`starts its joint the way given (${way}), as the joint's ${sign > 0 ? 'second' : 'first'} body`, async () => {
+        const v = await viewer(TOW_TRUCK);
+        const { part, joint } = turning(v, sign);
+        expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, way)).toBeNull();
+        await v.run(1);
+        expect(v.s.kin.jointAngles[joint] * way).toBeGreaterThan(0);
+      }, 60_000);
+    }
+  }
 });

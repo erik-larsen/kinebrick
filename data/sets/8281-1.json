@@ -85,15 +85,34 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "5724b0e51",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 3,
+    "date": "2026-12-23",
+    "seconds": 2,
     "counts": {
-      "works": 3,
-      "partly": 1
+      "works": 4
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/8281-1 Mini Tractor.mpd",
+        "ground": [
+          "p84 2696",
+          "p89 2696",
+          "p92 2346",
+          "p93 2346"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
+    "errata": {
+      "applied": [
+        "rear-pulleys-onto-their-half-pins"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -110,7 +129,7 @@
               10
             ],
             "p25 32063": [
-              0,
+              8.36e-8,
               20
             ],
             "p15 32056": [
@@ -127,7 +146,7 @@
             ],
             "p61 30663 against p5 32271": [
               0,
-              9.41e-32
+              2.17e-39
             ]
           }
         ],
@@ -186,53 +205,45 @@
             "for": "p9 43857"
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p27 3707 against p5 32271",
-          "p20 6589 against p25 32063",
-          "p95 4019 against p96 32524",
-          "p120 3650c against p96 32524",
-          "p118 3650c against p96 32524",
-          "p119 3650c against p96 32524"
-        ],
         "rates": [
           {
             "p27 3707 against p5 32271": [
-              0,
-              2.02e-28
+              1,
+              0.00289
             ],
             "p20 6589 against p25 32063": [
-              0,
-              2.02e-28
+              1.67,
+              9.17e-14
             ],
             "p95 4019 against p96 32524": [
-              0,
-              2.02e-28
+              1.67,
+              2.34e-14
             ],
             "p120 3650c against p96 32524": [
-              0,
-              2.02e-28
+              1.11,
+              0.0286
             ],
             "p118 3650c against p96 32524": [
-              0,
-              0
+              1.11,
+              0.0286
             ],
             "p119 3650c against p96 32524": [
-              0,
-              0
+              1.11,
+              0.0286
             ],
             "p96 32524 against p5 32271": [
-              0,
-              2.02e-28
+              5.62e-8,
+              2.13e-13
             ]
           }
         ],
@@ -260,12 +271,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p27 3707 against p5 32271",
-        "seconds": 0.6
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -331,7 +337,7 @@
           [],
           []
         ],
-        "seconds": 0.9
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -371,13 +377,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 330,
+    "peak": 326,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "cab9996cb92fdc34114038b29b8b689ff495554e4d8ebbb2d6b165784eaa1390"
+      "readings": "98d6b06bebc7cbfcddfafc66744db66ccf37bb831b98bbbdaf6ee5039ccb2d8c"
     }
   }
 }

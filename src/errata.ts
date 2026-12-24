@@ -16,6 +16,10 @@
 // (see REMOVED in ldr.ts), the parts it placed keeping their numbers, marked removed: drawn as
 // nothing, with no connection points, never loose.
 //
+// A rubber band that MLCad drew is a block: "0 MLCAD RUBBER_BELT ...", then its pieces between
+// "0 MLCAD SKIP_BEGIN" and "0 MLCAD SKIP_END". A remove that names the block's first line takes out
+// the whole block (the 8844's band, which an added path draws in its place).
+//
 // A submodel placed more than once is one file, so a change to its line changes every use of it.
 // An entry with `within` changes only one: it names the placement of its submodel (`file`) in a
 // parent, by the parent file and the placement's line, as `file` and `line` name a part. That
@@ -24,6 +28,11 @@
 // No part number moves: the placement stays where it is, and parts are numbered in the order the
 // model places them. (The 42078's two cranes are mirror images that place one actuator submodel
 // unmirrored; its axle is right in the front crane and 40 LDU off in the rear one.)
+//
+// An added line goes in the main model, or in the submodel its entry names (`file`): there it moves
+// with the submodel, and comes once for each time that is placed. Lines from an entry's first
+// "0 FILE" line on are submodels of their own that its lines place (a rubber band's path), and go at
+// the end of the model.
 //
 // An entry applies only once Erik has signed it off (`signedOff`); with `proposed` (the check's
 // --proposed, the viewer's option=proposed) entries not yet signed off apply too, so a set can be
@@ -34,13 +43,13 @@ import { ADDED, REMOVED } from './ldr.ts';
 export interface Erratum {
   id: string; // short and unique within the set, e.g. "hatch-20-high"
   what: 'move' | 'add' | 'remove';
-  file?: string; // move, remove: the file the line is in ("" for the main model)
-  line?: string; // move, remove: the line, as the OMR file has it
+  file?: string; // the file the line is in, or the added lines go in ("" or none for the main model)
+  line?: string; // move, remove: the line, as the OMR file has it (or the first line of a band MLCad drew, to remove it whole)
   part?: string; // move, remove: the part number the line gives today, e.g. "p1059 15458"
   position?: [number, number, number]; // move: where the line places its part now
   orientation?: number[]; // move: its orientation's nine numbers, if that changes too
   name?: string; // move: the part's file the line places, if that changes (a part the file names wrongly, the right one put in its place)
-  lines?: string[]; // add: the lines added to the main model
+  lines?: string[]; // add: the lines added to `file`, then any submodels they place, each from its "0 FILE" line on
   within?: { file: string; line: string }; // move, remove: only `file` as placed by this line of this parent file ("" for the main model)
   evidence: string; // the booklet's page and step, or the probe's numbers
   signedOff?: { by: string; date: string; words?: string } | null;
@@ -59,6 +68,9 @@ export function setOfFile(path: string): string | null {
 }
 
 const even = (line: string) => line.trim().split(/\s+/).join(' ');
+
+// The first line of a rubber band that MLCad drew.
+export const MLCAD_BAND = /^\s*0\s+MLCAD\s+RUBBER_BELT\b/;
 
 // The name of the copy of submodel `file` that one placement in `parent` is pointed at.
 export const COPY_NAME = (file: string, parent: string) => `${file.replace(/\.(ldr|dat)$/i, '')} [as placed in ${parent || 'the main model'}].ldr`;
@@ -81,13 +93,29 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
     if (m) file = files++ === 0 ? '' : m[1].toLowerCase();
     fileOf.push(file);
   }
-  const added: string[] = [];
+  // The lines added, by the file they go in, and the submodels that come with them.
+  const added = new Map<string, string[]>();
+  const brought: string[][] = [];
+  // The line after a file's last: where the next file starts, the file is ended, or the model ends.
+  const endOf = (where: string) => {
+    const ended = lines.findIndex((line, i) => fileOf[i] === where && /^\s*0\s+(NOFILE|!DATA)\b/.test(line));
+    return ended >= 0 ? ended : fileOf.lastIndexOf(where) + 1;
+  };
   // The submodels copied for one placement each (see `within`), by the placement.
   const copies = new Map<string, string[]>();
   for (const e of errata.entries) {
     if (!e.signedOff && !proposed) continue;
     if (e.what === 'add') {
-      added.push(...(e.lines ?? []));
+      const where = (e.file ?? '').toLowerCase();
+      const found = where ? lines.filter((line, i) => fileOf[i] === where && /^\s*0\s+FILE\s/i.test(line)).length : 1;
+      if (found !== 1 || e.within) {
+        refused.push(`${e.id}: ${e.within ? "an added line goes in every placement of its submodel, not one (`within`)" : `its submodel ${e.file} is found ${found} times`}`);
+        continue;
+      }
+      const all = e.lines ?? [];
+      const from = all.findIndex((line) => /^\s*0\s+FILE\s/i.test(line));
+      added.set(where, [...(added.get(where) ?? []), ...(from < 0 ? all : all.slice(0, from))]);
+      if (from >= 0) brought.push(all.slice(from));
       applied.push(e.id);
       continue;
     }
@@ -133,7 +161,15 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
       continue;
     }
     if (e.what === 'remove') {
-      target[found[0]] = `${REMOVED} ${target[found[0]].trim()}`;
+      let last = found[0];
+      if (MLCAD_BAND.test(target[last])) {
+        while (last < target.length && inFile(last) && !/^\s*0\s+MLCAD\s+SKIP_END\b/.test(target[last])) last++;
+        if (last === target.length || !inFile(last)) {
+          refused.push(`${e.id}: the band's block has no SKIP_END in ${e.file || 'the main model'}`);
+          continue;
+        }
+      }
+      for (let i = found[0]; i <= last; i++) target[i] = `${REMOVED} ${target[i].trim()}`;
       applied.push(e.id);
       continue;
     }
@@ -155,12 +191,11 @@ export function applyErrata(text: string, errata: Errata | null | undefined, pro
     target[found[0]] = tokens.join(' ');
     applied.push(e.id);
   }
-  if (added.length) {
-    // Added to the main model, after its last line, behind the marker that places them last.
-    const end = files > 1 ? fileOf.findIndex((f, i) => i > 0 && f !== '' && fileOf[i - 1] === '') : lines.length;
-    const at = end < 0 ? lines.length : end;
-    lines.splice(at, 0, ADDED, ...added);
-  }
+  // Added to its file, after that file's last line, behind the marker that places them last. (From
+  // the model's end back, so that the places still to come stay where they are.)
+  const places = [...added].map(([where, own]) => ({ at: endOf(where), own })).sort((a, b) => b.at - a.at);
+  for (const { at, own } of places) lines.splice(at, 0, ADDED, ...own);
+  for (const block of brought) lines.push('', ...block);
   for (const block of copies.values()) lines.push('', ...block);
   return { text: lines.join('\n'), applied, refused };
 }

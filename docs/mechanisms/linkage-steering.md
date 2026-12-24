@@ -2,9 +2,9 @@
 
 An arm, crank or gear at the foot of the steering column pushes the tie rods or steering arms directly, with no rack. (Steering.)
 
-First appears in 2006, in [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
+First appears in 2006, in [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
 
-Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 16 works, 10 partly, 3 no.
+Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 20 works, 7 partly, 2 no.
 
 ## By decade
 
@@ -25,9 +25,9 @@ Each detail by the set it first appears in.
 
 ## Sets
 
-**2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1)**
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
 
-- The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms. (partly)
+- The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms. (works)
 
 **2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
 
@@ -86,13 +86,13 @@ Each detail by the set it first appears in.
 - The black knob on the truck's cab roof steers the front wheels: its shaft runs down through the cab and a universal joint to an arm that swings the two steering knuckles. (works)
 - *rear wheels:* The gear at the reach stacker's back end, the lower of two, steers its rear wheels: an axle runs forward to a link that swings the two rear steering knuckles. (works)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - The tan gear on top of the body, behind the boom, steers the front and rear axles together, the front wheels further (20 degrees) than the rear (12 degrees); the middle axle doesn't steer. (works)
 
 **2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
 
-- *front wheels:* The truck: the black gear on its cab roof steers its front wheels. (no)
+- *front wheels:* The truck: the black gear on its cab roof steers its front wheels. (works)
 
 **2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1)**
 
@@ -128,11 +128,11 @@ Each detail by the set it first appears in.
 
 **2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
 
-- *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (partly)
+- *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (works)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**
 
-- The 12 tooth gear on top at the back, between the roll bars, steers the front wheels: a long shaft with two universal joints runs down and forward through the front axle's turntable, and a crank on its front end swings the steering bar across the axle, which turns both front hubs. (partly)
+- The 12 tooth gear on top at the back, between the roll bars, steers the front wheels: a long shaft with two universal joints runs down and forward through the front axle's turntable, and a crank on its front end swings the steering bar across the axle, which turns both front hubs. (works)
 
 **2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
 

@@ -76,7 +76,9 @@
         ],
         "stays": [
           "p309 61510"
-        ]
+        ],
+        "skip": "no page shows it: the arm is held by two axles that cross, so it has no pin to swing on",
+        "note": "Step 117 (page 73, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6263865.pdf#page=73) shows the winch put on, not swung out."
       },
       {
         "does": "The two rear doors swing open sideways.",
@@ -105,18 +107,24 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 4,
+    "date": "2026-12-24",
+    "seconds": 3,
     "counts": {
       "works": 4,
-      "no": 1,
-      "skipped": 1
+      "skipped": 2
     },
     "loose": [
       "p320 93140",
       "p321 42092 - 30191-f3"
+    ],
+    "standing": [
+      {
+        "model": "omr/42092-1 Rescue Helicopter.mpd",
+        "ground": [],
+        "tipped": []
+      }
     ],
     "functions": [
       {
@@ -139,11 +147,11 @@
             ],
             "p275 6589": [
               1.67,
-              4.79e-13
+              2.65e-13
             ],
             "p277 92842": [
               1.67,
-              5.26e-13
+              2.65e-13
             ],
             "p309 61510": [
               0,
@@ -158,7 +166,8 @@
         "expected": [
           {
             "p225 3708": 1.67,
-            "p275 6589": 1.67
+            "p275 6589": 1.67,
+            "p277 92842": 1.67
           }
         ],
         "back": [
@@ -185,7 +194,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -207,7 +216,7 @@
             ],
             "p198 32270": [
               0,
-              8.4e-44
+              8.89e-44
             ]
           }
         ],
@@ -251,7 +260,7 @@
             0.64
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -277,7 +286,7 @@
             ],
             "p198 32270": [
               0,
-              8.4e-44
+              8.89e-44
             ]
           }
         ],
@@ -327,70 +336,11 @@
             0.64
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p307 74695"
-        ],
-        "rates": [
-          {
-            "p307 74695": [
-              0,
-              0
-            ],
-            "p309 61510": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p307 74695",
-        "seconds": 0.5
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -491,13 +441,13 @@
         "seconds": 0
       }
     ],
-    "peak": 403,
+    "peak": 367,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "157b8a8bdb27edfca7bab8d5557d80c72448f8fa35674318b87e929ab56081a2"
+      "readings": "e4a169816194c43635c54380bb35f74884ce5621f7ef4ecc90bdf5cf9ff32513"
     }
   }
 }

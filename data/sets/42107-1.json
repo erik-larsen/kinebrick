@@ -52,10 +52,7 @@
           "p192 2851",
           "p193 2851"
         ],
-        "stays": [
-          "p379 88516"
-        ],
-        "note": "needs the gear lever in 1 or 2 first; how far to turn it isn't known, so there's no `first` yet. In neutral the rear wheel and output shaft turn but the engine stays still"
+        "note": "In neutral the rear wheel and output shaft turn but the engine stays still, so the first step puts the ring p127 18947 into a gear. The front wheel p379 88516 is not named as still: turned by the rear wheel, the motorcycle rolls over the floor and the front wheel rolls with it."
       },
       {
         "does": "The rear wheel rides on the swing arm, which pivots on the gearbox's output shaft; the shock absorber between the swing arm's linkage and the frame lets the rear wheel rise and fall.",
@@ -162,13 +159,13 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 11,
+    "date": "2026-12-24",
+    "seconds": 14,
     "counts": {
-      "works": 6,
-      "partly": 2,
+      "works": 7,
+      "partly": 1,
       "not checked": 1
     },
     "loose": [
@@ -258,18 +255,15 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
-        ],
-        "moved": [
-          "p379 88516"
         ],
         "rates": [
           {
@@ -300,10 +294,6 @@
             "p193 2851": [
               0,
               12.1
-            ],
-            "p379 88516": [
-              1,
-              0.0861
             ]
           }
         ],
@@ -339,12 +329,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "stay-chosen",
-        "detail": "p379 88516",
-        "seconds": 3.7
+        "seconds": 4
       },
       {
         "result": "works",
@@ -386,6 +371,12 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -407,7 +398,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -440,7 +431,7 @@
             ]
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -533,7 +524,7 @@
             "for": "p340 15462"
           }
         ],
-        "seconds": 0.8
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -575,6 +566,12 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -593,7 +590,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -630,7 +627,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.9
       },
       {
         "result": "partly",
@@ -710,20 +707,20 @@
             0.38
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.9
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 776,
+    "peak": 492,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "879c8440d16a572aa6ca9a5011303650bedc82c7f468d1ca75710d6c96b58bcb"
+      "readings": "7c85309be171f3988e97d30f301a80ba1c36e41141114b06c0d6d00262db1adc"
     }
   }
 }

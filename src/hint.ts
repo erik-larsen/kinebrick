@@ -1,6 +1,7 @@
-// The play hints: with no button pressed, the pointer over a part lights what a drag of it
-// would move, and the pointer over a row of the Mechanisms card what that row works (the Play
-// hints option). The search for what a drag would move takes about a tenth of a second on a
+// The Play Hints option: with no button pressed, the pointer over a part shows which rows of the
+// Mechanisms card it belongs to (see RowsAt), and the pointer over a row of the card lights what that
+// row works. Where a part is in no row's own parts, its rows are found by what a drag of it
+// would move. The search for what a drag would move takes about a tenth of a second on a
 // middle-sized set, so it runs beside the page (see hintWorker.ts), and each answer is kept.
 
 import { Matrix4, Vector3 } from 'three';
@@ -129,6 +130,33 @@ export function rowParts(mech: Mechanism, row: Pick<PanelRow, 'control' | 'contr
     else if (!row.shift?.length && mech.roles[part] !== 'motor' && !(mech.frames ?? [0]).includes(body)) mech.bodies[body].parts.forEach((p) => links.has(p) || lit.add(p));
   }
   return lit;
+}
+
+// Which rows of the Mechanisms card a part belongs to, by their names, as the label under the pointer
+// shows them with Play Hints on: the rows that light the part (see rowParts), first those it works, the
+// rest in the card's order. A part of none (a gear between a row's control and what it moves) belongs to
+// the rows whose control a drag of it would move (`carried`, once that is known). The parts of every row are
+// worked out once for each mechanism read.
+export class RowsAt {
+  private known = new WeakMap<Mechanism, Set<number>[]>();
+  private rows: PanelRow[];
+
+  constructor(rows: PanelRow[]) {
+    this.rows = rows;
+  }
+
+  names(kin: Kinematics, part: number, carried: Set<number> | null): string[] {
+    const { mech } = kin;
+    let parts = this.known.get(mech);
+    if (!parts) this.known.set(mech, (parts = this.rows.map((row) => rowParts(mech, row))));
+    const bodyAt = (p: number) => kin.whole(mech.bodyOf[p]);
+    let rows = this.rows.filter((_, k) => parts[k].has(part));
+    if (rows.length) {
+      const works = (row: PanelRow) => bodyAt(row.control) === bodyAt(part);
+      rows = [...rows.filter(works), ...rows.filter((row) => !works(row))];
+    } else if (carried) rows = this.rows.filter((row) => carried.has(bodyAt(row.control)));
+    return [...new Set(rows.map((row) => row.name))];
+  }
 }
 
 // A mechanism that came as a message, with its points and places made three's again: a message

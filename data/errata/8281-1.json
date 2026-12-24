@@ -1,0 +1,22 @@
+{
+  "set": "8281-1",
+  "entries": [
+    {
+      "id": "rear-pulleys-onto-their-half-pins",
+      "what": "move",
+      "file": "8281 - Sub24.ldr",
+      "line": "1 14 17 0 0 0 0 1 0 1 0 -1 0 0 4185.dat",
+      "position": [
+        14,
+        0,
+        0
+      ],
+      "evidence": "Step 24 (page 19, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4504609.pdf#page=19): two half pins 4274 lock each rear wheel 2695 to its pulley 4185, which sits on the axle by its cross hole. In the file the pins stand at x 10 and the pulley at x 17; the pulley is 8 LDU wide, so the pins' studs reach only 1 LDU into its holes and the wheel turns loose on the axle. At x 14 the pulley's face lies on the pins' collars. The submodel is used for both rear wheels.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-23",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. In 8281 - Sub24.ldr the wheel 2695 stands at the origin with two half pins 4274 at x 10, and the pulley 4185 at x 17; the pulley is 8 LDU wide, so it begins at 13 and the pins' studs reach 1 LDU into its holes. Step 24 on page 19, rendered from the PDF on disk, pushes two half pins into the wheel and then the pulley onto those pins, which is what locks the pulley to the wheel. The pulley is moved 3 LDU in, to x 14, where its face lies on the pins' collars."
+      }
+    }
+  ]
+}

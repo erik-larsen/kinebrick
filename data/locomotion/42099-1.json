@@ -1,11 +1,11 @@
 {
   "set": "42099-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T00:48:42.157Z",
-  "load": 17.6,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T06:28:23.536Z",
+  "load": 9.6,
   "model": "42099-1 4x4 X-treme Off-Roader",
   "opened": "file",
-  "loadSeconds": 1.9,
+  "loadSeconds": 2.2,
   "ground": {
     "wheels": [
       1862,
@@ -16,35 +16,38 @@
     "radius": 133.9,
     "least": 841.3,
     "standingPart": 140,
-    "notMeasured": 103
+    "notMeasured": 97
   },
   "push": {
     "part": 1149,
     "way": 1,
     "strokeLdu": 1227.8,
     "caughtUp": true,
-    "travel": 2.2,
+    "travel": 10.8,
     "least": 613.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p445 6558.dat / p604 11478.dat ×120"
+      "p458 32140.dat / p604 11478.dat ×120",
+      "p86 2780.dat / p384 6536.dat ×1",
+      "p462 63869.dat / p604 11478.dat ×1"
     ],
     "back": {
       "part": 1149,
       "way": -1,
       "strokeLdu": 1132.6,
       "caughtUp": true,
-      "travel": 2.9,
+      "travel": 11.9,
       "least": 566.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "p604 11478.dat / p876 32278.dat ×120"
+        "p607 11478.dat / p614 14720.dat ×122",
+        "p605 32062.dat / p620 32316.dat ×1"
       ]
     }
   },
@@ -59,50 +62,71 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p446 6558.dat / p607 11478.dat ×6",
-      "p609 74695.dat / p620 32316.dat ×4"
+      "p445 6558.dat / p604 11478.dat ×17",
+      "p445 6558.dat / p607 11478.dat ×1",
+      "p446 6558.dat / p604 11478.dat ×1"
     ]
   },
   "motor": {
     "part": 1861,
     "started": true,
-    "seconds": 120.5,
+    "seconds": 120.7,
+    "verdict": "not judged",
+    "tread": 1866,
+    "rolled": 2.7,
+    "turn": 841.3,
+    "travel": 0,
+    "least": 2,
+    "share": 0,
+    "seen": true,
+    "standingBody": 0,
+    "behind": [
+      "p559 41677.dat b56 went 1.1, 1.1 off",
+      "p560 4519.dat b56 went 1.1, 1.1 off",
+      "p561 41677.dat b56 went 1.1, 1.1 off",
+      "p562 43093.dat b56 went 1.3, 1.3 off",
+      "p566 6536.dat b56 went 1.1, 1.1 off",
+      "p567 6628.dat b56 went 1.5, 1.5 off",
+      "p568 6628.dat b56 went 1.3, 1.3 off",
+      "p571 41677.dat b59 went 1.1, 1.1 off"
+    ],
+    "behindCount": 40,
+    "why": "rolled 2.7 of a turn, 841.3 LDU, in 120.7 s",
     "passes": false,
-    "why": "no ground tread rolled",
     "stops": [
-      "p609 74695.dat / p620 32316.dat ×371",
-      "p472 74695.dat / p604 11478.dat ×246",
-      "p462 63869.dat / p604 11478.dat ×214"
+      "p445 6558.dat / p604 11478.dat ×817",
+      "p445 6558.dat / p607 11478.dat ×34",
+      "p446 6558.dat / p604 11478.dat ×13"
     ]
   },
   "rows": [
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Differential: front",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Differential: rear",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 25f57a96c"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     }
   ],
-  "seconds": 154.6,
+  "seconds": 148.9,
   "passes": false,
   "fails": [
     "push",

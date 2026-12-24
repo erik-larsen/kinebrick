@@ -21,7 +21,6 @@
         "source": "book: front sub-steps 1-6 (pages 9-11: mudguards, fork legs and handlebars), step 12 (the 4-long axle through the steering head), step 13 (wheels)",
         "control": "p76 2905",
         "moves": [
-          "p53 3705",
           "p67 2905",
           "p68 3706",
           "p69 3706",
@@ -36,7 +35,9 @@
           "p26 3021",
           "p87 3482",
           "p91 3482"
-        ]
+        ],
+        "lifted": true,
+        "note": "lifted: the fork is raked, so turning it on the ground moves its wheels' contact and rolls the model a little on its rear wheels; it is worked with the model off the floor. The booklet shows no hand on the model. The 4-long axle p53 (step 12, page 11) may turn or stay: it is a pivot in round holes of the fork's two liftarms."
       },
       {
         "does": "The four wheels roll freely, each on its own axle pin; there's no drive.",
@@ -57,13 +58,12 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "486bf37ed",
     "freeParts": "wheels",
     "date": "2026-12-23",
     "seconds": 1,
     "counts": {
-      "partly": 1,
-      "works": 1
+      "works": 2
     },
     "loose": [],
     "standing": [
@@ -82,27 +82,15 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.55,
-            -0.55
+            0.83,
+            -0.83
           ]
-        ],
-        "still": [
-          "p53 3705"
-        ],
-        "moved": [
-          "p26 3021",
-          "p87 3482",
-          "p91 3482"
         ],
         "rates": [
           {
-            "p53 3705": [
-              1.53e-7,
-              1.71e-13
-            ],
             "p67 2905": [
               1,
               40
@@ -116,11 +104,11 @@
               56.6
             ],
             "p85 3482": [
-              1.81,
+              1,
               72.1
             ],
             "p89 3482": [
-              1.61,
+              1,
               72.1
             ],
             "p83 4150p01": [
@@ -136,58 +124,71 @@
               66.8
             ],
             "p5 2904": [
-              7.66e-8,
-              7.84e-14
+              0,
+              0
             ],
             "p26 3021": [
-              0.201,
-              6.02
+              0,
+              0
             ],
             "p87 3482": [
-              0.493,
-              13.6
+              0,
+              0
             ],
             "p91 3482": [
-              0.415,
-              13.6
+              0,
+              0
             ]
           }
         ],
         "back": [
           [
             [
-              0.27,
-              0.05
+              0,
+              0
             ],
             [
-              0.27,
-              0.05
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.09,
-              0.08
+              0,
+              0
             ],
             [
-              0.09,
-              0.08
+              0,
+              0
             ]
           ]
         ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            46,
+            60,
+            0.83,
+            0.83
+          ],
+          [
+            0,
+            -1,
+            48,
+            59,
+            0.83,
+            0.83
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p53 3705",
         "seconds": 0.1
       },
       {
@@ -329,13 +330,13 @@
         "seconds": 0.3
       }
     ],
-    "peak": 251,
+    "peak": 252,
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "aa35764be6ff6621ad1b62ce39a17fa277a1938939a7ef4e214dd183affa6627",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "afebbcd88595c0129e0fd5ed90b5c136b2efa332c7541d7e4841e95ffe60d8c8"
+      "readings": "84effd4c9db43d2b68dbaef58c3dbb00acf9df64e32a55c974630db7824daac1"
     }
   }
 }

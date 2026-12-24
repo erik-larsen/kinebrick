@@ -47,8 +47,7 @@
           "p416 3648a",
           "p430 3652",
           "p431 3652"
-        ],
-        "note": "Partly works today: turning the drive shaft's front gear p411 3648a turns the crankshaft and works both pistons, but rolling doesn't reach it, as the drive shaft's bevel p7 4143 doesn't mesh the differential p0 73071."
+        ]
       },
       {
         "does": "The differential lets the two rear wheels turn at different speeds in a corner.",
@@ -89,8 +88,7 @@
         "stays": [
           "p398 3031",
           "p595 3740"
-        ],
-        "note": "Partly works today. The lever's handle p503 3706 now turns the cross shaft, its toothed toggle joint p507 4273a locked to the shaft by the toothed half bush p506 4265a, but only 0.63 rad up and 0.24 down; it turns the 24-tooth gear p488 3648a, which slides the toothed beams and rocks the drop links p273 4273a and p274 4273a, but they aren't joined to the lower links, so the cultivator doesn't rise. The seat back (p398 3031 and its toggle joints, on the same cross shaft) tilts with the lever, which it shouldn't. The cultivator swings freely on the lower links' axle: its top link p116 3702 isn't joined to it."
+        ]
       },
       {
         "does": "The front wheels turn freely on short axles in the steering arms.",
@@ -115,22 +113,31 @@
           "p218 4263",
           "p227 4263"
         ],
-        "skip": "the rubber bands only matter under force; they aren't in the model file"
+        "skip": "the rubber bands only matter under force; the file draws them as four MLCad blocks"
       },
       {
-        "does": "The cab frame, its sloping front legs, the bonnet and the exhaust stack stay rigid on the chassis.",
+        "does": "The cab frame and its sloping front legs stay rigid on the chassis.",
         "mechanisms": [
           "rigid"
         ],
-        "source": "inferred: steps 17-20 pin the cab and bonnet to the chassis; nothing in the book swings",
+        "source": "inferred: steps 17-20 pin the cab to the chassis; nothing in the book swings",
         "stays": [
           "p482 3703",
           "p335 3895",
-          "p336 3895",
-          "p564 3666",
-          "p348 3705"
+          "p336 3895"
         ],
-        "note": "Today the cab p482 3703 turns alone on its rear axle p57 3708, each front leg (p335, p336 3895) turns on its own on the axle p54 3737, and the bonnet p564 3666 swings on the right front leg."
+        "note": "The bonnet p564 3666 and the exhaust p348 3705 are not named here, because they are loose in the booklet as well (steps 19 and 20): the bonnet sits on two pins on one line, the exhaust on one pin. This row works because it claims less than it did; the bonnet has a row of its own."
+      },
+      {
+        "does": "The bonnet lies on the engine and lifts on two pins at its back.",
+        "mechanisms": [
+          "hinge: bonnet"
+        ],
+        "source": "inferred: steps 19 and 20, where the bonnet goes on two pins on one line",
+        "control": "p564 3666",
+        "stays": [
+          "p482 3703"
+        ]
       }
     ],
     "questions": [
@@ -140,15 +147,14 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 14,
+    "seconds": 6,
     "counts": {
       "partly": 1,
-      "works": 4,
-      "skipped": 1,
-      "no": 1
+      "works": 6,
+      "skipped": 1
     },
     "loose": [
       "p307 3020",
@@ -263,7 +269,7 @@
         ],
         "cause": "loose-part",
         "detail": "p467 3736",
-        "seconds": 1.1
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -331,7 +337,7 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -377,7 +383,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -480,7 +486,7 @@
             0.6
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -546,38 +552,82 @@
           [],
           []
         ],
-        "seconds": 4.6
+        "seconds": 2.1
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "no",
-        "moved": [
-          "p564 3666",
-          "p348 3705"
+        "result": "works",
+        "seconds": 0.8
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0,
+            -1.5
+          ]
         ],
-        "why": [
-          "p564 3666 pushed +y moved 4.07 LDU",
-          "p564 3666 pushed -y moved 20.11 LDU",
-          "p564 3666 pushed +z moved 3.71 LDU",
-          "p564 3666 pushed -z moved 11.59 LDU",
-          "p348 3705 pushed -y moved 20.02 LDU",
-          "p348 3705 pushed -z moved 2.98 LDU"
+        "rates": [
+          {
+            "p482 3703": [
+              0,
+              0
+            ]
+          }
         ],
-        "cause": "rigid-moves",
-        "detail": "p564 3666",
-        "seconds": 2.8
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            454,
+            564,
+            0,
+            0
+          ]
+        ],
+        "seconds": 0.2
       }
     ],
-    "peak": 424,
+    "peak": 617,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3afbb2a287b4d903ecb7b5c8040803f9976d9239ae1278a245fa835c6da1f6a6"
+      "readings": "2a221cddf16c986668e1b0cec6486f03ab09b40aa20e99ea3f8a14dcb4332141"
     }
   }
 }

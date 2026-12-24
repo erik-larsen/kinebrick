@@ -2,7 +2,8 @@
 // by hand): each model opened as the model menu opens it (?model=<name>: the packed file and the
 // site's own tables, not the set's file with ?file=, which every other test opens), and Play pressed
 // on every row its Mechanisms card lists, as a user finds it. A row passes when no message shows
-// under it (a text that ends in "…" is a wait, not a message) and something of the model moves
+// under it (how it gets on, as "Wheel 1 of 4" or a wait, is not one: the card marks the two apart,
+// see MESSAGE in src/mechanisms-panel.ts) and something of the model moves
 // within WAIT_S seconds. A set is green, and its models under Working sets, only where every row of
 // every model of it passes (scripts/green.ts).
 //
@@ -24,6 +25,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { LAUNCH } from './drag.ts';
+import { MESSAGE } from '../../src/mechanisms-panel.ts';
 import { modelName, statusOfSet, type Menu } from '../green.ts';
 import { progress } from '../progress.ts';
 
@@ -49,10 +51,10 @@ const sets = records
   .filter((r) => (named.length ? named.includes(r.set) : args.includes('--all') ? true : (r.generated?.functions ?? []).length > 0 && statusOfSet(r.set, false).bucket === 4));
 console.log(`${sets.length} sets`);
 
-// The bodies' poses, and the texts under the card's rows (one for each row; empty where none shows).
+// The bodies' poses, and the messages under the card's rows (one for each row; empty where none shows).
 const READ = `(() => ({
   poses: window.kinebrick.kin.poses.map((p) => Array.from(p.elements)),
-  notes: [...document.querySelectorAll('ul.mechanisms li:not(.cannot)')].map((li) => { const n = li.querySelector('.note'); return n && !n.hidden ? n.textContent : ''; }),
+  notes: [...document.querySelectorAll('ul.mechanisms li:not(.cannot)')].map((li) => { const n = li.querySelector('${MESSAGE}'); return n && !n.hidden ? n.textContent : ''; }),
 }))()`;
 type Read = { poses: number[][]; notes: string[] };
 // The most any body moved between two readings: in LDU, a turn counted by what it moves a point 20 LDU out.
@@ -84,8 +86,8 @@ async function testModel(model: string): Promise<Menu['models'][number]> {
       const started = Date.now();
       let went = 0;
       let said = '';
-      // A message ends the row; a wait ("…") does not.
-      const message = (r: Read) => r.notes.find((n) => n && !n.endsWith('…')) ?? '';
+      // A message ends the row.
+      const message = (r: Read) => r.notes.find((n) => n) ?? '';
       while (Date.now() - started < WAIT_S * 1000) {
         const now = (await page.evaluate(READ)) as Read;
         said = message(now);

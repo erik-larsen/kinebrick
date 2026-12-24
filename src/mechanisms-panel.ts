@@ -13,9 +13,11 @@ import type { Panel, PanelRow } from './panel-rows.ts';
 export type PanelHooks = {
   // Keep the row's control moving (the motor), after what its stage asks first (its first steps,
   // held parts, the model lifted; see PanelRow); a reason if it can't, or what it waits for, ending
-  // in "…" (`tell` says later). A row of several controls goes on from one to the next by itself (see
-  // PanelRow.controls): `next` is called as it does, with the row's note, and whether it still goes on.
-  start: (row: PanelRow, tell: (text: string) => void, next: (text: string, on: boolean) => void) => string | null;
+  // in "…" (`tell` says later; `progress`: how the row gets on, not why it can't). A row of several
+  // controls goes on from one to the next by itself (see PanelRow.controls): `next` is called as it
+  // does, with the row's note, and whether it still goes on. `tip`: the note's tooltip, a part's number,
+  // shown with Tech Hints on only (see techHints).
+  start: (row: PanelRow, tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void) => string | null;
   pause: (paused: boolean) => void;
   // Ends the motor at once and for good, playing or paused (another row's Play, see below).
   stop: () => void;
@@ -25,12 +27,17 @@ export type PanelHooks = {
   paused: () => boolean;
   motorPart: () => number;
   aim: (parts: number[]) => void;
-  // The row the pointer is on, or null as it leaves the row or plays it (the Play hints option);
+  // The row the pointer is on, or null as it leaves the row or plays it (the Play Hints option);
   // and the row now playing, or null.
   hover: (row: PanelRow | null) => void;
   playing: (row: PanelRow | null) => void;
   warnings: () => boolean;
+  techHints: () => boolean;
 };
+
+// What a row's note is found by where it is a message: why the row can't play, or why it stopped. How the
+// row gets on (which of its controls plays, what it waits for) is marked `progress` and is none.
+export const MESSAGE = '.note:not(.progress)';
 
 const PLAY = '▶';
 const PAUSE = '⏸';
@@ -39,8 +46,8 @@ const PAUSE = '⏸';
 // (option=paneltest, for the test itself) every one it could play in this stage, in the list's order.
 export const playable = (panel: Panel, trial: boolean) => (trial ? [...panel.rows, ...panel.trial].sort((a, b) => a.n - b.n) : panel.rows);
 
-// Fills `element` with the panel's rows; returns what to call when the motor or Warnings change.
-export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): () => void {
+// Fills `element` with the panel's rows; returns what to call when the motor, Warnings or Tech Hints change.
+export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): (reset?: boolean) => void {
   const rows = playable(panel, trial);
   // Whether two rows share one play state (the same row, or one group).
   const same = (a: PanelRow, b: PanelRow) => a === b || (a.group?.includes(b.n) ?? false);
@@ -55,8 +62,16 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
   list.className = 'mechanisms';
   element.replaceChildren(list);
 
-  const tell = (row: PanelRow, text: string) => {
+  const tips = new Map<PanelRow, string>(); // the notes' tooltips
+  const names = new Map<PanelRow, HTMLElement>();
+  // A name's tooltip: what the mechanism does, and with Tech Hints on, the parts that work it, by number.
+  const about = (row: PanelRow) =>
+    hooks.techHints() && row.others.length ? `${row.does}\n\nWorked by p${row.control} or ${row.others.join(', ')}: ▶ works each in turn that has something more to show.` : row.does;
+  const tell = (row: PanelRow, text: string, progress = text.endsWith('…'), tip = '') => {
     const note = notes.get(row)!;
+    tips.set(row, tip);
+    note.title = hooks.techHints() ? tip : '';
+    note.className = progress ? 'note progress' : 'note';
     note.textContent = text;
     note.hidden = !text;
   };
@@ -83,14 +98,25 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       // when the bed was played, and the bed did not rise).
       if (hooks.running() || asked) hooks.stop();
       asked = row;
-      const next = (text: string, on: boolean) => {
+      const next = (text: string, on: boolean, tip?: string) => {
         playing = null;
         asked = on ? row : null;
-        tell(row, text);
+        tell(row, text, on, tip);
         // While the control before still runs, the next one's start updates the card.
         if (!hooks.running()) update();
       };
-      const why = hooks.start(row, (text) => tell(row, text), next);
+      const why = hooks.start(
+        row,
+        (text, progress, tip) => {
+          tell(row, text, progress, tip);
+          // A wait that ends in a message and in no motor: the row does not start, and is marked no longer.
+          if (note.textContent && note.className === 'note' && asked === row && !hooks.running()) {
+            asked = null;
+            update();
+          }
+        },
+        next,
+      );
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless it waits for something (friction pins being looked for, its first
@@ -104,7 +130,6 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = row.name;
-    name.title = row.others.length ? `${row.does}\n\nWorked by p${row.control} or ${row.others.join(', ')}: ▶ works each in turn that has something more to show.` : row.does;
     name.onclick = () => hooks.aim([row.control, ...row.moves.map(([part]) => part)]);
     const note = document.createElement('div');
     note.className = 'note';
@@ -116,6 +141,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     list.append(item);
     buttons.set(row, button);
     notes.set(row, note);
+    names.set(row, name);
   }
   const greyed = panel.cannot.filter((grey) => !rows.some((row) => row.n === grey.n)).map((grey) => {
     const item = document.createElement('li');
@@ -138,7 +164,14 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     return item;
   });
 
-  const update = () => {
+  // `reset`: Reset was pressed. A row asked for that still waits (its first steps, friction pins) does not
+  // start then, so it is marked no longer; it had kept its note, "Doing its first steps…", for good. And no
+  // row's note says any longer why it stopped: the 8258's boom, back up as loaded, still read "it's jammed".
+  const update = (reset = false) => {
+    if (reset) {
+      asked = null;
+      for (const row of rows) tell(row, '');
+    }
     const running = hooks.running();
     if (asked && running) {
       playing = { row: asked, part: hooks.motorPart() };
@@ -159,6 +192,8 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       button.classList.toggle('on', shared);
       button.title = button.ariaLabel = `${on ? 'Pause' : 'Play'}: ${row.name}`;
     }
+    for (const [row, name] of names) name.title = about(row);
+    for (const [row, note] of notes) note.title = hooks.techHints() ? (tips.get(row) ?? '') : '';
     // Every function the card can't play is listed, marked (the orchestrator's ruling of 2026-12-12).
     for (const item of greyed) item.hidden = false;
   };

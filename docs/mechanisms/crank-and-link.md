@@ -4,14 +4,14 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 57 of the 186 surveyed sets, by 80 functions. Kinebrick: 52 works, 23 partly, 3 no, 1 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 59 works, 17 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 1 of 9 | 6 of 18 | 6 of 32 | 9 of 23 | 28 of 83 | 7 of 21 |
-| Functions | 2 | 10 | 9 | 15 | 35 | 9 |
+| Sets | 1 of 9 | 6 of 18 | 6 of 32 | 10 of 23 | 28 of 83 | 7 of 21 |
+| Functions | 2 | 10 | 9 | 16 | 35 | 9 |
 
 ## Details
 
@@ -33,6 +33,7 @@ Each detail by the set it first appears in.
 | saw | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 1 |
 | boom | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 6 |
 | stick | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 1 |
+| inner boom | 2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)) | 1 |
 | outriggers | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 2 |
 | ladder | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 2 |
 | bed | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 1 |
@@ -81,7 +82,7 @@ Each detail by the set it first appears in.
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
-- *pop-up headlights:* The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up. (partly)
+- *pop-up headlights:* The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up. (works)
 
 **1989, [8835 Forklift](https://erik-larsen.github.io/kinebrick/?model=8835-Forklift)**
 
@@ -103,11 +104,11 @@ Each detail by the set it first appears in.
 
 **1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
 
-- *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
+- *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (partly)
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
-- *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (partly)
+- *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (works)
 - Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
 - Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
 
@@ -116,15 +117,15 @@ Each detail by the set it first appears in.
 - *loader arms:* The crank on the right side raises and lowers the loader arms with the bucket: it turns a worm, which turns a 24-tooth gear and, through a pair of bevel gears, a cross axle under the front of the chassis; two arms on that axle push the black arms up through a pair of black links. (works)
 - *bucket:* The crank on the left side tips the bucket: a crank arm on its axle pushes and pulls a pair of flex cables running forward along the arms to a lever between the arms' tips, which tips the bucket on its pivot through two black links. (works)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
-- *bucket:* The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates. (partly)
+- *bucket:* The outer valve, on the same side as the grey tower, works the small yellow cylinder on top of the stick, which curls the bucket through a dark grey rocker and a pair of 1x4 link plates. (works)
 
 **1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set)**
 
 - *saw:* The handwheel works the saw: a pin in the 24 tooth gear on the handwheel's axle is a crank that pushes the toothed blade back and forth, and a link from the blade's far end rocks the tilted frame with the crown gear on top. (works)
 
-**2001, [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1)**
+**2001, [8464 Pneumatic Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8464-1%20Pneumatic%20Front%20End%20Loader)**
 
 - *bucket:* The other valve tips the bucket: it feeds the cylinder on top of the boom, which turns the bucket on the end of the boom through a lever and two links. (works)
 
@@ -140,6 +141,10 @@ Each detail by the set it first appears in.
 
 - *boom:* The knob at the back on the right (a 20-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on a cross shaft at the back; cranks and a side link carry that to a cross shaft at the front, whose two arms push the boom up on two thin beams. (works)
 - *stick:* The knob at the back on the left (a 20-tooth double bevel gear) swings the stick in and out: through a 20- and a 16-tooth gear it turns a shaft that runs forward to a pair of 20-tooth bevel gears in the middle of the turntable, then up through a universal joint on the boom's pivot to a worm inside the boom, which turns an 8-tooth gear whose crank and links swing the stick and bucket at the boom's tip. (works)
+
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
+
+- *inner boom:* The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot; a crank on its axle and a link push the inner boom with the bucket out of the outer one. (works)
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
@@ -176,7 +181,7 @@ Each detail by the set it first appears in.
 
 **2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
 
-- *ramp:* With the other lever toward the helicopter symbol, the knob opens and closes the rear loading ramp under the tail. (partly)
+- *ramp:* With the other lever toward the helicopter symbol, the knob opens and closes the rear loading ramp under the tail. (works)
 
 **2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 
@@ -223,7 +228,7 @@ Each detail by the set it first appears in.
 
 **2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1)**
 
-- *motor switch:* The upper of the two grey levers on the fuel tank on the right side, turned up, switches the motor on: a linkage runs forward to the battery box's switch under the bonnet. (partly)
+- *motor switch:* The upper of the two grey levers on the fuel tank on the right side, turned up, switches the motor on: a linkage runs forward to the battery box's switch under the bonnet. (skipped)
 
 **2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
 
@@ -273,7 +278,7 @@ Each detail by the set it first appears in.
 
 - *mast tilt:* The lever on the side of the body tilts the mast forward and back. (works)
 
-**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1)**
+**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
 
 - *bucket:* Either of the upper pair of knobs, high on the sides by the arm's pivot, tilts the bucket: a shaft with universal joints runs up the arm to a second linear actuator, which works the bucket through a pair of links at the arm's tip. (works)
 
@@ -287,13 +292,13 @@ Each detail by the set it first appears in.
 
 **2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
 
-- *sails:* The sails swing from side to side: a crank on the deck turns, and black link rods from it swing the booms, so the sails can be set to the wind. (no)
+- *sails:* The sails swing from side to side: a crank on the deck turns, and a black link rod from it slides an axle fore and aft below the deck, whose ball end swings the boom of the front sail, so the sail can be set to the wind. (works)
 
 **2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1)**
 
 - *legs:* The 12 tooth gear on the trailer's side swings the blue legs at its front down, so the unhitched trailer stands as a launch ramp sloping down to its back end. (works)
 
-**2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
+**2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey)**
 
 - *landing gear:* With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (works)
 
@@ -303,7 +308,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *spoiler:* The rear spoiler rises and tilts: a lever in the interior pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose yellow axles push the wing up. (partly)
+- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (works)
 
 **2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader)**
 
@@ -312,7 +317,7 @@ Each detail by the set it first appears in.
 
 **2021, [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1)**
 
-- *ladder:* With the gearbox set to the ladder, the function L motor lowers and raises the boarding ladder on the left side by the cab: a worm on top of the gearbox turns a 20 tooth gear, and a shaft up into the cab and a linkage across swing the ladder down and out. (partly)
+- *ladder:* With the gearbox set to the ladder, the function L motor lowers and raises the boarding ladder on the left side by the cab: a worm on top of the gearbox turns a 20 tooth gear, and a shaft up into the cab and a linkage across swing the ladder down and out. (works)
 - *hub switch:* The red lever in the engine compartment switches the Control+ hub on: pressing it pushes a pin onto the hub's button. (skipped)
 
 ---

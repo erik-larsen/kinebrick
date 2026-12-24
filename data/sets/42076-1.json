@@ -159,19 +159,32 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-22",
+    "date": "2026-12-24",
     "seconds": 24,
     "counts": {
-      "works": 7,
+      "works": 8,
       "not back": 1,
       "torn": 1,
       "pivoted": 1,
-      "no": 1,
       "partly": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42076-1 Hovercraft.mpd",
+        "ground": [
+          "p33 42076 - 92402",
+          "p43 42076 - 92402",
+          "p196 42076 - 92409",
+          "p197 42076 - 92409"
+        ],
+        "tipped": [
+          0.7
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "ramp-joint-end-left-on-actuator-input",
@@ -196,21 +209,21 @@
           {
             "p615 15790": [
               2.78,
-              1.11e-12
+              1.1e-12
             ],
             "p647 15790": [
               2.78,
-              1.3e-12
+              1.46e-12
             ]
           },
           {
             "p615 15790": [
               2.78,
-              1.11e-12
+              1.1e-12
             ],
             "p647 15790": [
               2.78,
-              1.3e-12
+              1.46e-12
             ]
           }
         ],
@@ -268,7 +281,7 @@
             "p647 15790"
           ]
         ],
-        "seconds": 5.3
+        "seconds": 4.5
       },
       {
         "result": "works",
@@ -358,7 +371,7 @@
           "rise": 0.71,
           "tyre": "p196 42076 - 92409"
         },
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -494,7 +507,7 @@
             0.64
           ]
         ],
-        "seconds": 3.4
+        "seconds": 5.2
       },
       {
         "result": "works",
@@ -520,7 +533,7 @@
             ],
             "p706 32278": [
               0,
-              0
+              1.98e-82
             ]
           }
         ],
@@ -548,7 +561,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -561,16 +574,16 @@
         "rates": [
           {
             "p697 64781": [
-              8.43e-9,
+              4.21e-9,
               1
             ],
             "p726 60485": [
-              8.43e-9,
+              4.21e-9,
               1
             ],
             "p706 32278": [
-              8.43e-9,
-              4.1e-14
+              4.21e-9,
+              3.37e-14
             ]
           }
         ],
@@ -598,29 +611,25 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2.5
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.57,
+            -0.62
           ]
-        ],
-        "still": [
-          "p982 55982",
-          "p989 55982"
         ],
         "rates": [
           {
             "p982 55982": [
-              0,
-              0
+              0.514,
+              18.5
             ],
             "p989 55982": [
-              0,
-              0
+              0.521,
+              18.8
             ],
             "p985 55982": [
               0,
@@ -640,6 +649,18 @@
             ]
           ]
         ],
+        "ownBack": [
+          [
+            [
+              0.01,
+              0.02
+            ],
+            [
+              0.01,
+              0.02
+            ]
+          ]
+        ],
         "torn": [
           [
             [
@@ -654,18 +675,22 @@
         ],
         "stop": [
           [
-            "stuck",
-            "stuck"
+            "dead point",
+            "limit"
           ]
         ],
-        "pushed": [
-          true
+        "collisionStops": [
+          [
+            0,
+            -1,
+            835,
+            867,
+            0.62,
+            0.62
+          ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "stopped-early",
-        "seconds": 0.5
+        "onPlay": 2.3,
+        "seconds": 3.5
       },
       {
         "result": "partly",
@@ -750,7 +775,7 @@
         ],
         "cause": "not-driven",
         "detail": "p883 4254",
-        "seconds": 1.6
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -868,7 +893,7 @@
           [],
           []
         ],
-        "seconds": 3.5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -934,16 +959,16 @@
           [],
           []
         ],
-        "seconds": 1.5
+        "seconds": 1.3
       }
     ],
-    "peak": 831,
+    "peak": 986,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "698db05b883f83d925f2bcc2d2932bbe869ea7adf8596592af02e459e89ce6e7"
+      "readings": "c52fe33232af2454608f4ce8153d6ec53b19082326068703130c3ee28050df29"
     }
   }
 }

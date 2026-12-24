@@ -4,7 +4,7 @@ Tracks run round sprockets and idlers. (Drivetrain.)
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The two tracks run freely, each on a 40-tooth gear at the front and back of its side, so the loader can be pushed along.
 
-Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 25 works, 4 partly.
+Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 27 works, 2 partly.
 
 ## By decade
 
@@ -21,7 +21,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 25 works, 4 par
 
 **1984, [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator)**
 
-- The tracks roll freely round the 40-tooth sprockets and the 16-tooth idlers; nothing drives them. (partly)
+- The tracks roll freely round the 40-tooth sprockets and the 16-tooth idlers; nothing drives them. (works)
 
 **1998, [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1)**
 
@@ -75,7 +75,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 25 works, 4 par
 
 **2017, [42060 Roadwork Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42060-1)**
 
-- The excavator rides on two tracks of chain links, each over two 16 tooth gears, and rolls along on them. (partly)
+- The excavator rides on two tracks of chain links, each over two 16 tooth gears, and rolls along on them. (works)
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
@@ -101,7 +101,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 25 works, 4 par
 - The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers. (works)
 - The XL motor on the left drives the left track the same way. (works)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
 - The two tracks roll freely round their sprockets and rollers; nothing drives them. (works)
 

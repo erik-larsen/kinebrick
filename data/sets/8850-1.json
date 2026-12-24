@@ -95,7 +95,9 @@
         "moves": [
           "p139 2825 against p0 3702",
           "p189 3708 against p0 3702"
-        ]
+        ],
+        "note": "the bar cannot swing: each short arm (p138, p139) is pinned to the bumper at one end and joined to the bar by a cross axle in cross holes at the other, so the arms and the bar are one stiff frame on two pins; the motion is inferred and no page shows it",
+        "skip": "one stiff frame on two pins; the motion is inferred and no page shows it"
       },
       {
         "does": "The grey pulley wheel on the side of the engine turns freely on its pin.",
@@ -127,18 +129,32 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 21,
+    "date": "2026-12-24",
+    "seconds": 17,
     "counts": {
-      "works": 6,
+      "works": 7,
       "pivoted": 1,
       "not back": 4,
       "moved whole": 4,
-      "no": 2
+      "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/8850-1 Rally Support Truck.mpd",
+        "ground": [
+          "p343 4267",
+          "p345 4267",
+          "p347 4267",
+          "p349 4267"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "v6-piston-onto-its-rod-241",
@@ -240,7 +256,7 @@
           "rise": 0,
           "tyre": "p349 4267"
         },
-        "seconds": 0.8
+        "seconds": 1
       },
       {
         "result": "works",
@@ -258,13 +274,13 @@
           {
             "p76 73071 against p0 3702": [
               1,
-              2.05e-13
+              3.5e-13
             ]
           },
           {
             "p76 73071 against p0 3702": [
               1,
-              4.91e-13
+              2.82e-13
             ]
           }
         ],
@@ -323,7 +339,7 @@
             "p76 73071 against p0 3702"
           ]
         ],
-        "seconds": 4.4
+        "seconds": 4.7
       },
       {
         "result": "works",
@@ -337,15 +353,15 @@
           {
             "p21 3708 against p0 3702": [
               2,
-              5.17e-14
+              3.82e-14
             ],
             "p264 4019 against p0 3702": [
               2,
-              1.02e-13
+              1.12e-13
             ],
             "p240 2853 against p0 3702": [
               2,
-              1.02e-13
+              9.14e-14
             ],
             "p252 2851 against p0 3702": [
               0,
@@ -390,7 +406,7 @@
         "strayed": [
           "p92 3647"
         ],
-        "seconds": 2
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -404,7 +420,7 @@
           {
             "p94 3737 against p0 3702": [
               6.03,
-              5.7e-14
+              6.42e-14
             ]
           }
         ],
@@ -435,7 +451,7 @@
         "strayed": [
           "p92 3647"
         ],
-        "seconds": 2.1
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -504,115 +520,11 @@
           [],
           []
         ],
-        "seconds": 4.1
+        "seconds": 4
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p139 2825 against p0 3702",
-          "p189 3708 against p0 3702"
-        ],
-        "rates": [
-          {
-            "p139 2825 against p0 3702": [
-              0,
-              0
-            ],
-            "p189 3708 against p0 3702": [
-              0,
-              0
-            ]
-          },
-          {
-            "p139 2825 against p0 3702": [
-              0,
-              0
-            ],
-            "p189 3708 against p0 3702": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true,
-          true
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p139 2825 against p0 3702",
-        "seconds": 2
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -652,43 +564,17 @@
         "seconds": 0.2
       },
       {
-        "result": "no",
-        "moved": [
-          "p339 3702 against p0 3702",
-          "p340 3702 against p0 3702",
-          "p329 3673 against p0 3702",
-          "p330 3673 against p0 3702"
-        ],
-        "why": [
-          "p339 3702 against p0 3702 pushed +y moved 22.61 LDU",
-          "p339 3702 against p0 3702 pushed -y moved 22.69 LDU",
-          "p339 3702 against p0 3702 pushed +z moved 17.54 LDU",
-          "p339 3702 against p0 3702 pushed -z moved 16.9 LDU",
-          "p340 3702 against p0 3702 pushed +y moved 22.74 LDU",
-          "p340 3702 against p0 3702 pushed -y moved 22.91 LDU",
-          "p340 3702 against p0 3702 pushed +z moved 17.77 LDU",
-          "p340 3702 against p0 3702 pushed -z moved 17.12 LDU",
-          "p329 3673 against p0 3702 pushed +y moved 22.5 LDU",
-          "p329 3673 against p0 3702 pushed -y moved 22.9 LDU",
-          "p329 3673 against p0 3702 pushed +z moved 16.91 LDU",
-          "p329 3673 against p0 3702 pushed -z moved 16.47 LDU",
-          "p330 3673 against p0 3702 pushed +y moved 22.5 LDU",
-          "p330 3673 against p0 3702 pushed -y moved 22.91 LDU",
-          "p330 3673 against p0 3702 pushed +z moved 16.94 LDU",
-          "p330 3673 against p0 3702 pushed -z moved 16.51 LDU"
-        ],
-        "cause": "rigid-moves",
-        "detail": "p339 3702 against p0 3702",
-        "seconds": 3.5
+        "result": "works",
+        "seconds": 0.6
       }
     ],
-    "peak": 361,
+    "peak": 351,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c2b88f355e5780893f6ba5db95440c79dd6106852281555da3caf74db28c75a9"
+      "readings": "6d997976c828e61b319c127fbba2be90001a98baed02ad2243819f001dca2df1"
     }
   }
 }

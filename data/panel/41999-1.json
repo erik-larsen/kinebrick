@@ -1,41 +1,57 @@
 {
   "set": "41999-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T06:19:32.976Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T12:42:25.769Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 5,
+      "function": 1,
       "model": "omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd",
       "verdict": "plays",
-      "freezeMs": 348,
-      "load": 7.3,
+      "freezeMs": 480,
+      "load": 9.9,
       "fps": {
-        "median": 60,
-        "worst": 57,
-        "longestMs": 67,
-        "pressMs": 32,
-        "steps": 317,
-        "frames": 317,
-        "seconds": 5.3,
-        "calib": 1.09,
-        "load": 7,
+        "median": 8,
+        "worst": 7,
+        "longestMs": 167,
+        "pressMs": 75,
+        "steps": 692,
+        "frames": 351,
+        "seconds": 45.2,
+        "calib": 1.04,
+        "load": 9.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 96,
       "runs": [
         {
-          "controlMoved": 174,
+          "controlMoved": 179.4,
           "moves": [
             [
-              722,
-              74.7
+              94,
+              178.8
             ],
             [
-              720,
-              74.7
+              192,
+              177.6
+            ],
+            [
+              1539,
+              150.1
+            ],
+            [
+              1541,
+              151.1
+            ],
+            [
+              1543,
+              152
+            ],
+            [
+              1545,
+              152.9
             ]
           ],
           "stays": [],
@@ -43,18 +59,53 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 348,
-          "load": 7.3,
+          "controls": {
+            "played": [
+              {
+                "part": 366,
+                "moved": 163.5,
+                "shows": [
+                  [
+                    94,
+                    168.5
+                  ],
+                  [
+                    192,
+                    168.9
+                  ],
+                  [
+                    1539,
+                    155.8
+                  ],
+                  [
+                    1541,
+                    156.7
+                  ],
+                  [
+                    1543,
+                    157.6
+                  ],
+                  [
+                    1545,
+                    158.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 480,
+          "load": 9.9,
           "fps": {
-            "median": 60,
-            "worst": 53,
-            "longestMs": 133,
-            "pressMs": 64,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.3,
-            "calib": 1.09,
-            "load": 7,
+            "median": 8,
+            "worst": 7,
+            "longestMs": 167,
+            "pressMs": 75,
+            "steps": 692,
+            "frames": 351,
+            "seconds": 45.2,
+            "calib": 1.04,
+            "load": 9.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -62,15 +113,31 @@
           "reason": null
         },
         {
-          "controlMoved": 173.9,
+          "controlMoved": 178.2,
           "moves": [
             [
-              722,
-              75
+              94,
+              170.9
             ],
             [
-              720,
-              75
+              192,
+              170.7
+            ],
+            [
+              1539,
+              107.8
+            ],
+            [
+              1541,
+              108.4
+            ],
+            [
+              1543,
+              109.1
+            ],
+            [
+              1545,
+              109.9
             ]
           ],
           "stays": [],
@@ -78,21 +145,150 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 161,
-          "load": 7,
+          "controls": {
+            "played": [
+              {
+                "part": 366,
+                "moved": 178,
+                "shows": [
+                  [
+                    94,
+                    174.1
+                  ],
+                  [
+                    192,
+                    174.7
+                  ],
+                  [
+                    1539,
+                    112
+                  ],
+                  [
+                    1541,
+                    112.5
+                  ],
+                  [
+                    1543,
+                    113
+                  ],
+                  [
+                    1545,
+                    113.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 334,
+          "load": 11.6,
+          "fps": {
+            "median": 8,
+            "worst": 7,
+            "longestMs": 183,
+            "pressMs": 61,
+            "steps": 691,
+            "frames": 351,
+            "seconds": 44.9,
+            "calib": 1.04,
+            "load": 11.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd",
+      "verdict": "plays",
+      "freezeMs": 314,
+      "load": 13.3,
+      "fps": {
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 36,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 1.04,
+        "load": 13.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 154.9,
+          "moves": [
+            [
+              722,
+              74.7
+            ],
+            [
+              720,
+              74.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 314,
+          "load": 13.3,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
-            "pressMs": 32,
-            "steps": 317,
-            "frames": 317,
+            "pressMs": 36,
+            "steps": 316,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 1.09,
-            "load": 7,
+            "calib": 1.04,
+            "load": 13.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 158.9,
+          "moves": [
+            [
+              722,
+              74.3
+            ],
+            [
+              720,
+              74.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 149,
+          "load": 13.8,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 35,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 13.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
           },
           "reason": null
         }
@@ -102,26 +298,26 @@
       "function": 6,
       "model": "omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd",
       "verdict": "plays",
-      "freezeMs": 150,
-      "load": 7.6,
+      "freezeMs": 1325,
+      "load": 12.7,
       "fps": {
-        "median": 45,
-        "worst": 45,
-        "longestMs": 100,
-        "pressMs": 8,
-        "steps": 497,
-        "frames": 264,
-        "seconds": 5.7,
-        "calib": 1.09,
-        "load": 7.5,
+        "median": 58,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 4,
+        "steps": 319,
+        "frames": 318,
+        "seconds": 5.4,
+        "calib": 1.04,
+        "load": 13.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 15,
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 75.2,
+          "controlMoved": 75,
           "moves": [
             [
               1171,
@@ -132,53 +328,107 @@
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 150,
-          "load": 7.6,
+          "notes": [
+            "Control 1 of 2: p1190 43093"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 1190,
+                "moved": 73.9,
+                "shows": [
+                  [
+                    1171,
+                    144.3
+                  ]
+                ]
+              },
+              {
+                "part": 1235,
+                "moved": 72,
+                "shows": [
+                  [
+                    1216,
+                    141.1
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 156,
+          "load": 13.4,
           "fps": {
-            "median": 45,
-            "worst": 45,
-            "longestMs": 100,
-            "pressMs": 8,
-            "steps": 497,
-            "frames": 264,
-            "seconds": 5.7,
-            "calib": 1.09,
-            "load": 7.5,
+            "median": 58,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 4,
+            "steps": 319,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 1.04,
+            "load": 13.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 75.2,
+          "controlMoved": 73.5,
           "moves": [
             [
               1171,
-              138.8
+              143.6
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 111,
-          "load": 7.7,
+          "notes": [
+            "Control 1 of 2: p1190 43093"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 1190,
+                "moved": 73.5,
+                "shows": [
+                  [
+                    1171,
+                    143.6
+                  ]
+                ]
+              },
+              {
+                "part": 1235,
+                "moved": 66,
+                "shows": [
+                  [
+                    1216,
+                    130.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1325,
+          "load": 12.7,
           "fps": {
-            "median": 48,
-            "worst": 45,
-            "longestMs": 100,
-            "pressMs": 10,
-            "steps": 471,
-            "frames": 263,
-            "seconds": 5.6,
-            "calib": 1.09,
-            "load": 7.7,
+            "median": 58,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 3,
+            "steps": 313,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 13.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }

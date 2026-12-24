@@ -96,7 +96,9 @@
         ],
         "stays": [
           "p118 88517"
-        ]
+        ],
+        "lifted": true,
+        "note": "lifted: the fork is raked, so turning it on the ground moves the front wheel's contact and rolls the model a little; it is worked with the model off the floor. The booklet shows no hand on the model."
       },
       {
         "does": "The kickstand under the right side swings down to hold the bike up, and folds back up.",
@@ -123,19 +125,30 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 7,
+    "date": "2026-12-24",
+    "seconds": 10,
     "counts": {
-      "works": 5,
-      "skipped": 1,
-      "partly": 1
+      "works": 6,
+      "skipped": 1
     },
     "loose": [
       "p335 32013",
       "p337 2780",
       "p338 32013"
+    ],
+    "standing": [
+      {
+        "model": "omr/42036-1 Street Motorcycle.mpd",
+        "ground": [
+          "p119 88516",
+          "p232 88516"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -150,27 +163,27 @@
           {
             "p130 3648b": [
               1,
-              2.27e-13
+              2.22e-13
             ],
             "p129 94925": [
               1.45,
-              0.00232
+              0.00251
             ],
             "p117 6542b": [
               1.45,
-              3.41e-13
+              1.14e-13
             ],
             "p107 3648b": [
               1.45,
-              2.01e-13
+              0.0106
             ],
             "p146 3705": [
               4.34,
-              2.47e-13
+              0.0333
             ],
             "p149 2851": [
               0,
-              27.7
+              27.8
             ],
             "p153 2851": [
               0,
@@ -188,7 +201,7 @@
         ],
         "expected": [
           {
-            "p149 2851": 27.7,
+            "p149 2851": 27.8,
             "p153 2851": 27.3,
             "p164 2851": 28,
             "p168 2851": 27.8
@@ -218,7 +231,7 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -256,6 +269,12 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            null,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -274,7 +293,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -340,6 +359,16 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -387,18 +416,18 @@
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.03,
-            -0.03
+            0.48,
+            -0.48
           ]
         ],
         "rates": [
           {
             "p233 88517": [
-              1.04,
-              1.5
+              1,
+              4.97e-13
             ],
             "p227 2909": [
               1,
@@ -440,29 +469,43 @@
         ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ]
         ],
         "freed": 1,
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            238,
+            248,
+            0.48,
+            0.48
+          ],
+          [
+            0,
+            -1,
+            220,
+            244,
+            0.48,
+            0.48
+          ]
         ],
-        "cause": "control-jammed",
         "freedFor": [
           {
-            "pin": "p257 6558",
-            "for": "p227 2909"
+            "pin": "p270 15100",
+            "for": "p268 32016"
           }
         ],
-        "seconds": 1.4
+        "seconds": 0.8
       },
       {
         "result": "works",
         "turned": [
           [
-            1.2,
-            -0.2
+            1.22,
+            -0.23
           ]
         ],
         "rates": [
@@ -510,16 +553,16 @@
             1,
             21,
             290,
-            1.2,
-            1.2
+            1.23,
+            1.22
           ],
           [
             0,
             -1,
             131,
             288,
-            0.2,
-            0.2
+            0.23,
+            0.23
           ]
         ],
         "freedFor": [
@@ -528,7 +571,7 @@
             "for": "p290 32192"
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -594,16 +637,16 @@
           [],
           []
         ],
-        "seconds": 2.4
+        "seconds": 4.4
       }
     ],
-    "peak": 573,
+    "peak": 500,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "269e88fdd4ffe0086be8d9ab6f62824fc19e76ad39d7c10fd1da45595b159e91"
+      "readings": "f9894d22803aff6f38c2cacc69f95d1a73c2fba5daa71e20a1e61432c0c88143"
     }
   }
 }

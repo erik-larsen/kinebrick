@@ -101,7 +101,13 @@ export function restingParts(parts: PlacedPart[], roles: string[], cyls: WorldCy
     }
   }
   const turnsOn = (body: number) => (ofBody.get(body) ?? []).filter((c) => c.kind === 'revolute' && bodyOf[c.male] !== bodyOf[c.female]);
-  const axesOf = (body: number) => turnsOn(body).map((c) => new Vector3().subVectors(c.to, c.from).normalize());
+  // Kept till a push rod's holes become slides, below: it is asked for every cylinder and axle.
+  const axesKept = new Map<number, Vector3[]>();
+  const axesOf = (body: number) => {
+    let axes = axesKept.get(body);
+    if (!axes) axesKept.set(body, (axes = turnsOn(body).map((c) => new Vector3().subVectors(c.to, c.from).normalize())));
+    return axes;
+  };
   const turnsAbout = (body: number, d: Vector3) => axesOf(body).some((a) => a.clone().cross(d).length() < ANGLE_TOLERANCE);
   // A point on the line a body turns about along a direction (where one of its round holes or
   // axles is), or null.
@@ -255,6 +261,7 @@ export function restingParts(parts: PlacedPart[], roles: string[], cyls: WorldCy
       c.turns = true;
       c.extents = { male: [0, 0], female: way > 0 ? room : [-room[1], -room[0]], overlap: 0 };
     }
+    axesKept.clear();
     rests.push({ body: rod, on });
     // A rocker lying on its top bush: a part's underside (its anti-studs' mouths) over the bush's
     // rim, on a body turning about an axis across the rod. It rests on the rod, or on whatever

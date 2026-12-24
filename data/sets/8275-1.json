@@ -21,6 +21,7 @@
     "instructions": "omr/instructions/8275-1-3.pdf (book 1/3: the functions are drawn on pages 5, 8 and 9), 8275-1-2.pdf (book 2/3) and 8275-1-1.pdf (book 3/3: blade steps 73-76, ripper steps 77-79); the files are numbered in the opposite order to the books",
     "functions": [
       {
+        "name": "Crawler track: left",
         "does": "The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket.",
         "mechanisms": [
           "electric-motor: PF XL",
@@ -41,6 +42,7 @@
         "note": "The motor (p136 58121) turns the control, its 16 tooth gear on the motor's shaft. It is worked from the IR remote with its channel switch set as marked 6 on book 1 page 8, one lever for each track."
       },
       {
+        "name": "Crawler track: right",
         "does": "The right XL motor drives the right track the same way, from the back: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the right rear sprocket.",
         "mechanisms": [
           "electric-motor: PF XL",
@@ -94,6 +96,7 @@
         "note": "Unsure which track's drive works the engine; the gears in the model join it to the left one."
       },
       {
+        "name": "Worm drive: blade",
         "does": "One M motor raises and lowers the blade: an 8 tooth gear on its shaft drives a 24 tooth clutch gear, then 16 tooth gears up and forward to a worm at the front, which turns the 24 tooth gear on a cross axle; bent liftarms on that axle pull the blade up through links on both sides, and the long yellow push arms pivot on the frame.",
         "mechanisms": [
           "electric-motor: PF M",
@@ -120,6 +123,7 @@
         "note": "The motor (p1834 58120, on the left) turns the control, its 8 tooth gear. Worked from the remote with its channel switch set as marked 7 on book 1 page 9. Unsure which M motor is which: by the model's gears the left one lifts the blade and the right one the ripper."
       },
       {
+        "name": "Worm drive: ripper",
         "does": "The other M motor raises and lowers the ripper at the back: an 8 tooth gear on its shaft drives a 24 tooth clutch gear whose shaft runs back through a universal joint to a worm, which turns a 24 tooth gear that swings the ripper's parallel arms up and down.",
         "mechanisms": [
           "electric-motor: PF M",
@@ -179,10 +183,10 @@
     ]
   },
   "generated": {
-    "commit": "4d9894e06",
+    "commit": "12a52e5f5",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 91,
+    "seconds": 79,
     "counts": {
       "works": 7,
       "skipped": 1
@@ -283,7 +287,7 @@
             ]
           ]
         ],
-        "seconds": 8.3
+        "seconds": 7.7
       },
       {
         "result": "works",
@@ -349,7 +353,7 @@
             ]
           ]
         ],
-        "seconds": 4.4
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -445,7 +449,7 @@
             "p2613 57519"
           ]
         ],
-        "seconds": 11.2
+        "seconds": 10.5
       },
       {
         "result": "works",
@@ -510,7 +514,7 @@
             ]
           ]
         ],
-        "seconds": 7.1
+        "seconds": 6.5
       },
       {
         "result": "works",
@@ -603,7 +607,7 @@
             "for": "p125 3647"
           }
         ],
-        "seconds": 24
+        "seconds": 22.7
       },
       {
         "result": "works",
@@ -673,7 +677,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -701,7 +705,7 @@
             ]
           }
         ],
-        "seconds": 26.9,
+        "seconds": 19.5,
         "onPlay": 3.62
       },
       {
@@ -709,13 +713,13 @@
         "seconds": 0
       }
     ],
-    "peak": 842,
+    "peak": 1014,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "4c884d00def0a2e8393b3bdd3bea80f513282577dea13ee0ae36696416c264cc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "85241ef090a7cea036f8b4e8b2b7f10ea3caf1eb50cf927ec1c110e1e47bf81c"
+      "readings": "c43753692418fb428e803068ba21e6daf776b9f8851cde81b6629ea678337a3f"
     }
   }
 }

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { type PanelRow, panelsOf } from '../src/panel-rows.ts';
-import { controlsInTurn, legOver, newRound, room } from '../src/row-controls.ts';
+import { areWheels, controlsInTurn, legOver, newRound, room } from '../src/row-controls.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -21,6 +21,16 @@ function rowOf(set: string, n: number): { row: PanelRow; file: string } {
   }
   throw new Error(`${set} has no row ${n}`);
 }
+
+describe("the word in a row's note", () => {
+  it('is Wheel where the controls are wheels or tyres, by their titles', () => {
+    expect(areWheels(['Wheel Rim 14 x 18 with Axlehole', 'Tyre 14/ 43 x 30 with Grooved Tread'])).toBe(true);
+    expect(areWheels(['13971', 'Wheel Rim 8 x 11.2 with Centre Groove', ''])).toBe(true); // a part without a title
+    expect(areWheels(['Wheel Rim 14 x 18 with Axlehole', 'Technic Gear 24 Tooth'])).toBe(false);
+    expect(areWheels(['Technic Knob Wheel', 'Technic Beam 3'])).toBe(false);
+    expect(areWheels(['', '13971'])).toBe(false);
+  });
+});
 
 describe('one control there and back', () => {
   const play = (reach: [number, number], step: number, stopAt = Infinity) => {

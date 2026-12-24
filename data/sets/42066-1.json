@@ -83,7 +83,7 @@
           "p1116 4716",
           "p400 40490"
         ],
-        "note": "Driven by the motor through the gearbox; the control is the worm on the left output axle. p669 is on the canopy, p720 on the hatch under the cockpit (taken to be the air brake: unsure), p1166 on the exhaust."
+        "note": "Driven by the motor through the gearbox; the control is the worm on the left output axle. p669 is on the canopy, p720 on the hatch under the cockpit (taken to be the air brake: unsure), p1166 on the exhaust. It goes only part of the way: the long rod to the canopy (p287 to p297) lies between the beam p378 above it and the ball of the pin p191 6628 below it. The real rod slides between the two, which guide it; ours stops on them."
       },
       {
         "does": "The black knob on top of the fuselage between the tail fins turns both red rudders together: it turns a cross block whose two steering links push the rudders' arms.",
@@ -150,102 +150,20 @@
     ]
   },
   "generated": {
-    "commit": "0fe0cb50e",
+    "commit": "dfa6d025f",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 51,
+    "date": "2026-12-24",
+    "seconds": 55,
     "counts": {
       "works": 6,
       "partly": 1,
       "pivoted": 1
     },
     "loose": [
-      "p22 58120",
-      "p33 u9190",
-      "p34 u9190",
-      "p35 u9190",
-      "p36 u9190",
-      "p37 u9190",
-      "p38 u9190",
-      "p39 u9190",
-      "p40 u9190",
-      "p41 u9190",
-      "p42 u9190",
-      "p43 u9190",
-      "p44 u9190",
-      "p45 u9190",
-      "p46 u9190",
-      "p47 u9190",
-      "p48 u9190",
-      "p49 u9190",
-      "p50 u9190",
-      "p51 u9190",
-      "p52 u9190",
-      "p53 u9190",
-      "p54 u9190",
-      "p55 u9190",
-      "p56 u9190",
-      "p57 u9190",
-      "p58 u9190",
-      "p59 u9190",
-      "p60 u9190",
-      "p61 u9190",
-      "p64 u9190",
-      "p65 u9190",
-      "p68 u9190",
-      "p69 u9190",
-      "p70 u9190",
-      "p71 u9190",
-      "p72 u9190",
-      "p73 u9190",
-      "p74 u9190",
-      "p75 u9190",
-      "p76 u9190",
-      "p77 u9190",
-      "p78 u9190",
-      "p79 u9190",
-      "p80 u9190",
-      "p81 u9190",
-      "p82 u9190",
-      "p83 u9190",
-      "p84 u9190",
-      "p85 u9190",
-      "p86 u9190",
-      "p87 u9190",
-      "p88 u9190",
-      "p123 2780",
-      "p124 18654",
-      "p164 32278",
-      "p165 32073",
-      "p166 3713",
-      "p167 18948",
-      "p175 60485",
-      "p176 32056",
-      "p177 32056",
-      "p178 42003",
-      "p179 3713",
-      "p180 2780",
-      "p215 32278",
-      "p216 2780",
-      "p217 2780",
-      "p218 60484",
-      "p299 32140",
-      "p301 4274",
-      "p314 32269",
-      "p315 32270",
-      "p316 59443",
-      "p317 3749",
-      "p318 32524",
-      "p350 3749",
-      "p362 42066 - 33299a",
-      "p363 32523",
-      "p367 43093",
+      "p23 58124c01",
       "p621 3749",
       "p990 3069b",
-      "p991 3069b",
-      "p1131 3705",
-      "p1132 60483",
-      "p1133 56908"
+      "p991 3069b"
     ],
     "standing": [
       {
@@ -261,6 +179,37 @@
         ]
       }
     ],
+    "errata": {
+      "applied": [
+        "motor-group-motor",
+        "motor-group-long-beam",
+        "motor-group-axle-5",
+        "motor-group-bush",
+        "motor-group-gear-18948",
+        "motor-group-axle-9",
+        "motor-group-liftarm-32056",
+        "motor-group-liftarm-32056-2",
+        "motor-group-cross-block-42003",
+        "motor-group-bush-2",
+        "motor-group-pin",
+        "motor-group-long-beam-2",
+        "motor-group-liftarm-60484",
+        "motor-group-liftarm-32140",
+        "motor-group-gear-32269",
+        "motor-group-gear-32270",
+        "motor-group-axle-joiner",
+        "motor-group-axle-pin",
+        "motor-group-beam-7",
+        "motor-group-crank",
+        "motor-group-axle-4",
+        "motor-group-liftarm-60483",
+        "motor-group-rim-56908",
+        "motor-group-axle-pin-2",
+        "motor-group-link",
+        "motor-group-link-pin"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -322,7 +271,7 @@
             ]
           ]
         ],
-        "seconds": 3.4
+        "seconds": 3
       },
       {
         "result": "works",
@@ -355,8 +304,8 @@
               0.293
             ],
             "p1117 4716": [
-              0,
-              0
+              9.52e-8,
+              3.76e-13
             ]
           }
         ],
@@ -368,11 +317,11 @@
         "back": [
           [
             [
-              0.3,
+              0.06,
               0
             ],
             [
-              0,
+              0.02,
               0
             ]
           ]
@@ -380,7 +329,7 @@
         "torn": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
@@ -413,20 +362,19 @@
             0.62
           ]
         ],
-        "seconds": 24.4
+        "seconds": 26.8
       },
       {
         "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.34,
+            -0.5
           ]
         ],
         "still": [
           "p669 60483",
-          "p720 32524",
-          "p1166 32524"
+          "p720 32524"
         ],
         "rates": [
           {
@@ -435,16 +383,16 @@
               0.00012
             ],
             "p669 60483": [
-              0,
-              0
+              0.0262,
+              0.000195
             ],
             "p720 32524": [
-              0,
-              0
+              0.0157,
+              0.314
             ],
             "p1166 32524": [
-              0,
-              0
+              0.0204,
+              2.2
             ],
             "p1116 4716": [
               0,
@@ -464,33 +412,73 @@
         "back": [
           [
             [
-              0,
+              0.04,
               0
             ],
             [
-              0,
-              0
+              0.13,
+              0.01
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
+              0.04,
               0
             ],
             [
-              0,
-              0
+              0.13,
+              0.01
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "cause": "not-driven",
+        "judged": [
+          1
+        ],
+        "cause": "too-little",
         "detail": "p669 60483",
-        "seconds": 4.6
+        "collisionStops": [
+          [
+            0,
+            1,
+            291,
+            378,
+            0.34,
+            0.34
+          ],
+          [
+            0,
+            -1,
+            191,
+            295,
+            0.5,
+            0.5
+          ],
+          [
+            0,
+            1,
+            291,
+            378,
+            0.34,
+            0.34
+          ],
+          [
+            0,
+            -1,
+            191,
+            295,
+            0.5,
+            0.5
+          ]
+        ],
+        "seconds": 7.2
       },
       {
         "result": "works",
@@ -516,7 +504,7 @@
             ],
             "p1166 32524": [
               0,
-              3.01e-45
+              3.34e-45
             ]
           }
         ],
@@ -568,7 +556,7 @@
             0.25
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -651,7 +639,7 @@
           "rise": 0.3,
           "tyre": "p527 42066 - 18977"
         },
-        "seconds": 1.4
+        "seconds": 1
       },
       {
         "result": "works",
@@ -743,7 +731,7 @@
           [],
           []
         ],
-        "seconds": 8.1
+        "seconds": 6.3
       },
       {
         "result": "works",
@@ -808,16 +796,16 @@
             0.02
           ]
         ],
-        "seconds": 5.8
+        "seconds": 6.6
       }
     ],
-    "peak": 1163,
+    "peak": 1178,
     "replay": {
-      "code": "1f2c98fa26ff2f08619ca97233235e54a57327ec47b423ae307f6dc9fe3bad07",
+      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "374bd51bf284fa99bdbe70aad681e9aa9e671c913822ad351d966dfe8b43e22f"
+      "readings": "329bb46da3e03b683d72cbf6e1e993687e498ab170662f4fca0f5cb7396f5f07"
     }
   }
 }

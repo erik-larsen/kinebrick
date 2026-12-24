@@ -4,6 +4,13 @@ import { Line3, Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { turnsStiffly } from './fits.ts';
 
+// Pins with friction that the reading takes as turning freely: the axle pins with friction (the
+// 43093's role was tried and left out, with the 32054's: see docs/plan.md, the entries on "the
+// 43093's role"), their long forms, the half pin, and the two connectors with four friction pins.
+// Weight does not turn a part on one (see unreadFrictionJoints in src/weigh.ts), and a part that one
+// carries at the end of a driven shaft goes with it (see heldOnShafts in drivenPins.ts).
+export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
+
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
 // with doesn't matter, so it's locked to one (the one it goes furthest into, or the first in
 // the model), saving a body that only spins to no purpose. But for a pin with a stud end (a half
@@ -16,21 +23,33 @@ import { turnsStiffly } from './fits.ts';
 // cockpit through the plate, and the model read as one body with its shock absorber still).
 // A friction pin's other joints are stiff, or, if `frictionRigid`, rigid too (marked `held`, so inferMechanism knows), but for the
 // pins in `freed` (see pinsToFree).
+// A friction pin that carries a part in the hole across its own head (15100, 65487) is a joint
+// between that part and the part it is pushed into, even where it is pushed into one part only: all
+// its round fits are held or stiff, and none is locked for good. Locked, it can never be freed: the
+// 42036 Street Motorcycle's handlebars turn on such a pin, and a pin beside it was freed instead.
+// The fit that would be locked is marked `seat`: the rule for stuck actuators takes it as locked.
 // `swinging`: the parts of shock absorbers (their cylinders and rods). A shock absorber's end swings
 // on its pin as the suspension works, so a friction pin through it is locked to another part
 // it joins, and turns stiffly in the shock absorber, never rigidly: held fast, a shock absorber
 // can only slide along the line it was built on, and the arm it is pinned to stops at once at a
 // dead point (the 42000's rear suspension, its cylinders held by friction pins p462 and p463).
 export function fixPins(connections: Connection[], roles: string[], frictionRigid: boolean, freed: Set<number>, swinging: Set<number> = new Set()) {
+  // Each part's connections as the male one, in the connections' order.
+  const ofMale = new Map<number, Connection[]>();
+  for (const c of connections) {
+    if (!ofMale.has(c.male)) ofMale.set(c.male, []);
+    ofMale.get(c.male)!.push(c);
+  }
   roles.forEach((role, pin) => {
     if (role !== 'pin' && role !== 'friction pin') return;
-    const turning = connections.filter((c) => c.male === pin && c.kind === 'revolute');
+    const own = ofMale.get(pin) ?? [];
+    const turning = own.filter((c) => c.kind === 'revolute');
     if (turning.length === 0) return;
     const length = (c: Connection) => c.from.distanceTo(c.to);
     const swings = (c: Connection) => swinging.has(c.female);
     turning.sort((a, b) => Number(swings(a)) - Number(swings(b)) || length(b) - length(a) || a.female - b.female);
     // A pin with a stud end: first the parts fixed to the stud's part without this pin.
-    const studIn = connections.find((c) => c.male === pin && c.kind === 'stud')?.female;
+    const studIn = own.find((c) => c.kind === 'stud')?.female;
     if (studIn !== undefined && turning.length > 1) {
       const leader = new Map<number, number>();
       const find = (i: number): number => {
@@ -45,9 +64,11 @@ export function fixPins(connections: Connection[], roles: string[], frictionRigi
       // (A stable sort: among those fixed to the stud's part, and among the others, the order above stays.)
       turning.sort((a, b) => Number(withStud(b)) - Number(withStud(a)));
     }
-    turning[0].kind = 'rigid';
+    const carries = role === 'friction pin' && connections.some((c) => c.female === pin && (c.kind === 'rigid' || c.kind === 'revolute'));
+    if (carries) turning[0].seat = true;
+    else turning[0].kind = 'rigid';
     if (role !== 'friction pin') return;
-    for (const c of turning.slice(1)) {
+    for (const c of carries ? turning : turning.slice(1)) {
       if (frictionRigid && !freed.has(pin) && !swings(c)) {
         c.kind = 'rigid';
         c.held = true;

@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../../scripts/load-model.ts';
+import { Kinematics } from '../../src/kinematics.ts';
 
 // The 42099 4x4 X-treme Off-Roader, from the OMR: checked only where omr/ has been downloaded.
 const file = 'omr/42099-1 4x4 X-treme Off-Roader.mpd';
@@ -53,4 +54,37 @@ describe.skipIf(!existsSync(file))('42099 4x4 X-treme Off-Roader', () => {
       expect(mech.joints.filter((j) => j.kind === 'ball' && [j.bodyA, j.bodyB].includes(mech.bodyOf[hub]) && (joined.has(j.bodyA) || joined.has(j.bodyB))).length).toBe(2);
     }
   }, 120000);
+
+  // Its body rocks on its front axle's lengthwise hinge, and doesn't steer (see Kinematics.rocks). Counted
+  // as steering, it had the rear wheels' shafts held in a roll by a front wheel, which then steered the car.
+  it.each([0, 0.25])('rolls by a front wheel both ways, steered %s, and keeps its steering', async (steer) => {
+    const { mech, kin: loaded } = await loadModel(file, true);
+    for (const way of [1, -1]) {
+      const kin = new Kinematics(mech, { lifted: false });
+      kin.scrub = loaded.scrub;
+      const turn = (part: number, angle: number) => {
+        const body = mech.bodyOf[part];
+        const joint = kin.parentLink(body)!.joint;
+        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+        let went = 0;
+        while (Math.abs(angle - went) > 1e-9) {
+          const step = kin.turnJoint(joint, Math.sign(angle) * Math.min(0.05, Math.abs(angle - went)));
+          went += step;
+          if (step === 0) break;
+        }
+        kin.letGoAfterDrag();
+        return went;
+      };
+      const hubs = () => [565, 577].map((p) => {
+        const against = new Matrix4().extractRotation(kin.poses[0]).invert().multiply(new Matrix4().extractRotation(kin.poses[mech.bodyOf[p]]));
+        const q = new Quaternion().setFromRotationMatrix(against);
+        return 2 * Math.atan2(q.y, q.w);
+      });
+      if (steer) expect(turn(1096, steer)).toBeCloseTo(steer, 6);
+      const before = hubs();
+      if (steer) expect(Math.abs(before[0])).toBeGreaterThan(0.08);
+      expect(Math.abs(turn(1862, 2 * way))).toBeCloseTo(2, 6);
+      hubs().forEach((h, i) => expect(Math.abs(h - before[i])).toBeLessThan(1e-3));
+    }
+  }, 240000);
 });

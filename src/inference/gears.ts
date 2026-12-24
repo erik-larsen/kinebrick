@@ -2,6 +2,7 @@
 
 import { Matrix4, Vector3 } from 'three';
 import type { Gear, Joint, Mechanism, Mesh, Screw } from '../mechanism.ts';
+import { meshesByHand } from './byHand.ts';
 import { ANGLE_TOLERANCE, AXIS_TOLERANCE, MIN_OVERLAP, type WorldCylinder } from './shared.ts';
 
 // How far meshing gears' axles (or a gear and a rack's pitch line) may be from exactly their
@@ -19,17 +20,29 @@ const RACK_TILT = 0.55;
 // Teeth still overlap a tooth's depth (4 LDU, on the old 14 tooth bevel gear) apart: an
 // official model sets one of a pair 20 LDU from where the axles cross, the other at 17.
 const BEVEL_TOLERANCE = 3.5;
+// How far apart the axes of two bevel gears may pass each other, in LDU, where square ones cross:
+// a quarter of the 4 LDU their teeth are deep. The 42114's two 12 tooth gears on its actuators'
+// cross shafts pass 0.67 LDU beside the 20 tooth gears they turn.
+const BEVEL_APART = 1;
 // How far a spur gear meshing with a crown gear may be from over its pitch circle, in LDU: the
 // crown teeth stand in a band across its face (from 26 to 33 LDU out on the 24 tooth crown gear,
 // round its 30 LDU pitch radius), and a spur gear over any of it engages (an official crane's
 // boom drive has one 2 LDU out).
 const CROWN_BAND = 3.5;
+// A crown gear's teeth side by side with a spur gear's: how wide they are along its axle, and how
+// far their middle lies behind the crown's pitch plane, where its centre is put, in LDU. Measured
+// on the shapes of the 3650a, 3650b and 3650c: at the pitch radius the teeth run from 5 LDU one
+// side of the gear's own middle to 5 the other, and the pitch plane is 3 LDU along from it. (The
+// 8464's 8 tooth gear stands 7 LDU behind the pitch plane, with half its width in the teeth.)
+const CROWN_TEETH = 10;
+const CROWN_BEHIND = 3;
 // How far a gear meshing with a crown gear may sit from its pitch radius above the crown's pitch
 // plane, in LDU, either way.
 const CROWN_DEPTH = 3.5;
 
 export function findGears(cyls: WorldCylinder[], bodyOf: number[]): Gear[] {
   const gears: Gear[] = [];
+  const takesRing = new Set(cyls.filter((c) => c.gender === 'F' && c.secs.some((s) => s.shape === 'K')).map((c) => c.part));
   for (const c of cyls) {
     const sec = c.secs[0];
     if (c.secs.length !== 1 || sec.shape !== 'G') continue;
@@ -50,6 +63,7 @@ export function findGears(cyls: WorldCylinder[], bodyOf: number[]): Gear[] {
       crown: sec.crown === '+' ? 1 : sec.crown === '-' ? -1 : 0,
       worm: sec.worm ?? 0,
       ...(sec.internal ? { internal: true } : {}),
+      ...(takesRing.has(c.part) ? { clutch: true } : {}),
       face: c.face ?? null,
       length: sec.rack ? sec.length : 0,
     });
@@ -102,6 +116,7 @@ export function findMeshes(gears: Gear[]): Mesh[] {
       if (!parallel && crownMesh(gb, ga)) meshes.push({ gearA: b, gearB: a, kind: 'crown' });
     }
   }
+  meshes.push(...meshesByHand(gears, meshes));
   // Racks lined up end to end on one body (two 1x4 racks on a plate) make one long row of
   // teeth: a gear meshing with one of them also meshes with the rest, though it isn't over
   // them yet, so it can roll from one to the next.
@@ -180,7 +195,10 @@ function spurMesh(ga: Gear, gb: Gear): boolean {
   const offset = new Vector3().subVectors(gb.center, ga.center);
   const along = offset.dot(ga.axis);
   const across = offset.clone().addScaledVector(ga.axis, -along).length();
-  if ((ga.width + gb.width) / 2 - Math.abs(along) < MIN_OVERLAP) return false; // teeth don't face each other
+  // Along the axis, from ga's centre: each gear's teeth's middle.
+  const middle = (g: Gear) => (g.crown ? -CROWN_BEHIND * g.crown * g.axis.dot(ga.axis) : 0);
+  const width = (g: Gear) => (g.crown ? CROWN_TEETH : g.width);
+  if ((width(ga) + width(gb)) / 2 - Math.abs(along + middle(gb) - middle(ga)) < MIN_OVERLAP) return false; // teeth don't face each other
   // Inclusive, with a hair to spare: the 8850's 24 and 8 tooth gears sit exactly 2 LDU short.
   return Math.abs(across - (ga.radius + gb.radius)) <= MESH_TOLERANCE + 0.01;
 }
@@ -201,7 +219,8 @@ function internalMesh(ring: Gear, gear: Gear): boolean {
 }
 
 // A worm meshes with a spur gear of the same tooth size when their axes are at right angles,
-// exactly their two pitch radii apart where they pass closest, and that closest point lies
+// their two pitch radii apart where they pass closest (within MESH_TOLERANCE, as two spur gears
+// may be: the 8856's hoist has its 16 tooth gear 2 LDU off its worm), and that closest point lies
 // along the worm, and the gear's teeth come near enough to the worm's axis for its threads to
 // reach them. Seen along the worm, the threads stand above the worm's core for as far either
 // side of its axis as the core is round, and there they reach well into the gear's teeth (the
@@ -215,7 +234,7 @@ function wormMesh(worm: Gear, gear: Gear): boolean {
   if (Math.abs(worm.axis.dot(gear.axis)) > 0.01) return false;
   if (Math.abs(worm.worm - 2 * Math.PI * (gear.radius / gear.teeth)) > 0.01) return false; // tooth size
   const closest = closestPoints(worm.center, worm.axis, gear.center, gear.axis);
-  if (Math.abs(closest.distance - (worm.radius + gear.radius)) > AXIS_TOLERANCE) return false;
+  if (Math.abs(closest.distance - (worm.radius + gear.radius)) > MESH_TOLERANCE + 0.01) return false;
   const alongWorm = new Vector3().subVectors(closest.onA, worm.center).dot(worm.axis);
   const alongGear = new Vector3().subVectors(closest.onB, gear.center).dot(gear.axis);
   const core = worm.radius - 1.2 * (worm.worm / Math.PI);
@@ -266,7 +285,11 @@ export function rackMesh(gear: Gear, rack: Gear, within = true): boolean {
   // From the pitch line (a round rack's axis) to the gear's axis, in the gear's own plane.
   const apart = offset.clone().addScaledVector(rack.axis, -offset.dot(rack.axis)).addScaledVector(gear.axis, -offset.dot(gear.axis));
   if (!rack.radius && apart.dot(face) < Math.cos(RACK_TILT) * apart.length()) return false;
-  if (Math.abs(apart.length() - rack.radius - gear.radius) > RACK_TOLERANCE) return false;
+  // A gear on a tipped axle reaches the rack with the edge of its teeth, half its width out along
+  // the axle, so nearer by that times the sine of the tip (the 8840's steering column, tipped 20
+  // degrees, its 16 tooth gear 4.8 LDU off the rack's line, the edge 1.6 nearer).
+  const edge = rack.radius ? 0 : (gear.width / 2) * Math.abs(gear.axis.dot(face));
+  if (Math.abs(apart.length() - rack.radius - gear.radius) > RACK_TOLERANCE + edge) return false;
   return (gear.width + rack.width) / 2 - Math.abs(offset.dot(gear.axis)) >= MIN_OVERLAP;
 }
 
@@ -316,7 +339,7 @@ function crownMesh(crown: Gear, gear: Gear): boolean {
 // 20 tooth gear it meshes with has its tip 10 LDU the other side.)
 function bevelMesh(ga: Gear, gb: Gear): boolean {
   if (!ga.bevel || !gb.bevel) return false;
-  const crossing = axesCrossing(ga.center, ga.axis, gb.center, gb.axis);
+  const crossing = axesCrossing(ga.center, ga.axis, gb.center, gb.axis, BEVEL_APART);
   if (!crossing) return false;
   if (Math.abs(ga.radius / ga.teeth - gb.radius / gb.teeth) > 0.01) return false; // different tooth sizes (a knob wheel's knobs and a bevel gear's teeth)
   // LEGO's bevel gears mesh only at right angles: two 12 tooth gears whose tips meet on axes 53
@@ -347,13 +370,13 @@ function coneTipAt(g: Gear, point: Vector3): boolean {
 }
 
 // Where two axes cross: the midpoint of their closest approach, or null if they're parallel
-// or pass more than AXIS_TOLERANCE apart.
-export function axesCrossing(pa: Vector3, da: Vector3, pb: Vector3, db: Vector3): Vector3 | null {
+// or pass more than `apart` from each other.
+export function axesCrossing(pa: Vector3, da: Vector3, pb: Vector3, db: Vector3, apart = AXIS_TOLERANCE): Vector3 | null {
   const n = new Vector3().crossVectors(da, db);
   const nn = n.lengthSq();
   if (nn < 1e-6) return null;
   const w = new Vector3().subVectors(pb, pa);
-  if (Math.abs(w.dot(n)) / Math.sqrt(nn) > AXIS_TOLERANCE) return null;
+  if (Math.abs(w.dot(n)) / Math.sqrt(nn) > apart) return null;
   // Closest points pa + s·da and pb + t·db.
   const s = new Vector3().crossVectors(w, db).dot(n) / nn;
   const t = new Vector3().crossVectors(w, da).dot(n) / nn;

@@ -124,57 +124,77 @@
         "mechanisms": [
           "posable-joint: bucket"
         ],
-        "source": "book: step 95 (the bucket on its hinge arm)",
+        "source": "book 1 page 73 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6181998.pdf#page=73), step 95: the bucket clicked onto the toothed hinge arm; inferred: that it is set by hand, for the book draws no arrow at the bucket and page 83 shows no function of it",
         "control": "p294 30394",
-        "note": "a click hinge, set by hand; unsure whether it's meant as a function"
+        "moves": [
+          "p294 30394 against p293 30552"
+        ],
+        "stays": [
+          "p293 30552"
+        ],
+        "note": "a click hinge, set by hand: the bucket is measured against its own hinge arm, so that a swing of the whole arm is not counted; that arm, p293, is itself held by a click hinge and is meant to hold while the bucket is set; unsure whether it's meant as a function"
       }
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 10,
+    "date": "2026-12-24",
+    "seconds": 7,
     "counts": {
-      "partly": 3,
-      "not back": 1,
-      "torn": 1,
-      "works": 5
+      "partly": 2,
+      "works": 6
     },
     "loose": [
       "p192 3837",
       "p193 3836"
+    ],
+    "standing": [
+      {
+        "model": "omr/42060-1 Roadwork Crew.mpd",
+        "ground": [
+          "p195 58090",
+          "p197 58090",
+          "p199 58090",
+          "p201 58090",
+          "p226 42060 - 92409",
+          "p227 42060 - 92409"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
         "result": "partly",
         "turned": [
           [
-            0.14,
-            -0.14
+            0.23,
+            -0.23
           ]
         ],
         "rates": [
           {
             "p69 48989": [
-              1.17,
-              23.4
+              1.12,
+              22.4
             ],
             "p70 48989": [
-              1.17,
-              23.4
+              1.12,
+              22.4
             ],
             "p76 42060 - 18575": [
               0.6,
               0
             ],
             "p73 32316": [
-              0.00217,
+              0.00474,
               24
             ],
             "p159 32525": [
               0,
-              2.27e-16
+              1.33e-16
             ]
           }
         ],
@@ -186,29 +206,38 @@
         "back": [
           [
             [
-              1.16,
-              2.24
+              0,
+              0
             ],
             [
-              1.15,
-              2.2
+              0,
+              0
+            ]
+          ]
+        ],
+        "ownBack": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              1.16,
-              2.24
+              0,
+              0
             ],
             [
-              1.15,
-              2.2
+              0,
+              0
             ]
           ]
-        ],
-        "strayed": [
-          "p134 32556"
         ],
         "stop": [
           [
@@ -217,11 +246,11 @@
           ]
         ],
         "judged": [
-          1
+          0
         ],
         "cause": "one-link-too-many",
-        "onPlay": 0.6,
-        "seconds": 0.7
+        "onPlay": 0.87,
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -234,15 +263,15 @@
         "rates": [
           {
             "p159 32525": [
-              0.374,
+              0.375,
               33.5
             ],
             "p173 32525": [
-              0.374,
+              0.375,
               33.5
             ],
             "p172 15458": [
-              0.374,
+              0.375,
               30.9
             ],
             "p156 32270": [
@@ -298,7 +327,7 @@
             "for": "p30 59443"
           }
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -416,14 +445,14 @@
           [],
           []
         ],
-        "seconds": 3.3
+        "seconds": 2.8
       },
       {
         "result": "works",
         "turned": [
           [
-            0.3,
-            -0.3
+            0.31,
+            -0.31
           ]
         ],
         "rates": [
@@ -470,33 +499,33 @@
             1,
             173,
             294,
-            0.3,
-            0.3
+            0.31,
+            0.31
           ],
           [
             0,
             -1,
             159,
             294,
-            0.3,
-            0.3
+            0.31,
+            0.31
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -1
+            -1.03
           ]
         ],
         "rates": [
           {
             "p244 42060 - 18575": [
               0.05,
-              4.13e-13
+              3.77e-13
             ],
             "p277 32316": [
               0.11,
@@ -504,7 +533,7 @@
             ],
             "p228 11214": [
               0,
-              8.37e-14
+              5.1e-14
             ]
           }
         ],
@@ -544,11 +573,11 @@
             -1,
             259,
             277,
-            1,
-            1
+            1.03,
+            1.03
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -568,7 +597,7 @@
             {
               "p288 42060 - 33299b": [
                 1,
-                0
+                1.42e-13
               ],
               "p295 32524 against p277 32316": [
                 1,
@@ -613,7 +642,6 @@
           "pushed": [
             true
           ],
-          "freed": 1,
           "collisionStops": [
             [
               0,
@@ -632,21 +660,15 @@
               0.2
             ]
           ],
-          "freedFor": [
-            {
-              "pin": "p281 2780",
-              "for": "p287 59443"
-            }
-          ],
-          "seconds": 0.3
+          "seconds": 0.1
         }
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0,
-            -0.95
+            1.5,
+            -1.5
           ],
           [
             1.5,
@@ -724,20 +746,6 @@
               0,
               0
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            null,
-            null
-          ],
-          [
-            null,
-            null
           ]
         ],
         "movedBy": [
@@ -745,38 +753,27 @@
           [],
           []
         ],
-        "cause": "stopped-endless",
-        "detail": "p308 94925: p202 41239 against p304 48989",
-        "collisionStops": [
-          [
-            0,
-            1,
-            202,
-            304,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            202,
-            233,
-            0.95,
-            0.95
-          ]
-        ],
-        "seconds": 0.8
+        "seconds": 0.7
       },
       {
         "result": "works",
         "turned": [
           [
-            0.01,
-            -0.97
+            0.57,
+            -0.26
           ]
         ],
         "rates": [
-          {}
+          {
+            "p294 30394 against p293 30552": [
+              1,
+              0.009
+            ],
+            "p293 30552": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -802,43 +799,53 @@
             ]
           ]
         ],
+        "why": [
+          "p294 30394 against p293 30552 is held by friction pins the control doesn't reach"
+        ],
         "stop": [
           [
             "limit",
             "limit"
           ]
         ],
-        "pushed": [
-          true
+        "freed": 1,
+        "shiftPressed": [
+          293
         ],
         "collisionStops": [
           [
             0,
             1,
-            202,
-            304,
-            0.01,
-            0.01
+            159,
+            294,
+            0.57,
+            0.57
           ],
           [
             0,
             -1,
-            202,
-            233,
-            0.97,
-            0.97
+            294,
+            308,
+            0.26,
+            0.26
           ]
         ],
-        "seconds": 1.9
+        "freedFor": [
+          {
+            "pin": "p293 30552",
+            "for": "p294 30394"
+          }
+        ],
+        "seconds": 0.3
       }
     ],
-    "peak": 518,
+    "peak": 478,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d02127ec53ed911a381aee412446d61e9341763718afbf93da7b49822e8616e0",
       "plan": "one",
-      "readings": "ea8f7e8e8d1735b97dc370c9473bbec5ee9bf8336525008befab7c7e7c3b7514"
+      "readings": "86993eb88e5fb4413ba92f2449ca3e5716e6b88c6abf149eb9696a8444e976a2"
     }
   }
 }

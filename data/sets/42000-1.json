@@ -184,16 +184,16 @@
     ]
   },
   "generated": {
-    "commit": "cc5591b63",
+    "commit": "16c4dd773",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 105,
+    "date": "2026-12-24",
+    "seconds": 135,
     "counts": {
-      "works": 6,
+      "works": 7,
       "not back": 2,
       "torn": 1,
-      "partly": 2,
-      "moved whole": 1
+      "moved whole": 1,
+      "partly": 1
     },
     "loose": [
       "p461 22977",
@@ -338,7 +338,7 @@
             1.1
           ]
         ],
-        "seconds": 4.1
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -403,7 +403,7 @@
             ]
           ]
         ],
-        "seconds": 12.8
+        "seconds": 12.6
       },
       {
         "result": "works",
@@ -428,7 +428,7 @@
         "back": [
           [
             [
-              15.85,
+              15.82,
               100.26
             ],
             [
@@ -440,7 +440,7 @@
         "torn": [
           [
             [
-              15.85,
+              15.82,
               100.26
             ],
             [
@@ -458,47 +458,39 @@
             null
           ]
         ],
-        "freed": 2,
+        "freed": 1,
         "freedFor": [
           {
             "pin": "p244 2780",
             "for": "p246 6641, worked first"
-          },
-          {
-            "pin": "p250 2780",
-            "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 41.8
+        "seconds": 30.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.05,
-            -0.07
+            7.1,
+            -0.45
           ]
-        ],
-        "still": [
-          "p1089 92693c01",
-          "p1161 92693c01"
         ],
         "rates": [
           {
             "p1089 92693c01": [
-              0.00277,
-              1.07e-13
+              0.00249,
+              7.33e-13
             ],
             "p1161 92693c01": [
-              0.00277,
-              8.53e-13
+              0.00249,
+              6.77e-13
             ]
           }
         ],
         "back": [
           [
             [
-              0,
+              0.01,
               0
             ],
             [
@@ -510,7 +502,7 @@
         "torn": [
           [
             [
-              0,
+              0.01,
               0
             ],
             [
@@ -521,44 +513,36 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
-        "freed": 2,
-        "judged": [
-          1
-        ],
-        "cause": "stopped-early",
+        "freed": 1,
         "collisionStops": [
           [
             0,
-            1,
-            809,
-            890,
-            0.05,
-            0.05
+            -1,
+            473,
+            1236,
+            0.45,
+            0.45
           ],
           [
             0,
             -1,
-            811,
-            889,
-            0.07,
-            0.07
+            473,
+            1236,
+            0.45,
+            0.45
           ]
         ],
         "freedFor": [
           {
             "pin": "p244 2780",
             "for": "p246 6641, worked first"
-          },
-          {
-            "pin": "p250 2780",
-            "for": "p246 6641, worked first"
           }
         ],
-        "seconds": 19.3
+        "seconds": 19.2
       },
       {
         "result": "works",
@@ -614,6 +598,16 @@
               0.16,
               0.17
             ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
           ]
         ],
         "torn": [
@@ -692,7 +686,7 @@
             0.09
           ]
         ],
-        "seconds": 4.8
+        "seconds": 36.2
       },
       {
         "result": "works",
@@ -766,6 +760,38 @@
             ]
           ]
         ],
+        "springsHome": [
+          [
+            [
+              0,
+              0.07
+            ],
+            [
+              0,
+              0.07
+            ]
+          ],
+          [
+            [
+              0,
+              0.07
+            ],
+            [
+              0,
+              0.07
+            ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -816,7 +842,7 @@
             "p459 4254"
           ]
         ],
-        "seconds": 4.8
+        "seconds": 15.5
       },
       {
         "result": "partly",
@@ -886,7 +912,7 @@
         ],
         "cause": "stopped-early",
         "detail": "p565 4254 against p566 4255",
-        "seconds": 2.3
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -952,16 +978,16 @@
           [],
           []
         ],
-        "seconds": 13
+        "seconds": 12.9
       }
     ],
-    "peak": 1009,
+    "peak": 1116,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "4a5fbdb32269484567ad1d9fc3918ade09987f77b2592226c65e12f188e8f769"
+      "readings": "269fd0f090157a7fc2cad913278ea47cd93d03b4ab3dd1a22b7992afe86a6310"
     }
   }
 }

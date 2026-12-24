@@ -48,8 +48,9 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, movePaths, neverStops } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
+import { NextSlide } from './next-slide.ts';
 import { ropesOf } from './inference/ropes.ts';
 import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
@@ -65,11 +66,11 @@ import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
 import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
-import { rowParts, wentAlong } from './hint.ts';
+import { RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
-import { controlsInTurn, type InTurn } from './row-controls.ts';
+import { areWheels, controlsInTurn, type InTurn } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -87,6 +88,9 @@ import notMovingYet from '../data/not-moving-yet.json';
 import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
+import { applyJoins, type Joins, joinSetOf } from './joins.ts';
+// Each set's joins made by hand (src/joins.ts), by file name.
+const joinFiles = import.meta.glob('../data/joins/*.json', { eager: true, import: 'default' }) as Record<string, Joins>;
 // Each set's errata (src/errata.ts), by file name.
 const errataFiles = import.meta.glob('../data/errata/*.json', { eager: true, import: 'default' }) as Record<string, Errata>;
 
@@ -165,8 +169,10 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                one of a frozen part come with `hints` (decision 695).
 //                An address written before the options were joined still works: `symbols`
 //                and `status` both mean `warnings`
-//   noplayhints  Play hints off. On, what would move lights up with the pointer on a part, or on a row
-//                of the Mechanisms card, and no button pressed (see hint.ts)
+//   hints        Tech Hints (named Hints until 23 December 2026; an address made before then works as it did)
+//   noplayhints  Play Hints off. On, the pointer on a part, with no button pressed, shows the names of the
+//                Mechanisms card's rows it belongs to, and on a row of the card lights what the row works
+//                (see hint.ts)
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
 //   nosprings    the springs off: a shock absorber stays where a drag leaves it. On, they bring the
@@ -191,7 +197,7 @@ const OPTIONS = params.getAll('option').join(',').split(',').map((o) => (o === '
 // address and does nothing. The drag scripts and the viewer sweep open the viewer with
 // option=plain, so every stored verdict is made without it.
 const FEEL = !OPTIONS.includes('plain') && !(typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-// Whether the Play hints option is on unless chosen otherwise (Erik, 2026-12-21: on). The address
+// Whether the Play Hints option is on unless chosen otherwise (Erik, 2026-12-21: on). The address
 // says only what isn't as here: option=noplayhints turns it off, or, were it off, option=playhints on.
 // option=plain, which the drag scripts and the viewer sweep open the viewer with, starts without it.
 const PLAY_HINTS = true;
@@ -581,6 +587,11 @@ async function start() {
   const carrierSet = FILE ? (readAsSet ? setOfFile(FILE) : null) : FROM_OMR ? setOfName(MODEL) : null;
   const carrierRefused = applyCarriers(startParts, carrierSet ? (carrierFile as Carriers)[carrierSet] : null);
   if (carrierRefused.length) console.warn(`Carriers refused for ${carrierSet}: ${carrierRefused.join('; ')}`);
+  // And the joins made by hand of a set's model (see joins.ts), not of a file you opened.
+  const joinSet = readAsSet ? joinSetOf(FILE ?? MODEL) : null;
+  const joins = joinSet ? joinFiles[`../data/joins/${joinSet}.json`] ?? null : null;
+  const joinsRefused = applyJoins(startParts, joins, OPTIONS.includes('proposed'));
+  if (joinsRefused.length) console.warn(`Joins refused for ${joinSet}: ${joinsRefused.join('; ')}`);
   // The pins the rule for stuck actuators frees, as kept for this model (see keptPivots.ts), if
   // its kept file's key matches: else the rule is worked out as the model is read.
   const pivotsName = FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL;
@@ -645,15 +656,10 @@ async function start() {
   shapeObjects.forEach((obj) => obj.updateMatrix());
   // The parts and shapes drawn in batches, one for each shape and material (see instancing.ts),
   // unless option=onebyone. The conditional lines too, through their changed shader.
-  let glowDrawn = (_ms: number) => {}; // told how long each frame's sync took, once there is a glow to time (below)
   const instancing = OPTIONS.includes('onebyone') ? null : new Instancing(model, INSTANCED_CONDITIONAL_LINES);
   if (instancing) {
     scene.add(instancing.root);
-    beforeDraw = () => {
-      const start = performance.now();
-      instancing.sync(outlines.outlined());
-      glowDrawn(performance.now() - start);
-    };
+    beforeDraw = () => instancing.sync(outlines.outlined());
   }
   const loadedShapeMatrices = shapeObjects.map((obj) => obj.matrix.clone());
   partObjects.forEach((obj, i) => {
@@ -827,7 +833,7 @@ async function start() {
       for (const answer of answers.values()) answer([]);
       answers.clear();
     };
-    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null } });
+    pinWorker.postMessage({ model: { text: modelText, primitives: [...primitives], pieces: packed?.pieces ?? {}, table, roles, carriers: carrierSet ? (carrierFile as Carriers)[carrierSet] ?? null : null, joins, proposed: OPTIONS.includes('proposed') } });
   }
   // A press's own question (searched, not only exact, with nothing freed or slid yet, the air as
   // built, not lifted) is answered from the kept file where it names the part (see keptPins.ts):
@@ -919,10 +925,22 @@ async function start() {
     else params.delete('slide');
     history.replaceState(null, '', address());
   };
+  // A row's next slide, asked for in the reading that the step before it makes (see next-slide.ts).
+  const nextSlide = new NextSlide(
+    slid,
+    () => mech,
+    (part) => firstSteps.turnToUpright(viewerApi, part) === null,
+    () => readAsBuilt(new Map()),
+    () => {
+      keptReadings.clear();
+      showSlid();
+    },
+  );
   // Asks for a part to slide on its axle, working the mechanism out afresh as built: whether it
   // can (else it stays as it was). A pin is pulled out of its holes only where a list's first step
   // asks (`pull`): Shift on a pin stays what it was, and does not take the model apart.
   const slideOnAxle = (part: number, pull = false) => {
+    nextSlide.begin(part);
     if (mech.slid?.includes(part)) return true;
     slid.add(part);
     keptReadings.clear();
@@ -960,23 +978,13 @@ async function start() {
     showSlid();
     return true;
   };
-  // Takes a part out of the parts asked to slide and works the mechanism out where it now stands
-  // (decision 709): a first step that slides the function's own control (the 8837's knob, pulled up
-  // and then turned) leaves it to turn on its axle there. Unlike unslideOnAxle, nothing goes back
-  // to where it was built. Used by the sweep's first steps; the pointer's Shift is unchanged.
-  // Whether it was asked.
-  const keepSlidHere = (part: number) => {
-    if (!slid.has(part)) return false;
-    slid.delete(part);
-    keptReadings.clear();
-    readAsBuilt(new Map());
-    showSlid();
-    return true;
-  };
   // After a drag, a part asked to slide that has moved along its slide is read where it now is
   // against the body it slides on (see readAsBuilt), so that an axle it took out of a hole no
   // longer holds what the hole is in (the 42078's door, once its lock bar is lifted).
-  const afterSlide = () => {
+  // `stays`: a part a first step slid that is no longer asked to slide from there (decision 709; see
+  // staysWhereSlid): the 8837's knob, pulled up and then turned, turns on its axle where it stands. Unlike
+  // unslideOnAxle, nothing goes back to where it was built. The pointer's Shift asks for none.
+  const afterSlide = (stays = -1) => {
     const moves = new Map<number, Matrix4>();
     const posedAs = new Map<number, number>();
     const back = kin.poses[0].clone().invert();
@@ -1003,8 +1011,12 @@ async function start() {
         }
       }
     }
-    if (!moves.size) return;
-    slidMoved = true;
+    if (stays >= 0) {
+      slid.delete(stays);
+      keptReadings.clear();
+      showSlid();
+    } else if (!moves.size) return;
+    if (moves.size) slidMoved = true;
     readAsBuilt(moves, posedAs);
   };
 
@@ -1044,15 +1056,10 @@ async function start() {
   appearance.shownParts = new Set(SHOW);
   appearance.showBodyColours = OPTIONS.includes('bodycolours');
   appearance.evenGlow = FEEL; // the glow of decision 632 (see Appearance.evenGlow)
-  // option=hints: the glow of what the pointer is on and of what a drag carries, the arrow or arc
-  // of a drag, and the frozen, kept-turning and collision outlines (see Appearance.hints); off
-  // unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
+  // option=hints: the label that names what the pointer is on, its glow and that of what a drag
+  // carries, the arrow or arc of a drag, and the frozen, kept-turning and collision outlines (see
+  // Appearance.hints); off unless chosen, so that nothing but the model in its own colours is drawn (decision 695).
   appearance.hints = OPTIONS.includes('hints');
-  // A change of the play hints' glow is timed: the new looks, and the batches drawn anew for them.
-  glowDrawn = (ms) => {
-    if (appearance.updateMs && appearance.playHints && (appearance.hovering || appearance.rowParts)) appearance.noteGlowTime(appearance.updateMs + ms);
-    appearance.updateMs = 0;
-  };
   appearance.playHints = OPTIONS.includes(PLAY_HINTS_OPTION) !== PLAY_HINTS && !OPTIONS.includes('plain');
   appearance.drawWarnings = OPTIONS.includes('warnings');
   // Drivetrain focus (see OPTIONS): the bodies the motion going on (a drag, or a part kept
@@ -1707,9 +1714,11 @@ async function start() {
   // For a set's model, the Mechanisms card, the first of the cards (see mechanisms-panel.ts), filled once the
   // model can be played with (below); open, but closed where the cards go to the bottom.
   // (Only where it has a row to play: with option=paneltest, any it could play, for the panel's test.)
-  const mechanismsCard = mechanisms && playable(mechanisms, OPTIONS.includes('paneltest')).length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
+  const cardRows = mechanisms ? playable(mechanisms, OPTIONS.includes('paneltest')) : [];
+  const rowsAt = cardRows.length ? new RowsAt(cardRows) : null;
+  const mechanismsCard = cardRows.length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
-  let showMechanisms = () => {};
+  let showMechanisms = (_reset?: boolean) => {}; // `reset`: a row that waits to start is let go (see mechanismsPanel)
   let cardMoved = () => {}; // notes what a row of several controls has moved (see playInTurn)
   let playing: InTurn | null = null; // the row of several controls playing, if one is
   let undoCardSettings = () => {}; // puts back what the Mechanisms card set (see cardSet), at Reset
@@ -1788,14 +1797,14 @@ async function start() {
     showMechanisms();
     keepOption('warnings', on);
   });
-  gui.add(settings, 'hints').name('Hints').onChange((on: boolean) => {
+  gui.add(settings, 'hints').name('Tech Hints').onChange((on: boolean) => {
     appearance.hints = on;
     appearance.update();
+    showMechanisms();
     keepOption('hints', on);
   });
-  gui.add(settings, 'playHints').name('Play hints').onChange((on: boolean) => {
+  gui.add(settings, 'playHints').name('Play Hints').onChange((on: boolean) => {
     appearance.playHints = on;
-    appearance.update();
     keepOption(PLAY_HINTS_OPTION, on !== PLAY_HINTS);
   });
   gui.add(settings, 'springs').name('Springs').onChange((on: boolean) => keepOption('nosprings', !on));
@@ -1827,6 +1836,7 @@ async function start() {
     kin,
     appearance,
     partTitle,
+    rowsAt: rowsAt ? (part, carried) => rowsAt.names(kin, part, carried) : undefined,
     onMoved: () => {
       showPoses();
       cardMoved();
@@ -1837,12 +1847,14 @@ async function start() {
       const sense = interaction.turnSense(part, startCamera.position);
       if (sense !== null) keepTurn(part, angle * sense);
     },
-    onDragEnded: (firstStep) => {
+    onDragEnded: (firstStep, stays) => {
       // The air's drive read afresh where the drag left the levers (see AirPlay.again): a drive the
       // page's frames began during the drag, under its holds, stopped where it stood.
       airPlay?.again();
-      meshAfresh(firstStep);
-      if (slid.size) afterSlide();
+      nextSlide.during(() => {
+        meshAfresh(firstStep);
+        if (slid.size) afterSlide(stays);
+      });
     },
     // Asked after each step of a part kept turning, with the parts placed as partsNow places them.
     shiftDue: () => {
@@ -1886,7 +1898,6 @@ async function start() {
     readingAhead: () => aside.size > 0,
     slideOnAxle,
     unslideOnAxle,
-    keepSlidHere,
   };
   summary.textContent = 'Setting up… Look round it meanwhile: it can be played with once this goes';
   await shown();
@@ -2023,15 +2034,15 @@ async function start() {
     if (pins.size) freePins([...pins], interaction.motorRunning() ? rowPlaying() : -1);
   };
   // What the row now playing has moved so far, by part, since a reading of the mechanism makes the
-  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only once
-  // a mouse or pen has been on a row: on a touch screen no row ever lights.
+  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only with
+  // Tech Hints on, once a mouse or pen has been on a row: else no row ever lights.
   const ROW_LOOK_MS = 250;
   let rowHovered = false;
   let playingRow: PanelRow | null = null;
   let watched: { row: PanelRow; kin: Kinematics; from: Matrix4[]; next: number } | null = null;
   const rowMoved = new Map<number, Set<number>>(); // by the row's place in the list
   const watchRow = () => {
-    if (!playingRow || !rowHovered || !appearance.playHints) return;
+    if (!playingRow || !rowHovered || !appearance.hints) return;
     const now = performance.now();
     if (watched?.row !== playingRow || watched.kin !== kin) watched = { row: playingRow, kin, from: kin.poses.map((pose) => pose.clone()), next: now + ROW_LOOK_MS };
     if (now < watched.next) return;
@@ -2066,6 +2077,7 @@ async function start() {
   // grid back where they started.
   const reset = () => {
     resetModel();
+    showMechanisms(true);
     camera.position.copy(startCamera.position);
     controls.target.copy(startCamera.target);
     controls.update();
@@ -2108,6 +2120,7 @@ async function start() {
     drivePins.clear();
     showFreed();
     slid.clear();
+    nextSlide.forget();
     slidMoved = false;
     showSlid();
     if (collisions) collisions.keepNearAsLoaded = false;
@@ -2136,10 +2149,7 @@ async function start() {
     const chosen = interaction.motorRunning();
     const paused = interaction.motorPaused();
     // While a part is kept turning, the play hints are off (see Appearance.playing).
-    if (appearance.playing !== (chosen && !paused)) {
-      appearance.playing = chosen && !paused;
-      if (appearance.playHints && appearance.hovering) appearance.update();
-    }
+    appearance.playing = chosen && !paused;
     pauseButton.disabled = !chosen;
     reverseButton.disabled = !chosen;
     // With no part chosen the button is greyed out and shows its play mark: nothing is moving.
@@ -2205,6 +2215,7 @@ async function start() {
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
       cardSet.undone++;
+      nextSlide.takeBack();
       for (const part of back.unfreeze) if (kin.isFrozen(bodyAt(part))) kin.toggleFreeze(bodyAt(part));
       if (back.unfreeze.length) showFrozen();
       cardSet.frozen = [];
@@ -2299,11 +2310,11 @@ async function start() {
         since = performance.now();
       }
     };
-    // A part slid on its axle back where it was built: turned back to its angle as loaded first (see
-    // uprightSteps in first-steps.ts), and asked to slide again, where its step had left it read
-    // where it stood (keepSlidHere). Whether it went.
-    const unslide = async (part: number): Promise<boolean> => {
-      if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE)))) return false;
+    // A part slid on its axle back where it was built: turned back to its angle as loaded first where
+    // it can't go as it stands (see uprightSteps in first-steps.ts), and asked to slide again, where its
+    // step had left it read where it stood (afterSlide). Whether it went.
+    const unslide = async ({ control: part, by }: StepDone): Promise<boolean> => {
+      if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE, by === undefined ? by : -by)))) return false;
       return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
     };
     // The earlier row's first steps that this row does not set itself, undone one after another:
@@ -2320,7 +2331,7 @@ async function start() {
         return `p${done.control}, which the row played before had set, cannot go back to its place from here: Reset puts the model back`;
       };
       if (done.slide) {
-        if (!(await unslide(done.control))) return cardSet.undone === undone ? cannot() : false;
+        if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
         if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
@@ -2343,20 +2354,28 @@ async function start() {
       // part the card slid before goes back where it was built first.
       const before = cardSet.steps.find((s) => s.control === f.control);
       if (f.slide && before?.slide) {
-        const went = await unslide(f.control);
+        const went = await unslide(before);
         if (cardSet.undone !== undone) return false;
         if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
       }
-      if (!before) cardSet.steps.push({ control: f.control, slide: !!f.slide });
+      const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
+      if (!before) cardSet.steps.push(done);
+      // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
+      const turned = before !== undefined && before.by === undefined;
+      delete done.by;
+      // The next step's slide is asked for in this one's reading, but for a part the card has slid before:
+      // that goes back to its place first.
+      const next = first[i + 1];
+      nextSlide.wants(next?.slide && !cardSet.steps.some((s) => s.control === next.control && s.slide) ? next.control : -1);
       if (f.slide) {
-        // Tilted by a row's motor or by hand, and never slid: upright first, all the same.
-        if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE)))) return false;
-        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, true);
+        // Tilted by a row's motor or by hand, and never slid: upright first, all the same, where it must be.
+        if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE, turned ? undefined : f.by)))) return false;
+        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, controls, true);
         let gone: { went: number; atEnd: boolean } | null = null;
         const all = (function* () { gone = yield* slid; })();
         if (!(await runInFrames(all))) return false;
         const slide = gone as { went: number; atEnd: boolean } | null;
-        if (slide) firstSteps.keepIfOnControl(viewerApi, f.control, controls);
+        if (slide) done.by = Math.sign(f.by ?? 0) * slide.went;
         const far = Math.abs(f.by ?? 0);
         if (!slide || (!slide.atEnd && slide.went < far - firstSteps.SLIDE_SHORT)) return cannotSlide(f.control, slide ? `went ${Math.round(slide.went)} of ${far} LDU` : 'cannot slide from here');
       } else {
@@ -2368,12 +2387,16 @@ async function start() {
         }
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE)))) return false;
       }
+      nextSlide.wants(-1);
       return step(i + 1);
     };
-    return putBack(0).then((went): boolean | string | Promise<boolean | string> => {
+    return putBack(0).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
-      return step(0);
+      const done = await step(0);
+      // The row does not start (where another row or Reset stopped it, they have done this).
+      if (done !== true && cardSet.undone === undone) nextSlide.takeBack();
+      return done;
     });
   };
   // The valve a control works, for an air row (see startAir in interaction.ts): the valve lever
@@ -2434,9 +2457,15 @@ async function start() {
     const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
     return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
   };
-  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string) => void, next: (text: string, on: boolean) => void): string | null => {
+  // The rows whose controls are wheels, by their parts' titles: their note says "Wheel 1 of 4", another's "1 of 2".
+  const wheelRows = new Set<number>();
+  for (const row of [...(mechanisms?.rows ?? []), ...(mechanisms?.trial ?? [])]) {
+    if (row.controls) Promise.all(row.controls.map((c) => partTitle(startParts[c.part].name))).then((all) => areWheels(all) && wheelRows.add(row.n));
+  }
+  const playInTurn = (row: PanelRow, controls: RowControl[], together: number[], tell: (text: string, progress?: boolean, tip?: string) => void, next: (text: string, on: boolean, tip?: string) => void): string | null => {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
-    const note = () => `Control ${inTurn.place()} of ${controls.length}: ${controls[inTurn.place() - 1].ref}`;
+    const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
+    const tip = () => controls[inTurn.place() - 1].ref;
     const work = (c: RowControl): string | null =>
       interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
     const done = () => {
@@ -2448,15 +2477,15 @@ async function start() {
         interaction.stopMotor();
         next(text, text.endsWith('…'));
       };
-      next(note(), true);
-      if (kin.parentLink(bodyAt(c.part))) return why(work(c));
+      next(note(), true, tip());
+      if (kin.parentLink(bodyAt(motorRunPart(mech, c.part)))) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
       const ask = interaction.askMotor();
       pinsToFree(c.part).then((pins) => {
         if (!interaction.stillAsked(ask)) return;
         if (pins.length) freePins(pins, row.n);
-        next(note(), true);
+        next(note(), true, tip());
         why(work(c));
       });
     };
@@ -2471,14 +2500,14 @@ async function start() {
       }
     };
     const why = work(controls[0]);
-    if (why === null) tell(note());
+    if (why === null) tell(note(), true, tip());
     return why;
   };
-  // With Play hints on, the row of the card under the pointer lights the parts its list names, or,
+  // With Tech Hints on, the row of the card under the pointer lights the parts its list names, or,
   // once it has played, all that it moved (see watchRow). Not while a mechanism plays.
   const lightRow = (row: PanelRow | null) => {
     if (row) rowHovered = true;
-    const lit = row && appearance.playHints && !appearance.playing ? (rowMoved.get(row.n) ?? rowParts(mech, row)) : null;
+    const lit = row && appearance.hints && !appearance.playing ? (rowMoved.get(row.n) ?? rowParts(mech, row)) : null;
     if (lit === appearance.rowParts) return;
     appearance.rowParts = lit;
     appearance.update();
@@ -2544,7 +2573,10 @@ async function start() {
         };
         if (steps) return later(row.shift ? steps.then((ready) => (typeof ready === 'string' ? ready : ready === false || !interaction.stillAsked(ask) ? false : shift())) : steps, row.first?.length ? 'Doing its first steps…' : 'Putting back what the row before had set…');
         if (row.shift) shift();
-        if (kin.parentLink(bodyAt(row.control))) return go();
+        // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
+        // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
+        // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
+        if (kin.parentLink(bodyAt(motorRunPart(mech, row.control)))) return go();
         return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
@@ -2557,6 +2589,7 @@ async function start() {
       hover: lightRow,
       playing: (row) => (playingRow = row),
       warnings: () => appearance.drawWarnings,
+      techHints: () => appearance.hints,
     }, OPTIONS.includes('paneltest'));
   }
   showMotor();

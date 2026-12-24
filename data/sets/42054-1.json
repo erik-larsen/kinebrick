@@ -34,7 +34,8 @@
         ],
         "source": "book: page 332, function 2 (the lever turned up); inferred: that it works the battery box's switch, and through which parts",
         "control": "p824 41669",
-        "note": "the battery box is p911 58119; switching it on starts the motor function above"
+        "note": "the battery box is p911 58119; switching it on starts the motor function above",
+        "skip": "the battery box is one part with its switch drawn fast in it, so the lever cannot move it"
       },
       {
         "does": "Lever A, the lower grey lever on the fuel tank, turned up or down, rotates the whole cab one way or the other on its turntable (so it can face backwards to work the crane): through a 16 and a 20 tooth gear it tips a changeover catch that slides a driving ring up or down a vertical shaft between two clutch gears turning opposite ways, and the shaft's 12 tooth gear at the top turns the cab's turntable.",
@@ -237,13 +238,14 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "9f9aa1140",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 232,
+    "seconds": 115,
     "counts": {
       "works": 11,
-      "partly": 3
+      "skipped": 1,
+      "partly": 2
     },
     "loose": [
       "p592 44294",
@@ -334,55 +336,11 @@
             ]
           ]
         ],
-        "seconds": 5
+        "seconds": 4.4
       },
       {
-        "result": "partly",
-        "turned": [
-          [
-            0.03,
-            -0.03
-          ]
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "onPlay": 0.13,
-        "seconds": 4.9
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -453,7 +411,7 @@
             1.44
           ]
         ],
-        "seconds": 11.7
+        "seconds": 8.7
       },
       {
         "result": "works",
@@ -475,7 +433,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              1.34e-48
+              0
             ]
           }
         ],
@@ -503,7 +461,7 @@
             ]
           ]
         ],
-        "seconds": 103
+        "seconds": 57
       },
       {
         "result": "works",
@@ -549,7 +507,7 @@
             ]
           ]
         ],
-        "seconds": 29
+        "seconds": 10.6
       },
       {
         "result": "works",
@@ -591,7 +549,7 @@
             ]
           ]
         ],
-        "seconds": 4.2
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -605,19 +563,19 @@
           {
             "p1943 4716": [
               1,
-              1.52e-13
+              2.27e-13
             ],
             "p1924 3648b": [
               0.0417,
-              9.19e-14
+              1.67e-13
             ],
             "p1929 32348": [
               0.0417,
-              1.35e-13
+              4.74e-14
             ],
             "p1933 32348": [
               0.0417,
-              9.47e-14
+              7.58e-14
             ]
           }
         ],
@@ -645,7 +603,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -711,7 +669,7 @@
             0.42
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -728,13 +686,13 @@
         "rates": [
           {
             "p1660 18939": [
-              2.81e-8,
+              0,
               0.678
             ]
           },
           {
             "p1660 18939": [
-              2.81e-8,
+              0,
               0.678
             ]
           }
@@ -791,7 +749,7 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 17.6
+        "seconds": 7.5
       },
       {
         "result": "works",
@@ -885,7 +843,6 @@
           true,
           true
         ],
-        "freed": 1,
         "movedBy": [
           [
             "p1768 6558"
@@ -928,17 +885,7 @@
             0.49
           ]
         ],
-        "freedFor": [
-          {
-            "pin": "p1764 6558",
-            "for": "p1765 32524"
-          },
-          {
-            "pin": "p1775 6558",
-            "for": "p1776 32524"
-          }
-        ],
-        "seconds": 17.4
+        "seconds": 5
       },
       {
         "result": "partly",
@@ -1124,7 +1071,7 @@
             0.09
           ]
         ],
-        "seconds": 1
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -1242,7 +1189,7 @@
           [],
           []
         ],
-        "seconds": 25.8
+        "seconds": 12.7
       },
       {
         "result": "works",
@@ -1303,16 +1250,16 @@
             1.05
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.5
       }
     ],
-    "peak": 1520,
+    "peak": 1599,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "de570f44e1c3c664a8ea9632cc93ff99b55f8aee34141903469b9e9d266c45c6",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a2aff0060d8a7130550134b7e2dca5c3afee0f3aaabb561e156ad48f4581b3e3"
+      "readings": "b51591c87d6fd2941456169f75060f475f49471ef4094ae919af7dc5df42b3c9"
     }
   }
 }

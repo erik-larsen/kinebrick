@@ -31,6 +31,7 @@
         ]
       },
       {
+        "name": "Differential: rear wheels",
         "does": "The rear axle has a differential, so as it rolls round a bend each rear wheel can turn at its own speed.",
         "mechanisms": [
           "differential"
@@ -50,6 +51,7 @@
         ]
       },
       {
+        "name": "Differential: drive shaft",
         "does": "As it rolls, the differential's big gear also turns two bevel gears: one on a drive shaft running forward under the cab through a universal joint, one on a short axle sticking out at the back.",
         "mechanisms": [
           "differential",
@@ -137,13 +139,13 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "5724b0e51",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 7,
+    "seconds": 5,
     "counts": {
-      "works": 2,
-      "partly": 5
+      "works": 5,
+      "partly": 2
     },
     "loose": [
       "p321 u1125",
@@ -225,25 +227,25 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.52,
-            -0.85
+            1.5,
+            -1.5
           ],
           [
-            0.85,
-            -0.52
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
           {
             "p0 73071": [
               1,
-              2.1e-14
+              6.05e-14
             ],
             "p221 3736": [
               0,
@@ -261,7 +263,7 @@
           {
             "p0 73071": [
               1,
-              2.52e-14
+              3.9e-14
             ],
             "p221 3736": [
               0,
@@ -321,16 +323,6 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
         "movedBy": [
           [
             "p0 73071"
@@ -339,75 +331,39 @@
             "p0 73071"
           ]
         ],
-        "cause": "stopped-endless",
-        "detail": "p387 4266: p1 4143 against p47 3707",
-        "collisionStops": [
-          [
-            0,
-            1,
-            1,
-            47,
-            0.52,
-            0.52
-          ],
-          [
-            0,
-            -1,
-            0,
-            47,
-            0.85,
-            0.85
-          ],
-          [
-            1,
-            1,
-            0,
-            47,
-            0.85,
-            0.85
-          ],
-          [
-            1,
-            -1,
-            1,
-            47,
-            0.52,
-            0.52
-          ]
-        ],
-        "seconds": 1.2
+        "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.52,
-            -0.85
+            1.5,
+            -1.5
           ],
           [
-            0.85,
-            -0.52
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
           {
             "p40 3708 against p8 3895": [
               2,
-              9.24e-14
+              1.55e-13
             ],
             "p86 3705 against p8 3895": [
               2,
-              0
+              4.26e-14
             ]
           },
           {
             "p40 3708 against p8 3895": [
               2,
-              7.56e-14
+              1.03e-13
             ],
             "p86 3705 against p8 3895": [
               2,
-              0
+              2.03e-14
             ]
           }
         ],
@@ -455,16 +411,6 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
         "movedBy": [
           [
             "p40 3708 against p8 3895",
@@ -475,43 +421,7 @@
             "p86 3705 against p8 3895"
           ]
         ],
-        "cause": "stopped-endless",
-        "detail": "p387 4266: p1 4143 against p47 3707",
-        "collisionStops": [
-          [
-            0,
-            1,
-            1,
-            47,
-            0.52,
-            0.52
-          ],
-          [
-            0,
-            -1,
-            0,
-            47,
-            0.85,
-            0.85
-          ],
-          [
-            1,
-            1,
-            0,
-            47,
-            0.85,
-            0.85
-          ],
-          [
-            1,
-            -1,
-            1,
-            47,
-            0.52,
-            0.52
-          ]
-        ],
-        "seconds": 0.8
+        "seconds": 1
       },
       {
         "result": "works",
@@ -597,7 +507,7 @@
             0
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -689,7 +599,7 @@
             0.07
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -778,15 +688,15 @@
         "seconds": 0.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.85,
-            -0.52
+            1.5,
+            -1.5
           ],
           [
-            0.85,
-            -0.52
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
@@ -837,66 +747,20 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
         "movedBy": [
           [],
           []
         ],
-        "cause": "stopped-endless",
-        "detail": "p386 4266: p0 73071 against p47 3707",
-        "collisionStops": [
-          [
-            0,
-            1,
-            0,
-            47,
-            0.85,
-            0.85
-          ],
-          [
-            0,
-            -1,
-            1,
-            47,
-            0.52,
-            0.52
-          ],
-          [
-            1,
-            1,
-            0,
-            47,
-            0.85,
-            0.85
-          ],
-          [
-            1,
-            -1,
-            1,
-            47,
-            0.52,
-            0.52
-          ]
-        ],
-        "seconds": 0.9
+        "seconds": 1
       }
     ],
-    "peak": 480,
+    "peak": 342,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a22cc6aeae48b0804067faf8bd9f9a537f2c4e9cd6a0eff069f01e67a77188c4"
+      "readings": "eb437a0717088894e01740ecc9ae411a28a288c0b1c28b8c9e404ca27bae077f"
     }
   }
 }

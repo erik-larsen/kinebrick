@@ -13,8 +13,10 @@
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { framesOf, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
 const SETS_DIR = join('data', 'sets');
@@ -29,6 +31,13 @@ const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu'
 const locomoted = (set: string): Locomotion | null => (existsSync(join('data', 'locomotion', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'locomotion', `${set}.json`), 'utf-8')) : null);
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
 const out = process.argv[2] ?? join('dist', 'status.html');
+
+// A set's joins made by hand that are signed off (src/joins.ts).
+const joinsOf = (set: string) => {
+  const file = join('data', 'joins', `${set}.json`);
+  const all: Joins | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
+  return (all?.entries ?? []).filter((e) => e.signedOff).map((e) => ({ part: e.part, on: e.on, kind: e.kind, reason: e.reason, page: e.page, functions: e.functions }));
+};
 
 // The fields of a CSV line. Fields may be quoted, with commas inside.
 function csvFields(line: string): string[] {
@@ -66,7 +75,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // check, shown or not by the sweep's hand. It has no control to time and no Play row, so its ms and
   // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
-  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
+  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
   const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set));
   sets.push({
@@ -81,6 +90,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,
     loose: (set.generated.loose ?? []).length,
+    // Its functions that come home only through the poses their drag kept (see ownBack in check-functions.ts).
+    kept: results.filter(homeByKeptPoses).length,
     // Its track links that are on no path, if its track isn't read as a track (see unread-tracks.ts).
     unreadTracks: set.generated.unreadTracks ?? null,
     // Its model's name in the viewer on the preview site, if that has it, and its page in the OMR.
@@ -88,10 +99,12 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // Its model file, for the viewer on this computer to open where the preview site doesn't have the set.
     file: set.curated?.model ?? '',
     omr: row.omr_url ?? '',
+    // Its joins made by hand, signed off (see src/joins.ts): the parts, the kind, the reason, the page, and the functions that need it.
+    joins: joinsOf(set.set),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     functions: results.map((r: { result: string; cause?: string; detail?: string }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? '', times.get(i + 1) ?? null]),
-    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, under load, part, LDU moved], or null.
+    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, no proof (see noProof in green.ts), part, LDU moved], or null.
     roll,
     // When the sweep timed it, and at which commit.
     swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,

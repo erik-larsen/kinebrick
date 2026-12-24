@@ -31,8 +31,7 @@
           "p900 3739",
           "p904 3739",
           "p833 3958"
-        ],
-        "note": "Kinebrick today: works."
+        ]
       },
       {
         "does": "Pushing the car along turns the V4 engine: the rear wheels drive the differential, whose 14-tooth bevel pinion turns, through a row of three 8-tooth gears, the gearbox's layshaft, and through the gearbox the crankshaft, so the four pistons go up and down in the cylinder block and the flywheel at the back spins.",
@@ -53,7 +52,7 @@
           "p536 3652",
           "p659 4032a"
         ],
-        "note": "Kinebrick today: works. A turn of a rear wheel rolls the car one tyre round and turns the crankshaft 4/3 of a turn, each piston going through its 28 LDU stroke (tests/sets/8865-test-car.test.ts). The crankshaft's middle 24-tooth gear is held only by the two crank pins, on opposite sides of the main axle, so the webs either side of it are tied to turn together. The front wheels are 9 LDU above the ground, so the car stands on its rear wheels."
+        "note": "A turn of a rear wheel rolls the car one tyre round and turns the crankshaft 4/3 of a turn, each piston going through its 28 LDU stroke (tests/sets/8865-test-car.test.ts). The crankshaft's middle 24-tooth gear is held only by the two crank pins, on opposite sides of the main axle, so the webs either side of it are tied to turn together. The front wheels are 9 LDU above the ground, so the car stands on its rear wheels."
       },
       {
         "does": "The blue-knobbed gear lever between the seats picks one of three speeds: moving it fore and aft slides the gearbox's selector shaft, changing which of its 16- and 24-tooth gears mesh with the engine's and the layshaft's gears.",
@@ -61,18 +60,22 @@
           "sliding-gear-gearbox: 3 speeds"
         ],
         "source": "book: step 14 (selector shaft, universal joint and blue knob), step 18 diagrams on page 17 (lever in positions 1, 2 and 3)",
-        "control": "p405 4589",
+        "control": "p900 3739",
         "moves": [
           "p400 3707",
           "p406 3708",
           "p408 4019",
-          "p410 3648a"
-        ],
-        "stays": [
+          "p410 3648a",
           "p514 3708",
           "p178 3737"
         ],
-        "note": "Kinebrick today: doesn't. The lever turns round the selector shaft instead of sliding it, and the shaft can't slide. The probe needs a push along the car for this control (about 20 LDU between positions?), not a turn. Which position is first gear, and how far apart are the three positions?"
+        "note": "Kinebrick lets the lever slide its shaft through the SLIDE line in this file's curated.settings. The shaft is slid to first speed, then a rear wheel is turned; which place is which speed is read from page 17, where first is foremost, and the places are where the gears mesh in full",
+        "first": [
+          {
+            "control": "p400 3707",
+            "by": -60
+          }
+        ]
       },
       {
         "does": "The differential lets the rear wheels turn at different speeds in a bend: with the engine held, turning one rear wheel turns the other the opposite way.",
@@ -90,7 +93,7 @@
           "p176 4143",
           "p514 3708"
         ],
-        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); Kinebrick today: partly, as checked, since the check holds nothing: the car stands on its rear wheels alone (the front ones are 9 LDU above the ground), and the drag rolls it along, turning the engine, rather than turning the other wheel the opposite way. With the engine held (frozen in the viewer), it works: turning one rear wheel turns the other the opposite way, the car standing on the ground (tests/bevel.test.ts).; the engine is held, as the function says (\"with the engine held\"): the crankshaft p514, which it lists to stay and function 2 names, is frozen while the wheel is turned, as a user freezes it in the viewer",
+        "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the engine is held, as the function says (\"with the engine held\"): the crankshaft p514, which it lists to stay and function 2 names, is frozen while the wheel is turned, as a user freezes it in the viewer",
         "held": [
           "p514 3708"
         ]
@@ -106,7 +109,7 @@
           "p38 2738"
         ],
         "lifted": true,
-        "note": "Kinebrick today: doesn't. Swinging a lower arm turns only its pivot axle; the steering arm and wheel don't follow, and the shock absorbers spin on their pins rather than shortening.. lifted: the text has the wheel or arm moved (\"and moves up and down\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "Does not work today: the lower arm does not turn at all. lifted: the text has the wheel or arm moved (\"and moves up and down\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
         "does": "The rear wheels have independent suspension: each rides on an upright held between two wishbones of 1x6 bricks, with a shock absorber, and moves up and down, the half shafts' universal joints letting it.",
@@ -155,6 +158,7 @@
         "springBack": true
       },
       {
+        "name": "Rack and pinion: left seat",
         "does": "The 16-tooth gear outside the left seat slides that seat fore and aft: its axle's 8-tooth pinion runs on a rack between the seat's two rails.",
         "mechanisms": [
           "rack-and-pinion: seat"
@@ -171,6 +175,7 @@
         ]
       },
       {
+        "name": "Rack and pinion: right seat",
         "does": "The 16-tooth gear outside the right seat slides that seat fore and aft, as on the left.",
         "mechanisms": [
           "rack-and-pinion: seat"
@@ -195,7 +200,7 @@
           "p840 3036",
           "p863 3036"
         ],
-        "note": "Kinebrick today: doesn't; each seat is one rigid body. Friction hinges: whether this belongs here or under skip is for the owner to say."
+        "note": "Friction hinges: whether this belongs here or under skip is for the owner to say."
       },
       {
         "does": "The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up.",
@@ -211,24 +216,30 @@
           "p502 6143",
           "p499 6143"
         ],
-        "note": "Kinebrick today: doesn't. The lever turns on its own pin without turning the shaft; the shaft (p114) is locked, and so are the headlights: the toothed half bushes lock the headlight pods and the crossbar's toggle joints to the headlight axles p471 and p472, so the pods turn with their axles, and the crossbar p125 holds the axles as still as the shaft. Is this really what the red lever does?"
+        "note": "The lever's connector p117 turns the long shaft p114 only because two bushes press against it: that joint is made by hand (data/joins)."
       }
     ],
     "questions": [
       {
-        "question": "Does the red lever raise the headlights? How far apart are the gear lever's three positions? Should the reclining seats be functions or `skip`?"
+        "question": "Does the red lever raise the headlights? Should the reclining seats be functions or `skip`?"
       }
-    ]
+    ],
+    "settings": {
+      "8865-Test Car": [
+        "0 // Kinebrick: its gear lever slides the gearbox's selector shaft to three places, as the booklet's page 17 draws them: first speed foremost, second 40 LDU back, third another 20 LDU back (as built)",
+        "0 !KINEBRICK SLIDE [part=3707.dat] [at=0 -70 280] [dir=0 0 1] [positions=-60,-20,0]"
+      ]
+    }
   },
   "generated": {
-    "commit": "cc5591b63",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 31,
+    "date": "2026-12-24",
+    "seconds": 49,
     "counts": {
-      "works": 7,
-      "partly": 3,
-      "no": 1
+      "works": 9,
+      "no": 1,
+      "partly": 1
     },
     "loose": [],
     "standing": [
@@ -266,7 +277,7 @@
             ],
             "p424 2737": [
               0.16,
-              4.79e-12
+              4.76e-12
             ],
             "p898 3739": [
               0.191,
@@ -286,7 +297,7 @@
             ],
             "p833 3958": [
               0,
-              2.67e-13
+              2.71e-13
             ]
           }
         ],
@@ -314,7 +325,7 @@
             ]
           ]
         ],
-        "seconds": 6.1
+        "seconds": 10
       },
       {
         "result": "works",
@@ -328,35 +339,35 @@
           {
             "p904 3739": [
               1,
-              1.34e-12
+              9.92e-13
             ],
             "p149 73071": [
               1,
-              1.17e-12
+              9.97e-13
             ],
             "p175 3706": [
               2,
-              3.47e-13
+              2.89e-13
             ],
             "p178 3737": [
               2,
-              3.43e-13
+              2.11e-13
             ],
             "p400 3707": [
               1.33,
-              7.95e-14
+              5.84e-14
             ],
             "p514 3708": [
               1.33,
-              1.64e-13
+              2.58e-13
             ],
             "p536 3652": [
-              5.62e-8,
+              0,
               13.4
             ],
             "p659 4032a": [
               1.33,
-              2.2e-13
+              1.09e-13
             ]
           }
         ],
@@ -384,47 +395,41 @@
             ]
           ]
         ],
-        "seconds": 5
+        "seconds": 6.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.06,
-            -0.05
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p400 3707",
-          "p406 3708",
-          "p408 4019",
-          "p410 3648a"
         ],
         "rates": [
           {
             "p400 3707": [
-              0,
-              0
+              1.33,
+              9.52e-14
             ],
             "p406 3708": [
-              0,
-              0
+              1.33,
+              6.06e-14
             ],
             "p408 4019": [
-              0,
-              0
+              1.33,
+              6.06e-14
             ],
             "p410 3648a": [
-              0,
-              0
+              1.33,
+              6.06e-14
             ],
             "p514 3708": [
-              0,
-              0
+              4,
+              4.36e-13
             ],
             "p178 3737": [
-              0,
-              0
+              2,
+              3.39e-13
             ]
           }
         ],
@@ -452,36 +457,7 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p400 3707",
-        "collisionStops": [
-          [
-            0,
-            1,
-            402,
-            447,
-            0.06,
-            0.06
-          ],
-          [
-            0,
-            -1,
-            404,
-            452,
-            0.05,
-            0.05
-          ]
-        ],
-        "seconds": 1.2
+        "seconds": 8.7
       },
       {
         "result": "works",
@@ -535,7 +511,7 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.4
       },
       {
         "result": "no",
@@ -620,7 +596,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 8.1
+        "seconds": 7.3
       },
       {
         "result": "works",
@@ -637,7 +613,7 @@
         "rates": [
           {
             "p901 3740": [
-              9.77e-8,
+              0,
               80
             ],
             "p905 3740": [
@@ -645,7 +621,7 @@
               0
             ],
             "p257 4254 against p920 4255": [
-              8.79e-7,
+              6.84e-7,
               47.8
             ],
             "p258 4254 against p922 4255": [
@@ -710,6 +686,16 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -758,7 +744,7 @@
             "p260 4254 against p926 4255"
           ]
         ],
-        "seconds": 1.3
+        "seconds": 3.1
       },
       {
         "result": "partly",
@@ -815,10 +801,10 @@
         ],
         "stop": [
           [
-            "no motion"
+            "stuck"
           ],
           [
-            "no motion"
+            "stuck"
           ],
           [
             null
@@ -857,13 +843,13 @@
         ],
         "cause": "shock-on-play",
         "detail": "p246 4254 against p912 4255",
-        "seconds": 1.8
+        "seconds": 3.1
       },
       {
         "result": "works",
         "turned": [
           [
-            0,
+            0.03,
             -1.5
           ]
         ],
@@ -899,6 +885,15 @@
             ]
           ]
         ],
+        "ownBack": [
+          [
+            [
+              0.02,
+              0
+            ],
+            null
+          ]
+        ],
         "torn": [
           [
             [
@@ -917,13 +912,14 @@
             null
           ]
         ],
-        "seconds": 0.9
+        "onPlay": 0.07,
+        "seconds": 1.4
       },
       {
         "result": "works",
         "turned": [
           [
-            0,
+            0.03,
             -1.5
           ]
         ],
@@ -955,6 +951,15 @@
             ]
           ]
         ],
+        "ownBack": [
+          [
+            [
+              0.02,
+              0
+            ],
+            null
+          ]
+        ],
         "torn": [
           [
             [
@@ -973,7 +978,8 @@
             null
           ]
         ],
-        "seconds": 0.8
+        "onPlay": 0.07,
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -1118,44 +1124,37 @@
             "for": "p863 3036"
           }
         ],
-        "seconds": 3
+        "seconds": 2.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.13,
-            -0.06
+            0.6,
+            -0.02
           ]
-        ],
-        "still": [
-          "p114 3708",
-          "p471 3737",
-          "p472 3737",
-          "p502 6143",
-          "p499 6143"
         ],
         "rates": [
           {
             "p114 3708": [
-              0,
-              0
+              7.06e-7,
+              58.5
             ],
             "p471 3737": [
-              0,
-              0
+              0.174,
+              9.25e-13
             ],
             "p472 3737": [
-              0,
-              0
+              0.174,
+              8.67e-13
             ],
             "p502 6143": [
-              0,
-              0
+              0.174,
+              12.9
             ],
             "p499 6143": [
-              0,
-              0
+              0.174,
+              12.9
             ]
           }
         ],
@@ -1189,39 +1188,37 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
+        "pushed": [
+          true
         ],
-        "cause": "part-fixed",
-        "detail": "p114 3708",
         "collisionStops": [
           [
             0,
             1,
-            128,
-            433,
-            0.13,
-            0.13
+            129,
+            834,
+            0.6,
+            0.6
           ],
           [
             0,
             -1,
-            128,
-            256,
-            0.06,
-            0.06
+            120,
+            691,
+            0.02,
+            0.02
           ]
         ],
-        "seconds": 0.3
+        "seconds": 1.1
       }
     ],
-    "peak": 897,
+    "peak": 890,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "751f77723db41b53a254aa0a58987ed3057fd321d5de2b3806cb786f61b7a4a0"
+      "readings": "f6f2dc058126b20aa5d5175c780e802d366604d38ce4d7e0988ad4dccb152a9b"
     }
   }
 }

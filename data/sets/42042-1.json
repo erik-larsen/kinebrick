@@ -157,7 +157,7 @@
       {
         "does": "The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral.",
         "mechanisms": [
-          "function-selector: 2 of the 4 functions, two H gates"
+          "function-selector: boom and slewing, two H gates"
         ],
         "source": "book: the controlsticks sub-assemblies; page 234 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=234), top middle: the two sticks, each in a gate with two slots, A and B at the left one, C and D at the right one, an arrow both ways along each slot, and the four icons",
         "first": [
@@ -204,12 +204,13 @@
         ]
       },
       {
-        "does": "The cab's door swings open.",
+        "does": "The whole cab swings up, held open by a strut that slides through a tube.",
         "mechanisms": [
-          "hinge: door"
+          "hinge: cab"
         ],
-        "source": "book: page 235 (top middle, the door swung open)",
-        "control": "p974 32009"
+        "source": "book: page 235 (top middle, the cab swung up; https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=235)",
+        "control": "p974 32009",
+        "note": "The strut is an axle with a stop p1000 55013 that goes through the tube p1047 53586. Does not work today: the axle is read as fixed in the tube, so the strut holds the cab shut."
       },
       {
         "name": "Crawler tracks: free",
@@ -234,7 +235,7 @@
       {
         "does": "The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral.",
         "mechanisms": [
-          "function-selector: 2 of the 4 functions, two H gates"
+          "function-selector: tracks and hoist, two H gates"
         ],
         "source": "book: the controlsticks sub-assemblies; page 234 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6151636.pdf#page=234), top middle: the two sticks, each in a gate with two slots, A and B at the left one, C and D at the right one, an arrow both ways along each slot, and the four icons",
         "first": [
@@ -271,10 +272,10 @@
     ]
   },
   "generated": {
-    "commit": "803ca1eac",
+    "commit": "dfa6d025f",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 219,
+    "date": "2026-12-24",
+    "seconds": 153,
     "counts": {
       "works": 8,
       "partly": 1,
@@ -283,8 +284,7 @@
     },
     "loose": [
       "p280 32140",
-      "p281 32140",
-      "p1002 87994"
+      "p281 32140"
     ],
     "standing": [
       {
@@ -323,7 +323,7 @@
           {
             "p586 3648b": [
               1,
-              1.18e-13
+              1.56e-13
             ],
             "p522 18946": [
               0.6,
@@ -343,7 +343,7 @@
             ],
             "p584 18946": [
               0.6,
-              1.89e-14
+              9.47e-15
             ],
             "p602 18946": [
               0.6,
@@ -395,7 +395,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -409,7 +409,7 @@
           {
             "p576 18947": [
               0.6,
-              4.42e-13
+              5e-13
             ],
             "p710 62520": [
               0.6,
@@ -417,7 +417,7 @@
             ],
             "p45 6589": [
               0.36,
-              1.92e-15
+              1.33e-15
             ],
             "p97 6589": [
               0.216,
@@ -437,19 +437,19 @@
             ],
             "p141 57519": [
               0.0432,
-              0.0441
+              0.0442
             ],
             "p199 57519": [
               0.0432,
-              0.0441
+              0.0442
             ],
             "p720 10928": [
-              1.12e-7,
-              2.14e-13
+              1.4e-7,
+              2.95e-13
             ],
             "p747 10928": [
-              1.12e-7,
-              2.14e-13
+              1.4e-7,
+              2.95e-13
             ]
           }
         ],
@@ -482,7 +482,7 @@
             ]
           ]
         ],
-        "seconds": 29.9
+        "seconds": 20
       },
       {
         "result": "works",
@@ -496,31 +496,31 @@
           {
             "p577 18947": [
               0.6,
-              2.13e-13
+              1.81e-13
             ],
             "p581 10928": [
               0.6,
-              2.13e-13
+              1.81e-13
             ],
             "p588 76019": [
               0.2,
-              1.8e-13
+              1.89e-13
             ],
             "p639 10928": [
               0.2,
-              1.42e-13
+              1.52e-13
             ],
             "p499 3648b": [
               0.0667,
-              7.12e-14
+              6.88e-14
             ],
             "p636 32269": [
               0.0533,
-              5.82e-14
+              5.34e-14
             ],
             "p648 32270": [
               0.0533,
-              3.92e-14
+              3.45e-14
             ],
             "p132 60484": [
               0.0107,
@@ -568,7 +568,7 @@
             ]
           ]
         ],
-        "seconds": 27.8
+        "seconds": 22.6
       },
       {
         "result": "partly",
@@ -593,11 +593,11 @@
             ],
             "p796 32270": [
               1,
-              9.47e-14
+              7.58e-14
             ],
             "p751 4716": [
               1,
-              9.47e-14
+              7.58e-14
             ],
             "p747 10928": [
               0.125,
@@ -609,7 +609,7 @@
             ],
             "p906 44294": [
               0,
-              3.72e-31
+              3.57e-31
             ],
             "p720 10928": [
               0,
@@ -662,7 +662,7 @@
         ],
         "cause": "not-driven",
         "detail": "p906 44294",
-        "seconds": 14.2
+        "seconds": 10.4
       },
       {
         "result": "works",
@@ -712,7 +712,7 @@
             ],
             "p906 44294": [
               0,
-              9.02e-32
+              6.12e-32
             ]
           }
         ],
@@ -750,7 +750,7 @@
             ]
           ]
         ],
-        "seconds": 13.5
+        "seconds": 9.5
       },
       {
         "result": "works",
@@ -898,7 +898,7 @@
             0.51
           ]
         ],
-        "seconds": 34.9
+        "seconds": 19.3
       },
       {
         "result": "works",
@@ -912,11 +912,11 @@
           {
             "p1344 6589": [
               1.67,
-              4.98e-12
+              4.26e-12
             ],
             "p1342 92695": [
               1.67,
-              4.98e-12
+              4.26e-12
             ],
             "p1343 92696": [
               2.81e-8,
@@ -964,7 +964,7 @@
             ]
           ]
         ],
-        "seconds": 7.8
+        "seconds": 8.1
       },
       {
         "result": "no",
@@ -1011,7 +1011,7 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 18.4
+        "seconds": 9.6
       },
       {
         "result": "works",
@@ -1077,7 +1077,7 @@
           [],
           []
         ],
-        "seconds": 26.1
+        "seconds": 29.6
       },
       {
         "result": "not checked",
@@ -1229,16 +1229,16 @@
             0.51
           ]
         ],
-        "seconds": 37.7
+        "seconds": 18.9
       }
     ],
-    "peak": 1948,
+    "peak": 1801,
     "replay": {
-      "code": "1343b7483d1f00c8fd95740c2eccf03c19e96d19da7b8baf2e786fcc00e4f337",
+      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c57ebc887f4bf7ddcd0516c23d3e485279a77a8dbec1b69f7ec099b0c810fb05"
+      "readings": "724d74d551713c9008253ae9a37b3d13b66fe87860480027baedd4db2218f031"
     }
   }
 }

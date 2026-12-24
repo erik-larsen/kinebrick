@@ -13,6 +13,7 @@
     "instructions": "omr/instructions/42099-1-1.pdf (one book, 224 pages: front axle with both front motors steps 1-126, rear axle and its motor steps 127-202, frame and hub steps 203-238, body steps 239-335, wheels steps 336-337; the app's controls are drawn on pages 218-219)",
     "functions": [
       {
+        "name": "Drive: front wheels",
         "does": "The front XL motor drives the front wheels: the 20 tooth gear on its shaft drives a 12 tooth gear on a long shaft running forward to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the front differential; constant velocity joints take the drive out to the planetary reduction hubs.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -38,6 +39,7 @@
         "lifted": true
       },
       {
+        "name": "Drive: rear wheels",
         "does": "The rear XL motor drives the rear wheels the same way: the 20 tooth gear on its shaft drives a 12 tooth gear on a shaft running back to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the rear differential, then constant velocity joints and the planetary reduction hubs.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -166,10 +168,10 @@
     ]
   },
   "generated": {
-    "commit": "cc5591b63",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 54,
+    "date": "2026-12-24",
+    "seconds": 51,
     "counts": {
       "works": 7,
       "not checked": 1,
@@ -372,7 +374,7 @@
             ]
           ]
         ],
-        "seconds": 3.8
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -459,15 +461,15 @@
         "rates": [
           {
             "p1862 23798": [
-              0.367,
-              0.00617
+              0.368,
+              0.00618
             ],
             "p1866 23798": [
               0.367,
               0.00615
             ],
             "p1864 23798": [
-              0.367,
+              0.368,
               0.0045
             ],
             "p1868 23798": [
@@ -477,7 +479,7 @@
           },
           {
             "p1862 23798": [
-              0.368,
+              0.367,
               0.00617
             ],
             "p1866 23798": [
@@ -489,7 +491,7 @@
               0.00449
             ],
             "p1868 23798": [
-              0.367,
+              0.368,
               0.0045
             ]
           }
@@ -497,22 +499,22 @@
         "back": [
           [
             [
-              0,
-              0
+              0.01,
+              0.02
             ],
             [
-              0,
-              0
+              0.01,
+              0.02
             ]
           ],
           [
             [
-              0,
-              0
+              0.01,
+              0.02
             ],
             [
-              0,
-              0
+              0.01,
+              0.02
             ]
           ]
         ],
@@ -520,21 +522,21 @@
           [
             [
               0,
-              0
+              0.02
             ],
             [
               0,
-              0
+              0.02
             ]
           ],
           [
             [
               0,
-              0
+              0.02
             ],
             [
               0,
-              0
+              0.02
             ]
           ]
         ],
@@ -552,7 +554,7 @@
             "p1868 23798"
           ]
         ],
-        "seconds": 32.4
+        "seconds": 30.4
       },
       {
         "result": "works",
@@ -634,7 +636,7 @@
             0.27
           ]
         ],
-        "seconds": 3.4
+        "seconds": 3
       },
       {
         "result": "works",
@@ -684,7 +686,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -806,13 +808,13 @@
         "seconds": 1
       }
     ],
-    "peak": 1091,
+    "peak": 1092,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ea643df5f85b25744ebd147d4439f3c4862c83ddac18d1dda5700fa4e51d0665"
+      "readings": "cb3bf880754f37e8b3a2c2a91c132ad1e4d0bfca26643c804f426060d69d9212"
     }
   }
 }

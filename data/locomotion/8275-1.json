@@ -1,11 +1,11 @@
 {
   "set": "8275-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T01:01:09.172Z",
-  "load": 21.8,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T07:02:20.734Z",
+  "load": 8.5,
   "model": "8275-1 Motorized Bulldozer",
   "opened": "file",
-  "loadSeconds": 3.1,
+  "loadSeconds": 2.6,
   "ground": {
     "wheels": [
       2615,
@@ -23,7 +23,7 @@
     "way": 1,
     "strokeLdu": 596.9,
     "caughtUp": true,
-    "travel": 487.8,
+    "travel": 487.7,
     "least": 298.5,
     "standingBody": 0,
     "behind": [],
@@ -35,7 +35,7 @@
       "way": -1,
       "strokeLdu": 596.9,
       "caughtUp": true,
-      "travel": 1193.7,
+      "travel": 1203.7,
       "least": 298.5,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 2612,
-    "wheelTurned": 22.9,
+    "wheelTurned": 25.4,
     "caughtUp": true,
-    "travel": 706.4,
+    "travel": 676.6,
     "least": 298.5,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +59,13 @@
   "motor": {
     "part": 2612,
     "started": true,
-    "seconds": 4.4,
+    "seconds": 4.2,
     "verdict": "passes",
-    "tread": 11,
-    "rolled": 311.2,
+    "tread": 2615,
+    "rolled": 301.2,
     "turn": 298.5,
-    "travel": 373.9,
-    "least": 233.4,
+    "travel": 362.8,
+    "least": 225.9,
     "share": 1.2,
     "seen": true,
     "standingBody": 0,
@@ -76,15 +76,19 @@
   },
   "rows": [
     {
+      "name": "Skid steering",
+      "steering": true
+    },
+    {
       "name": "Piston engine: V6",
       "drives": true,
       "seconds": 3.6,
       "verdict": "passes",
       "tread": 2615,
-      "rolled": 170,
+      "rolled": 168.8,
       "halfTurn": 149.2,
-      "travel": 210.1,
-      "least": 127.5,
+      "travel": 208.5,
+      "least": 126.6,
       "share": 1.24,
       "seen": true,
       "standingBody": 0,
@@ -96,10 +100,14 @@
     {
       "name": "Slip clutch",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
+    },
+    {
+      "name": "Slip clutch: blade",
+      "drives": false
     }
   ],
-  "seconds": 74.4,
+  "seconds": 67.9,
   "passes": true,
   "fails": []
 }
