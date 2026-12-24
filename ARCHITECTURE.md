@@ -962,7 +962,7 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).
 - The address keeps it as `autospin=`, with its direction as seen from where the camera starts, with the model as loaded. So opening the address turns it the same way, whatever the camera did before the Ctrl-click.
 
-**Big steps.** Bigger steps are just as exact (loops close after each, a linear actuator's rod is put back on its thread with them, and a steadily turning car follows its circle exactly), except:
+**Big steps.** Bigger steps end as closed as small ones: after each, the loops are closed, a linear actuator's rod is put back on its thread, and a steadily turning car follows its circle exactly. Gear meshes other than racks, and belts, are kept by their speeds alone, so where a gear's own housing swings a hair is lost. Measured in seven sets, in steps of 45 degrees against small ones: at the worst 0.0009 radian (the 42061, over 83 radians), and no part more than 0.004 LDU off; the 42082's outriggers, 106 radians of their shaft, lose 0.0006. Only one of the seven has a belt (the 8094), and nothing drifted there. So they are left as they are. Except:
 
 - where they run into something: a step that would is undone, and the motor creeps up to it in 2 degree steps, getting as far as a drag would;
 - a step too big for the loops to follow in one go is taken again in 2 degree steps too, and only those can tell a dead point.

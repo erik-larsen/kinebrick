@@ -771,7 +771,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42100-1](#42100-1-bucket-actuator-right-drawn-out) | bucket-actuator-right-drawn-out | removes `92693c01-f2.dat` (in `42100 - arm1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42100-1](#42100-1-bucket-actuator-right) | bucket-actuator-right | adds 3 lines to `42100 - arm1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42100-1](#42100-1-bucket-actuator-right-gear) | bucket-actuator-right-gear | moves `32270.dat` (in `42100 - arm1.ldr`) to 120 477.663 -539.863, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [42100-1](#42100-1-bucket-actuator-right-gear-on-its-axle) | bucket-actuator-right-gear-on-its-axle | moves `6589.dat` (in `42100 - linac2a.ldr`) to 0 -27 -50, turned | Proposed, not applied until signed off |
+| [42100-1](#42100-1-bucket-actuator-right-gear-on-its-axle) | bucket-actuator-right-gear-on-its-axle | moves `6589.dat` (in `42100 - linac2a.ldr`) to 0 -27 -50, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42109-1](#42109-1-no-pin-p381) | no-pin-p381 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-pin-p382) | no-pin-p382 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
@@ -808,8 +808,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42131-1](#42131-1-red-bush-onto-the-catch-shaft) | red-bush-onto-the-catch-shaft | moves `3713.dat` (in `42131 - gearbox.ldr`) to 80 0 -200 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42131-1](#42131-1-blade-lift-shaft-in-one-line) | blade-lift-shaft-in-one-line | moves `32073.dat` (in `42131 - bull.ldr`) to 80 -260 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42131-1](#42131-1-blade-lift-shaft-gear-in-line) | blade-lift-shaft-gear-in-line | moves `32270.dat` (in `42131 - bull.ldr`) to 80 -300 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
-| [42131-1](#42131-1-blade-lift-cross-block-right) | blade-lift-cross-block-right | moves `42003.dat` (in `42131 - bull.ldr`) to 180 -304.036 603.333, turned | Proposed, not applied until signed off |
-| [42131-1](#42131-1-blade-lift-cross-block-left) | blade-lift-cross-block-left | moves `42003.dat` (in `42131 - bull.ldr`) to -180 -304.037 603.332, turned | Proposed, not applied until signed off |
+| [42131-1](#42131-1-blade-lift-cross-block-right) | blade-lift-cross-block-right | moves `42003.dat` (in `42131 - bull.ldr`) to 180 -304.036 603.333, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-lift-cross-block-left) | blade-lift-cross-block-left | moves `42003.dat` (in `42131 - bull.ldr`) to -180 -304.037 603.332, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42131-1](#42131-1-blade-tilt-end-piece-left) | blade-tilt-end-piece-left | moves `42131 - 69819.dat` (in `42131 - blade.ldr`) to -380 -42.245 93.592, turned | Proposed, not applied until signed off |
 | [42131-1](#42131-1-blade-tilt-end-piece-axle-left) | blade-tilt-end-piece-axle-left | moves `87083.dat` (in `42131 - blade.ldr`) to -380 -44.042 94.469, turned | Proposed, not applied until signed off |
 | [42131-1](#42131-1-blade-tilt-end-piece-bush-left) | blade-tilt-end-piece-bush-left | moves `3713.dat` (in `42131 - blade.ldr`) to -380 -69.208 106.743, turned | Proposed, not applied until signed off |
@@ -5230,7 +5230,7 @@ is read with its part at 120 477.663 -539.863, turned to 1 0 0 0 -0.99315 -0.116
 
 ### 42100-1: bucket-actuator-right-gear-on-its-axle
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 Book 2, step 663, sub-step 2, page 139 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=139), and step 664, sub-step 2, page 142 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=142): the tan 12 tooth bevel gear goes onto the axle 3 in the end of each of the two actuators that tilt the bucket. In the file it is there on one of them (42100 - linac2b.ldr, at 0 -27 -50), and on the other (42100 - linac2a.ldr) it lies a quarter turn round the 20 tooth gear, at 0 0 -23, on no axle: that actuator's input is driven by nothing. Moved to its twin's place it is on the axle 4519 (0 -40 -50) and meshes with the 20 tooth gear 87407 (-20 0 -50), as its twin does.
 
@@ -5744,7 +5744,7 @@ is read with its part at 80 -300 640.
 
 ### 42131-1: blade-lift-cross-block-right
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 Book 1, step 417, page 311 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=311): the cross block goes on with its axle pin, and step 418, page 312 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=312): the axle 3 with stop goes through the beam 7 into it. In the file the cross block is turned 5 degrees about the shaft it sits on, as that shaft's own parts are, so the axle (p4223 24316, which stands straight) misses its hole and is read as passing by, and the block hangs on the shaft by one pin and turns with it. Turned straight about that shaft its hole stands on the axle to 0.02 LDU.
 
@@ -5758,7 +5758,7 @@ is read with its part at 180 -304.036 603.333, turned to 0 1 0 -0.917 0 -0.399 -
 
 ### 42131-1: blade-lift-cross-block-left
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 Book 1, step 388, page 293 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=293): the cross block goes on with its axle pin, and step 389, page 294 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=294): the axle 3 with stop goes through the beam 7 into it. In the file the cross block is turned 5 degrees about the shaft it sits on, as that shaft's own parts are, so the axle (p4148 24316, which stands straight) misses its hole and is read as passing by, and the block hangs on the shaft by one pin and turns with it. Turned straight about that shaft its hole stands on the axle to 0.02 LDU.
 
