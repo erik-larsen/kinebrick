@@ -2454,9 +2454,6 @@ export class Kinematics {
     if (!link) return false;
     if (this.parentJoint[this.whole(link.parent)] < 0 || !this.inLoop(link.joint) || this.fixedToFrame().has(link.parent)) return true;
     const own = this.mech.joints[link.joint];
-    // A motor turns its output, whatever linkage hangs on it (the 42080 Forest Machine's, the crank of its air
-    // pump, on a rear frame that is itself hinged). Not the motor's case, where that hangs on the output.
-    if (own.motor && !this.mech.bodies[body].parts.some((p) => this.mech.roles[p] === 'motor')) return true;
     const d = axisOf(own.from, own.to);
     return this.mech.joints.every((j) => {
       if (j.fast || (this.whole(j.bodyA) !== body && this.whole(j.bodyB) !== body)) return true;
