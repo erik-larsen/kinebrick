@@ -1,56 +1,73 @@
 {
   "set": "8275-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T09:54:12.820Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "93f9ec775",
+  "date": "2026-12-23T23:34:00.752Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 3,
+      "function": 1,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 1378,
-      "load": 4.6,
+      "freezeMs": 1426,
+      "load": 3,
       "fps": {
         "median": 60,
-        "worst": 59,
+        "worst": 58,
         "longestMs": 33,
-        "pressMs": 11,
-        "steps": 332,
-        "frames": 332,
-        "seconds": 5.6,
-        "calib": 1.01,
-        "load": 4.7,
+        "pressMs": 15,
+        "steps": 322,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 0.99,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 20,
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 160,
+          "controlMoved": 168.4,
           "moves": [
             [
               2611,
-              165.7
+              173
+            ],
+            [
+              2612,
+              173
+            ],
+            [
+              34,
+              168.4
+            ],
+            [
+              13,
+              173
             ]
           ],
-          "stays": [],
+          "stays": [
+            [
+              2613,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1378,
-          "load": 4.6,
+          "freezeMs": 1426,
+          "load": 3,
           "fps": {
             "median": 60,
-            "worst": 54,
-            "longestMs": 83,
-            "pressMs": 21,
-            "steps": 325,
-            "frames": 325,
-            "seconds": 5.5,
-            "calib": 1.01,
-            "load": 4.6,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 20,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -58,30 +75,307 @@
           "reason": null
         },
         {
-          "controlMoved": 159.1,
+          "controlMoved": 158.9,
           "moves": [
             [
               2611,
-              163.3
+              170.5
+            ],
+            [
+              2612,
+              170.5
+            ],
+            [
+              34,
+              164.2
+            ],
+            [
+              13,
+              170.5
+            ]
+          ],
+          "stays": [
+            [
+              2613,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 121,
+          "load": 2.9,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/8275-1 Motorized Bulldozer.mpd",
+      "verdict": "plays",
+      "freezeMs": 102,
+      "load": 2.9,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 163.4,
+          "moves": [
+            [
+              2613,
+              176.3
+            ],
+            [
+              2614,
+              176.3
+            ],
+            [
+              663,
+              163.4
+            ],
+            [
+              615,
+              176.3
+            ]
+          ],
+          "stays": [
+            [
+              2611,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 102,
+          "load": 2.9,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 49,
+            "pressMs": 14,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.9,
+          "moves": [
+            [
+              2613,
+              175
+            ],
+            [
+              2614,
+              175
+            ],
+            [
+              663,
+              166.9
+            ],
+            [
+              615,
+              175
+            ]
+          ],
+          "stays": [
+            [
+              2611,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 98,
+          "load": 2.9,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/8275-1 Motorized Bulldozer.mpd",
+      "verdict": "plays",
+      "freezeMs": 124,
+      "load": 2.8,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 13,
+        "steps": 486,
+        "frames": 486,
+        "seconds": 8.1,
+        "calib": 0.99,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 20,
+      "runs": [
+        {
+          "controlMoved": 78.6,
+          "moves": [
+            [
+              2611,
+              47.2
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 1239,
-          "load": 4.7,
+          "notes": [
+            "Control 1 of 2: p569 4019"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 569,
+                "moved": 78.6,
+                "shows": [
+                  [
+                    2611,
+                    47.2
+                  ]
+                ]
+              },
+              {
+                "part": 1195,
+                "moved": 84.5,
+                "shows": [
+                  [
+                    2613,
+                    50.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 124,
+          "load": 2.8,
           "fps": {
             "median": 60,
-            "worst": 59,
+            "worst": 58,
             "longestMs": 33,
-            "pressMs": 11,
-            "steps": 332,
-            "frames": 332,
-            "seconds": 5.6,
-            "calib": 1.01,
-            "load": 4.7,
+            "pressMs": 13,
+            "steps": 486,
+            "frames": 486,
+            "seconds": 8.1,
+            "calib": 0.99,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 81.5,
+          "moves": [
+            [
+              2611,
+              48.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 2: p569 4019"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 569,
+                "moved": 81.5,
+                "shows": [
+                  [
+                    2611,
+                    48.9
+                  ]
+                ]
+              },
+              {
+                "part": 1195,
+                "moved": 81.6,
+                "shows": [
+                  [
+                    2613,
+                    48.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 116,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 480,
+            "frames": 480,
+            "seconds": 8,
+            "calib": 0.99,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -94,38 +388,38 @@
       "function": 4,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 1294,
-      "load": 4.8,
+      "freezeMs": 1267,
+      "load": 2.7,
       "fps": {
-        "median": 57,
-        "worst": 57,
+        "median": 60,
+        "worst": 58,
         "longestMs": 33,
-        "pressMs": 9,
-        "steps": 376,
-        "frames": 376,
-        "seconds": 6.6,
-        "calib": 1.01,
-        "load": 4.8,
+        "pressMs": 13,
+        "steps": 323,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 0.99,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 22,
+      "seconds": 19,
       "runs": [
         {
-          "controlMoved": 171.2,
+          "controlMoved": 169.5,
           "moves": [
             [
               1397,
-              165
+              175.4
             ],
             [
               1409,
-              17.4
+              17.6
             ],
             [
               1410,
-              18.3
+              18
             ],
             [
               1398,
@@ -142,18 +436,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1294,
-          "load": 4.8,
+          "freezeMs": 1267,
+          "load": 2.7,
           "fps": {
-            "median": 59,
-            "worst": 56,
+            "median": 60,
+            "worst": 58,
             "longestMs": 33,
-            "pressMs": 10,
-            "steps": 383,
-            "frames": 383,
-            "seconds": 6.6,
-            "calib": 1.01,
-            "load": 4.8,
+            "pressMs": 13,
+            "steps": 323,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -161,15 +455,15 @@
           "reason": null
         },
         {
-          "controlMoved": 166.8,
+          "controlMoved": 164,
           "moves": [
             [
               1397,
-              160.9
+              164
             ],
             [
               1409,
-              17.4
+              17.5
             ],
             [
               1410,
@@ -177,7 +471,7 @@
             ],
             [
               1398,
-              23
+              23.1
             ]
           ],
           "stays": [
@@ -190,18 +484,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1258,
-          "load": 4.8,
+          "freezeMs": 1215,
+          "load": 2.6,
           "fps": {
-            "median": 57,
-            "worst": 57,
+            "median": 60,
+            "worst": 58,
             "longestMs": 33,
-            "pressMs": 9,
-            "steps": 376,
-            "frames": 376,
-            "seconds": 6.6,
-            "calib": 1.01,
-            "load": 4.8,
+            "pressMs": 13,
+            "steps": 327,
+            "frames": 327,
+            "seconds": 5.5,
+            "calib": 0.99,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -214,54 +508,54 @@
       "function": 5,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 1351,
-      "load": 4.8,
+      "freezeMs": 1246,
+      "load": 2.5,
       "fps": {
         "median": 60,
         "worst": 1,
-        "longestMs": 1283,
-        "pressMs": 1233,
-        "steps": 325,
-        "frames": 325,
-        "seconds": 6.7,
-        "calib": 1.01,
-        "load": 4.7,
+        "longestMs": 1133,
+        "pressMs": 1108,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 6.4,
+        "calib": 0.99,
+        "load": 2.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 20,
+      "seconds": 19,
       "runs": [
         {
-          "controlMoved": 173.4,
+          "controlMoved": 174.9,
           "moves": [
             [
               1449,
-              177.8
+              173.5
             ],
             [
               1465,
-              25.9
+              25.2
             ],
             [
               2780,
-              25.9
+              25.2
             ],
             [
               2805,
-              25.9
+              25.2
             ],
             [
               2901,
-              28.7
+              27.8
             ],
             [
               2715,
-              6.6
+              6.4
             ],
             [
               2731,
-              6.6
+              6.4
             ]
           ],
           "stays": [
@@ -278,18 +572,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1346,
-          "load": 4.8,
+          "freezeMs": 1182,
+          "load": 2.5,
           "fps": {
             "median": 60,
             "worst": 1,
-            "longestMs": 1283,
-            "pressMs": 1233,
-            "steps": 325,
-            "frames": 325,
-            "seconds": 6.7,
-            "calib": 1.01,
-            "load": 4.7,
+            "longestMs": 1133,
+            "pressMs": 1108,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 6.4,
+            "calib": 0.99,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -297,35 +591,35 @@
           "reason": null
         },
         {
-          "controlMoved": 171.8,
+          "controlMoved": 157.6,
           "moves": [
             [
               1449,
-              177.3
+              165.7
             ],
             [
               1465,
-              25.5
+              24.7
             ],
             [
               2780,
-              25.5
+              24.8
             ],
             [
               2805,
-              25.5
+              24.8
             ],
             [
               2901,
-              28.2
+              27.3
             ],
             [
               2715,
-              6.5
+              6.3
             ],
             [
               2731,
-              6.5
+              6.3
             ]
           ],
           "stays": [
@@ -342,18 +636,162 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1351,
-          "load": 4.8,
+          "freezeMs": 1246,
+          "load": 2.5,
           "fps": {
             "median": 60,
             "worst": 1,
-            "longestMs": 1200,
-            "pressMs": 1159,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 6.5,
-            "calib": 1.01,
-            "load": 4.8,
+            "longestMs": 1267,
+            "pressMs": 1156,
+            "steps": 311,
+            "frames": 311,
+            "seconds": 6.4,
+            "calib": 0.99,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/8275-1 Motorized Bulldozer.mpd",
+      "verdict": "plays",
+      "freezeMs": 1354,
+      "load": 2.3,
+      "fps": {
+        "median": 60,
+        "worst": 10,
+        "longestMs": 1567,
+        "pressMs": 14,
+        "steps": 355,
+        "frames": 304,
+        "seconds": 6.7,
+        "calib": 0.99,
+        "load": 2.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 19,
+      "runs": [
+        {
+          "controlMoved": 145.7,
+          "moves": [
+            [
+              2943,
+              165.7
+            ],
+            [
+              2953,
+              24.8
+            ],
+            [
+              2970,
+              41.6
+            ],
+            [
+              2969,
+              41.6
+            ],
+            [
+              2983,
+              45.5
+            ],
+            [
+              2998,
+              45.4
+            ]
+          ],
+          "stays": [
+            [
+              2901,
+              0
+            ],
+            [
+              2611,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1354,
+          "load": 2.3,
+          "fps": {
+            "median": 60,
+            "worst": 10,
+            "longestMs": 1567,
+            "pressMs": 14,
+            "steps": 355,
+            "frames": 304,
+            "seconds": 6.7,
+            "calib": 0.99,
+            "load": 2.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 161.5,
+          "moves": [
+            [
+              2943,
+              168.2
+            ],
+            [
+              2953,
+              24.8
+            ],
+            [
+              2970,
+              41.6
+            ],
+            [
+              2969,
+              41.6
+            ],
+            [
+              2983,
+              45.5
+            ],
+            [
+              2998,
+              45.4
+            ]
+          ],
+          "stays": [
+            [
+              2901,
+              0
+            ],
+            [
+              2611,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 1288,
+          "load": 2.3,
+          "fps": {
+            "median": 60,
+            "worst": 9,
+            "longestMs": 1550,
+            "pressMs": 31,
+            "steps": 348,
+            "frames": 301,
+            "seconds": 6.6,
+            "calib": 0.99,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -366,26 +804,26 @@
       "function": 7,
       "model": "omr/8275-1 Motorized Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 1305,
-      "load": 4.9,
+      "freezeMs": 415,
+      "load": 2.2,
       "fps": {
-        "median": 24,
-        "worst": 24,
+        "median": 28,
+        "worst": 26,
         "longestMs": 67,
-        "pressMs": 17,
-        "steps": 321,
-        "frames": 163,
-        "seconds": 6.7,
-        "calib": 1.01,
-        "load": 4.7,
+        "pressMs": 18,
+        "steps": 363,
+        "frames": 180,
+        "seconds": 6.5,
+        "calib": 0.99,
+        "load": 2.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 19,
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 102.6,
+          "controlMoved": 104.8,
           "moves": [
             [
               2780,
@@ -401,18 +839,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1305,
-          "load": 4.9,
+          "freezeMs": 415,
+          "load": 2.2,
           "fps": {
-            "median": 24,
-            "worst": 24,
+            "median": 28,
+            "worst": 26,
             "longestMs": 67,
-            "pressMs": 17,
-            "steps": 321,
-            "frames": 163,
-            "seconds": 6.7,
-            "calib": 1.01,
-            "load": 4.7,
+            "pressMs": 18,
+            "steps": 363,
+            "frames": 180,
+            "seconds": 6.5,
+            "calib": 0.99,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -420,7 +858,7 @@
           "reason": null
         },
         {
-          "controlMoved": 103.1,
+          "controlMoved": 103,
           "moves": [
             [
               2780,
@@ -436,18 +874,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 267,
-          "load": 5.1,
+          "freezeMs": 107,
+          "load": 2.1,
           "fps": {
-            "median": 24,
-            "worst": 23,
-            "longestMs": 67,
-            "pressMs": 13,
-            "steps": 320,
-            "frames": 163,
-            "seconds": 6.8,
-            "calib": 1.01,
-            "load": 5.1,
+            "median": 28,
+            "worst": 25,
+            "longestMs": 50,
+            "pressMs": 18,
+            "steps": 349,
+            "frames": 176,
+            "seconds": 6.5,
+            "calib": 0.99,
+            "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false

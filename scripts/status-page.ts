@@ -19,7 +19,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { CAUSES } from './causes.ts';
-import { framesOf, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
 import { history, setState } from './status-history.ts';
 
 const trains = process.argv.includes('--trains');
@@ -100,13 +100,15 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // check, shown or not by the sweep's hand. It has no control to time and no Play row, so its ms and
   // its worst second are empty ("–"), and it never puts a set below the bar of 10 frames a second.
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
-  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, sweep.roll.loaded, sweep.roll.part, sweep.roll.moved] : null;
+  const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
   const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set));
   sets.push({
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Its spring functions, by number, while they don't count towards green (see green.ts).
+    uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
     menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
     name: row.name ?? '',
@@ -132,7 +134,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     // (A train function held at a worse result than found, see holds.ts: its hold's reason.)
     functions: results.map((r: { result: string; cause?: string; detail?: string; hold?: { reason: string } }, i: number) => [String(curated[i]?.does ?? ''), r.result, r.cause ?? '', r.detail ?? (trains && r.hold ? `held: ${r.hold.reason}` : ''), times.get(i + 1) ?? null]),
-    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, under load, part, LDU moved], or null.
+    // The model pushed along the ground by its body (the sweep's roll), as [worst, median, press ms, no proof (see noProof in green.ts), part, LDU moved], or null.
     roll,
     // When the sweep timed it, and at which commit.
     swept: sweep ? [sweep.date.slice(0, 10), sweep.commit] : null,

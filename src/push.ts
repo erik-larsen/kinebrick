@@ -4,6 +4,7 @@
 // viewer would (scripts/check-functions.ts), so both use the steps here.
 
 import { Vector2, Vector3 } from 'three';
+import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
 import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
@@ -84,12 +85,41 @@ export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: V
 // Counted under them, they may be none: the holds a train's push chose on the straight it started
 // on hold its bogies on the curve it has come to, and leave it no way to go (the 7730's 12V motor,
 // kept moving in the viewer, stopped after 190 LDU with nothing said). Returns the number of ways.
-export function holdForPush(kin: Kinematics, body: number, grab: Vector3): number {
+// `sparing`: for a part kept moving, see sparingDirections.
+export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparing = false): number {
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
-  const directions = pointDirections(kin, body, now());
+  const directions = sparing ? sparingDirections(kin, body, now()) : pointDirections(kin, body, now());
   if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
   return directions;
+}
+
+// In how many directions a part kept moving is to be free to go: with the slides that springs hold still
+// (see Joint.springHeld) where it can go at all so, for then the push works no spring; else every one. A
+// handlebar hung on ball joints goes two ways, steering and riding down on the suspension, and a push
+// aimed away from the camera took some of each: the 42063 BMW's, played with its front suspension left
+// half in, steered and pumped the suspension between 1.8 and 10.2 LDU of its travel. An arm that is the
+// suspension goes only with its spring, and does; so too where it goes without only by carrying the
+// whole model along (the 8285's wheel forks, which tilt on their shock absorber: with it still, pushing
+// them rolled the truck). Nothing is held when this is asked (see holdForPush).
+export function sparingDirections(kin: Kinematics, body: number, g: Vector3): number {
+  let sparing = 0;
+  let onFrame = false;
+  kin.drag.springs = true;
+  try {
+    sparing = pointDirections(kin, body, g);
+    onFrame = sparing > 0 && movesOnFrame(kin, body, g);
+  } finally {
+    kin.drag.springs = false;
+  }
+  return sparing > 0 && (onFrame || !movesOnFrame(kin, body, g)) ? sparing : pointDirections(kin, body, g);
+}
+
+// Whether the point can move against the model's frame, not only with it.
+function movesOnFrame(kin: Kinematics, body: number, g: Vector3): boolean {
+  const at = (e: number[]) => new Vector3(e[3], e[4], e[5]).add(new Vector3(e[0], e[1], e[2]).cross(g));
+  const frame = kin.freeMotionsOfBody(0).map(at);
+  return kin.freeMotionsOfBody(body).some((e, i) => at(e).distanceTo(frame[i]) > 1e-6);
 }
 
 // The way the point `g` (where it is now) on a body goes as the body's own joint turns, against
@@ -212,7 +242,13 @@ export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vect
     if (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1') kin.countFree(g);
   }
   try {
-    return pushStepCounted(kin, body, grab, dir, step, allowed);
+    const joint = kin.parentLink(body)?.joint ?? -1;
+    const from = kin.jointAngles[joint] ?? 0;
+    const way = dir.toArray().map((x) => x * step);
+    const gives = !noWayHere(kin, body, way);
+    const how = pushStepCounted(kin, body, grab, dir, step, () => mayStand(kin, allowed, joint, from, gives));
+    if (how === 'blocked' && gives) noteNoWay(kin, body, way);
+    return how;
   } finally {
     if (typeof process !== 'undefined' && process.env?.KINEBRICK_FREE_COUNT === '1') kin.countFree(at());
   }

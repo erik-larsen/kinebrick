@@ -4,7 +4,7 @@ Tracks run round sprockets and idlers. (Drivetrain.)
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The two tracks run freely, each on a 40-tooth gear at the front and back of its side, so the loader can be pushed along.
 
-Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 partly.
+Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 25 works, 4 partly.
 
 ## By decade
 
@@ -37,8 +37,8 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 **2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1)**
 
-- The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket. (partly)
-- The right XL motor drives the right track the same way, from the back: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the right rear sprocket. (partly)
+- The left XL motor drives the left track: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the left front sprocket. (works)
+- The right XL motor drives the right track the same way, from the back: a 16 tooth gear on its shaft drives, through a 16 tooth idler and another 16 tooth gear, a 12 tooth bevel gear that turns the 20 tooth gear on the axle of the right rear sprocket. (works)
 
 **2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1)**
 
@@ -56,7 +56,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 - The track's four 20-tooth wheels turn freely, and the rubber-linked track runs round them. (works)
 
-**2015, [42032 Compact Tracked Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42032-1)**
+**2015, [42032 Compact Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42032-1%20Compact%20Tracked%20Loader)**
 
 - The two tracks run round their wheels, so the loader rolls along. (works)
 
@@ -71,7 +71,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 **2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1)**
 
-- With the middle knob pushed forward, the left knob, pushed forward or back, drives the excavator forward or back on its two crawler tracks; the wheel and belts stop. The drive goes down a shaft through the middle of the slewing turntable to an axle carrying both tracks' sprockets, so the two tracks always run together. (partly)
+- With the middle knob pushed forward, the left knob, pushed forward or back, drives the excavator forward or back on its two crawler tracks; the wheel and belts stop. The drive goes down a shaft through the middle of the slewing turntable to an axle carrying both tracks' sprockets, so the two tracks always run together. (works)
 
 **2017, [42060 Roadwork Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42060-1)**
 
@@ -79,8 +79,8 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 **2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
 
-- The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (partly)
-- The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (partly)
+- The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (works)
+- The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
 - The idler sprockets and the eight white road wheels turn freely as the tracks run round them. (works)
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
@@ -98,8 +98,8 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 18 works, 11 pa
 
 **2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1)**
 
-- The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers. (partly)
-- The XL motor on the left drives the left track the same way. (partly)
+- The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers. (works)
+- The XL motor on the left drives the left track the same way. (works)
 
 **2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
 

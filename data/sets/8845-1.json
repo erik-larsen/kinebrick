@@ -70,8 +70,7 @@
           "p106 4254 against p105 4255",
           "p104 4254 against p103 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two trailing arms, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "Pushed along, all four wheels roll freely: the front ones on axle pins in the steering arms, the rear ones on axles in the trailing arms.",
@@ -103,16 +102,29 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 6,
+    "date": "2026-12-23",
+    "seconds": 4,
     "counts": {
       "no": 1,
-      "works": 3,
-      "skipped": 1
+      "works": 4
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "models/8845-Dune Buggy.mpd",
+        "ground": [
+          "p169 3634",
+          "p171 3634",
+          "p173 3634",
+          "p175 3634"
+        ],
+        "tipped": [
+          0.4
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "no",
@@ -170,7 +182,7 @@
               0
             ],
             "p105 4255 against p106 4254": [
-              4.83e-7,
+              7.25e-7,
               28.5
             ],
             "p103 4255 against p104 4254": [
@@ -200,7 +212,7 @@
               0
             ],
             "p103 4255 against p104 4254": [
-              5.64e-7,
+              7.25e-7,
               28.5
             ],
             "p168 3482": [
@@ -281,11 +293,46 @@
             "p103 4255 against p104 4254"
           ]
         ],
-        "seconds": 1
+        "seconds": 0.6
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            22,
+            0
+          ],
+          [
+            22,
+            0
+          ]
+        ],
+        "springs": {
+          "p106 4254 against p105 4255": 0.52,
+          "p104 4254 against p103 4255": 0.52
+        },
+        "settled": 32,
+        "back": [
+          [
+            [
+              0.03,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.03,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -403,20 +450,20 @@
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 1.3
       },
       {
         "result": "works",
-        "seconds": 2.2
+        "seconds": 1.7
       }
     ],
-    "peak": 342,
+    "peak": 351,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e7307f8371e9a85a08df450d84e5b1fd81ed11b44ad7b46f9c2610fe7e59a5fb"
+      "readings": "ef09bef01a5a81e1d6a738563280b8b99f481067851c7103abbf1b7a92d8b7af"
     }
   }
 }

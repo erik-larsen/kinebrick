@@ -17,6 +17,7 @@
     "instructions": "omr/instructions/42100-1-1.pdf (book 1: undercarriage, tracks and slewing steps 1-131, superstructure to step 485) and 42100-1-2.pdf (book 2: boom, stick and bucket from step 486, finished at step 999 on page 362; the app and its two hubs on page 364; the boom, stick and bucket actuators drawn side on, page 157)",
     "functions": [
       {
+        "name": "Crawler track: right",
         "does": "The XL motor on the right drives the right track: a 20 tooth gear by the motor drives, through 12 and 20 tooth gears, a slipping clutch, a 12 tooth gear, a 36 tooth gear, a 28 tooth gear and the 36 tooth gear on the rear sprocket, which turns the track round the front sprocket and the rollers.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -37,6 +38,7 @@
         "note": "The motor (p127 42100 - 22172, a Control+ XL motor) turns the control, the 20 tooth gear on its axle (inferred). Driven from the Control+ app through the hub in the undercarriage (p766 42100 - 22127)."
       },
       {
+        "name": "Crawler track: left",
         "does": "The XL motor on the left drives the left track the same way.",
         "mechanisms": [
           "electric-motor: Control+ XL",
@@ -71,6 +73,7 @@
         ]
       },
       {
+        "name": "Turntable: superstructure",
         "does": "The L motor in the undercarriage slews the whole superstructure on the big turntable: a 12 tooth bevel gear on its axle turns a vertical shaft, and spur gears and a slipping clutch take the drive to a 20 tooth gear that runs round the turntable's teeth.",
         "mechanisms": [
           "electric-motor: Control+ L",
@@ -176,13 +179,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "d65af7c0d",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 538,
+    "date": "2026-12-24",
+    "seconds": 494,
     "counts": {
-      "partly": 5,
-      "works": 4,
+      "works": 7,
+      "partly": 2,
       "not back": 1,
       "torn": 1
     },
@@ -310,6 +313,24 @@
       "p7281 3941",
       "p7282 3941"
     ],
+    "standing": [
+      {
+        "model": "omr/42100-1 Liebherr R 9800.mpd",
+        "ground": [
+          "p1325 88323",
+          "p1325 88323",
+          "p1325 88323",
+          "p1325 88323",
+          "p1377 88323",
+          "p1377 88323",
+          "p1377 88323",
+          "p1377 88323"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "stick-shaft-axle-through-toggle"
@@ -318,34 +339,30 @@
     },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "moved": [
-          "p1099 42100 - 42529",
-          "p896 42100 - 42529"
-        ],
         "rates": [
           {
             "p313 42100 - 42529": [
               0.0933,
-              0
+              2.59e-13
             ],
             "p110 42100 - 42529": [
               0.0933,
-              0
+              2.59e-13
             ],
             "p1099 42100 - 42529": [
-              0.0933,
-              0
+              0,
+              1.07e-13
             ],
             "p896 42100 - 42529": [
-              0.0933,
-              0
+              0,
+              1.07e-13
             ]
           }
         ],
@@ -373,43 +390,34 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "stay-forced",
-        "detail": "p1099 42100 - 42529",
-        "seconds": 12.7,
-        "peak": 1383
+        "seconds": 9.6,
+        "peak": 1355
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "moved": [
-          "p313 42100 - 42529",
-          "p110 42100 - 42529"
-        ],
         "rates": [
           {
             "p1099 42100 - 42529": [
               0.0933,
-              0
+              2.59e-13
             ],
             "p896 42100 - 42529": [
               0.0933,
-              0
+              2.59e-13
             ],
             "p313 42100 - 42529": [
-              0.0933,
-              0
+              0,
+              1.07e-13
             ],
             "p110 42100 - 42529": [
-              0.0933,
-              0
+              0,
+              1.07e-13
             ]
           }
         ],
@@ -437,13 +445,8 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "stay-forced",
-        "detail": "p313 42100 - 42529",
-        "seconds": 18.3,
-        "peak": 1397
+        "seconds": 8.9,
+        "peak": 1895
       },
       {
         "result": "works",
@@ -461,21 +464,21 @@
           {
             "p313 42100 - 42529": [
               0.0933,
-              0
+              2.59e-13
             ],
             "p1099 42100 - 42529": [
-              0.0933,
-              0
+              0,
+              1.07e-13
             ]
           },
           {
             "p313 42100 - 42529": [
-              0.0933,
-              0
+              0,
+              1.07e-13
             ],
             "p1099 42100 - 42529": [
               0.0933,
-              0
+              2.59e-13
             ]
           }
         ],
@@ -525,16 +528,14 @@
         ],
         "movedBy": [
           [
-            "p313 42100 - 42529",
-            "p1099 42100 - 42529"
+            "p313 42100 - 42529"
           ],
           [
-            "p313 42100 - 42529",
             "p1099 42100 - 42529"
           ]
         ],
-        "seconds": 26,
-        "peak": 1476
+        "seconds": 16.8,
+        "peak": 1474
       },
       {
         "result": "works",
@@ -552,7 +553,7 @@
             ],
             "p516 18938 against p515 18939": [
               0.0123,
-              1.08e-68
+              2.38e-66
             ],
             "p313 42100 - 42529 against p87 42003": [
               0,
@@ -584,8 +585,8 @@
             ]
           ]
         ],
-        "seconds": 16.9,
-        "peak": 1488
+        "seconds": 11.7,
+        "peak": 1456
       },
       {
         "result": "works",
@@ -602,16 +603,16 @@
               0.166
             ],
             "p1481 42100 - 62274c02 against p1480 42100 - u9487c01": [
-              0.000134,
+              0.000137,
               0.348
             ],
             "p1502 42100 - 62274c02 against p1501 42100 - u9487c01": [
-              1.11e-7,
+              8.98e-8,
               0.348
             ],
             "p3322 42003 against p2971 42003": [
-              4.84e-8,
-              5.8e-13
+              6.22e-8,
+              6.85e-13
             ]
           }
         ],
@@ -639,8 +640,8 @@
             ]
           ]
         ],
-        "seconds": 87.1,
-        "peak": 1553
+        "seconds": 89.6,
+        "peak": 1548
       },
       {
         "result": "works",
@@ -658,37 +659,37 @@
           {
             "p3322 42003 against p2971 42003": [
               0.00302,
-              0.547
+              0.546
             ],
             "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
-              6.65e-8,
+              8.87e-8,
               0.582
             ],
             "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
-              6.65e-8,
+              8.87e-8,
               0.582
             ],
             "p2971 42003 against p1927 42003": [
               0,
-              2.78e-13
+              2.07e-13
             ]
           },
           {
             "p3322 42003 against p2971 42003": [
               0.00302,
-              0.547
+              0.546
             ],
             "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
-              1.11e-7,
+              4.44e-8,
               0.582
             ],
             "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
-              1.11e-7,
+              4.44e-8,
               0.582
             ],
             "p2971 42003 against p1927 42003": [
               0,
-              3.1e-13
+              2.65e-13
             ]
           }
         ],
@@ -748,14 +749,14 @@
             "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
           ]
         ],
-        "seconds": 93.6,
-        "peak": 2797
+        "seconds": 95,
+        "peak": 2756
       },
       {
         "result": "partly",
         "turned": [
           [
-            5.47,
+            5.44,
             -6.9
           ]
         ],
@@ -765,44 +766,44 @@
         "rates": [
           {
             "p3600 15458 against p3322 42003": [
-              0.00162,
-              0.0916
+              0.00161,
+              0.0911
             ],
             "p3784 42100 - 62274c02 against p3783 42100 - u9487c01": [
-              0.00815,
+              0.00814,
               0.206
             ],
             "p3801 42100 - 62274c02 against p3800 42100 - u9487c01": [
-              0.00955,
-              0.18
+              0.00959,
+              0.178
             ],
             "p3322 42003 against p2971 42003": [
               0.0000325,
-              0.00588
+              0.00587
             ]
           }
         ],
         "back": [
           [
             [
-              7.86,
-              46.53
+              7.8,
+              46.27
             ],
             [
-              50.99,
-              141.62
+              50.83,
+              141.58
             ]
           ]
         ],
         "torn": [
           [
             [
-              7.86,
-              46.53
+              7.8,
+              46.27
             ],
             [
-              50.99,
-              141.62
+              50.83,
+              141.58
             ]
           ]
         ],
@@ -821,9 +822,9 @@
         ],
         "cause": "too-little",
         "detail": "p3600 15458 against p3322 42003",
-        "onPlay": 25.53,
-        "seconds": 205.1,
-        "peak": 1789
+        "onPlay": 25.47,
+        "seconds": 200.5,
+        "peak": 1581
       },
       {
         "result": "partly",
@@ -889,97 +890,82 @@
             0.05
           ]
         ],
-        "seconds": 9.5,
-        "peak": 1297
+        "seconds": 7.5,
+        "peak": 1539
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p4660 at 0.035 rad and at once (parts 4244/4678 and 4678/4743); the ladder should swing up and down. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.07,
-              0
+        "result": "works",
+        "turned": [
+          [
+            0.07,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p4686 40490": [
+              1,
+              325
             ]
-          ],
-          "rates": [
-            {
-              "p4686 40490": [
-                1,
-                325
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "freed": 1,
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              4242,
-              4676,
-              0.07,
-              0.07
+              0
             ],
             [
               0,
-              -1,
-              4678,
-              4743,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
               0,
               0
             ]
-          ],
-          "freedFor": [
-            {
-              "pin": "p4671 6558",
-              "for": "p4686 40490"
-            }
-          ],
-          "seconds": 30.7,
-          "peak": 1159
-        }
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "freed": 1,
+        "collisionStops": [
+          [
+            0,
+            1,
+            4242,
+            4676,
+            0.07,
+            0.07
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p4671 6558",
+            "for": "p4686 40490"
+          }
+        ],
+        "seconds": 14.4,
+        "peak": 1464
       }
     ],
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "83a649d36e5a6dadc2a91f929365eacb08a929c6e379d5a4d13281596ced3f9f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "a88fa1181beb3b8dfc54c9e83466d45351089acf8a8676a6f1ff20e188b82d00",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "a06ef0824b426d909a4b1ddc12fbf155e685bf6b79962a02b56fc7b36489f121"
+      "readings": "939c841599a744845b0b34a7d5acfb595076537fa028eb49f3dee26610dc4c47"
     }
   }
 }

@@ -6,8 +6,11 @@
 // chain's or rope's path, the friction pins freed and the parts asked to slide (the connection
 // table, the parts' roles and what they touch as built are the model's own while it is loaded).
 
-import type { Mechanism } from './mechanism.ts';
-import type { PlacedPart, PlacedPath } from './ldr.ts';
+import { Vector3 } from 'three';
+import type { Touching } from './collisions.ts';
+import type { ConnectionTable } from './connections.ts';
+import { inferMechanism, type Mechanism } from './mechanism.ts';
+import type { PathPoint, PlacedPart, PlacedPath } from './ldr.ts';
 
 // How many readings are kept, the newest: each a whole mechanism, a few megabytes on a big model.
 export const KEPT_READINGS = 12;
@@ -53,7 +56,104 @@ export class KeptReadings {
   has(key: string) {
     return this.kept.has(key);
   }
+  // A mechanism read elsewhere (see readAside), kept as if read here.
+  keep(key: string, mech: Mechanism) {
+    this.mechanism(key, () => mech);
+  }
   clear() {
     this.kept.clear();
   }
+}
+
+// A reading made beside the page (pinWorker.ts), so that the page stays live: what a slip clutch's
+// slip will need, read while the part turned by hand is still on its way to its end (see HandSlip in
+// slip.ts; the 42054 took 2.5 s in one frame). The page sends what a reading is made from that its
+// helper doesn't have, the helper reads, and the page takes the copy sent back for its own.
+
+// What the page sends: plain data only.
+export interface ReadingAsked {
+  matrices: number[][]; // each part's place
+  points: { center: number[]; axis: number[] }[][]; // each path's points, which move (see movePaths)
+  freed: number[];
+  slid: number[];
+  kept: number[] | null; // the kept pins the page would read with
+}
+
+export function readingAsked(parts: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, kept: number[] | null): ReadingAsked {
+  return {
+    matrices: parts.map((p) => p.matrix.toArray()),
+    points: paths.map((path) => path.points.map((q) => ({ center: q.center.toArray(), axis: q.axis.toArray() }))),
+    freed: [...freed],
+    slid: [...slid],
+    kept,
+  };
+}
+
+// The model as the helper read it from the same file: its parts and paths in the page's order.
+export interface ModelAside {
+  parts: PlacedPart[];
+  table: ConnectionTable;
+  roles: Record<string, string>;
+  paths: PlacedPath[];
+}
+
+// The reading asked for, with the paths it was made with (its loops and strings hold them, which the
+// page's copy is tied to its own paths by), or null if it holds something a copy would lose.
+export function readAside(asked: ReadingAsked, model: ModelAside, touching: Touching | null): { mech: Mechanism; paths: PlacedPath[] } | null {
+  const paths = model.paths.map((path, i) => ({
+    ...path,
+    points: path.points.map((q, k): PathPoint => ({ ...q, center: new Vector3().fromArray(asked.points[i][k].center), axis: new Vector3().fromArray(asked.points[i][k].axis) })),
+  }));
+  const parts = model.parts.map((p, i) => ({ ...p, matrix: p.matrix.clone().fromArray(asked.matrices[i]), ...(p.path ? { path: paths[model.paths.indexOf(p.path)] } : {}) }));
+  const mech = inferMechanism(parts, model.table, model.roles, paths, new Set(asked.freed), false, asked.kept, new Set(asked.slid), touching);
+  return copies(mech) ? { mech, paths } : null;
+}
+
+// Whether a structured clone keeps all of `x`: it is made of plain objects, lists, maps, sets and
+// Vector3s only (a clone's Vector3 is a plain { x, y, z }, which readingBack makes one again).
+export function copies(x: unknown, seen = new Set<unknown>()): boolean {
+  if (typeof x === 'function' || typeof x === 'symbol') return false;
+  if (!x || typeof x !== 'object' || seen.has(x)) return true;
+  seen.add(x);
+  if (x instanceof Vector3 || ArrayBuffer.isView(x)) return true;
+  if (x instanceof Map) return [...x].every(([k, v]) => copies(k, seen) && copies(v, seen));
+  if (x instanceof Set) return [...x].every((v) => copies(v, seen));
+  if (!Array.isArray(x) && Object.getPrototypeOf(x) !== Object.prototype) return false;
+  return Object.values(x).every((v) => copies(v, seen));
+}
+
+// The page's mechanism of the helper's answer (a copy of readAside's): its points Vector3s again, one
+// for each that was one, and its paths, and their points, the page's own.
+export function readingBack(answer: { mech: Mechanism; paths: PlacedPath[] }, paths: PlacedPath[]): Mechanism {
+  const own = new Map<unknown, unknown>();
+  answer.paths.forEach((path, i) => {
+    own.set(path, paths[i]);
+    path.points.forEach((q, k) => {
+      own.set(q, paths[i].points[k]);
+      own.set(q.center, paths[i].points[k].center);
+      own.set(q.axis, paths[i].points[k].axis);
+    });
+  });
+  const back = (x: any): any => {
+    if (!x || typeof x !== 'object' || ArrayBuffer.isView(x)) return x;
+    const had = own.get(x);
+    if (had !== undefined) return had;
+    if (x instanceof Map || x instanceof Set) {
+      const entries: any[] = [...x];
+      own.set(x, x);
+      x.clear();
+      for (const e of entries) x instanceof Map ? x.set(back(e[0]), back(e[1])) : x.add(back(e));
+      return x;
+    }
+    const keys = Object.keys(x);
+    if (keys.length === 3 && typeof x.x === 'number' && typeof x.y === 'number' && typeof x.z === 'number') {
+      const v = new Vector3(x.x, x.y, x.z);
+      own.set(x, v);
+      return v;
+    }
+    own.set(x, x);
+    for (const k of keys) x[k] = back(x[k]);
+    return x;
+  };
+  return back(answer.mech);
 }

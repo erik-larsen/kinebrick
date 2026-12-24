@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, omrToPack, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, MOST_LOAD, omrToPack, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -24,8 +24,8 @@ describe('the Working sets menu', () => {
     }
   });
 
-  it('holds back a set that works in full but is below the bar of 10 frames a second (the 42129)', () => {
-    const s = statusOfSet('42129-1');
+  it('holds back a set that works in full but is below the bar of 10 frames a second (the 9397)', () => {
+    const s = statusOfSet('9397-1');
     expect(s.share).toBe(1);
     expect(s.slow.below.length).toBeGreaterThan(0);
     expect(s.bucket).toBe(3);
@@ -41,7 +41,7 @@ describe('the Working sets menu', () => {
   // The all-set frame sweep was stored on 11 December 2026 (decision 738), so the allowance of
   // decision 730 for a set with no frame figure has ended.
   const record = { set: 'x-1', curated: { model: 'x', functions: [{}] }, generated: { functions: [{ result: 'works' }] } };
-  const frames = (worst: number) => ({ median: 60, worst, pressMs: 5, loaded: false });
+  const frames = (worst: number, load = 3) => ({ median: 60, worst, pressMs: 5, load });
 
   it('no longer counts a set with no frame figure as green (decision 738)', () => {
     expect(UNMEASURED_COUNTS_GREEN).toBe(false);
@@ -49,10 +49,45 @@ describe('the Working sets menu', () => {
     expect(statusOf(record, { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' }, null).bucket).toBe(4);
   });
 
+  it('takes a figure at the bar at any load, one below it only where the machine was quiet enough', () => {
+    const at = (worst: number, load: number, play?: [number, number]) => {
+      const sweep = { functions: [{ function: 1, fps: frames(worst, load) }], date: '', commit: '' };
+      const s = statusOf(record, sweep, play ? { functions: [{ function: 1, verdict: 'plays', fps: frames(...play) }] } : null);
+      return { bucket: s.bucket, below: s.slow.below.map((x) => x[1]), again: s.slow.loaded.map((x) => x[1]) };
+    };
+    // Load only takes frames away: 10 or more is proof whatever the load was.
+    expect(at(10, 40)).toEqual({ bucket: 4, below: [], again: [] });
+    // Under 10 at a load over 12: no proof either way, so not green, and to be measured again.
+    expect(at(9.9, MOST_LOAD + 0.1)).toEqual({ bucket: 3, below: [], again: [9.9] });
+    // Under 10 at a load of 12 or less: it stands.
+    expect(at(9.9, MOST_LOAD)).toEqual({ bucket: 3, below: [9.9], again: [] });
+    // Of two measures of one function, a slow one that stands goes before a slower one without proof.
+    expect(at(4, 20, [8, 3])).toEqual({ bucket: 3, below: [8], again: [] });
+    expect(at(4, 20, [30, 3])).toEqual({ bucket: 3, below: [], again: [4] });
+  });
+
   it("counts the card's frames only for a row that plays: a row that does not play is not on the card", () => {
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).bucket).toBe(4);
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
+  });
+
+  it('does not count spring functions towards green until the springs stage is finished (Erik, 21 December 2026)', () => {
+    expect(SPRINGS_COUNT_TOWARDS_GREEN).toBe(false);
+    const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
+    const set = (spring: string, other: string) => ({ set: 'x-1', curated: { model: 'x', functions: [{}, { springBack: true }] }, generated: { functions: [{ result: other }, { result: spring }] } });
+    const bucket = (r: ReturnType<typeof set>, springsCount?: boolean) => statusOf(r, sweep, null, undefined, undefined, springsCount).bucket;
+    // Its only function that does not work is a spring row: green, and not once springs count.
+    for (const spring of ['partly', 'no']) {
+      expect(bucket(set(spring, 'works'))).toBe(4);
+      expect(bucket(set(spring, 'works'), true)).toBe(2);
+    }
+    // Its verdict still shows, in the counts and the share.
+    expect(statusOf(set('partly', 'works'), sweep, null)).toMatchObject({ works: 1, partly: 1, share: 0.5 });
+    // Any other function counts as before, and a spring row that works makes nothing green.
+    expect(bucket(set('works', 'partly'))).toBe(2);
+    expect(bucket(set('works', 'not checked'))).toBe(3);
+    expect(bucket(set('works', 'not checked'), true)).toBe(4);
   });
 
   it('holds a set back that stands on tyres or tracks and fails the locomotion gate, or was not tested by it', () => {

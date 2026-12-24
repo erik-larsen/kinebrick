@@ -10,8 +10,8 @@
 // data/panel/<set>.json) found that it plays, twice in a row (decision 704); with no record, it is
 // not listed. One the test found does not play is kept apart with the reason, as are those the
 // check or the sweep can't work. Stage 1 plays a function worked by one control, or by
-// several worked one at a time (not "together"): Play works the first, the others named in its
-// tooltip. Stage 2 plays, besides, a function that needs first steps, held parts or the model
+// several worked one at a time (not "together"): Play works the first, then each further one that has
+// something more to show (see row-controls.ts). Stage 2 plays, besides, a function that needs first steps, held parts or the model
 // lifted, and one whose controls are worked together. Stage 3 (ruled 2026-12-09) plays one that
 // needs the air: Play works its valve to one end, waits for the air, then to the other (see
 // startAir in interaction.ts). Functions with the same control and the same play share one row,
@@ -21,7 +21,24 @@
 // verdict) are kept apart, for the panel to list greyed with Warnings on.
 
 // How far the check turns a control each way where nothing stops it, in radians (its REACH).
-const REACHED = 1.5 - 1e-6;
+const REACH = 1.5;
+const REACHED = REACH - 1e-6;
+
+// One control of a row whose function lists several, worked one at a time.
+export type RowControl = {
+  part: number;
+  ref: string; // as the list names it: "p342 3739"
+  way?: number; // as PanelRow.way
+  // How far the check turned it each way: the least (0 or less) and the most (0 or more), in radians, or
+  // LDU for a slide.
+  reach: [number, number];
+  pushed?: boolean; // as PanelRow.pushed
+  endless?: boolean; // as PanelRow.endless
+  held?: number[]; // the parts frozen while it is worked
+  // What it is there to show, each with the part it is measured against: the listed parts the check's
+  // record says it moves; where the function lists none, itself.
+  shows: [number, number][];
+};
 
 export type PanelRow = {
   n: number; // its place in the set's list of functions, from 1
@@ -32,6 +49,9 @@ export type PanelRow = {
   // model as built (it is built at one end of its travel); else none (counter-clockwise as seen).
   way?: number;
   others: string[]; // the function's other controls, worked one at a time ("p342 3739"), for the tooltip
+  // Where there are several, worked one at a time: all of them, the first (`control`) among them. Play works
+  // each in turn that has something to show (see row-controls.ts).
+  controls?: RowControl[];
   // The parts the list says move and stay, each with the part it is measured against (-1: the frame).
   // Where the function has several controls worked one at a time, the row plays the first, and
   // `moves` holds the parts that control moves, by the check's record (its movedBy): the 8012's
@@ -89,13 +109,18 @@ export type PanelRow = {
   // then the next control, and round again (see startSpring in src/interaction.ts). It needs the
   // Springs option.
   spring?: boolean;
+  // A hangs row (the list's `hangs`; decision 755, stage 2): its control is played as any other's, with
+  // the hanging parts weighing. Play turns the Weight option on for it.
+  hangs?: boolean;
 };
 // `hand`: the function works, by hand, but does not play on the card yet (the orchestrator's ruling of
 // 2026-12-12: every function of the list not skipped is on the card, one that does not play marked so).
 export type PanelGrey = { n: number; name: string; does: string; why: string; hand?: boolean };
 // `trial`: the functions the panel could play in this stage that its test hasn't found play (no
 // record, or "does not play"), listed only for the test itself (option=paneltest).
-export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[] };
+// `hangs`: the parts of the model that hang by their weight, every function's `hangs` together,
+// whether its row is listed or not (the Weight option: see hangingParts in src/main.ts).
+export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[] };
 // The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
 export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
 
@@ -112,6 +137,7 @@ type Fn = {
   air?: string;
   together?: boolean;
   springBack?: boolean;
+  hangs?: string[];
   model?: string;
   skip?: string;
 };
@@ -150,13 +176,13 @@ function laterStage(fn: Fn, controls: number[]): string | null {
   return null;
 }
 
-// The parts a function holds still while its first control turns: a list, or by control (the
+// The parts a function holds still while its control `k` turns: a list, or by control (the
 // 42000's two rear wheels, each held while the other turns).
-function heldFor(fn: Fn): number[] {
+function heldFor(fn: Fn, k = 0): number[] {
   if (!fn.held) return [];
   if (Array.isArray(fn.held)) return fn.held.map(partOf);
-  const first = [fn.control ?? []].flat()[0];
-  return (first !== undefined ? fn.held[first] ?? [] : []).map(partOf);
+  const control = [fn.control ?? []].flat()[k];
+  return (control !== undefined ? fn.held[control] ?? [] : []).map(partOf);
 }
 
 // The panels of a set's models, by model file (as data/sets has it: "models/956-Auto Chassis.mpd").
@@ -174,6 +200,8 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const model = fn.model ?? record.curated.model;
     if (!panels.has(model)) panels.set(model, { set, rows: [], cannot: [], trial: [] });
     const panel = panels.get(model)!;
+    // What hangs by its weight in the model (decision 755, stage 2): every function's, listed on the card or not.
+    if (fn.hangs?.length) panel.hangs = [...new Set([...(panel.hangs ?? []), ...fn.hangs.map(partOf)])];
     // An air row's name skips the pump, which only says where its air comes from (the 8049's two
     // functions on the trailer's pump were both "Pneumatic pump").
     const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
@@ -194,8 +222,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     // card at all, and has no record in data/panel; one that doesn't work or isn't shown is greyed
     // with its reason, as any other function.
     if (laterStage(fn, controls)) return;
-    const [a, b] = results[i]?.turned?.[0] ?? [0, 0];
-    const way = Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
+    const wayOf = (k: number) => {
+      const [a, b] = results[i]?.turned?.[k] ?? [0, 0];
+      return Math.abs(a) < 0.01 && Math.abs(b) >= 0.01 ? Math.sign(b) : Math.abs(b) < 0.01 && Math.abs(a) >= 0.01 ? Math.sign(a) : 0;
+    };
+    const way = wayOf(0);
     const byFirst = !fn.together && controls.length > 1 ? (results[i]?.movedBy?.[0] ?? []) : [];
     // How fast a control moves a listed part, by the record: its slide in LDU a radian of the
     // control, or its turn as a point 20 LDU out goes, whichever is more.
@@ -213,7 +244,8 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     // control turned 0 when its parts met): there the viewer's push drags the wrong bodies or does not
     // start, and the joint turned plays (2026-12-11, quiet machine: the 42055 fn9, 42062 fn7 and 42106
     // fn4 play only turned; the 8832 fn2, 42096 fn4 and 9392 fn4 only pushed, with no such stop).
-    if (results[i]?.pushed?.[0] && !results[i].collisionStops?.some((stop) => stop[0] === 0 && stop[4] === 0)) row.pushed = true;
+    const isPushed = (k: number) => !!results[i]?.pushed?.[k] && !results[i].collisionStops?.some((stop) => stop[0] === k && stop[4] === 0);
+    if (isPushed(0)) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
       row.others = [];
@@ -227,12 +259,23 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const turnedAll = (k: number) => (results[i]?.turned?.[k] ?? []).length === 2 && results[i]!.turned![k].every((t) => Math.abs(t) >= REACHED);
     // A `together` row's controls are turned as one, and the record holds what it holds for them.
     const working = row.together ? (results[i]?.turned ?? [[]]).map((_, k) => k) : [0];
-    if (working.every((k) => turnedAll(k) && !results[i]?.stop?.[k]?.some((halt) => halt) && !results[i]?.collisionStops?.some((stop) => stop[0] === k))) row.endless = true;
+    const isEndless = (k: number) => turnedAll(k) && !results[i]?.stop?.[k]?.some((halt) => halt) && !results[i]?.collisionStops?.some((stop) => stop[0] === k);
+    if (working.every(isEndless)) row.endless = true;
+    if (Array.isArray(fn.control) && controls.length > 1 && !fn.together && !fn.air && !fn.springBack) {
+      const refs = fn.control;
+      row.controls = controls.map((part, k) => {
+        const turned = results[i]?.turned?.[k] ?? [-REACH, REACH];
+        const moves = fn.moves?.length ? (results[i]?.movedBy?.[k] ?? fn.moves).map(measured) : [[part, -1] as [number, number]];
+        const holds = heldFor(fn, k);
+        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...(holds.length ? { held: holds } : {}), shows: moves };
+      });
+    }
     if (fn.springBack) {
       row.spring = true;
       delete row.endless;
     }
-    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air, row.spring]);
+    if (fn.hangs?.length) row.hangs = true;
+    const key = JSON.stringify([model, row.control, row.way, row.pushed, row.first, row.held, row.lifted, row.together, row.air, row.spring, row.controls?.map((c) => c.part), ...(row.hangs ? ['hangs'] : [])]);
     groups.set(key, [...(groups.get(key) ?? []), row]);
     if (played === 'all') return void panel.rows.push(row);
     const tried = played?.functions.find((f) => f.function === n);

@@ -5,10 +5,10 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 802,
-      "partly": 209,
-      "no": 60,
-      "functions": 1227
+      "works": 879,
+      "partly": 170,
+      "no": 43,
+      "functions": 1229
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
     "pages": [
@@ -38,16 +38,19 @@
     {
       "id": "play-hints-yellow",
       "kind": "For your look",
-      "title": "Play hints on yellow parts: the orchestrator chose a paler glow; say if you want otherwise",
-      "what": "With Play hints on, a part that will move is lit: its colour is made lighter. On yellow parts that hardly showed (the 8258's yellow boom changed by about 34 of 255, a dark part by 94). On 22 December the orchestrator first ruled that colours near the glow's own are made darker; built, the lit yellow turned olive and read as shaded, not lit. The third worker then proposed a paler glow: the part is lit as with white light, so yellow turns pale yellow, and white or chrome parts, which cannot get lighter, take a yellow tint. It is one sign for every colour and costs no frames. An outline round the part was estimated and dropped: it would take the 42100 from about 50 frames a second to 35 to 40. The orchestrator chose the paler glow, and it is being built. Two pictures were sent to you in the orchestrator's conversation on 22 December: play-hints-boom-compare.png (not lit, lighter as before, olive) and play-hints-boom-paler-mockup.png (not lit, olive, paler; the paler column is calculated, not yet from the viewer). Nothing waits on you; say so if you want another sign.",
-      "asked": "2026-12-22"
+      "title": "Hints: your two orders of 23 December are with the third worker; nothing glows unless Tech Hints is on",
+      "what": "On 23 December you gave two orders, and the third worker builds them for the gate after gate 758. (1) The text that names the part, structure or assembly under the pointer shows only while Hints is on. (2) Hints is renamed Tech Hints. (3) With Play Hints on, the pointer over the model shows a popup with the mechanism's name, as on its row of the Mechanisms card. (4) Your second order, later that day, which replaces your earlier answer that a card row still lights its mechanism: no paler glow when the pointer is over a card row, and glow highlighting only when Tech Hints is on. The orchestrator read that so: with Tech Hints off nothing glows at all; with Tech Hints on, its own glow shows for the pointer and in a drag, and a card row under the pointer lights its mechanism in that same glow. The paler glow is taken out. If you want no glow from a card row even with Tech Hints on, say so. You see it on the page after the next gate.",
+      "asked": "2026-12-22",
+      "reply": "Nothing to answer, unless you want no glow from a card row even with Tech Hints on",
+      "since": "2026-12-23"
     },
     {
-      "id": "look-only-pass-card",
-      "kind": "Your click",
-      "title": "The look-only pass: start its card",
-      "what": "You asked on 21 December for a pass in which a session on Opus 5.6 opens about ten sets in the viewer and only looks. Gate 757 is closed, so it can start. The app did not let Claude start it by itself, because the turn in which the gate closed was begun by a background task and not by a message of yours. A card named \"Look-only pass: ten sets in the viewer\" stands in the orchestrator's conversation, from 22 December; it expires after a week. Click it, or tell the orchestrator \"start the look-only pass\". It first prepares from the booklets, and opens the viewer only when the orchestrator passes it the viewer's turn. The ten sets: 8840, 8448, 8209, 8820, 42101, 42066, 42107, 8855, 42063, 8273.",
-      "asked": "2026-12-22"
+      "id": "three-mesh-bvh-update",
+      "kind": "Your word",
+      "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
+      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own.",
+      "reply": "Say \"update three-mesh-bvh\" if you want the library updated after the next gate; without your word the mend in our own code stands.",
+      "since": "2026-12-23"
     },
     {
       "id": "lan-test-runners",
@@ -1900,6 +1903,23 @@
     {
       "date": "2026-12-22",
       "what": "\"Merge it\": the small solver change for train couplings (claude/ball-joint-second-point, c5b6d1e65) is merged into preview and pushed, after the app's permission check had refused the first command, which also deleted the branch in the same line. The merge and the push ran as one command, the branch's deletion as another."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Hints: you asked that the text naming the part, structure or assembly under the pointer shows only while Hints is on, that Hints is renamed Tech Hints, and that Play Hints shows a text popup with the mechanism's text over the model in place of highlighting. Asked what the pointer over a card row should do, you chose \"Row still lights it\". Ordered from the third worker for the gate after gate 758."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "Hints, your second order: \"no paler glow when the pointer is over a mechanism card row; glow highlighting should only occur when tech hints are on\". It replaces your answer of the same afternoon that a card row still lights its mechanism. Passed to the third worker for the gate after gate 758."
+    },
+    {
+      "date": "2026-12-23",
+      "what": "\"start the look-only pass\": started from its card, as a session of its own on Opus 5.6 at high effort (\"Look-only pass: ten sets in the viewer\"). It reads its ten sets' function lists and booklets first and opens the viewer when gate 758's close has finished measuring frame rates there."
+    },
+    {
+      "date": "2026-12-23",
+      "n": "758",
+      "what": "Gate 758 closed and preview moved: 879 of 1,229 functions work as the viewer shows them (802 before), 57 sets are green (50), 839 of 860 card rows play. A day's work of all sessions in one joined tree, after a full gate. Named: three Play rows and four ways of rolling lost, each with its cause and a mend ordered for the next gate; nine holds for functions the viewer does not show."
     }
   ]
 }

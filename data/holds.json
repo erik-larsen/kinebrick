@@ -35,24 +35,10 @@
     "date": "2026-11-21"
   },
   {
-    "set": "42100-1",
-    "function": 9,
-    "result": "partly",
-    "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p4660 at 0.035 rad and at once (parts 4244/4678 and 4678/4743); the ladder should swing up and down. Viewer sweep, decision 279.",
-    "date": "2026-11-21"
-  },
-  {
     "set": "42122-1",
     "function": 6,
     "result": "partly",
     "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p457 at once and at 0.14 rad (parts 269/472 and 323/458); the bonnet should lift open. Viewer sweep, decision 279.",
-    "date": "2026-11-21"
-  },
-  {
-    "set": "42078-1",
-    "function": 12,
-    "result": "partly",
-    "reason": "In the viewer the lock bars hardly slide (p2641 0 of 25 LDU, p2675 4 of 25): a collision stops the push at once at parts 2618/2641, so the doors do not open; the check makes the same slide and passes. Viewer sweep, decision 289.",
     "date": "2026-11-21"
   },
   {
@@ -168,13 +154,6 @@
     "date": "2026-12-08"
   },
   {
-    "set": "42065-1",
-    "function": 5,
-    "result": "partly",
-    "reason": "The body turns only 0.02 rad each way before a collision stops it. Traced on 2026-12-10 (decision 727): no part is misplaced. Down, the pin p558 rests on the battery box p400, the true rest. Up, the rear panel p627, which hangs on its own free hinge, rests against the IR receiver p414; in the real model the receiver pushes the panel aside as the body rises, but the solver does not let a contact push a free part. With the panel swung clear first the body tilts up its whole way. A hinge that opens about one degree is not shown as working. Held until a freely hanging part gives way at a contact (the rule kept for the solver owner).",
-    "date": "2026-12-10"
-  },
-  {
     "set": "42108-1",
     "function": 4,
     "result": "partly",
@@ -186,13 +165,6 @@
     "function": 6,
     "result": "partly",
     "reason": "With the contact halving of decision 723 the drag goes on to the contact, and the sweep now sees the stop it missed before: the left door p888 turns 0.077 rad and stops at a collision (parts 503 and 888), and the check stops at the same places (0.08 and 0.05 rad). The booklet shows the doors swung wide open (judged by hand, book page 180). Viewer sweep, decision 279.",
-    "date": "2026-12-10"
-  },
-  {
-    "set": "42108-1",
-    "function": 7,
-    "result": "partly",
-    "reason": "The knob p1155 turns 0.05 and 0.04 rad and stops at a collision (parts 1135 and 1219 both ways), in the check and by hand in the viewer (3.3 degrees); the boom section moves 1 LDU. A boom that extends 1 LDU is not shown as working. With the contact halving of decision 723 the check counts it as working, because the section now moves just past its least motion; the sweep asks the check's rounded travel and does not meet the stop. Held until the collision is traced.",
     "date": "2026-12-10"
   },
   {
@@ -210,32 +182,32 @@
     "date": "2026-12-10"
   },
   {
-    "set": "42054-1",
-    "function": 14,
-    "result": "partly",
-    "reason": "The bonnet tips only 0.05 rad in the check and by hand in the viewer, where the real one tips far up. Its front piece (22 parts) hangs on one tan pin without friction, as the booklet builds it (steps 288 to 324), and rests on the bonnet by its weight; in a drag the solver keeps that piece still in the world and the bonnet runs into it (parts 1035 and 1040 one way, 1027 and 1152 the other). Turned without the drag's holds the bonnet tips 1.055 rad. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
-    "date": "2026-12-10"
-  },
-  {
     "set": "8002-1",
     "function": 1,
     "result": "partly",
-    "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. Part 287 is in a body that hangs freely on what moves. A shell that moves two degrees is not shown as working. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+    "reason": "The shell turns 0.02 and 0.08 rad and stops at a collision (parts 65 and 98; 280 and 287), in the check and by hand in the viewer (1.9 degrees), where the real shell swings round the body. A shell that moves two degrees is not shown as working. Since a freely hanging part gives way at a contact (decision 726), part 287 no longer stops it, but the leg still stops at 0.07 to 0.09 rad where part 16 meets part 45, and neither of those hangs.",
     "date": "2026-12-10"
   },
   {
     "set": "8002-1",
     "function": 6,
     "result": "partly",
-    "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Part 287 is in a body that hangs freely on what moves. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
+    "reason": "The back leg stops at a collision after 0.06 rad (parts 280 and 287, and 65 and 98), in the check and by hand in the viewer (0.4 degrees), where the real leg swings up over the back. Since a freely hanging part gives way at a contact (decision 726), part 287 no longer stops it, but the leg still stops at 0.07 to 0.09 rad where part 16 meets part 45, and neither of those hangs.",
     "date": "2026-12-10"
   },
   {
-    "set": "8285-1",
-    "function": 5,
+    "set": "42049-1",
+    "function": 3,
     "result": "partly",
-    "reason": "The bonnet tilts 0.15 rad and stops at a collision (parts 1140 and 1167), in the check and by hand in the viewer (8.7 degrees), where the real bonnet tilts forward over the engine. Both parts are in bodies that hang freely on the bonnet. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
-    "date": "2026-12-10"
+    "reason": "The yellow lever lifts the arm, but a collision of two parts (254 and 263) stops it at 0.11 rad, and it sticks at 0.06 rad the other way. Not looked at in the viewer, and the booklet's travel not compared. Held until both are done.",
+    "date": "2026-12-21"
+  },
+  {
+    "set": "42111-1",
+    "function": 6,
+    "result": "partly",
+    "reason": "Works in the check since the rule for a joint's middle held by its mounts; not yet seen in the viewer.",
+    "date": "2026-12-21"
   },
   {
     "set": "8273-1",
@@ -243,5 +215,82 @@
     "result": "partly",
     "reason": "The fork hangs level as the jib folds by the hangs rule in the check (decision 424, stage 2 of dynamics: settled under its weight after each step), but the viewer does not yet settle hanging parts under their weight (the Weight tick is not built), so a drag there carries the fork round with the jib. Held from the viewer's count until the viewer part of stage 2 is built.",
     "date": "2026-12-21"
+  },
+  {
+    "set": "42105-1",
+    "function": 1,
+    "result": "partly",
+    "reason": "The booklet (page 96, lower left) shows the crossbar shift and both rudders turn well past what happens here: the control turns 0.06 rad each way and stops (parts 37/60 and 46/60), and the check judges it by its rates. The crossbar p60 lies on the frame's two cross blocks p37 and p46 and is held only by its two link rods' ball joints and the arm, so nothing keeps it level: pushed 2.5 LDU sideways it tips 0.005 rad and one end goes 0.4 LDU into the block under it. The real bar slides along the blocks.",
+    "date": "2026-12-22"
+  },
+  {
+    "set": "42095-1",
+    "function": 4,
+    "result": "partly",
+    "reason": "The booklet tips the blue top upright (page 64, step 4); the check tips it 0.3 rad, where its beam p510 meets the corners of the blocks p243 and p254. By LDraw's shapes they are 2.5 LDU in the way (1 mm), and the file has them as the booklet builds them. Held until that is settled, on the orchestrator's order of 22 December.",
+    "date": "2026-12-22"
+  },
+  {
+    "set": "42065-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "The body turns only 0.02 rad each way before a collision stops it. Traced on 2026-12-10 (decision 727): no part is misplaced. Down, the pin p558 rests on the battery box p400, the true rest. Up, the rear panel p627, which hangs on its own free hinge, rests against the IR receiver p414; in the real model the receiver pushes the panel aside as the body rises, but the solver does not let a contact push a free part. With the panel swung clear first the body tilts up its whole way. A hinge that opens about one degree is not shown as working. Held until a freely hanging part gives way at a contact (the rule kept for the solver owner). Lifted on gate 758's tree for the hanging-parts rule and put back at the gate's close on 2026-12-23: the sweep still does not show it.",
+    "date": "2026-12-10"
+  },
+  {
+    "set": "8285-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "The bonnet tilts 0.15 rad and stops at a collision (parts 1140 and 1167), in the check and by hand in the viewer (8.7 degrees), where the real bonnet tilts forward over the engine. Both parts are in bodies that hang freely on the bonnet. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729). Lifted on gate 758's tree for the hanging-parts rule and put back at the gate's close on 2026-12-23: the sweep still does not show it.",
+    "date": "2026-12-10"
+  },
+  {
+    "set": "8074-1",
+    "function": 4,
+    "result": "partly",
+    "reason": "The check works the jib through its two Flex-System cables, but by hand in the viewer no listed part moves (gate 758's sweep: no listed part moved by hand). Held until a drag of the handwheel is shown to luff the jib.",
+    "date": "2026-12-23"
+  },
+  {
+    "set": "8074-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "The check works the arm through its Flex-System cable, but by hand in the viewer no listed part moves and p201 3703, listed to stay, moves (gate 758's sweep). Held until a drag of the handwheel is shown to swing the arm.",
+    "date": "2026-12-23"
+  },
+  {
+    "set": "8270-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "The outrigger legs fold in the check, but by hand in the viewer the parts listed to stay move with them (p64 and p65 32523 against p61 32184; gate 758's sweep). Held until the legs fold by hand with the chassis still.",
+    "date": "2026-12-23"
+  },
+  {
+    "set": "8273-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "The check raises the crane's arm, but by hand in the viewer p455 32525 does not move and no listed part moves (gate 758's sweep). Held until a drag of the knob is shown to raise the arm.",
+    "date": "2026-12-23"
+  },
+  {
+    "set": "8855-1",
+    "function": 2,
+    "result": "partly",
+    "reason": "The check tilts the elevators, but by hand in the viewer the stick's linkage does not move (p347 3707, p369 3708, p371 3705, p356 3585, p357 3586 not moved; gate 758's sweep). Held until a drag of the stick is shown to tilt the elevators.",
+    "date": "2026-12-23"
+  },
+  {
+    "set": "42055-1",
+    "function": 3,
+    "result": "partly",
+    "reason": "The check slews the upper works, but in the viewer the row's first steps stop short (p3250 6641 turned 0.5 of 1 and p3241 6641 0.52 of 1, each stopped against its 32316), and no listed part then moves by hand (gate 758's sweep). Held until the knobs reach their places in the viewer.",
+    "date": "2026-12-23"
+  },
+  {
+    "set": "42077-1",
+    "function": 4,
+    "result": "partly",
+    "reason": "A spring function. The check moves the suspension, but by hand in the viewer four listed parts do not move (p1081 and p1077 15038, p579 and p578 4254; gate 758's sweep). Held until all four wheels' arms are shown to move.",
+    "date": "2026-12-23"
   }
 ]

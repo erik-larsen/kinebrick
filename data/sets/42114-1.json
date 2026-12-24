@@ -130,7 +130,7 @@
         ]
       },
       {
-        "does": "The black hood over the hub tilts forward once the long axle pin at the front bumper is pulled out, giving access to the hub's batteries.",
+        "does": "The black hood over the hub lifts up at the windscreen once the long axle at the front bumper is pulled out and the grille is tipped forward, giving access to the hub's batteries.",
         "mechanisms": [
           "hinge: hood",
           "catch: pin"
@@ -138,9 +138,20 @@
         "source": "book: page 438 (bottom, 1 and 2)",
         "control": "p2928 64782",
         "moves": [
-          "p2766 32525"
+          "p2928 64782"
         ],
-        "note": "which side the hood hinges on is read from the page 438 picture and the model's bonnet hinge axles p2926 and p2927; the owner should check"
+        "note": "Page 438: picture 1 pulls the axle p2956 with its two half bushes out of the bumper; in picture 2 the grille has tipped forward and down and the hood stands up at the windscreen. The first steps do the two. The hood's side pieces (p2766 and its body) hang on the hood's hinge axle as a body of their own: in the picture they are up as well, and the check does not show them rising.",
+        "first": [
+          {
+            "control": "p2956 32073",
+            "by": -80,
+            "slide": true
+          },
+          {
+            "control": "p2650 24119",
+            "by": 1.2
+          }
+        ]
       }
     ],
     "questions": [
@@ -153,19 +164,19 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 113,
+    "date": "2026-12-23",
+    "seconds": 110,
     "counts": {
-      "works": 4,
-      "partly": 2,
-      "no": 1
+      "works": 5,
+      "partly": 2
     },
     "loose": [
       "p428 23816c02",
       "p603 23816c02",
       "p1032 23816c02",
+      "p2319 32556",
       "p2324 15100",
       "p2325 11947",
       "p2344 15100",
@@ -180,12 +191,31 @@
       "p2444 15712",
       "p2445 3024",
       "p2446 15712",
+      "p2956 32073",
+      "p2957 32123b",
+      "p2958 32123b",
       "p4619 92912",
       "p4625 92912"
     ],
+    "standing": [
+      {
+        "model": "omr/42114-1 6x6 Volvo Articulated Hauler.mpd",
+        "ground": [
+          "p4618 92912",
+          "p4619 92912",
+          "p4620 92912",
+          "p4624 92912",
+          "p4625 92912"
+        ],
+        "tipped": [
+          0.1
+        ]
+      }
+    ],
     "errata": {
       "applied": [
-        "front-shaft-axle-a-stud-back"
+        "front-shaft-axle-a-stud-back",
+        "torque-limiter-placed"
       ],
       "refused": []
     },
@@ -202,7 +232,7 @@
           {
             "p275 6573": [
               0.333,
-              1.83e-13
+              3.22e-13
             ],
             "p84 65414": [
               0.143,
@@ -214,7 +244,7 @@
             ],
             "p2352 65414": [
               0.143,
-              1.84e-12
+              1.71e-12
             ],
             "p4615 15038": [
               0.0472,
@@ -226,7 +256,7 @@
             ],
             "p4617 15038": [
               0.0476,
-              8.49e-13
+              1.07e-12
             ],
             "p4621 15038": [
               0.0481,
@@ -238,7 +268,7 @@
             ],
             "p4623 15038": [
               0.0476,
-              1.12e-12
+              1.11e-12
             ]
           }
         ],
@@ -266,7 +296,7 @@
             ]
           ]
         ],
-        "seconds": 21.6
+        "seconds": 18.2
       },
       {
         "result": "works",
@@ -280,7 +310,7 @@
           {
             "p129 35188": [
               1,
-              1.76e-13
+              1.47e-13
             ],
             "p120 18947": [
               0,
@@ -320,7 +350,7 @@
             ]
           ]
         ],
-        "seconds": 5.5
+        "seconds": 2.3
       },
       {
         "result": "partly",
@@ -431,7 +461,7 @@
             1.86
           ]
         ],
-        "seconds": 63.6
+        "seconds": 48.5
       },
       {
         "result": "partly",
@@ -500,14 +530,14 @@
         ],
         "cause": "part-fixed",
         "detail": "p2038 32140",
-        "seconds": 6.9
+        "seconds": 3.3
       },
       {
         "result": "works",
         "turned": [
           [
-            0.2,
-            -0.2
+            0.22,
+            -0.22
           ]
         ],
         "rates": [
@@ -554,19 +584,19 @@
             1,
             411,
             2085,
-            0.2,
-            0.2
+            0.23,
+            0.22
           ],
           [
             0,
             -1,
             411,
             2085,
-            0.2,
-            0.2
+            0.23,
+            0.22
           ]
         ],
-        "seconds": 3.5
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -632,24 +662,21 @@
             0.37
           ]
         ],
-        "seconds": 3.3
+        "seconds": 1.8
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
             0,
-            0
+            -1.45
           ]
-        ],
-        "still": [
-          "p2766 32525"
         ],
         "rates": [
           {
-            "p2766 32525": [
-              0,
-              0
+            "p2928 64782": [
+              1,
+              120
             ]
           }
         ],
@@ -683,11 +710,6 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p2766 32525",
         "collisionStops": [
           [
             0,
@@ -700,22 +722,22 @@
           [
             0,
             -1,
-            2650,
-            2947,
-            0,
-            0
+            2928,
+            2951,
+            1.45,
+            1.45
           ]
         ],
-        "seconds": 4
+        "seconds": 27.9
       }
     ],
-    "peak": 1533,
+    "peak": 1847,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6cde2b3e02ddc7b3e17ed64feb6b954b4df72cea9899821015654588c03c15e5"
+      "readings": "edebd1ea2330ab2f7e248c2582a6277eb621a87475d25580d45ebc8fedd8f5a3"
     }
   }
 }

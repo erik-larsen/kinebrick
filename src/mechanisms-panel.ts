@@ -13,17 +13,29 @@ import type { Panel, PanelRow } from './panel-rows.ts';
 export type PanelHooks = {
   // Keep the row's control moving (the motor), after what its stage asks first (its first steps,
   // held parts, the model lifted; see PanelRow); a reason if it can't, or what it waits for, ending
-  // in "…" (`tell` says later).
-  start: (row: PanelRow, tell: (text: string) => void) => string | null;
+  // in "…" (`tell` says later; `progress`: how the row gets on, not why it can't). A row of several
+  // controls goes on from one to the next by itself (see PanelRow.controls): `next` is called as it
+  // does, with the row's note, and whether it still goes on.
+  start: (row: PanelRow, tell: (text: string, progress?: boolean) => void, next: (text: string, on: boolean) => void) => string | null;
   pause: (paused: boolean) => void;
   // Ends the motor at once and for good, playing or paused (another row's Play, see below).
   stop: () => void;
   running: () => boolean;
+  // Why the motor stopped by itself; null while it runs, or where it was stopped by hand.
+  ended: () => string | null;
   paused: () => boolean;
   motorPart: () => number;
   aim: (parts: number[]) => void;
+  // The row the pointer is on, or null as it leaves the row or plays it (the Play hints option);
+  // and the row now playing, or null.
+  hover: (row: PanelRow | null) => void;
+  playing: (row: PanelRow | null) => void;
   warnings: () => boolean;
 };
+
+// What a row's note is found by where it is a message: why the row can't play, or why it stopped. How the
+// row gets on (which of its controls plays, what it waits for) is marked `progress` and is none.
+export const MESSAGE = '.note:not(.progress)';
 
 const PLAY = '▶';
 const PAUSE = '⏸';
@@ -48,8 +60,9 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
   list.className = 'mechanisms';
   element.replaceChildren(list);
 
-  const tell = (row: PanelRow, text: string) => {
+  const tell = (row: PanelRow, text: string, progress = text.endsWith('…')) => {
     const note = notes.get(row)!;
+    note.className = progress ? 'note progress' : 'note';
     note.textContent = text;
     note.hidden = !text;
   };
@@ -62,8 +75,11 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     button.textContent = PLAY;
     button.title = button.ariaLabel = `Play: ${row.name}`;
     button.onclick = () => {
-      for (const other of rows) tell(other, '');
-      if (playing && same(playing.row, row)) {
+      hooks.hover(null);
+      const pausing = playing !== null && same(playing.row, row);
+      // A row of several controls, paused or set going again, keeps its note: which of them plays.
+      for (const other of rows) if (!pausing || other !== row || !row.controls) tell(other, '');
+      if (pausing) {
         hooks.pause(!hooks.paused());
         return;
       }
@@ -73,7 +89,14 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       // when the bed was played, and the bed did not rise).
       if (hooks.running() || asked) hooks.stop();
       asked = row;
-      const why = hooks.start(row, (text) => tell(row, text));
+      const next = (text: string, on: boolean) => {
+        playing = null;
+        asked = on ? row : null;
+        tell(row, text, on);
+        // While the control before still runs, the next one's start updates the card.
+        if (!hooks.running()) update();
+      };
+      const why = hooks.start(row, (text, progress) => tell(row, text, progress), next);
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless it waits for something (friction pins being looked for, its first
@@ -87,11 +110,14 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     const name = document.createElement('span');
     name.className = 'name';
     name.textContent = row.name;
-    name.title = row.others.length ? `${row.does}\n\nAlso worked by ${row.others.join(', ')}: ▶ works ${`p${row.control}`}.` : row.does;
+    name.title = row.others.length ? `${row.does}\n\nWorked by p${row.control} or ${row.others.join(', ')}: ▶ works each in turn that has something more to show.` : row.does;
     name.onclick = () => hooks.aim([row.control, ...row.moves.map(([part]) => part)]);
     const note = document.createElement('div');
     note.className = 'note';
     note.hidden = true;
+    // A mouse's or pen's pointer only: a finger doesn't hover.
+    item.onpointerenter = (e) => e.pointerType !== 'touch' && hooks.hover(row);
+    item.onpointerleave = () => hooks.hover(null);
     item.append(button, name, note);
     list.append(item);
     buttons.set(row, button);
@@ -124,7 +150,13 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       playing = { row: asked, part: hooks.motorPart() };
       asked = null;
     }
-    if (playing && (!running || hooks.motorPart() !== playing.part)) playing = null;
+    if (playing && (!running || hooks.motorPart() !== playing.part)) {
+      // A row that ends by itself says why.
+      const why = running ? null : hooks.ended();
+      if (why) tell(playing.row, why);
+      playing = null;
+    }
+    hooks.playing(playing?.row ?? null);
     for (const [row, button] of buttons) {
       // A row asked for and still waiting (its first steps, the mechanism read afresh) is marked too.
       const shared = playing ? same(playing.row, row) : !!asked && same(asked, row);

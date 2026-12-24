@@ -174,7 +174,7 @@
           "p141 4254 against p140 4255"
         ],
         "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two swinging axles, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "note": "December 2026: off the floor, neither axle can swing as the file has it. Each hangs on the frame by one ball, drooping, with a link beside the ball that is 100 LDU long between pins that stand 98.2 apart. The built model takes that up in the play of its ball cups; read exactly, the axle can only roll, so one shock absorber would have to lengthen as the other shortens, and each has 1 LDU left"
       },
       {
         "does": "Each of the four track units rocks on its hub, and its track runs freely round its sprocket and wheels when the truck is pushed along; nothing drives the tracks.",
@@ -227,18 +227,33 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 41,
+    "date": "2026-12-23",
+    "seconds": 32,
     "counts": {
       "works": 8,
-      "no": 1,
-      "skipped": 1,
+      "no": 2,
       "not checked": 2
     },
     "loose": [
       "p615 59443"
+    ],
+    "standing": [
+      {
+        "model": "omr/42038-1 Arctic Truck.mpd",
+        "ground": [
+          "p746 57518",
+          "p746 57518",
+          "p746 57518",
+          "p770 57518",
+          "p770 57518",
+          "p770 57518"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "errata": {
       "applied": [
@@ -263,7 +278,7 @@
               0.00438
             ],
             "p288 64781": [
-              0,
+              2.81e-8,
               15.9
             ],
             "p284 92909": [
@@ -319,14 +334,14 @@
             "for": "p170 32270"
           }
         ],
-        "seconds": 3.8
+        "seconds": 3.2
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -0.8
+            -0.82
           ]
         ],
         "rates": [
@@ -341,15 +356,15 @@
             ],
             "p6 94925": [
               1.67,
-              9.79e-15
+              2.08e-12
             ],
             "p111 62520": [
               1.67,
-              1.58e-15
+              2.86e-12
             ],
             "p113 92695": [
               1.67,
-              0.0334
+              0.0343
             ],
             "p112 92696": [
               0.00114,
@@ -405,11 +420,11 @@
             -1,
             102,
             323,
-            0.8,
-            0.8
+            0.82,
+            0.82
           ]
         ],
-        "seconds": 3.3
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -439,11 +454,11 @@
             ],
             "p107 32269": [
               1,
-              9.47e-15
+              0
             ],
             "p862 62520": [
               1,
-              9.47e-15
+              0
             ],
             "p866 92696": [
               0.00476,
@@ -455,11 +470,11 @@
             ],
             "p323 64782": [
               0,
-              5e-36
+              1.41e-43
             ],
             "p112 92696": [
               0,
-              9.99e-36
+              2.82e-43
             ]
           }
         ],
@@ -493,14 +508,14 @@
             "limit"
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2.6
       },
       {
         "result": "works",
         "turned": [
           [
             0.97,
-            -0.5
+            -0.51
           ]
         ],
         "rates": [
@@ -555,11 +570,11 @@
             -1,
             62,
             82,
-            0.5,
-            0.5
+            0.51,
+            0.51
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -581,7 +596,7 @@
             ],
             "p323 64782": [
               0,
-              3.24e-36
+              3.17e-36
             ]
           }
         ],
@@ -609,7 +624,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 2
       },
       {
         "result": "works",
@@ -623,7 +638,7 @@
           {
             "p893 61510": [
               1,
-              1.14e-13
+              0.00233
             ],
             "p901 30395": [
               0,
@@ -659,7 +674,7 @@
             ]
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.6
       },
       {
         "result": "no",
@@ -757,8 +772,8 @@
             "no motion"
           ],
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
@@ -775,11 +790,61 @@
         ],
         "cause": "not-driven",
         "detail": "p284 92909",
-        "seconds": 9.8
+        "seconds": 7.9
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "no",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p202 4254 against p201 4255": 0,
+          "p315 4254 against p314 4255": 0,
+          "p139 4254 against p138 4255": 0,
+          "p141 4254 against p140 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "why": [
+          "p202 4254 against p201 4255, p315 4254 against p314 4255, p139 4254 against p138 4255, p141 4254 against p140 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "control-jammed",
+        "detail": "p202 4254 against p201 4255",
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -1053,7 +1118,7 @@
             1.24
           ]
         ],
-        "seconds": 11.5
+        "seconds": 7.7
       },
       {
         "result": "not checked",
@@ -1094,20 +1159,20 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.5
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 1213,
+    "peak": 1344,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f9cea793d44d247f1ba9a4e761ada056ec0bf20e496e33e021c4597d68628805"
+      "readings": "22ece0bab5f636c8c3bea7a9795576085efca4e16d59140146a5898b75b06931"
     }
   }
 }

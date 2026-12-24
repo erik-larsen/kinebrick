@@ -4,7 +4,7 @@ A loose item that comes with the model. (Not mechanisms.)
 
 First appears in 2000, in [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid): The blaster is stored on the backpack; the magnet on the right wrist picks it up when the arm swings back (function 5).
 
-Used in 12 of the 186 surveyed sets, by 12 functions. Kinebrick: 1 works, 2 partly, 1 skipped, 8 not checked.
+Used in 12 of the 186 surveyed sets, by 12 functions. Kinebrick: 1 works, 1 partly, 2 skipped, 8 not checked.
 
 ## By decade
 
@@ -48,7 +48,7 @@ Each detail by the set it first appears in.
 
 **2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1)**
 
-- *suitcase:* The suitcase in the luggage compartment opens. (partly)
+- *suitcase:* The suitcase in the luggage compartment opens. (skipped)
 
 **2017, [42058 Stunt Bike](https://erik-larsen.github.io/kinebrick/?model=42058-1%20Stunt%20Bike)**
 

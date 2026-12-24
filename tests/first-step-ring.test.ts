@@ -52,6 +52,7 @@ describe("a row's first step on a ring that a catch holds", () => {
     const k = {
       mech: { bodyOf: [0, 1, 2], roles: [] },
       kin: {
+        whole: (body: number) => body,
         parentLink: () => ({ joint: 0 }),
         jointMotion: () => ({}),
         holdWhatTheDragDoesntNeed: () => {},

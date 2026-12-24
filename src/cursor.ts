@@ -23,6 +23,7 @@ export type Cursor = 'default' | 'grab' | 'grabbing';
 export interface Movability {
   frameHeld: (body: number) => boolean; // a frame (a root body) kept still: no tyres on the ground, or the model lifted
   frozen: (body: number) => boolean; // frozen with Alt-click
+  whole?: (body: number) => number; // the body a drag moves for it (see Kinematics.whole)
   clicks: (part: number) => boolean; // a part that clicks into set places (a slider's ring or rider, a stick)
 }
 
@@ -53,7 +54,7 @@ function loopLinks(mech: Mechanism): Set<number> {
 export function movable(mech: Mechanism, part: number, now: Movability): boolean {
   if (part < 0) return false;
   if (loopLinks(mech).has(part) || now.clicks(part)) return true;
-  const body = mech.bodyOf[part];
+  const body = now.whole ? now.whole(mech.bodyOf[part]) : mech.bodyOf[part];
   if (now.frozen(body)) return false;
   const frames = mech.frames ?? [0];
   if (body === 0 || frames.includes(body)) return !now.frameHeld(body);

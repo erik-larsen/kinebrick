@@ -123,19 +123,31 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 11,
+    "date": "2026-12-23",
+    "seconds": 9,
     "counts": {
-      "works": 4,
-      "partly": 2,
-      "skipped": 1
+      "works": 5,
+      "skipped": 1,
+      "partly": 1
     },
     "loose": [
       "p335 32013",
       "p337 2780",
       "p338 32013"
+    ],
+    "standing": [
+      {
+        "model": "omr/42036-1 Street Motorcycle.mpd",
+        "ground": [
+          "p119 88516",
+          "p232 88516"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -150,27 +162,27 @@
           {
             "p130 3648b": [
               1,
-              2.27e-13
+              2.22e-13
             ],
             "p129 94925": [
               1.45,
-              0.00232
+              0.00251
             ],
             "p117 6542b": [
               1.45,
-              3.41e-13
+              1.14e-13
             ],
             "p107 3648b": [
               1.45,
-              2.01e-13
+              0.0106
             ],
             "p146 3705": [
               4.34,
-              2.47e-13
+              0.0333
             ],
             "p149 2851": [
               0,
-              27.7
+              27.8
             ],
             "p153 2851": [
               0,
@@ -188,7 +200,7 @@
         ],
         "expected": [
           {
-            "p149 2851": 27.7,
+            "p149 2851": 27.8,
             "p153 2851": 27.3,
             "p164 2851": 28,
             "p168 2851": 27.8
@@ -218,7 +230,7 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -274,18 +286,18 @@
             "limit"
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             20,
             -1
           ],
           [
-            0,
-            0
+            20,
+            -1
           ]
         ],
         "rates": [
@@ -306,7 +318,7 @@
           {
             "p233 88517": [
               0,
-              0
+              1
             ],
             "p227 2909": [
               0,
@@ -368,13 +380,9 @@
             "limit"
           ],
           [
-            "limit",
+            null,
             "limit"
           ]
-        ],
-        "pushed": [
-          false,
-          true
         ],
         "movedBy": [
           [
@@ -384,22 +392,7 @@
             "p233 88517"
           ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "stopped-early",
-        "collisionStops": [
-          [
-            1,
-            1,
-            225,
-            232,
-            0,
-            0
-          ]
-        ],
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "skipped",
@@ -417,7 +410,7 @@
           {
             "p233 88517": [
               1.04,
-              1.5
+              1.49
             ],
             "p227 2909": [
               1,
@@ -474,14 +467,14 @@
             "for": "p227 2909"
           }
         ],
-        "seconds": 1.5
+        "seconds": 1.9
       },
       {
         "result": "works",
         "turned": [
           [
-            1.2,
-            -0.2
+            1.22,
+            -0.23
           ]
         ],
         "rates": [
@@ -529,16 +522,16 @@
             1,
             21,
             290,
-            1.2,
-            1.2
+            1.23,
+            1.22
           ],
           [
             0,
             -1,
             131,
             288,
-            0.2,
-            0.2
+            0.23,
+            0.23
           ]
         ],
         "freedFor": [
@@ -613,16 +606,16 @@
           [],
           []
         ],
-        "seconds": 4.4
+        "seconds": 2.9
       }
     ],
-    "peak": 602,
+    "peak": 568,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "269e88fdd4ffe0086be8d9ab6f62824fc19e76ad39d7c10fd1da45595b159e91"
+      "readings": "6d044d949e0278b36b7012f352fcb73426cc71255910a9244b25f7512acd05d9"
     }
   }
 }

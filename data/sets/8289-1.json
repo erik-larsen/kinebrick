@@ -70,21 +70,19 @@
         ]
       },
       {
-        "does": "The two gears on top of the cab's back wall lower and raise the two outriggers, one on each side behind the front wheels: each gear turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground.",
+        "name": "Crank and link: left outrigger",
+        "does": "The gear on top of the cab's back wall on the left (+x) side lowers and raises the left outrigger, behind the front wheel: it turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground.",
         "mechanisms": [
           "crank-and-link: outriggers"
         ],
         "source": "book: book 1 page 64 (photo of a striped leg swinging down); book 1 steps 37-41 (pages 40-44, the legs), step 50 (page 54, the two gears fitted on top)",
-        "control": [
-          "p301 32269",
-          "p302 32269"
-        ],
+        "control": "p301 32269",
         "moves": [
           "p281 32072",
           "p282 32072",
           "p232 40490"
         ],
-        "note": "p301 works the left (+x) leg p232, p302 the right leg p242 through p280 and p283."
+        "note": "The right leg is a function of its own, the last of this list."
       },
       {
         "does": "The 12-tooth gears low on the truck's sides beside the turntable slew the ladder round, all the way round: a worm on their cross shaft turns an 8-tooth gear on a vertical shaft, whose 24-tooth gear on top drives the turntable's teeth.",
@@ -130,7 +128,7 @@
         "stays": [
           "p773 48168"
         ],
-        "note": "The cage (p992 44294 and its frame) should keep its floor level while the ladder rises: it moves with the ladder but mustn't tilt."
+        "note": "The cage (p992 44294 and its frame) should keep its floor level while the ladder rises: it moves with the ladder but mustn't tilt. The drawn pose is not the built pose: the file draws both ladder sections level, as the booklet does (book 3, page 46, step 108), and the beam p931 from the turret is then 1.71 LDU too long for the pin p927 between the folding links, so it does not join it and nothing unfolds the second section. On the real model the second section stands some 2 degrees off level. No part is on a wrong seat, so the file is left as it is."
       },
       {
         "does": "The hose reels at the back, three wheel hubs on a cross axle, turn.",
@@ -139,6 +137,21 @@
         ],
         "source": "book: book 2 steps 89-92 (pages 55-63); inferred: that they're meant to turn by hand (nothing drives them)",
         "control": "p653 4185"
+      },
+      {
+        "name": "Crank and link: right outrigger",
+        "does": "The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground.",
+        "mechanisms": [
+          "crank-and-link: outriggers"
+        ],
+        "source": "book: book 1 page 64 (photo of a striped leg swinging down); book 1 steps 37-41 (pages 40-44, the legs), step 50 (page 54, the two gears fitted on top)",
+        "control": "p302 32269",
+        "moves": [
+          "p280 32072",
+          "p283 32072",
+          "p242 40490"
+        ],
+        "note": "The left leg is function 4."
       }
     ],
     "questions": [
@@ -148,16 +161,30 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 28,
+    "date": "2026-12-23",
+    "seconds": 21,
     "counts": {
-      "works": 4,
-      "partly": 3
+      "works": 6,
+      "partly": 2
     },
     "loose": [
       "p547 6141"
+    ],
+    "standing": [
+      {
+        "model": "omr/8289-1 Fire Truck.mpd",
+        "ground": [
+          "p534 55976",
+          "p535 55976",
+          "p536 55976",
+          "p537 55976"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -216,7 +243,7 @@
             ]
           ]
         ],
-        "seconds": 3.7
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -258,7 +285,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -376,61 +403,33 @@
           [],
           []
         ],
-        "seconds": 8.3
+        "seconds": 5.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -0.15
-          ],
-          [
-            0.15,
-            -1.5
           ]
         ],
         "rates": [
           {
             "p281 32072": [
               1,
-              1.55e-13
+              2.53e-13
             ],
             "p282 32072": [
               1,
-              1.89e-14
+              5.99e-14
             ],
             "p232 40490": [
-              0.0733,
+              0.0729,
               64.4
-            ]
-          },
-          {
-            "p281 32072": [
-              0,
-              3.23e-14
-            ],
-            "p282 32072": [
-              0,
-              0
-            ],
-            "p232 40490": [
-              0,
-              5.92e-14
             ]
           }
         ],
         "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
           [
             [
               0,
@@ -452,43 +451,15 @@
               0,
               0
             ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
           ]
         ],
         "stop": [
           [
             null,
             "limit"
-          ],
-          [
-            "limit",
-            null
           ]
         ],
         "freed": 1,
-        "movedBy": [
-          [
-            "p281 32072",
-            "p282 32072",
-            "p232 40490"
-          ],
-          []
-        ],
-        "judged": [
-          0,
-          1
-        ],
-        "cause": "part-fixed",
-        "detail": "p281 32072",
         "collisionStops": [
           [
             0,
@@ -497,27 +468,15 @@
             248,
             0.15,
             0.15
-          ],
-          [
-            1,
-            1,
-            239,
-            254,
-            0.15,
-            0.15
           ]
         ],
         "freedFor": [
           {
             "pin": "p227 2780",
             "for": "p301 32269"
-          },
-          {
-            "pin": "p237 2780",
-            "for": "p302 32269"
           }
         ],
-        "seconds": 7.8
+        "seconds": 3.7
       },
       {
         "result": "partly",
@@ -684,7 +643,7 @@
             0.11
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -857,7 +816,7 @@
             0.17
           ]
         ],
-        "seconds": 3.6
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -894,16 +853,89 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.5
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            0.15,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p280 32072": [
+              1,
+              1.6e-13
+            ],
+            "p283 32072": [
+              1,
+              9.34e-14
+            ],
+            "p242 40490": [
+              0.0729,
+              64.4
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "freed": 1,
+        "collisionStops": [
+          [
+            0,
+            1,
+            239,
+            254,
+            0.15,
+            0.15
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p237 2780",
+            "for": "p302 32269"
+          }
+        ],
+        "seconds": 2.9
       }
     ],
-    "peak": 729,
+    "peak": 767,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "9833692ef7a11532fbcdd57c4e20e2366ae959add98a51d065971bc589f86ffc"
+      "readings": "d38d3e7cbc121513e72539f528b82661a603fe52f8d1882faaf6ffaedcc9488f"
     }
   }
 }

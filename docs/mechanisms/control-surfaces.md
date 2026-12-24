@@ -4,7 +4,7 @@ A stick or pedals work the ailerons, elevators or rudder through rods and links.
 
 First appears in 1988, in [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane): Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle.
 
-Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 2 partly, 2 no.
+Used in 6 of the 186 surveyed sets, by 8 functions. Kinebrick: 7 works, 1 partly.
 
 ## By decade
 
@@ -30,12 +30,12 @@ Each detail by the set it first appears in.
 
 **1988, [8855 Prop Plane](https://erik-larsen.github.io/kinebrick/?model=8855-Prop%20Plane)**
 
-- *elevators:* Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle. (no)
-- *ailerons:* Tipping the control stick side to side works the ailerons near the wing tips, one up as the other goes down: the stick's gimbal turns a shaft under the floor whose 16-tooth gear, through an idler, rocks a three-bladed rotor behind the cockpit; two links from the rotor rock a toggle on each wing's inner shaft, which turns through a universal joint and a pair of 8-tooth gears to the shaft that tilts the aileron. (no)
+- *elevators:* Tipping the control stick forward and back tilts the tail's elevators: under the cockpit floor a link from the stick's gimbal pushes a rod back to a bellcrank of two small rotors, which pushes a long rod up the tail to the elevators' cross axle. (partly)
+- *ailerons:* Tipping the control stick side to side works the ailerons near the wing tips, one up as the other goes down: the stick's gimbal turns a shaft under the floor whose 16-tooth gear, through an idler, rocks a three-bladed rotor behind the cockpit; two links from the rotor rock a toggle on each wing's inner shaft, which turns through a universal joint and a pair of 8-tooth gears to the shaft that tilts the aileron. (works)
 
-**1992, [8836 Sky Ranger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8836-1)**
+**1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger)**
 
-- *ailerons:* Tilting the control stick side to side works the ailerons, the outer flaps behind each wing, one up as the other goes down: the stick turns a shaft along the cockpit floor whose double pulley, through two push rods of flex cable, rocks a crank on the inner end of each wing's long axle, and each axle tilts its flap. (partly)
+- *ailerons:* Tilting the control stick side to side works the ailerons, the outer flaps behind each wing, one up as the other goes down: the stick turns a shaft along the cockpit floor whose double pulley, through two push rods of flex cable, rocks a crank on the inner end of each wing's long axle, and each axle tilts its flap. (works)
 
 **2012, [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1)**
 
@@ -43,7 +43,7 @@ Each detail by the set it first appears in.
 
 **2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1)**
 
-- *ailerons:* The red joystick on top behind the wing, tilted side to side, works the ailerons: its column turns knob wheels that turn the axles along the wing, and the axles tip the ailerons at the wing tips, one up and one down. (partly)
+- *ailerons:* The red joystick on top behind the wing, tilted side to side, works the ailerons: its column turns knob wheels that turn the axles along the wing, and the axles tip the ailerons at the wing tips, one up and one down. (works)
 - *elevator:* Tilted forward and back, the joystick works the elevator: a steering link under it pulls a lever at the tail, which tips the tailplane. (works)
 
 **2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**

@@ -84,8 +84,7 @@
         "moves": [
           "p22 4254 against p21 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The control is a leg of the main landing gear, the sprung part a hand pushes; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering.",
@@ -108,20 +107,32 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 5,
+    "date": "2026-12-23",
+    "seconds": 3,
     "counts": {
-      "works": 3,
-      "partly": 1,
-      "skipped": 1
+      "works": 5
     },
     "loose": [
       "p126 342",
       "p127 342",
       "p130 342",
       "p131 342"
+    ],
+    "standing": [
+      {
+        "model": "omr/8836-1 Sky Ranger.mpd",
+        "ground": [
+          "p163 3483",
+          "p165 3483",
+          "p167 3483",
+          "p169 3483"
+        ],
+        "tipped": [
+          0.4
+        ]
+      }
     ],
     "functions": [
       {
@@ -136,7 +147,7 @@
           {
             "p69 2853": [
               1,
-              3.79e-14
+              1.89e-14
             ],
             "p70 2852": [
               0.214,
@@ -194,55 +205,49 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.87,
-            -0.87
+            0.85,
+            -0.85
           ]
-        ],
-        "still": [
-          "p187 3737",
-          "p174 3737",
-          "p250 4262",
-          "p257 4262"
         ],
         "rates": [
           {
             "p9 3707": [
               1,
-              1.22e-14
+              1.25e-14
             ],
             "p122 4185b": [
               1,
-              1.22e-14
+              1.25e-14
             ],
             "p187 3737": [
-              0,
-              0
+              0.991,
+              2.63e-13
             ],
             "p174 3737": [
-              0,
-              0
+              1.01,
+              2.42e-13
             ],
             "p250 4262": [
-              0,
-              0
+              0.991,
+              3.96
             ],
             "p257 4262": [
-              0,
-              0
+              1.01,
+              4.04
             ],
             "p184 4282": [
               0,
-              0
+              4.03e-38
             ],
             "p170 4282": [
               0,
-              0
+              4.03e-38
             ]
           }
         ],
@@ -250,11 +255,11 @@
           [
             [
               0,
-              0
+              0.11
             ],
             [
               0,
-              0
+              0.11
             ]
           ]
         ],
@@ -262,11 +267,11 @@
           [
             [
               0,
-              0
+              0.11
             ],
             [
               0,
-              0
+              0.11
             ]
           ]
         ],
@@ -276,27 +281,22 @@
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p187 3737",
         "collisionStops": [
           [
             0,
             1,
-            23,
-            43,
-            0.87,
-            0.87
+            128,
+            240,
+            0.85,
+            0.85
           ],
           [
             0,
             -1,
-            23,
-            42,
-            0.87,
-            0.87
+            132,
+            241,
+            0.85,
+            0.85
           ]
         ],
         "seconds": 0.4
@@ -306,7 +306,7 @@
         "turned": [
           [
             0.53,
-            -0.1
+            -0.11
           ]
         ],
         "rates": [
@@ -373,14 +373,43 @@
             -1,
             105,
             149,
-            0.1,
-            0.1
+            0.11,
+            0.11
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.1
       },
       {
-        "result": "skipped",
+        "result": "works",
+        "pushed": [
+          true
+        ],
+        "turned": [
+          [
+            4,
+            0
+          ]
+        ],
+        "springs": {
+          "p22 4254 against p21 4255": 0.54
+        },
+        "settled": 33,
+        "back": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0
+            ]
+          ]
+        ],
         "seconds": 0
       },
       {
@@ -499,16 +528,16 @@
           [],
           []
         ],
-        "seconds": 2.1
+        "seconds": 1.4
       }
     ],
-    "peak": 363,
+    "peak": 377,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f0e8180015eae49caabb551960ee29047bffdd62fb8b4f0174bfaafa74ea58f2"
+      "readings": "fe97196befe1897050f9c54ae2bdb552ed87940f870a036b294d92fd5c7b50f7"
     }
   }
 }

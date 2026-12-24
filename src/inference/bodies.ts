@@ -123,8 +123,8 @@ export function nameBodies(bodyOf: number[], roles: string[]): Body[] {
   return bodies;
 }
 
-// Whether two connections lie on the same axis.
-function coaxial(a: Connection, b: Connection): boolean {
+// Whether two connections (or turning joints) lie on the same axis.
+export function coaxial(a: Pick<Connection, 'from' | 'to'>, b: Pick<Connection, 'from' | 'to'>): boolean {
   const dir = new Vector3().subVectors(a.to, a.from).normalize();
   const distance = (p: Vector3) => {
     const offset = new Vector3().subVectors(p, a.from);

@@ -1,0 +1,41 @@
+{
+  "set": "8416-1",
+  "entries": [
+    {
+      "id": "crank-connector-axle-right",
+      "what": "move",
+      "file": "8416 - Car.ldr",
+      "line": "1 71 60 0 220 1 0 0 0 1 0 0 0 1 4519.dat",
+      "part": "p410 4519",
+      "position": [
+        40,
+        0,
+        220
+      ],
+      "evidence": "One of the two 3 long axles that hold the crank's connector p404 (32034) at the back (book 1, step 19 on page 15, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4280297.pdf#page=15, where both are pushed in from the sides; step 20 on page 16, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4280297.pdf#page=16, shows their ends flush with the cross blocks). As drawn it ends 0.5 LDU short of the connector and stands out 20 LDU past the cross block p337, so nothing holds the connector, which turns with the crank and strikes the axle after 0.17 radians. One stud further in it fills the connector's axle hole, the round hole of the angled beam p332 (32009) and the cross block, and ends flush, as the twin axle p327 does 40 LDU along (connector p328).",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-22",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. In the car's submodel, each connector at x 60 and -60 has two axle holes. The 3L axle through its upper hole stands at x 40 and -40 and ends flush with the connector's outer face; the 3L axle through its lower hole stands at x 60 and -60 and stands a whole stud out of it. Page 16 of book 1, rendered large from the PDF on disk, shows both axle ends flush with the connector's face at steps 20 and 21. The two lower axles are moved to x 40 and -40."
+      }
+    },
+    {
+      "id": "crank-connector-axle-left",
+      "what": "move",
+      "file": "8416 - Car.ldr",
+      "line": "1 71 -60 0 220 1 0 0 0 1 0 0 0 1 4519.dat",
+      "part": "p411 4519",
+      "position": [
+        -40,
+        0,
+        220
+      ],
+      "evidence": "The other axle of the same connector p404: see crank-connector-axle-right. As drawn it ends 0.5 LDU short of the connector and stands out 20 LDU past the cross block p338; one stud further in it fills the connector's other axle hole, the round hole of the angled beam p320 (32009) and the cross block, and ends flush, as the twin axle p326 does.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-22",
+        "words": "Accepted under decision 424, on my own check of the file and the booklet. In the car's submodel, each connector at x 60 and -60 has two axle holes. The 3L axle through its upper hole stands at x 40 and -40 and ends flush with the connector's outer face; the 3L axle through its lower hole stands at x 60 and -60 and stands a whole stud out of it. Page 16 of book 1, rendered large from the PDF on disk, shows both axle ends flush with the connector's face at steps 20 and 21. The two lower axles are moved to x 40 and -40."
+      }
+    }
+  ]
+}

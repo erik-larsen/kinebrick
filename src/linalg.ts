@@ -44,12 +44,12 @@ const RIDGE = 2 ** -26;
 // Of eigenvalues of a tier's problem (`unit` its scale), the most that counts as free: every one
 // at most `tiny`, and every one above them but nearer than TIER_TOLERANCE × unit to the largest so
 // far, so that rounding can't move a direction from one side to the other (see TIER_TOLERANCE).
-export function freeCut(values: number[], tiny: number, unit: number): number {
+export function freeCut(values: number[], tiny: number, unit: number, tolerance = TIER_TOLERANCE): number {
   let cut = tiny;
   let largest = 0;
   for (const x of [...values].sort((a, b) => a - b)) {
     if (x <= tiny) largest = Math.max(largest, x);
-    else if (x - largest < TIER_TOLERANCE * unit) cut = largest = x;
+    else if (x - largest < tolerance * unit) cut = largest = x;
     else break;
   }
   return cut;
@@ -114,7 +114,8 @@ function scaledEigen(matrix: number[][]) {
   return { values: scaled.values.map((x) => x * unit), vectors: scaled.vectors, unit };
 }
 
-export function leastTurning(motions: number[][], rate: (m: number[]) => number, tiers: Tier[], offset: number[] | null = null, target = 1): number[] | null {
+// `tolerance`: below what a tier's motions count as costing nothing (see TIER_TOLERANCE).
+export function leastTurning(motions: number[][], rate: (m: number[]) => number, tiers: Tier[], offset: number[] | null = null, target = 1, tolerance = TIER_TOLERANCE): number[] | null {
   const k = motions.length;
   if (k === 0) return null;
   const rates = motions.map(rate);
@@ -150,7 +151,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     // C a, and C N (one column per free direction).
     const apply = (v: number[]) => applyCosts(costs, v);
     const m = free.length;
-    const tiny = TIER_TOLERANCE * tierScale;
+    const tiny = tolerance * tierScale;
     const eigen = scaledEigen;
     if (!tier.sparse && c < m) {
       // Fewer components than free directions (most tiers on a big model): C N has rank at most
@@ -166,7 +167,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       if (!solved) return;
       const y = new Array(m).fill(0);
       const costly: number[][] = [];
-      const cut = freeCut(solved.values, tiny, solved.unit);
+      const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
       solved.vectors.forEach((u, e) => {
         if (solved.values[e] <= cut) return;
         const s = Math.sqrt(solved.values[e]);
@@ -215,7 +216,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       const left: number[][] = [];
       // A reweighted round's least-norm term (see RIDGE) leaves no eigenvalue below it, so every
       // direction counts there (it was cut at 10⁻¹² of the largest, picked).
-      const cut = w ? -Infinity : freeCut(values, tiny, solved.unit);
+      const cut = w ? -Infinity : freeCut(values, tiny, solved.unit, tolerance);
       vectors.forEach((v, e) => {
         if (values[e] <= cut) {
           if (!w) left.push(combine(free, v));

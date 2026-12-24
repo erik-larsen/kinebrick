@@ -8,20 +8,26 @@ import { toPutBack } from '../src/row-settings.ts';
 describe('what Play on another row puts back', () => {
   // The 8258's turntable row has set its selector lever p171; the boom's row sets another, p166.
   const turntable = { row: 4, lifted: false, frozen: [], steps: [{ control: 171, slide: false }] };
+  it('holds again the pins the earlier row freed, but not those this row frees too', () => {
+    const set = { row: 9, lifted: false, frozen: [], steps: [], pins: new Map([[153, 9], [180, 9], [175, 5]]) };
+    expect(toPutBack(set, { n: 5, shift: [153] }).hold).toEqual([180]);
+    expect(toPutBack(set, { n: 4 }).hold).toEqual([153, 180, 175]);
+    expect(toPutBack(set, { n: 9 }).hold).toEqual([]);
+  });
   it("undoes the earlier row's first step, and nothing else, where the new row sets another control", () => {
-    expect(toPutBack(turntable, { n: 3, first: [{ control: 166 }] })).toEqual({ unfreeze: [], unlift: false, undo: [{ control: 171, slide: false }] });
+    expect(toPutBack(turntable, { n: 3, first: [{ control: 166 }] })).toEqual({ unfreeze: [], unlift: false, undo: [{ control: 171, slide: false }], hold: [] });
   });
   it('leaves a control that the new row sets itself: its own step brings it to its place', () => {
     expect(toPutBack(turntable, { n: 5, first: [{ control: 171 }] }).undo).toEqual([]);
   });
   it('puts nothing back for the row that set it', () => {
     const set = { row: 4, lifted: true, frozen: [12], steps: [{ control: 171, slide: false }] };
-    expect(toPutBack(set, { n: 4, lifted: true, first: [{ control: 171 }] })).toEqual({ unfreeze: [], unlift: false, undo: [] });
+    expect(toPutBack(set, { n: 4, lifted: true, first: [{ control: 171 }] })).toEqual({ unfreeze: [], unlift: false, undo: [], hold: [] });
   });
   it('lets the held parts go, and takes the lift off only where the new row is not lifted', () => {
     const set = { row: 2, lifted: true, frozen: [12, 40], steps: [] };
-    expect(toPutBack(set, { n: 3 })).toEqual({ unfreeze: [12, 40], unlift: true, undo: [] });
-    expect(toPutBack(set, { n: 3, lifted: true })).toEqual({ unfreeze: [12, 40], unlift: false, undo: [] });
+    expect(toPutBack(set, { n: 3 })).toEqual({ unfreeze: [12, 40], unlift: true, undo: [], hold: [] });
+    expect(toPutBack(set, { n: 3, lifted: true })).toEqual({ unfreeze: [12, 40], unlift: false, undo: [], hold: [] });
     // A lift the card did not set (a user's) is not the card's to take off.
     expect(toPutBack({ ...set, lifted: false }, { n: 3 }).unlift).toBe(false);
   });
@@ -42,6 +48,7 @@ describe('what Play on another row puts back', () => {
 describe("a row's turned first step, counted from the model as loaded", () => {
   const viewer = (angle: number) => {
     const kin = {
+      whole: (body: number) => body,
       jointAngles: [angle],
       parentLink: () => ({ joint: 0 }),
       turnsLikeAKnob: () => false,
@@ -81,7 +88,7 @@ describe("a row's turned first step, counted from the model as loaded", () => {
     // A lever at 0.4 of a travel from -0.5 to 0.5, turned as a knob, which goes by how the camera
     // sees it: here the other way round. Asked back to 0, the first turn goes 0.1 the wrong way to
     // the end; the rest is counted from there (twice the turn back would end at -0.3).
-    const kin = { jointAngles: [0.4], parentLink: () => ({ joint: 0 }), turnsLikeAKnob: () => true };
+    const kin = { whole: (body: number) => body, jointAngles: [0.4], parentLink: () => ({ joint: 0 }), turnsLikeAKnob: () => true };
     const interaction = {
       *turnPartSteps(_part: number, angle: number): Generator<void, number> {
         const to = Math.max(-0.5, Math.min(0.5, kin.jointAngles[0] - angle));

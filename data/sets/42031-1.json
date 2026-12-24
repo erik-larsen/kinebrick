@@ -52,10 +52,25 @@
         "mechanisms": [
           "hangs-free: basket"
         ],
-        "source": "book: step 38.7 and 39 (pages 35-36); inferred: which ways it swings, from the pins it hangs on (unsure whether it tilts about the boom-tip cross block or only swivels on the joiner)",
-        "control": "p140 32249",
-        "moves": [
-          "p140 32249 against p122 11478"
+        "source": "book 1: step 38.7 and 39 (pages 35-36: the basket hung at the boom's tip on its pins and pin joiner, then the boom set on the chassis with the basket hanging); inferred: which ways it swings, from the pins it hangs on (it tilts on the cross pin at the boom's tip, j22 in the reading, and swivels on the joiner's two friction pins)",
+        "control": "p139 32270",
+        "hangs": [
+          "p131 6536",
+          "p154 43093",
+          "p153 62462",
+          "p140 32249",
+          "p141 4519",
+          "p142 32123b",
+          "p143 32039",
+          "p144 32123b",
+          "p145 4519",
+          "p146 4519",
+          "p147 6536",
+          "p148 6536",
+          "p149 6536",
+          "p150 6536",
+          "p151 32249",
+          "p152 43093"
         ]
       },
       {
@@ -79,21 +94,35 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 3,
+    "date": "2026-12-23",
+    "seconds": 5,
     "counts": {
       "works": 3,
       "partly": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42031-1 Cherry Picker.mpd",
+        "ground": [
+          "p94 89201",
+          "p96 89201",
+          "p98 89201",
+          "p100 89201"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
         "turned": [
           [
-            0.23,
+            0.25,
             -1.5
           ]
         ],
@@ -153,11 +182,11 @@
             1,
             83,
             124,
-            0.23,
-            0.23
+            0.25,
+            0.25
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -244,43 +273,31 @@
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.25,
+            -12.6
           ]
         ],
-        "rates": [
-          {
-            "p140 32249 against p122 11478": [
-              1,
-              25
-            ]
-          }
-        ],
+        "hung": {
+          "drop": 0.16,
+          "settled": 9,
+          "tilt": 0.09,
+          "tiltAt": 1,
+          "unsettled": 0,
+          "carried": 30.08,
+          "stop": [
+            true,
+            false
+          ]
+        },
         "back": [
           [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.19,
+              0.09
             ]
           ]
         ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "seconds": 0.2
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -401,13 +418,13 @@
         "seconds": 1.5
       }
     ],
-    "peak": 325,
+    "peak": 355,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "ea98672469b46b93d95201e492c5483caa0a60ef738f50f9fea0ec6bcf653c9a",
       "plan": "one",
-      "readings": "7e95a0c67e15de18764d261fddde9fde522f40c06515091008247fba97009684"
+      "readings": "b89fa9757d736a2f127aed7995824aa91d28d5aa2ebe91df2a718b4f1b7b94fd"
     }
   }
 }

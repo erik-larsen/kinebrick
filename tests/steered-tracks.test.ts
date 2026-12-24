@@ -22,12 +22,18 @@ describe("the 42069 Extreme Adventure's front track units, steered where it stan
       for (let n = 0; n < 15; n++) went += kin.turnJoint(joint, way * 0.1);
       kin.letGoAfterDrag();
       expect(went).toBeCloseTo(way * 1.5, 6);
-      const turned = (j: number) => kin.jointAngles[j] - start[j];
-      // The steering pins (j284, j278) turn the units; their terrain pivots (j283, j277) and the
-      // sprockets' axles (j271, j276) don't.
-      expect(Math.abs(turned(284))).toBeGreaterThan(0.25);
-      expect(Math.abs(turned(278))).toBeGreaterThan(0.25);
-      for (const j of [283, 277, 271, 276]) expect(Math.abs(turned(j))).toBeLessThan(1e-6);
+      // The turn of the hinge between two parts' bodies.
+      const turned = (a: number, b: number) => {
+        const pair = [mech.bodyOf[a], mech.bodyOf[b]];
+        const hinges = mech.joints.flatMap((j, i) => (j.kind === 'revolute' && pair.includes(j.bodyA) && pair.includes(j.bodyB) ? [i] : []));
+        expect(hinges).toHaveLength(1);
+        return kin.jointAngles[hinges[0]] - start[hinges[0]];
+      };
+      // The steering pins (p1815's and p1780's in p1674) turn the units; their terrain pivots
+      // (p1814 on p1815, p1779 on p1780) and the sprockets' axles (p1834 on p1771, p1799 on p1776) don't.
+      expect(Math.abs(turned(1674, 1815))).toBeGreaterThan(0.25);
+      expect(Math.abs(turned(1674, 1780))).toBeGreaterThan(0.25);
+      for (const [a, b] of [[1814, 1815], [1779, 1780], [1771, 1834], [1776, 1799]]) expect(Math.abs(turned(a, b))).toBeLessThan(1e-6);
       for (const [i, y] of heights) expect(Math.abs(kin.contactPoint(i)!.y - y)).toBeLessThan(1e-6);
     }
   });
