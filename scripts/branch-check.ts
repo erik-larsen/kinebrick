@@ -307,7 +307,7 @@ function printSinceCut(folder: string, sets: string[]) {
     return worseIn(was, JSON.parse(readFileSync(join(folder, `${set}.json`), 'utf-8'))).worse;
   });
   const more = cut.branches.length > 3 ? ` and ${cut.branches.length - 3} more` : '';
-  console.log(`\n#### Worse than where the branch was cut: ${worse.length}\n\nCut at ${cut.commit.slice(0, 9)}, which it shares with ${cut.branches.slice(0, 3).join(', ')}${more}.`);
+  console.log(`\n#### Worse than where the branch was cut: ${worse.length}\n\nCut at ${cut.commit.slice(0, 9)}, which it shares with ${cut.branches.slice(0, 3).join(', ')}${more}. If that commit is one of this branch's own, another branch was cut from it since: what this branch lost before it stands only in the run of that commit.`);
   if (!worse.length) return;
   console.log(`\n${worse.map((line) => `- ${line}`).join('\n')}`);
   process.exitCode = 1;
