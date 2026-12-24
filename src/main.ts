@@ -74,6 +74,7 @@ import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
+import { staysPut } from './stays-put.ts';
 import { thumbnail } from './thumbnail.ts';
 import connectionsUrl from '../data/connections.json?url';
 import libraryConnectionsUrl from '../data/library-connections.json?url';
@@ -1105,26 +1106,9 @@ async function start() {
     };
     requestAnimationFrame(() => setTimeout(slice, 0));
   };
-  // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17).
-  // A detached assembly in a model's file is truly detached (Erik, 2026-12-12): a loose piece that
-  // meets the ground and is an assembly of its own stays where it was built, on the ground, as one
-  // piece, whatever the model does, also where the model stands on it or touches it. Nothing tests
-  // it against the model: the truck may pass through the ramp. The 42058 Stunt Bike's ramp, its
-  // rear wheel drawn above it, was given to the nearest connection point, a bush on that wheel's
-  // axle (see rideAlong), and went round with it under Play; the 42059 Stunt Truck's, to its frame,
-  // and went along as the truck rolled.
-  // A piece is a group of loose parts joined to each other, with every such group it touches as
-  // built: the ramp's own piece and its beams touch, joined by no connection. It is an assembly of
-  // its own where each of its parts is in a submodel none of whose parts is fixed to the model (the
-  // ramps, the 42082's outrigger pads, the 42129's flags). The 42052's crate, an assembly of its own
-  // standing on the ground, hangs on the winch's hook, a loose part of the winch's submodel: it
-  // rides on the hook, and the winch lifts it.
-  // As before, a group of loose parts that touches nothing as built and meets the ground lies beside
-  // the model (the 42083's start key, which rode on a rear wheel), whatever its submodel.
-  // A loose tyre (a piece whose box holds a wheel's middle, as the 42063's tyres read as loose: see
-  // Kinematics.settleFooting) is no piece apart: it turns with its wheel.
-  // Nor is a piece with a part whose carrier is known (see carriers.ts): it rides on its carrier.
-  // Found once the pairs that touch as built are all known (a kept file; see keptPairs.ts).
+  // Loose parts that stay where they stand on the ground, whatever the model does, each with where
+  // that is: which ones, see stays-put.ts. Found once the pairs that touch as built are all known
+  // (a kept file; see keptPairs.ts).
   const standing = new Map<number, Matrix4>();
 
   // The loose pieces that stand, as the model now stands: their parts, each where it was built.
@@ -1133,35 +1117,9 @@ async function start() {
   function findStanding(near: [number, number][]) {
     standing.clear();
     if (!collisions || kin.groundY === null || !mech.loose.length) return;
-    const loose = new Set(mech.loose);
-    const leader = new Map(mech.loose.map((i) => [i, i]));
-    const find = (i: number): number => {
-      while (leader.get(i) !== i) i = leader.get(i)!;
-      return i;
-    };
-    for (const c of mech.connections) if (loose.has(c.male) && loose.has(c.female)) leader.set(find(c.male), find(c.female));
-    const group = new Map(mech.loose.map((i) => [i, find(i)]));
-    const touchesModel = new Set<number>();
-    for (const [a, b] of near) {
-      if (loose.has(a) && loose.has(b)) leader.set(find(a), find(b));
-      else if (loose.has(a) || loose.has(b)) touchesModel.add(loose.has(a) ? a : b);
-    }
-    const pieces = new Map<number, number[]>();
-    for (const i of mech.loose) pieces.set(find(i), [...(pieces.get(find(i)) ?? []), i]);
-    // The submodels with a part that isn't loose.
-    const fixedIn = new Set(startParts.flatMap((p, i) => (!loose.has(i) && p.submodel ? [p.submodel] : [])));
-    const ownAssembly = (members: number[]) => members.every((i) => !!startParts[i].submodel && !fixedIn.has(startParts[i].submodel!));
-    const touchesNothing = (members: number[]) => new Set(members.map((i) => group.get(i))).size === 1 && !members.some((i) => touchesModel.has(i));
-    const boxes = new Map((mech.looseBoxes ?? []).map((b) => [b.part, b]));
-    const holdsWheel = (i: number) => {
-      const b = boxes.get(i);
-      return !!b && mech.treads.some(({ center: c }) => c.x >= b.min.x && c.x <= b.max.x && c.y >= b.min.y && c.y <= b.max.y && c.z >= b.min.z && c.z <= b.max.z);
-    };
     const now = partMatrices();
-    for (const members of pieces.values()) {
-      if (!(ownAssembly(members) || touchesNothing(members)) || members.some(holdsWheel) || members.some((i) => startParts[i].carrier !== undefined) || !members.some((i) => collisions!.meetsGround(i, now[i], kin.groundY!))) continue;
-      for (const i of members) standing.set(i, startParts[i].matrix.clone());
-    }
+    const onGround = (i: number) => collisions!.meetsGround(i, now[i], kin.groundY!);
+    for (const i of staysPut(mech, startParts, near, onGround).flat()) standing.set(i, startParts[i].matrix.clone());
   }
 
   // Works out the mechanism from parts placed as given (unless it's known already), with

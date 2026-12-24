@@ -1341,6 +1341,7 @@ Browser-level tests for these paths can come later.
 | `src/hintWorker.ts` | The helper that finds what a drag would move, beside the page, from a copy of the mechanism the page read |
 | `src/outlines.ts` | Outlines drawn around parts after the scene renders |
 | `src/instancing.ts` | The model drawn in batches, one instanced object for each shape and material (a few hundred calls where it was one for each part's mesh and lines); each part keeps its own objects for picking, outlines, badges and looks, and a mirrored, see-through or outlined part is drawn as before. `option=onebyone` draws part by part, to compare |
+| `src/stays-put.ts` | Which loose pieces stay on the ground where they were built, whatever the model does |
 | `src/thumbnail.ts` | A picture of the model for its card in the README, taken when the page is opened with `?thumb` |
 | `src/jointAxes.ts` | Draws joint axes |
 | `src/connections.ts` | What a connection point looks like in the table |
