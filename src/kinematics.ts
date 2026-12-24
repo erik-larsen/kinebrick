@@ -284,6 +284,9 @@ const QUIET_AGAIN = 8;
 const TRAIL_MOST = 1000;
 const TRAIL_REST = 1e-6; // radians
 const PLAY = 0.1;
+// How far open part of the way between two kept poses may leave a loop, in LDU (see springsBackOnTrail): half of
+// what a pin has.
+const BLEND_GAP = 0.05;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
 // files, every sliding spring moved 3 LDU and let home: where only the drawing's hair is in the way the
@@ -6386,6 +6389,8 @@ export class Kinematics {
     // the springs can't move with it held.
     const steering = [...this.steeringBodies()].filter((b) => !this.frozen.has(b) && !this.drag.held.has(b) && this.parentJoint[b] >= 0);
     for (const b of steering) this.drag.held.add(b);
+    const { trail } = this;
+    const fromTrail = trail && (this.atTrailEnd(this.snapshot()) || this.settledFromTrail());
     let went: boolean;
     try {
       went = this.targetStep(targets, allowed);
@@ -6426,7 +6431,9 @@ export class Kinematics {
       }
     }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
-    return went ? moved() : this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+    if (!went) return this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+    if (fromTrail && this.trail === trail) this.trail.settled = this.snapshot();
+    return moved();
   }
 
   // How far the springs stand from rest, the most of any one, in LDU.
@@ -6445,7 +6452,10 @@ export class Kinematics {
   // went, in LDU, 0 where there's no such way.
   private springsBackOnTrail(dt: number, allowed?: () => boolean): number {
     const trail = this.keepsPoses ? this.trail : null;
-    if (!trail || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
+    if (!trail || trail.poses.length < 2) return 0;
+    const here = this.snapshot();
+    const onTrail = this.atTrailEnd(here);
+    if (!onTrail && !this.settledFromTrail()) return 0;
     const from = this.stepState();
     const out = this.springsOut();
     const aim = out * Math.exp(-dt / Math.max(...Object.values(SPRING_CLASSES).map((c) => c.tau)));
@@ -6461,6 +6471,16 @@ export class Kinematics {
       return 0;
     }
     let now = out;
+    // A few steps of their own way from the trail's end, and stopped there: on from the last pose that has them
+    // nearer than they stand (the 42124 Off-Road Buggy's p983 dragged back: 0.69 LDU out, 0.39 where it stopped).
+    if (!onTrail) {
+      while (poses.length - 1 > nearest && outs[poses.length - 1] >= now) poses.pop();
+      now = outs[poses.length - 1];
+      if (now >= out) {
+        this.restoreStepState(from);
+        return 0;
+      }
+    }
     while (poses.length - 1 > nearest && now > aim) {
       const last = poses.pop()!;
       const next = outs[poses.length - 1];
@@ -6473,11 +6493,24 @@ export class Kinematics {
         const before = poses.at(-1)!;
         const part = (aim - next) / (now - next);
         this.restore(between(before.state, last.state, part));
-        poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
         now = this.springsOut();
+        // Not where that opens the loops: what turned far between the two, by a gear or a crank, doesn't go straight
+        // from one to the other. The 42124 Off-Road Buggy's loops stood up to 9 LDU open on the way home of its p983,
+        // and 0.49 for good, as the springs were at rest there. The pose itself then.
+        if (this.loopOpening().most > BLEND_GAP) {
+          now = next;
+          break;
+        }
+        poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
         break;
       }
       now = next;
+    }
+    // The springs all but home: the rest of the way too, as nothing moves once they are at rest, and what the drag
+    // turned besides would stay where it is (the 8865 Test Car's steering, 17 degrees off).
+    if (now - outs[nearest] <= SPRING_REST) {
+      poses.length = Math.min(poses.length, nearest + 1);
+      now = outs[nearest];
     }
     this.restore(poses.at(-1)!.state);
     // A slide's end doesn't stop it: the drag went through here, and part of the way between two poses that stand
@@ -6818,7 +6851,7 @@ export class Kinematics {
   // turn's end is kept, and once one went on play (`onPlay`), a turn the other way of the same joint, everything still
   // where the last one left it, goes back through them, part of a turn between two of them. `at`: how far
   // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
-  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; homing?: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
+  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; homing?: boolean; settled?: KinematicsState; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
   // Whether a turn back goes through the kept poses (off only while the check measures the solver's own way back),
   // and how far turns have gone back through them so far, in radians.
@@ -6845,8 +6878,16 @@ export class Kinematics {
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
 
+  // Whether everything stands where the springs, on their own way from the trail's end, last brought it.
+  private settledFromTrail(): boolean {
+    return this.standsAt(this.trail?.settled, this.snapshot());
+  }
+
   private atTrailEnd(now: KinematicsState): boolean {
-    const end = this.trail?.poses.at(-1)?.state;
+    return this.standsAt(this.trail?.poses.at(-1)?.state, now);
+  }
+
+  private standsAt(end: KinematicsState | undefined, now: KinematicsState): boolean {
     if (!end) return false;
     const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-12);
     return (
