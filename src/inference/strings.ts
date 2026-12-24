@@ -81,8 +81,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   return [...paths
     .filter((path) => !path.looped && path.points.some((p) => p.circle))
     .flatMap((drawn) => {
-      // Read with its drum looked for at its far end too (`farDrum`, see below), or as before.
-      const read = (farDrum: boolean): StringLine[] => {
+      const read = (): StringLine[] => {
         let path = drawn;
         const nearest = (p: Vector3, hung = false) =>
           parts.reduce((best, _, i) => (roles[i] !== 'path' && (hung || !hanging.has(i)) && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
@@ -111,7 +110,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         // the rope leaves the drum for its first pulley (see leavesDrum). The drawn path is kept as
         // the string's piece, for whoever draws it.
         let pieces: PlacedPath[] | undefined;
-        if (farDrum && !drum && shapes && drawn.radius) {
+        if (!drum && shapes && drawn.radius) {
           const rope: Rope = { path: drawn, pieces: [drawn], radius: drawn.radius, joins: [] };
           const pts = drawn.points;
           const ends = [
@@ -135,7 +134,41 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           if (!point.circle) return null;
           const i = nearest(point.center);
           if (i < 0 || at[i].distanceTo(point.center) >= point.radius + GUIDE_REACH || bodyOf[i] === drum?.body) return null;
+          // Not a guide but a wheel, if it turns on one joint and nothing else, round an axis through the
+          // circle, though the circle is drawn farther off that axis than findWheel allows (the 42042's two
+          // pulleys on its A-frame, 2.1 LDU). Taken as its own mount, its circle rode round on the wheel, and
+          // the wheels' turning took up the rope the boom's drum wound in.
+          const own = jointsOf(bodyOf[i]);
+          if (own.length === 1 && turnsRound(joints[own[0]], point)) return { body: bodyOf[i], joint: own[0], mount: other(joints[own[0]], bodyOf[i]), point: index };
           return { body: bodyOf[i], joint: -1, mount: bodyOf[i], point: index };
+        };
+        const jointsOf = (body: number) => joints.flatMap((j, n) => (j.bodyA === body || j.bodyB === body ? [n] : []));
+        // Whether a joint's axis runs along the circle's, within the circle's radius of its middle.
+        const turnsRound = (j: Joint, point: PathPoint): boolean => {
+          const d = new Vector3().subVectors(j.to, j.from).normalize();
+          const o = new Vector3().subVectors(point.center, j.from);
+          return j.kind === 'revolute' && Math.abs(d.dot(point.axis)) > 0.99 && o.addScaledVector(d, -o.dot(d)).length() <= point.radius;
+        };
+        const other = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
+        // A pulley found the wrong way round is put right: what was found as the wheel is joined to other
+        // bodies too, and what it was found to turn in turns on it alone. So the first is a block, and the
+        // wheel is the one, of those that turn on it alone, nearest the circle along the axis (the 42042's
+        // block at the end of its boom's links, with two pulleys side by side).
+        const rightWay = (found: LoopWheel | null, point: PathPoint): LoopWheel | null => {
+          if (!found || found.joint < 0 || jointsOf(found.body).length === 1 || jointsOf(found.mount).length > 1) return found;
+          let best = found;
+          let nearestSo = Infinity;
+          for (const n of jointsOf(found.body)) {
+            const wheel = other(joints[n], found.body);
+            if (!turnsRound(joints[n], point) || jointsOf(wheel).length > 1) continue;
+            parts.forEach((_, i) => {
+              const along = Math.abs(at[i].clone().sub(point.center).dot(point.axis));
+              if (bodyOf[i] !== wheel || along >= nearestSo) return;
+              nearestSo = along;
+              best = { body: wheel, joint: n, mount: found.body, point: found.point };
+            });
+          }
+          return best;
         };
         // A circle a body with no joint goes round (decision 618): a hook block the string is reeved
         // through, which hangs in a loop of it (the 7817 Crane Wagon's, its rope down round the
@@ -182,7 +215,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           path.points[index] = { ...path.points[index], center: along ? center.clone().sub(beside(along)) : center, circle: true, radius: 0, turn: 1 };
           return { body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index };
         };
-        const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => hole(from + k + 1) ?? findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
+        const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => hole(from + k + 1) ?? rightWay(findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true), point) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
         if (!drum && !pulleys.some((w) => w.joint >= 0)) return [];
         // An axle that holds more than its pulley (joined to another body than the one it turns in) is not
         // turned by the string, which slides over it: the 8074's runs over the pivot axle of its jib.
@@ -205,12 +238,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const hook = hung >= 0 ? { body: pulleys[hung].mount, pulley: hung } : hanging.has(tied) ? { body: end.body, pulley: pulleys.length } : null;
         return [{ path, drum, start, pulleys, end, hook, ...(pieces ? { pieces } : {}) }];
       };
-      // A drum found at the far end counts only where something hangs on the string. A rope with
-      // nothing hanging on it (the 42042's boom rope, a tackle that pulls the boom up through a
-      // block on links) moves nothing as the solver takes strings today, and with a drum the
-      // 42042's function 4 only tore (8.8 LDU where 0.3): it is read as before.
-      const found = read(true);
-      return found.some((line) => line.pieces && !line.hook) ? read(false) : found;
+      return read();
     }), ...wound];
 }
 

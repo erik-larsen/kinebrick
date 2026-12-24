@@ -11,7 +11,7 @@ const wheels = (s: StringLine) => s.pulleys.map((w) => w.point).filter((k) => s.
 
 describe("a rope's drum at its far end", () => {
   const crane = 'omr/42042-1 Crawler Crane.mpd';
-  it.skipIf(!existsSync(crane))("winds the 42042 Crawler Crane's grab rope on its hoist shaft, and leaves its boom rope, on which nothing hangs, as it was", async () => {
+  it.skipIf(!existsSync(crane))("winds the 42042 Crawler Crane's grab rope on its hoist shaft, and its boom rope on the boom's winch", async () => {
     const { mech } = await loadModel(crane, true);
     expect(mech.strings.length).toBe(2);
     const [boom, grab] = mech.strings;
@@ -31,13 +31,32 @@ describe("a rope's drum at its far end", () => {
     // The path as drawn is kept as its piece, for whoever draws it: 49 points.
     expect(grab.pieces?.length).toBe(1);
     expect(grab.pieces?.[0].points.length).toBe(49);
-    // The boom's: a tackle with nothing hanging on it. No drum, tied to the shaft's body as before.
-    expect(boom.drum).toBeNull();
+    // The boom's: wound on the body of the winch's shaft p746, over two pulleys on the A-frame (p898, p900)
+    // and a guide between them, and round the two side by side in the block at the end of the boom's
+    // links (p1303, p1304 in p1300). Nothing hangs on it.
+    const frame = mech.bodyOf[901];
+    const block = mech.bodyOf[1300];
+    expect(boom.drum?.body).toBe(mech.bodyOf[746]);
     expect(boom.hook).toBeNull();
-    expect(boom.path.points.length).toBe(50);
-    expect(boom.end.body).toBe(mech.bodyOf[746]);
-    expect(boom.pieces).toBeUndefined();
+    expect(boom.pulleys.slice(0, 5).map((w) => [w.body, w.mount])).toEqual([
+      [mech.bodyOf[898], frame], [mech.bodyOf[1303], block], [frame, frame], [mech.bodyOf[1304], block], [mech.bodyOf[900], frame],
+    ]);
+    expect(boom.end.body).toBe(frame);
   });
+  // Four lengths of rope between the A-frame and the block: the block goes a quarter of the rope wound in,
+  // and pulls the boom up by its links. With the A-frame's pulleys taken as guides, or the block for a
+  // wheel, the pulleys or the block turned instead and the boom stood (24 December 2026).
+  it.skipIf(!existsSync(crane))("raises the 42042 Crawler Crane's boom by its tackle of four lengths", async () => {
+    const { mech, kin } = await loadModel(crane, true);
+    const boom = mech.bodyOf[906];
+    const angle = () => Math.atan2(kin.poses[boom].elements[6], kin.poses[boom].elements[5]);
+    const start = angle();
+    const wound = kin.turnJoint(kin.parentLink(mech.bodyOf[746])!.joint, 0.5);
+    expect(Math.abs(wound)).toBeCloseTo(0.5, 6);
+    const up = Math.abs(angle() - start);
+    expect(up).toBeGreaterThan(0.004);
+    expect(up).toBeLessThan(0.005);
+  }, 60_000);
   // Its rope is tied on the drum with a knot, then wound in four layers (10.5 to 19.5 LDU out) by
   // 170 plain points; three circles follow, at the boom's tip and the hook's block. It leaves the
   // drum from the outermost layer.
