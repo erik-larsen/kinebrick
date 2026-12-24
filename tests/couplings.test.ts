@@ -46,14 +46,23 @@ describe("a click on a train's magnet", () => {
     expect(pairs(open)).toEqual(pairs(mech).filter((p) => p !== `${a} ${b}`));
     expect(couplings.carsWith(open, parts, a) + couplings.carsWith(open, parts, b)).toBe(4);
 
-    // The locomotive's side moved off along the straight track by `by` LDU.
+    // The first wagon's side moved off along the straight track by `by` LDU, away from the locomotive (below
+    // 0: into it, the magnets through each other).
     const joint = open.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(open.bodyOf[74]));
-    const off = (by: number) => {
+    const moved = (by: number) => {
       const k = posed(open, kin.poses);
       k.holdWhatTheDragDoesntNeed(open.bodyOf[74], () => k.jointMotion(joint) !== null, joint);
       k.turnJoint(joint, by / 22);
       return k;
     };
+    // Which way the wheel turns to go away: the way that leaves the magnets' own middles farther apart.
+    const middles = (k: Kinematics) => {
+      const [p, q] = [a, b].map((part) => couplings.magnets.find((m) => m.part === part)!.ends).map((ends, i) => ends[0].clone().lerp(ends[1], 0.5).applyMatrix4(k.poses[open.bodyOf[[a, b][i]]]));
+      return p.distanceTo(q);
+    };
+    const away = middles(moved(30)) > middles(moved(-30)) ? 1 : -1;
+    expect(middles(moved(30 * away)) - middles(moved(-30 * away))).toBeGreaterThan(20);
+    const off = (by: number) => moved(by * away);
     const does = (k: Kinematics): Click => couplings.click(open, parts, k.poses, a)!;
     expect(does(off(60)).does).toBe('nothing');
     const k = off(15);
@@ -78,6 +87,10 @@ describe("a click on a train's magnet", () => {
     const meets = (by: number) => couplings.meets(apart, parts, off(by).poses);
     expect(meets(5)).toBeNull();
     expect(meets(15)).toBeNull();
+    expect(meets(5)).toBeNull();
+    // Nor by going the other way, into the car, its magnet through the other.
+    expect(magnetsNear(apart, [outerFace(apart, couplings.magnets.find((m) => m.part === a)!), outerFace(apart, couplings.magnets.find((m) => m.part === b)!)], off(-40).poses).apart).toBeGreaterThan(CLICK_REACH);
+    expect(meets(-40)).toBeNull();
     expect(meets(5)).toBeNull();
     expect(meets(60)).toBeNull();
     expect(meets(15)).toBeNull();

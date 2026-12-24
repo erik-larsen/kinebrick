@@ -50,8 +50,9 @@ export class Couplings {
   private opened = new Set<string>(); // the couplings of the file let go, by their magnets
   private made = new Map<string, Made>(); // those made since, the file's own coupled again among them
   private beenApart = new Set<string>(); // the free pairs that have been farther apart than CLICK_REACH, by their magnets
-  // The free magnets' faces and the pairs of them on two cars, of the mechanism they were last asked of.
-  private free: { mech: Mechanism; faces: Face[]; pairs: { i: number; j: number; a: number; b: number; key: string }[] } | null = null;
+  // The free magnets' faces, the way each looks (as built) and the pairs of them on two cars, of the
+  // mechanism they were last asked of.
+  private free: { mech: Mechanism; faces: Face[]; outs: Vector3[]; pairs: { i: number; j: number; a: number; b: number; key: string }[] } | null = null;
   // `magnets`: the model's, as built (see magnetsOf in inference/trains.ts).
   constructor(readonly magnets: Magnet[]) {}
 
@@ -130,15 +131,23 @@ export class Couplings {
       const free = this.magnets.filter((m) => mech.bodyOf[m.part] !== 0 && !taken.has(m.part));
       const find = trainCars(mech);
       const faces = free.map((m) => outerFace(mech, m));
+      const outs = free.map((m, i) => m.ends.reduce((sum, end) => sum.sub(end), faces[i].point.clone().multiplyScalar(m.ends.length)).normalize());
       const pairs = free.flatMap(({ part: a }, i) => free.flatMap(({ part: b }, j) => (j > i && find(faces[i].body) !== find(faces[j].body) ? [{ i, j, a, b, key: pairOf(a, b) }] : [])));
-      this.free = { mech, faces, pairs };
+      this.free = { mech, faces, outs, pairs };
     }
-    const { faces, pairs } = this.free;
+    const { faces, outs, pairs } = this.free;
     const at = faces.map((f) => f.point.clone().applyMatrix4(poses[f.body]));
     let best: { a: number; b: number; meeting: Meeting } | null = null;
     for (const { i, j, a, b, key } of pairs) {
       const meeting = at[i].distanceTo(at[j]) > FAR ? null : magnetsNear(mech, [faces[i], faces[j]], poses);
-      if (!meeting || meeting.apart > CLICK_REACH) this.beenApart.add(key);
+      // Past each other, as both see it: two that stand near as built aren't tested for a collision, so
+      // a motor run straight at the car just let go takes the magnets through one another until the
+      // buffers meet (the 7740's, 30 LDU). That is not apart, or they would couple on the way back.
+      const past = () => [i, j].every((k) => at[k === i ? j : i].clone().sub(at[k]).dot(outs[k].clone().transformDirection(poses[faces[k].body])) < 0);
+      if (!meeting) this.beenApart.add(key);
+      else if (meeting.apart > CLICK_REACH) {
+        if (!past()) this.beenApart.add(key);
+      }
       else if (meeting.level <= MEETS_AT && meeting.apart <= Math.hypot(MEETS_AT, MEETS_LEVEL) && this.beenApart.has(key) && (!best || meeting.level < best.meeting.level)) best = { a, b, meeting };
     }
     return best;
