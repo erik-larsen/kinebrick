@@ -273,12 +273,13 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "d65af7c0d",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 165,
+    "date": "2026-12-24",
+    "seconds": 97,
     "counts": {
-      "works": 12,
+      "works": 11,
+      "partly": 1,
       "skipped": 2,
       "no": 1
     },
@@ -451,7 +452,7 @@
             "p732 2851"
           ]
         ],
-        "seconds": 29
+        "seconds": 21.1
       },
       {
         "result": "works",
@@ -543,7 +544,7 @@
           [],
           []
         ],
-        "seconds": 41.5
+        "seconds": 24.3
       },
       {
         "result": "works",
@@ -601,7 +602,7 @@
             ]
           ]
         ],
-        "seconds": 4.4
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -643,80 +644,87 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.51,
-            0
-          ]
-        ],
-        "rates": [
-          {
-            "p1074 3707": [
-              0.891,
-              28.3
-            ],
-            "p720 3705": [
-              0,
+        "result": "partly",
+        "hold": {
+          "reason": "The bonnet tilts 0.15 rad and stops at a collision (parts 1140 and 1167), in the check and by hand in the viewer (8.7 degrees), where the real bonnet tilts forward over the engine. Both parts are in bodies that hang freely on the bonnet. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729). Lifted on gate 758's tree for the hanging-parts rule and put back at the gate's close on 2026-12-23: the sweep still does not show it.",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.51,
               0
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            null,
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            1140,
-            1167,
-            0.16,
-            1.51
           ],
-          [
-            0,
-            -1,
-            502,
-            1129,
-            0,
-            0
-          ]
-        ],
-        "seconds": 3.4
+          "rates": [
+            {
+              "p1074 3707": [
+                0.891,
+                28.3
+              ],
+              "p720 3705": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              null,
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              1140,
+              1167,
+              0.16,
+              1.51
+            ],
+            [
+              0,
+              -1,
+              502,
+              1129,
+              0,
+              0
+            ]
+          ],
+          "seconds": 1.9
+        }
       },
       {
         "result": "works",
@@ -780,7 +788,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -834,7 +842,7 @@
             ]
           ]
         ],
-        "seconds": 6.1
+        "seconds": 3.3
       },
       {
         "result": "skipped",
@@ -903,7 +911,7 @@
             "for": "p1719 2654"
           }
         ],
-        "seconds": 14
+        "seconds": 7.7
       },
       {
         "result": "works",
@@ -953,7 +961,7 @@
             ]
           ]
         ],
-        "seconds": 7.2
+        "seconds": 3.8
       },
       {
         "result": "skipped",
@@ -995,7 +1003,7 @@
             ]
           }
         ],
-        "seconds": 3.1
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -1033,7 +1041,7 @@
             ]
           }
         ],
-        "seconds": 3.4
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -1094,7 +1102,7 @@
             0.1
           ]
         ],
-        "seconds": 21.7
+        "seconds": 11.7
       },
       {
         "result": "no",
@@ -1179,14 +1187,14 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 21.5
+        "seconds": 10.9
       }
     ],
-    "peak": 2148,
+    "peak": 2563,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "83a649d36e5a6dadc2a91f929365eacb08a929c6e379d5a4d13281596ced3f9f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d2ac68d1301a69a5b61f9e1e83fa81de9eb9b52fbd8650a27d7bfd58bb4f18b6",
       "plan": "one",
       "readings": "e8565bef5a33f183557f363523674027d9b7d13818e9ef908b94d50a5db25f24"
     }

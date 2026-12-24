@@ -110,7 +110,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 |---|---|---|---|---|---|---|---|---|---|
 | [Swing arm suspension](swing-arm.md) | 16 | 1988 |  | 1 | 6 | 1 | 5 | 3 | 13 works, 2 partly, 1 no |
 | [Trailing arm suspension](trailing-arm.md) | 1 | 1981 |  | 1 |  |  |  |  | 1 works |
-| [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 19 works, 5 partly, 2 no, 1 skipped |
+| [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 18 works, 6 partly, 2 no, 1 skipped |
 | [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 3 works, 1 partly |
 | [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 3 works, 1 partly, 2 no, 2 skipped |
 | [Oscillating chassis suspension](oscillating-chassis.md) | 2 | 2019 |  |  |  |  | 1 | 1 | 1 works, 1 not checked |
@@ -132,7 +132,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Belt drive](belt-drive.md) | 7 | 1980 |  | 3 | 3 |  | 1 |  | 9 works, 3 partly |
 | [Crawler tracks](crawler-tracks.md) | 22 | 1979 | 1 | 1 | 1 | 4 | 13 | 2 | 25 works, 4 partly |
 | [Track tensioner](track-tensioner.md) | 1 | 2021 |  |  |  |  |  | 1 | 1 skipped |
-| [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 64 works, 17 partly, 2 skipped |
+| [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 62 works, 19 partly, 2 skipped |
 | [Slip clutch](slip-clutch.md) | 10 | 1989 |  | 1 |  | 1 | 7 | 1 | 11 works, 4 skipped |
 | [Swinging idler clutch](swinging-idler-clutch.md) | 1 | 1998 |  |  | 1 |  |  |  | 1 skipped |
 | [Power take-off](power-take-off.md) | 11 | 1977 | 2 | 2 | 1 | 3 | 1 | 2 | 9 works, 5 partly |
@@ -144,7 +144,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Sliding-gear gearbox](sliding-gear-gearbox.md) | 2 | 1978 | 1 | 1 |  |  |  |  | 2 works, 2 partly |
 | [Driving-ring gearbox](driving-ring-gearbox.md) | 8 | 1994 |  |  | 2 | 1 | 4 | 1 | 9 works, 2 partly, 1 no, 1 not checked |
 | [Sequential gearbox](sequential-gearbox.md) | 6 | 2016 |  |  |  |  | 3 | 3 | 8 works, 3 partly |
-| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 73 works, 21 partly, 4 not checked |
+| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 72 works, 22 partly, 4 not checked |
 
 ### Moving and lifting
 
@@ -157,7 +157,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 2 works, 1 partly |
 | [Push-pull cable](push-pull-cable.md) | 1 | 1991 |  |  | 1 |  |  |  | 2 partly |
 | [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 27 works, 3 partly |
-| [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 32 works, 6 partly, 1 no |
+| [Turntable](turntable.md) | 35 | 1978 | 1 | 3 | 4 | 5 | 19 | 3 | 31 works, 7 partly, 1 no |
 | [Three-point hitch](three-point-hitch.md) | 7 | 1977 | 2 | 2 |  | 1 | 2 |  | 7 works, 1 not checked |
 | [Telescopic mast](telescopic-mast.md) | 2 | 2005 |  |  |  | 1 | 1 |  | 2 works |
 | [Hook lift](hook-lift.md) | 1 | 2018 |  |  |  |  | 1 |  | 1 works |
@@ -173,7 +173,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Valve train](valve-train.md) | 1 | 1980 |  | 1 |  |  |  |  | 3 works |
 | [Driven rotor](driven-rotor.md) | 20 | 1977 | 1 | 1 | 6 |  | 10 | 2 | 17 works, 8 partly |
 | [Rotor blade pitch](rotor-pitch.md) | 3 | 1977 | 1 |  | 1 |  | 1 |  | 3 works, 1 partly |
-| [Control surfaces](control-surfaces.md) | 6 | 1988 |  | 1 | 1 |  | 4 |  | 8 works |
+| [Control surfaces](control-surfaces.md) | 6 | 1988 |  | 1 | 1 |  | 4 |  | 7 works, 1 partly |
 | [Retractable landing gear](retractable-landing-gear.md) | 4 | 1981 |  | 1 | 1 |  | 2 |  | 3 works, 1 partly |
 | [Swing wings](swing-wing.md) | 1 | 2012 |  |  |  |  | 1 |  | 1 works |
 
@@ -194,14 +194,14 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Ratchet](ratchet.md) | 7 | 1978 | 1 | 1 | 2 | 2 | 1 |  | 7 skipped |
 | [Friction brake](friction-brake.md) | 6 | 1998 |  |  | 2 | 2 | 2 |  | 1 works, 1 partly, 4 skipped |
 | [Catch](catch.md) | 13 | 1998 |  |  | 2 | 2 | 7 | 2 | 9 works, 2 partly, 3 no, 4 skipped |
-| [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 15 works, 13 partly, 2 no, 31 skipped |
+| [Spring](spring.md) | 53 | 1978 | 1 | 4 | 11 | 7 | 22 | 8 | 14 works, 14 partly, 2 no, 31 skipped |
 
 ### Simple motions
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 147 works, 3 partly, 2 skipped, 1 not checked |
-| [Hinge](hinge.md) | 74 | 1978 | 2 | 1 | 10 | 11 | 38 | 12 | 84 works, 19 partly, 16 no, 3 skipped, 4 not checked |
+| [Hinge](hinge.md) | 74 | 1978 | 2 | 1 | 10 | 11 | 38 | 12 | 82 works, 21 partly, 16 no, 3 skipped, 4 not checked |
 | [Slide](slide.md) | 9 | 1978 | 1 |  | 1 | 2 | 5 |  | 5 works, 3 partly, 1 skipped, 1 not checked |
 | [Posable joint](posable-joint.md) | 10 | 1988 |  | 3 |  | 4 | 3 |  | 10 works, 1 skipped |
 | [Hangs free](hangs-free.md) | 16 | 1978 | 1 | 1 | 2 | 3 | 9 |  | 6 works, 3 partly, 6 skipped, 1 not checked |

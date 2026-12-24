@@ -108,12 +108,13 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "d65af7c0d",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 11,
+    "date": "2026-12-24",
+    "seconds": 10,
     "counts": {
-      "works": 5,
+      "works": 4,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -246,7 +247,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -504,97 +505,104 @@
           [],
           []
         ],
-        "seconds": 4
+        "seconds": 3.7
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.02,
-            -0.79
-          ]
-        ],
-        "rates": [
-          {
-            "p529 6558": [
-              1,
-              111
-            ],
-            "p627 15458": [
-              0.178,
-              430
-            ],
-            "p400 58119": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "The body turns only 0.02 rad each way before a collision stops it. Traced on 2026-12-10 (decision 727): no part is misplaced. Down, the pin p558 rests on the battery box p400, the true rest. Up, the rear panel p627, which hangs on its own free hinge, rests against the IR receiver p414; in the real model the receiver pushes the panel aside as the body rises, but the solver does not let a contact push a free part. With the panel swung clear first the body tilts up its whole way. A hinge that opens about one degree is not shown as working. Held until a freely hanging part gives way at a contact (the rule kept for the solver owner). Lifted on gate 758's tree for the hanging-parts rule and put back at the gate's close on 2026-12-23: the sweep still does not show it.",
+          "date": "2026-12-10"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.02,
+              -0.79
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "stuck"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            400,
-            558,
-            0.02,
-            0.02
           ],
-          [
-            0,
-            -1,
-            414,
-            627,
-            0.03,
-            0.79
-          ]
-        ],
-        "seconds": 3.2
+          "rates": [
+            {
+              "p529 6558": [
+                1,
+                111
+              ],
+              "p627 15458": [
+                0.178,
+                430
+              ],
+              "p400 58119": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "stuck"
+            ]
+          ],
+          "pushed": [
+            true
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              400,
+              558,
+              0.02,
+              0.02
+            ],
+            [
+              0,
+              -1,
+              414,
+              627,
+              0.03,
+              0.79
+            ]
+          ],
+          "seconds": 2.6
+        }
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 627,
+    "peak": 551,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "83a649d36e5a6dadc2a91f929365eacb08a929c6e379d5a4d13281596ced3f9f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "171aff6912737312f1236b592f085d2e9328e3473ef7769920130eaa93433fbd",
       "plan": "one",
-      "readings": "0a99e2a536638d48fcc5dc0070e0c31df79cf28b60979ef3a4f892a6480baea6"
+      "readings": "b418daf2f61309fcf3496bc225831b5d2d520be00cb0f5c93e222dcf5b39b17b"
     }
   }
 }
