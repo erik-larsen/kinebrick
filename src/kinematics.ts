@@ -2818,7 +2818,9 @@ export class Kinematics {
     // Held on what they hang on, the worms may leave the joint no exact motion, where held against what
     // carries their gears they leave it one (see wormJoint): then they're held so. The 8273's crane, slewed
     // by hand: its worm stands up through the turntable and hangs on the chassis, its gear is on the crane.
-    const apart = joint >= 0 ? worms.filter((w) => this.wormJoint(w) !== undefined) : [];
+    // Not asked of a wheel: rolling or spinning it moves no crane against its chassis, and the question costs
+    // a search (the 8110's drive has such a worm, and its wheel's first step asked it in vain).
+    const apart = joint >= 0 && !this.wheelTurned(joint) ? worms.filter((w) => this.wormJoint(w) !== undefined) : [];
     if (apart.length && this.jointMotion(joint, false) === null) {
       for (const w of apart) {
         this.drag.held.delete(w);
