@@ -1,9 +1,11 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
 import { libraryConnections } from '../src/connections.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import type { PlacedPart } from '../src/ldr.ts';
+import { hasNoSpring } from '../src/springs.ts';
 
 const table = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
 const roles = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -30,6 +32,18 @@ describe('a shock absorber in two parts', () => {
     expect(slide!.springHeld).toBe(true);
   });
 
+  it('is not held where data/springs.json says its cylinder has no spring: a pneumatic pump, which a crank works (the 8110, whose pump its motor could not move)', () => {
+    for (const [base, rod] of [['2943a.dat', '2944c02.dat'], ['2943ac01.dat', '2944c02.dat'], ['u9413.dat', '2944c02.dat']]) {
+      const { from, to, dir } = table.shocks![base][0];
+      const out = (from + to) / 2;
+      const pump = inferMechanism([placed(base, 0, 0, 0), placed(rod, dir[0] * out, dir[1] * out, dir[2] * out)], table, roles, []).joints.find((j) => j.kind === 'slide');
+      expect(pump, base).toBeDefined();
+      expect(pump!.springHeld, base).toBeUndefined();
+    }
+    // The 42043's and 42053's own base says so too; a shock absorber has a spring, and a cylinder the file doesn't name isn't known to have none.
+    expect(['2943-v2.dat', '4255.dat', '32181c01.dat'].map(hasNoSpring)).toEqual([true, false, false]);
+  });
+
   const slides = (parts: PlacedPart[]) => inferMechanism(parts, table, roles, []).connections.filter((c) => c.kind === 'slide' && c.springHeld).map((c) => [c.male, c.female]);
 
   it('is still one where its rod is built up to 2 LDU off its axis, with no other near (the 42125, 1.002 off)', () => {
@@ -40,4 +54,12 @@ describe('a shock absorber in two parts', () => {
   it('keeps the rod on its axis, and only that one, where another stands 1.5 LDU off', () => {
     expect(slides([placed('4255.dat', 0, 0, 0), placed('4254.dat', 1.5, 100, 0), placed('4254.dat', 0, 110, 0)])).toEqual([[2, 0]]);
   });
+});
+
+const CLAW = 'omr/8868-1 Air Tech Claw Rig.mpd';
+it.skipIf(!existsSync(CLAW) || !existsSync('ldraw/parts'))("the 8868's compressor: its rod p3360 slides in its base p2721, held by nothing", async () => {
+  const { mech } = await loadModel(CLAW, true);
+  const slides = mech.connections.filter((c) => c.kind === 'slide' && c.male === 3360 && c.female === 2721);
+  expect(slides).toHaveLength(1);
+  expect(slides[0].springHeld).toBeUndefined();
 });
