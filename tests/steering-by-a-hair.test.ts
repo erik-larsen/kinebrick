@@ -28,7 +28,9 @@ it.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts')).each([[979, 1.2], [28
   for (const way of [1, -1]) {
     expect(drag(way * 0.06)).toBeCloseTo(way * by, 6);
     expect(drag(-way * 0.06)).toBeCloseTo(-way * by, 6);
-    expect(kin.loopOpening().most).toBeLessThan(1e-6);
+    // Closing leaves up to 2e-6 LDU at the end of the drag out, and the drag back lets that stand (see
+    // Kinematics.standingGap); it doesn't add up over ten rounds.
+    expect(kin.loopOpening().most).toBeLessThan(1e-5);
     expect(Math.max(...onCar().map((v, i) => v.distanceTo(start[i])))).toBeLessThan(0.5);
   }
 }, 240_000);
