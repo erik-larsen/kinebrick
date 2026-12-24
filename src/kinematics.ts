@@ -34,7 +34,7 @@ import { loops } from './constraints/loops.ts';
 import { rails } from './constraints/rails.ts';
 import { caught } from './constraints/caught.ts';
 import { rests, restingOn } from './constraints/rests.ts';
-import { screws } from './constraints/screws.ts';
+import { screws, threadOpening } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
@@ -9546,8 +9546,8 @@ export class Kinematics {
 
   // With loopPlay: whether every loop is closed within its budget (see loopBudgets), and every
   // other equation (gears, tyres, holds) as closely as without play (DEAD_POINT_GAP). How far a
-  // joint has opened: how far apart its two halves are at its point (a slide's across its axis
-  // only), and how far it's turned out of line, counted at a stud away.
+  // joint has opened: how far apart its two halves are at its point (a slide's across its axis,
+  // and along it how far an actuator's rod stands off its thread), and how far it's turned out of line, counted at a stud away.
   // How far the loops are open now, against their play (see withinPlay): of the joints that close a
   // loop, the most any is apart (LDU, its turn out of line counted at a stud away), and which; -1 if none.
   loopOpening(): { most: number; joint: number } {
@@ -9558,7 +9558,7 @@ export class Kinematics {
       const pA = jt.from.clone().applyMatrix4(this.poses[jt.bodyA]);
       const apart = pointOnB(jt).clone().applyMatrix4(this.poses[jt.bodyB]).sub(pA);
       const d = axisOf(jt.from, jt.to).transformDirection(this.poses[jt.bodyA]);
-      if (jt.kind === 'slide') apart.sub(d.clone().multiplyScalar(apart.dot(d)));
+      if (jt.kind === 'slide') apart.sub(d.clone().multiplyScalar(apart.dot(d) - threadOpening(this, j)));
       let out = 0;
       if (jt.kind === 'revolute' || jt.kind === 'slide') out = new Vector3().crossVectors(axisOf(jt.from, jt.to).transformDirection(this.poses[jt.bodyB]), d).length() * STUD;
       if (apart.length() + out > most) [most, joint] = [apart.length() + out, j];
@@ -9611,7 +9611,7 @@ export class Kinematics {
       const pA = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
       const apart = pointOnB(joint).clone().applyMatrix4(this.poses[joint.bodyB]).sub(pA);
       const d = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
-      if (joint.kind === 'slide') apart.sub(d.clone().multiplyScalar(apart.dot(d)));
+      if (joint.kind === 'slide') apart.sub(d.clone().multiplyScalar(apart.dot(d) - threadOpening(this, j)));
       let out = 0;
       if (joint.kind === 'revolute' || joint.kind === 'slide') {
         const dB = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyB]);
