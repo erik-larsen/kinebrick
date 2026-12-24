@@ -1,10 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { couplings } from '../src/constraints/couplings.ts';
 import type { BodyRow, Equations } from '../src/constraints/equations.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import type { Mechanism } from '../src/mechanism.ts';
 
 // A drive shaft between two joints slides along itself at one of them (see plungingShafts in
 // inference/plunge.ts), so that the suspension its wheel hangs on can move: the 42115's four half
@@ -101,12 +102,25 @@ for (const { set, end, arm, way, shocks, shorter, asked } of CASES) {
 
 const arocs = omr.find((f) => f.startsWith('42043-1'));
 describe.skipIf(!arocs)("the 42043's shaft p2163", () => {
-  it('slides at its joint end p2029, which two drawn pieces of an air hose ride with', async () => {
+  const slides = (mech: Mechanism) => mech.couplings.find((c) => c.plunges?.part === 2029)?.plunges?.body === mech.bodyOf[2163];
+
+  it('slides at its joint end p2029', async () => {
     const { mech } = await loadModel(`omr/${arocs}`, true);
-    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2029]);
-    expect(mech.roles[1510]).toBe('path');
-    const end = mech.couplings.find((c) => c.plunges?.part === 2029);
-    expect(end?.plunges?.body).toBe(mech.bodyOf[2163]);
+    expect(slides(mech)).toBe(true);
+    // The air hose that passes it rides whole with the pump it is plugged into (p1664).
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[1664]);
+  });
+
+  // The hose's drawn pieces rode with whatever was nearest until the pump's outlet was known, two of them
+  // with p2029, and what is only drawn holds nothing. So here with the pump's base out of the way.
+  it('slides there also where two drawn pieces of the hose ride with that end', async () => {
+    const model = await loadModel(`omr/${arocs}`, true);
+    const { mech } = model.read(model.parts.map((p, i) => (i === 1664 ? { ...p, matrix: new Matrix4().makeTranslation(0, 5000, 0).multiply(p.matrix) } : p)));
+    for (const piece of [1510, 1511]) {
+      expect(mech.roles[piece]).toBe('path');
+      expect(mech.bodyOf[piece]).toBe(mech.bodyOf[2029]);
+    }
+    expect(slides(mech)).toBe(true);
   });
 });
 
