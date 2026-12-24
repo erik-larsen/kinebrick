@@ -190,6 +190,9 @@ const WILD_RATE = 50;
 // How far a drag must have moved a spring's slide, in LDU, to count as moving it (see playPastJump): by the
 // drag's motion or only by closing the loops after its steps, as the 42122's shock absorbers were moved.
 const SPRUNG = 0.01;
+// How much a motion must move the frame for each turn of the joint (radians, and LDU) to count as moving it, where
+// that is set against leaving it still (see motionChoices): above what rounding makes of nothing, scaled up.
+const FRAME_MOVES = 1e-3;
 // How far from level a hinge may lie (its axis along the upright, 1 being upright) for a body with tyres on
 // it to count as rocking, not steering (see findSteeringBodies).
 const ROCKS_LEVEL = 0.5;
@@ -9475,6 +9478,29 @@ export class Kinematics {
     if (gripped) this.gripped = true;
     const parked = gripped ?? smallest(still);
     if (!parked) return { motion: smallest(all), parked: null };
+    // A way that leaves the frame where it is, but only by a hair scaled up, is no way to turn the joint: what
+    // spins hundreds of times as fast as it does in the best of all the motions. The 8466's track rod rolls on
+    // its ball joints, which turns the steering wheel a hair, more the further it is steered. From 0.48 radian,
+    // with its rear link joined, that hair counted: the rod was spun 1,900 times as fast as the wheel so that
+    // the car stood still, and the wheel stopped as at a dead point; the car sliding 0.8 LDU a radian, as it did
+    // until there, turns it on. Only where that best way does move the frame: one that turns it by 1e-8 is itself a
+    // way that leaves it, out of rounding. Where the 42042 Crawler Crane's boom cables come taut, its boom and
+    // pulley block go hundreds of times as fast as its lever's gear, a dead point of its own; by such a way, its
+    // frame turning 3e-8, the gear went 0.03 radian further, and its parts came back 4.29 LDU off.
+    if (tiers) {
+      const fastest = (z: number[]) => {
+        const w = this.turningIn(z, basis);
+        let most = 0;
+        for (let b = 3; b < w.length; b += 3) most = Math.max(most, Math.hypot(w[b] - w[0], w[b + 1] - w[1], w[b + 2] - w[2]));
+        return most;
+      };
+      const spin = fastest(parked);
+      if (spin > WILD_RATE) {
+        const moving = smallest(all);
+        const frame = moving ? Math.hypot(...basis.slice(0, 6).map((row) => row.reduce((sum, x, k) => sum + x * moving[k], 0))) : 0;
+        if (moving && frame > FRAME_MOVES && fastest(moving) * WILD_RATE < spin) return { motion: moving, parked: null };
+      }
+    }
     const { bodyA, bodyB } = this.mech.joints[joint];
     if (!this.contactTreads.some((i) => [bodyA, bodyB].includes(this.mech.treads[i].body))) return { motion: parked, parked: null };
     // Least motion: the tyre's turning rolls the car, the tiers (what steers it among them) kept

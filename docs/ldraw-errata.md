@@ -591,6 +591,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8466-1](#8466-1-steering-joint-turned) | steering-joint-turned | moves `3712.dat` (in `8466 - 8466m2.ldr`) to 40 -40 -20, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [8466-1](#8466-1-front-hub-right-turned) | front-hub-right-turned | moves `32496.dat` (in `8466 - 8466b.ldr`) to -20 -20 160, turned | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [8466-1](#8466-1-gearbox-joiners-inside-two-rings) | gearbox-joiners-inside-two-rings | adds 2 lines to `8466 - 8466l.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8466-1](#8466-1-rear-cross-block-on-its-side) | rear-cross-block-on-its-side | moves `8466 - 8466q-2.ldr` (in `8466 - 8466n.ldr`) to 0 10 -10, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8832-1](#8832-1-roll-bar-brace-right-axle-through-its-toggles) | roll-bar-brace-right-axle-through-its-toggles | moves `3706.dat` to 70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8832-1](#8832-1-roll-bar-brace-left-axle-through-its-toggles) | roll-bar-brace-left-axle-through-its-toggles | moves `3706.dat` to -70 -51.125 105.603, turned | Signed off by Erik, 2026-11-16 |
 | [8838-1](#8838-1-axle-with-gears) | axle-with-gears | adds 1 line to the main model | Signed off by Erik, 2026-11-14 |
@@ -2651,6 +2652,20 @@ Added to `8466 - 8466l.ldr`:
 1 8 -70 0 -20 0 0 -1 0 1 0 1 0 0 6538a.dat
 1 8 -70 0 -60 0 0 -1 0 1 0 1 0 0 6538a.dat
 ```
+
+### 8466-1: rear-cross-block-on-its-side
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+Rear unit, step 13, page 59 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=59): an axle 5 with a bush on it carries two short liftarms and a cross block with a ball pin, and goes down through the unit; step 10, page 57 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4164096.pdf#page=57), is the same on the other side. The file places both groups with the same offset (0 10 10), so that one (8466q.ldr) stands on its place, its axle 50 LDU from the middle, and the other (8466q-2.ldr, six parts) only 30 LDU from it: 20 LDU too far in, its axle beside the bush it goes through (p1092 3713, drawn at 50) and pushed into the differential p1017 6573. Moved 20 LDU out, the axle goes through the bush, the cross block p1081 6536, the beam p1098 32291 and the cross block p1112 32034, and the ball sits in the end of the link p1129 2739a. Before, the six parts were loose; the set's loose parts go from 20 to 13. Shapes: after the move the axle no longer touches the differential, and nothing is pushed in (shrunk by 3%, the group touches its own parts only).
+
+In `8466 - 8466n.ldr` (8466 - 8466q-2.ldr (p1075 to p1080)), the line
+
+```
+1 7 0 10 10 0 -1 0 1 0 0 0 0 1 8466 - 8466q-2.ldr
+```
+
+is read with its part at 0 10 -10, turned to 0 -1 0 1 0 0 0 0 1.
 
 ### 8832-1: roll-bar-brace-right-axle-through-its-toggles
 
