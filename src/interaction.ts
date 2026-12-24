@@ -450,8 +450,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // are freed while the button is down, see freeIfHeld), so the rest of the stroke doesn't turn it.
   let pressing: number | null = null;
   const pressAt = new Vector2();
-  // A train's magnet pressed: a click on it if it is let go there, else a drag of its car.
-  let magnetPress: { pointerId: number; part: number; x: number; y: number } | null = null;
+  // A train's magnet pressed: a click on it if it is let go there, else a drag of its car; `moved` is
+  // done as soon as it is a drag (see freeIfHeld).
+  let magnetPress: { pointerId: number; part: number; x: number; y: number; moved?: () => void } | null = null;
   // A drag let go that coasts on (see src/feel.ts): it keeps the drag's holds until it rests, and
   // ends then. While it coasts `drag` is still that drag, released.
   let coasting: { speed: number; restTime: number; floor: number; dir?: Vector2; last: number } | null = null;
@@ -2174,6 +2175,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // part that moves on play (decision 139 of 2026-11-17).
   // The drag that waits to hear which pins hold its part (see freeIfHeld), if one does.
   let waitingForPins: Drag | null = null;
+  // How many clicks on a train's magnet there have been. A press that turns out to be one wants no pins
+  // freed (the 7740's magnet can't be dragged by itself, and a click on it freed four pins of its car as
+  // well): what its search answers is kept back while it may still be a click (see magnetPress), and
+  // dropped once it was.
+  let magnetClicks = 0;
   // `rewind`, if given, puts the model back before the pins are freed (a drag that went on play
   // leaves its loops open, and the mechanism is worked out afresh from the parts where they are).
   // `exact`: only pins that give the part an exact motion (see pinsForDrag).
@@ -2181,7 +2187,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // are freed, the drag goes on in it, the part under the pointer taken again where the pointer
   // now is (see takePart); only a press already let go is asked to drag again.
   function freeIfHeld(part: number, x: number, y: number, why: string, otherwise?: () => boolean, search = true, at?: Vector3, rewind?: () => void, exact = false, pointerId?: number) {
-    s.pinsToFree(part, search, at, exact).then((pins) => {
+    const clicksBefore = magnetClicks;
+    const answered = (pins: number[]) => {
+      if (clicksBefore !== magnetClicks) return;
       waitingForPins = null;
       if (!pins.length) return otherwise?.() ? undefined : showMessage(why, x, y);
       endDrag();
@@ -2190,6 +2198,10 @@ export function setUpInteraction(s: InteractionSetup) {
       s.freePins(pins);
       if (pointerId !== undefined && pressing === pointerId && takeAgain(pointerId, part, at)) return;
       showMessage(`${pins.length} friction pin${pins.length === 1 ? '' : 's'} that held it can now turn: drag it again`, x, y);
+    };
+    s.pinsToFree(part, search, at, exact).then((pins) => {
+      if (magnetPress && magnetPress.pointerId === pointerId) magnetPress.moved = () => answered(pins);
+      else answered(pins);
     });
   }
 
@@ -2484,7 +2496,11 @@ export function setUpInteraction(s: InteractionSetup) {
   canvas.addEventListener('pointermove', (e) => {
     if (e.pointerId === pressing) pressAt.set(e.clientX, e.clientY);
     // (Moved off and back, it was a drag all the same.)
-    if (magnetPress?.pointerId === e.pointerId && Math.hypot(e.clientX - magnetPress.x, e.clientY - magnetPress.y) >= CLICK_MOVE) magnetPress = null;
+    if (magnetPress?.pointerId === e.pointerId && Math.hypot(e.clientX - magnetPress.x, e.clientY - magnetPress.y) >= CLICK_MOVE) {
+      const { moved } = magnetPress;
+      magnetPress = null;
+      moved?.();
+    }
     if (shifting) {
       if (e.pointerId === shifting.pointerId) (shifting.lever ? leverTowards : shiftTowards)(shifting, e.clientX, e.clientY);
       return;
@@ -2524,6 +2540,8 @@ export function setUpInteraction(s: InteractionSetup) {
     // A magnet pressed and let go where it was pressed is clicked (see couplings.ts).
     if (magnet) {
       endDrag();
+      magnetClicks++;
+      waitingForPins = null;
       const said = s.clickMagnet?.(magnet.part);
       hover(e.clientX, e.clientY);
       if (said) showMessage(said, e.clientX, e.clientY);
