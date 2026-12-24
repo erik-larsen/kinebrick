@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { freePushStep } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { rollsAlong } from '../src/push.ts';
+import { rollsAlong, rollsStraight } from '../src/push.ts';
 
 // A model pushed along keeps its steering (Kinematics.holdSteeringPushed), and one rolled by a wheel its
 // gear selector (holdSelectors): left free, the 8840 Rally Shock n' Roll Racer steered itself till a
@@ -44,6 +44,39 @@ describe('a model pushed along keeps its steering', () => {
       }
     }, 60_000);
   }
+});
+
+// The 42100's two tracks run free of each other: a push along took some of each and turned it by 31 degrees.
+const excavator = 'omr/42100-1 Liebherr R 9800.mpd';
+describe('a model on two free tracks', () => {
+  it.skipIf(!ready || !existsSync(excavator))('goes straight as it is pushed along, and turns as it is pushed to the side', async () => {
+    const { mech, parts, kin: loaded } = await loadModel(excavator, true);
+    const push = (degrees: number) => {
+      const kin = new Kinematics(mech, { lifted: false });
+      kin.scrub = loaded.scrub;
+      const body = kin.standingBody(0);
+      const tread = mech.treads[kin.contactTreads[0]];
+      const forward = new Vector3(0, 1, 0).cross(tread.axis.clone().transformDirection(kin.poses[tread.body])).normalize();
+      // Grabbed ahead of its middle, where a push to the side can turn it.
+      const at = new Vector3().setFromMatrixPosition(parts[mech.bodies[body].parts[0]].matrix).addScaledVector(forward, 100).applyMatrix4(kin.poses[body].clone().invert());
+      const grab = () => at.clone().applyMatrix4(kin.poses[body]);
+      const from = [grab(), kin.poses[body].clone()] as const;
+      const target = grab().addScaledVector(forward.clone().applyAxisAngle(new Vector3(0, 1, 0), (degrees * Math.PI) / 180), 60);
+      expect(rollsStraight(kin, body, grab(), forward)).toBe(true);
+      kin.holdWhatTheDragDoesntNeed(body, () => rollsStraight(kin, body, grab(), forward));
+      for (let n = 0; n < 60; n++) {
+        const step = freePushStep(kin, body, grab(), kin.freeMotions(), target.clone().sub(grab()), (v) => v, [], 'try', undefined, true);
+        if (!step) break;
+        kin.advance(step.motion, 1);
+      }
+      const turned = kin.poses[body].clone().multiply(from[1].invert()).elements;
+      return { along: grab().sub(from[0]).dot(forward), turned: Math.abs((Math.atan2(turned[8], turned[0]) * 180) / Math.PI) };
+    };
+    const straight = push(0);
+    expect(straight.along).toBeGreaterThan(58);
+    expect(straight.turned).toBeLessThan(0.01);
+    expect(push(85).turned).toBeGreaterThan(1);
+  }, 120_000);
 });
 
 describe('a model rolled by a wheel keeps its gear selector', () => {

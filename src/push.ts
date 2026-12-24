@@ -52,13 +52,25 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
 const ROLLS_ALONG = 0.99;
 const TIP_LENGTH = 20;
 export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: Vector3): boolean {
+  return goesForward(kin, body, g, forward, 0);
+}
+
+// Whether it can roll so without turning about the upright: each radian of that counts as TURN_LENGTH LDU.
+// The 42100's two tracks run free of each other, so with one held it still rolls along by the point
+// grabbed, but in a curve; and with neither held a push took some of each and turned it by 31 degrees.
+const TURN_LENGTH = 200;
+export function rollsStraight(kin: Kinematics, body: number, g: Vector3, forward: Vector3): boolean {
+  return goesForward(kin, body, g, forward, TURN_LENGTH);
+}
+
+function goesForward(kin: Kinematics, body: number, g: Vector3, forward: Vector3, turnLength: number): boolean {
   const basis: number[][] = [];
   for (const m of kin.freeMotions()) {
     const s = kin.pointVelocity(m, body, g);
-    const v = [s.x, s.y, s.z, TIP_LENGTH * m[6 * body], TIP_LENGTH * m[6 * body + 2]];
+    const v = [s.x, s.y, s.z, TIP_LENGTH * m[6 * body], TIP_LENGTH * m[6 * body + 2], turnLength * m[6 * body + 1]];
     for (const b of basis) {
       const d = v.reduce((sum, x, i) => sum + x * b[i], 0);
-      for (let i = 0; i < 5; i++) v[i] -= d * b[i];
+      for (let i = 0; i < 6; i++) v[i] -= d * b[i];
     }
     const length = Math.hypot(...v);
     if (length > 1e-6) basis.push(v.map((x) => x / length));
