@@ -12,9 +12,10 @@
 //       Compares the record that the branch stores for each set with the one just made, in the folder,
 //       and prints as Markdown where they differ and what changed since the record was made (see
 //       changedSince): first the sets named, which the branch changes, then by themselves all others
-//       in the folder. In the sets named, what got worse is listed by the ratchet's rules (see worseIn in
-//       ratchet.ts), so that a branch can't lose unseen what an earlier one mended and preview doesn't
-//       have yet. (The others' records are preview's own: the ratchet itself holds the new ones against those.)
+//       in the folder. For the sets named it also lists, by the ratchet's rules (see worseIn in
+//       ratchet.ts), what got worse since the branch was cut (see cutOf): what an earlier branch mended
+//       and preview doesn't have yet can't be lost unseen, not even by a branch that stores the loss.
+//       (The others' records are preview's own: the ratchet itself holds the new ones against those.)
 //       Fails if a function's result differs, if one got worse, or if no record was made of a set named.
 //   npx tsx scripts/branch-check.ts compare <commit> [file]
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
@@ -270,12 +271,53 @@ function printChanged(commit: string) {
   console.log(changedSets(paths, sets).join(' '));
 }
 
+// Where a branch was cut, which git does not keep: the nearest commit that another branch has too. `mine` are the branch's own commits since it left preview, the last one first, and
+// `others` the same of each other branch; both by first parents, so that a gate that merged this branch
+// doesn't count as sharing it. A branch that has even the last commit was cut from this one, and is left out.
+// (Where another branch was cut from an earlier commit of this one, that commit is found: what was lost
+// before it stood in the run of that commit.)
+export function cutOf(mine: string[], others: Map<string, Set<string>>): { commit: string; branches: string[] } | null {
+  const elsewhere = [...others].filter(([, commits]) => !commits.has(mine[0]));
+  for (const commit of mine) {
+    const branches = elsewhere.filter(([, commits]) => commits.has(commit)).map(([name]) => name);
+    if (branches.length) return { commit, branches };
+  }
+  return null;
+}
+
+// What got worse in these sets, by the records just made, since the branch was cut from another.
+function printSinceCut(folder: string, sets: string[]) {
+  const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\n').filter(Boolean);
+  const own = `origin/${git('rev-parse', '--abbrev-ref', 'HEAD')[0]}`;
+  const [left] = git('merge-base', 'HEAD', 'origin/preview');
+  const since = (branch: string) => git('rev-list', '--first-parent', branch, `^${left}`);
+  const others = new Map<string, Set<string>>();
+  for (const name of git('for-each-ref', '--format=%(refname:lstrip=2)', 'refs/remotes/origin')) {
+    if (name !== own && name !== 'origin/HEAD' && name !== 'origin/preview') others.set(name.replace('origin/', ''), new Set(since(name)));
+  }
+  const cut = cutOf(since('HEAD'), others);
+  if (!cut) {
+    console.log('\nThe branch was cut from preview itself: what it lost stands below, against preview.');
+    return;
+  }
+  const worse = sets.filter((set) => existsSync(join(folder, `${set}.json`))).flatMap((set) => {
+    // A set that the branch itself brought in has no record there.
+    if (!git('ls-tree', '--name-only', cut.commit, `${SETS_DIR}/${set}.json`).length) return [];
+    const was: SetFile = JSON.parse(execFileSync('git', ['show', `${cut.commit}:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
+    return worseIn(was, JSON.parse(readFileSync(join(folder, `${set}.json`), 'utf-8'))).worse;
+  });
+  const more = cut.branches.length > 3 ? ` and ${cut.branches.length - 3} more` : '';
+  console.log(`\n#### Worse than where the branch was cut: ${worse.length}\n\nCut at ${cut.commit.slice(0, 9)}, which it shares with ${cut.branches.slice(0, 3).join(', ')}${more}.`);
+  if (!worse.length) return;
+  console.log(`\n${worse.map((line) => `- ${line}`).join('\n')}`);
+  process.exitCode = 1;
+}
+
 // The records the branch stores for these sets held against those just made, in the folder.
 function heldAgainst(folder: string, sets: string[]) {
   const missing: string[] = [];
   const results: string[] = [];
   const details: Detail[] = [];
-  const worse: string[] = [];
   let functions = 0;
   for (const set of sets) {
     const file = join(folder, `${set}.json`);
@@ -283,38 +325,37 @@ function heldAgainst(folder: string, sets: string[]) {
       missing.push(set);
       continue;
     }
-    const madeFile: SetFile = JSON.parse(readFileSync(file, 'utf-8'));
-    const storedFile: SetFile = JSON.parse(execFileSync('git', ['show', `HEAD:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
-    worse.push(...worseIn(storedFile, madeFile).worse);
-    const [made, stored]: Generated[] = [madeFile.generated ?? {}, storedFile.generated ?? {}];
+    const recordIn = (text: string): Generated => JSON.parse(text).generated ?? {};
+    const made = recordIn(readFileSync(file, 'utf-8'));
+    const stored = recordIn(execFileSync('git', ['show', `HEAD:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
     const [was, is] = [stored.functions ?? [], made.functions ?? []];
     functions += Math.max(is.length, was.length);
     const found = againstStored(set, was, is, changedSince(stored, made));
     results.push(...found.results);
     details.push(...found.details);
   }
-  return { missing, results, details, worse, functions };
+  return { missing, results, details, functions };
 }
 
 function printStored(folder: string, sets: string[]) {
   const others = setFiles().map((file) => file.replace('.json', '')).filter((set) => !sets.includes(set) && existsSync(join(folder, `${set}.json`)));
-  const print = ({ missing, results, details, worse, functions }: ReturnType<typeof heldAgainst>, otherResult: string) => {
+  const print = ({ missing, results, details, functions }: ReturnType<typeof heldAgainst>, otherResult: string) => {
     console.log(`Of their ${functions} functions, found as the branch stores them: ${functions - results.length - details.length}; with the same result and other details: ${details.length}; with another result: ${results.length}.`);
     if (missing.length) console.log(`\n**No record came back for ${missing.join(', ')}.**`);
     if (results.length) console.log(`\n**${otherResult}**\n\n| Set | Function | Stored | Found | ${SINCE} |\n| --- | --- | --- | --- | --- |\n${results.join('\n')}`);
-    if (worse.length) console.log(`\n**Worse than the stored record: ${worse.length}**\n\n${worse.map((line) => `- ${line}`).join('\n')}`);
     if (details.length) console.log(`\nStored with the same result and other details:\n\n${detailTable(details, MOST_DETAILS)}`);
-    if (missing.length || results.length || worse.length) process.exitCode = 1;
+    if (missing.length || results.length) process.exitCode = 1;
   };
   if (!sets.length) console.log('The branch changes nothing of any one set.');
   else {
     console.log(`${sets.length} ${sets.length === 1 ? 'set was' : 'sets were'} checked because the branch itself changes something of ${sets.length === 1 ? 'it' : 'them'}: ${sets.join(', ')}.`);
     print(heldAgainst(folder, sets), 'The branch stores another result than the check finds:');
+    printSinceCut(folder, sets);
   }
   if (!others.length) return;
   console.log(`\n#### Records the branch does not change\n\nSets of which the branch changes no file: ${others.length}. Their records are those of the commit where it left preview.`);
   const found = heldAgainst(folder, others);
-  print({ ...found, worse: [] }, 'The stored record has another result than the check finds:');
+  print(found, 'The stored record has another result than the check finds:');
   if (found.results.length || found.details.length) console.log("\nThese records no longer say what the check finds. This table can't tell whether this branch moved the figures or an earlier merge did: for that, check the set at the commit where the branch left preview.");
 }
 
