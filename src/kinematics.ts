@@ -1600,10 +1600,11 @@ export class Kinematics {
 
   // Each body's pose with its model's settling (see settleFooting) taken back: where it would be
   // had its model stood as built, moved as it has since. A model worked out afresh is read from
-  // these (the check, after a function's first steps shift a ring): the reading takes a string's
-  // path where the model file draws it, so the parts must stand as they were drawn. Read from
-  // where they stood settled, the 9396 Helicopter, tipped 3.52 degrees onto its nose wheels, lost
-  // its winch's string, and the hook hung fixed.
+  // these (the check, after a function's first steps shift a ring), so that it stands as the model
+  // file draws it. While the check still took a string's path where the file draws it (until
+  // load-model.ts's read moved the paths too, December 2026), read from where they stood settled, the
+  // 9396 Helicopter, tipped 3.52 degrees onto its nose wheels, lost its winch's string, and the hook
+  // hung fixed.
   unsettledPoses(): Matrix4[] {
     const undo = new Map<number, Matrix4>();
     return this.poses.map((pose, b) => {

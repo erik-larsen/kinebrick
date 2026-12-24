@@ -15,6 +15,7 @@ import { partShapes } from './part-shapes.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
 import type { Mechanism } from '../src/mechanism.ts';
+import { movePaths } from '../src/inference/loops.ts';
 import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { freedKey, type KeptPress, pinsKey } from '../src/pinsKey.ts';
@@ -48,7 +49,22 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     kin.scrub = (modelSettings(text).scrub ?? DEFAULT_SCRUB * 100) / 100;
     return { parts: placed, mech, kin };
   };
-  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) =>
+  // What a path runs round (a hose's ends, a rope's pulleys, a band's wheels) takes the path with it
+  // before the mechanism is read again, as in the viewer (see movePaths): each of its points goes as
+  // the part nearest it as built has gone since.
+  const allPaths = [...new Set([...paths, ...parts.flatMap((p) => (p.path ? [p.path] : []))])];
+  const movedPaths = (placed: PlacedPart[]) => {
+    const moved = allPaths.map((path) => ({ ...path, points: path.points.map((q) => ({ ...q, center: q.center.clone(), axis: q.axis.clone() })) }));
+    movePaths(moved, parts, parts.map((_, i) => i), parts.map((p, i) => placed[i].matrix.clone().multiply(p.matrix.clone().invert())));
+    return moved;
+  };
+  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) => {
+    if (placed === parts || !allPaths.length) return readAt(placed, paths, freed, slid);
+    const moved = movedPaths(placed);
+    const at = placed.map((p, i) => (p.path ? { ...p, path: moved[allPaths.indexOf(parts[i].path!)] } : p));
+    return readAt(at, moved.slice(0, paths.length), freed, slid);
+  };
+  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>) =>
     withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
