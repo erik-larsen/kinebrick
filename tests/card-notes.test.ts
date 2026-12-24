@@ -32,7 +32,7 @@ describe('the notes under the rows of the Mechanisms card', () => {
     const hooks = { start, pause() {}, stop() { state.running = false; }, running: () => state.running, ended: () => state.ended, paused: () => false, motorPart: () => 1, aim() {}, hover() {}, playing() {}, warnings: () => false, techHints: () => state.techHints };
     const update = mechanismsPanel(element as unknown as HTMLElement, { set: '1-1', rows, cannot: [], trial: [] }, hooks);
     const [button, , note] = [0, 1, 2].map((k) => (i: number) => element.children[0].children[i].children[k]);
-    return { state, update, play: (i: number) => button(i).onclick(), note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title, about: (i: number) => element.children[0].children[i].children[1].title };
+    return { state, update, play: (i: number) => button(i).onclick(), marked: (i: number) => button(i).textContent, note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title, about: (i: number) => element.children[0].children[i].children[1].title };
   };
 
   it("marks a row's progress and a refusal apart", () => {
@@ -54,8 +54,10 @@ describe('the notes under the rows of the Mechanisms card', () => {
     const c = card([row(1)], (_row, tell) => ((later = tell), 'Finding the pins that hold it…'));
     c.play(0);
     expect(c.note(0)[0]).toBe('note progress');
+    expect(c.marked(0)).toBe('⏸');
     later('It is held fast');
     expect(c.note(0)).toEqual(['note', 'It is held fast', false]);
+    expect(c.marked(0)).toBe('▶'); // it does not start
   });
 
   it('the next control is progress, one that cannot go on is a message', () => {
@@ -98,5 +100,14 @@ describe('the notes under the rows of the Mechanisms card', () => {
     c.state.ended = 'Stopped: two parts jam';
     c.update();
     expect(c.note(0)).toEqual(['note', 'Stopped: two parts jam', false]);
+  });
+
+  it('Reset, pressed while a row waits, lets the row go and takes its note away', () => {
+    const c = card([row(1)], () => 'Doing its first steps…');
+    c.play(0);
+    c.update();
+    expect([c.note(0)[1], c.marked(0)]).toEqual(['Doing its first steps…', '⏸']);
+    c.update(true);
+    expect([c.note(0)[2], c.marked(0)]).toEqual([true, '▶']);
   });
 });
