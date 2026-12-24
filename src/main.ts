@@ -65,7 +65,7 @@ import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
 import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
-import { RowsAt, rowParts, wentAlong } from './hint.ts';
+import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
@@ -170,7 +170,7 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                and `status` both mean `warnings`
 //   hints        Tech Hints (named Hints until 23 December 2026; an address made before then works as it did)
 //   noplayhints  Play Hints off. On, the pointer on a part, with no button pressed, shows the names of the
-//                Mechanisms card's rows it belongs to, and on a row of the card lights what the row works
+//                Mechanisms card's rows that move it, and on a row of the card lights what the row works
 //                (see hint.ts)
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
@@ -1690,7 +1690,7 @@ async function start() {
   // model can be played with (below); open, but closed where the cards go to the bottom.
   // (Only where it has a row to play: with option=paneltest, any it could play, for the panel's test.)
   const cardRows = mechanisms ? playable(mechanisms, OPTIONS.includes('paneltest')) : [];
-  const rowsAt = cardRows.length ? new RowsAt(cardRows) : null;
+  const rowsAt = cardRows.length ? new RowsAt(cardRows) : undefined;
   const mechanismsCard = cardRows.length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = (_reset?: boolean) => {}; // `reset`: a row that waits to start is let go (see mechanismsPanel)
@@ -1811,7 +1811,7 @@ async function start() {
     kin,
     appearance,
     partTitle,
-    rowsAt: rowsAt ? (part, carried) => rowsAt.names(kin, part, carried) : undefined,
+    rowsAt,
     onMoved: () => {
       showPoses();
       cardMoved();
@@ -1860,6 +1860,7 @@ async function start() {
     feel: FEEL,
     startHintHelper: () => new Worker(new URL('./hintWorker.ts', import.meta.url), { type: 'module' }),
     steeringGiven: () => steeringGiven,
+    builtAt: (part) => new Vector3().setFromMatrixPosition(partObjects[part].userData.startMatrix),
     springs: () => settings.springs,
     weight: weightAllowed,
     clicks: (part: number) => !!sliderOf(part) || sticks.some((st) => mech.bodyOf[st.part] === mech.bodyOf[part]),
@@ -2009,23 +2010,30 @@ async function start() {
     if (pins.size) freePins([...pins], interaction.motorRunning() ? rowPlaying() : -1);
   };
   // What the row now playing has moved so far, by part, since a reading of the mechanism makes the
-  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only with
-  // Tech Hints on, once a mouse or pen has been on a row: else no row ever lights.
+  // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. For the row's
+  // name at the pointer (Play Hints), and to light the row's parts (Tech Hints, once a mouse or pen has been
+  // on a row). A body counts from ROW_MOVED on, in LDU, or radians for its turn: the 42043's slip clutch
+  // shifts 2963 parts by some thousandths, which nobody sees, and turns 86.
   const ROW_LOOK_MS = 250;
+  const ROW_MOVED = 0.1;
   let rowHovered = false;
   let playingRow: PanelRow | null = null;
   let watched: { row: PanelRow; kin: Kinematics; from: Matrix4[]; next: number } | null = null;
   const rowMoved = new Map<number, Set<number>>(); // by the row's place in the list
   const watchRow = () => {
-    if (!playingRow || !rowHovered || !appearance.hints) return;
+    const lights = rowHovered && appearance.hints;
+    if (!playingRow || !(lights || appearance.playHints)) return;
     const now = performance.now();
     if (watched?.row !== playingRow || watched.kin !== kin) watched = { row: playingRow, kin, from: kin.poses.map((pose) => pose.clone()), next: now + ROW_LOOK_MS };
     if (now < watched.next) return;
     watched.next = now + ROW_LOOK_MS;
-    const moved = wentAlong(kin, bodyAt(playingRow.controls ? interaction.motorPart() : playingRow.control), watched.from, 1e-4);
+    const moved = wentAlong(kin, bodyAt(playingRow.controls ? interaction.motorPart() : playingRow.control), watched.from, ROW_MOVED);
     if (!moved.size) return;
+    const seen = partsOf(mech, moved);
+    if (appearance.playHints) rowsAt?.add(playingRow, seen);
+    if (!lights) return;
     const parts = rowMoved.get(playingRow.n) ?? rowParts(mech, playingRow);
-    for (const body of moved) for (const part of mech.bodies[body].parts) parts.add(part);
+    for (const part of seen) parts.add(part);
     rowMoved.set(playingRow.n, parts);
   };
   onFrame = (seconds) => {

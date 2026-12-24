@@ -3,10 +3,11 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Appearance } from '../src/appearance.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
+import { RowsAt } from '../src/hint.ts';
 import { Kinematics } from '../src/kinematics.ts';
 
 // The label at the pointer, on a page of stand-ins (Erik's words of 23 December 2026): a part's own number, name,
-// role and body only with Tech Hints on; with Play Hints on, the names of the card's rows it belongs to, and no
+// role and body only with Tech Hints on; with Play Hints on, the names of the card's rows that move it, and no
 // part changing its look; the pointer's own look the same whatever is ticked.
 const page = globalThis as any;
 const was = { document: page.document, window: page.window };
@@ -22,7 +23,7 @@ const element = () => {
   return { listeners, addEventListener: (type: string, f: Listener) => listeners.set(type, [...(listeners.get(type) ?? []), f]), style: {} as any, textContent: '', offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) };
 };
 
-function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: number, carried: Set<number> | null) => string[]) {
+function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: number) => string[]) {
   const elements = new Map<string, ReturnType<typeof element>>();
   const byId = (id: string) => elements.get(id) ?? (elements.set(id, element()), elements.get(id)!);
   page.document = { getElementById: byId };
@@ -49,7 +50,7 @@ function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: nu
   const s: InteractionSetup = {
     renderer: { domElement: canvas } as any, camera, controls: { addEventListener: nothing } as any, ldrawSpace, model,
     partNames: parts.map((p) => p.name), mech, kin: new Kinematics(mech), appearance,
-    partTitle: async () => 'its title', rowsAt: rows,
+    partTitle: async () => 'its title', rowsAt: Object.assign(new RowsAt([]), { names: (_: Kinematics, part: number) => rows(part) }),
     onMoved: nothing, onFreezeChanged: nothing, onMotorChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
     allowScrub: () => null, scrubLimit: 0, blockedBy: () => null, slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
     pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
