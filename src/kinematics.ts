@@ -4194,6 +4194,9 @@ export class Kinematics {
     for (const worm of worms) {
       const train = [...this.gearedTo(worm, true)]; // the nearest first
       const mount = this.parentLink(worm)?.parent;
+      // Only a mount that can move swings round its drive. A worm that turns in the frame stays held: the 42131's
+      // ladder worm, let go, had the gear on the turning shaft held in its place, and the ladder moved as the blade rose.
+      if (mount === undefined || this.parentJoint[mount] < 0) continue;
       const elsewhere = train.filter((b) => !inputs.has(b) && this.parentJoint[b] >= 0 && this.parentLink(b)!.parent !== mount);
       if (!elsewhere.length) continue;
       held.delete(worm);
