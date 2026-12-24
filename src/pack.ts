@@ -47,7 +47,7 @@ export function references(text: string): string[] {
 
 // The name three.js's LDraw loader looks a file up by: it files subparts ("s/...") under
 // "parts/s/..." and high-resolution primitives ("48/...") under "p/48/...".
-function packedName(name: string): string {
+export function packedName(name: string): string {
   if (name.startsWith('s/')) return 'parts/' + name;
   if (name.startsWith('48/')) return 'p/' + name;
   return name;
