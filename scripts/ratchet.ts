@@ -37,6 +37,7 @@ export interface Checked {
   found?: Checked;
   back?: [number, number][][]; // there and back was measured: for each control, each way, the furthest a part is left (LDU, degrees)
   ownBack?: ([number, number] | null)[][]; // where a way back went through the poses its drag kept: how far out the solver's own way back ends
+  homeOpen?: (number | null)[][]; // for each control, each way: how much further open the loops stood as its springs, let go, came home (LDU)
   wrong?: string[];
 }
 
@@ -48,6 +49,11 @@ const notBack = (c: Checked) => (c.back ?? []).flat().filter(away).length;
 // The same by the solver's own way back: a way that came home through kept poses counts by what the solver finds
 // without them. In a record made before that was measured, every way back was the solver's own.
 export const notBackOwn = (c: Checked) => (c.back ?? []).flatMap((ways, k) => ways.map((w, i) => c.ownBack?.[k]?.[i] ?? w)).filter(away).length;
+// How far open, in LDU, the loops may stand as springs come home: what the solver itself allows between two kept
+// poses (BLEND_GAP in kinematics.ts).
+const HOME_OPEN = 0.05;
+// How many ways' springs tore the model on their way home.
+export const tornHome = (c: Checked) => (c.homeOpen ?? []).flat().filter((x) => x !== null && x > HOME_OPEN).length;
 // A function that comes home only through kept poses.
 export const homeByKeptPoses = (c: Checked) => !!c.ownBack && notBack(c) === 0 && notBackOwn(c) > 0;
 
@@ -115,6 +121,7 @@ function main(ref: string) {
       if ((c.wrong?.length ?? 0) > (b.wrong?.length ?? 0)) lines.push(`${c.wrong!.length} parts by the wrong amount, had ${b.wrong?.length ?? 0}`);
       if (notBack(c) > notBack(b)) lines.push(`${notBack(c)} ways not back, had ${notBack(b)}`);
       else if (notBackOwn(c) > notBackOwn(b)) lines.push(`${notBackOwn(c)} ways not back by the solver's own way, had ${notBackOwn(b)}`);
+      if (b.homeOpen && c.homeOpen && tornHome(c) > tornHome(b)) lines.push(`${tornHome(c)} ways whose loops open as the springs go home, had ${tornHome(b)}`);
       if (lines.length) worse.push(`${what}: ${lines.join('; ')}`);
       else if (RANK[c.result] < RANK[b.result] || (c.wrong?.length ?? 0) < (b.wrong?.length ?? 0) || notBack(c) < notBack(b) || notBackOwn(c) < notBackOwn(b)) better++;
     });

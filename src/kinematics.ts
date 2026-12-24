@@ -6535,35 +6535,39 @@ export class Kinematics {
   // How far springs have come home through kept poses so far, in LDU (see springsBackOnTrail).
   springsHomeKept = 0;
 
-  // The drag just worked is let go and its springs settle, at most `steps` steps of a thirtieth of a second. Where
-  // they go home through the poses the drag kept: how far out they are left, and how far by the solver's own way
-  // alone, in LDU. Null where they don't use them, told by the first step: any other leaves the trail's end. All is
-  // put back as it stood. The check keeps the two beside each other.
-  springsHomeBothWays(steps: number, allowed?: () => boolean): [number, number] | null {
-    if (!this.trail || this.trail.poses.length < 2 || !this.springTargets(1 / 30).length) return null;
+  // The drag just worked is let go and its springs settle, at most `steps` steps of a thirtieth of a second, as the
+  // viewer has them: how far out they are left (`left`), and how much further open than the drag left them any step
+  // on the way had the loops (`opened`), in LDU. Where they went home through the poses the drag kept, `own` is how
+  // far out the solver's own way alone leaves them; else null. Null where no spring is out. All is put back as it
+  // stood. The check keeps them beside each other: springs at rest say nothing of a model torn on the way.
+  springsHomeAsLetGo(steps: number, allowed?: () => boolean): { left: number; opened: number; own: number | null } | null {
+    if (!this.springTargets(1 / 30).length) return null;
     const there = this.snapshot();
     const carried = this.carriedOver();
     const { drag } = this;
     const steering = new Map(this.steeringHome);
+    const open = this.loopOpening().most;
+    const byPoses = this.springsHomeKept;
     this.letGoAfterDrag();
     const home = new Map(this.steeringHome);
     const settle = () => {
-      for (let n = 0; n < steps && this.springTargets(1 / 30).length && this.settleStep(1 / 30, allowed) > 0; n++) if (this.keepsPoses && !this.trail?.homing && n === 0) return null;
-      return this.springsOut();
+      let opened = 0;
+      for (let n = 0; n < steps && this.springTargets(1 / 30).length && this.settleStep(1 / 30, allowed) > 0; n++) opened = Math.max(opened, this.loopOpening().most - open);
+      return { left: this.springsOut(), opened };
     };
     const again = () => {
       this.restore(there);
       this.carryOver(carried);
     };
     try {
-      const kept = settle();
-      if (kept === null || !this.trail?.homing) return null;
+      const went = settle();
+      if (this.springsHomeKept === byPoses) return { ...went, own: null };
       again();
       this.steeringHome = home;
       this.drag = new Drag();
       this.syncHeldColumns();
       this.keepsPoses = false;
-      return [kept, settle()!];
+      return { ...went, own: settle().left };
     } finally {
       this.keepsPoses = true;
       again();

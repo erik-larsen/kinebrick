@@ -46,8 +46,9 @@ it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts'))("the check tells
   const out = kin.springsOut();
   const { drag } = kin;
   const before = JSON.stringify(kin.poses);
-  const [kept, own] = kin.springsHomeBothWays(300, () => kin.atLimit() === null)!;
-  expect(kept).toBeLessThan(0.011);
+  const { left, opened, own } = kin.springsHomeAsLetGo(300, () => kin.atLimit() === null)!;
+  expect(left).toBeLessThan(0.011);
+  expect(opened).toBeLessThan(0.05);
   expect(own).toBeGreaterThan(5);
   expect([JSON.stringify(kin.poses) === before, kin.springsOut(), kin.drag === drag, kin.keepsPoses]).toEqual([true, out, true, true]);
 }, 120_000);
