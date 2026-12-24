@@ -46,8 +46,9 @@ it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts'))("the check tells
   const out = kin.springsOut();
   const { drag } = kin;
   const before = JSON.stringify(kin.poses);
-  const [kept, own] = kin.springsHomeBothWays(300, () => kin.atLimit() === null)!;
-  expect(kept).toBeLessThan(0.011);
+  const { left, opened, own } = kin.springsHomeAsLetGo(300, () => kin.atLimit() === null)!;
+  expect(left).toBeLessThan(0.011);
+  expect(opened).toBeLessThan(0.05);
   expect(own).toBeGreaterThan(5);
   expect([JSON.stringify(kin.poses) === before, kin.springsOut(), kin.drag === drag, kin.keepsPoses]).toEqual([true, out, true, true]);
 }, 120_000);
@@ -68,4 +69,25 @@ it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle ar
   for (let i = 0; i < 120 && kin.settleStep(1 / 30, () => kin.atLimit() === null) > 0; i++);
   expect(kin.springsOut()).toBeLessThan(0.011);
   expect(kin.standsOnItsTyres(0.05)).toBe(true);
+}, 120_000);
+
+// Part of the way between two kept poses, what a gear or a crank turned far doesn't go straight from one to the
+// other: the loops stood 9 LDU open on the 42124's way home and 0.49 at its end, and the 8865's steering stayed 17
+// degrees off. And where the springs' own way stops after a step (p983 dragged back), the kept poses go on from there.
+const buggy = 'omr/42124-1 Off-Road Buggy.mpd';
+const testCar = 'models/8865-Test Car.mpd';
+it.skipIf(!existsSync(buggy) || !existsSync(testCar) || !existsSync('ldraw/parts')).each([
+  [buggy, 983, 1],
+  [buggy, 983, -1],
+  [testCar, 912, 1],
+])('%s: the arm p%d dragged %d comes all the way home with its loops closed', async (file, part, way) => {
+  const { mech, kin: loaded } = await loadModel(file, true);
+  const kin = new Kinematics(mech, { lifted: false });
+  kin.scrub = loaded.scrub;
+  const start = [...kin.jointAngles];
+  drag(kin, mech.bodyOf[part], way * 0.02, 10);
+  expect(kin.springsOut()).toBeGreaterThan(0.1);
+  for (let i = 0; i < 120 && kin.settleStep(1 / 30, () => kin.atLimit() === null) > 0; i++) expect(kin.loopOpening().most).toBeLessThan(0.05);
+  expect(kin.springsOut()).toBeLessThan(0.011);
+  expect(Math.max(...kin.jointAngles.map((x, j) => Math.abs(x - start[j])))).toBeLessThan(0.001);
 }, 120_000);

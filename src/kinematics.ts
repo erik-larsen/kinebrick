@@ -290,6 +290,9 @@ const QUIET_AGAIN = 8;
 const TRAIL_MOST = 1000;
 const TRAIL_REST = 1e-6; // radians
 const PLAY = 0.1;
+// How far open part of the way between two kept poses may leave a loop, in LDU (see springsBackOnTrail): half of
+// what a pin has.
+const BLEND_GAP = 0.05;
 // How far a spring's return may open the loops, in LDU for each LDU the spring slides (see
 // Kinematics.returnOnPlay; the orchestrator's ruling of 2026-12-21). It stands in a gap of the 187 set
 // files, every sliding spring moved 3 LDU and let home: where only the drawing's hair is in the way the
@@ -6449,6 +6452,8 @@ export class Kinematics {
     // the springs can't move with it held.
     const steering = [...this.steeringBodies()].filter((b) => !this.frozen.has(b) && !this.drag.held.has(b) && this.parentJoint[b] >= 0);
     for (const b of steering) this.drag.held.add(b);
+    const { trail } = this;
+    const fromTrail = trail && (this.atTrailEnd(this.snapshot()) || this.settledFromTrail());
     let went: boolean;
     try {
       went = this.targetStep(targets, allowed);
@@ -6489,7 +6494,9 @@ export class Kinematics {
       }
     }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
-    return went ? moved() : this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+    if (!went) return this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+    if (fromTrail && this.trail === trail) this.trail.settled = this.snapshot();
+    return moved();
   }
 
   // How far the springs stand from rest, the most of any one, in LDU.
@@ -6508,7 +6515,10 @@ export class Kinematics {
   // went, in LDU, 0 where there's no such way.
   private springsBackOnTrail(dt: number, allowed?: () => boolean): number {
     const trail = this.keepsPoses ? this.trail : null;
-    if (!trail || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
+    if (!trail || trail.poses.length < 2) return 0;
+    const here = this.snapshot();
+    const onTrail = this.atTrailEnd(here);
+    if (!onTrail && !this.settledFromTrail()) return 0;
     const from = this.stepState();
     const out = this.springsOut();
     const aim = out * Math.exp(-dt / Math.max(...Object.values(SPRING_CLASSES).map((c) => c.tau)));
@@ -6524,6 +6534,16 @@ export class Kinematics {
       return 0;
     }
     let now = out;
+    // A few steps of their own way from the trail's end, and stopped there: on from the last pose that has them
+    // nearer than they stand (the 42124 Off-Road Buggy's p983 dragged back: 0.69 LDU out, 0.39 where it stopped).
+    if (!onTrail) {
+      while (poses.length - 1 > nearest && outs[poses.length - 1] >= now) poses.pop();
+      now = outs[poses.length - 1];
+      if (now >= out) {
+        this.restoreStepState(from);
+        return 0;
+      }
+    }
     while (poses.length - 1 > nearest && now > aim) {
       const last = poses.pop()!;
       const next = outs[poses.length - 1];
@@ -6536,11 +6556,24 @@ export class Kinematics {
         const before = poses.at(-1)!;
         const part = (aim - next) / (now - next);
         this.restore(between(before.state, last.state, part));
-        poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
         now = this.springsOut();
+        // Not where that opens the loops: what turned far between the two, by a gear or a crank, doesn't go straight
+        // from one to the other. The 42124 Off-Road Buggy's loops stood up to 9 LDU open on the way home of its p983,
+        // and 0.49 for good, as the springs were at rest there. The pose itself then.
+        if (this.loopOpening().most > BLEND_GAP) {
+          now = next;
+          break;
+        }
+        poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
         break;
       }
       now = next;
+    }
+    // The springs all but home: the rest of the way too, as nothing moves once they are at rest, and what the drag
+    // turned besides would stay where it is (the 8865 Test Car's steering, 17 degrees off).
+    if (now - outs[nearest] <= SPRING_REST) {
+      poses.length = Math.min(poses.length, nearest + 1);
+      now = outs[nearest];
     }
     this.restore(poses.at(-1)!.state);
     // A slide's end doesn't stop it: the drag went through here, and part of the way between two poses that stand
@@ -6565,35 +6598,39 @@ export class Kinematics {
   // How far springs have come home through kept poses so far, in LDU (see springsBackOnTrail).
   springsHomeKept = 0;
 
-  // The drag just worked is let go and its springs settle, at most `steps` steps of a thirtieth of a second. Where
-  // they go home through the poses the drag kept: how far out they are left, and how far by the solver's own way
-  // alone, in LDU. Null where they don't use them, told by the first step: any other leaves the trail's end. All is
-  // put back as it stood. The check keeps the two beside each other.
-  springsHomeBothWays(steps: number, allowed?: () => boolean): [number, number] | null {
-    if (!this.trail || this.trail.poses.length < 2 || !this.springTargets(1 / 30).length) return null;
+  // The drag just worked is let go and its springs settle, at most `steps` steps of a thirtieth of a second, as the
+  // viewer has them: how far out they are left (`left`), and how much further open than the drag left them any step
+  // on the way had the loops (`opened`), in LDU. Where they went home through the poses the drag kept, `own` is how
+  // far out the solver's own way alone leaves them; else null. Null where no spring is out. All is put back as it
+  // stood. The check keeps them beside each other: springs at rest say nothing of a model torn on the way.
+  springsHomeAsLetGo(steps: number, allowed?: () => boolean): { left: number; opened: number; own: number | null } | null {
+    if (!this.springTargets(1 / 30).length) return null;
     const there = this.snapshot();
     const carried = this.carriedOver();
     const { drag } = this;
     const steering = new Map(this.steeringHome);
+    const open = this.loopOpening().most;
+    const byPoses = this.springsHomeKept;
     this.letGoAfterDrag();
     const home = new Map(this.steeringHome);
     const settle = () => {
-      for (let n = 0; n < steps && this.springTargets(1 / 30).length && this.settleStep(1 / 30, allowed) > 0; n++) if (this.keepsPoses && !this.trail?.homing && n === 0) return null;
-      return this.springsOut();
+      let opened = 0;
+      for (let n = 0; n < steps && this.springTargets(1 / 30).length && this.settleStep(1 / 30, allowed) > 0; n++) opened = Math.max(opened, this.loopOpening().most - open);
+      return { left: this.springsOut(), opened };
     };
     const again = () => {
       this.restore(there);
       this.carryOver(carried);
     };
     try {
-      const kept = settle();
-      if (kept === null || !this.trail?.homing) return null;
+      const went = settle();
+      if (this.springsHomeKept === byPoses) return { ...went, own: null };
       again();
       this.steeringHome = home;
       this.drag = new Drag();
       this.syncHeldColumns();
       this.keepsPoses = false;
-      return [kept, settle()!];
+      return { ...went, own: settle().left };
     } finally {
       this.keepsPoses = true;
       again();
@@ -6881,7 +6918,7 @@ export class Kinematics {
   // turn's end is kept, and once one went on play (`onPlay`), a turn the other way of the same joint, everything still
   // where the last one left it, goes back through them, part of a turn between two of them. `at`: how far
   // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
-  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; homing?: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
+  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; homing?: boolean; settled?: KinematicsState; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
   // Whether a turn back goes through the kept poses (off only while the check measures the solver's own way back),
   // and how far turns have gone back through them so far, in radians.
@@ -6908,8 +6945,16 @@ export class Kinematics {
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
 
+  // Whether everything stands where the springs, on their own way from the trail's end, last brought it.
+  private settledFromTrail(): boolean {
+    return this.standsAt(this.trail?.settled, this.snapshot());
+  }
+
   private atTrailEnd(now: KinematicsState): boolean {
-    const end = this.trail?.poses.at(-1)?.state;
+    return this.standsAt(this.trail?.poses.at(-1)?.state, now);
+  }
+
+  private standsAt(end: KinematicsState | undefined, now: KinematicsState): boolean {
     if (!end) return false;
     const same = (a: number[], b: number[]) => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]) < 1e-12);
     return (
@@ -6925,13 +6970,27 @@ export class Kinematics {
     const from = this.stepState();
     const poses = trail.poses.slice();
     const start = poses.at(-1)!.at;
-    const to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
+    let to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
     let last = poses.pop()!;
     while (poses.length > 1 && trail.way * (poses.at(-1)!.at - to) >= 0) last = poses.pop()!;
     const before = poses.at(-1)!;
-    const part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
-    const state = part === 1 ? last.state : part === 0 ? before.state : between(before.state, last.state, part);
-    this.restore(state);
+    let part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
+    if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
+    else {
+      const open = Math.max(...[last, before].map(({ state }) => (this.restore(state), this.loopOpening().most)));
+      this.restore(between(before.state, last.state, part));
+      // Part of the way between two poses the loops may stand open (see springsBackOnTrail): closed again as after
+      // any step, with the control where it was asked. The 8865 Test Car's arm p37, turned back, had them 1.8 LDU
+      // open. Where they don't close, or closed stand where they may not (the 42037 Formula Off-Roader's p0, a hair
+      // past a slide's end), the pose before, a step's length further back at most.
+      if (this.loopOpening().most > open + BLEND_GAP) {
+        this.closeLoops(joint);
+        if (this.loopOpening().most > open + BLEND_GAP || (allowed && !allowed())) {
+          this.restore(before.state);
+          [part, to] = [0, before.at];
+        }
+      }
+    }
     if (allowed && !allowed()) {
       this.restoreStepState(from);
       this.trail = null;
