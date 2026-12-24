@@ -573,7 +573,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-axle) | front-drive-shaft-joint-tilt-axle | moves `4519.dat` to 20 43.486 79.848, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8110-1](#8110-1-front-steering-rack-left-leg) | front-steering-rack-left-leg | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-16 |
 | [8110-1](#8110-1-front-left-steering-universal-joint) | front-left-steering-universal-joint | adds 3 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-15 |
-| [8110-1](#8110-1-winch-rope-through-the-hook) | winch-rope-through-the-hook | moves `0 1] [prevCPDist=2] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8110 - ropeLQ-1.ldr`) to -0.425376 85.128068 5, turned | Proposed, not applied until signed off |
+| [8110-1](#8110-1-winch-rope-through-the-hook) | winch-rope-through-the-hook | moves `0 1] [prevCPDist=2] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8110 - ropeLQ-1.ldr`) to -0.425376 85.128068 5, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
@@ -2395,9 +2395,9 @@ Added to the main model:
 
 ### 8110-1: winch-rope-through-the-hook
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
-The winch's rope ends at nothing in the file. Its path runs from the reel p4030 32012 through the top hole of the block p4005 42003 and down to a knot at y -5, and its last point turns back up to y -19, the knot's loose end. The hook p4038 30395 stands below it, its ball from y 0 to 16, 5 LDU under the knot, so it is on nothing and the reading has it loose. Step 16 of the winch in book 5 (omr/instructions/8110-1-4.pdf, page 34) ties the hook to the string: the string goes through the ball, with the knot above it. Step 11 (page 33) winds the string on the reel. The path's last point is moved into the ball, to 10 5 612, straight below the knot, and faces down. Nothing else of the rope changes.
+The winch's rope ends at nothing in the file. Its path runs from the reel p4030 32012 through the top hole of the block p4005 42003 and down to a knot at y -5, and its last point turns back up to y -19, the knot's loose end. The hook p4038 30395 stands below it, its ball from y 0 to 16, 5 LDU under the knot, so it is on nothing and the reading has it loose. Step 16 of the winch (omr/instructions/8110-1-4.pdf, page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=34) ties the hook to the string: the string goes through the ball, with the knot above it. Step 11 (page 33) winds the string on the reel. The path's last point is moved into the ball, to 10 5 612, straight below the knot, and faces down. Nothing else of the rope changes.
 
 In `8110 - ropeLQ-1.ldr`, the line
 
