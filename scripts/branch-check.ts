@@ -12,7 +12,9 @@
 //       Compares the record that the branch stores for each set with the one just made, in the folder,
 //       and prints as Markdown where they differ and what changed since the record was made (see
 //       changedSince): first the sets named, which the branch changes, then by themselves all others
-//       in the folder. Fails if a function's result differs, or if no record was made of a set named.
+//       in the folder. What got worse is named by the ratchet's rules (see worseIn in ratchet.ts), so
+//       that a branch can't lose unseen what an earlier one mended and preview doesn't have yet.
+//       Fails if a function's result differs, if one got worse, or if no record was made of a set named.
 //   npx tsx scripts/branch-check.ts compare <commit> [file]
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
 //       Markdown, how many are the same to the last digit, each one whose result differs, and each
@@ -28,6 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { keptFileName } from '../src/collisions.ts';
 import { setOfFile } from '../src/errata.ts';
 import { joinSetOf } from '../src/joins.ts';
+import { type SetFile, worseIn } from './ratchet.ts';
 import { standsOtherwise } from './standing.ts';
 
 const SETS_DIR = 'data/sets';
@@ -271,6 +274,7 @@ function heldAgainst(folder: string, sets: string[]) {
   const missing: string[] = [];
   const results: string[] = [];
   const details: Detail[] = [];
+  const worse: string[] = [];
   let functions = 0;
   for (const set of sets) {
     const file = join(folder, `${set}.json`);
@@ -278,26 +282,28 @@ function heldAgainst(folder: string, sets: string[]) {
       missing.push(set);
       continue;
     }
-    const recordIn = (text: string): Generated => JSON.parse(text).generated ?? {};
-    const made = recordIn(readFileSync(file, 'utf-8'));
-    const stored = recordIn(execFileSync('git', ['show', `HEAD:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
+    const madeFile: SetFile = JSON.parse(readFileSync(file, 'utf-8'));
+    const storedFile: SetFile = JSON.parse(execFileSync('git', ['show', `HEAD:${SETS_DIR}/${set}.json`], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }));
+    worse.push(...worseIn(storedFile, madeFile).worse);
+    const [made, stored]: Generated[] = [madeFile.generated ?? {}, storedFile.generated ?? {}];
     const [was, is] = [stored.functions ?? [], made.functions ?? []];
     functions += Math.max(is.length, was.length);
     const found = againstStored(set, was, is, changedSince(stored, made));
     results.push(...found.results);
     details.push(...found.details);
   }
-  return { missing, results, details, functions };
+  return { missing, results, details, worse, functions };
 }
 
 function printStored(folder: string, sets: string[]) {
   const others = setFiles().map((file) => file.replace('.json', '')).filter((set) => !sets.includes(set) && existsSync(join(folder, `${set}.json`)));
-  const print = ({ missing, results, details, functions }: ReturnType<typeof heldAgainst>, otherResult: string) => {
+  const print = ({ missing, results, details, worse, functions }: ReturnType<typeof heldAgainst>, otherResult: string) => {
     console.log(`Of their ${functions} functions, found as the branch stores them: ${functions - results.length - details.length}; with the same result and other details: ${details.length}; with another result: ${results.length}.`);
     if (missing.length) console.log(`\n**No record came back for ${missing.join(', ')}.**`);
     if (results.length) console.log(`\n**${otherResult}**\n\n| Set | Function | Stored | Found | ${SINCE} |\n| --- | --- | --- | --- | --- |\n${results.join('\n')}`);
+    if (worse.length) console.log(`\n**Worse than the stored record: ${worse.length}**\n\n${worse.map((line) => `- ${line}`).join('\n')}`);
     if (details.length) console.log(`\nStored with the same result and other details:\n\n${detailTable(details, MOST_DETAILS)}`);
-    if (missing.length || results.length) process.exitCode = 1;
+    if (missing.length || results.length || worse.length) process.exitCode = 1;
   };
   if (!sets.length) console.log('The branch changes nothing of any one set.');
   else {
