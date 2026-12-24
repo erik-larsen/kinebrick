@@ -1429,8 +1429,9 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
         return hit;
       };
       let done: boolean;
+      const air = k.firstSteps.noAir();
       try {
-        done = k.firstSteps.shiftOrTurnFirst(k, part, by, target);
+        done = k.firstSteps.shiftOrTurnFirst(k, part, by, target, air);
       } finally {
         k.setup.blockedBy = blockedBy;
       }
@@ -1438,7 +1439,8 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
         const e = a.clone().invert().multiply(b).elements;
         return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
       };
-      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[turned]);
+      // A valve's lever whose air the step ran is back in the middle: no turn to measure.
+      const went = slide || target !== null || air.stood.size > 0 || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[turned]);
       const name = (p: number) => `p${p} ${k.parts[p].name}`;
       return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
     }, { part, by, target });

@@ -1031,6 +1031,7 @@ async function start() {
   // The set's pairings of hoseless ports (data/air-pairings.json, by the model's name), so that the
   // viewer drives what the check drives (decision 578).
   const airPairings = ((airPairingsJson as Record<string, AirPairing[]>)[FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL] ?? []) as AirPairing[];
+  let airByStep = false; // a first step runs the air itself (see airOfFirstSteps): the page's frames leave it
   let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
   airPlay?.set(kin);
   let sliders: Slider[] = [];
@@ -1906,7 +1907,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
+  const viewerApi = { hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, get airPlay() { return airPlay; }, airByStep: (on: boolean) => { airByStep = on; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -2029,11 +2030,11 @@ async function start() {
     rowMoved.set(playingRow.n, parts);
   };
   onFrame = (seconds) => {
-    if (airPlay && !interaction.dragBusy()) freeDrivePins();
+    if (airPlay && !airByStep && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
     // An air row paused on the Mechanisms card stops the air too, where it is (see startAir).
     const airPaused = interaction.airRow() && interaction.motorPaused();
-    if (airPlay && !interaction.dragBusy() && !airPaused && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
+    if (airPlay && !airByStep && !interaction.dragBusy() && !airPaused && airPlay.frame(kin, seconds, () => setup.blockedBy() === null) > 0) {
       interaction.motionsChanged();
       showPoses();
     }
@@ -2152,7 +2153,7 @@ async function start() {
   // `steps`: the first steps done since the model was last as loaded, for that.
   // `undone`: how many times Reset (or Play on another row) has put them back; first steps begun
   // before the latest stop there, and their row does not start.
-  const cardSet = { row: -1, lifted: false, weight: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], undone: 0, asked: -1 };
+  const cardSet = { row: -1, lifted: false, weight: false, frozen: [] as number[], prepared: new Set<number>(), steps: [] as StepDone[], air: new Map<number, firstSteps.AirStep>(), undone: 0, asked: -1 };
   // `asked`: the start the row's Play asked for (see askMotor), so its motor and not one a hand started.
   rowPlaying = () => (interaction.lastAsked() === cardSet.asked ? cardSet.row : -1);
   // The model as it stood on the ground when a row lifted it: where it cannot stand as the lifted row
@@ -2308,10 +2309,19 @@ async function start() {
       if (done.slide) {
         if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
+        // A valve's lever whose air the step ran: the cylinders back first (see airBackSteps).
+        const air = cardSet.air.get(done.control);
+        if (air?.stood.size) {
+          let stand = false;
+          const all = (function* () { stand = yield* firstSteps.airBackSteps(viewerApi, done.control, air, FIRST_STEP_SLICE); })();
+          if (!(await runInFrames(all))) return false;
+          if (!stand) return cannot();
+        }
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
         if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
+      cardSet.air.delete(done.control);
       return putBack(i + 1);
     };
     // A slide this row needs that did not come about: the row says so and does not start (it would
@@ -2360,7 +2370,9 @@ async function start() {
           if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins, row.n);
         }
-        if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE)))) return false;
+        const air = cardSet.air.get(f.control) ?? firstSteps.noAir();
+        cardSet.air.set(f.control, air);
+        if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE, air)))) return false;
       }
       nextSlide.wants(-1);
       return step(i + 1);
@@ -2417,6 +2429,7 @@ async function start() {
     cardSet.frozen = [];
     cardSet.prepared.clear();
     cardSet.steps = [];
+    cardSet.air.clear();
     stoodAt = null;
     cardSet.undone++;
   };

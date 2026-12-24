@@ -8,6 +8,7 @@
 // without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
 
 import { Matrix4, Vector3 } from 'three';
+import { AIR_RATE } from './airPlay.ts';
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { endOfSlide, letGoOwnSlides, staysWhereSlid } from './slide.ts';
@@ -202,13 +203,120 @@ export function turnToUpright(k: any, part: number): number | null {
   return Math.abs(angle - upright) > BACK_TURN ? upright : null;
 }
 
-export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
-  return runSteps(shiftOrTurnFirstSteps(k, part, by, target, Infinity));
+export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null, air?: AirStep): boolean {
+  return runSteps(shiftOrTurnFirstSteps(k, part, by, target, Infinity, air));
+}
+
+// What a first step on a valve's lever did with the air: how far the list turns the lever, and where
+// each cylinder it drove had its piston before, as seen from the cylinder.
+export type AirStep = { by: number; stood: Map<number, { piston: number; at: Vector3 }> };
+export const noAir = (): AirStep => ({ by: 0, stood: new Map() });
+
+const isAirLever = (k: any, part: number): boolean => !!k.airPlay?.levers.some((v: any) => k.mech.bodyOf[v.lever] === stepBody(k, part));
+
+const pistonAt = (k: any, cylinder: number, piston: number): Vector3 => {
+  const now: Matrix4[] = k.matrices();
+  return new Vector3().setFromMatrixPosition(now[cylinder].clone().invert().multiply(now[piston]));
+};
+
+// The air run a frame's worth at a time till every cylinder it drives stops, or `left` (the LDU still
+// to go) is 0 or no longer falls.
+function* runAirSteps(k: any, slice: number, left: () => number = () => Infinity): Generator<void, void> {
+  // The drive taken afresh: one begun while the lever turned stopped under the turn's holds.
+  k.airPlay.again();
+  const seconds = slice < Infinity ? 0.1 : 0.5;
+  let before = left();
+  // (At most as long as AirPlay.runToStop runs.)
+  for (let ran = 0; before > 0 && ran < 200; ran += seconds) {
+    const went = k.airPlay.frame(k.kin, Math.min(seconds, before / AIR_RATE), () => k.setup.blockedBy() === null);
+    const now = left();
+    if (went === 0 || !k.airPlay.driving() || (now < Infinity && now >= before)) return;
+    before = now;
+    if (slice < Infinity) {
+      k.setup.onMoved();
+      yield;
+    }
+  }
+}
+
+// A first step on a valve's lever works its valve too, as the check does (airOfFirst in
+// scripts/check-functions.ts) and as a user raises a boom before working the arm on it: the lever
+// turned, its air runs until the cylinders stop, and the lever goes back to the middle, where the air
+// holds them. A lever that only lets air to other valves (the 8110's p4042) drives no cylinder, and
+// stays where the step turned it.
+function* airOfFirstSteps(k: any, part: number, by: number, air: AirStep, slice: number): Generator<void, void> {
+  k.freeDrivePins();
+  const drives = k.airPlay.set(k.kin);
+  if (!drives.length) return;
+  air.by = by;
+  for (const { cylinder, piston } of drives) if (!air.stood.has(cylinder)) air.stood.set(cylinder, { piston, at: pistonAt(k, cylinder, piston) });
+  yield* runAirSteps(k, slice);
+  yield* turnToSteps(k, part, 0, slice);
+  k.airPlay.set(k.kin);
+}
+
+// How near its place before the step a cylinder counts as back, in LDU.
+const AIR_BACK = 0.05;
+
+// Such a step undone: the lever turned the other way (or the same way, where a later row has moved the
+// cylinders further that way) until they stand as they did before it, and then to the middle. Whether
+// they do, to SLIDE_SHORT.
+export function* airBackSteps(k: any, part: number, air: AirStep, slice: number): Generator<void, boolean> {
+  const off = () => {
+    const most = Math.max(...[...air.stood].map(([cylinder, { piston, at }]) => pistonAt(k, cylinder, piston).distanceTo(at)));
+    return most < AIR_BACK ? 0 : most;
+  };
+  k.airByStep?.(true);
+  try {
+    for (const by of [-air.by, air.by]) {
+      if (off() === 0) break;
+      yield* turnToSteps(k, part, by, slice);
+      k.freeDrivePins();
+      yield* runAirSteps(k, slice, off);
+    }
+    yield* turnToSteps(k, part, 0, slice);
+    k.airPlay.set(k.kin);
+  } finally {
+    k.airByStep?.(false);
+  }
+  const back = off() < SLIDE_SHORT;
+  k.setup.onDragEnded(true);
+  return back;
+}
+
+// A control's joint turned till it stands `to` radians from its place as loaded, in pieces of `slice`.
+function* turnToSteps(k: any, part: number, to: number, slice: number): Generator<void, void> {
+  const body = stepBody(k, part);
+  const link = k.kin.parentLink(body);
+  const a0 = k.kin.jointAngles[link.joint];
+  const want = to - turnsOf(k, link.joint);
+  if (Math.abs(want) < 1e-9) return;
+  if (k.mech.roles[part] !== 'motor' && k.kin.turnsLikeAKnob(body)) {
+    yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
+    // A knob turns as the camera sees it, which may be the other way round: then the rest of the way
+    // to its place is turned the other way. Counted from where the first turn left it, which may
+    // have stopped short on something: a lever at 0.4 of a travel of 0.5, asked back to 0, went 0.1
+    // the wrong way to its end, and "twice the turn back" then carried it to -0.3 (the 42000's p246,
+    // the 42054's p825 and the 42070's p1770 would not go back, gate 754's card test).
+    const went = k.kin.jointAngles[link.joint] - a0;
+    if (Math.sign(went) !== Math.sign(want)) yield* k.interaction.turnPartSteps(part, -(want - went), k.setup.camera.position, slice);
+  } else {
+    // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its joint
+    // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,
+    // with the viewer's own collision stop (decision 267's look at the 8110's catches).
+    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
+    try {
+      yield* turnInPieces(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice);
+    } finally {
+      k.kin.letGoAfterDrag();
+    }
+  }
 }
 
 // shiftOrTurnFirst, its turns in pieces of `slice` radians with a pause after each (and after each
-// of a catch's small turns, where `slice` is finite).
-export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number): Generator<void, boolean> {
+// of a catch's small turns, where `slice` is finite). `air`: filled where the step works a valve that
+// drives a cylinder, for airBackSteps.
+export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target: number | null, slice: number, air: AirStep = noAir()): Generator<void, boolean> {
   const slide = k.setup.slideOf?.(part);
   if (slide) {
     // `by` is counted from where the ring stood in the model as loaded (`built`), as the check and
@@ -267,39 +375,27 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   // A motor named as the step's control works its output (the axle that turns in it), as the check
   // works it (its worked()): the 42114's p602, a motor in the half of the hauler it sits in (414
   // parts), turned that whole half and went 0 (ruled 2026-12-10, as way (a)).
-  const motor = k.mech.roles[part] === 'motor';
-  const body = stepBody(k, part);
-  const link = k.kin.parentLink(body);
+  const link = k.kin.parentLink(stepBody(k, part));
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
   // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
   // set, or a hand had turned, went on by another 0.4 (Erik's report of 18 December 2026 on rows
   // played one after another). From the model as loaded, as the check and the sweep work, it is `by`.
-  const want = by - turnsOf(k, link.joint);
-  if (Math.abs(want) < 1e-9) return false;
-  if (!motor && k.kin.turnsLikeAKnob(body)) {
-    yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
-    // A knob turns as the camera sees it, which may be the other way round: then the rest of the way
-    // to its place is turned the other way. Counted from where the first turn left it, which may
-    // have stopped short on something: a lever at 0.4 of a travel of 0.5, asked back to 0, went 0.1
-    // the wrong way to its end, and "twice the turn back" then carried it to -0.3 (the 42000's p246,
-    // the 42054's p825 and the 42070's p1770 would not go back, gate 754's card test).
-    const went = k.kin.jointAngles[link.joint] - a0;
-    if (Math.sign(went) !== Math.sign(want)) yield* k.interaction.turnPartSteps(part, -(want - went), k.setup.camera.position, slice);
-  } else {
-    // A part that doesn't turn like a knob (a changeover catch's lever) is dragged round its joint
-    // in the viewer, not turned as a knob: its joint turned by `by`, as the drag ends up doing,
-    // with the viewer's own collision stop (decision 267's look at the 8110's catches).
-    k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
-    try {
-      yield* turnInPieces(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice);
-    } finally {
-      k.kin.letGoAfterDrag();
-    }
+  if (Math.abs(by - turnsOf(k, link.joint)) < 1e-9) return false;
+  let done = false;
+  const lever = isAirLever(k, part);
+  // The page's frames leave the air alone meanwhile: the step runs it, once the lever is turned.
+  if (lever) k.airByStep?.(true);
+  try {
+    yield* turnToSteps(k, part, by, slice);
+    // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted), and
+    // before a valve's lever goes back to the middle.
+    done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
+    if (lever) yield* airOfFirstSteps(k, part, by, air, slice);
+  } finally {
+    if (lever) k.airByStep?.(false);
   }
-  // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
-  const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
   k.setup.onDragEnded(true);
   return done;
 }
