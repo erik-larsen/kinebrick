@@ -841,7 +841,7 @@ export class Kinematics {
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
   private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
-  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
+  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[] } | null = null; // the last step a turn took (see turnJoint), and how fast each joint went in it
   private loopJoints: Set<number> | null = null;
   private turningRows: Int32Array | null = null; // each body's three turning rows of the tree basis, in order (see turningIn) // the joints in closed loops of joints (see inLoop), once worked out
   private pins: Set<number> | null = null; // bodies free to spin on their one axis (see findPins), once worked out
@@ -8018,6 +8018,10 @@ export class Kinematics {
       const onPlay = this.options.loopPlay && (this.played || last?.played === true);
       const compared = last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k]);
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
+      // On play only since this step, the last having been exact: doubled links may have just come to tie it (see
+      // LOCKED_CUTS), and the exact motion be there with a coarser cut, going on as the last step went.
+      if (this.played && last && !last.played && last.joint === joint && last.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === last.angles[k]))
+        motion = this.motionPastLock(joint, (m) => !wild(m) && [...loops].every((k) => Math.abs(this.jointRate(m, k) - last.rates[k]) <= DEAD_POINT * last.ratio)) ?? motion;
       const why = deadBy(motion);
       // An exact motion that jumped once in this drag is there still a step on: play again, if it goes on.
       const jump = this.drag.jump;
@@ -8207,7 +8211,7 @@ export class Kinematics {
       turned += step;
       this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
-      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played };
+      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)) };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never
@@ -8299,6 +8303,27 @@ export class Kinematics {
       this.spinHeld = -1;
       this.lastSearch = search;
     }
+  }
+  // An exact motion that turns the joint with a coarser cut for the free motions (LOCKED_CUTS), or null; one
+  // found, the cut stays for the rest of the drag. For a step that would go on play where the last was exact:
+  // the 8258 Crane Truck's upper boom hangs on two L-beams side by side, read half an LDU apart, and past a
+  // fifth of its way up they tied it. On play the boom went down as the motor drove it up, and two shafts in
+  // the truck came 1 LDU apart.
+  private motionPastLock(joint: number, goesOn: (motion: number[]) => boolean): number[] | null {
+    if (this.drag.turning?.joint !== joint || this.drag.choosingHolds) return null;
+    const flags = [this.played, this.stepByTiers, this.gripped, this.lastSearch] as const;
+    const was = this.drag.cut;
+    for (const cut of LOCKED_CUTS) {
+      if (cut <= (was ?? RANK_TOLERANCE)) continue;
+      this.drag.cut = cut;
+      this.lastSearch = null;
+      this.gripped = false;
+      const motion = this.jointMotion(joint, false);
+      if (motion && goesOn(motion)) return motion;
+    }
+    this.drag.cut = was;
+    [this.played, this.stepByTiers, this.gripped, this.lastSearch] = flags;
+    return null;
   }
   // Where the exact motion found to turn a joint jumps to other joints (a jump in the rates, see deadBy in
   // turnJointNearOrigin), one on play that goes on as the last step went, or null. The 42122 Jeep Wrangler's
