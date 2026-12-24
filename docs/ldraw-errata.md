@@ -810,12 +810,12 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42131-1](#42131-1-blade-lift-shaft-gear-in-line) | blade-lift-shaft-gear-in-line | moves `32270.dat` (in `42131 - bull.ldr`) to 80 -300 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42131-1](#42131-1-blade-lift-cross-block-right) | blade-lift-cross-block-right | moves `42003.dat` (in `42131 - bull.ldr`) to 180 -304.036 603.333, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42131-1](#42131-1-blade-lift-cross-block-left) | blade-lift-cross-block-left | moves `42003.dat` (in `42131 - bull.ldr`) to -180 -304.037 603.332, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
-| [42131-1](#42131-1-blade-tilt-end-piece-left) | blade-tilt-end-piece-left | moves `42131 - 69819.dat` (in `42131 - blade.ldr`) to -380 -42.245 93.592, turned | Proposed, not applied until signed off |
-| [42131-1](#42131-1-blade-tilt-end-piece-axle-left) | blade-tilt-end-piece-axle-left | moves `87083.dat` (in `42131 - blade.ldr`) to -380 -44.042 94.469, turned | Proposed, not applied until signed off |
-| [42131-1](#42131-1-blade-tilt-end-piece-bush-left) | blade-tilt-end-piece-bush-left | moves `3713.dat` (in `42131 - blade.ldr`) to -380 -69.208 106.743, turned | Proposed, not applied until signed off |
-| [42131-1](#42131-1-blade-tilt-rod-left) | blade-tilt-rod-left | moves `62274c01.dat` (in `42131 - bladesupport1.ldr`) to 2.635 -193.373 -30.11, turned | Proposed, not applied until signed off |
-| [42131-1](#42131-1-push-arm-right-along-its-length) | push-arm-right-along-its-length | moves `42131 - bladesupport2.ldr` (in `42131 - bull.ldr`) to -373.128 -20 777.3 | Proposed, not applied until signed off |
-| [42131-1](#42131-1-push-arm-right-ball-shaft) | push-arm-right-ball-shaft | moves `42131 - 77590.dat` (in `42131 - bladesupport2.ldr`) to 21.259 -20.15 555.301 | Proposed, not applied until signed off |
+| [42131-1](#42131-1-blade-tilt-end-piece-left) | blade-tilt-end-piece-left | moves `42131 - 69819.dat` (in `42131 - blade.ldr`) to -380 -42.245 93.592, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-end-piece-axle-left) | blade-tilt-end-piece-axle-left | moves `87083.dat` (in `42131 - blade.ldr`) to -380 -44.042 94.469, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-end-piece-bush-left) | blade-tilt-end-piece-bush-left | moves `3713.dat` (in `42131 - blade.ldr`) to -380 -69.208 106.743, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-rod-left) | blade-tilt-rod-left | moves `62274c01.dat` (in `42131 - bladesupport1.ldr`) to 2.635 -193.373 -30.11, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-push-arm-right-along-its-length) | push-arm-right-along-its-length | moves `42131 - bladesupport2.ldr` (in `42131 - bull.ldr`) to -373.128 -20 777.3 | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-push-arm-right-ball-shaft) | push-arm-right-ball-shaft | moves `42131 - 77590.dat` (in `42131 - bladesupport2.ldr`) to 21.259 -20.15 555.301 | Signed off by orchestrator (decision 424), 2026-12-24 |
 
 ### 850-1: handwheel-down
 
@@ -5772,7 +5772,7 @@ is read with its part at -180 -304.037 603.332, turned to 0 -1 0 0.917 0 -0.399 
 
 ### 42131-1: blade-tilt-end-piece-left
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other. In the file the left end piece stands 1.5 LDU further from the blade's axle (p6595) than the right one from its own (p6591), so it has no hinge there and the actuator is not joined to the blade. Set as the mirror of the right one, it has.
 
@@ -5786,7 +5786,7 @@ is read with its part at -380 -42.245 93.592, turned to 0 1 0 -0.899 0 0.438 0.4
 
 ### 42131-1: blade-tilt-end-piece-axle-left
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 The axle in the end piece (p6596), moved with it by the same 1.5 LDU: the mirror of the right one (p6593). Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other.
 
@@ -5800,7 +5800,7 @@ is read with its part at -380 -44.042 94.469, turned to 0 1 0 0.899 0 -0.438 -0.
 
 ### 42131-1: blade-tilt-end-piece-bush-left
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 The red bush on the end piece's axle (p6597), moved with it by the same 1.5 LDU: the mirror of the right one (p6594). Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other.
 
@@ -5814,7 +5814,7 @@ is read with its part at -380 -69.208 106.743, turned to 0 1 0 0.438 0 0.899 0.8
 
 ### 42131-1: blade-tilt-rod-left
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 The rod, aimed from its barrel at the end piece where that now stands: its eye moves 1.5 LDU and sits on the axle (p6597). Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other.
 
@@ -5828,7 +5828,7 @@ is read with its part at 2.635 -193.373 -30.11, turned to -0.037 -1 0.011 -0.896
 
 ### 42131-1: push-arm-right-along-its-length
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 Book 2, step 975, page 237 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=237): an axle with stop and a red bush hold the rear of a push arm to the track frame; step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the same hold the front of each arm to the blade. In the file the right arm's rear hole stands 2.3 LDU in front of its axle and its front hole 3.5 LDU in front of its own, so the arm is held at neither end; the left arm's two stand on theirs to 0.01 LDU. The arm goes 2.9 LDU back along its length and is not turned. The file's two axles are 1.0 LDU nearer to each other than the arm is long, so no place fits both to better than about 0.6; this one shares that between them.
 
@@ -5842,7 +5842,7 @@ is read with its part at -373.128 -20 777.3.
 
 ### 42131-1: push-arm-right-ball-shaft
 
-Proposed, not applied until signed off.
+Signed off by orchestrator (decision 424), 2026-12-24.
 
 Book 2, step 974, page 236 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=236): the axle with the ball goes onto the arm's shaft, step 975, page 237 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=237): the ball stands in its cup as the arm goes on. Set as the mirror of its twin on the left arm, it stands 1.8 LDU from its cup's own place, as the twin does.
 
