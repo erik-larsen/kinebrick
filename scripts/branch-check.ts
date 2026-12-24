@@ -12,8 +12,9 @@
 //       Compares the record that the branch stores for each set with the one just made, in the folder,
 //       and prints as Markdown where they differ and what changed since the record was made (see
 //       changedSince): first the sets named, which the branch changes, then by themselves all others
-//       in the folder. What got worse is named by the ratchet's rules (see worseIn in ratchet.ts), so
-//       that a branch can't lose unseen what an earlier one mended and preview doesn't have yet.
+//       in the folder. In the sets named, what got worse is listed by the ratchet's rules (see worseIn in
+//       ratchet.ts), so that a branch can't lose unseen what an earlier one mended and preview doesn't
+//       have yet. (The others' records are preview's own: the ratchet itself holds the new ones against those.)
 //       Fails if a function's result differs, if one got worse, or if no record was made of a set named.
 //   npx tsx scripts/branch-check.ts compare <commit> [file]
 //       Compares every function's record in data/sets/ with the one at that commit, and prints, as
@@ -313,7 +314,7 @@ function printStored(folder: string, sets: string[]) {
   if (!others.length) return;
   console.log(`\n#### Records the branch does not change\n\nSets of which the branch changes no file: ${others.length}. Their records are those of the commit where it left preview.`);
   const found = heldAgainst(folder, others);
-  print(found, 'The stored record has another result than the check finds:');
+  print({ ...found, worse: [] }, 'The stored record has another result than the check finds:');
   if (found.results.length || found.details.length) console.log("\nThese records no longer say what the check finds. This table can't tell whether this branch moved the figures or an earlier merge did: for that, check the set at the commit where the branch left preview.");
 }
 
