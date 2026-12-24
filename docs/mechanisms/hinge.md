@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | window shutters | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 1 |
 | armrest | 1978, [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis) | 1 |
 | bonnet | 1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor) | 13 |
-| front bar | 1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1) | 1 |
+| front bar | 1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck) | 1 |
 | parking stand | 1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer) | 1 |
 | number board | 1991, [8815 Speedway Bandit](https://erik-larsen.github.io/kinebrick/?model=8815-1%20Speedway%20Bandit) | 1 |
 | centre stand | 1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) | 1 |
@@ -118,7 +118,7 @@ Each detail by the set it first appears in.
 
 - *bonnet:* The bonnet over the pump lifts on the axle along its back edge. (works)
 
-**1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
+**1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck)**
 
 - *front bar:* The front bar, an axle held in two toggle joints on short yellow liftarms at the ends of the bumper, swings up and down on the liftarms' pins, and the bar itself turns freely in the toggle joints. (skipped)
 

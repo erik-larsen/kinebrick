@@ -107,7 +107,7 @@ Each detail by the set it first appears in.
 
 - The steering wheel in front of the seat steers the front wheels: the 16 tooth gear on the foot of its sloping column drives the rack on the grey tie-rod plate joining the two steering arms. (works)
 
-**1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
+**1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck)**
 
 - The yellow beacon on the roof steers the front wheels: its tall upright shaft carries a 24 tooth gear at the bottom that drives a crown gear on a shaft running forward under the floor, whose 8 tooth gear slides the steering rack on the tie-rod plate between the two steering arms. (works)
 
