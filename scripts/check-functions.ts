@@ -2497,7 +2497,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           was = now;
         });
         const went = measured.went;
-        const rise = listed.map((m) => (hangsOnAString(mech.bodyOf[m.part]) ? riseOf(m.part) : null));
+        // Only for a control that doesn't hang there itself: the knob on the 42042's grab opens its claws.
+        const rise = listed.map((m) => (hangsOnAString(mech.bodyOf[m.part]) && !hangsOnAString(b) ? riseOf(m.part) : null));
         // A stop on the first step, which no step after it notes: where the control stands.
         if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
         // A stepper's end: the wheel to its step and the control back (see src/steps.ts); or, a
@@ -2533,7 +2534,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // the wrong way round passed for weeks (the 42038's, the 42052's and the 8285's).
         const hookUp: Record<string, number> = {};
         listed.forEach((m, k) => {
-          if (rise[k] !== null && Math.abs(turned) > 1e-6) hookUp[m.ref] = sig((rise[k]! / turned) * positiveWay);
+          if (rise[k] !== null && Math.abs(turned) > 1e-6) hookUp[m.ref] = Math.abs(rise[k]! / turned) < 1e-6 ? 0 : sig((rise[k]! / turned) * positiveWay); // a hook that stands still has no way to go
         });
         // A rate is the part's turning, or its sliding if it slides on its joint.
         const slidesOn = (m: (typeof listed)[number]) => kin.parentLink(mech.bodyOf[m.part]) !== null && mech.joints[kin.parentLink(mech.bodyOf[m.part])!.joint].kind === 'slide';
