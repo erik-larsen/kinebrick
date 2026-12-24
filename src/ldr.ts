@@ -84,6 +84,12 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
   return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}) };
 }
 
+// The parts a path's submodel names on its lines of one kind: its caps (PATH_CAP) or what it is drawn with (PATH_SKIN).
+function namedOn(lines: string[], kind: string): string[] {
+  const its = lines.filter((line) => new RegExp(`^\\s*0\\s+!LDCAD\\s+${kind}\\b`).test(line));
+  return its.flatMap((line) => [...line.matchAll(/part=([^\]]*)\]/gi)].map((m) => normalizePartName(m[1])));
+}
+
 // The line a path that isn't looped was drawn along, from its submodel's lines: LDCad's curve
 // through its points, which leaves each along its y (going up, so towards y less than nought) as far as
 // the point says. Empty where the lines aren't such a path's.
@@ -723,7 +729,9 @@ export function parseModel(
       // of their own in a subpart (the 42131 Cat D11's tracks).
       const subPath = sub ? pathOf(sub, matrix) : null;
       if (subPath && !subPath.looped) curveOf.set(subPath, pathCurve(sub!).map((p) => p.applyMatrix4(matrix)));
-      if (subPath) capsOf.set(subPath, new Set(sub!.filter((line) => /^\s*0\s+!LDCAD\s+PATH_CAP\b/.test(line)).map((line) => normalizePartName(/\[part=([^\]]*)\]/.exec(line)?.[1] ?? ''))));
+      // Not a cap: a part the path itself is drawn with, one more bit of it at its end (the 42131's
+      // function motors' cables, whose 2,611 segments all have the name of such a cap).
+      if (subPath) capsOf.set(subPath, new Set(namedOn(sub!, 'PATH_CAP').filter((cap) => !namedOn(sub!, 'PATH_SKIN').includes(cap))));
       if (sub) place(sub, matrix, partColor, name, depth + 1, false, subPath ?? path, [...within, name], gone);
       else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER || piece.trim() === PIECES_LAST)) {
         const pieceLines = ownPieces.filter((piece) => /^\s*1\s/.test(piece));

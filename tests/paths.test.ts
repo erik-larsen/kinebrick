@@ -105,6 +105,34 @@ describe('paths', () => {
     ]);
   });
 
+  it("takes a part for a link where the path's cap has the name of what the path is drawn with (the 42131's function motors' cables)", () => {
+    const cable = `0 FILE Cabled.ldr
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 Cable.ldr
+0 NOFILE
+0 FILE Cable.ldr
+0 !LDCAD CONTENT [type=path] [looped=false] [displayKind=mm]
+0 !LDCAD PATH_POINT [type=bezier] [posOri=0 10 40 1 0 0 0 0 1 0 -1 0] [cirR=20] [cirDir=xyCW]
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-30 40 40 1 0 0 0 0 1 0 -1 0] [cirR=20] [cirDir=xyCW]
+0 !LDCAD PATH_SKIN [donPart=u9218.dat]
+0 !LDCAD PATH_CAP [group=start] [posOri=0 0 0 1 0 0 0 1 0 0 0 1] [part=u9218.dat]
+0 !LDCAD PATH_CAP [group=end] [posOri=0 0 0 1 0 0 0 1 0 0 0 1] [part=58123.dat]
+1 0 0 0 0 1 0 0 0 4 0 0 0 1 u9218.dat
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 58123.dat
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 Cable_subPart1.ldr
+0 NOFILE
+0 FILE Cable_subPart1.ldr
+1 0 0 10 40 1 0 0 0 1 0 0 0 1 u9218.dat
+0 NOFILE
+`;
+    const { parts, paths } = parseModel(cable);
+    expect(paths).toHaveLength(1);
+    expect(parts.map((p) => [p.name, p.path === paths[0]])).toEqual([
+      ['u9218.dat', true],
+      ['58123.dat', false],
+      ['u9218.dat', true],
+    ]);
+  });
+
   it('goes round the circles and along the straight runs between them', () => {
     const path = new LoopPath(parseLdr(MPD)[0].path!.points);
     expect(path.length).toBeCloseTo(2 * Math.PI * 20 + 2 * 100, 6);
