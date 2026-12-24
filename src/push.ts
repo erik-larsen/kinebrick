@@ -308,7 +308,7 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
 // The amounts a_i that make  Σ a_i · columns_i  as close as possible to `target`, slightly
 // damped so a motion that barely shows on screen doesn't get a huge amount. `relative`: damped by
 // a thousandth of the largest column's square where that is less than a thousandth outright, for the push's longer
-// steps (see PUSH_STEP_MOST in interaction.ts) and a whole model's, which a cap on the step's length bounds: a motion
+// steps (see PUSH_STEP_MOST in interaction.ts) and those of 1 LDU that one motion or the body the model stands on takes (see freePushStep), which a cap on the step's length bounds: a motion
 // of a model with a large drive train moves the grabbed point little for its size (the 42129's roll
 // moved the point 0.002 px on the screen a unit), and damped outright each step closed a quarter
 // of a pixel of a 59 px gap. Never more than a thousandth outright, so that on a model of a usual

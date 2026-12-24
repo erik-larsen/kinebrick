@@ -364,12 +364,16 @@ export function stillCandidates(kin: Kinematics, body: number, aim = -1): number
   return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
 }
 
+// How far a body may turn for each LDU of the point, in radians, in a step taken whole (see freePushStep).
+// Pushed along by the body they stand on, the models turn a body by at most 0.28 (the 42042).
+const TURNS_MOST = 0.5;
 // How far a mix of motions takes the grabbed point (`speeds`: the motions' at it), and how far it turns the
 // body it turns most, in radians.
 const pace = (speeds: Vector3[], amounts: number[]) => speeds.reduce((sum, v, i) => sum.addScaledVector(v, amounts[i]), new Vector3()).length();
 const turnOf = (motions: number[][], amounts: number[]) => {
   let most = 0;
-  for (let k = 0; k < motions[0].length; k++) if (k % 6 < 3) most = Math.max(most, Math.abs(motions.reduce((sum, m, i) => sum + m[k] * amounts[i], 0)));
+  const at = (k: number) => motions.reduce((sum, m, i) => sum + m[k] * amounts[i], 0);
+  for (let k = 0; k < motions[0].length; k += 6) most = Math.max(most, Math.hypot(at(k), at(k + 1), at(k + 2)));
   return most;
 };
 
@@ -390,8 +394,9 @@ const turnOf = (motions: number[][], amounts: number[]) => {
 // without turning about the upright where that takes the point within 60 degrees of the gap too: a
 // tracked machine pushed along goes straight, and pushed to the side turns.
 // Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
-// the still mixes gave it; or null if none moves the point.
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, straight = false): { motion: number[]; still: boolean; ways: number } | null {
+// the still mixes gave it; or null if none moves the point. `sized`: whether the step is taken whole where
+// its motion moves the point little for its size, which `whole` = false forbids (see takePushStep).
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, straight = false, whole = true): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
@@ -401,16 +406,19 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
     const columns = onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2])));
     let amounts = leastSquares(columns, gap, true);
     // A step of MAX_STEP is damped outright (see leastSquares), so that its motions are mixed as they always
-    // were: but not where one motion alone moves the point, nor where a whole model is pushed. The 42042's
-    // roll moves the grabbed point so little for its size that its steps of 1 LDU went 0.15, and a stroke of
-    // 188 LDU ended at 89; the 42131's went 0.14. Nor is it let go of the damping where the motion is mostly
-    // another part's: a body that turns over a radian for each LDU of the point (the 42042's fastest turns 0.28).
-    if (most <= MAX_STEP && !(amounts && (moving.length === 1 || !kin.parentLink(body)) && turnOf(moving, amounts) <= pace(speeds, amounts))) amounts = leastSquares(columns, gap);
+    // were: but not where one motion alone moves the point, nor where the body the model stands on is pushed.
+    // The 42042's roll moves the grabbed point so little for its size that its steps of 1 LDU went 0.15, and
+    // a stroke of 188 LDU ended at 89; the 42131's went 0.14. Nor is it let go of the damping where the motion
+    // is mostly another part's: a body that turns over TURNS_MOST for each LDU of the point. (A slide that
+    // runs far for each LDU isn't looked at; no model is known where one does.)
+    const small = Math.max(...onScreen.map((v) => Math.hypot(...v))) < 1;
+    const sized = most <= MAX_STEP && small && whole && !!amounts && (moving.length === 1 || body === kin.standingBody(0)) && turnOf(moving, amounts) <= TURNS_MOST * pace(speeds, amounts);
+    if (most <= MAX_STEP && !sized) amounts = leastSquares(columns, gap);
     if (!amounts) return null;
     const move = new Vector3();
     amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
     const shown = target.map((_, k) => amounts.reduce((sum, a, i) => sum + a * onScreen[i][k], 0));
-    return { moving, amounts, move, shown };
+    return { moving, amounts, move, shown, sized };
   };
   // Whether it takes the point within 60 degrees of the pointer's way.
   const nearTarget = ({ shown }: { shown: number[] }) => {
@@ -436,7 +444,23 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const scale = Math.min(1, most / chosen.move.length());
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
-  return { motion: combined, still: byStill, ways: chosen.moving.length };
+  return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized };
+}
+
+// Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
+// point little (`sized`, see freePushStep) goes straight, and near a linkage's dead point the point's way
+// curves within it: where the point lands off, the step is taken again as short as the damping makes it.
+export function takePushStep(kin: Kinematics, body: number, grab: () => Vector3, stepOf: (whole: boolean) => ReturnType<typeof freePushStep>): ReturnType<typeof freePushStep> {
+  const step = stepOf(true);
+  if (!step) return null;
+  const before = step.sized ? kin.snapshot() : null;
+  const want = grab().add(kin.pointVelocity(step.motion, body, grab()));
+  kin.advance(step.motion, 1);
+  if (!before || grab().distanceTo(want) <= LONG_STEP_OFF) return step;
+  kin.restore(before);
+  const short = stepOf(false);
+  if (short) kin.advance(short.motion, 1);
+  return short;
 }
 
 export function setUpInteraction(s: InteractionSetup) {
@@ -943,18 +967,25 @@ export function setUpInteraction(s: InteractionSetup) {
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
-        const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight);
-        if (!step) return 'none';
-        // A longer step only where one motion moves the point: where more do, the push's way among
-        // them turns on the steps' length, and longer steps met other pairs (the 8285's function 14).
-        if (most > MAX_STEP && step.ways > 1) {
-          d.pushMost = MAX_STEP;
-          return 'blocked';
-        }
-        stills.push(step.still);
+        const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight, whole);
         const before = s.kin.snapshot();
-        const want = most > MAX_STEP ? g.clone().add(s.kin.pointVelocity(step.motion, d.body, g)) : null;
-        s.kin.advance(step.motion, 1);
+        let step: ReturnType<typeof freePushStep>;
+        let want: Vector3 | null = null;
+        if (most > MAX_STEP) {
+          step = stepOf(true);
+          // A longer step only where one motion moves the point: where more do, the push's way among
+          // them turns on the steps' length, and longer steps met other pairs (the 8285's function 14).
+          if (step && step.ways > 1) {
+            d.pushMost = MAX_STEP;
+            return 'blocked';
+          }
+          if (step) {
+            want = g.clone().add(s.kin.pointVelocity(step.motion, d.body, g));
+            s.kin.advance(step.motion, 1);
+          }
+        } else step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
+        if (!step) return 'none';
+        stills.push(step.still);
         // A longer step whose point lands off where its motion aimed it (a linkage's curve, which
         // the step, straight, leaves and the loop's closing puts right otherwise) is refused as if
         // something were in the way: on the curve's 1 LDU steps the push meets its stop where it
