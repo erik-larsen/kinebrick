@@ -68,6 +68,7 @@
         "note": "unsure which way the lever must turn for A (the sign of 'by'); three turns of the motor tip the body about 4 degrees; the full tip is not tried"
       },
       {
+        "name": "Pneumatic pump: crane",
         "does": "Function D: with the same right lever pulled back, to PUMP, the motor works the pneumatic pump: the right driving ring locks its rear clutch gear, which turns a 20-tooth gear on a short crank that pumps the pump's piston, filling the crane's pneumatic system with air.",
         "mechanisms": [
           "function-selector",
@@ -103,6 +104,10 @@
         "control": "p169 99499",
         "first": [
           {
+            "control": "p7325 4695",
+            "by": -0.5236
+          },
+          {
             "control": "p2181 6536",
             "by": 0.4
           }
@@ -122,7 +127,7 @@
           "p1519 18942",
           "p2367 18939"
         ],
-        "note": "unsure which way the lever must turn for C (the sign of 'by')"
+        "note": "the outer boom is raised first by its own switch (G, p7325): as built the grab lies in the dump body, between its walls p7086 and p7087, which stop the crane's turning; unsure which way the lever must turn for C (the sign of 'by')"
       },
       {
         "does": "Function B: with the left lever pulled back, to B, the motor slides the two outriggers out sideways from under the chassis, one to each side: the left driving ring locks its rear clutch gear, which turns a row of gears whose two 12-tooth gears drive the outriggers' two racks.",
