@@ -964,7 +964,7 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 **Which way.**
 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).
-- The address keeps it as `autospin=`, with its direction as seen from where the camera starts, with the model as loaded. So opening the address turns it the same way, whatever the camera did before the Ctrl-click.
+- The address keeps it as `autospin=`, with its direction as seen from where the camera starts, with the model as loaded. So opening the address turns it the same way, whatever the camera did before the Ctrl-click. A row's own speed is kept with it (`autospin=271,200rpm`, `src/autospin.ts`), so the address opens at what the person who shared it saw; a speed that person set is `rpm=`, and holds for every part and row.
 
 **Big steps.** Bigger steps are just as exact (loops close after each, and a steadily turning car follows its circle exactly), except:
 

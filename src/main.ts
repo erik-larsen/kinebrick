@@ -34,6 +34,7 @@ import { AirPlay } from './airPlay.ts';
 import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
 import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
+import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
 import { alongTheGround } from './along-the-ground.ts';
 import { Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
@@ -244,8 +245,9 @@ const AIR_HELD = params.get('airheld') !== 'off';
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
 // keeps it up to date, so the address shares the animation. With ",paused" last it is chosen
-// and outlined but waits, as after the pause button: ?autospin=271,paused.
-const AUTOSPIN = /^(\d+)(,cw)?(,paused)?$/.exec(params.get('autospin') ?? '');
+// and outlined but waits, as after the pause button: ?autospin=271,paused. One that a row of the
+// Mechanisms card plays has the row's speed: ?autospin=271,200rpm (see autospin.ts).
+const AUTOSPIN = readAutospin(params.get('autospin'));
 // Parts to point at, outlined in magenta whether they can move or not, by their places in the
 // model file: ?show=182,183. For a link that says "this part".
 const SHOW = (params.get('show') ?? '').split(',').filter((p) => /^\d+$/.test(p)).map(Number);
@@ -1938,7 +1940,7 @@ async function start() {
     showRpm(Math.min(MAX_RPM, Math.max(1, Math.round(value))));
     if (rpm === DEFAULT_RPM) params.delete('rpm');
     else params.set('rpm', String(rpm));
-    history.replaceState(null, '', address());
+    showMotor(); // and the address
   };
   // A box left empty, or with something that is no number, goes back to the speed it had.
   rpmBox.onchange = () => setRpm(Number(rpmBox.value) || rpm);
@@ -2155,7 +2157,7 @@ async function start() {
     // Kept in the address, so it can be shared (see AUTOSPIN).
     if (interaction.motorRunning()) {
       const clockwise = interaction.motorClockwiseFrom(startCamera.position);
-      params.set('autospin', `${interaction.motorPart()}${clockwise ? ',cw' : ''}${paused ? ',paused' : ''}`);
+      params.set('autospin', writeAutospin({ part: interaction.motorPart()!, clockwise, rpm: !rpmChosen && rpm !== RPM ? rpm : undefined, paused }));
     } else {
       params.delete('autospin');
     }
@@ -2610,9 +2612,12 @@ async function start() {
     if (Math.abs(turned) > 1e-9) keepTurn(part, turned);
     meshAfresh();
   }
-  if (AUTOSPIN && Number(AUTOSPIN[1]) < startParts.length) {
-    interaction.startMotor(Number(AUTOSPIN[1]), startCamera.position, AUTOSPIN[2] === ',cw');
-    if (AUTOSPIN[3] && interaction.motorRunning()) interaction.pauseMotor(true);
+  if (AUTOSPIN && AUTOSPIN.part < startParts.length) {
+    // At its row's speed, as the one who shared the address saw it, and in the row's pieces.
+    const row = AUTOSPIN.rpm ? mechanisms?.rows.find((r) => r.control === AUTOSPIN.part) : undefined;
+    if (AUTOSPIN.rpm && !rpmChosen) showRpm(Math.min(MAX_RPM, Math.max(1, AUTOSPIN.rpm)));
+    interaction.startMotor(AUTOSPIN.part, startCamera.position, AUTOSPIN.clockwise, undefined, false, undefined, [], false, undefined, undefined, row?.piece);
+    if (AUTOSPIN.paused && interaction.motorRunning()) interaction.pauseMotor(true);
   }
   unfreezeButton = gui.add({ unfreezeAll }, 'unfreezeAll').name('Unfreeze all');
   showFrozen();
