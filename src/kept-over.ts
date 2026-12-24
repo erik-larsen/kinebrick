@@ -30,6 +30,15 @@ export function keepFrozen(was: Read, now: Read, rowHeld: number[] = []) {
   }
 }
 
+// What is frozen, by part: those a row holds (`rowHeld`) in a body it holds, else one part of the body, as
+// keepFrozen takes them. For the pin helper, which reads the model by itself (see pinsForDrag).
+export function frozenParts(now: Read, rowHeld: number[] = []): number[] {
+  return now.kin.frozenBodies().flatMap((body) => {
+    const held = rowHeld.filter((part) => now.kin.whole(now.mech.bodyOf[part]) === body);
+    return held.length ? held : [now.mech.bodies[body].parts[0]];
+  });
+}
+
 // How a model stood: its bodies' poses, its joints' angles, and the turns the joints had made before
 // that mechanism was read (see turned-before.ts).
 export type Stood = { mech: Mechanism; poses: Matrix4[]; angles: number[]; before: number[] };
