@@ -486,8 +486,12 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // what the result depends on, and nothing of the reading. The model's parts as the viewer has
 // them, in their order (each part's name, its placement to a hundredth of an LDU, and whether an
 // erratum removed it): so a change in the model's file, its errata, or how a part is cut into
-// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. And
-// the parts library's release (LDConfig.ldr's update line, which a release changes; a part
+// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. Which
+// parts have no collision shape too: those on a path, and the flexible ones, by the connection
+// table's list (markFlexible comes first). Part by part and not the list itself, so that a change to
+// the list makes only the models with such parts stale. (Until 24 December 2026 the key left this
+// out: when a hose's loose pieces became flexible, six kept files stood stale with keys that
+// matched.) And the parts library's release (LDConfig.ldr's update line, which a release changes; a part
 // changed between releases isn't caught), INSET and NEAR, and PASS (below). A SHA-256 in hex.
 
 // The test of the first pass, by number: raised whenever what makes two parts near changes, so
@@ -498,9 +502,9 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // with a mesh of one box asked the other way round (24 December 2026, see shapesNear): all 190 kept
 // files were made again with it, and not one pair changed.
 export const PASS = 3;
-export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean }[], libraryRelease: string): Promise<string> {
+export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean; path?: unknown; flexible?: boolean }[], libraryRelease: string): Promise<string> {
   const placement = (m: Matrix4) => [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14].map((k) => Math.round(m.elements[k] * 100) / 100 || 0).join(' ');
-  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}`);
+  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}${p.path || p.flexible ? ' no shape' : ''}`);
   const bytes = new TextEncoder().encode(JSON.stringify([lines, libraryRelease, INSET, NEAR, PASS]));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
