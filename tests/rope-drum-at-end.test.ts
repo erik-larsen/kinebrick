@@ -1,10 +1,14 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import type { StringLine } from '../src/mechanism.ts';
 
 // A rope with circles (its pulleys) whose turns round its drum are drawn by plain points at its
 // far end (findStrings in src/inference/strings.ts): the 42042 Crawler Crane draws both its ropes
 // so, from the far end, over the pulleys, to twenty turns across the winch's shaft, 15 LDU out.
+// The points of a string's circles, as against the holes it runs through.
+const wheels = (s: StringLine) => s.pulleys.map((w) => w.point).filter((k) => s.path.points[k].radius > 0);
+
 describe("a rope's drum at its far end", () => {
   const crane = 'omr/42042-1 Crawler Crane.mpd';
   it.skipIf(!existsSync(crane))("winds the 42042 Crawler Crane's grab rope on its hoist shaft, and leaves its boom rope, on which nothing hangs, as it was", async () => {
@@ -21,7 +25,9 @@ describe("a rope's drum at its far end", () => {
     expect(grab.start).toBeNull();
     expect(grab.hook?.body).toBe(mech.bodyOf[1315]);
     expect(grab.end.body).toBe(mech.bodyOf[1312]);
-    expect(grab.pulleys.length).toBe(3);
+    // Three circles, and the hole in the grab's own top its end runs through.
+    expect(wheels(grab)).toEqual([1, 2, 4]);
+    expect(grab.pulleys.length).toBe(4);
     // The path as drawn is kept as its piece, for whoever draws it: 49 points.
     expect(grab.pieces?.length).toBe(1);
     expect(grab.pieces?.[0].points.length).toBe(49);
@@ -45,7 +51,9 @@ describe("a rope's drum at its far end", () => {
     expect(rope.path.points[0].radius).toBeCloseTo(19.5, 1);
     expect(rope.hook?.body).toBe(mech.bodyOf[1034]);
     expect(rope.end.body).toBe(mech.bodyOf[959]);
-    expect(rope.pulleys.length).toBe(3);
+    // Three circles, and ten points in holes on its way: five in the boom's (p810), five in its tip's (p959).
+    expect(wheels(rope)).toEqual([6, 9, 10]);
+    expect(rope.pulleys.filter((w) => rope.path.points[w.point].radius === 0).map((w) => w.body)).toEqual([...Array(5).fill(mech.bodyOf[810]), ...Array(5).fill(mech.bodyOf[959])]);
     expect(rope.pieces?.[0].points.length).toBe(191);
   });
 });
