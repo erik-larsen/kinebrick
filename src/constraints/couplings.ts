@@ -21,7 +21,7 @@ export function couplings(solver: Kinematics, eq: Equations) {
   solver.couplings.forEach(({ hangs }, i) => {
     if (hangs) hanging(solver, eq, i, hangs);
   });
-  for (const { shafts, turningOnly, plunges, heldByMounts } of solver.couplings) {
+  for (const { shafts, turningOnly, plunges, heldByMounts, swing } of solver.couplings) {
     if (turningOnly || heldByMounts) continue;
     if (shafts.every((sh) => sh.joint >= 0 && sh.mount === shafts[0].mount)) continue;
     if (plunges) {
@@ -48,18 +48,22 @@ export function couplings(solver: Kinematics, eq: Equations) {
     // track it had to pitch instead, which its tracks' lift ruled out (29.8% scrub). Written at one
     // point between the ends instead, a shaft's spin moved it where the ends are apart across the
     // axis, and the 854 Go-Kart's steering locked. The gap itself is closed as before.
-    const apart = a.at.clone().sub(b.at);
     const mounts = shafts.map((sh) => sh.mount);
+    // Where the two ends are compared: midway between them, or on the pin a mount swings on, where that
+    // passes by them (see swingPoint).
+    const point = swing ? swing.at.clone().applyMatrix4(solver.poses[swing.body]) : a.at.clone().add(b.at).multiplyScalar(0.5);
+    const off = [a, b].map((end) => end.at.clone().sub(point));
     for (let k = 0; k < 3; k++) {
       const row = new BodyRow(n);
       addPointVelocity(row, a.body, a.at, k, 1);
       addPointVelocity(row, b.body, b.at, k, -1);
-      // Less (ω × apart), component k, for ω the mounts' average turning: ω_y g_z − ω_z g_y, and so on.
+      // Less (ω × off), component k, for ω each end's mount's turning: ω_y g_z − ω_z g_y, and so on.
       const [i, j] = [(k + 1) % 3, (k + 2) % 3];
-      for (const m of mounts) {
-        row.sub(6 * m + i, apart.getComponent(j) / mounts.length);
-        row.add(6 * m + j, apart.getComponent(i) / mounts.length);
-      }
+      mounts.forEach((m, side) => {
+        const way = side === 0 ? 1 : -1;
+        row.sub(6 * m + i, way * off[side].getComponent(j));
+        row.add(6 * m + j, way * off[side].getComponent(i));
+      });
       add(row, gap.getComponent(k));
     }
   }
@@ -102,6 +106,29 @@ export function heldByMounts(joints: Joint[], shafts: Shaft[]): boolean {
     if (![[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]].some(([a, b]) => mounts[0].includes(a) && mounts[1].includes(b))) return false;
     return shafts.every((sh) => (j.kind === 'ball' ? sh.near.distanceTo(j.from) < AXLE_LINE : onAxis(j, sh.near)));
   });
+}
+
+// The point a universal joint's ends are compared at, where a body one of its shafts turns in swings on a pin
+// or a ball that passes the joint's middle (within AXLE_LINE): the point of that pin nearest the middle, as built,
+// and the body that carries it. Null where none does, or where that body is the frame.
+export function swingPoint(joints: Joint[], shafts: Shaft[]): { body: number; at: Vector3 } | null {
+  const middle = shafts[0].near.clone().add(shafts[1].near).multiplyScalar(0.5);
+  let best: { body: number; at: Vector3 } | null = null;
+  let nearest = AXLE_LINE;
+  for (const j of joints) {
+    if (j.kind !== 'revolute' && j.kind !== 'ball') continue;
+    if (shafts.some((sh) => sh.body === j.bodyA || sh.body === j.bodyB)) continue;
+    const mount = shafts.map((sh) => sh.mount).find((m) => m !== 0 && (m === j.bodyA || m === j.bodyB));
+    if (mount === undefined) continue;
+    const at = j.from.clone();
+    if (j.kind === 'revolute') {
+      const d = new Vector3().subVectors(j.to, j.from).normalize();
+      at.addScaledVector(d, new Vector3().subVectors(middle, j.from).dot(d));
+    }
+    const off = at.distanceTo(middle);
+    if (off < nearest) [best, nearest] = [{ body: mount, at }, off];
+  }
+  return best;
 }
 
 // The plunging end of a shaft (see plungingShafts in inference/plunge.ts): the joint's middle, on the

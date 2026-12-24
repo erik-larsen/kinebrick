@@ -9,8 +9,8 @@ export function gears(solver: Kinematics, eq: Equations) {
   const { n, add, gaps } = eq;
   // Meshing gears: where their teeth touch (the pitch point), both gears' teeth move at the
   // same speed across the mesh. (Moving the other ways would pull the teeth apart, which the
-  // joints already prevent.) A rack that slides in what its gear turns in has its own gap: how
-  // far it has slid short of what its gear has turned (see rackSlip).
+  // joints already prevent.) A rack has its own gap: how far it has gone short of what its gear
+  // has turned (see rackSlip).
   solver.mech.meshes.forEach((mesh, k) => {
     // A stepper's pawl touches its wheel only while it pushes it: while its pawl is held (see
     // Kinematics.pawlMeshes and src/steps.ts).
@@ -60,12 +60,21 @@ function builtOffset(solver: Kinematics, mesh: Mesh): number | null {
   if (built.has(mesh)) return built.get(mesh)!;
   const a = solver.mech.gears[mesh.gearA];
   const b = solver.mech.gears[mesh.gearB];
-  const face = b.face ? b.face.clone() : new Vector3().subVectors(a.center, b.center).addScaledVector(b.axis, -new Vector3().subVectors(a.center, b.center).dot(b.axis));
-  const toward = face.addScaledVector(a.axis, -face.dot(a.axis)).normalize();
-  const value = toward.lengthSq() > 0.5 ? new Vector3().subVectors(a.center, b.center).dot(toward) : null;
+  const toward = builtToward(a, b);
+  const value = toward && new Vector3().subVectors(a.center, b.center).dot(toward);
   built.set(mesh, value);
   return value;
 }
+
+// A rack contact's `toward` as built: square to the gear's axle, towards the gear. Null if there is none.
+function builtToward(a: Gear, b: Gear): Vector3 | null {
+  const out = new Vector3().subVectors(a.center, b.center);
+  const face = b.radius || !b.face ? out.addScaledVector(b.axis, -out.dot(b.axis)) : b.face.clone();
+  const toward = face.addScaledVector(a.axis, -face.dot(a.axis)).normalize();
+  return toward.lengthSq() > 0.5 ? toward : null;
+}
+
+type Contact = { a: Gear; b: Gear; pitchPoint: Vector3; across: Vector3; toward?: Vector3 };
 
 // Where two meshing gears' teeth touch now (the pitch point), and the direction their teeth
 // move there. Recomputed from where the gears are, since in a differential the gears'
@@ -168,48 +177,67 @@ export function meshContact(solver: Kinematics, mesh: Mesh): { a: Gear; b: Gear;
 }
 
 // How far a rack's gear has slipped along it since the start, in LDU: how far the gear's teeth
-// have gone along the rack, for the turn of the joint it turns on, less how far the rack has
-// slid on its slide joint, both relative to what the gear turns in. A gear mesh is a rule
-// about speeds, and each step only keeps to it at the step's start, so a rack the tree reaches
-// through a linkage (a steering rack on its tie rods) would slip a little every step, and
-// nothing would undo it. 0 if the rack doesn't slide in what its gear turns in, or if the gear
-// meshes another rack too: two racks on one gear, both in a linkage (the 856 Bulldozer's
-// bucket), can't both be kept exactly in step, since the model's rounded-off positions leave
-// them a hair apart, and taking up the slip of each would wrench the linkage until it couldn't
-// move at all. A rack kept on its gear by its mesh alone has no slide joint: see rolledSlip.
-function rackSlip(solver: Kinematics, contact: { a: Gear; b: Gear; pitchPoint: Vector3; across: Vector3 }): number {
+// have gone along the rack less how far the rack has gone. A gear mesh is a rule about speeds, and
+// each step only keeps to it at the step's start, so a rack the tree reaches through a linkage (a
+// steering rack on its tie rods) would slip a little every step, and nothing would undo it: the
+// 8808's front wheels, steered 2 radians in steps of 12 degrees, ended 0.16 LDU from where small
+// steps take them. A rack that slides in what its gear turns in is read from the two joints (see
+// slidSlip), one that swings from where the two are (see rolledSlip).
+// Racks that slide on one gear (the 856 Bulldozer's bucket has two, both in a linkage) can't each be
+// kept exactly in step: the model's rounded-off positions leave them a hair apart, and taking up the
+// slip of each would wrench the linkage until it couldn't move at all. The slip they share is taken
+// up, as a turn of the gear: without that, the 856's bucket ended 3.4 LDU off in steps of 18 degrees.
+function rackSlip(solver: Kinematics, contact: Contact): number {
+  const { a, b } = contact;
+  if (solver.mech.racksOnGear?.includes(b.part)) return rolledSlip(solver, contact);
+  const own = slidSlip(solver, contact);
+  if (!own) return rolledSlip(solver, contact);
+  // The slip of each rack that slides on this gear, as a turn of the gear.
+  const turns = new Map<number, number>([[b.body, own.slip / own.teeth]]);
+  for (const m of solver.mech.meshes) {
+    const rack = solver.mech.gears[m.gearB].body;
+    if (m.kind !== 'rack' || solver.mech.gears[m.gearA].body !== a.body || turns.has(rack)) continue;
+    const other = meshContact(solver, m);
+    const s = other && slidSlip(solver, other);
+    if (s) turns.set(rack, s.slip / s.teeth);
+  }
+  return (own.teeth * [...turns.values()].reduce((x, y) => x + y, 0)) / turns.size;
+}
+
+// The slip of a rack that slides in what its gear turns in, and how far the gear's teeth go along
+// it for a radian of the gear; null for a rack that doesn't.
+function slidSlip(solver: Kinematics, contact: Contact): { slip: number; teeth: number } | null {
   const { a, b, pitchPoint, across } = contact;
-  if (!b.radius && solver.mech.racksOnGear?.includes(b.part)) return rolledSlip(solver, a, b);
-  const racks = new Set(solver.mech.meshes.filter((m) => m.kind === 'rack' && solver.mech.gears[m.gearA].body === a.body).map((m) => solver.mech.gears[m.gearB].body));
-  if (racks.size > 1) return 0;
   const link = solver.parentLink(a.body);
-  if (!link) return 0;
+  if (!link) return null;
   const mount = link.parent;
   const slide = solver.mech.joints.findIndex((j) => j.kind === 'slide' && ((j.bodyA === mount && j.bodyB === b.body) || (j.bodyA === b.body && j.bodyB === mount)));
-  if (slide < 0) return 0;
+  if (slide < 0) return null;
   // Turning the joint by 1 moves the gear's teeth, at the pitch point, by d × (pitch point - c).
   const turn = solver.mech.joints[link.joint];
+  const way = turn.bodyB === a.body ? 1 : -1;
   const d = axisOf(turn.from, turn.to).transformDirection(solver.poses[turn.bodyA]);
   const c = turn.from.clone().applyMatrix4(solver.poses[turn.bodyA]);
-  const teeth = new Vector3().crossVectors(d, new Vector3().subVectors(pitchPoint, c)).dot(across);
-  const turned = (turn.bodyB === a.body ? 1 : -1) * solver.jointAngles[link.joint] * teeth;
+  const teeth = way * new Vector3().crossVectors(d, new Vector3().subVectors(pitchPoint, c)).dot(across);
   const s = solver.mech.joints[slide];
   const along = axisOf(s.from, s.to).transformDirection(solver.poses[s.bodyA]).dot(across);
   const slid = (s.bodyB === b.body ? 1 : -1) * solver.slideOffset(slide) * along;
-  return turned - slid;
+  return { slip: solver.jointAngles[link.joint] * teeth - slid, teeth };
 }
 
-// The slip of a rack kept on its gear by its mesh alone (see Mechanism.racksOnGear), which swings
-// as it goes: read in the rack's own frame, where the gear rolls along it. How far the gear's middle
-// has gone along the rack, less how far its turn against the rack takes it. Read from where the
-// two are, so to a whole turn of the gear: a step's slip is far less than half of one.
-function rolledSlip(solver: Kinematics, a: Gear, b: Gear): number {
-  const onRack = solver.poses[b.body].clone().invert().multiply(solver.poses[a.body]);
-  const toward = b.face!.clone().addScaledVector(a.axis, -b.face!.dot(a.axis)).normalize();
-  const gone = a.center.clone().applyMatrix4(onRack).sub(a.center).dot(b.axis);
-  const out = toward.clone().transformDirection(onRack);
-  const turned = Math.atan2(new Vector3().crossVectors(toward, out).dot(a.axis), toward.dot(out));
-  const teeth = -a.radius * new Vector3().crossVectors(a.axis, toward).dot(b.axis);
+// The slip of a rack that swings as it goes (a steering rack on its two arms, or one kept on its gear
+// by its mesh alone, see Mechanism.racksOnGear): how far the gear's middle has gone along the rack,
+// less how far its turn takes it, read as the turn, in the gear's own frame, of the way to the rack.
+// That is known to a whole turn of the gear only: a step's slip is far less than half of one.
+function rolledSlip(solver: Kinematics, contact: Contact): number {
+  const { a, b, toward } = contact;
+  const built = builtToward(a, b);
+  if (!toward || !built) return 0;
+  const gone = a.center.clone().applyMatrix4(solver.poses[a.body]).applyMatrix4(solver.poses[b.body].clone().invert()).sub(a.center).dot(b.axis);
+  const now = toward.clone().transformDirection(solver.poses[a.body].clone().invert());
+  // The way to the rack turns one way in the gear's frame as the gear turns the other.
+  const turned = -Math.atan2(new Vector3().crossVectors(built, now).dot(a.axis), built.dot(now));
+  const teeth = -a.radius * new Vector3().crossVectors(a.axis, built).dot(b.axis);
   const round = 2 * Math.PI * a.radius;
   const slip = gone + turned * teeth;
   return slip - round * Math.round(slip / round);
