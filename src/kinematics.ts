@@ -9672,15 +9672,22 @@ export class Kinematics {
     // each pair of them opens the loops together, and turns the joints together times TIE_BREAK²:
     // a = G⁻¹ rates / (ratesᵀ G⁻¹ rates). (Not smallestTurning, which leaves out as no motion at
     // all a way to move that costs next to nothing, as a loop that all but fits does.)
+    // The motions are first scaled to cost the same. What is counted as rounding (1e-12 of the dearest) is
+    // then no motion that is only cheap beside another: among 309 that cost from 1e-8 to 4e5, the 42131's
+    // blade tilt lost the one it has, which opens the loops by 0.022 LDU for each radian of the motor, and
+    // was given one that opens them by 0.145 (or, before its rods had play, by 937).
     const least = (motions: number[][]): number[] | null => {
-      const cost = motions.map((m) => [...apply(m), ...size(m).map((x) => x * TIE_BREAK)]);
-      const gram = gramOf(cost, cost);
-      const rates = motions.map(rate);
-      const scale = Math.max(...gram.map((row, i) => row[i]));
-      if (!(scale > 0)) return null;
-      const mix = solveSymmetric(gram, rates, 1e-12 * scale);
+      const costOf = (m: number[]) => [...apply(m), ...size(m).map((x) => x * TIE_BREAK)];
+      const even = motions.flatMap((m) => {
+        const whole = Math.hypot(...costOf(m));
+        return whole > 0 ? [m.map((x) => x / whole)] : [];
+      });
+      if (!even.length) return null;
+      const cost = even.map(costOf);
+      const rates = even.map(rate);
+      const mix = solveSymmetric(gramOf(cost, cost), rates, 1e-12);
       const turns = mix.reduce((sum, a, k) => sum + a * rates[k], 0);
-      return Math.abs(turns) < EPSILON ? null : combine(motions, mix.map((a) => a / turns));
+      return Math.abs(turns) < EPSILON ? null : combine(even, mix.map((a) => a / turns));
     };
     const shared = least(motions);
     if (!shared) return null;

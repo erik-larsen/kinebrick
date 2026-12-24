@@ -1,7 +1,7 @@
 // A linear actuator's screw.
 
 import { Vector3 } from 'three';
-import type { Screw } from '../mechanism.ts';
+import type { Joint, Screw } from '../mechanism.ts';
 import type { Kinematics } from '../kinematics.ts';
 import { axisOf, BodyRow, addPointVelocity, DRIVE_WEIGHT, type Equations } from './equations.ts';
 
@@ -48,12 +48,15 @@ interface Thread {
   slide: number;
 }
 
-const threads = new WeakMap<Screw, Thread | null>();
+// Kept for each list of joints, as a model may be solved again with the same screws and other joints.
+const threads = new WeakMap<Joint[], Map<Screw, Thread | null>>();
 
 function threadOf(solver: Kinematics, screw: Screw): Thread | null {
-  const known = threads.get(screw);
-  if (known !== undefined) return known;
   const { joints } = solver.mech;
+  let found = threads.get(joints);
+  if (!found) threads.set(joints, (found = new Map()));
+  const known = found.get(screw);
+  if (known !== undefined) return known;
   const mates = (body: number, kind: string) => joints.flatMap((j, i) => (j.kind === kind && (j.bodyA === body || j.bodyB === body) ? [{ i, other: j.bodyA === body ? j.bodyB : j.bodyA }] : []));
   let thread: Thread | null = null;
   for (const slide of mates(screw.piston, 'slide')) {
@@ -63,7 +66,7 @@ function threadOf(solver: Kinematics, screw: Screw): Thread | null {
     thread = { turn: turn.i, way: (j.bodyB === screw.input ? 1 : -1) * Math.sign(axisOf(j.from, j.to).dot(screw.axis)), slide: slide.i };
     break;
   }
-  threads.set(screw, thread);
+  found.set(screw, thread);
   return thread;
 }
 
