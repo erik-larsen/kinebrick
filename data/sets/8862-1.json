@@ -281,10 +281,10 @@
     ]
   },
   "generated": {
-    "commit": "50680b77f",
+    "commit": "f862de6cb",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 10,
+    "seconds": 17,
     "counts": {
       "works": 9,
       "pivoted": 1,
@@ -368,7 +368,7 @@
           "rise": 0.03,
           "tyre": "p369 4266c01"
         },
-        "seconds": 0.9
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -430,7 +430,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 2
       },
       {
         "result": "works",
@@ -480,7 +480,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -530,7 +530,7 @@
             ]
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -624,7 +624,7 @@
             0.97
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -679,7 +679,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -714,50 +714,52 @@
             ]
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "partly",
-        "turned": [
-          [
-            0.52,
-            -0.52
-          ]
-        ],
-        "air": [
-          {
-            "place": "down",
-            "drove": {
-              "p280 2793c03": 2.21
-            },
-            "stopped": {
-              "p280 2793c03": "blocked: p302 4700 goes below the ground"
-            },
-            "movedParts": [
-              "p292 3703 against p264 3702",
-              "p281 2796c01 against p280 2793c03"
+        "hold": {
+          "reason": "Under a hand the cylinder moves 22.9 LDU, but the beam p264, listed to stay, moves 3.71 LDU with it, over a tenth of that. The viewer's own turn does not take the control p292. Full viewer sweep at ac22e339, decision 363.",
+          "date": "2026-11-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.52,
+              -0.52
             ]
-          },
-          {
-            "place": "up",
-            "drove": {
-              "p280 2793c03": -9.09
+          ],
+          "air": [
+            {
+              "place": "down",
+              "drove": {
+                "p280 2793c03": 53
+              },
+              "stopped": {
+                "p280 2793c03": "end"
+              },
+              "movedParts": [
+                "p292 3703 against p264 3702",
+                "p281 2796c01 against p280 2793c03"
+              ]
             },
-            "stopped": {
-              "p280 2793c03": "blocked: p264 3702 meets p280 2793c03"
-            },
-            "movedParts": [
-              "p292 3703 against p264 3702",
-              "p281 2796c01 against p280 2793c03"
-            ]
-          }
-        ],
-        "why": [
-          "p280 2793c03 went less than a quarter of its 68 LDU stroke at each place, and stopped short of its end"
-        ],
-        "cause": "short-travel",
-        "detail": "p280 2793c03",
-        "seconds": 0.2
+            {
+              "place": "up",
+              "drove": {
+                "p280 2793c03": -59.88
+              },
+              "stopped": {
+                "p280 2793c03": "blocked: p264 3702 meets p280 2793c03"
+              },
+              "movedParts": [
+                "p292 3703 against p264 3702",
+                "p281 2796c01 against p280 2793c03"
+              ]
+            }
+          ],
+          "seconds": 1.4
+        }
       },
       {
         "result": "partly",
@@ -801,7 +803,7 @@
               ]
             }
           ],
-          "seconds": 0.6
+          "seconds": 1
         }
       },
       {
@@ -867,7 +869,7 @@
             0.64
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -985,16 +987,16 @@
           [],
           []
         ],
-        "seconds": 2.4
+        "seconds": 3.6
       }
     ],
-    "peak": 480,
+    "peak": 536,
     "replay": {
-      "code": "47869d5f510e868cddcbc8ca578fcc2e3cabaed3e7da3c135d34453196a98ba3",
+      "code": "6c8f78bebdc4f647d66dc18cab526af572dd67e317a73b20094e9278db55a7dd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "b457d5ad5eea1ff9a4fd52ef8b409ee5b0b92209def1b3f71b7b688fd04916fa",
       "plan": "one",
-      "readings": "fed58bec41f943537b40ad70d67cbf985a47f7b098a2ea0dfe36259bbd3e88da"
+      "readings": "9df71a6b99aeee17a01d0dd21f0ad7c6c5ab41bae7bfe14fde8a61b1b39e8546"
     }
   }
 }

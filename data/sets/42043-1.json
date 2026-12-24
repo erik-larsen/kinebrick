@@ -435,15 +435,15 @@
     ]
   },
   "generated": {
-    "commit": "50680b77f",
+    "commit": "f862de6cb",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 196,
+    "seconds": 342,
     "counts": {
-      "works": 13,
-      "partly": 3,
+      "works": 15,
       "pivoted": 1,
       "skipped": 1,
+      "partly": 1,
       "no": 1
     },
     "loose": [
@@ -809,41 +809,37 @@
             ]
           ]
         ],
-        "seconds": 14.7
+        "seconds": 11.5
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.62,
-            -1.5
+            -3.7
           ]
-        ],
-        "still": [
-          "p1898 62274c01",
-          "p7053 64782"
         ],
         "rates": [
           {
             "p1721 18947": [
               1,
-              1.14e-13
+              2.12e-13
             ],
             "p1710 18946": [
               1,
-              1.14e-13
+              2.12e-13
             ],
             "p1711 94925": [
               1,
-              0
+              1.59e-13
             ],
             "p1728 32269": [
               0.6,
-              3.79e-14
+              4.61e-14
             ],
             "p1738 32270": [
               0.6,
-              3.79e-14
+              3.07e-14
             ],
             "p2012 32269": [
               0.36,
@@ -855,23 +851,23 @@
             ],
             "p1901 6589": [
               0.362,
-              0.0394
+              0.0393
             ],
             "p1898 62274c01": [
-              0.00144,
-              0.388
+              0.00142,
+              0.384
             ],
             "p7053 64782": [
-              0.00383,
-              0.276
+              0.00379,
+              0.273
             ],
             "p2368 42043 - 18938": [
               0.0000102,
               0
             ],
-            "p1665 99799": [
-              0,
-              0.0025
+            "p1663 32269": [
+              0.000125,
+              7.68e-15
             ]
           }
         ],
@@ -916,12 +912,15 @@
             null
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "loose-part",
-        "detail": "p1665 99799",
         "collisionStops": [
+          [
+            0,
+            1,
+            2165,
+            7147,
+            0.62,
+            0.62
+          ],
           [
             0,
             1,
@@ -931,7 +930,7 @@
             0.62
           ]
         ],
-        "seconds": 12
+        "seconds": 34.5
       },
       {
         "result": "works",
@@ -1001,7 +1000,7 @@
             ]
           ]
         ],
-        "seconds": 9.7
+        "seconds": 12.5
       },
       {
         "result": "works",
@@ -1096,7 +1095,7 @@
             ]
           ]
         ],
-        "seconds": 10
+        "seconds": 12.7
       },
       {
         "result": "works",
@@ -1180,7 +1179,7 @@
             ]
           ]
         ],
-        "seconds": 13.2
+        "seconds": 13
       },
       {
         "result": "works",
@@ -1304,10 +1303,10 @@
             "p1577 4519"
           ]
         ],
-        "seconds": 13
+        "seconds": 19
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.52,
@@ -1331,10 +1330,10 @@
           {
             "place": "up",
             "drove": {
-              "p5204 42043 - u9145c01": 109.3
+              "p5204 42043 - u9145c01": 212.42
             },
             "stopped": {
-              "p5204 42043 - u9145c01": "blocked: p6169 42043 - 18943 meets p7053 64782"
+              "p5204 42043 - u9145c01": "end"
             },
             "movedParts": [
               "p5179 18942 against p5178 18940",
@@ -1342,12 +1341,7 @@
             ]
           }
         ],
-        "why": [
-          "p5204 42043 - u9145c01 went less than a quarter of its 472 LDU stroke at each place, and stopped short of its end"
-        ],
-        "cause": "short-travel",
-        "detail": "p5204 42043 - u9145c01",
-        "seconds": 4.6
+        "seconds": 26.1
       },
       {
         "result": "works",
@@ -1609,7 +1603,7 @@
           "rise": 0,
           "tyre": "p2214 32019"
         },
-        "seconds": 31.5
+        "seconds": 66.4
       },
       {
         "result": "works",
@@ -1646,7 +1640,7 @@
             ]
           ]
         ],
-        "seconds": 2.9
+        "seconds": 5.2
       },
       {
         "result": "works",
@@ -1746,7 +1740,7 @@
             ]
           ]
         ],
-        "seconds": 19.3
+        "seconds": 35.8
       },
       {
         "result": "works",
@@ -1844,7 +1838,7 @@
             "p2227 86652"
           ]
         ],
-        "seconds": 8.5
+        "seconds": 16.4
       },
       {
         "result": "skipped",
@@ -1919,7 +1913,7 @@
             0.18
           ]
         ],
-        "seconds": 2.9
+        "seconds": 7.6
       },
       {
         "result": "works",
@@ -2029,7 +2023,7 @@
             0.89
           ]
         ],
-        "seconds": 5.2
+        "seconds": 8.4
       },
       {
         "result": "no",
@@ -2101,7 +2095,7 @@
         ],
         "cause": "not-driven",
         "detail": "p6909 2741",
-        "seconds": 17
+        "seconds": 27.3
       },
       {
         "result": "works",
@@ -2146,7 +2140,7 @@
             ]
           }
         ],
-        "seconds": 16.9
+        "seconds": 26.4
       },
       {
         "result": "works",
@@ -2184,7 +2178,7 @@
             ]
           }
         ],
-        "seconds": 5.9
+        "seconds": 8.9
       },
       {
         "result": "works",
@@ -2224,16 +2218,16 @@
             ]
           }
         ],
-        "seconds": 5.8
+        "seconds": 7
       }
     ],
-    "peak": 2601,
+    "peak": 2037,
     "replay": {
-      "code": "47869d5f510e868cddcbc8ca578fcc2e3cabaed3e7da3c135d34453196a98ba3",
+      "code": "6c8f78bebdc4f647d66dc18cab526af572dd67e317a73b20094e9278db55a7dd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "07d96cd8d1dcc7357397e485e2f26eb06f850858096d76494aac7a4dead6552c"
+      "readings": "e29777338f4454ee04e60ebebd41cd6fc5eef36f671b607b9a6c78d35cd46639"
     }
   }
 }

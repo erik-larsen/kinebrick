@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 32 functions. Kinebrick: 25 works, 5 partly, 2 skipped.
+Used in 12 of the 186 surveyed sets, by 32 functions. Kinebrick: 26 works, 4 partly, 2 skipped.
 
 ## By decade
 
@@ -89,7 +89,7 @@ Each detail by the set it first appears in.
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
-- *telescope:* Function E: the switch E on the red crane base slides the crane's last section in and out (a telescope): it lets air into the long thin cylinder on the outer boom. (partly)
+- *telescope:* Function E: the switch E on the red crane base slides the crane's last section in and out (a telescope): it lets air into the long thin cylinder on the outer boom. (works)
 - *main boom:* Function F: the switch F, beside E, raises and lowers the main boom with everything on it: it lets air into the cylinder that stands on the crane's column. (works)
 - *outer boom:* Function G: the switch G, on the other side of the crane base, folds the outer boom up and down at the end of the main boom: it lets air into the cylinder along the main boom. (works)
 - *grab:* Function H: the switch H, beside G, opens and closes the clamshell grab: it lets air into the small cylinder between the two shells. (works)
