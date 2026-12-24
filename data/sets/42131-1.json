@@ -159,7 +159,13 @@
           "linear-actuator: blade tilt"
         ],
         "source": "book 2 steps 946-976 (the push arms with their actuators); reviews of the set (both blade pairs work independently); the drive is inferred from the model",
-        "control": "p3168 32073",
+        "first": [
+          {
+            "control": "p3168 32073",
+            "by": -3.14
+          }
+        ],
+        "control": "p3167 3706",
         "moves": [
           "p6010 62274c01 against p6009 42131 - u9559c01",
           "p6078 62274c01 against p6077 42131 - u9559c01",
@@ -169,7 +175,7 @@
           "p4122 62274c01 against p4121 42131 - u9559c01",
           "p3399 62274c01 against p3398 42131 - u9559c01"
         ],
-        "note": "The selector must first be set to blade tilt. Unsure whether the blade tilts (one side up) or pitches (forward and back); the model's two actuators work together, so it pitches."
+        "note": "The control is the axle in the function L motor (p2871, marked green in the book). The shift motor (p3168) first turns the orange catch half a turn, which sets the gearbox to blade tilt; it goes there one way only, as the other way the catch's orange beam (p3317) meets the beam p3358. The model's two actuators go out together, so the blade tips forward and back, and not one side up."
       },
       {
         "does": "With the gearbox set to the ladder, the function L motor lowers and raises the boarding ladder on the left side by the cab: a worm on top of the gearbox turns a 20 tooth gear, and a shaft up into the cab and a linkage across swing the ladder down and out.",
