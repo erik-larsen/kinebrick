@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { type PanelRow, panelsOf } from '../src/panel-rows.ts';
-import { areWheels, controlsInTurn, legOver, newRound, room } from '../src/row-controls.ts';
+import { areWheels, controlsInTurn, homeAgain, legOver, newRound, reachOf, room } from '../src/row-controls.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -56,6 +56,28 @@ describe('one control there and back', () => {
   });
   it('built at one end of its travel, goes to the other and back', () => {
     expect(play([0, 1.5], 0.4)).toEqual([1.5, 0, 0]);
+  });
+  // A way the check was not stopped: on until it stops, or until all it shows is back where it began.
+  const control = (open?: [boolean, boolean]) => ({ part: 1, ref: 'p1', reach: [-0.3, 1.5] as [number, number], open, shows: [[1, -1]] as [number, number][] });
+  it('goes on past where the check gave up, to where it stops, and as far as the check where that was stopped', () => {
+    expect(play(reachOf(control([false, true]), false), 0.4, 4.2)).toEqual([4.2, -0.3, 0]);
+    expect(play(reachOf(control([false, true]), true), 0.4, 4.2)).toEqual([1.5, -0.3, 0]); // a slide
+    expect(play(reachOf(control(), false), 0.4, 4.2)).toEqual([1.5, -0.3, 0]);
+  });
+  // It shows a part that turns once in five of its own turns, and goes round in a circle or turns where it is.
+  it.each([['back where it began', 100, 5], ['a quarter round where it is', 0, 2]])('turning without end, is done once what it shows is %s', (_, circle, turns) => {
+    let at = 0;
+    const seen = homeAgain<number>([[1, -1]], () => at / 5, (a, b) => { const d = Math.abs(a - b) % (2 * Math.PI); return (Math.min(d, 2 * Math.PI - d) * 180) / Math.PI; }, (a, b) => circle * Math.abs(2 * Math.sin((a - b) / 2)));
+    const round = newRound(reachOf(control([true, true]), false), seen.home);
+    let steps = 0;
+    for (let over = false; !over && steps < 1000; steps++) {
+      const went = room(round, 0.4);
+      at += went;
+      seen.look();
+      over = legOver(round, went, false);
+    }
+    expect(round.leg).toBe(3);
+    expect(at).toBeCloseTo(turns * 2 * Math.PI, 6);
   });
 });
 

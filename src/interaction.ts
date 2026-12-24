@@ -1425,7 +1425,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
   // `once`: it goes there and back, once, as far as `reach` each way (see Round), and then `done` is called.
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; done: () => void }): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
     if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
@@ -1498,7 +1498,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
     motorPush = null;
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach), done: once.done } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     motorSlips = SLIP_BY_HAND && endless === undefined;
     motorTogether = togetherBodies;
     s.onMotionStarted();
@@ -1666,7 +1666,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // `row`: a Mechanisms card row whose check pushed its control: where the part's middle is no place
   // to push it from (a wheel's, on its own axle), it is grabbed off its middle and pushed the way
   // its joint carries that point, as the check does (see grabOffAxle).
-  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; done: () => void }): string | null {
+  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
@@ -1714,7 +1714,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorMoved = false;
     motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent };
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach), done: once.done } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     s.onMotionStarted();
     return null;
   }

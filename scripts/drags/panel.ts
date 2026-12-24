@@ -53,8 +53,9 @@ import { progress } from '../progress.ts';
 const MOVED = 1; // LDU or degrees, as the check's MOVED
 // The most an air row plays: its two waits for the air at their limit, and 30 s for the lever's turns.
 const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
-// The most a row of several controls plays: the 8012's twelve leg joints turn 55 radians, 35 s at TURNS_RPM.
-const TURNS_MS = 60_000;
+// The most a row of several controls plays: each of the 8012's twelve leg joints goes on until it stops, or
+// once round, there and back: about 100 radians in all, 65 s at TURNS_RPM.
+const TURNS_MS = 120_000;
 // Such a row plays at the page's own speed: at RPM a joint of the 8012's that turns 0.4 radians each way was
 // there and back between two samples, and read as not moved.
 const TURNS_RPM = 15;

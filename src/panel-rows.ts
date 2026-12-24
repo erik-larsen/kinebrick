@@ -32,6 +32,9 @@ export type RowControl = {
   // How far the check turned it each way: the least (0 or less) and the most (0 or more), in radians, or
   // LDU for a slide.
   reach: [number, number];
+  // The ways nothing stopped the check, which turned it only as far as it tries (the least, the most): Play
+  // goes on that way until it stops (see row-controls.ts).
+  open?: [boolean, boolean];
   pushed?: boolean; // as PanelRow.pushed
   endless?: boolean; // as PanelRow.endless
   held?: number[]; // the parts frozen while it is worked
@@ -267,7 +270,9 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
         const turned = results[i]?.turned?.[k] ?? [-REACH, REACH];
         const moves = fn.moves?.length ? (results[i]?.movedBy?.[k] ?? fn.moves).map(measured) : [[part, -1] as [number, number]];
         const holds = heldFor(fn, k);
-        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...(holds.length ? { held: holds } : {}), shows: moves };
+        const stopped = (way: number) => turned.some((t, w) => Math.sign(t) === way && results[i]?.stop?.[k]?.[w]) || (results[i]?.collisionStops ?? []).some((stop) => stop[0] === k && stop[1] === way);
+        const open = [-1, 1].map((way) => turned.some((t) => t * way >= REACHED) && !stopped(way)) as [boolean, boolean];
+        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(open.some((o) => o) ? { open } : {}), ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...(holds.length ? { held: holds } : {}), shows: moves };
       });
     }
     if (fn.springBack) {
