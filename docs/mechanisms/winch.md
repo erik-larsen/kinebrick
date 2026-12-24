@@ -137,7 +137,7 @@ Each detail by the set it first appears in.
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**
 
-- *tow hook:* The 16 tooth gear on the front bumper winds the winch drum, reeling the string in or out to raise or lower the tow hook. (works)
+- *tow hook:* The 16 tooth gear on the front bumper winds the winch drum, which reels in the tow hook's string; the string is pulled out by hand. (works)
 
 ---
 
