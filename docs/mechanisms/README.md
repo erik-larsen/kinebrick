@@ -144,14 +144,14 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Sliding-gear gearbox](sliding-gear-gearbox.md) | 2 | 1978 | 1 | 1 |  |  |  |  | 4 works |
 | [Driving-ring gearbox](driving-ring-gearbox.md) | 8 | 1994 |  |  | 2 | 1 | 4 | 1 | 11 works, 1 no, 1 not checked |
 | [Sequential gearbox](sequential-gearbox.md) | 6 | 2016 |  |  |  |  | 3 | 3 | 10 works, 1 partly |
-| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 84 works, 11 partly, 4 not checked |
+| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 85 works, 10 partly, 4 not checked |
 
 ### Moving and lifting
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Rack and pinion](rack-and-pinion.md) | 24 | 1977 | 5 | 4 | 1 | 3 | 9 | 2 | 29 works |
-| [Linear actuator](linear-actuator.md) | 29 | 2009 |  |  |  | 2 | 22 | 5 | 44 works, 5 partly |
+| [Linear actuator](linear-actuator.md) | 29 | 2009 |  |  |  | 2 | 22 | 5 | 45 works, 4 partly |
 | [Pneumatic cylinder](pneumatic-cylinder.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 21 works, 2 partly, 6 skipped |
 | [Crank and link](crank-and-link.md) | 58 | 1979 | 1 | 6 | 6 | 10 | 28 | 7 | 59 works, 17 partly, 2 no, 2 skipped, 1 not checked |
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 3 works |
