@@ -172,8 +172,8 @@ export function askedOf(kin: Kinematics, { part, held, against = -1 }: RowAsk): 
 
 // Which rows of the Mechanisms card move a part, by their names, as the label under the pointer shows them
 // with Play Hints on: those that light the part (see rowParts), and those whose motion moves it (`add`, as
-// that is found or seen); first those it works, the rest in the card's order. The parts every row
-// lights are worked out once for each mechanism read.
+// that is found or seen); in the card's order. The parts every row lights are worked out once for each
+// mechanism read.
 export class RowsAt {
   private known = new WeakMap<Mechanism, Set<number>[]>();
   private moved: Set<number>[];
@@ -194,10 +194,7 @@ export class RowsAt {
     const { mech } = kin;
     let parts = this.known.get(mech);
     if (!parts) this.known.set(mech, (parts = this.rows.map((row) => rowParts(mech, row))));
-    const bodyAt = (p: number) => kin.whole(mech.bodyOf[p]);
-    const works = (row: PanelRow) => bodyAt(row.control) === bodyAt(part);
-    const rows = this.rows.filter((_, k) => parts[k].has(part) || this.moved[k].has(part));
-    return [...new Set([...rows.filter(works), ...rows.filter((row) => !works(row))].map((row) => row.name))];
+    return [...new Set(this.rows.filter((_, k) => parts[k].has(part) || this.moved[k].has(part)).map((row) => row.name))];
   }
 }
 

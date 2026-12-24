@@ -117,10 +117,10 @@ describe("the card's rows a part belongs to", () => {
   const at = new RowsAt(rows);
   const kin = solver(chassis);
 
-  it('are those that name it or its body, the ones it works first', () => {
+  it("are those that name it or its body, in the card's order", () => {
     expect(at.names(kin, 354)).toEqual(['Rack and pinion steering']);
     expect(at.names(kin, 571)).toEqual(['Piston engine: 4 cylinders']);
-    expect(at.names(kin, 340)).toEqual(['Free wheels', 'Rack and pinion steering']); // a front wheel: worked by one, moved by the other
+    expect(at.names(kin, 340)).toEqual(['Rack and pinion steering', 'Free wheels']); // a front wheel: moved by one, worked by the other
     expect(at.names(kin, 342)).toEqual(['Rack and pinion steering', 'Free wheels']); // worked by neither
   });
 
