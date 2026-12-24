@@ -112,6 +112,9 @@ export const WEIGHT_REST = 0.01;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
+// How far, as a share of how far the body pushed goes, a drawer may slide out of what carries it before
+// the push takes it along (see holdDrawersCarried).
+const LEFT_BEHIND = 0.01;
 // A push's loop holds that leave it turning the joints more than this many times as much (see
 // holdLoops) are let go. Not HOLDS_DETOUR's 10: there a joint drag's holds choose which way round
 // its part's gears drive (the 855's boom extension knob, 80 times as far one way as the other); a
@@ -2759,13 +2762,8 @@ export class Kinematics {
   // and a body anything else ties: a joint, a universal joint's coupling (its end turns with its
   // shaft: carried, the 8466's and 42064's drive shafts would be held), a gear, a loop's wheel or a
   // screw.
-  //
-  // Or, for a root that slides on one body and has something turning on it, that body: a drawer or a tray
-  // (see drawerOn).
   private carrierOf(root: number): number | null {
     const m = this.mech;
-    const drawer = this.drawerOn(root);
-    if (drawer !== null) return drawer;
     if (this.frames.includes(root) || this.mounts.has(root) || m.joints.some((j) => j.bodyA === root || j.bodyB === root)) return null;
     if (m.couplings.some((c) => c.bodyA === root || c.bodyB === root) || m.gears.some((g) => g.body === root)) return null;
     if (m.loops.some((l) => l.wheels.some((w) => w.body === root) || l.carriers.includes(root)) || m.screws.some((x) => x.input === root || x.piston === root)) return null;
@@ -2779,26 +2777,40 @@ export class Kinematics {
   }
 
   // What a drawer slides on: the one body that a root and all that turns on it touch from outside, by
-  // slides or balls alone, with nothing else tying any of them to it (a gear, a universal joint, a loop, a
-  // screw, a string, a rubber band, a rest). Null for any other root, and for one that carries nothing: that is a mount (see
-  // findMounts, which asks it of the root's own joints, so one with a part turning on it was none). The
-  // 42069's tray, which slides out of its boot with an air tee turning on it, stayed on the ground as
-  // the car was pushed, and met a panel of the boot 16 LDU on. What a string, a gear or a screw ties goes along by
-  // that: held besides, the 8416 Forklift's fork, whose strings give it 0.000007 LDU for each LDU the truck
-  // rolls, turned the truck by that hair, and it went off its line by 0.4 radians in 60 LDU.
+  // slides or balls alone. Null for any other root, and for a mount (see findMounts, which asks it of the
+  // root's own joints, so one with a part turning on it is none).
   private drawerOn(root: number): number | null {
-    const m = this.mech;
     if (this.frames.includes(root) || this.mounts.has(root)) return null;
-    const own = new Set(Array.from({ length: this.bodyCount }, (_, b) => b).filter((b) => this.rootOf(b) === root));
-    if (own.size < 2) return null;
-    const outside = m.joints.filter((j) => own.has(j.bodyA) !== own.has(j.bodyB));
-    const on = new Set(outside.map((j) => (own.has(j.bodyA) ? j.bodyB : j.bodyA)));
+    const outside = this.mech.joints.filter((j) => (this.rootOf(j.bodyA) === root) !== (this.rootOf(j.bodyB) === root));
+    const on = new Set(outside.map((j) => (this.rootOf(j.bodyA) === root ? j.bodyB : j.bodyA)));
     if (on.size !== 1 || !outside.some((j) => j.kind === 'slide') || !outside.every((j) => (j.kind === 'slide' && !j.turns) || j.kind === 'ball')) return null;
-    if (m.gears.some((g) => own.has(g.body)) || m.couplings.some((c) => own.has(c.bodyA) || own.has(c.bodyB))) return null;
-    if (m.loops.some((l) => l.wheels.some((w) => own.has(w.body)) || l.carriers.some((b) => own.has(b))) || m.screws.some((x) => own.has(x.input) || own.has(x.piston))) return null;
-    if ((m.strings ?? []).some((s) => [s.drum?.body, s.start?.body, s.end.body, s.hook?.body, ...s.pulleys.map((w) => w.body)].some((b) => b !== undefined && own.has(b)))) return null;
-    if ((m.bands ?? []).some((b) => own.has(b.bodyA) || own.has(b.bodyB)) || (m.rests ?? []).some((r) => own.has(r.body))) return null;
     return [...on][0];
+  }
+
+  // And each drawer (see drawerOn) that the push, with all that is held by now, would leave behind, carried
+  // with what it slides on, where the push can still go so. The 42069's tray, which slides out of its boot
+  // with an air tee turning on it, stayed on the ground as the car was pushed, and met a panel of the boot
+  // 16 LDU on; so did the 42043's crane arm's extension, 41 LDU out of the arm in 60, its pinion turning.
+  // Only one that would slide by LEFT_BEHIND of what the body pushed goes: held where it goes along anyway,
+  // the 8416 Forklift's fork, which its strings lift by 0.000007 LDU for each LDU the truck rolls, turned the
+  // truck by that hair, and it was 0.4 radians off its line in 60 LDU.
+  private holdDrawersCarried(grabbed: number, stillPossible: () => boolean) {
+    const drawers = [...this.rootPoses.keys()].flatMap((root) => {
+      const on = this.frozen.has(root) || this.drag.held.has(root) ? null : this.drawerOn(root);
+      return on === null ? [] : [{ root, on, slides: this.mech.joints.flatMap((j, i) => (j.kind === 'slide' && (this.rootOf(j.bodyA) === root) !== (this.rootOf(j.bodyB) === root) ? [i] : [])) }];
+    });
+    if (!drawers.length) return;
+    const middle = new Vector3().setFromMatrixPosition(this.poses[grabbed]);
+    const left = (d: (typeof drawers)[number], motions: number[][]) =>
+      motions.some((m) => d.slides.some((i) => Math.abs(this.anyJointRate(m, i)) > Math.max(1e-9, LEFT_BEHIND * this.pointVelocity(m, grabbed, middle).length())));
+    for (const d of drawers) {
+      if (!left(d, this.freeMotions())) continue;
+      this.drag.held.add(d.root);
+      this.drag.carried.set(d.root, d.on);
+      if (stillPossible()) continue;
+      this.drag.held.delete(d.root);
+      this.drag.carried.delete(d.root);
+    }
   }
 
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
@@ -2967,6 +2979,7 @@ export class Kinematics {
       this.holdTrackFrames(stillPossible);
       this.holdStandingOnFrame(grabbed, stillPossible);
       this.holdRootsCarried(stillPossible);
+      this.holdDrawersCarried(grabbed, stillPossible);
     }
     return wormLocked;
   }
