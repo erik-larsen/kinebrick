@@ -680,6 +680,7 @@ class Drag {
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
   needsScrub = false; // whether the roll goes with its steering held only once its tyres may scrub more (see withMoreScrub)
   steeringHeld = new Set<number>(); // the steering bodies a roll holds (see steeringHeldInRoll), let go where they block (see turnJointGivingWay)
+  selectorsHeld = new Set<number>(); // the gear selectors a roll holds (see holdSelectors), let go so too
   grip = true; // least motion: whether the drag still prefers, of the motions that leave the frame still, those in which no tyre scrubs (see chooseMotion)
   suspension: boolean | null = null; // least motion: whether the drag's motion uses the suspension, chosen at its first step (see jointMotion)
   choosingHolds = false; // while its holds are chosen (see holdWhatTheDragDoesntNeed and jointMotion)
@@ -2848,6 +2849,7 @@ export class Kinematics {
         else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
         this.holdSteeringLeftFree(grabbed, joint, stillPossible);
         if (this.drag.needsScrub) return wormLocked;
+        this.holdSelectors(grabbed, joint);
       }
       // A car that can't roll with its steering free (the scrub its steering leaves rules out
       // every way to roll: the 8245's caster fork) has its steering held, as tier 2 would keep
@@ -2927,6 +2929,7 @@ export class Kinematics {
     }
     this.chooseHolds(grabbed, stillPossible);
     if (this.pushedToRoll) {
+      this.holdSteeringPushed(grabbed, stillPossible);
       this.holdTrackFrames(stillPossible);
       this.holdStandingOnFrame(grabbed, stillPossible);
       this.holdRootsCarried(stillPossible);
@@ -2992,6 +2995,39 @@ export class Kinematics {
     for (const b of steering) this.drag.held.add(b);
     if (stillPossible() || (this.drag.needsScrub = this.withMoreScrub(stillPossible))) for (const b of steering) this.drag.steeringHeld.add(b);
     else for (const b of steering) this.drag.held.delete(b);
+  }
+
+  // The steering of a model pushed along: each steering body the push left free is held, where the model can
+  // still roll so. chooseHolds tries them, but one in a loop (a tie rod's) only with the rest of its loop,
+  // and one whose hold would turn what it hangs on not at all. Left free, the steering is a way of its own
+  // for the push, whose mix of ways follows the pointer: the 8840 Rally Shock n' Roll Racer, pushed straight
+  // along, steered itself till a knuckle met the frame 547 LDU on, and 47 LDU back; the 42037 Formula
+  // Off-Roader curved to its steering's stop (gate 758's locomotion).
+  private holdSteeringPushed(grabbed: number, stillPossible: () => boolean) {
+    for (const b of this.steeringBodies()) {
+      if (b === grabbed || this.parentJoint[b] < 0 || this.frozen.has(b) || this.drag.held.has(b) || this.drag.heldToFrame.has(b)) continue;
+      this.drag.held.add(b);
+      if (!stillPossible()) this.drag.held.delete(b);
+    }
+  }
+
+  // A roll keeps the gear selector where the user set it, as it keeps the steering: each body that carries a
+  // changeover catch (Mechanism.selectors) that the roll's motion turns is held, where the roll has an exact
+  // motion so. The 42107 Ducati's selector drum turns on the gearbox's own shaft: rolled by its wheel, the
+  // bike took the drum along, 0.76 of the wheel's turn. It shifted a ring 51 degrees on, and at 176 an arm on
+  // the drum met a gear, and the motor turned back (gate 758's locomotion). Not in a drag of the selector.
+  private holdSelectors(grabbed: number, joint: number) {
+    const bodies = [...new Set((this.mech.selectors ?? []).map((p) => this.mech.bodyOf[p]))].filter((b) => b !== grabbed && this.parentJoint[b] >= 0 && !this.frozen.has(b) && !this.drag.held.has(b));
+    if (!bodies.length) return;
+    const motion = this.jointMotion(joint, false);
+    if (!motion) return;
+    const rate = Math.abs(this.jointRate(motion, joint));
+    for (const b of bodies) {
+      if (Math.abs(this.anyJointRate(motion, this.parentJoint[b])) <= STEERING_DRIFT * rate) continue;
+      this.drag.held.add(b);
+      if (this.jointMotion(joint, false) !== null) this.drag.selectorsHeld.add(b);
+      else this.drag.held.delete(b);
+    }
   }
 
   // And the steering's roots (see steeringRoots), each held whole against its model's frame, where the
@@ -7154,9 +7190,11 @@ export class Kinematics {
     // because `allowed` said no: let go for the rest of the drag, and the rest of the turn taken
     // again. The 8448 Super Car steered 196 degrees has a motion with its steering held, but its loops
     // don't close on it (0.066 LDU apart), and the roll went nowhere.
-    if (!refused && !this.drag.needsScrub && this.drag.steeringHeld.size && Math.abs(turned - angle) > 1e-12 && Math.sign(angle) * (angle - turned) > 0) {
-      for (const b of this.drag.steeringHeld) this.drag.held.delete(b);
-      this.drag.steeringHeld.clear();
+    // The gear selectors a roll holds (see holdSelectors) first, and by themselves.
+    for (const given of [this.drag.selectorsHeld, this.drag.steeringHeld]) {
+      if (refused || this.drag.needsScrub || !given.size || Math.abs(turned - angle) <= 1e-12 || Math.sign(angle) * (angle - turned) <= 0) continue;
+      for (const b of given) this.drag.held.delete(b);
+      given.clear();
       this.lastSearch = null;
       this.aheadKept = null;
       this.deadPoint = null;
