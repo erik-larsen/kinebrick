@@ -1,27 +1,26 @@
 // A linear actuator's screw.
 
-import { Vector3 } from 'three';
 import type { Kinematics } from '../kinematics.ts';
-import { BodyRow, addPointVelocity, acrossDirections, DRIVE_WEIGHT, STUD, type Equations } from './equations.ts';
+import { BodyRow, addPointVelocity, DRIVE_WEIGHT, type Equations } from './equations.ts';
 
 export function screws(solver: Kinematics, eq: Equations) {
   const { n, add } = eq;
-  // A linear actuator's screw: its thread and the piston's nut move together across the
-  // thread's surface, as a worm's thread and its gear's tooth do (see meshContact), so the
-  // piston goes one lead along the axis for each turn of the input. Taken at any point off the
-  // axis: the thread leans the same at any radius, for a given lead.
+  // A linear actuator's screw: the piston goes one lead along its line for each turn of the input against
+  // it. The line is the piston's own: one that leans in its housing (see housingLine in actuators.ts) leans
+  // from the axis the input turns on, and a line carried round by the input, with the thread met at one point
+  // off it, went round in a cone: the 42131's lift actuators, leaning 1.5 degrees, then went ever less for
+  // each turn, and nothing at all half a turn on.
   for (const screw of solver.mech.screws ?? []) {
-    const pose = solver.poses[screw.input];
+    const pose = solver.poses[screw.piston];
     const d = screw.axis.clone().transformDirection(pose);
-    const [out] = acrossDirections(d);
-    const point = screw.center.clone().applyMatrix4(pose).addScaledVector(out, STUD);
-    const surface = new Vector3().crossVectors(d, out); // how the thread moves there as the input turns
-    const lean = Math.atan(screw.lead / (2 * Math.PI * STUD));
-    const across = d.clone().multiplyScalar(Math.cos(lean)).addScaledVector(surface, Math.sin(lean));
+    const center = screw.center.clone().applyMatrix4(pose);
+    const perRadian = screw.lead / (2 * Math.PI);
     const row = new BodyRow(n);
     for (let k = 0; k < 3; k++) {
-      addPointVelocity(row, screw.input, point, k, across.getComponent(k));
-      addPointVelocity(row, screw.piston, point, k, -across.getComponent(k));
+      addPointVelocity(row, screw.input, center, k, d.getComponent(k));
+      addPointVelocity(row, screw.piston, center, k, -d.getComponent(k));
+      row.add(6 * screw.input + k, perRadian * d.getComponent(k));
+      row.sub(6 * screw.piston + k, perRadian * d.getComponent(k));
     }
     add(row, 0, DRIVE_WEIGHT);
   }
