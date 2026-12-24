@@ -987,9 +987,10 @@ export class Kinematics {
 
   // A string where it is now: the circles it goes round (its drum, or where it's tied at its
   // start; its pulleys; where it's tied at its end), each with the body carrying its middle,
-  // and its layout (see stringLayout). `moved` gives the bodies' poses to use instead (to see
+  // and its layout (see stringLayout), in the plane square to `axis`, which turns with the body `plane`.
+  // `moved` gives the bodies' poses to use instead (to see
   // how the layout changes as a body moves).
-  stringNow(s: StringLine, poseOf = (body: number) => this.poses[body]): { circles: StringCircle[]; bodies: number[]; axis: Vector3; layout: ReturnType<typeof stringLayout> } {
+  stringNow(s: StringLine, poseOf = (body: number) => this.poses[body]): { circles: StringCircle[]; bodies: number[]; axis: Vector3; plane: number; layout: ReturnType<typeof stringLayout> } {
     const circles: StringCircle[] = [];
     const bodies: number[] = [];
     const point = (index: number) => s.path.points[index];
@@ -1010,7 +1011,7 @@ export class Kinematics {
     bodies.push(s.end.body);
     const first = s.drum ?? s.pulleys[0];
     const axis = point(first.point).axis.clone().transformDirection(poseOf(first.mount));
-    return { circles, bodies, axis, layout: stringLayout(circles, axis) };
+    return { circles, bodies, axis, plane: first.mount, layout: stringLayout(circles, axis) };
   }
 
   // How much string its drum has paid out since the start, in LDU (0 if it isn't wound on one):
@@ -1034,9 +1035,12 @@ export class Kinematics {
 
   // Rows saying how fast a length worked out from a string's layout (by `measure`) changes as
   // the bodies carrying its circles move: for each circle, the change of the length with its
-  // middle (by finite differences), times how fast that middle moves.
+  // middle (by finite differences), times how fast that middle moves. And its change as the plane it is laid
+  // out in turns with the body its axis is on: held still, a turn of the whole model about the upright
+  // lengthened the 42082's string by 24 LDU a radian by its row, and the 8258's by 9.8, where it lengthens
+  // neither, as their circles lie a little off one plane.
   stringRate(s: StringLine, measure: (layout: ReturnType<typeof stringLayout>) => number, n: number): BodyRow {
-    const { circles, axis, bodies } = this.stringNow(s);
+    const { circles, axis, bodies, plane } = this.stringNow(s);
     const row = new BodyRow(n);
     const base = measure(stringLayout(circles, axis));
     const h = 1e-3;
@@ -1053,6 +1057,11 @@ export class Kinematics {
         row.add(6 * bodies[i] + 3 + k, g.getComponent(k));
       }
     });
+    for (let k = 0; k < 3; k++) {
+      const about = new Vector3().setComponent(k, 1);
+      const tipped = (by: number) => measure(stringLayout(circles, axis.clone().applyAxisAngle(about, by)));
+      row.add(6 * plane + k, (tipped(h) - tipped(-h)) / (2 * h));
+    }
     return row;
   }
 

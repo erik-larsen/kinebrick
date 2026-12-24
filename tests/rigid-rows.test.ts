@@ -51,20 +51,26 @@ describe('a motion of the whole model as one breaks none of its rows', () => {
   }
 
   // A hook hangs plumb, so tilting the whole model swings it off beneath its pulleys: its rows are
-  // gravity's, and only turning about the upright and moving are asked of the strings' rows. One
-  // fails today: a pulley's row (it turns as the string runs round it, the string's length up to it
-  // taken by finite differences, see Kinematics.stringRate), 0.066 for each radian the 855 Mobile
-  // Crane turns about the upright. Open (decision 428); when it's mended this test fails and goes
-  // back to a plain one.
-  it.fails("the 855 Mobile Crane's strings: turning about the upright breaks none of their rows", () => {
+  // gravity's, and only turning about the upright and moving are asked of the strings' rows. Those take
+  // the string's length by finite differences (see Kinematics.stringRate), so they hold to those: before
+  // the plane a string is laid out in turned with its body there, the 855's broke by 0.066 for each radian,
+  // the 8258's by 9.8 and the 42082's by 24.5.
+  it("the 855 Mobile Crane's strings: turning about the upright breaks none of their rows", () => {
     const found = broken(load('models/855-Mobile Crane.mpd').mech);
-    expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(1e-9);
+    expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(1e-4);
   });
 
   // Sets whose models carry what the models above don't: universal joints built a hair apart (the
   // 42131 D11 Bulldozer's, before decision 428), grooved balls hanging in their sockets (the 42129
   // 4x4 Mercedes-Benz Zetros's), rests and screws on one model (the 42078 Mack Anthem's).
   const omr = (set: string) => (existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith(`${set} `)) : undefined);
+  for (const set of ['8258-1', '8285-1', '42082-1', '42108-1']) {
+    const file = omr(set);
+    it.skipIf(!file)(`${set}: turning about the upright breaks none of its string's rows`, async () => {
+      const found = broken((await loadModel(`omr/${file}`, true)).mech);
+      expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(0.02);
+    });
+  }
   for (const set of ['42131-1', '42129-1', '42078-1']) {
     const file = omr(set);
     it.skipIf(!file)(`${set}: no row but the strings' breaks`, async () => {
