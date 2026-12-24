@@ -9,8 +9,10 @@
 //   npm run collisions -- 42114 8012   only models whose file name has one of these in it
 //   npm run collisions -- --force      worked out again even where the key matches
 //
-// The largest models (the 42082, 42083, 42100, 42115 and 42131) take about 8 GB to work out,
-// more than node's usual heap, so the script in package.json gives it 12 GB.
+// A heavy run: through the pool (npx tsx scripts/check-pool.ts run --mb 1700 --what … -- npm run
+// collisions). Every model made again peaks at 1,075 to 1,375 MB, and the largest alone (the 42082,
+// 42100 and 42131) at 800 to 900: the 8 GB they once took ended when the shapes were shared per part
+// type (decision 235). The 12 GB in package.json is a limit, not what it takes.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { collisionKey, keptFileName, libraryRelease, nearPairsOf } from '../src/collisions.ts';
