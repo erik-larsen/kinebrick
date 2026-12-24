@@ -2780,10 +2780,12 @@ export class Kinematics {
 
   // What a drawer slides on: the one body that a root and all that turns on it touch from outside, by
   // slides or balls alone, with nothing else tying any of them to it (a gear, a universal joint, a loop, a
-  // screw, a string). Null for any other root, and for one that carries nothing: that is a mount (see
+  // screw, a string, a rubber band, a rest). Null for any other root, and for one that carries nothing: that is a mount (see
   // findMounts, which asks it of the root's own joints, so one with a part turning on it was none). The
   // 42069's tray, which slides out of its boot with an air tee turning on it, stayed on the ground as
-  // the car was pushed, and met a panel of the boot 16 LDU on.
+  // the car was pushed, and met a panel of the boot 16 LDU on. What a string, a gear or a screw ties goes along by
+  // that: held besides, the 8416 Forklift's fork, whose strings give it 0.000007 LDU for each LDU the truck
+  // rolls, turned the truck by that hair, and it went off its line by 0.4 radians in 60 LDU.
   private drawerOn(root: number): number | null {
     const m = this.mech;
     if (this.frames.includes(root) || this.mounts.has(root)) return null;
@@ -2794,7 +2796,8 @@ export class Kinematics {
     if (on.size !== 1 || !outside.some((j) => j.kind === 'slide') || !outside.every((j) => (j.kind === 'slide' && !j.turns) || j.kind === 'ball')) return null;
     if (m.gears.some((g) => own.has(g.body)) || m.couplings.some((c) => own.has(c.bodyA) || own.has(c.bodyB))) return null;
     if (m.loops.some((l) => l.wheels.some((w) => own.has(w.body)) || l.carriers.some((b) => own.has(b))) || m.screws.some((x) => own.has(x.input) || own.has(x.piston))) return null;
-    if ((m.strings ?? []).some((s) => [s.drum?.body, s.start?.body, s.hook?.body, ...s.pulleys.map((w) => w.body)].some((b) => b !== undefined && own.has(b)))) return null;
+    if ((m.strings ?? []).some((s) => [s.drum?.body, s.start?.body, s.end.body, s.hook?.body, ...s.pulleys.map((w) => w.body)].some((b) => b !== undefined && own.has(b)))) return null;
+    if ((m.bands ?? []).some((b) => own.has(b.bodyA) || own.has(b.bodyB)) || (m.rests ?? []).some((r) => own.has(r.body))) return null;
     return [...on][0];
   }
 
