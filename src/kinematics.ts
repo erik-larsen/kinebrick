@@ -2759,8 +2759,13 @@ export class Kinematics {
   // and a body anything else ties: a joint, a universal joint's coupling (its end turns with its
   // shaft: carried, the 8466's and 42064's drive shafts would be held), a gear, a loop's wheel or a
   // screw.
+  //
+  // Or, for a root that slides on one body and has something turning on it, that body: a drawer or a tray
+  // (see drawerOn).
   private carrierOf(root: number): number | null {
     const m = this.mech;
+    const drawer = this.drawerOn(root);
+    if (drawer !== null) return drawer;
     if (this.frames.includes(root) || this.mounts.has(root) || m.joints.some((j) => j.bodyA === root || j.bodyB === root)) return null;
     if (m.couplings.some((c) => c.bodyA === root || c.bodyB === root) || m.gears.some((g) => g.body === root)) return null;
     if (m.loops.some((l) => l.wheels.some((w) => w.body === root) || l.carriers.includes(root)) || m.screws.some((x) => x.input === root || x.piston === root)) return null;
@@ -2771,6 +2776,26 @@ export class Kinematics {
     }
     if (this.mech.bodies[root].parts.some((p) => this.mech.loose.includes(p))) return null;
     return this.frameOf[root];
+  }
+
+  // What a drawer slides on: the one body that a root and all that turns on it touch from outside, by
+  // slides or balls alone, with nothing else tying any of them to it (a gear, a universal joint, a loop, a
+  // screw, a string). Null for any other root, and for one that carries nothing: that is a mount (see
+  // findMounts, which asks it of the root's own joints, so one with a part turning on it was none). The
+  // 42069's tray, which slides out of its boot with an air tee turning on it, stayed on the ground as
+  // the car was pushed, and met a panel of the boot 16 LDU on.
+  private drawerOn(root: number): number | null {
+    const m = this.mech;
+    if (this.frames.includes(root) || this.mounts.has(root)) return null;
+    const own = new Set(Array.from({ length: this.bodyCount }, (_, b) => b).filter((b) => this.rootOf(b) === root));
+    if (own.size < 2) return null;
+    const outside = m.joints.filter((j) => own.has(j.bodyA) !== own.has(j.bodyB));
+    const on = new Set(outside.map((j) => (own.has(j.bodyA) ? j.bodyB : j.bodyA)));
+    if (on.size !== 1 || !outside.some((j) => j.kind === 'slide') || !outside.every((j) => (j.kind === 'slide' && !j.turns) || j.kind === 'ball')) return null;
+    if (m.gears.some((g) => own.has(g.body)) || m.couplings.some((c) => own.has(c.bodyA) || own.has(c.bodyB))) return null;
+    if (m.loops.some((l) => l.wheels.some((w) => own.has(w.body)) || l.carriers.some((b) => own.has(b))) || m.screws.some((x) => own.has(x.input) || own.has(x.piston))) return null;
+    if ((m.strings ?? []).some((s) => [s.drum?.body, s.start?.body, s.hook?.body, ...s.pulleys.map((w) => w.body)].some((b) => b !== undefined && own.has(b)))) return null;
+    return [...on][0];
   }
 
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
