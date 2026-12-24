@@ -45,7 +45,7 @@ const PAUSE = '⏸';
 export const playable = (panel: Panel, trial: boolean) => (trial ? [...panel.rows, ...panel.trial].sort((a, b) => a.n - b.n) : panel.rows);
 
 // Fills `element` with the panel's rows; returns what to call when the motor or Warnings change.
-export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): () => void {
+export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): (reset?: boolean) => void {
   const rows = playable(panel, trial);
   // Whether two rows share one play state (the same row, or one group).
   const same = (a: PanelRow, b: PanelRow) => a === b || (a.group?.includes(b.n) ?? false);
@@ -144,7 +144,13 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     return item;
   });
 
-  const update = () => {
+  // `reset`: Reset was pressed. A row asked for that still waits (its first steps, friction pins) does not
+  // start then, so it is marked no longer; it had kept its note, "Doing its first steps…", for good.
+  const update = (reset = false) => {
+    if (reset && asked) {
+      tell(asked, '');
+      asked = null;
+    }
     const running = hooks.running();
     if (asked && running) {
       playing = { row: asked, part: hooks.motorPart() };
