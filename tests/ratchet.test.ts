@@ -30,6 +30,14 @@ describe('what a function loses with the same result', () => {
     expect(lost(turned([0.01, -1.5]), turned([0, -1.5]))).toEqual([]);
   });
 
+  it('is a hook that goes the other way for the same turn: the 42052, function 5', () => {
+    const hook = (up: number): Checked => ({ ...turned([1.5, -1.5]), hookUp: [{ 'p1 32551': up }] });
+    expect(lost(hook(-15), hook(15))).toEqual(['p1 32551 goes up for the turn that took it down']);
+    expect(lost(hook(15), hook(10))).toEqual([]);
+    // Not in records made before the way was kept.
+    expect(lost(turned([1.5, -1.5]), hook(15))).toEqual([]);
+  });
+
   it('is left to the result where that changed, and to the ruling where a function came to be held', () => {
     expect(lost({ ...rolled, result: 'no' }, tipped)).toEqual([]);
     expect(lost(rolled, { result: 'partly', hold: { reason: 'a ruling' }, found: tipped })).toEqual([]);

@@ -35,6 +35,7 @@ export interface Checked {
   found?: Checked;
   back?: [number, number][][]; // there and back was measured: for each control, each way, the furthest a part is left (LDU, degrees)
   wrong?: string[];
+  hookUp?: Record<string, number>[]; // for each control, how far each hook goes up for a radian of it (below 0, down)
 }
 
 // As BACK in check-functions.ts: how far from its start, in LDU or degrees, a part counts as not back.
@@ -55,6 +56,13 @@ export function lost(before: Checked, now: Checked): string[] {
   const lines: string[] = [];
   const stopped = (n.still ?? []).filter((p) => !(b.still ?? []).includes(p));
   if (b.turned && stopped.length) lines.push(`${stopped.join(', ')} moved and now ${stopped.length > 1 ? 'stand' : 'stands'} still`);
+  // A hook that goes the other way for the same turn: nothing else in the record shows it.
+  n.hookUp?.forEach((hooks, k) => {
+    for (const [ref, up] of Object.entries(hooks)) {
+      const had = b.hookUp?.[k]?.[ref];
+      if (had !== undefined && up * had < 0) lines.push(`${ref} goes ${up > 0 ? 'up' : 'down'} for the turn that took it ${up > 0 ? 'down' : 'up'}`);
+    }
+  });
   if (!b.turned || !n.turned || b.turned.length !== n.turned.length) return lines;
   b.turned.forEach((ways, k) => {
     const size = (w: [number, number]) => w.map(Math.abs).sort((x, y) => y - x);

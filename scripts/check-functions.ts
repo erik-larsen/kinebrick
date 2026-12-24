@@ -267,6 +267,7 @@ interface Checked {
   still?: string[];
   moved?: string[];
   rates?: Record<string, [number, number]>[]; // for each control, in the way taken, each listed part's turning and sliding for each radian it turned
+  hookUp?: Record<string, number>[]; // for each control, in the way taken, how far each listed part that hangs on a string goes up for each radian the control turns the positive way (LDU; below 0, down; see hookUpOf)
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
@@ -2298,7 +2299,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const firstShort = why.slice(whyBefore).some((w) => !shiftedFirst.has(w));
       const early: Explained | null = loosePart !== undefined ? { cause: 'loose-part', detail: name(loosePart) } : firstShort ? { cause: 'first-failed' } : !trackRead ? { cause: 'track-not-read' } : null;
       if (!trackRead) why.push(tracks.length && tracks.every((l) => l.wheels.length > 0) ? 'no track is read round a control or a part the function lists' : tracks.length ? `${tracks.filter((l) => !l.wheels.length).length} of the ${tracks.length} tracks run round no wheel` : 'no track is read');
-      const nothing = (explained: Explained) => ({ works: false, pushed: false, judged: 0, turned: [0, 0] as [number, number], still: moves.map((m) => m.ref), moved: [] as string[], something: false, rates: {}, expected: {}, off: [] as string[], back: [] as [number, number][], torn: [] as [number, number][], free: [] as boolean[], strayed: [] as string[], lock: null as [number, number, Stop][] | null, stop: [null, null] as (Halt | null)[], explained: explained as Explained | null, movedParts: [] as string[], explainStill: (() => explained) as (still: string[]) => Explained | null });
+      const nothing = (explained: Explained) => ({ works: false, pushed: false, judged: 0, turned: [0, 0] as [number, number], still: moves.map((m) => m.ref), moved: [] as string[], something: false, rates: {}, hookUp: {} as Record<string, number>, expected: {}, off: [] as string[], back: [] as [number, number][], torn: [] as [number, number][], free: [] as boolean[], strayed: [] as string[], lock: null as [number, number, Stop][] | null, stop: [null, null] as (Halt | null)[], explained: explained as Explained | null, movedParts: [] as string[], explainStill: (() => explained) as (still: string[]) => Explained | null });
       if ((kin.frames.includes(b) && standingAim < 0) || !link) {
         why.push(`${ref} ${kin.frames.includes(b) ? 'is part of the frame' : 'has no joint to work'}`);
         return nothing(early ?? { cause: 'control-fixed' });
@@ -2396,6 +2397,22 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const against = mech.bodyOf[ring];
         return Math.max(0, ...catches.filter((c) => c.rotary && c.ring.part === ring).map((c) => angle(relative(c.part, against, startPoses), relative(c.part, against, kin.poses)) / turned));
       };
+      // What hangs on a string: its hook, and the pulley in the hook that the string goes round.
+      const onAString = new Set((mech.strings ?? []).flatMap((s) => (s.hook ? [s.hook.body, s.pulleys[s.hook.pulley]?.body ?? s.hook.body] : [])));
+      // How far a part has gone up from the start, in LDU, seen from the model's frame (LDraw's y is down).
+      const riseOf = (part: number) => {
+        const [from, to] = [relative(part, 0, startPoses), relative(part, 0, kin.poses)].map((m) => at[part].clone().applyMatrix4(m));
+        return from.y - to.y;
+      };
+      // The control's positive way, for `hookUp`: the right-hand way about its axis, or along it for a
+      // slide, the axis taken so that its largest part points along x, y or z and not against it. So
+      // it stays the same way when a joint is read with its ends or its two bodies the other way round.
+      const positiveWay = (() => {
+        const j = mech.joints[link.joint];
+        const d = new Vector3().subVectors(j.to, j.from).toArray();
+        const largest = d.reduce((a, x) => (Math.abs(x) > Math.abs(a) + 1e-6 ? x : a), 0);
+        return Math.sign(largest) * (j.bodyB === b ? 1 : -1) || 1;
+      })();
       const bothWays = () => [1, -1].map((way) => {
         kin.restore(start);
         // How far each piston should slide, piece by piece, as its crank turns.
@@ -2467,6 +2484,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           was = now;
         });
         const went = measured.went;
+        const rise = listed.map((m) => (onAString.has(mech.bodyOf[m.part]) ? riseOf(m.part) : null));
         // A stop on the first step, which no step after it notes: where the control stands.
         if (collide && stoppedBy && !stop.met) stop.met = { pair: stoppedBy, at: controlNow() };
         // A stepper's end: the wheel to its step and the control back (see src/steps.ts); or, a
@@ -2498,6 +2516,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const shifted = catchShifts(placedNow(), table, catches);
         const rates: Record<string, [number, number]> = {};
         listed.forEach((m, k) => (rates[m.ref] = Math.abs(turned) > 1e-6 ? [sig(went[k][0] / Math.abs(turned)), sig(went[k][1] / Math.abs(turned))] : [0, 0]));
+        // Which way a hook goes for which way of the control: `rates` have no sign, and three winches read
+        // the wrong way round passed for weeks (the 42038's, the 42052's and the 8285's).
+        const hookUp: Record<string, number> = {};
+        listed.forEach((m, k) => {
+          if (rise[k] !== null && Math.abs(turned) > 1e-6) hookUp[m.ref] = sig((rise[k]! / turned) * positiveWay);
+        });
         // A rate is the part's turning, or its sliding if it slides on its joint.
         const slidesOn = (m: (typeof listed)[number]) => kin.parentLink(mech.bodyOf[m.part]) !== null && mech.joints[kin.parentLink(mech.bodyOf[m.part])!.joint].kind === 'slide';
         const rateOf = (m: (typeof listed)[number]) => rates[m.ref][slidesOn(m) ? 1 : 0];
@@ -2582,7 +2606,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // end), what the check asked of it, so that the viewer's sweep asks the same and lets its own
         // collision test end the pull (decision 449); 0 for any other way.
         const stepAsked = stepping.length || strike ? round(reach) : 0;
-        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
+        return { turned, still, moved: wrong, rates, hookUp, expected: { ...expected, ...strokes }, off, back, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
       });
       // The better way: one that works, or else the one with fewer wrong parts that went further.
       // Two ways that went the same distance are a tie, and the tie goes to the first way (the sort
@@ -2689,7 +2713,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, hookUp: best.hookUp, expected: best.expected, off: best.off, back: each.map((w) => w.back), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -2874,6 +2898,7 @@ interface WayShare {
   moved: string[];
   something: boolean;
   rates: Record<string, [number, number]>;
+  hookUp?: Record<string, number>;
   expected: Record<string, number>;
   off: string[];
   back: [number, number][];
@@ -2919,6 +2944,7 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...(still.length ? { still } : {}),
     ...(wrong.length ? { moved: wrong } : {}),
     rates: ways.map((w) => w.rates),
+    ...(ways.some((w) => Object.keys(w.hookUp ?? {}).length) ? { hookUp: ways.map((w) => w.hookUp ?? {}) } : {}),
     ...expected,
     ...(off.length ? { wrong: off } : {}),
     back: ways.map((w) => w.back),
