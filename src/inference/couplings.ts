@@ -47,6 +47,16 @@ export function dropBallsInBearings(joints: Joint[], joined: { partA: number; pa
   }
 }
 
+// The end that goes with each universal joint's cross, and where its fork's centre is in the end's own
+// coordinates: the cross's centre lies there however the joint is bent.
+const OLD_END = { end: '3712.dat', centre: new Vector3(0, 0, -30) };
+const FORKS: Record<string, { end: string; centre: Vector3 }> = {
+  '62519.dat': { end: '62520.dat', centre: new Vector3() },
+  '3326.dat': OLD_END,
+  '3326a.dat': OLD_END,
+  '3326b.dat': OLD_END,
+};
+
 // A universal joint's centre is a cross whose two arms turn in the ends of two shafts. As two
 // hinges, the cross would lock the joint solid if the model's shafts miss its middle by a
 // fraction of an LDU, as built models do. What the joint does is pass turning from one shaft
@@ -58,6 +68,23 @@ export function universalJoints(parts: PlacedPart[], roles: string[], cyls: Worl
   const joined: { partA: number; partB: number; center: Vector3; axisA: Vector3; axisB: Vector3 }[] = [];
   const axisOfEnd = (end: number) => cyls.find((c) => c.part === end && c.secs.some((s) => s.shape === 'A'))?.dir.clone() ?? new Vector3(0, 0, 1);
   const base = (name: string) => name.replace(/^.* - /, '');
+  const centreOf = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  // The ends a cross's arms turn in. Where they aren't two: a 62519 cross between two 62520 ends is a
+  // universal joint when each end's fork centre lies at the cross's centre, within BALL_TOLERANCE as a
+  // ball in its socket: three such parts can be nothing else, so it doesn't matter how far an arm is
+  // drawn off its end's pin hole (a joint a file bends by eye: the 42131's blade tilt 3.9 degrees, the
+  // 9397's crane 28). In all 286 such ends in the sets the origin is within 0.75 LDU of the centre.
+  // So too the older joint, a 3326a or 3326b between two 3712 ends. Read afresh once it had bent, its
+  // cross, which moves with its first end, no longer lay in the other end's pin hole, and the joint was
+  // lost: the 8275's ripper stood still while its motor turned (its function 8), and the steering columns
+  // of the 854, 952, 8448 and 8849, once turned, were cut in two.
+  const endsOf = (cross: number, arms: Connection[], endOf: (arm: Connection) => number) => {
+    const ends = [...new Set(arms.map(endOf))];
+    const fork = FORKS[base(parts[cross].name)];
+    if (!fork || ends.length === 2) return ends;
+    const atCentre = parts.flatMap((p, i) => (base(p.name) === fork.end && fork.centre.clone().applyMatrix4(p.matrix).distanceTo(centreOf(cross)) <= BALL_TOLERANCE ? [i] : []));
+    return atCentre.length === 2 ? atCentre.sort((a, b) => Number(!ends.includes(a)) - Number(!ends.includes(b)) || a - b) : ends;
+  };
   // A cross drawn more than once at one centre (decision 538): a file may draw a bent joint's
   // cross once for each end, each copy turned so that its arm reaches its own end (the 8448's
   // steering column, two 3326b at each of its two joints). Each copy then has an arm in one end
@@ -66,14 +93,13 @@ export function universalJoints(parts: PlacedPart[], roles: string[], cyls: Worl
   // copy is fixed to the first end and the two ends are coupled. Of the 11 sets with a 3326b,
   // only the 8448 draws its crosses so.
   const crosses = roles.flatMap((role, i) => (role === 'universal joint' ? [i] : []));
-  const centreOf = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
   const doubled = new Set<number>();
   for (const cross of crosses) {
     if (doubled.has(cross)) continue;
     const copies = crosses.filter((other) => centreOf(other).distanceTo(centreOf(cross)) <= BALL_TOLERANCE);
     if (copies.length < 2) continue;
     const arms = connections.filter((c) => c.kind === 'revolute' && (copies.includes(c.male) || copies.includes(c.female)) && !(copies.includes(c.male) && copies.includes(c.female)));
-    const ends = [...new Set(arms.map((c) => (copies.includes(c.male) ? c.female : c.male)))];
+    const ends = endsOf(cross, arms, (c) => (copies.includes(c.male) ? c.female : c.male));
     if (ends.length !== 2) continue;
     for (const copy of copies) doubled.add(copy);
     const center = centreOf(cross);
@@ -90,17 +116,7 @@ export function universalJoints(parts: PlacedPart[], roles: string[], cyls: Worl
     if (role !== 'universal joint' || doubled.has(cross)) return;
     const center = new Vector3().setFromMatrixPosition(parts[cross].matrix);
     const arms = connections.filter((c) => c.kind === 'revolute' && (c.male === cross || c.female === cross));
-    let ends = [...new Set(arms.map((c) => (c.male === cross ? c.female : c.male)))];
-    // A 62519 cross between two 62520 ends is a universal joint when each end's fork centre
-    // (its origin) lies at the cross's centre, within BALL_TOLERANCE as a ball in its socket:
-    // three such parts can be nothing else, so it doesn't matter how far an arm is drawn off its
-    // end's pin hole (a joint a file bends by eye: the 42131's blade tilt 3.9 degrees, the 9397's
-    // crane 28). In all 286 such ends in the sets the origin is within 0.75 LDU of the centre.
-    // Only where the arms didn't already give two ends, which read as before.
-    if (base(parts[cross].name) === '62519.dat' && ends.length !== 2) {
-      const atCentre = parts.flatMap((p, i) => (base(p.name) === '62520.dat' && new Vector3().setFromMatrixPosition(p.matrix).distanceTo(center) <= BALL_TOLERANCE ? [i] : []));
-      if (atCentre.length === 2) ends = atCentre.sort((a, b) => Number(!arms.some((c) => c.male === b || c.female === b)) - Number(!arms.some((c) => c.male === a || c.female === a)) || a - b);
-    }
+    const ends = endsOf(cross, arms, (c) => (c.male === cross ? c.female : c.male));
     if (ends.length !== 2) return;
     for (const c of arms) {
       const end = c.male === cross ? c.female : c.male;
