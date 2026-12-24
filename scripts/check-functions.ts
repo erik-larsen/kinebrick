@@ -768,6 +768,24 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (Math.abs(went) < 0.9 * Math.abs(by)) why.push(`${ref}, worked first, went ${round(went)} of ${by}${met ? `, stopped by p${met[0]} ${parts[met[0]].name} against p${met[1]} ${parts[met[1]].name}` : ''}`);
     return went;
   };
+  // A first step on a valve's lever works its valve too, as a user raises a boom before working the
+  // arm on it (the 8862's bucket stands on the ground as built, the 42043's grab lies in the dump
+  // body): once turned (turnFirst, `went`), its air runs with the collision test on until the
+  // cylinders stop, and the lever goes back to the middle, where the air holds them. A lever that only
+  // lets air to other valves (the 8110's p4042) drives no cylinder, and stays where the step turned it.
+  const airOfFirst = (ref: string, body: number, went: number, why: string[]) => {
+    const lever = AIR_HELD && valveLevers(parts).find((v) => mech.bodyOf[v.lever] === body);
+    if (!lever) return;
+    const play = new AirPlay(mech, parts, pairings);
+    if (!play.set(kin).length) return;
+    stopping = collide ? collisionsNow() : null;
+    const moved = play.runToStop(kin, mayGo);
+    stopping = null;
+    stoppedBy = null;
+    if (moved < 1) why.push(`${ref}, worked first, its air moved no cylinder`);
+    turnFirst(ref, body, -went, why);
+    new AirPlay(mech, parts, pairings).set(kin);
+  };
   // To 3 significant figures.
   const sig = (x: number) => Number(x.toPrecision(3));
   // Where a part is against a body (its place and pose).
@@ -1281,7 +1299,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.reset();
       return r;
     };
-    for (const f of fn.first ?? []) turnFirst(f.control, worked(part(f.control)), f.by ?? 0, why);
+    for (const f of fn.first ?? []) {
+      const body = worked(part(f.control));
+      airOfFirst(f.control, body, turnFirst(f.control, body, f.by ?? 0, why), why);
+    }
     // A cylinder the lever's place drives that friction pins hold still (the 8464's boom cylinders,
     // fused to the frame by their pins as read): those pins found by trying them, as for a control
     // (see pinTrial), in the model as it stands after the first steps, for each place.
@@ -2201,7 +2222,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           }
         }
         const notesBefore = why.length;
-        turnFirst(first.control, worked(p), first.by ?? 0, why);
+        const went = turnFirst(first.control, worked(p), first.by ?? 0, why);
+        airOfFirst(first.control, worked(p), went, why);
         // A catch it turned shifts its ring. A catch lever stopped short at its catch, with its ring
         // shifted, did what the step is for (the 42082's p3557, -0.51 of -0.6, shifts ring p2495): its
         // note says so, and it doesn't count as a step that failed.
