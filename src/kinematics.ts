@@ -205,6 +205,8 @@ const STEERING_DRIFT = 1e-3;
 // stalled: the steering the drag turned goes home with them (see settleStep), as fast as a spring of
 // STEERING_TAU seconds, each radian counted as STEERING_REACH LDU of a spring's slide.
 const SETTLE_STALL = 0.005;
+// And one that moves no spring even this far (LDU) has come to a balance no further step betters.
+const SETTLE_STILL = 1e-4;
 const STEERING_TAU = 0.1;
 const STEERING_REACH = STUD;
 const STEERING_FAST = 3; // radians a second: the most the steering turns on its way home
@@ -6338,20 +6340,23 @@ export class Kinematics {
   // The springs' targets for a settling step of `dt` seconds (decision 755, stage 1): each slide with
   // a spring (see Joint.spring) that stands off its rest by more than SPRING_REST asks to close
   // 1 - e^(-dt/tau) of that offset in the step, counted by its class's weight (see SPRING_CLASSES).
-  // Empty where every spring is at rest.
+  // Empty where every spring is at rest. While one isn't, those almost at rest are asked too, from a tenth of
+  // SPRING_REST: not asked, they were pushed out as the others came home, in turns and without end (the 8110
+  // Unimog's four, its axle arm p1096 let go, 0.012 to 0.02 LDU out after 300 steps, a second each).
   springTargets(dt: number): Target[] {
     const out: Target[] = [];
+    const least = this.springsOut() > SPRING_REST ? SPRING_REST / 10 : SPRING_REST;
     this.mech.joints.forEach((j, i) => {
       if (!j.spring || j.kind !== 'slide') return;
       const off = this.slideOffset(i) - j.spring.rest;
-      if (Math.abs(off) <= SPRING_REST) return;
+      if (Math.abs(off) <= least) return;
       const { weight, tau } = SPRING_CLASSES[j.spring.cls];
       out.push({ row: this.slideRow(j), rate: -(1 - Math.exp(-dt / tau)) * off, weight, key: `j${i}` });
     });
     // And each rubber band stretched past its rest (see Band): tension only.
     (this.mech.bands ?? []).forEach((band, i) => {
       const off = this.bandLength(band) - band.rest;
-      if (off <= SPRING_REST) return;
+      if (off <= least) return;
       const { weight, tau } = SPRING_CLASSES[band.cls];
       out.push({ row: this.bandRow(band), rate: -(1 - Math.exp(-dt / tau)) * off, weight, key: `band${i}` });
     });
@@ -6461,7 +6466,10 @@ export class Kinematics {
       this.restoreStepState(own);
     }
     if (fromTrail && this.trail === trail) this.trail.settled = this.snapshot();
-    return moved();
+    // Balanced short of rest (the 8110 Unimog's four springs, crosswise, 0.008 to 0.019 LDU out): the kept
+    // poses lead home, or else this is where they rest.
+    const far = moved();
+    return far < SETTLE_STILL ? this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed) : far;
   }
 
   // How far the springs stand from rest, the most of any one, in LDU.
