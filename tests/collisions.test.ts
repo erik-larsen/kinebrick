@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { BoxGeometry, BufferGeometry, Matrix4 } from 'three';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { Box3, Vector3 } from 'three';
-import { Collisions, inOnePlane, libraryIntersects, meetingPairs, pairNumber, PartMesh } from '../src/collisions.ts';
-import { ExtendedTriangle } from 'three-mesh-bvh';
+import { Collisions, INSET, inOnePlane, LAYOUT_INSET, LAYOUT_NEAR, libraryIntersects, meetingPairs, NEAR, pairNumber, PartMesh } from '../src/collisions.ts';
+import { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
 import { partShapes } from '../scripts/part-shapes.ts';
 
 // A 20 LDU cube, as a part with one mesh.
@@ -38,6 +38,28 @@ describe('collisions', () => {
     expect(size()).toBe(shrunkOnce);
     expect(shared[0].geometry.boundsTree).toBe(tree);
     expect(again.check([at(0), at(15)])).toEqual([0, 1]);
+  });
+
+  it('on a layout, remembers how near two parts were for the last placements, and tests a pair again only where it is compared otherwise', () => {
+    // Halfway between a model's near distance and a layout's, between the shapes as each pulls them in.
+    const gap = (NEAR - 2 * INSET + LAYOUT_NEAR - 2 * LAYOUT_INSET) / 2;
+    const [one, other] = [[at(0), at(20 + gap)], [at(0), at(20 + gap + 0.1)]];
+    const c = new Collisions([cube(), cube()], [0, 1], new Set(), one, false, INSET, NEAR, () => true);
+    const tests = vi.spyOn(MeshBVH.prototype, 'closestPointToGeometry');
+    const watched = (loose: boolean, matrices: Matrix4[]) => {
+      tests.mockClear();
+      c.setLoose(() => loose);
+      c.watch([0, 1], new Set(), matrices);
+      return [c.watchedPairs, tests.mock.calls.length];
+    };
+    expect(watched(true, one)).toEqual([0, 0]);
+    expect(watched(true, other)).toEqual([0, 1]);
+    expect(watched(true, one)).toEqual([0, 0]);
+    expect(watched(true, other)).toEqual([0, 0]);
+    // Compared as a model's, the two are apart: not taken from what was found by the layout's distance.
+    expect(watched(false, one)[0]).toBe(1);
+    expect(watched(true, one)).toEqual([0, 0]);
+    tests.mockRestore();
   });
 
   it('lets apart parts move freely, and catches them when they start to overlap', () => {

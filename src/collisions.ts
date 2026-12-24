@@ -437,6 +437,9 @@ class BoxTree {
 // The search only narrows what is tested, so a box a little too large changes no answer.
 const FRAME_SLACK = 1e-3;
 
+// How many placements of a pair its nearness is remembered for (see Collisions.known).
+const NEAR_KEPT = 4;
+
 // A pair of parts as one number, the lower first (see Collisions).
 export const pairNumber = (a: number, b: number, count: number) => (a < b ? a * count + b : b * count + a);
 
@@ -794,8 +797,11 @@ export class Collisions {
   keepNearAsLoaded = false;
   // For each pair tested for nearness, whether it was near, and how the second part sat relative
   // to the first when tested: a pair that hasn't moved against itself needn't be tested again
-  // (after a shift, only the parts the shift moved are).
-  private known = new Map<number, { near: boolean; relative: Matrix4 }>();
+  // (after a shift, only the parts the shift moved are). `wide`: compared as a train layout's (see
+  // isLoose); a pair that a fresh reading compares the other way is tested again. The last few
+  // answers are kept, the newest first: a train's bogies are set on the track a little otherwise with
+  // two of its cars coupled than with them apart, and coupling them again finds how they sat before.
+  private known = new Map<number, { near: boolean; relative: Matrix4; wide: boolean }[]>();
   // Whether the page is waiting for the pairs near at the start, found beside it (see the
   // constructor's `later` and collisionWorker.ts): meanwhile nothing is watched, and `check` finds
   // nothing. `last` is the mechanism to watch for once they come.
@@ -850,12 +856,12 @@ export class Collisions {
     );
   }
 
-  // A train layout's mechanism worked out afresh (after a shift): which pairs are compared as the
-  // layout's now. What was found near before is tested again.
+  // A train layout's mechanism worked out afresh (after a shift, or two cars coupled): which pairs
+  // are compared as the layout's now. What was found before stands where a pair is compared as it was
+  // (see known). All of it forgotten, those tests were 410 of the 432 ms that two cars coupling held the
+  // page for on the 4563.
   setLoose(loose: (a: number, b: number) => boolean) {
-    if (!this.wide) return;
-    this.loose = loose;
-    this.known.clear();
+    if (this.wide) this.loose = loose;
   }
 
   // Whether a pair is compared as a train layout's (see layoutPairs).
@@ -876,7 +882,7 @@ export class Collisions {
   // isn't watched, as if built touching).
   setNear(tested: [number, number][], near: Set<number>, partMatrices: Matrix4[], now = partMatrices) {
     const n = this.shapes.length;
-    for (const [a, b] of tested) this.known.set(pairNumber(a, b, n), { near: near.has(pairNumber(a, b, n)), relative: partMatrices[a].clone().invert().multiply(partMatrices[b]) });
+    for (const [a, b] of tested) this.known.set(pairNumber(a, b, n), [{ near: near.has(pairNumber(a, b, n)), relative: partMatrices[a].clone().invert().multiply(partMatrices[b]), wide: this.isLoose(a, b) }]);
     this.waiting = false;
     this.nearAsLoaded = near;
     if (this.last) this.watch(this.last.bodyOf, this.last.connected, now, this.last.whole);
@@ -907,11 +913,13 @@ export class Collisions {
   private isNear(a: number, b: number, partMatrices: Matrix4[]): boolean {
     const key = pairNumber(a, b, this.shapes.length);
     const relative = partMatrices[a].clone().invert().multiply(partMatrices[b]);
-    const known = this.known.get(key);
-    if (known && sameMatrix(known.relative, relative)) return known.near;
+    const wide = this.isLoose(a, b);
+    const known = this.known.get(key) ?? [];
+    const was = known.find((k) => k.wide === wide && sameMatrix(k.relative, relative));
+    if (was) return was.near;
     const [sa, sb, within] = this.pair(a, b);
     const near = shapesNear(sa, sb, relative, within);
-    this.known.set(key, { near, relative });
+    this.known.set(key, [{ near, relative, wide }, ...known.slice(0, NEAR_KEPT - 1)]);
     return near;
   }
 
