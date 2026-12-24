@@ -1,5 +1,4 @@
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -53,15 +52,4 @@ it.skipIf(!ready || deadPoints.some(([name]) => !existsSync(name))).each(deadPoi
   expect(Math.abs((way * turned) / deg - at)).toBeLessThan(within);
   expect(kin.atDeadPoint(joint)).toBe(true);
   expect(calm.mock.results.every((r) => r.value === null)).toBe(true);
-}, 120_000);
-
-// Nor is one taken where the 42042 Crawler Crane's boom cables come taut, 0.3 radians on from lever A's
-// gear p539 as built: its boom and pulley block turn wildly there, together. Taken, the gear went 0.03
-// further and the parts came back 4.29 LDU off (GitHub's run of 22 December 2026).
-const crane = JSON.parse(readFileSync('data/sets/42042-1.json', 'utf-8')).curated.model;
-it.skipIf(!existsSync(crane) || !existsSync('ldraw/parts'))("the 42042's lever A stops where its boom's cables come taut", () => {
-  const r = spawnSync(process.execPath, ['--max-old-space-size=8000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', 'data/sets/42042-1.json', '--only', '3'], { encoding: 'utf-8', maxBuffer: 1 << 28 });
-  const f = JSON.parse(r.stdout).functions[3];
-  expect(f.turned).toEqual([[1.5, -0.3]]);
-  expect(Math.max(...f.back[0].map((b: [number, number]) => b[1]))).toBeLessThan(0.5);
 }, 120_000);

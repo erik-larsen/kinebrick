@@ -31,6 +31,19 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/32012.dat'))("the 
   }, 300_000);
 });
 
+// The 8258 Crane Truck's string ends in a small loop round its hook's eye: a knot, no pulley. Its hook hangs
+// on one length of string and goes as far as the reel winds, 12.7 LDU a radian.
+const TRUCK = 'omr/8258-1 Crane Truck.mpd';
+describe.skipIf(!existsSync(TRUCK) || !existsSync('ldraw/parts/32012.dat'))("the 8258's string", () => {
+  it('is tied to its hook, not reeved through it', async () => {
+    const { mech } = await loadModel(TRUCK, true);
+    const [s] = mech.strings;
+    expect(s.hook?.body).toBe(mech.bodyOf[3933]); // the eye the string is tied to; the hook hangs in it
+    expect(s.end.body).toBe(s.hook?.body);
+    expect(s.hook?.pulley).toBe(s.pulleys.length);
+  }, 300_000);
+});
+
 describe("a string's layout", () => {
   const axis = new Vector3(0, 0, 1);
   const over = (y: number, near?: number) => stringLayout([

@@ -40,11 +40,13 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   // The bodies a joint joins: a body with none is a hook block's at most (see blockAt).
   const jointed = new Set(joints.flatMap((j) => [j.bodyA, j.bodyB]));
   // Whether a body and what it is joined to are a hook block by themselves: a pulley that turns in its
-  // hook, the two joined to nothing else (the 8074's).
-  const blockAlone = (body: number, drum: LoopWheel | null): boolean => {
+  // hook, the two joined to nothing else (the 8074's). Not where the string's own end is tied to it (`end`,
+  // the body there): the 8258's ends in a small loop round its hook's eye, and taken for a pulley's circle,
+  // that loop hung the hook on two lengths, and the reel raised it half as fast.
+  const blockAlone = (body: number, drum: LoopWheel | null, end: number): boolean => {
     const group = new Set([body]);
     for (const b of group) for (const j of joints) if (j.bodyA === b || j.bodyB === b) group.add(j.bodyA).add(j.bodyB);
-    return group.size <= HOOK_BLOCK && !group.has(0) && !(drum && group.has(drum.body));
+    return group.size <= HOOK_BLOCK && !group.has(0) && !group.has(end) && !(drum && group.has(drum.body));
   };
   const wound = shapes
     ? ropes.flatMap((rope): StringLine[] => {
@@ -184,9 +186,10 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const blockAt = (point: PathPoint, index: number): LoopWheel | null => {
           if (!point.circle) return null;
           let best: { body: number; off: number } | null = null;
+          const endBody = bodyOf[nearest(path.points[path.points.length - 1].center, true)];
           for (const c of cyls) {
             const body = bodyOf[c.part];
-            if (body === 0 || (jointed.has(body) && !blockAlone(body, drum)) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
+            if (body === 0 || (jointed.has(body) && !blockAlone(body, drum, endBody)) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
             const o = point.center.clone().sub(c.start);
             const off = o.addScaledVector(c.dir, -o.dot(c.dir)).length();
             if (off <= point.radius + GUIDE_REACH && (!best || off < best.off)) best = { body, off };
