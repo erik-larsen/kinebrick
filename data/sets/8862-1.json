@@ -274,10 +274,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "50680b77f",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 39,
+    "date": "2026-12-24",
+    "seconds": 10,
     "counts": {
       "works": 9,
       "pivoted": 1,
@@ -285,13 +285,27 @@
       "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "models/8862-Backhoe.mpd",
+        "ground": [
+          "p369 4266c01",
+          "p376 4266c01",
+          "p654 3739c01",
+          "p655 3739c01"
+        ],
+        "tipped": [
+          0.2
+        ]
+      }
+    ],
     "airTraced": [
-      "p232 2793c03 base port (extend): not traced, no hose on this port in the file",
-      "p232 2793c03 rod port (retract): not traced, no hose on this port in the file",
-      "p280 2793c03 base port (extend): not traced, no hose on this port in the file",
-      "p280 2793c03 rod port (retract): not traced, no hose on this port in the file",
-      "p318 2793c03 base port (extend): not traced, no hose on this port in the file",
-      "p318 2793c03 rod port (retract): not traced, no hose on this port in the file"
+      "p232 2793c03 base port (extend): p510 4694c04 outlet 1 (paired in the set's data, no hose: The model file draws no hoses. Step 22 of the booklet (scan omr/instructions/8862-1/023.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose red: one end on the lower nozzle of the bottom valve (the casing's outlet 1), the other on the boom cylinder's base.)",
+      "p232 2793c03 rod port (retract): p510 4694c04 outlet 0 (paired in the set's data, no hose: The model file draws no hoses. Step 21 of the booklet (scan omr/instructions/8862-1/022.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose yellow: one end on the upper nozzle of the bottom valve (the casing's outlet 0), the other on the boom cylinder's rod end, by its black cap.)",
+      "p280 2793c03 base port (extend): p513 4694c04 outlet 0 (paired in the set's data, no hose: The model file draws no hoses. Step 24 of the booklet (scan omr/instructions/8862-1/025.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose blue: one end on the upper nozzle of the middle valve (the casing's outlet 0), the other on the dipper arm cylinder's base.)",
+      "p280 2793c03 rod port (retract): p513 4694c04 outlet 1 (paired in the set's data, no hose: The model file draws no hoses. Step 25 of the booklet (scan omr/instructions/8862-1/026.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose orange: one end on the lower nozzle of the middle valve (the casing's outlet 1), the other on the dipper arm cylinder's rod end, by its black cap.)",
+      "p318 2793c03 base port (extend): p514 4694c04 outlet 0 (paired in the set's data, no hose: The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose pink: one end on the upper nozzle of the top valve (the casing's outlet 0), the other on the bucket cylinder's base.)",
+      "p318 2793c03 rod port (retract): p514 4694c04 outlet 1 (paired in the set's data, no hose: The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose green: one end on the lower nozzle of the top valve (the casing's outlet 1), the other on the bucket cylinder's rod end, by its black cap.)"
     ],
     "functions": [
       {
@@ -305,7 +319,7 @@
         "rates": [
           {
             "p368 3743": [
-              0,
+              2.81e-8,
               10.2
             ],
             "p360 4261": [
@@ -314,7 +328,7 @@
             ],
             "p370 4261": [
               0.256,
-              3.41e-13
+              2.37e-13
             ]
           }
         ],
@@ -347,7 +361,7 @@
           "rise": 0.03,
           "tyre": "p369 4266c01"
         },
-        "seconds": 2.1
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -372,16 +386,16 @@
               16.3
             ],
             "p596 3702 against p580 3895": [
-              5.62e-08,
-              1.05e-12
+              5.62e-8,
+              1.1e-12
             ],
             "p396 3708": [
               0,
-              2.6e-50
+              2.23e-50
             ],
             "p224 3404": [
               0,
-              1.87e-50
+              3.17e-50
             ]
           }
         ],
@@ -409,7 +423,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -426,12 +440,12 @@
               2.48
             ],
             "p580 3895": [
-              5.62e-08,
-              4.54e-13
+              5.62e-8,
+              5.73e-13
             ],
             "p596 3702 against p580 3895": [
               0,
-              6.54e-13
+              5.89e-13
             ]
           }
         ],
@@ -459,7 +473,7 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -481,7 +495,7 @@
             ],
             "p224 3404": [
               0,
-              3.86e-46
+              1.21e-45
             ]
           }
         ],
@@ -509,7 +523,7 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -603,7 +617,7 @@
             0.97
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -658,138 +672,85 @@
             ]
           ]
         ],
-        "seconds": 2.4
+        "seconds": 0.8
       },
       {
         "result": "works",
         "turned": [
           [
-            0.8,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "rates": [
+        "air": [
           {
-            "p233 2796c01 against p232 2793c03": [
-              2.8e-06,
-              70.9
+            "place": "down",
+            "drove": {
+              "p232 2793c03": 0
+            },
+            "stopped": {
+              "p232 2793c03": "end"
+            },
+            "movedParts": []
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p232 2793c03": 68
+            },
+            "stopped": {
+              "p232 2793c03": "end"
+            },
+            "movedParts": [
+              "p264 3702",
+              "p233 2796c01 against p232 2793c03"
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "stuck",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "seconds": 13.3
+        "seconds": 0.3
       },
       {
         "result": "partly",
-        "hold": {
-          "reason": "Under a hand the cylinder moves 22.9 LDU, but the beam p264, listed to stay, moves 3.71 LDU with it, over a tenth of that. The viewer's own turn does not take the control p292. Full viewer sweep at ac22e339, decision 363.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.2,
-              -0.04
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p280 2793c03": 2.21
+            },
+            "stopped": {
+              "p280 2793c03": "blocked: p302 4700 goes below the ground"
+            },
+            "movedParts": [
+              "p292 3703 against p264 3702",
+              "p281 2796c01 against p280 2793c03"
             ]
-          ],
-          "rates": [
-            {
-              "p281 2796c01 against p280 2793c03": [
-                8.48e-07,
-                33.4
-              ],
-              "p264 3702": [
-                0,
-                3.95e-11
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p280 2793c03": -9.09
+            },
+            "stopped": {
+              "p280 2793c03": "blocked: p264 3702 meets p280 2793c03"
+            },
+            "movedParts": [
+              "p292 3703 against p264 3702",
+              "p281 2796c01 against p280 2793c03"
             ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
-            [
-              0,
-              1,
-              264,
-              280,
-              0.2,
-              0.2
-            ],
-            [
-              0,
-              -1,
-              302,
-              302,
-              0.04,
-              0.04
-            ]
-          ],
-          "seconds": 1.5
-        }
+          }
+        ],
+        "why": [
+          "p280 2793c03 went less than a quarter of its 68 LDU stroke at each place, and stopped short of its end"
+        ],
+        "cause": "short-travel",
+        "detail": "p280 2793c03",
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -801,56 +762,39 @@
           "result": "works",
           "turned": [
             [
-              0,
-              -1.5
+              0.52,
+              -0.52
             ]
           ],
-          "rates": [
+          "air": [
             {
-              "p319 2796c01 against p318 2793c03": [
-                1.69e-07,
-                38.1
-              ],
-              "p292 3703": [
-                0,
-                5.24e-12
+              "place": "down",
+              "drove": {
+                "p318 2793c03": 64.71
+              },
+              "stopped": {
+                "p318 2793c03": "blocked: p305 3705 meets p319 2796c01"
+              },
+              "movedParts": [
+                "p302 4700 against p292 3703",
+                "p319 2796c01 against p318 2793c03"
+              ]
+            },
+            {
+              "place": "up",
+              "drove": {
+                "p318 2793c03": -64.71
+              },
+              "stopped": {
+                "p318 2793c03": "end"
+              },
+              "movedParts": [
+                "p302 4700 against p292 3703",
+                "p319 2796c01 against p318 2793c03"
               ]
             }
           ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              null
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "seconds": 1.4
+          "seconds": 0.6
         }
       },
       {
@@ -916,7 +860,7 @@
             0.64
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -1034,16 +978,16 @@
           [],
           []
         ],
-        "seconds": 7
+        "seconds": 2.4
       }
     ],
-    "peak": 626,
+    "peak": 480,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "47869d5f510e868cddcbc8ca578fcc2e3cabaed3e7da3c135d34453196a98ba3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "b457d5ad5eea1ff9a4fd52ef8b409ee5b0b92209def1b3f71b7b688fd04916fa",
       "plan": "one",
-      "readings": "fc5757e722f66a8ade2ecd95fef1f02d0d1367d8105aefbba8ac015e9c29e526"
+      "readings": "fed58bec41f943537b40ad70d67cbf985a47f7b098a2ea0dfe36259bbd3e88da"
     }
   }
 }
