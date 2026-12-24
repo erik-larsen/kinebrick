@@ -364,6 +364,15 @@ export function stillCandidates(kin: Kinematics, body: number, aim = -1): number
   return path.filter((i) => kin.mech.joints[i].kind !== 'ball' && Math.abs(kin.jointRate(turn, i)) < 1e-9);
 }
 
+// How far a mix of motions takes the grabbed point (`speeds`: the motions' at it), and how far it turns the
+// body it turns most, in radians.
+const pace = (speeds: Vector3[], amounts: number[]) => speeds.reduce((sum, v, i) => sum.addScaledVector(v, amounts[i]), new Vector3()).length();
+const turnOf = (motions: number[][], amounts: number[]) => {
+  let most = 0;
+  for (let k = 0; k < motions[0].length; k++) if (k % 6 < 3) most = Math.max(most, Math.abs(motions.reduce((sum, m, i) => sum + m[k] * amounts[i], 0)));
+  return most;
+};
+
 // One step of a free push (see pushTowards): of the motions `all` (the part's own, or the whole
 // model's), those that move the point `g` on `body`, mixed by least squares to close `gap` on screen
 // (`screenSpeed`: how fast a velocity of the point moves it on screen). With the push-still rule
@@ -389,7 +398,14 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
     if (moving.length === 0) return null;
     const speeds = moving.map((m) => kin.pointVelocity(m, body, g));
     const onScreen = speeds.map((v) => screenSpeed(v).toArray());
-    const amounts = leastSquares(onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2]))), gap, most > MAX_STEP);
+    const columns = onScreen.map((v) => (v.length === 2 ? new Vector2(v[0], v[1]) : new Vector3(v[0], v[1], v[2])));
+    let amounts = leastSquares(columns, gap, true);
+    // A step of MAX_STEP is damped outright (see leastSquares), so that its motions are mixed as they always
+    // were: but not where one motion alone moves the point, nor where a whole model is pushed. The 42042's
+    // roll moves the grabbed point so little for its size that its steps of 1 LDU went 0.15, and a stroke of
+    // 188 LDU ended at 89; the 42131's went 0.14. Nor is it let go of the damping where the motion is mostly
+    // another part's: a body that turns over a radian for each LDU of the point (the 42042's fastest turns 0.28).
+    if (most <= MAX_STEP && !(amounts && (moving.length === 1 || !kin.parentLink(body)) && turnOf(moving, amounts) <= pace(speeds, amounts))) amounts = leastSquares(columns, gap);
     if (!amounts) return null;
     const move = new Vector3();
     amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
