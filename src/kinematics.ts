@@ -8042,7 +8042,11 @@ export class Kinematics {
       const predicted = this.mech.joints.map((j, k) => (j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) ? this.jointRate(motion, k) * step : 0));
       const largest = Math.max(...predicted.map(Math.abs));
       const gap = this.advance(motion, step, joint);
-      if (this.options.loopPlay && played) this.closeFirmRows(joint);
+      // So too after an exact motion whose loops, within their play, leave those rows further off than they may
+      // be: the 8258 Crane Truck's upper boom hangs on two beams whose pins lie half an LDU apart, and what the
+      // two couldn't close, 0.008 LDU, was shared out into the hook's string, until it stopped the boom at a fifth
+      // of the way.
+      if (this.options.loopPlay && (played || this.firmOpening() > DEAD_POINT_GAP)) this.closeFirmRows(joint);
       const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
       // With loopPlay, a step taken on play is judged by the budgets, and other joints may stray:
       // its motion keeps the loops only to first order by design, so closing them always turns
