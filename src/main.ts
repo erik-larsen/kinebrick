@@ -2284,11 +2284,11 @@ async function start() {
         since = performance.now();
       }
     };
-    // A part slid on its axle back where it was built: turned back to its angle as loaded first (see
-    // uprightSteps in first-steps.ts), and asked to slide again, where its step had left it read
-    // where it stood (afterSlide). Whether it went.
-    const unslide = async (part: number): Promise<boolean> => {
-      if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE)))) return false;
+    // A part slid on its axle back where it was built: turned back to its angle as loaded first where
+    // it can't go as it stands (see uprightSteps in first-steps.ts), and asked to slide again, where its
+    // step had left it read where it stood (afterSlide). Whether it went.
+    const unslide = async ({ control: part, by }: StepDone): Promise<boolean> => {
+      if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, part, FIRST_STEP_SLICE, by === undefined ? by : -by)))) return false;
       return (slid.has(part) || slideOnAxle(part)) && unslideOnAxle(part);
     };
     // The earlier row's first steps that this row does not set itself, undone one after another:
@@ -2305,7 +2305,7 @@ async function start() {
         return `p${done.control}, which the row played before had set, cannot go back to its place from here: Reset puts the model back`;
       };
       if (done.slide) {
-        if (!(await unslide(done.control))) return cardSet.undone === undone ? cannot() : false;
+        if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
         if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
@@ -2328,23 +2328,28 @@ async function start() {
       // part the card slid before goes back where it was built first.
       const before = cardSet.steps.find((s) => s.control === f.control);
       if (f.slide && before?.slide) {
-        const went = await unslide(f.control);
+        const went = await unslide(before);
         if (cardSet.undone !== undone) return false;
         if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
       }
-      if (!before) cardSet.steps.push({ control: f.control, slide: !!f.slide });
+      const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
+      if (!before) cardSet.steps.push(done);
+      // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
+      const turned = before !== undefined && before.by === undefined;
+      delete done.by;
       // The next step's slide is asked for in this one's reading, but for a part the card has slid before:
       // that goes back to its place first.
       const next = first[i + 1];
       nextSlide.wants(next?.slide && !cardSet.steps.some((s) => s.control === next.control && s.slide) ? next.control : -1);
       if (f.slide) {
-        // Tilted by a row's motor or by hand, and never slid: upright first, all the same.
-        if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE)))) return false;
+        // Tilted by a row's motor or by hand, and never slid: upright first, all the same, where it must be.
+        if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE, turned ? undefined : f.by)))) return false;
         const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, controls, true);
         let gone: { went: number; atEnd: boolean } | null = null;
         const all = (function* () { gone = yield* slid; })();
         if (!(await runInFrames(all))) return false;
         const slide = gone as { went: number; atEnd: boolean } | null;
+        if (slide) done.by = Math.sign(f.by ?? 0) * slide.went;
         const far = Math.abs(f.by ?? 0);
         if (!slide || (!slide.atEnd && slide.went < far - firstSteps.SLIDE_SHORT)) return cannotSlide(f.control, slide ? `went ${Math.round(slide.went)} of ${far} LDU` : 'cannot slide from here');
       } else {
