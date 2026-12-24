@@ -504,7 +504,7 @@ Each detail by the set it first appears in.
 **2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1)**
 
 - The four wheels roll freely; there's no drive to them. (works)
-- *propellers:* The drone's four three-bladed propellers spin, and the drone lifts off its pad on top of the rear body to be played with on its own. (works)
+- *propellers:* The drone's four three-bladed propellers spin. The drone itself is parked on top of the rear body and is taken off by hand. (works)
 - *fans:* The two seven-bladed fans set into the top of the rear body spin. (partly)
 
 **2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1)**

@@ -150,10 +150,10 @@
     ]
   },
   "generated": {
-    "commit": "b6ccfdc61",
+    "commit": "378ee1800",
     "freeParts": "wheels",
-    "date": "2026-12-22",
-    "seconds": 17,
+    "date": "2026-12-24",
+    "seconds": 27,
     "counts": {
       "works": 5,
       "partly": 2,
@@ -169,6 +169,20 @@
       "p567 6143",
       "p568 6143",
       "p569 6143"
+    ],
+    "standing": [
+      {
+        "model": "omr/42040-1 Fire Plane.mpd",
+        "ground": [
+          "p37 51011",
+          "p38 51011",
+          "p174 42040 - 61254",
+          "p175 42040 - 61254"
+        ],
+        "tipped": [
+          0.4
+        ]
+      }
     ],
     "errata": {
       "applied": [
@@ -192,19 +206,19 @@
           {
             "p160 6589": [
               1,
-              1.74e-13
+              0.00444
             ],
             "p157 32270": [
               1,
-              3.98e-13
+              0.000627
             ],
             "p144 6589": [
               1,
-              4.44e-13
+              0.000627
             ],
             "p148 6589": [
               1,
-              6.3e-13
+              0.00125
             ],
             "p557 99012": [
               1,
@@ -212,7 +226,7 @@
             ],
             "p75 2853": [
               1,
-              6.72e-13
+              0.00125
             ]
           }
         ],
@@ -249,7 +263,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 4.1
       },
       {
         "result": "works",
@@ -263,7 +277,7 @@
           {
             "p75 2853": [
               1,
-              6.51e-13
+              0.00125
             ],
             "p76 2852": [
               0.168,
@@ -274,11 +288,11 @@
               10
             ],
             "p78 2851": [
-              8.43e-8,
+              0,
               5.35
             ],
             "p79 2851": [
-              8.43e-8,
+              0,
               7.04
             ]
           }
@@ -312,75 +326,84 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 3.4
       },
       {
         "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p251 at 0.068 rad (parts 165/254); the hatch should flip forward. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.07,
-              -0.18
+        "turned": [
+          [
+            0.07,
+            -0.18
+          ]
+        ],
+        "still": [
+          "p427 32524"
+        ],
+        "rates": [
+          {
+            "p427 32524": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {}
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              165,
-              254,
-              0.07,
-              0.07
+              0
             ],
             [
               0,
-              -1,
-              251,
-              424,
-              0.18,
-              0.18
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p427 32524 is held by friction pins the control doesn't reach: with p421 6558, p429 6558 freed it is loose, and the control leaves it still"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "not-driven",
+        "detail": "p427 32524",
+        "collisionStops": [
+          [
+            0,
+            1,
+            165,
+            254,
+            0.07,
+            0.07
           ],
-          "seconds": 0.2
-        }
+          [
+            0,
+            -1,
+            251,
+            424,
+            0.18,
+            0.18
+          ]
+        ],
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -435,7 +458,7 @@
         ],
         "cause": "not-driven",
         "detail": "p226 60483",
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -453,19 +476,19 @@
           {
             "p381 32072": [
               1,
-              3.99e-13
+              0.00125
             ],
             "p384 32072": [
               1,
-              4.88e-13
+              6e-13
             ],
             "p405 32072": [
               1,
-              2.85e-13
+              0.0107
             ],
             "p441 32072": [
               1,
-              3.32e-13
+              0.0107
             ],
             "p520 32525": [
               1,
@@ -489,24 +512,24 @@
         "back": [
           [
             [
-              0,
-              0
+              0.03,
+              0.29
             ],
             [
-              0,
-              0
+              0.03,
+              0.02
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.03,
+              0.29
             ],
             [
-              0,
-              0
+              0.03,
+              0.02
             ]
           ]
         ],
@@ -534,7 +557,8 @@
             0.45
           ]
         ],
-        "seconds": 0.8
+        "onPlay": 1.82,
+        "seconds": 4
       },
       {
         "result": "works",
@@ -556,7 +580,7 @@
             ],
             "p338 18945": [
               1.56,
-              2.31e-12
+              0.00196
             ]
           }
         ],
@@ -618,7 +642,7 @@
             "for": "p358 6572"
           }
         ],
-        "seconds": 0.9
+        "seconds": 1.1
       },
       {
         "result": "not checked",
@@ -740,16 +764,16 @@
           [],
           []
         ],
-        "seconds": 9.8
+        "seconds": 11.4
       }
     ],
-    "peak": 598,
+    "peak": 738,
     "replay": {
-      "code": "e2d394b6fdf651900201f31685c762594cadc10955bef963f032f6de9e95495f",
+      "code": "6c8f78bebdc4f647d66dc18cab526af572dd67e317a73b20094e9278db55a7dd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "8663af216410dca8fd9f1129bc9ae25058ba048cb6e8269a0c8ab958af356472",
       "plan": "one",
-      "readings": "696213e663912a4607f08602cf87e2153ee402de62e40f41baea935e393b1b25"
+      "readings": "469bba0867b3e295d09acc71ec23e556b97b16aa60b68d81e16776a91e928d41"
     }
   }
 }
