@@ -6907,13 +6907,27 @@ export class Kinematics {
     const from = this.stepState();
     const poses = trail.poses.slice();
     const start = poses.at(-1)!.at;
-    const to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
+    let to = trail.way > 0 ? Math.max(start + angle, poses[0].at) : Math.min(start + angle, poses[0].at);
     let last = poses.pop()!;
     while (poses.length > 1 && trail.way * (poses.at(-1)!.at - to) >= 0) last = poses.pop()!;
     const before = poses.at(-1)!;
-    const part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
-    const state = part === 1 ? last.state : part === 0 ? before.state : between(before.state, last.state, part);
-    this.restore(state);
+    let part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
+    if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
+    else {
+      const open = Math.max(...[last, before].map(({ state }) => (this.restore(state), this.loopOpening().most)));
+      this.restore(between(before.state, last.state, part));
+      // Part of the way between two poses the loops may stand open (see springsBackOnTrail): closed again as after
+      // any step, with the control where it was asked. The 8865 Test Car's arm p37, turned back, had them 1.8 LDU
+      // open. Where they don't close, or closed stand where they may not (the 42037 Formula Off-Roader's p0, a hair
+      // past a slide's end), the pose before, a step's length further back at most.
+      if (this.loopOpening().most > open + BLEND_GAP) {
+        this.closeLoops(joint);
+        if (this.loopOpening().most > open + BLEND_GAP || (allowed && !allowed())) {
+          this.restore(before.state);
+          [part, to] = [0, before.at];
+        }
+      }
+    }
     if (allowed && !allowed()) {
       this.restoreStepState(from);
       this.trail = null;
