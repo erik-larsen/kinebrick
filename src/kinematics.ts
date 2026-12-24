@@ -5313,7 +5313,7 @@ export class Kinematics {
   // and closing again was put back QUIET_IDLE times running in this drag, it is tried only each QUIET_AGAIN'th
   // time, unless closing as usual turned a joint further (QUIET_FURTHER) than wherever it was put back: that
   // is where it helps. In the 42113 Osprey's tilt it was put back wherever that had turned a joint by 0.6
-  // radian or less and taken where by 0.93 to 0.98; those left out, the flaps came back 0.73 LDU out, not 0.39.
+  // radian or less and taken where by 0.93 to 0.98; those left out, the flaps came back 0.73 degrees out, not 0.39.
   // Turning the 42100 Excavator's bucket motor on play it is nearly always put back, and took a quarter
   // of each step's time.
   private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
