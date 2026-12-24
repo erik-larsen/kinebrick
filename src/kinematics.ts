@@ -275,6 +275,9 @@ const PLAY_SET_OPENS = 1.1;
 // all the same (126 LDU a radian), leaves its bucket's hinges 15 LDU from where the whole model's steps do.
 const PLAY_SET_MOST = 1;
 const PLAY_SETS_LEFT = 6;
+// A joint that a step on play turned by more than this share of the step belongs to the set too, though its motion doesn't
+// move it. Left out, the 8274's pulley shaft p1079, turned as the loops close, ended 1.9 LDU from where it does in full.
+const PLAY_SET_TURNS = 0.01;
 // How much wider a round of closing may leave the worst gap and be looked past (see Kinematics.closeLoopsHeld).
 // The place found past it is kept only where no joint turned further from the place before it than this, in radians.
 const PAST_WIDER = 3;
@@ -5464,19 +5467,22 @@ export class Kinematics {
   // linkage rather than closing it. The 42122 Jeep Wrangler's steering closed so 0.1 radian away and stopped at 0.07
   // radian for 1.13, and the 9395 Pick-Up Tow Truck's winch, 0.3 radian away, came home 11.9 LDU off. Nor one that
   // takes back the dragged joint's turn (PAST_TAKES): the 8285 Tow Truck's part p824, whose loops open 1.2 LDU in
-  // 0.05 radian on play, went nowhere, its turn closed away.
+  // 0.05 radian on play, went nowhere, its turn closed away. Where it isn't kept, the loops are closed again from
+  // the start without looking past, by the other ways the rounds have: the 8002 Destroyer Droid's back leg, a
+  // linkage flipped by 1.8 radians past the wider round, closes so, and stood still without.
   private closeLoopsHeld(keep: number): number {
-    const past = { state: null as KinematicsState | null, gap: Infinity };
+    const past = { state: null as KinematicsState | null, gap: Infinity, off: false };
+    const from = keep >= 0 && this.options.loopPlay && !this.closingFirmOnly && !this.closingQuietly ? this.snapshot() : null;
     const gap = this.closeLoopsRounds(keep, past);
-    if (!past.state) return gap;
+    if (!past.state || !from) return gap;
     const strayed = (k: number) => Math.abs(this.jointAngles[k] - past.state!.jointAngles[k]);
-    const kept = keep < 0 || strayed(keep) <= PAST_TAKES * Math.abs(this.closingTurn);
+    const kept = strayed(keep) <= PAST_TAKES * Math.abs(this.closingTurn);
     if (gap <= past.gap && kept && this.jointAngles.every((_, k) => strayed(k) <= PAST_TURN)) return gap;
-    this.restore(past.state);
-    return past.gap;
+    this.restore(from);
+    return this.closeLoopsRounds(keep, { state: null, gap: Infinity, off: true });
   }
 
-  private closeLoopsRounds(keep: number, past: { state: KinematicsState | null; gap: number }): number {
+  private closeLoopsRounds(keep: number, past: { state: KinematicsState | null; gap: number; off: boolean }): number {
     if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
     let last = 0;
     let previous = Infinity;
@@ -5535,7 +5541,7 @@ export class Kinematics {
       if (round === 0 && this.options.oneProblem && keep >= 0 && this.drag.turning?.joint === keep && this.stepByTiers && biggest > STUD) return last;
       if (biggest > previous / 2) {
         // A round that opened the gaps up, rather than closing them, is undone.
-        if (before && biggest > previous && !past.state && this.options.loopPlay && !this.closingFirmOnly && !this.closingQuietly && previous > DEAD_POINT_GAP && biggest <= previous * PAST_WIDER) {
+        if (before && biggest > previous && !past.state && !past.off && keep >= 0 && this.options.loopPlay && !this.closingFirmOnly && !this.closingQuietly && previous > DEAD_POINT_GAP && biggest <= previous * PAST_WIDER) {
           past.state = before;
           past.gap = previous;
           basis = this.treeBasis();
@@ -7604,10 +7610,15 @@ export class Kinematics {
   }
 
   // A set for steps on play (Options.playSets): made from the last step's motion, as a push's is (see
-  // setFromPush), since closing the loops on play spreads a hair over the whole model.
+  // setFromPush), since closing the loops on play spreads a hair over the whole model; and the joints the step
+  // turned by more than a hair of its own turn (PLAY_SET_TURNS), which closing turned.
   private makePlaySet(joint: number, before: KinematicsState, turned: number, first: NonNullable<Kinematics['ws']> | null): Kinematics['ws'] {
     if (!this.stepped) return null;
-    const ws = this.makeWorkingSet(joint, before, turned, first ? first.w : null, this.columnsMovedBy(this.stepped.motion));
+    const w = this.columnsMovedBy(this.stepped.motion);
+    this.jointColumn.forEach((c, j) => {
+      if (c >= 0 && Math.abs(this.jointAngles[j] - before.jointAngles[j]) > PLAY_SET_TURNS * Math.abs(turned)) w.add(c);
+    });
+    const ws = this.makeWorkingSet(joint, before, turned, first ? first.w : null, w);
     if (ws) ws.plays = Math.max(first?.plays ?? 0, this.stepped.opens);
     return ws;
   }

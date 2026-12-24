@@ -49,6 +49,17 @@ describe.skipIf(!existsSync(harvester))("the 8274's header, lowered on play", ()
     expect(kin.loopOpening().most).toBeLessThan(0.001);
   }, 300_000);
 
+  // The pulley shaft that only closing the loops turns, 1.9 LDU apart while the set left it out.
+  it('the pulley shaft it carries turns on sets as on the whole model', async () => {
+    const read = await freed();
+    const [full, sets] = [false, true].map((on) => {
+      const d = drag(read, 405, on);
+      expect(d.turn(1.5)).toBeCloseTo(1.5, 6);
+      return d.places();
+    });
+    expect(sets[1079].distanceTo(full[1079])).toBeLessThan(0.3);
+  }, 300_000);
+
   it('it goes on sets as it goes on the whole model', async () => {
     const read = await freed();
     const [full, sets] = [false, true].map((on) => {
