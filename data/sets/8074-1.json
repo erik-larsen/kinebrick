@@ -114,14 +114,14 @@
     ]
   },
   "generated": {
-    "commit": "9f9aa1140",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 4,
+    "date": "2026-12-24",
+    "seconds": 11,
     "counts": {
-      "partly": 1,
+      "partly": 3,
       "skipped": 1,
-      "works": 3
+      "works": 1
     },
     "loose": [
       "p63 342",
@@ -223,7 +223,7 @@
         ],
         "cause": "not-driven",
         "detail": "p231 8074 - 4185a",
-        "seconds": 0.4
+        "seconds": 1
       },
       {
         "result": "skipped",
@@ -297,207 +297,215 @@
             ]
           ]
         ],
-        "seconds": 0.5
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.23,
-            -1.1
-          ]
-        ],
-        "rates": [
-          {
-            "p118 4716": [
-              1,
-              0
-            ],
-            "p143 3648a": [
-              0.0417,
-              0
-            ],
-            "p168 2825": [
-              0.0417,
-              0
-            ],
-            "p169 2825": [
-              0.0417,
-              0
-            ],
-            "p177 3708": [
-              0.0323,
-              8.36e-24
-            ],
-            "p201 3703": [
-              0.0294,
-              4.13
-            ],
-            "p202 3703": [
-              0.0294,
-              4.13
-            ],
-            "p96 3738": [
-              0,
-              4.2e-25
-            ],
-            "p135 8074 - 4185a": [
-              0,
-              0
-            ]
-          }
-        ],
-        "expected": [
-          {
-            "p143 3648a": 0.0417,
-            "p168 2825": 0.0417,
-            "p169 2825": 0.0417
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "ownBack": [
-          [
-            [
-              0.01,
-              0.01
-            ],
-            [
-              0.01,
-              0.01
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "onPlay": 4.67,
-        "seconds": 1.3
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p119 4716": [
-              1,
-              0
-            ],
-            "p146 3648a": [
-              0.0417,
-              0
-            ],
-            "p148 2825": [
-              0.0417,
-              0
-            ],
-            "p170 3704": [
-              0.0343,
-              1.37
-            ],
-            "p223 3705": [
-              0.0649,
-              1.9
-            ],
-            "p216 2730": [
-              0.0648,
-              5.3
-            ],
-            "p219 2730": [
-              0.0648,
-              5.3
-            ],
-            "p201 3703": [
-              0.00471,
-              0.661
-            ],
-            "p134 8074 - 4185a": [
-              0,
-              0
-            ]
-          }
-        ],
-        "expected": [
-          {
-            "p146 3648a": 0.0417,
-            "p148 2825": 0.0417
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "ownBack": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0.01,
-              0.01
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "onPlay": 6,
         "seconds": 1.4
+      },
+      {
+        "result": "partly",
+        "hold": {
+          "reason": "The check works the jib through its two Flex-System cables, but by hand in the viewer no listed part moves (gate 758's sweep: no listed part moved by hand). Held until a drag of the handwheel is shown to luff the jib.",
+          "date": "2026-12-23"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
+            ]
+          ],
+          "rates": [
+            {
+              "p118 4716": [
+                1,
+                0
+              ],
+              "p143 3648a": [
+                0.0417,
+                0
+              ],
+              "p168 2825": [
+                0.0417,
+                0
+              ],
+              "p169 2825": [
+                0.0417,
+                0
+              ],
+              "p177 3708": [
+                0.0327,
+                7.04e-24
+              ],
+              "p201 3703": [
+                0.0299,
+                4.2
+              ],
+              "p202 3703": [
+                0.0299,
+                4.2
+              ],
+              "p96 3738": [
+                0,
+                3.45e-25
+              ],
+              "p135 8074 - 4185a": [
+                0,
+                0
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "p143 3648a": 0.0417,
+              "p168 2825": 0.0417,
+              "p169 2825": 0.0417
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "ownBack": [
+            [
+              [
+                0.01,
+                0.02
+              ],
+              [
+                0.01,
+                0.01
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "onPlay": 6,
+          "seconds": 4.1
+        }
+      },
+      {
+        "result": "partly",
+        "hold": {
+          "reason": "The check works the arm through its Flex-System cable, but by hand in the viewer no listed part moves and p201 3703, listed to stay, moves (gate 758's sweep). Held until a drag of the handwheel is shown to swing the arm.",
+          "date": "2026-12-23"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
+            ]
+          ],
+          "rates": [
+            {
+              "p119 4716": [
+                1,
+                0
+              ],
+              "p146 3648a": [
+                0.0417,
+                0
+              ],
+              "p148 2825": [
+                0.0417,
+                0
+              ],
+              "p170 3704": [
+                0.0343,
+                1.37
+              ],
+              "p223 3705": [
+                0.0649,
+                1.9
+              ],
+              "p216 2730": [
+                0.0648,
+                5.3
+              ],
+              "p219 2730": [
+                0.0648,
+                5.3
+              ],
+              "p201 3703": [
+                0.00471,
+                0.661
+              ],
+              "p134 8074 - 4185a": [
+                0,
+                0
+              ]
+            }
+          ],
+          "expected": [
+            {
+              "p146 3648a": 0.0417,
+              "p148 2825": 0.0417
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "ownBack": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0.01,
+                0.01
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "onPlay": 6,
+          "seconds": 3.6
+        }
       }
     ],
-    "peak": 577,
+    "peak": 588,
     "replay": {
-      "code": "de570f44e1c3c664a8ea9632cc93ff99b55f8aee34141903469b9e9d266c45c6",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "0d946def987c6759c69f0790b43fc3f5d55d9e8ace55ec172975f2bdda3ba9fe",
       "plan": "one",
       "readings": "13a4ad7c98221854acd38d6fb5a59b8a2865c8d34987d37f106239a3894846e1"
     }

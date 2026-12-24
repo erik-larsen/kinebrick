@@ -37,6 +37,7 @@
         "note": "Read from the model file: that the 8-tooth gear at the column's foot (p50) drives the 24-tooth gear (p54) that works the steering, and which parts form the steering linkage to the front wheels' arms. The wheels' stud axles p80 and p85 stand for the arms; the brackets p83 and p88 that carry them are fixed to the frame."
       },
       {
+        "name": "Worm drive: boom",
         "does": "The left of the two knobs at the back (a 12-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on the boom's pivot axle.",
         "mechanisms": [
           "worm-drive"
@@ -58,6 +59,7 @@
         "note": "Which knob does which is read from the gears in the model file (the left knob's worm meets the 24-tooth gear on the boom's pivot axle); page 3 doesn't make it plain. The worm holds the boom wherever it's left. As the boom rises, the inner boom slides in it a little (1.2 LDU for each radian of the knob), because the link that pushes it hangs on the chassis; so it is not named as still."
       },
       {
+        "name": "Worm drive: boom extension",
         "does": "The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot; a crank on its axle and a link push the inner boom with the bucket out of the outer one.",
         "mechanisms": [
           "worm-drive",
@@ -79,6 +81,7 @@
         "note": "The inner boom slides between the outer beams by contact alone: that joint is made by hand (data/joins). The worm holds the boom at whatever length it's left."
       },
       {
+        "name": "Worm drive: bucket",
         "does": "Turning the axle end at the boom's head tilts the bucket: a worm on that axle turns an 8-tooth gear on the bucket's pivot axle.",
         "mechanisms": [
           "worm-drive"

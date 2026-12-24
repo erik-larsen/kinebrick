@@ -91,6 +91,7 @@
         "note": "the model file has no gear lever or selector (step 19's parts): its driving rings sit in neutral, between their gears. Unsure: which speeds the lever's positions give."
       },
       {
+        "name": "Differential: front",
         "does": "The front differential lets the front wheels turn at different speeds in a bend: with the drive shaft held, turning one front wheel turns the other the opposite way.",
         "mechanisms": [
           "differential"
@@ -113,6 +114,7 @@
         "note": "lifted: one wheel is turned against its differential to show the other turning the opposite way, which the other wheel's grip on the floor would stop, so it is worked with the model off the floor (decision 74); the drive shaft is held, as the function says (\"with the drive shaft held\"): the casing of the front differential p634 (not the centre one, p802), which it lists to stay, is frozen while the wheel is turned, as a user freezes it in the viewer"
       },
       {
+        "name": "Differential: rear",
         "does": "The rear differential does the same for the rear wheels.",
         "mechanisms": [
           "differential"
@@ -222,10 +224,10 @@
     ]
   },
   "generated": {
-    "commit": "dfa6d025f",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 76,
+    "seconds": 69,
     "counts": {
       "works": 7,
       "not checked": 1,
@@ -370,7 +372,7 @@
             0.95
           ]
         ],
-        "seconds": 13
+        "seconds": 9.9
       },
       {
         "result": "works",
@@ -438,7 +440,7 @@
             ]
           ]
         ],
-        "seconds": 14.3
+        "seconds": 12
       },
       {
         "result": "works",
@@ -517,7 +519,7 @@
             ]
           ]
         ],
-        "seconds": 11.5
+        "seconds": 9.9
       },
       {
         "result": "not checked",
@@ -584,7 +586,7 @@
             ]
           ]
         ],
-        "seconds": 1.6
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -701,7 +703,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 2.9
       },
       {
         "result": "partly",
@@ -818,23 +820,41 @@
             ],
             [
               [
-                0.01,
+                0,
                 9.1
               ],
               [
-                0.01,
+                0,
                 8.4
               ]
             ],
             [
               [
-                0.01,
+                0,
                 12.65
               ],
               [
-                0.01,
+                0,
                 13.08
               ]
+            ]
+          ],
+          "homeOpen": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
           ],
           "torn": [
@@ -954,7 +974,7 @@
             ]
           ],
           "onPlay": 0.8,
-          "seconds": 10.1
+          "seconds": 10.5
         }
       },
       {
@@ -1017,6 +1037,16 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            null,
+            0
+          ],
+          [
+            0,
+            null
+          ]
+        ],
         "torn": [
           [
             [
@@ -1075,7 +1105,7 @@
             0
           ]
         ],
-        "seconds": 3.5
+        "seconds": 7.1
       },
       {
         "result": "skipped",
@@ -1160,12 +1190,12 @@
           0
         ],
         "cause": "control-jammed",
-        "seconds": 10.7
+        "seconds": 7.5
       }
     ],
-    "peak": 1197,
+    "peak": 1240,
     "replay": {
-      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "56848e805f7700dfb5e33af86de97967a9810c4c1f128518e3cb9469211b43d1",
       "plan": "one",

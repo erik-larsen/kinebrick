@@ -75,6 +75,17 @@ describe('the Mechanisms panel rows', () => {
     }
   });
 
+  it('gives them no same name either if every function that works were shown, as the next sweep may show it', () => {
+    for (const set of sets) {
+      const record = read(`data/sets/${set}.json`);
+      const shown = { functions: record.curated.functions.map((_: unknown, i: number) => ({ function: i + 1, verdict: 'shown' })) };
+      for (const [model, panel] of panelsOf(set, record, shown, holds, kinds, 'all')) {
+        const names = [...panel.rows, ...panel.trial].map((r) => r.name);
+        expect([model, names.filter((n, i) => names.indexOf(n) !== i)]).toEqual([model, []]);
+      }
+    }
+  });
+
   it("lists, for a row of several controls worked one at a time, the parts its first control moves (the 8012's twelve leg joints)", () => {
     const record: SetRecord = read('data/sets/8012-1.json');
     const fn = record.curated.functions[5];

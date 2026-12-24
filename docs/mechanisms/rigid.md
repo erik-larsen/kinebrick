@@ -69,7 +69,7 @@ Each detail by the set it first appears in.
 
 - The roll cage of toggle joints and axles over the driver, and the big rear wing on its frame above the engine, hold their shape and stay fixed to the body. (works)
 
-**1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
+**1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck)**
 
 - The cab and roll cage hold their shape: the two sloping beams on the cab sides, running from the top of the windscreen down and back to the doors, stay fixed to the chassis. (works)
 
