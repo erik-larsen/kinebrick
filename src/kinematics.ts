@@ -6500,7 +6500,14 @@ export class Kinematics {
         // and 0.49 for good, as the springs were at rest there. Nor where it leaves a gear, a coupling
         // or a string further off than a step may, and than the two poses have it, which the loops' joints don't
         // show: the 42096 Porsche 911 RSR's couplings stood 0.049 LDU off on the way home of its p59. The pose itself then.
-        if (this.loopOpening().most > BLEND_GAP || this.firmOpening() > firm) {
+        const apart = () => this.loopOpening().most > BLEND_GAP || this.firmOpening() > firm;
+        // Closed first, where the loops stand as they may: straight to the pose, 36 of 521 arms came home in 1 to 8
+        // steps, not the 20 to 37 their springs take.
+        if (this.loopOpening().most <= BLEND_GAP && apart()) {
+          this.closeLoops(-1);
+          now = this.springsOut();
+        }
+        if (apart() || now >= out) {
           now = next;
           break;
         }
