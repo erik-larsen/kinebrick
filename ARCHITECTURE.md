@@ -961,6 +961,8 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 
 **In pieces.** A step tests for a collision only where it ends, so a part that has an end to meet turns at most 6 degrees at a time (`motorPiece` in `src/interaction.ts`). On a model where a step is slow, such a part falls behind its speed.
 
+**On a linear actuator.** For now a part that turns a linear actuator's screw takes steps of at most 9 degrees: in longer ones the rod falls behind its screw (`SCREW_STEP` in `src/interaction.ts`).
+
 **Which way.**
 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).

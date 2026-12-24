@@ -3,7 +3,9 @@
 // 30 ms, or in 1.5 times the fixed part where that is longer, at what each degree beyond the fixed
 // part has cost, in one step, of 15 to 45 degrees (decisions 738 and 739).
 
+import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
 import { costWith, motorSteps, type MotorCost } from '../src/interaction.ts';
 
 const deg = (d: number) => (d * Math.PI) / 180;
@@ -63,6 +65,21 @@ describe('motor steps', () => {
     expect(motorSteps(deg(120), frames([20, 1], [0.5, 1], [40, 1])).angle).toBeCloseTo(deg(120), 6);
     // Before any frame is timed too.
     expect(motorSteps(deg(120), null).angle).toBeCloseTo(deg(45), 6);
+  });
+
+  it("turns a linear actuator's screw in steps of 9 degrees at most, as many a frame as fit (see SCREW_STEP)", () => {
+    const nine = deg(9);
+    expect(motorSteps(deg(120), null, nine).maxStep).toBeCloseTo(nine, 6);
+    // One where a step alone is over the 30 ms, three where three fit.
+    expect(motorSteps(deg(80), frames([9, 65], [0.5, 65], [9, 65]), nine)).toMatchObject({ angle: expect.closeTo(nine, 6), maxStep: expect.closeTo(nine, 6) });
+    expect(motorSteps(deg(80), frames([9, 9], [0.5, 9], [9, 9]), nine)).toMatchObject({ angle: expect.closeTo(deg(27), 6), maxStep: expect.closeTo(nine, 6) });
+  });
+
+  const loader = 'omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd';
+  it.skipIf(!existsSync(loader) || !existsSync('ldraw'))("knows which of the 42081's controls turn a screw: its bucket's and its arm's, not its fan's", async () => {
+    const { kin, mech } = await loadModel(loader, true);
+    const turns = (part: number) => kin.turnsAScrew(kin.jointMotion(kin.parentLink(mech.bodyOf[part])!.joint)!);
+    expect([turns(553), turns(460), turns(694)]).toEqual([true, true, false]);
   });
 
   it('turns a timed frame in one step, of at least 15 and at most 45 degrees, and at least half a degree a frame', () => {
