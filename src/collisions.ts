@@ -451,8 +451,10 @@ export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH
       const turned = oneBox(ma.bvh);
       // The closest points found, if any: the search skips boxes further than NEAR, but within a
       // box it keeps the closest triangles it meets, however far (on the 8838, two parts 5.3 LDU
-      // apart, or not, by which boxes it happened to enter). So the distance is what says.
-      const closest = turned ? mb.bvh.closestPointToGeometry(ma.geometry, toA.clone().invert(), hit(), hit(), 0, NEAR) : ma.bvh.closestPointToGeometry(mb.geometry, toA, hit(), hit(), 0, NEAR);
+      // apart, or not, by which boxes it happened to enter). So the distance is what says. The first
+      // NEAR is where it stops: at the first two triangles nearer than that the answer is yes,
+      // however near the nearest two are.
+      const closest = turned ? mb.bvh.closestPointToGeometry(ma.geometry, toA.clone().invert(), hit(), hit(), NEAR, NEAR) : ma.bvh.closestPointToGeometry(mb.geometry, toA, hit(), hit(), NEAR, NEAR);
       if (closest && closest.distance <= NEAR) return true;
     }
   }

@@ -215,14 +215,34 @@ describe('the distance between a turned box and a box along the axes', () => {
   });
 });
 
+// Whether two parts are near is a yes or a no: the search need not find how near.
 describe('whether two shapes are near', () => {
   // A 20 LDU cube, each face in 12 by 12 squares.
   const fine = () => {
     const geometry = new BoxGeometry(20, 20, 20, 12, 12, 12);
     return { meshes: [{ geometry, bvh: (geometry.boundsTree = new MeshBVH(geometry)), matrix: new Matrix4() }] };
   };
-  // The answer for two cubes `gap` apart along x.
-  const asked = (gap: number, y = 0) => shapesNear(fine(), fine(), new Matrix4().makeTranslation(20 + gap, y, 0));
+  // The answer for two cubes `gap` apart along x, and how many pairs of triangles were measured.
+  const asked = (gap: number, y = 0) => {
+    const measure = ExtendedTriangle.prototype.distanceToTriangle;
+    let measured = 0;
+    ExtendedTriangle.prototype.distanceToTriangle = function (this: ExtendedTriangle, ...args: Parameters<typeof measure>) {
+      measured++;
+      return measure.apply(this, args);
+    } as typeof measure;
+    try {
+      return { near: shapesNear(fine(), fine(), new Matrix4().makeTranslation(20 + gap, y, 0)), measured };
+    } finally {
+      ExtendedTriangle.prototype.distanceToTriangle = measure;
+    }
+  };
+
+  it('stops at the first two triangles nearer than the limit', () => {
+    // The faces stand 0.9 LDU apart all over: any two triangles facing each other settle it.
+    const { near, measured } = asked(NEAR * 0.9, 0.7);
+    expect(near).toBe(true);
+    expect(measured).toBeLessThan(200);
+  });
 
   // The library, asked of a mesh whose tree is one box, measures the other mesh's boxes from the
   // box of whatever was asked before (see shapesNear).
@@ -253,9 +273,9 @@ describe('whether two shapes are near', () => {
   });
 
   it('says yes up to the limit and no past it', () => {
-    expect(asked(NEAR * 0.5, 3)).toBe(true);
-    expect(asked(NEAR * 0.999, 3)).toBe(true);
-    expect(asked(NEAR * 1.001, 3)).toBe(false);
-    expect(asked(NEAR * 3, 3)).toBe(false);
+    expect(asked(NEAR * 0.5, 3).near).toBe(true);
+    expect(asked(NEAR * 0.999, 3).near).toBe(true);
+    expect(asked(NEAR * 1.001, 3).near).toBe(false);
+    expect(asked(NEAR * 3, 3).near).toBe(false);
   });
 });
