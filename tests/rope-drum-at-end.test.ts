@@ -57,6 +57,14 @@ describe("a rope's drum at its far end", () => {
     expect(up).toBeGreaterThan(0.004);
     expect(up).toBeLessThan(0.005);
   }, 60_000);
+  // Its rope lifts the fork carriage over a pulley on the inner mast. It ends in two plain points where it is
+  // tied to the outer mast's beam p516, which turns on a pin 14 LDU off: less than one turn round that pin, so
+  // no drum. Read as one (24 December 2026), it held the mast and the forks.
+  const forklift = 'omr/42079-1 Heavy Duty Forklift.mpd';
+  it.skipIf(!existsSync(forklift))("reads no drum where the 42079 Forklift's rope is only tied to a beam", async () => {
+    const { mech } = await loadModel(forklift, true);
+    expect(mech.strings.map((s) => [s.drum, s.pieces])).toEqual([[null, undefined]]);
+  });
   // Its rope is tied on the drum with a knot, then wound in four layers (10.5 to 19.5 LDU out) by
   // 170 plain points; three circles follow, at the boom's tip and the hook's block. It leaves the
   // drum from the outermost layer.

@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope } from './ropes.ts';
+import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope, wayRound } from './ropes.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
@@ -122,9 +122,14 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
             // Taken from its other end, the rope goes round each of its circles the other way.
             const ordered = ends[0] ? [...pts] : [...pts].reverse().map((q) => (q.circle ? { ...q, turn: -q.turn } : q));
             const { turns, circle } = leavesDrum(ordered, end);
-            path = { ...drawn, points: [circle, ...ordered.slice(turns)] };
-            drum = { body: end.body, joint: end.joint, mount: end.mount, point: 0 };
-            pieces = [drawn];
+            // A rope wound on its drum is drawn at least once round it. The 42079 Forklift's rope only ends
+            // at such a part: two points where it is tied to the mast's beam, which turns on a pin 14 LDU
+            // off. Taken as a drum, that beam held the mast (functions 1 and 2, works, then did not).
+            if (wayRound(ordered.slice(0, turns), circle) >= 2 * Math.PI) {
+              path = { ...drawn, points: [circle, ...ordered.slice(turns)] };
+              drum = { body: end.body, joint: end.joint, mount: end.mount, point: 0 };
+              pieces = [drawn];
+            }
           }
         }
         // A circle on no wheel, round something attached near its middle (not the drum: LSynth

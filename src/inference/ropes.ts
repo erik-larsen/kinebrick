@@ -171,6 +171,18 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
 // first point off the drum 12.6 or more (the 42094's).
 const WOUND_ON = 10;
 
+// How far points go round a circle's axis, one after the other, in radians, whichever way each step
+// goes (a rope may be drawn to and fro across its drum, half a turn a step).
+export function wayRound(points: PathPoint[], circle: PathPoint): number {
+  const out = points.map((p) => {
+    const off = new Vector3().subVectors(p.center, circle.center);
+    return off.addScaledVector(circle.axis, -off.dot(circle.axis));
+  });
+  let sum = 0;
+  for (let k = 1; k < out.length; k++) sum += out[k - 1].angleTo(out[k]);
+  return sum;
+}
+
 // How many of a rope's points, from its drum on, are its turns round the drum, and the circle it
 // leaves the drum by.
 // The wound points: the plain points from the end on, each no more than WOUND_ON farther from the
