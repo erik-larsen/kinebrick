@@ -65,6 +65,10 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
 // that touches parts of several bodies, or none, rides as above (the 42084's carried model touched
 // a gear of its hook arm's drive as well as the bed, and rode on the gear; the 42069's hoses lie
 // between door and frame).
+//
+// Loose parts of one submodel that touch each other as built are one group too (24 December 2026):
+// each else rode on what is nearest it alone, and one thing came apart as the model moved (the 42081's
+// drone from its propellers, the 8855's pilot). `touches` names the loose parts a loose part touches too.
 export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connections: Connection[], loose: number[], among?: Set<number>, carried: number[][] = [], touches: Map<number, number[]> | null = null, bodyOf: number[] | null = null): Connection[] {
   if (loose.length === 0) return [];
   const isLoose = new Set(loose);
@@ -74,6 +78,15 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
     return i;
   };
   for (const c of connections) if (isLoose.has(c.male) && isLoose.has(c.female)) leader.set(find(c.male), find(c.female));
+  const joined: Connection[] = [];
+  for (const i of loose) {
+    for (const j of touches?.get(i) ?? []) {
+      if (!isLoose.has(j) || parts[i].submodel === undefined || parts[i].submodel !== parts[j].submodel || find(i) === find(j)) continue;
+      leader.set(find(i), find(j));
+      const from = new Vector3().setFromMatrixPosition(parts[i].matrix);
+      joined.push({ male: i, female: j, kind: 'rigid', from, to: from.clone() });
+    }
+  }
   const groups = new Map<number, number[]>();
   for (const i of loose) groups.set(find(i), [...(groups.get(find(i)) ?? []), i]);
   const at = new Map(loose.map((i) => [i, new Vector3().setFromMatrixPosition(parts[i].matrix)]));
@@ -144,7 +157,7 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
   }
   for (const b of fixed.values()) weld(b);
   if (bodyOf) for (const w of welds) holdByItsMainBody(w, loose.filter((i) => find(i) === find(w.male)), parts, bodyOf);
-  return [...byCarrier, ...welds];
+  return [...joined, ...byCarrier, ...welds];
 }
 
 // A group that nothing joins to the main model is held to what it stands on by its largest body, not
