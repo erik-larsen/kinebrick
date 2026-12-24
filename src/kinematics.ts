@@ -6492,12 +6492,15 @@ export class Kinematics {
         // Part of the way between the two.
         const before = poses.at(-1)!;
         const part = (aim - next) / (now - next);
+        const firm = Math.max(DEAD_POINT_GAP, ...[last, before].map(({ state }) => (this.restore(state), this.firmOpening())));
         this.restore(between(before.state, last.state, part));
         now = this.springsOut();
         // Not where that opens the loops: what turned far between the two, by a gear or a crank, doesn't go straight
         // from one to the other. The 42124 Off-Road Buggy's loops stood up to 9 LDU open on the way home of its p983,
-        // and 0.49 for good, as the springs were at rest there. The pose itself then.
-        if (this.loopOpening().most > BLEND_GAP) {
+        // and 0.49 for good, as the springs were at rest there. Nor where it leaves a gear, a coupling
+        // or a string further off than a step may, and than the two poses have it, which the loops' joints don't
+        // show: the 42096 Porsche 911 RSR's couplings stood 0.049 LDU off on the way home of its p59. The pose itself then.
+        if (this.loopOpening().most > BLEND_GAP || this.firmOpening() > firm) {
           now = next;
           break;
         }
@@ -6914,15 +6917,17 @@ export class Kinematics {
     let part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
     if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
     else {
-      const open = Math.max(...[last, before].map(({ state }) => (this.restore(state), this.loopOpening().most)));
+      const ends = [last, before].map(({ state }) => (this.restore(state), [this.loopOpening().most, this.firmOpening()]));
+      const [open, firm] = [0, 1].map((i) => Math.max(...ends.map((end) => end[i])));
+      const apart = () => this.loopOpening().most > open + BLEND_GAP || this.firmOpening() > Math.max(firm, DEAD_POINT_GAP);
       this.restore(between(before.state, last.state, part));
       // Part of the way between two poses the loops may stand open (see springsBackOnTrail): closed again as after
       // any step, with the control where it was asked. The 8865 Test Car's arm p37, turned back, had them 1.8 LDU
       // open. Where they don't close, or closed stand where they may not (the 42037 Formula Off-Roader's p0, a hair
       // past a slide's end), the pose before, a step's length further back at most.
-      if (this.loopOpening().most > open + BLEND_GAP) {
+      if (apart()) {
         this.closeLoops(joint);
-        if (this.loopOpening().most > open + BLEND_GAP || (allowed && !allowed())) {
+        if (apart() || (allowed && !allowed())) {
           this.restore(before.state);
           [part, to] = [0, before.at];
         }
@@ -9487,13 +9492,18 @@ export class Kinematics {
     }
   }
 
-  private withinPlay(): boolean {
-    const budgets = this.loopBudgets();
+  // How far off the most of the rules that take no play stands, in LDU: gears, couplings, strings, tyres and
+  // holds. (The joints that close loops take play, see loopOpening.)
+  firmOpening(): number {
     const gaps: number[] = [];
     const play: number[] = [];
     this.buildEquations(gaps, null, true, null, play);
-    if (gaps.some((g, i) => !play[i] && Math.abs(g) > DEAD_POINT_GAP)) return false;
-    for (const [j, budget] of budgets) {
+    return gaps.reduce((most, g, i) => (play[i] ? most : Math.max(most, Math.abs(g))), 0);
+  }
+
+  private withinPlay(): boolean {
+    if (this.firmOpening() > DEAD_POINT_GAP) return false;
+    for (const [j, budget] of this.loopBudgets()) {
       const joint = this.mech.joints[j];
       const pA = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
       const apart = pointOnB(joint).clone().applyMatrix4(this.poses[joint.bodyB]).sub(pA);
