@@ -127,7 +127,7 @@
           "p1519 18942",
           "p2367 18939"
         ],
-        "note": "the lever is set first, then the outer boom is raised by its own switch (G, p7325): as built the grab lies in the dump body, between its walls p7086 and p7087, which stop the crane's turning; with the boom up it slews 92 degrees each way (24 December 2026), page 473's 180; unsure which way the lever must turn for C (the sign of 'by')"
+        "note": "the lever is set first, then the outer boom is raised by its own switch (G, p7325): as built the grab lies in the dump body, between its walls p7086 and p7087, which stop the crane's turning; with the boom up it slews 92 degrees each way (24 December 2026), page 473's 180; the other order, boom first and then the lever, must work too: it jammed at 0.07 radians while the check read a moved model with its hoses still where the file draws them, and works once it moves them (claude/check-moves-paths, 24 December 2026); unsure which way the lever must turn for C (the sign of 'by')"
       },
       {
         "does": "Function B: with the left lever pulled back, to B, the motor slides the two outriggers out sideways from under the chassis, one to each side: the left driving ring locks its rear clutch gear, which turns a row of gears whose two 12-tooth gears drive the outriggers' two racks.",
@@ -440,10 +440,10 @@
     ]
   },
   "generated": {
-    "commit": "f862de6cb",
+    "commit": "475e596b5",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 342,
+    "seconds": 384,
     "counts": {
       "works": 15,
       "pivoted": 1,
@@ -814,7 +814,8 @@
             ]
           ]
         ],
-        "seconds": 11.5
+        "seconds": 10,
+        "peak": 1298
       },
       {
         "result": "works",
@@ -935,7 +936,8 @@
             0.62
           ]
         ],
-        "seconds": 34.5
+        "seconds": 42.4,
+        "peak": 1468
       },
       {
         "result": "works",
@@ -1005,7 +1007,8 @@
             ]
           ]
         ],
-        "seconds": 12.5
+        "seconds": 15,
+        "peak": 1393
       },
       {
         "result": "works",
@@ -1027,27 +1030,27 @@
             ],
             "p1709 18946": [
               0.333,
-              1.39e-13
+              3.19e-13
             ],
             "p1741 94925": [
               0.333,
-              0
+              3.55e-15
             ],
             "p932 32270": [
               0.333,
-              0
+              3.55e-15
             ],
             "p939 32269": [
               0.2,
-              0
+              3.55e-15
             ],
             "p2373 32270": [
               0.12,
-              0
+              3.55e-15
             ],
             "p2368 42043 - 18938": [
               0.024,
-              0
+              5.92e-16
             ],
             "p2622 42043 - 19466c01": [
               0.024,
@@ -1059,7 +1062,7 @@
             ],
             "p2367 18939": [
               0,
-              0
+              2.82e-26
             ]
           }
         ],
@@ -1100,7 +1103,8 @@
             ]
           ]
         ],
-        "seconds": 12.7
+        "seconds": 29.1,
+        "peak": 1992
       },
       {
         "result": "works",
@@ -1184,7 +1188,8 @@
             ]
           ]
         ],
-        "seconds": 13
+        "seconds": 15.1,
+        "peak": 1396
       },
       {
         "result": "works",
@@ -1308,7 +1313,8 @@
             "p1577 4519"
           ]
         ],
-        "seconds": 19
+        "seconds": 19.6,
+        "peak": 1646
       },
       {
         "result": "works",
@@ -1346,7 +1352,8 @@
             ]
           }
         ],
-        "seconds": 26.1
+        "seconds": 22.7,
+        "peak": 2064
       },
       {
         "result": "works",
@@ -1608,7 +1615,8 @@
           "rise": 0,
           "tyre": "p2214 32019"
         },
-        "seconds": 66.4
+        "seconds": 36.4,
+        "peak": 1445
       },
       {
         "result": "works",
@@ -1645,7 +1653,8 @@
             ]
           ]
         ],
-        "seconds": 5.2
+        "seconds": 4.6,
+        "peak": 1118
       },
       {
         "result": "works",
@@ -1745,7 +1754,8 @@
             ]
           ]
         ],
-        "seconds": 35.8
+        "seconds": 20.5,
+        "peak": 1249
       },
       {
         "result": "works",
@@ -1843,11 +1853,11 @@
             "p2227 86652"
           ]
         ],
-        "seconds": 16.4
+        "seconds": 15.5,
+        "peak": 1553
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "partly",
@@ -1918,7 +1928,8 @@
             0.18
           ]
         ],
-        "seconds": 7.6
+        "seconds": 5.9,
+        "peak": 1312
       },
       {
         "result": "works",
@@ -2028,7 +2039,8 @@
             0.89
           ]
         ],
-        "seconds": 8.4
+        "seconds": 7.6,
+        "peak": 1338
       },
       {
         "result": "no",
@@ -2100,7 +2112,8 @@
         ],
         "cause": "not-driven",
         "detail": "p6909 2741",
-        "seconds": 27.3
+        "seconds": 24.4,
+        "peak": 933
       },
       {
         "result": "works",
@@ -2145,7 +2158,8 @@
             ]
           }
         ],
-        "seconds": 26.4
+        "seconds": 24.8,
+        "peak": 1716
       },
       {
         "result": "works",
@@ -2183,7 +2197,8 @@
             ]
           }
         ],
-        "seconds": 8.9
+        "seconds": 9.1,
+        "peak": 1446
       },
       {
         "result": "works",
@@ -2223,16 +2238,16 @@
             ]
           }
         ],
-        "seconds": 7
+        "seconds": 7.9,
+        "peak": 1356
       }
     ],
-    "peak": 2037,
     "replay": {
       "code": "6c8f78bebdc4f647d66dc18cab526af572dd67e317a73b20094e9278db55a7dd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "one",
-      "readings": "e29777338f4454ee04e60ebebd41cd6fc5eef36f671b607b9a6c78d35cd46639"
+      "plan": "functions",
+      "readings": "caa0436dcceef2cbd1f15f3d0fe50464059c2183f6d8b45f205040bf68cc89ca"
     }
   }
 }
