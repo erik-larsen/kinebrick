@@ -24,6 +24,36 @@
 const REACH = 1.5;
 const REACHED = REACH - 1e-6;
 
+// How fast a row's Play turns its control, in turns a minute, from how fast the check found that the
+// control moves each listed part (LDU a radian; `slides`: the slides alone). At one speed for all, a
+// part geared far down took minutes to its end (the 42054's boom), and a listed part moved too
+// slowly to be seen. The faster of two speeds: the slowest listed part at SLOW_GOES, though none slides
+// faster than SLIDES_MOST; and the fastest at FAST_GOES. Never slower than the motor's usual speed, nor
+// faster than PLAY_MOST. A part under PLAYS_LOOSE only shakes in its gears' play: it is left out.
+const USUAL_RPM = 15; // DEFAULT_RPM in interaction.ts
+const PLAY_MOST = 200;
+const SLOW_GOES = 5; // LDU a second
+const FAST_GOES = 20;
+const SLIDES_MOST = 40;
+const PLAYS_LOOSE = 0.02; // LDU a radian
+export function playSpeed(rates: number[], slides: number[]): number {
+  const seen = rates.filter((r) => r > PLAYS_LOOSE);
+  if (!seen.length) return USUAL_RPM;
+  const bySlowest = Math.min(SLOW_GOES / Math.min(...seen), SLIDES_MOST / Math.max(...slides));
+  const byFastest = FAST_GOES / Math.max(...seen);
+  const radians = Math.max(bySlowest, byFastest); // a second
+  return Math.round(Math.min(PLAY_MOST, Math.max(USUAL_RPM, (radians * 60) / (2 * Math.PI))));
+}
+
+// The most a control geared far down turns between two tests for an end, in radians: as far as moves
+// its fastest listed part PIECE_GOES, what 6 degrees move a part 20 LDU out (the motor's own piece,
+// MOTOR_PIECE in interaction.ts), up to 45 degrees, its largest step. In pieces of 6 degrees, such a
+// control fell behind its speed wherever a step is slow. Where it may turn so far: see pieceTurn there.
+const PIECE_LEAST = (6 * Math.PI) / 180;
+const PIECE_MOST = (45 * Math.PI) / 180;
+const PIECE_GOES = 20 * PIECE_LEAST; // LDU
+export const playPiece = (rates: number[]): number => Math.min(PIECE_MOST, Math.max(PIECE_LEAST, PIECE_GOES / Math.max(...rates)));
+
 // One control of a row whose function lists several, worked one at a time.
 export type RowControl = {
   part: number;
@@ -34,6 +64,8 @@ export type RowControl = {
   reach: [number, number];
   pushed?: boolean; // as PanelRow.pushed
   endless?: boolean; // as PanelRow.endless
+  rpm?: number; // as PanelRow.rpm
+  piece?: number; // as PanelRow.piece
   held?: number[]; // the parts frozen while it is worked
   // What it is there to show, each with the part it is measured against: the listed parts the check's
   // record says it moves; where the function lists none, itself.
@@ -104,6 +136,12 @@ export type PanelRow = {
   // turning takes a frame in pieces only where it has an end to meet (see MOTOR_PIECE in
   // src/interaction.ts); a row with no record of its turn is taken as one that has.
   endless?: boolean;
+  // How fast Play turns its control, in turns a minute, where that is not the usual speed (see
+  // playSpeed), and how far between two tests for its end, in radians, where that is more than the
+  // motor's 6 degrees (see playPiece). None for an air, spring or pushed row, whose control is not
+  // turned at the motor's speed, nor for a control that is the only part its row lists or that the check brought to an end both ways.
+  rpm?: number;
+  piece?: number;
   // A spring row (the list's springBack; decision 755, stage 1): each control pushed until its shock
   // absorbers have gone half their travel or met their end, let go, and the springs bring it back,
   // then the next control, and round again (see startSpring in src/interaction.ts). It needs the
@@ -261,13 +299,29 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const working = row.together ? (results[i]?.turned ?? [[]]).map((_, k) => k) : [0];
     const isEndless = (k: number) => turnedAll(k) && !results[i]?.stop?.[k]?.some((halt) => halt) && !results[i]?.collisionStops?.some((stop) => stop[0] === k);
     if (working.every(isEndless)) row.endless = true;
+    // How control `k` is played: its speed and its piece, from the parts it moves by the record.
+    const pace = (k: number): { rpm?: number; piece?: number } => {
+      if (fn.air || fn.springBack || isPushed(k)) return {};
+      const parts = (fn.moves ?? []).filter((m) => partOf(m) !== controls[k] && results[i]?.rates?.[k]?.[m]);
+      if (!parts.length) return {};
+      const rates = parts.map((m) => rate(k, m));
+      // A control the check brought to an end both ways goes from one to the other in 2 s as it is.
+      const ends = results[i]?.stop?.[k] ?? [];
+      // A differential shares a turn between its two sides as the holds have it, so its slower side says
+      // nothing of a gearing (the 42129's other wheel turns 0.3 degrees a radian): the fastest alone.
+      const fastest = fn.mechanisms.some((m) => m.startsWith('differential')) ? [Math.max(...rates)] : rates;
+      const rpm = playSpeed(fastest, parts.map((m) => Math.abs(results[i]!.rates![k][m][1])));
+      const piece = playPiece(rates);
+      return { ...(rpm !== USUAL_RPM && !(ends[0] && ends[1]) ? { rpm } : {}), ...(piece > PIECE_LEAST ? { piece } : {}) };
+    };
+    Object.assign(row, pace(0));
     if (Array.isArray(fn.control) && controls.length > 1 && !fn.together && !fn.air && !fn.springBack) {
       const refs = fn.control;
       row.controls = controls.map((part, k) => {
         const turned = results[i]?.turned?.[k] ?? [-REACH, REACH];
         const moves = fn.moves?.length ? (results[i]?.movedBy?.[k] ?? fn.moves).map(measured) : [[part, -1] as [number, number]];
         const holds = heldFor(fn, k);
-        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...(holds.length ? { held: holds } : {}), shows: moves };
+        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...pace(k), ...(holds.length ? { held: holds } : {}), shows: moves };
       });
     }
     if (fn.springBack) {

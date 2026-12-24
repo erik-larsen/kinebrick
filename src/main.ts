@@ -771,6 +771,7 @@ async function start() {
   // mechanism.ts). `rowPins`: the pins rows freed that can still turn (see RowSet.pins).
   const holding = new Set<number>();
   const rowPins = new Map<number, number>();
+  let handRpm = () => {}; // the box's speed for a part set turning by hand (set below)
   let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
   // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
   // position or a first step's place visited before is not read again. Dropped when the friction
@@ -1818,6 +1819,7 @@ async function start() {
     },
     onFreezeChanged: showFrozen,
     onMotorChanged: () => showMotor(),
+    onHandMotor: () => handRpm(),
     onTurned: (part, angle) => {
       const sense = interaction.turnSense(part, startCamera.position);
       if (sense !== null) keepTurn(part, angle * sense);
@@ -1911,14 +1913,29 @@ async function start() {
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
+  // A row of the Mechanisms card has a speed of its own (see PanelRow.rpm), which the box shows from its
+  // Play on (`rowRpm`), until the person sets one: that one is theirs, and every row's and part's from
+  // then on (`rpmChosen`; an address's rpm is one, but for the one a set's own opening has).
   const rpmBox = document.getElementById('rpm') as HTMLInputElement;
   let rpm = RPM;
-  interaction.setMotorRpm(rpm);
-  rpmBox.value = String(rpm);
-  const setRpm = (value: number) => {
-    rpm = Math.min(MAX_RPM, Math.max(1, Math.round(value)));
+  let rpmChosen = params.has('rpm') && new URLSearchParams(OPENINGS[MODEL]).get('rpm') !== params.get('rpm');
+  const showRpm = (value: number) => {
+    rpm = value;
     rpmBox.value = String(rpm);
     interaction.setMotorRpm(rpm);
+  };
+  showRpm(rpm);
+  const rowRpm = (part: number, way: number | undefined, value: number | undefined) => {
+    if (rpmChosen) return;
+    // A part that is pushed along (see startPush in interaction.ts) goes at a speed of its own.
+    const turned = way !== undefined || kin.turnsLikeAKnob(bodyAt(motorRunPart(mech, part)));
+    showRpm((turned ? value : undefined) ?? DEFAULT_RPM);
+  };
+  // A part set turning by hand after a row has the usual speed again.
+  handRpm = () => !rpmChosen && showRpm(RPM);
+  const setRpm = (value: number) => {
+    rpmChosen = true;
+    showRpm(Math.min(MAX_RPM, Math.max(1, Math.round(value))));
     if (rpm === DEFAULT_RPM) params.delete('rpm');
     else params.set('rpm', String(rpm));
     history.replaceState(null, '', address());
@@ -2441,8 +2458,10 @@ async function start() {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
     const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
     const tip = () => controls[inTurn.place() - 1].ref;
-    const work = (c: RowControl): string | null =>
-      interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
+    const work = (c: RowControl): string | null => {
+      rowRpm(c.part, c.way, c.rpm);
+      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done }, c.piece);
+    };
     const done = () => {
       if (playing !== inTurn) return;
       const c = inTurn.next();
@@ -2501,6 +2520,7 @@ async function start() {
           return why;
         };
         const begin = () => {
+          rowRpm(row.control, row.way, row.rpm);
           // A free-wheels row's other wheels turn with the first where the model's own motion rolls none
           // of them: lifted (see PanelRow.wheels). On the ground the first wheel alone is turned, as before,
           // and the rolling turns the wheels in contact: turning with it the wheels that do not touch
@@ -2516,12 +2536,12 @@ async function start() {
           // them, and the steering stays as set.
           // (The list's own together rows only, as the check: not a free-wheels row's wheels.)
           const drive = !row.air && row.together ? driveOf(kin, row.together.map(bodyAt)) : null;
-          if (drive) return interaction.startMotor(mech.bodies[drive.body].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(drive.rate), [], false, row.endless === true);
+          if (drive) return interaction.startMotor(mech.bodies[drive.body].parts[0], startCamera.position, false, tell, false, row.way === undefined ? undefined : row.way * Math.sign(drive.rate), [], false, row.endless === true, undefined, row.piece);
           // A spring row (see PanelRow.spring): its controls pushed and let go in turn, the springs
           // bringing them back; only with the Springs option.
           if (row.spring) return settings.springs ? interaction.startSpring([row.control, ...row.others.map((ref) => Number(/^p(\d+)/.exec(String(ref))?.[1]))].filter((p) => Number.isInteger(p)), row.moves.map(([part]) => part)) : 'The springs are off: tick Springs in the options to play this row';
           if (row.controls) return playInTurn(row, row.controls, together.length > 1 ? together : [], tell, next);
-          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true);
+          if (!row.air) return interaction.startMotor(row.control, startCamera.position, false, tell, false, row.way, together.length > 1 ? together : [], row.pushed === true, row.endless === true, undefined, row.piece);
           const valve = airValveOf(row.control);
           return valve ? interaction.startAir(row.control, valve) : 'No valve found that this control works';
         };

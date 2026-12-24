@@ -56,6 +56,15 @@ describe('motor steps', () => {
     expect(settle(45, 0, 36)).toBeCloseTo(36, 6);
   });
 
+  it("turns one step of 45 degrees at most where a step alone is over the budget: the 42082's outriggers, 126 ms, asked 120 degrees at 200 rpm", () => {
+    expect(motorSteps(deg(120), frames([20, 130], [0.5, 126], [40, 126])).angle).toBeCloseTo(deg(45), 6);
+    // Two steps where two fit in 30 ms, and all of it where a step costs next to nothing.
+    expect(motorSteps(deg(120), frames([20, 14], [0.5, 14], [40, 14])).angle).toBeCloseTo(deg(90), 6);
+    expect(motorSteps(deg(120), frames([20, 1], [0.5, 1], [40, 1])).angle).toBeCloseTo(deg(120), 6);
+    // Before any frame is timed too.
+    expect(motorSteps(deg(120), null).angle).toBeCloseTo(deg(45), 6);
+  });
+
   it('turns a timed frame in one step, of at least 15 and at most 45 degrees, and at least half a degree a frame', () => {
     expect(motorSteps(deg(36), frames([25, 250], [0.5, 0], [3, 30])).maxStep).toBeCloseTo(deg(15), 6);
     expect(motorSteps(deg(36), frames([20, 1], [0.5, 1], [20, 1])).maxStep).toBeCloseTo(deg(36), 6);
