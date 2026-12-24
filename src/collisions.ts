@@ -679,6 +679,7 @@ export function onRings(mech: Mechanism): [number, number][] {
     if (ring) ring.push(g);
     else rings.push([g]);
   }
+  if (!rings.length) return [];
   const joined = mech.bodies.map(() => 0);
   for (const j of mech.joints) for (const b of [j.bodyA, j.bodyB]) joined[b]++;
   const out: [number, number][] = [];
