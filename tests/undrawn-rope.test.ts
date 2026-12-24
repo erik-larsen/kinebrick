@@ -45,3 +45,11 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/32012.dat'))("the 
     for (const w of went) expect(w).toBeGreaterThan(9.9);
   }, 300_000);
 });
+
+// Its front winch's cable is a rope drawn with nothing too, from the drum to the bumper the drum turns in.
+// As a string it held the drum still (function 5, 24 December 2026).
+const CRAWLER = 'omr/41999-1 4 x 4 Crawler Exclusive Edition.mpd';
+it.skipIf(!existsSync(CRAWLER))("the 41999's front winch turns: a rope from a drum to what the drum turns in is no string", async () => {
+  const { mech } = await loadModel(CRAWLER, true);
+  expect(mech.strings).toEqual([]);
+}, 60_000);

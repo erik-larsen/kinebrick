@@ -158,6 +158,9 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         if (loose.includes(tied) && !hanging.has(tied)) return [];
         const end = { body: bodyOf[tied], at: last.clone() };
         const hook = hung >= 0 ? { body: pulleys[hung].mount, pulley: hung } : hanging.has(tied) ? { body: end.body, pulley: pulleys.length } : null;
+        // Wound on a drum and going nowhere but to what the drum turns in, with no hook, it can move
+        // nothing, and it would hold the drum still (the 41999's front winch, its cable tied to its bumper).
+        if (drum && !hook && [end.body, ...pulleys.map((w) => w.mount)].every((b) => b === drum.mount)) return [];
         return [{ path, drum, start, pulleys, end, hook, ...(pieces ? { pieces } : {}) }];
       };
       // A drum found at the far end counts only where something hangs on the string. A rope with
