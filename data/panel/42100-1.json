@@ -1,60 +1,69 @@
 {
   "set": "42100-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T08:19:05.492Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "93f9ec775",
+  "date": "2026-12-23T22:37:19.726Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 3,
+      "function": 1,
       "model": "omr/42100-1 Liebherr R 9800.mpd",
       "verdict": "plays",
-      "freezeMs": 1352,
-      "load": 2.9,
+      "freezeMs": 3245,
+      "load": 4.2,
       "fps": {
-        "median": 33,
-        "worst": 27,
-        "longestMs": 216,
-        "pressMs": 63,
-        "steps": 206,
-        "frames": 206,
-        "seconds": 6.3,
-        "calib": 1,
-        "load": 2.9,
+        "median": 34,
+        "worst": 26,
+        "longestMs": 250,
+        "pressMs": 69,
+        "steps": 235,
+        "frames": 235,
+        "seconds": 7.2,
+        "calib": 1.06,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 20,
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 173.1,
+          "controlMoved": 177.3,
           "moves": [
             [
               313,
-              176.7
+              179.2
             ],
             [
-              1099,
-              177.8
+              110,
+              178.2
             ]
           ],
-          "stays": [],
+          "stays": [
+            [
+              1099,
+              0
+            ],
+            [
+              896,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1352,
-          "load": 2.9,
+          "freezeMs": 3245,
+          "load": 4.2,
           "fps": {
-            "median": 29,
-            "worst": 3,
-            "longestMs": 900,
-            "pressMs": 9,
-            "steps": 178,
-            "frames": 179,
-            "seconds": 7,
-            "calib": 1,
-            "load": 3.1,
+            "median": 34,
+            "worst": 2,
+            "longestMs": 950,
+            "pressMs": 17,
+            "steps": 229,
+            "frames": 230,
+            "seconds": 7.8,
+            "calib": 1.06,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -62,34 +71,295 @@
           "reason": null
         },
         {
-          "controlMoved": 176.1,
+          "controlMoved": 170.5,
           "moves": [
             [
               313,
-              179.6
+              175.1
             ],
             [
+              110,
+              174.1
+            ]
+          ],
+          "stays": [
+            [
               1099,
-              178.6
+              0
+            ],
+            [
+              896,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 636,
+          "load": 4.1,
+          "fps": {
+            "median": 34,
+            "worst": 26,
+            "longestMs": 250,
+            "pressMs": 69,
+            "steps": 235,
+            "frames": 235,
+            "seconds": 7.2,
+            "calib": 1.06,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42100-1 Liebherr R 9800.mpd",
+      "verdict": "plays",
+      "freezeMs": 618,
+      "load": 4,
+      "fps": {
+        "median": 33,
+        "worst": 27,
+        "longestMs": 217,
+        "pressMs": 64,
+        "steps": 231,
+        "frames": 231,
+        "seconds": 7.2,
+        "calib": 1.06,
+        "load": 4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 20,
+      "runs": [
+        {
+          "controlMoved": 177.5,
+          "moves": [
+            [
+              1099,
+              173.9
+            ],
+            [
+              896,
+              172.9
+            ]
+          ],
+          "stays": [
+            [
+              313,
+              0
+            ],
+            [
+              110,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 614,
+          "load": 4.1,
+          "fps": {
+            "median": 33,
+            "worst": 26,
+            "longestMs": 250,
+            "pressMs": 74,
+            "steps": 232,
+            "frames": 232,
+            "seconds": 7.3,
+            "calib": 1.06,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 169.2,
+          "moves": [
+            [
+              1099,
+              175.3
+            ],
+            [
+              896,
+              174.2
+            ]
+          ],
+          "stays": [
+            [
+              313,
+              0
+            ],
+            [
+              110,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 618,
+          "load": 4,
+          "fps": {
+            "median": 33,
+            "worst": 27,
+            "longestMs": 217,
+            "pressMs": 64,
+            "steps": 231,
+            "frames": 231,
+            "seconds": 7.2,
+            "calib": 1.06,
+            "load": 4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42100-1 Liebherr R 9800.mpd",
+      "verdict": "plays",
+      "freezeMs": 685,
+      "load": 3.8,
+      "fps": {
+        "median": 33,
+        "worst": 28,
+        "longestMs": 198,
+        "pressMs": 63,
+        "steps": 272,
+        "frames": 272,
+        "seconds": 8.6,
+        "calib": 1.06,
+        "load": 3.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 23,
+      "runs": [
+        {
+          "controlMoved": 72,
+          "moves": [
+            [
+              313,
+              7
             ]
           ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 674,
-          "load": 2.9,
+          "notes": [
+            "Control 1 of 2: p301 42100 - 18575"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 301,
+                "moved": 77.7,
+                "shows": [
+                  [
+                    313,
+                    7.5
+                  ]
+                ]
+              },
+              {
+                "part": 1087,
+                "moved": 77.2,
+                "shows": [
+                  [
+                    1099,
+                    7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 610,
+          "load": 3.9,
           "fps": {
             "median": 33,
-            "worst": 27,
-            "longestMs": 216,
+            "worst": 26,
+            "longestMs": 200,
+            "pressMs": 0,
+            "steps": 269,
+            "frames": 270,
+            "seconds": 8.6,
+            "calib": 1.06,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 69.7,
+          "moves": [
+            [
+              313,
+              6.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 2: p301 42100 - 18575"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 301,
+                "moved": 75.4,
+                "shows": [
+                  [
+                    313,
+                    7.3
+                  ]
+                ]
+              },
+              {
+                "part": 1087,
+                "moved": 75,
+                "shows": [
+                  [
+                    1099,
+                    7.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 685,
+          "load": 3.8,
+          "fps": {
+            "median": 33,
+            "worst": 28,
+            "longestMs": 198,
             "pressMs": 63,
-            "steps": 206,
-            "frames": 206,
-            "seconds": 6.3,
-            "calib": 1,
-            "load": 2.9,
+            "steps": 272,
+            "frames": 272,
+            "seconds": 8.6,
+            "calib": 1.06,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -102,18 +372,18 @@
       "function": 4,
       "model": "omr/42100-1 Liebherr R 9800.mpd",
       "verdict": "plays",
-      "freezeMs": 861,
-      "load": 2.4,
+      "freezeMs": 1016,
+      "load": 3.7,
       "fps": {
-        "median": 31,
-        "worst": 26,
-        "longestMs": 200,
-        "pressMs": 59,
-        "steps": 208,
-        "frames": 208,
-        "seconds": 7,
-        "calib": 1,
-        "load": 2.4,
+        "median": 28,
+        "worst": 21,
+        "longestMs": 250,
+        "pressMs": 0,
+        "steps": 193,
+        "frames": 194,
+        "seconds": 7.1,
+        "calib": 1.06,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -121,15 +391,15 @@
       "seconds": 20,
       "runs": [
         {
-          "controlMoved": 176,
+          "controlMoved": 154,
           "moves": [
             [
               1927,
-              114.2
+              115
             ],
             [
               516,
-              28.5
+              28.7
             ]
           ],
           "stays": [
@@ -142,18 +412,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 617,
-          "load": 2.6,
+          "freezeMs": 664,
+          "load": 3.8,
           "fps": {
-            "median": 31,
-            "worst": 25,
-            "longestMs": 200,
-            "pressMs": 60,
-            "steps": 208,
-            "frames": 208,
-            "seconds": 7,
-            "calib": 1,
-            "load": 2.6,
+            "median": 28,
+            "worst": 21,
+            "longestMs": 250,
+            "pressMs": 0,
+            "steps": 193,
+            "frames": 194,
+            "seconds": 7.1,
+            "calib": 1.06,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -161,15 +431,15 @@
           "reason": null
         },
         {
-          "controlMoved": 174.8,
+          "controlMoved": 159.6,
           "moves": [
             [
               1927,
-              113.3
+              115.9
             ],
             [
               516,
-              28.3
+              28.9
             ]
           ],
           "stays": [
@@ -182,18 +452,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 861,
-          "load": 2.4,
+          "freezeMs": 1016,
+          "load": 3.7,
           "fps": {
-            "median": 31,
-            "worst": 26,
-            "longestMs": 200,
-            "pressMs": 59,
-            "steps": 208,
-            "frames": 208,
-            "seconds": 7,
-            "calib": 1,
-            "load": 2.4,
+            "median": 28,
+            "worst": 21,
+            "longestMs": 267,
+            "pressMs": 78,
+            "steps": 193,
+            "frames": 193,
+            "seconds": 7.2,
+            "calib": 1.06,
+            "load": 3.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -206,38 +476,38 @@
       "function": 5,
       "model": "omr/42100-1 Liebherr R 9800.mpd",
       "verdict": "plays",
-      "freezeMs": 1116,
-      "load": 2.7,
+      "freezeMs": 1125,
+      "load": 3.8,
       "fps": {
-        "median": 18,
-        "worst": 13,
-        "longestMs": 350,
-        "pressMs": 60,
-        "steps": 150,
-        "frames": 150,
-        "seconds": 9,
-        "calib": 1,
-        "load": 2.7,
+        "median": 15,
+        "worst": 10,
+        "longestMs": 450,
+        "pressMs": 69,
+        "steps": 141,
+        "frames": 141,
+        "seconds": 9.5,
+        "calib": 1.06,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 24,
+      "seconds": 26,
       "runs": [
         {
-          "controlMoved": 158.3,
+          "controlMoved": 170.2,
           "moves": [
             [
               2971,
-              8
+              8.6
             ],
             [
               1481,
-              17.2
+              18.4
             ],
             [
               1502,
-              17.3
+              18.5
             ]
           ],
           "stays": [
@@ -250,18 +520,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 943,
-          "load": 2.3,
+          "freezeMs": 1031,
+          "load": 3.8,
           "fps": {
-            "median": 18,
-            "worst": 10,
-            "longestMs": 383,
-            "pressMs": 66,
-            "steps": 151,
-            "frames": 151,
-            "seconds": 8.9,
-            "calib": 1,
-            "load": 2.5,
+            "median": 16,
+            "worst": 9,
+            "longestMs": 467,
+            "pressMs": 72,
+            "steps": 142,
+            "frames": 142,
+            "seconds": 9.5,
+            "calib": 1.06,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -269,19 +539,19 @@
           "reason": null
         },
         {
-          "controlMoved": 175.9,
+          "controlMoved": 165.9,
           "moves": [
             [
               2971,
-              8.1
+              8.5
             ],
             [
               1481,
-              17.4
+              18.3
             ],
             [
               1502,
-              17.5
+              18.5
             ]
           ],
           "stays": [
@@ -294,18 +564,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1116,
-          "load": 2.7,
+          "freezeMs": 1125,
+          "load": 3.8,
           "fps": {
-            "median": 18,
-            "worst": 13,
-            "longestMs": 350,
-            "pressMs": 60,
-            "steps": 150,
-            "frames": 150,
-            "seconds": 9,
-            "calib": 1,
-            "load": 2.7,
+            "median": 15,
+            "worst": 10,
+            "longestMs": 450,
+            "pressMs": 69,
+            "steps": 141,
+            "frames": 141,
+            "seconds": 9.5,
+            "calib": 1.06,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -318,38 +588,38 @@
       "function": 6,
       "model": "omr/42100-1 Liebherr R 9800.mpd",
       "verdict": "plays",
-      "freezeMs": 1215,
-      "load": 2.9,
+      "freezeMs": 1094,
+      "load": 4.1,
       "fps": {
-        "median": 14,
-        "worst": 8,
-        "longestMs": 450,
-        "pressMs": 66,
-        "steps": 132,
-        "frames": 132,
-        "seconds": 10.2,
-        "calib": 1,
-        "load": 2.9,
+        "median": 13,
+        "worst": 10,
+        "longestMs": 283,
+        "pressMs": 65,
+        "steps": 257,
+        "frames": 257,
+        "seconds": 19.8,
+        "calib": 1.06,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 27,
+      "seconds": 46,
       "runs": [
         {
-          "controlMoved": 169,
+          "controlMoved": 137,
           "moves": [
             [
               3322,
-              31.4
+              15
             ],
             [
               3845,
-              32.9
+              15.9
             ],
             [
               3851,
-              32.9
+              15.9
             ]
           ],
           "stays": [
@@ -362,18 +632,41 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1215,
-          "load": 2.9,
+          "controls": {
+            "played": [
+              {
+                "part": 2982,
+                "moved": 166.8,
+                "shows": [
+                  [
+                    3322,
+                    15.4
+                  ],
+                  [
+                    3845,
+                    16.2
+                  ],
+                  [
+                    3851,
+                    16.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 1094,
+          "load": 4.1,
           "fps": {
-            "median": 14,
+            "median": 13,
             "worst": 8,
-            "longestMs": 450,
-            "pressMs": 66,
-            "steps": 132,
-            "frames": 132,
-            "seconds": 10.2,
-            "calib": 1,
-            "load": 2.9,
+            "longestMs": 315,
+            "pressMs": 80,
+            "steps": 257,
+            "frames": 257,
+            "seconds": 19.7,
+            "calib": 1.06,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -381,19 +674,19 @@
           "reason": null
         },
         {
-          "controlMoved": 145.8,
+          "controlMoved": 139.7,
           "moves": [
             [
               3322,
-              30.6
+              15.1
             ],
             [
               3845,
-              32
+              16
             ],
             [
               3851,
-              32.3
+              16
             ]
           ],
           "stays": [
@@ -406,18 +699,41 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 660,
-          "load": 3.6,
+          "controls": {
+            "played": [
+              {
+                "part": 2982,
+                "moved": 168.6,
+                "shows": [
+                  [
+                    3322,
+                    15.5
+                  ],
+                  [
+                    3845,
+                    16.3
+                  ],
+                  [
+                    3851,
+                    16.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 602,
+          "load": 3.9,
           "fps": {
             "median": 13,
-            "worst": 8,
-            "longestMs": 465,
-            "pressMs": 64,
-            "steps": 125,
-            "frames": 125,
-            "seconds": 10,
-            "calib": 1,
-            "load": 3.2,
+            "worst": 10,
+            "longestMs": 283,
+            "pressMs": 65,
+            "steps": 257,
+            "frames": 257,
+            "seconds": 19.8,
+            "calib": 1.06,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false

@@ -1,11 +1,11 @@
 {
   "set": "42056-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T00:39:33.433Z",
-  "load": 14.2,
+  "commit": "5e3287dda",
+  "date": "2026-12-23T06:19:21.361Z",
+  "load": 8.9,
   "model": "42056-1 Porsche 911 GT3 RS",
   "opened": "file",
-  "loadSeconds": 2.9,
+  "loadSeconds": 3.2,
   "ground": {
     "wheels": [
       2726,
@@ -46,39 +46,56 @@
   },
   "wheel": {
     "part": 2726,
-    "error": "the viewer turns no axle there",
+    "wheelTurned": 13.2,
+    "caughtUp": true,
+    "travel": 1345.9,
+    "least": 640.9,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
     "part": 2726,
-    "started": false,
-    "seconds": 0.5,
-    "passes": false,
-    "why": "no ground tread rolled",
-    "said": "Stopped: it's jammed",
+    "started": true,
+    "seconds": 4.8,
+    "verdict": "passes",
+    "tread": 2735,
+    "rolled": 728.8,
+    "turn": 640.9,
+    "travel": 728.8,
+    "least": 546.6,
+    "share": 1,
+    "seen": true,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
+    },
+    {
+      "name": "Double wishbone suspension: front",
+      "lifted": true
     },
     {
       "name": "Double wishbone suspension: rear",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     },
     {
       "name": "Hinge: doors",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 11e0a0b28"
+      "notPlayed": "turned no ground wheel at a26bbaf7f"
     }
   ],
-  "seconds": 59,
-  "passes": false,
-  "fails": [
-    "wheel",
-    "motor"
-  ]
+  "seconds": 92.3,
+  "passes": true,
+  "fails": []
 }

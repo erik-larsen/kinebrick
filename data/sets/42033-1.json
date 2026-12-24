@@ -53,6 +53,10 @@
           "p115 2815"
         ],
         "moves": [
+          "p113 2815",
+          "p115 2815"
+        ],
+        "stays": [
           "p111 3706"
         ]
       },
@@ -84,16 +88,27 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 2,
+    "date": "2026-12-23",
+    "seconds": 1,
     "counts": {
-      "works": 3,
-      "skipped": 1,
-      "partly": 1
+      "works": 4,
+      "skipped": 1
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/42033-1 Record Breaker.mpd",
+        "ground": [
+          "p119 55978",
+          "p121 55978"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -111,11 +126,11 @@
           {
             "p118 56145 against p12 12799": [
               1,
-              3.79e-14
+              0
             ],
             "p120 56145 against p12 12799": [
               1,
-              3.79e-14
+              0
             ],
             "p12 12799 against p0 32278": [
               0,
@@ -125,11 +140,11 @@
           {
             "p118 56145 against p12 12799": [
               1,
-              3.79e-14
+              0
             ],
             "p120 56145 against p12 12799": [
               1,
-              3.79e-14
+              0
             ],
             "p12 12799 against p0 32278": [
               0,
@@ -191,14 +206,14 @@
             "p120 56145 against p12 12799"
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -209,17 +224,30 @@
             -1.5
           ]
         ],
-        "still": [
-          "p111 3706"
-        ],
         "rates": [
           {
+            "p113 2815": [
+              1,
+              1.42e-13
+            ],
+            "p115 2815": [
+              0,
+              0
+            ],
             "p111 3706": [
               0,
               0
             ]
           },
           {
+            "p113 2815": [
+              0,
+              0
+            ],
+            "p115 2815": [
+              1,
+              1.42e-13
+            ],
             "p111 3706": [
               0,
               0
@@ -271,15 +299,13 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p113 2815"
+          ],
+          [
+            "p115 2815"
+          ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p111 3706",
         "seconds": 0.1
       },
       {
@@ -394,13 +420,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 339,
+    "peak": 341,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e65baff415cc91868328155211752312bcddbd5d8085c2593c8c7af83e27d9ba"
+      "readings": "f264a67f6cb356dc665ddacad809b74bf567fa71ff2561feee98d3b3391f3ec8"
     }
   }
 }

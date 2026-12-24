@@ -67,3 +67,66 @@ describe('springs settle', () => {
     expect(kin.settleStep(1 / 30)).toBe(0);
   });
 });
+
+// A drawing's hair in a spring's way (Kinematics.returnOnPlay). The 8880 Super Car's left suspension arms
+// are drawn 0.031 LDU off the mirror image of the right ones: swung out, no exact motion brought them back.
+const car = 'models/8880-Super Car.mpd';
+describe('springs come back past a hair in the drawing', () => {
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(car))("the 8880's front left arm, swung 0.1 rad either way and let go, comes home a little at a time", async () => {
+    const { mech } = await loadModel(car, true);
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    const arm = mech.bodyOf[105];
+    for (const way of [-1, 1]) {
+      const kin = new Kinematics(mech, { lifted: true });
+      const { joint } = kin.parentLink(arm)!;
+      kin.holdWhatTheDragDoesntNeed(arm, () => kin.jointMotion(joint, false) !== null, joint);
+      for (let i = 0; i < 20; i++) kin.turnJoint(joint, 0.005 * way, () => true);
+      kin.letGoAfterDrag();
+      const out = Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
+      expect(out).toBeGreaterThan(5);
+      expect(kin.targetMotion(kin.springTargets(1 / 30))).toBeNull(); // no exact motion: on play or not at all
+      let [steps, most] = [0, 0];
+      for (let went = 1; went > 0 && steps < 300; steps++) most = Math.max(most, (went = kin.settleStep(1 / 30)));
+      expect(steps).toBeLessThanOrEqual(40);
+      expect(most).toBeLessThan(out / 3); // no jump
+      for (const j of springs) expect(Math.abs(kin.slideOffset(j))).toBeLessThanOrEqual(SPRING_REST);
+      expect(kin.returnOpened).toBeGreaterThan(0);
+      expect(kin.returnOpened).toBeLessThan(1e-4);
+    }
+  }, 120000);
+
+  // The 42037 Formula Off-Roader's front springs once had no exact motion home, and a step on play along
+  // them closed back to where it was or jumped there, so the return left them alone. Since the joints'
+  // directions are lined up (gate 757) all four springs have an exact motion, and the return on play,
+  // which is only for where there is none, is not asked for them.
+  const truck = 'omr/42037-1 Formula Off-Roader.mpd';
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(truck))("the 42037's four springs have an exact motion home, so none returns on play", async () => {
+    const { mech } = await loadModel(truck, true);
+    const kin = new Kinematics(mech, { lifted: true });
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    const exact = (j: number) => kin.targetMotion([{ row: kin.slideRow(mech.joints[j]), rate: -1, weight: 1, key: `j${j}` }]) !== null;
+    expect(springs.map(exact)).toEqual([true, true, true, true]);
+  }, 120000);
+
+  // Dragged by hand, a front arm (p58, p72) brings all four springs along on the ground, the one across
+  // from it drawn out to its end, and the axles the arms turn on slide in their 1 LDU of end play. The
+  // springs' way home was refused where it took such an axle past its end, or while a spring stood past
+  // its own: the truck stayed with its springs up to 5.7 LDU in (22 December 2026).
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(truck))("the 42037's springs come home after a front arm is dragged, also with a slide at or past its end", async () => {
+    const { mech, kin: built } = await loadModel(truck, true);
+    const springs = mech.joints.flatMap((j, i) => (j.spring && j.kind === 'slide' ? [i] : []));
+    for (const lifted of [true, false]) for (const part of [58, 72]) for (const way of [1, -1]) {
+      const kin = new Kinematics(mech, { lifted });
+      kin.scrub = built.scrub;
+      const body = mech.bodyOf[part];
+      const joint = kin.parentLink(body)!.joint;
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      for (let i = 0; i < 10; i++) if (!kin.turnJoint(joint, way * 0.02)) break;
+      kin.letGoAfterDrag();
+      const off = () => Math.max(...springs.map((j) => Math.abs(kin.slideOffset(j))));
+      expect(off()).toBeGreaterThan(1);
+      for (let i = 0; i < 300; i++) if (!kin.settleStep(1 / 30, () => kin.atLimit() === null)) break;
+      expect(off(), `p${part} ${way} ${lifted ? 'lifted' : 'on the ground'}`).toBeLessThan(0.05);
+    }
+  }, 120000);
+});

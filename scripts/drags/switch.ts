@@ -7,21 +7,36 @@
 //      shift where the card has one, else the next row).
 // A switch passes where, from the click on the new row for WATCH_MS: the earlier row's control does
 // not move against the frame by MOVED more than the new row moves it when played alone from Reset
-// (measured first), the new row's control does (within WAIT_MS, its first
-// steps, shift or pin search included; for a motor, the part it keeps turning), and the card marks the new row as the one playing from the
+// (measured first), the new row's control does (within WAIT_MS of the end of its first
+// steps, shift or pin search; for a motor, the part it keeps turning), and the card marks the new row as the one playing from the
 // click on. Pairs where the earlier row's control is one the new row lists to move (or the other way)
-// are passed over: there it moves by right. Prints a line a switch and a sum; writes no record.
+// are passed over: there it moves by right. A switch that fails is played once more, after the model's
+// others, and counts where it fails twice. Prints a line a switch and a sum; writes no record.
 // And, since Play on another row puts back only what the earlier row set (src/row-settings.ts; Erik's
 // report of 18 December 2026 on the 8258, whose turntable went back as loaded when the boom was
 // played): the parts the earlier row lists to move, other than its first-step controls and what the
-// new row lists, must stand where the earlier row left them (as its control must); and each control
+// new row lists, must stand where the earlier row left them (as its control must), each against the part
+// the list measures it against; and each control
 // the earlier row's first steps set, which the new row does not set or list, must be back at its
-// place as loaded.
+// place as loaded. The page must show the model asked for, and its card the rows expected: else the
+// model fails.
 //
-//   npx tsx scripts/drags/switch.ts <viewer> [<set>...] [--settings]
+//   npx tsx scripts/drags/switch.ts <viewer> [<set>... | <file>...] [--settings | --pairs] [--jobs <n>]
 //
+// <file>: a model file as its set's record names it ("omr/42082-1 Rough Terrain Crane.mpd"), opened by
+// ?file= with the parts in ldraw/: for a model that is not packed.
 // --settings: in place of the two switches, every row that sets something before its motor (first
 // steps, a lift, held parts) played for PLAY_MS, then Play on another row apart from it.
+// --pairs: every ordered pair of rows where the earlier one leaves something standing: it sets something
+// before its motor (as --settings, or pins its Shift press frees), or it steers, and is then left as far
+// over as it goes (STEER_MS at most), so that the next row starts on a car in a corner. Two switches a model missed the 8258's
+// engine row after its steering row, which did not start (the third worker's report of 22 December 2026).
+// The pairs the rule above passes over (one row's control moved by the other by right) are played too, and
+// only asked whether the new row starts and is marked.
+// 568 pairs over the 76 packed models take 16 to 18 minutes with --jobs 5 (22 December 2026).
+// Rows that turn one control in one way are left out (PanelRow.group): one motor plays them all, and Play on
+// another of them pauses it.
+// --jobs: how many models at once (1 unless given), each in its own browser.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
@@ -33,13 +48,19 @@ import { modelName } from '../green.ts';
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
 const WAIT_MS = 10_000;
+const STEPS_MS = 180_000; // the most a row's first steps may take, which count towards none of the times above (the 42082's take 45 s)
 const MOVED = 1; // LDU, a turn counted by what it moves a point 20 LDU out (as menu.ts)
 const BACK = 0.05; // how far from its place as loaded a first-step control may stand once put back (LDU for a ring, radians for a turned control)
 const LOAD_MS = 600_000;
+const STEER_MS = 8000; // how long a steering row may take to its furthest
 const buttons = 'ul.mechanisms li:not(.cannot) button.play';
 
 const base = process.argv[2] ?? 'http://localhost:5174';
-const named = process.argv.slice(3).filter((a) => !a.startsWith('--'));
+const jobs = process.argv.includes('--jobs') ? Number(process.argv[process.argv.indexOf('--jobs') + 1]) : 1;
+const asked = process.argv.slice(3).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--jobs');
+const files = asked.filter((a) => a.includes('/'));
+const named = asked.filter((a) => !a.includes('/'));
+const allPairs = process.argv.includes('--pairs');
 const withSettings = process.argv.includes('--settings');
 const read = (p: string) => JSON.parse(readFileSync(p, 'utf-8'));
 const packed = new Set(Object.keys(read(join('packed', 'models.json'))));
@@ -47,37 +68,83 @@ const holds = read('data/holds.json');
 const kinds = read('data/mechanisms.json').kinds;
 
 // Each packed model with the rows its card lists, as the site lists them.
-const models: { set: string; name: string; rows: PanelRow[] }[] = [];
+const models: { name: string; address: string; rows: PanelRow[]; steers: Set<number> }[] = [];
 for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) {
   const set = f.replace(/\.json$/, '');
-  if (named.length && !named.includes(set)) continue;
+  if (named.length && !named.includes(set) && !files.length) continue;
   const record = read(join('data/sets', f));
   if (!(record.generated?.functions ?? []).length) continue;
   const viewer = existsSync(`data/viewer/${f}`) ? read(`data/viewer/${f}`) : null;
   const played = existsSync(`data/panel/${f}`) ? read(`data/panel/${f}`) : null;
   for (const [file, panel] of panelsOf(set, record, viewer, holds, kinds, played)) {
-    const name = modelName(file);
-    if (packed.has(name) && panel.rows.length >= 2) models.push({ set, name, rows: panel.rows });
+    const byFile = files.includes(file);
+    if (asked.length && !byFile && !named.includes(set)) continue;
+    const name = byFile ? file : modelName(file);
+    const address = byFile ? `file=${encodeURIComponent(file)}&library=/ldraw/` : `model=${encodeURIComponent(name)}`;
+    // Which of its rows steer, by what the set's list says of them.
+    const steers = new Set(panel.rows.map((row) => row.n).filter((n) => /steer/i.test(JSON.stringify([record.curated.functions[n - 1]?.does, record.curated.functions[n - 1]?.mechanisms]))));
+    if ((byFile || packed.has(name)) && panel.rows.length >= 2) models.push({ name, address, rows: panel.rows, steers });
   }
 }
-console.log(`${models.length} packed models with two rows or more`);
+console.log(`${models.length} models with two rows or more`);
+for (const f of files) if (!models.some((m) => m.name === f)) console.log(`${f}: no set's record names this file, or its card lists fewer than two rows`);
 
-// A body's pose against the frame's, and how far it moved between two readings (as menu.ts counts it).
-const poseOf = (page: Page, part: number) =>
-  page.evaluate(`(() => { const k = window.kinebrick; const b = k.mech.bodyOf[${part}]; return k.kin.poses[0].clone().invert().multiply(k.kin.poses[b]).elements.slice(); })()`) as Promise<number[]>;
+// Where parts are as the frame sees them, and how far one moved between two readings (as menu.ts counts it).
+// Where the part is, not its body's pose: where gears come into mesh the viewer reads the mechanism afresh
+// from where it stands (readWhereItIs in main.ts), and every body's pose then starts again from there. By
+// the pose, the 952's steering seemed to go back as its harrow was lowered onto its power take-off.
+// Each part with the part it is measured against (-1: the frame), as a row's list has them.
+type Seen = [number, number];
+const placesOf = (parts: Seen[]) => `(() => { const k = window.kinebrick; const at = k.matrices(); return ${JSON.stringify(parts)}.map(([p, against]) => (against < 0 ? k.kin.poses[0] : at[against]).clone().invert().multiply(at[p]).elements.slice()); })()`;
+const poseOf = async (page: Page, part: number, against = -1) => ((await page.evaluate(placesOf([[part, against]]))) as number[][])[0];
 const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => Math.abs(x - b[k]) * (k >= 12 ? 1 : 20)));
 const marked = (page: Page, i: number) => page.evaluate(([sel, k]) => (document.querySelectorAll(sel as string)[k as number] as HTMLElement).classList.contains('on'), [buttons, i] as const);
 const click = (page: Page, i: number) => page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
 const lists = (row: PanelRow, part: number) => row.control === part || row.moves.some(([p]) => p === part);
 
+// Whether a row is still at what it does before its motor (its first steps, a search for pins), and a
+// wait until it is done: its note ends in "…" meanwhile.
+const waitingRow = (i: number) => `(() => { const n = document.querySelectorAll('${buttons}')[${i}].closest('li').querySelector('.note'); return !n.hidden && n.textContent.endsWith('…'); })()`;
+const ready = async (page: Page, i: number) => void (await page.waitForFunction(`!${waitingRow(i)}`, null, { timeout: STEPS_MS }));
+
+// How far row `to`, played alone from Reset, moves each part that a row of the card names, by "part,against".
+type Alone = Map<string, number>;
+async function movesAlone(page: Page, rows: PanelRow[], to: number): Promise<Alone> {
+  const parts = rows.flatMap((r): Seen[] => [[r.control, -1], ...r.moves]);
+  const poses = () => page.evaluate(placesOf(parts)) as Promise<number[][]>;
+  const before = await poses();
+  const most = parts.map(() => 0);
+  await click(page, to);
+  const asked = Date.now();
+  let t0 = asked;
+  for (;;) {
+    (await poses()).forEach((q, k) => (most[k] = Math.max(most[k], moved(before[k], q))));
+    await page.waitForTimeout(200);
+    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) t0 = Date.now();
+    else if (Date.now() - t0 >= WATCH_MS) break;
+  }
+  return new Map(parts.map((p, k) => [String(p), most[k]]));
+}
+
+// The row playing left as far over as it goes: until its control, having turned, turns back.
+async function playFar(page: Page, control: number) {
+  const angle = () => page.evaluate(`(() => { const k = window.kinebrick; const l = k.kin.parentLink(k.mech.bodyOf[${control}]); return l ? k.kin.jointAngles[l.joint] : 0; })()`) as Promise<number>;
+  const from = await angle();
+  let most = 0;
+  for (const t0 = Date.now(); Date.now() - t0 < STEER_MS; await page.waitForTimeout(50)) {
+    const now = Math.abs((await angle()) - from);
+    if (now < most - 0.02) return;
+    most = Math.max(most, now);
+  }
+}
+
 // One switch: from `from` (playing, or paused) to `to`. Null where it passes, else why.
-async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean): Promise<string | null> {
+async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<string | null> {
   // How far the new row alone, from Reset, moves the earlier row's control (a coupling the model has
   // by right: the 42029's steering wheel, which its list says steers nothing, turns the steering
   // gear's upright axle): the switch may move it that much, and MOVED more.
   await page.click('#reset', { timeout: LOAD_MS });
   await page.waitForTimeout(300);
-  const alone = await poseOf(page, rows[from].control);
   // The earlier row's first-step controls that the new row neither sets nor lists: back as loaded
   // after the switch. And up to four of the parts it lists to move, its first-step controls and what
   // the new row lists or sets left out: where the earlier row left them after the switch.
@@ -85,7 +152,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const selectors = [...new Set((rows[from].first ?? []).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
   // Not an air row's: its valve stays where it was left, and the air goes on working its cylinder
   // while the next row pumps (the 8851's stick after its valve's row, 19 December 2026).
-  const left = rows[from].air ? [] : [...new Set(rows[from].moves.map(([p]) => p))].filter((p) => p !== rows[from].control && !sets(rows[from], p) && !sets(rows[to], p) && !lists(rows[to], p)).slice(0, 4);
+  // Each against the part the list measures it against: the 8258's upper boom's actuator stands still
+  // against its housing while the lower boom, the next row, carries both.
+  const left = rows[from].air ? [] : rows[from].moves.filter(([p]) => p !== rows[from].control && !sets(rows[from], p) && !sets(rows[to], p) && !lists(rows[to], p)).slice(0, 4);
   // Not the parts that hang on one of the earlier row's first-step controls: they go back with it
   // when the switch puts it back (the 952's harrow on its hitch lever, 19 December 2026). Found by
   // doing those steps here, from the model as loaded, with the viewer's own first-step code, and
@@ -93,26 +162,26 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // pins hold, are not tried.)
   const turnedFirst = (rows[from].first ?? []).filter((f) => !f.slide && !sets(rows[to], f.control));
   if (left.length && turnedFirst.length) {
-    const before = await Promise.all(left.map((p) => poseOf(page, p)));
+    const before = await Promise.all(left.map(([p, against]) => poseOf(page, p, against)));
     for (const f of turnedFirst) await page.evaluate(`window.kinebrick.firstSteps.shiftOrTurnFirst(window.kinebrick, ${f.control}, ${f.by ?? 0}, ${f.place ?? null})`);
     const hung = new Set<number>();
-    for (const [k, p] of left.entries()) if (moved(before[k], await poseOf(page, p)) >= MOVED) hung.add(p);
-    for (let k = left.length - 1; k >= 0; k--) if (hung.has(left[k])) left.splice(k, 1);
+    for (const [k, [p, against]] of left.entries()) if (moved(before[k], await poseOf(page, p, against)) >= MOVED) hung.add(p);
+    for (let k = left.length - 1; k >= 0; k--) if (hung.has(left[k][0])) left.splice(k, 1);
     await page.click('#reset', { timeout: LOAD_MS });
     await page.waitForTimeout(300);
   }
-  const leftAlone = await Promise.all(left.map((p) => poseOf(page, p)));
-  const leftCoupled = left.map(() => 0);
-  await click(page, to);
-  let coupled = 0;
-  for (const t0 = Date.now(); Date.now() - t0 < WATCH_MS; await page.waitForTimeout(200)) {
-    coupled = Math.max(coupled, moved(alone, await poseOf(page, rows[from].control)));
-    for (const [k, p] of left.entries()) leftCoupled[k] = Math.max(leftCoupled[k], moved(leftAlone[k], await poseOf(page, p)));
-  }
+  // Measured once for each new row, for every part any row of the card names.
+  if (!alones.has(to)) alones.set(to, await movesAlone(page, rows, to));
+  const coupled = alones.get(to)!.get(`${rows[from].control},-1`)!;
+  const leftCoupled = left.map((x) => alones.get(to)!.get(String(x))!);
   await page.click('#reset', { timeout: LOAD_MS });
   await page.waitForTimeout(300);
+  const setAt = new Map<number, number[]>();
+  for (const p of selectors) setAt.set(p, await poseOf(page, p));
   await click(page, from);
-  await page.waitForTimeout(PLAY_MS);
+  await ready(page, from);
+  if (far) await playFar(page, rows[from].control);
+  else await page.waitForTimeout(PLAY_MS);
   if (pause) {
     await click(page, from);
     await page.waitForTimeout(300);
@@ -120,13 +189,12 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
   const [fromAt, toAt, ...leftAt] = (await page.evaluate(`(() => {
-    const k = window.kinebrick;
-    const pose = (part) => k.kin.poses[0].clone().invert().multiply(k.kin.poses[k.mech.bodyOf[part]]).elements.slice();
     document.querySelectorAll('${buttons}')[${to}].click();
-    return [pose(${rows[from].control}), pose(${rows[to].control}), ...${JSON.stringify(left)}.map(pose)];
+    return ${placesOf([[rows[from].control, -1], [rows[to].control, -1], ...left])};
   })()`)) as number[][];
   const leftMoved = left.map(() => 0);
-  const t0 = Date.now();
+  const asked = Date.now();
+  let t0 = asked;
   let fromMoved = 0;
   let toMoved = 0;
   let unmarked = false;
@@ -138,22 +206,24 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const toIsMotor = (await page.evaluate(`window.kinebrick.mech.roles[${rows[to].control}] === 'motor'`)) as boolean;
   let toPart = toIsMotor ? -1 : rows[to].control;
   let toFrom = toAt;
-  while (Date.now() - t0 < Math.max(WATCH_MS, toMoved >= MOVED ? 0 : WAIT_MS)) {
+  for (;;) {
     fromMoved = Math.max(fromMoved, moved(fromAt, await poseOf(page, rows[from].control)));
-    for (const [k, p] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p)));
+    for (const [k, [p, against]] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p, against)));
     if (toPart < 0) {
       const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
       if (output >= 0) [toPart, toFrom] = [output, await poseOf(page, output)];
     }
     if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart)));
     if (!(await marked(page, to))) unmarked = true;
-    if (toMoved >= MOVED && Date.now() - t0 >= WATCH_MS) break;
     await page.waitForTimeout(200);
+    // Asked last: a page busy with a step answers late, and that time is the step's.
+    if (Date.now() - asked < STEPS_MS && ((await page.evaluate(waitingRow(to))) as boolean)) t0 = Date.now();
+    else if (Date.now() - t0 >= (toMoved >= MOVED ? WATCH_MS : WAIT_MS)) break;
   }
   // Where the new row alone moves the earlier row's control (MOVED or more), how far it goes after the
   // switch turns on the frames' timing (a car rolled by either row): that part of the switch is passed over.
   // What the earlier row left where it stood, and what it had set, once the new row plays.
-  const strayed = left.flatMap((p, k) => (leftCoupled[k] < MOVED && leftMoved[k] >= MOVED ? [`p${p} by ${leftMoved[k].toFixed(1)}`] : []));
+  const strayed = left.flatMap(([p], k) => (leftCoupled[k] < MOVED && leftMoved[k] >= MOVED ? [`p${p} by ${leftMoved[k].toFixed(1)}`] : []));
   // Back at its place as loaded: by the viewer's own measure of a first step's control (stepOffset
   // in src/first-steps.ts: a ring's place along its slide in LDU, a turned control's joint in
   // radians), not by its body's pose, which turns with the shaft a ring sits on (the 42039's ring
@@ -162,27 +232,39 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   for (const p of selectors) {
     const off = (await page.evaluate(`Math.abs(window.kinebrick.firstSteps.stepOffset(window.kinebrick, ${p}))`)) as number;
     if (off > BACK) notBack.push(`p${p} off ${off.toFixed(2)}`);
+    // And where it is, for a turned one: the viewer counts its joint from 0 again where the step brought
+    // gears into mesh and the mechanism was read afresh from there, and then never puts it back (the 952's
+    // hitch lever p235, found on 22 December 2026).
+    else if (!((await page.evaluate(`!!window.kinebrick.setup.slideOf(${p})`)) as boolean)) {
+      const by = moved(setAt.get(p)!, await poseOf(page, p));
+      if (by >= MOVED) notBack.push(`p${p} by ${by.toFixed(1)}, counted as back`);
+    }
   }
-  const why = [coupled < MOVED && fromMoved >= MOVED ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', toMoved < MOVED ? "the new row's control did not move" : '', unmarked ? 'the card did not mark the new row throughout' : ''].filter(Boolean);
+  const apart = !lists(rows[to], rows[from].control) && !lists(rows[from], rows[to].control);
+  const note = toMoved < MOVED || unmarked ? ((await page.evaluate(`document.querySelectorAll('${buttons}')[${to}].closest('li').innerText`)) as string).replace(/\s+/g, ' ').slice(-140) : '';
+  const why = [apart && coupled < MOVED && fromMoved >= MOVED ? `the earlier row's control moved ${fromMoved.toFixed(1)}` : '', apart && strayed.length ? `a part the earlier row moved did not stay where it was left (${strayed.join(', ')})` : '', apart && notBack.length ? `a control the earlier row's first steps set is not back at its place as loaded (${notBack.join(', ')})` : '', toMoved < MOVED ? `the new row's control did not move (the row: "${note}")` : '', unmarked ? `the card did not mark the new row throughout (the row: "${note}")` : ''].filter(Boolean);
   return why.length ? why.join('; ') : null;
 }
 
 const started = Date.now();
 let pairs = 0;
 let failed = 0;
-for (const m of models) {
+async function playModel(m: (typeof models)[number]) {
   const browser = await chromium.launch(LAUNCH);
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
-    await page.goto(`${base}/?model=${encodeURIComponent(m.name)}&option=debug`);
+    await page.goto(`${base}/?${m.address}&option=debug${process.env.KB_SWITCH_OPTIONS ?? ""}`);
     await page.waitForFunction(`!!window.kinebrick && window.kinebrick.kin.poses.length > 0`, null, { timeout: LOAD_MS });
     await page.waitForFunction(`(document.getElementById('collision-note')?.textContent ?? '') === '' && !!window.kinebrick.collisions() && !window.kinebrick.collisions().waiting`, null, { timeout: LOAD_MS });
     const rows = m.rows;
+    const shown = (await page.evaluate(`({ model: document.getElementById('modelButton').textContent, rows: [...document.querySelectorAll('${buttons}')].map((b) => b.title.replace(/^Play: /, '')) })`)) as { model: string; rows: string[] };
+    if (!shown.model.startsWith(m.name)) throw new Error(`the page opened ${shown.model} in its place`);
+    if (shown.rows.join('|') !== rows.map((r) => r.name).join('|')) throw new Error(`the card lists ${shown.rows.length} rows (${shown.rows.join(', ')}), not the ${rows.length} expected`);
     const apart = (a: number, b: number) => !lists(rows[b], rows[a].control) && !lists(rows[a], rows[b].control);
     // A, B: the first two rows apart; C: a row with first steps or a shift apart from B, else the next.
     const a = 0;
     const b = rows.findIndex((_, k) => k > a && apart(a, k));
-    if (b < 0 && !withSettings) continue;
+    if (b < 0 && !withSettings && !allPairs) return;
     const c = b < 0 ? -1 : [rows.findIndex((r, k) => k !== b && (r.first?.length || r.shift?.length) && apart(b, k)), rows.findIndex((_, k) => k !== b && k !== a && apart(b, k)), rows.findIndex((_, k) => k !== b && apart(b, k))].find((k) => k >= 0) ?? -1;
     // KB_SWITCH_PAIRS="2:3,8:7p" names the switches instead, by function numbers (p: the first paused),
     // each repeated KB_SWITCH_TIMES times.
@@ -194,12 +276,21 @@ for (const m of models) {
       const other = rows.findIndex((_, j) => j !== k && apart(k, j));
       return other >= 0 ? [[k, other, false] as [number, number, boolean]] : [];
     });
-    for (const [from, to, pause] of named ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as [number, number, boolean][]))) {
+    const leaves = (r: PanelRow) => !!(r.first?.length || r.lifted || r.held?.length || r.shift?.length) || m.steers.has(r.n);
+    const pairsOf = (): [number, number, boolean][] => rows.flatMap((r, k) => (leaves(r) ? rows.flatMap((_, j) => (j === k || r.group?.includes(rows[j].n) ? [] : [[k, j, false] as [number, number, boolean]])) : []));
+    const alones = new Map<number, Alone>();
+    type Pair = [number, number, boolean];
+    const play = async ([from, to, pause]: Pair, again: boolean) => {
+      const why = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
+      console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : 'passes'}; load ${loadavg()[0].toFixed(1)}`);
+      return why === null;
+    };
+    const once: Pair[] = [];
+    for (const pair of named ?? (allPairs ? pairsOf() : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
       pairs++;
-      const why = await switchTo(page, rows, from, to, pause);
-      if (why) failed++;
-      console.log(`${m.name}: ${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails: ${why}` : 'passes'}; load ${loadavg()[0].toFixed(1)}`);
+      if (!(await play(pair, false))) once.push(pair);
     }
+    for (const pair of once) if (!(await play(pair, true))) failed++;
   } catch (e) {
     failed++;
     console.log(`${m.name}: error: ${String(e).split('\n')[0]}`);
@@ -207,5 +298,9 @@ for (const m of models) {
     await browser.close().catch(() => {});
   }
 }
-console.log(`${pairs} switches on ${models.length} models, ${failed} failing; ${Math.round((Date.now() - started) / 1000)} s`);
+const waiting = [...models];
+await Promise.all(Array.from({ length: Math.max(1, jobs) }, async () => {
+  for (let m = waiting.shift(); m; m = waiting.shift()) await playModel(m);
+}));
+console.log(`${pairs} switches on ${models.length} models, ${failed} failing twice; ${Math.round((Date.now() - started) / 1000)} s`);
 process.exit(failed ? 1 : 0);

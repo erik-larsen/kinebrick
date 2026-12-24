@@ -76,3 +76,57 @@ describe('Collisions.watch keeps what was built', () => {
     expect(groupsOf(kept).every((g, k) => g.tree === trees[k])).toBe(true);
   });
 });
+
+describe('Collisions.check passes over what moved together', () => {
+  it('works out how two bodies sit only where they moved apart since nothing touched, and answers as a fresh one does', () => {
+    const one = build();
+    const placedBy = (p: Matrix4[]) => {
+      const before = one.placed;
+      expect(one.check(p)).toEqual(build().check(p));
+      return one.placed - before;
+    };
+    expect(placedBy(poses[0])).toBe(3); // every two bodies, the first time
+    expect(placedBy(poses[0])).toBe(0); // nothing moved
+    expect(placedBy(poses[3])).toBe(2); // body 1, against bodies 0 and 2
+    placedBy(poses[1]); // body 1 in body 0: not kept as clear
+    expect(placedBy(poses[1])).toBeGreaterThan(0);
+    placedBy(poses[2]);
+    expect(placedBy(poses[3])).toBe(0); // back where nothing touched
+    // The whole model carried off and turned: nothing. And with body 2 left behind: it, against both.
+    const carry = new Matrix4().makeRotationY(0.7).setPosition(300, 20, -40);
+    const carried = poses[3].map((m) => carry.clone().multiply(m));
+    expect(placedBy(carried)).toBe(0);
+    expect(placedBy(poses[3].map((m, i) => (bodies[i] === 2 ? carried[i] : m)))).toBe(2);
+    // Watched again with bodies made up otherwise: the first check works out every two.
+    one.watch([0, 0, 1, 2, 3, 3], new Set(), built);
+    const before = one.placed;
+    one.check(poses[3]);
+    expect(one.placed - before).toBe(6); // the first time
+  });
+});
+
+describe('pairs built touching, once the mechanism is read afresh from where parts then stood', () => {
+  // Two cubes built 0.5 LDU apart, then 15.
+  const together = [at(0), at(20.5)];
+  const parted = [at(0), at(35)];
+  const into = [at(0), at(15)];
+  const make = () => {
+    const c = new Collisions([cube(), cube()], [0, 1], new Set(), together);
+    expect(c.check(into)).toBeNull();
+    return c;
+  };
+  it('are left unwatched as before where asked, and watched again otherwise', () => {
+    const c = make();
+    c.watch([0, 1], new Set(), parted);
+    expect(c.check(into)).toEqual([0, 1]);
+    c.keepNearAsLoaded = true;
+    c.watch([0, 1], new Set(), parted);
+    expect(c.check(into)).toBeNull();
+  });
+  it('but not pairs that were apart as loaded', () => {
+    const c = new Collisions([cube(), cube()], [0, 1], new Set(), parted);
+    c.keepNearAsLoaded = true;
+    c.watch([0, 1], new Set(), parted);
+    expect(c.check(into)).toEqual([0, 1]);
+  });
+});

@@ -115,19 +115,22 @@
         ]
       },
       {
-        "does": "The main rotor's four blades fold back on their hinges for parking, released by a blue lever in the cockpit.",
+        "does": "A black lever beside the seats in the cockpit tilts the main rotor's four blades, each about its own length and all together (their pitch): its cross shaft moves a long rod, which lifts the rotor's mast and the links to the blades.",
         "mechanisms": [
-          "hinge: rotor blades",
-          "catch"
+          "rotor-pitch: collective"
         ],
-        "source": "book 3 page 45, bottom insets (blue lever, then a blade folding); inferred: how the lever and the blades are connected",
-        "control": [
+        "source": "book 3 page 45, bottom insets (the lever's arrow, then a curved arrow round a blade's tip, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=45); book 1 step 21 (the cross shaft and the long rod, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015589.pdf#page=17) and step 45 (the lever, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015589.pdf#page=42)",
+        "control": "p253 6553",
+        "note": "p298 6553 is the same shaft's lever on the other side. As built (book 1 step 45) the lever lies level, pointing to the nose, and the blades lie flat; the inset's arrow turns it up and back. In the model that is by -0.33 rad (19 degrees), which tilts the fore and aft blades 19 degrees and the side blades 29, the edge toward the nose rising on a side blade; the 0.1 the other way is play. The insets draw no end stop; the photo has the lever about 23 degrees above level, which the model does not quite reach. The blade's own hinge, held by a pin beside it, is not a function the books show",
+        "moves": [
           "p1510 99013p01",
           "p1511 99013p01",
           "p1512 99013p01",
           "p1513 99013p01"
         ],
-        "note": "the blue lever's part wasn't identified"
+        "stays": [
+          "p367 32269"
+        ]
       },
       {
         "does": "The wheels roll freely when the landing gear is down.",
@@ -150,16 +153,27 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 223,
+    "date": "2026-12-23",
+    "seconds": 289,
     "counts": {
       "partly": 3,
-      "works": 2,
-      "no": 1
+      "works": 3
     },
     "loose": [],
+    "standing": [
+      {
+        "model": "omr/9396-1 Helicopter.mpd",
+        "ground": [
+          "p38 51011",
+          "p39 51011"
+        ],
+        "tipped": [
+          0
+        ]
+      }
+    ],
     "errata": {
       "applied": [
         "left-inner-main-wheel"
@@ -172,7 +186,7 @@
         "turned": [
           [
             0.15,
-            -0.9
+            -0.91
           ]
         ],
         "still": [
@@ -187,11 +201,11 @@
           {
             "p1510 99013p01": [
               0,
-              1.38e-14
+              5.3e-14
             ],
             "p1088 32270": [
               0,
-              7.39e-43
+              3.26e-37
             ],
             "p1337 55013": [
               0,
@@ -199,7 +213,7 @@
             ],
             "p570 32073": [
               1.67,
-              0
+              6.26e-14
             ]
           }
         ],
@@ -211,7 +225,7 @@
             ],
             [
               0.13,
-              0.32
+              0.33
             ]
           ]
         ],
@@ -223,7 +237,7 @@
             ],
             [
               0.13,
-              0.32
+              0.33
             ]
           ]
         ],
@@ -252,11 +266,11 @@
             -1,
             347,
             1039,
-            0.9,
-            0.9
+            0.91,
+            0.91
           ]
         ],
-        "seconds": 17.9
+        "seconds": 28.9
       },
       {
         "result": "partly",
@@ -273,7 +287,7 @@
           {
             "p449 92695 against p448 92693c01": [
               1.67,
-              3.22e-13
+              3.23e-13
             ],
             "p36 42610": [
               0.0321,
@@ -293,7 +307,7 @@
             ],
             "p570 32073": [
               1.67,
-              1.94e-13
+              1.76e-13
             ]
           }
         ],
@@ -326,7 +340,7 @@
         ],
         "cause": "stay-chosen",
         "detail": "p570 32073",
-        "seconds": 89.4
+        "seconds": 101.1
       },
       {
         "result": "works",
@@ -340,7 +354,7 @@
           {
             "p570 32073": [
               1.67,
-              1.04e-13
+              1.27e-13
             ],
             "p575 30395": [
               0,
@@ -372,7 +386,7 @@
             ]
           ]
         ],
-        "seconds": 24.3
+        "seconds": 32.7
       },
       {
         "result": "partly",
@@ -389,7 +403,7 @@
           {
             "p437 92695 against p436 92693c01": [
               1.67,
-              2.49e-13
+              2.11e-13
             ],
             "p1256 64782": [
               0.0274,
@@ -397,7 +411,7 @@
             ],
             "p570 32073": [
               1.67,
-              1.54e-13
+              1.14e-13
             ]
           }
         ],
@@ -430,156 +444,72 @@
         ],
         "cause": "stay-chosen",
         "detail": "p570 32073",
-        "seconds": 23.6
+        "seconds": 36.9
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
+            0.1,
+            -0.33
           ]
         ],
         "rates": [
-          {},
-          {},
-          {},
-          {}
+          {
+            "p1510 99013p01": [
+              1.3,
+              7.66e-12
+            ],
+            "p1511 99013p01": [
+              1.29,
+              7.5e-12
+            ],
+            "p1512 99013p01": [
+              1.3,
+              7.73e-12
+            ],
+            "p1513 99013p01": [
+              1.29,
+              5.32e-12
+            ],
+            "p367 32269": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.13,
+              0.17
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              0.02,
+              0.01
             ],
             [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              0.13,
+              0.17
             ]
           ]
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
-          ],
-          [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "pushed": [
-          true,
-          true,
-          true,
-          true
-        ],
-        "movedBy": [
-          [],
-          [],
-          [],
-          []
-        ],
-        "judged": [
-          0,
-          0,
-          0,
-          0
-        ],
-        "cause": "control-jammed",
-        "seconds": 29.1
+        "onPlay": 0.2,
+        "seconds": 48.4
       },
       {
         "result": "works",
@@ -697,16 +627,16 @@
           [],
           []
         ],
-        "seconds": 35.6
+        "seconds": 33.9
       }
     ],
-    "peak": 2194,
+    "peak": 2170,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "93e23a3236971301e99a4a38c67370089816049f742466d7840651f931e579d3"
+      "readings": "a8d6dd553393ea52943bd7c705165ea23cd0a973569453bd2745f516b22f7dbc"
     }
   }
 }

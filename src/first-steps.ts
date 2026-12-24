@@ -7,21 +7,25 @@
 // a slide: the sweep runs them straight through and whole (`slice` Infinity, the functions below
 // without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
 
+import { Matrix4, Vector3 } from 'three';
 import { motorOutput } from './mechanism.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
+import { endOfSlide, letGoOwnSlides, staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
-// (setup.slideOnAxle), then a drag along it, which pushes its slide joint, `by` LDU along the
+// (setup.slideOnAxle; a list's step may pull a pin too, which Shift does not), then a drag along it, which pushes its slide joint, `by` LDU along the
 // part's own axis that runs along the slide (as the check's slidePart), a step at a time with the
 // viewer's collision stop; the drag's end reads the model where it now is (afterSlide). How far it
 // went, or null if it can't slide.
 export function slideFirst(k: any, part: number, by: number): number | null {
-  return runSteps(slideFirstSteps(k, part, by, false));
+  return runSteps(slideFirstSteps(k, part, by, false))?.went ?? null;
 }
 
-// slideFirst, with a pause after each of its 1 LDU steps where `pause`.
-export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, number | null> {
-  if (!k.setup.slideOnAxle?.(part)) return null;
+// slideFirst, with a pause after each of its 1 LDU steps where `pause`. `atEnd`: whether it stopped short at
+// the end of its slide, where the part is out of its hole (the 42114's axle p2956, asked 80, goes 40),
+// and not on something in its way.
+export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, { went: number; atEnd: boolean } | null> {
+  if (!k.setup.slideOnAxle?.(part, true)) return null;
   // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree
   // (the 42078's lock bar's closes a loop, and the body has no parent link). A user's drag of such
   // a part pushes it (the viewer's push: pushStep), as here.
@@ -37,33 +41,63 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   const dir = axis.clone().multiplyScalar(Math.sign(own[kAxis].dot(axis)) * Math.sign(by));
   const start = new V().setFromMatrixPosition(m);
   const grab = start.clone().applyMatrix4(k.kin.poses[body].clone().invert());
+  // Its own slide is held where it stands as friction holds it: let go for the push, as in the check, or
+  // what else can go goes first (the 42082's superstructure slewed 4 degrees, its gate's knob stayed).
+  const putBack = letGoOwnSlides(k.mech, body);
   const directions = k.pointDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
+  let atEnd = false;
   try {
     while (moved < Math.abs(by) - 1e-9) {
       const step = Math.min(1, Math.abs(by) - moved);
-      if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') break;
+      if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') {
+        atEnd = endOfSlide(k.kin, body, grab, dir);
+        break;
+      }
       moved += step;
       if (pause && moved < Math.abs(by) - 1e-9) yield;
     }
   } finally {
     k.kin.letGoAfterDrag();
+    putBack();
   }
   k.setup.onDragEnded();
-  return moved;
+  return { went: moved, atEnd };
 }
 
-// A part slid on the body of one of the function's controls is read where it now is and no
-// longer asked to slide, so the control turns again there (decision 709, as the check's slideFirst).
+// The body a part is worked by: its own, or where a friction pin that was freed holds it fast again,
+// the one it moves with (see Kinematics.whole).
+const bodyAt = (k: any, part: number): number => k.kin.whole(k.mech.bodyOf[part]);
+
+// A part slid that is to stay where it now stands, no longer asked to slide (see staysWhereSlid), as in
+// the check.
 export function keepIfOnControl(k: any, part: number, controls: number[]) {
-  if (controls.some((c) => k.mech.bodyOf[c] === k.mech.bodyOf[part])) k.setup.keepSlidHere(part);
+  if (staysWhereSlid(k.mech, part, controls)) k.setup.keepSlidHere(part);
+}
+
+// A row's held parts, frozen again just before its motor starts (`start`), and what `start` gives.
+// They are frozen as the row is prepared, and stay so where the mechanism is then read afresh (see
+// keepFrozen in kept-over.ts), but for one: a part on a pin that only the row before had freed. That
+// pin holds again after the part was frozen, which lets the part go; where this row's Play frees the
+// pin once more, the part would be loose as the motor starts. Not a part that a pin still holds fast
+// to another body: the pin holds it, and frozen as one with the frame it would hold the whole model.
+// By part, since the bodies are numbered afresh. `frozen` is the card's own list of what it froze, to
+// let go later.
+export function startHeld<T>(k: any, held: number[], frozen: number[], start: () => T): T {
+  for (const part of held) {
+    const body = k.mech.bodyOf[part];
+    if (bodyAt(k, part) !== body || k.kin.isFrozen(body)) continue;
+    k.kin.toggleFreeze(body);
+    if (!frozen.includes(part)) frozen.push(part);
+  }
+  return start();
 }
 
 // Whether a control has no joint of its own as read and is not a driving ring: friction pins hold
 // it (the 42000's catch p246, held by its lever's pins), and a user presses Shift on it first.
 export function heldByPins(k: any, part: number): boolean {
-  return !k.setup.slideOf?.(part) && !k.kin.parentLink(k.mech.bodyOf[part]);
+  return !k.setup.slideOf?.(part) && !k.kin.parentLink(bodyAt(k, part));
 }
 
 // A driving ring slid by hand, `by` LDU, to the click-in place nearest that, as a drag on it does
@@ -74,19 +108,71 @@ export function heldByPins(k: any, part: number): boolean {
 // its output (the axle that turns in it), as the check works it (its worked()). The sweep measures
 // the step on this body's joint too, so that it and the card agree (the 42114's p602).
 export function stepBody(k: any, part: number): number {
-  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : k.mech.bodyOf[part];
+  return k.mech.roles[part] === 'motor' ? motorOutput(k.mech, part) : bodyAt(k, part);
 }
 
+// How far a joint has turned since the model was loaded: its angle, and what it turned before the
+// mechanism was read afresh from where the parts stood, where its angle starts at 0 again (the 952's
+// hitch lever, lowered on to its power take-off; see turned-before.ts).
+const turnsOf = (k: any, joint: number): number => k.kin.jointAngles[joint] + (k.turnsBefore?.(joint) ?? 0);
+
 // How far a first step's control stands from its place in the model as loaded: a driving ring, in
-// LDU along its slide; any other part, in radians of the joint the step turns (see stepBody; a
-// joint's angle is 0 as loaded, and kept where the mechanism is worked out afresh). 0 where it has
-// neither. A step is counted from the place as loaded, so a control that an earlier row or a hand
+// LDU along its slide; any other part, in radians of the joint the step turns (see stepBody and
+// turnsOf). 0 where it has neither. A step is counted from the place as loaded, so a control that an earlier row or a hand
 // left over goes to the row's place and not past it; a step of 0 brings it back.
 export function stepOffset(k: any, part: number): number {
   const slide = k.setup.slideOf?.(part);
   if (slide) return slide.position - (slide.built ?? slide.position);
   const link = k.kin.parentLink(stepBody(k, part));
-  return link ? k.kin.jointAngles[link.joint] : 0;
+  return link ? turnsOf(k, link.joint) : 0;
+}
+
+// How near its angle as loaded a turned control counts as back there, in radians (about a degree).
+export const BACK_TURN = 0.02;
+
+// How far short of its distance a first step's slide may end, in LDU, where something in its way
+// stopped it: further short, the part stands in no place the row can work from, so the row says so
+// and does not start.
+export const SLIDE_SHORT = 1;
+
+// Whether a control's body, turned as it now stands, can go `by` LDU along the axle it turns on (`joint`)
+// with nothing in its way: placed at each LDU of the way and tested, nothing else moving.
+export function* slidesAsTurned(k: any, part: number, by: number, joint: number, slice: number): Generator<void, boolean> {
+  const collisions = k.collisions?.();
+  if (!collisions) return false;
+  const body = bodyAt(k, part);
+  const now: Matrix4[] = k.matrices();
+  const { from, to, bodyA } = k.mech.joints[joint];
+  const axis = to.clone().sub(from).transformDirection(k.kin.poses[bodyA]);
+  // Along the part's own axis, as slideFirstSteps goes.
+  const own = [0, 1, 2].map((c) => new Vector3().setFromMatrixColumn(now[part], c).normalize());
+  const along = own.reduce((best, v) => (Math.abs(v.dot(axis)) > Math.abs(best.dot(axis)) ? v : best));
+  const moves = k.mech.bodyOf.map((b: number) => k.kin.whole(b) === body);
+  for (let went = 0; went < Math.abs(by); ) {
+    went = Math.min(went + 1, Math.abs(by));
+    const move = new Matrix4().makeTranslation(along.clone().multiplyScalar(Math.sign(by) * went));
+    if (collisions.check(now.map((m, i) => (moves[i] ? move.clone().multiply(m) : m)))) return false;
+    if (slice < Infinity) yield;
+  }
+  return true;
+}
+
+// What must come before a control is slid `by` LDU along its axle, or put back from a slide: its body
+// turned back to its angle as loaded, whatever turned it (a row's first step, a row's motor, a hand),
+// where something bars its way as it stands (with no `by`: always). A stick in a gate goes across only
+// upright: tilted by the row before, the 42082's gate knob went 2 of its 40 LDU, and the 42042's sticks
+// stopped in the middle (22 December 2026). A knob that goes as it stands is not turned back: what a
+// row's motor moved stays where it is (Erik, 18 December 2026), and the 8837's knob, turned back 100
+// degrees before it was pushed down, slewed the upper body back 33 (23 December 2026). Whole turns are
+// left (a shaft that has spun). Where it can't turn back, the slide after it shows whether that matters.
+export function* uprightSteps(k: any, part: number, slice: number, by?: number): Generator<void, void> {
+  const link = k.kin.parentLink(bodyAt(k, part));
+  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
+  const angle = turnsOf(k, link.joint);
+  const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+  if (Math.abs(angle - upright) <= BACK_TURN) return;
+  if (by !== undefined && (yield* slidesAsTurned(k, part, by, link.joint, slice))) return;
+  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
 }
 
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {
@@ -116,7 +202,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
       // a time, each shift done (the drag's end) before the catch is turned on.
       for (let places = 0; places < slide.positions.length; places++) {
         const from = k.setup.slideOf(part).position;
-        const body = k.mech.bodyOf[catchPart];
+        const body = bodyAt(k, catchPart);
         const link = k.kin.parentLink(body);
         if (!link) return false;
         let nearer = false;
@@ -159,11 +245,11 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const link = k.kin.parentLink(body);
   if (!link) return false;
   const a0 = k.kin.jointAngles[link.joint];
-  // `by` is counted from the joint's angle in the model as loaded (0), as a ring's from its place as
+  // `by` is counted from the joint's place in the model as loaded, as a ring's from its place as
   // built: the 8258's selector levers are each set by 0.4 for one row, and a lever the row before had
   // set, or a hand had turned, went on by another 0.4 (Erik's report of 18 December 2026 on rows
   // played one after another). From the model as loaded, as the check and the sweep work, it is `by`.
-  const want = by - a0;
+  const want = by - turnsOf(k, link.joint);
   if (Math.abs(want) < 1e-9) return false;
   if (!motor && k.kin.turnsLikeAKnob(body)) {
     yield* k.interaction.turnPartSteps(part, want, k.setup.camera.position, slice);
@@ -187,6 +273,6 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   }
   // Measured before the drag's end, which may work the mechanism out afresh (a ring shifted).
   const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
-  k.setup.onDragEnded();
+  k.setup.onDragEnded(true);
   return done;
 }

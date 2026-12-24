@@ -68,7 +68,7 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
       if (c && (isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) c.click = true;
-      if (c && ((isSwivelPin(m) && !isWheelHole(f)) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid && !freed.has(c.male));
+      if (c && ((isSwivelPin(m) && !isWheelHole(f)) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid, freed.has(c.male));
       if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
       if (c) connections.push(c);
     }
@@ -221,10 +221,15 @@ function isWheelHole(c: WorldCylinder): boolean {
 
 // Hinges (a swivel hinge, hinge plates' fingers) turn stiffly, like a friction pin (see
 // fixPins): they hold what they're set at an angle (a seat back, a spoiler, a bumper's
-// corners), unless they're the only way the model can move.
-function turnsStiffly(c: Connection, frictionRigid: boolean) {
-  if (frictionRigid) [c.kind, c.held] = ['rigid', true];
-  else c.stiff = true;
+// corners), unless they're the only way the model can move. A fit that friction holds: rigid
+// (marked `held`) in a reading whose friction pins hold (`frictionRigid`), unless its pin is
+// `freed` (then marked so, see holdAgain); else it turns, stiffly.
+export function turnsStiffly(c: Connection, frictionRigid: boolean, freed: boolean) {
+  if (frictionRigid && !freed) [c.kind, c.held] = ['rigid', true];
+  else {
+    c.stiff = true;
+    if (frictionRigid) c.freed = true;
+  }
 }
 
 // A click rotation hinge's ring: the male half (a liftarm's, 41679), a round section 9.5 LDU across,

@@ -29,4 +29,15 @@ describe('a shock absorber in two parts', () => {
     expect(mech.connections.some((c) => c.kind === 'slide' && c.springHeld === true)).toBe(true);
     expect(slide!.springHeld).toBe(true);
   });
+
+  const slides = (parts: PlacedPart[]) => inferMechanism(parts, table, roles, []).connections.filter((c) => c.kind === 'slide' && c.springHeld).map((c) => [c.male, c.female]);
+
+  it('is still one where its rod is built up to 2 LDU off its axis, with no other near (the 42125, 1.002 off)', () => {
+    expect(slides([placed('4255.dat', 0, 0, 0), placed('4254.dat', 1.002, 110, 0)])).toEqual([[1, 0]]);
+    expect(slides([placed('4255.dat', 0, 0, 0), placed('4254.dat', 2.1, 110, 0)])).toEqual([]);
+  });
+
+  it('keeps the rod on its axis, and only that one, where another stands 1.5 LDU off', () => {
+    expect(slides([placed('4255.dat', 0, 0, 0), placed('4254.dat', 1.5, 100, 0), placed('4254.dat', 0, 110, 0)])).toEqual([[2, 0]]);
+  });
 });

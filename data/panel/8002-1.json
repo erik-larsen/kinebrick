@@ -1,100 +1,266 @@
 {
   "set": "8002-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T09:01:21.752Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T16:19:35.954Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8002-1 Destroyer Droid.mpd",
       "verdict": "plays",
-      "freezeMs": 180,
-      "load": 4.8,
+      "freezeMs": 269,
+      "load": 15.1,
+      "fps": {
+        "median": 58,
+        "worst": 58,
+        "longestMs": 34,
+        "pressMs": 8,
+        "steps": 487,
+        "frames": 308,
+        "seconds": 5.3,
+        "calib": 1.04,
+        "load": 15,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 90.7,
+          "moves": [
+            [
+              564,
+              83.2
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 269,
+          "load": 15.1,
+          "fps": {
+            "median": 58,
+            "worst": 57,
+            "longestMs": 50,
+            "pressMs": 9,
+            "steps": 490,
+            "frames": 305,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 15.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 89,
+          "moves": [
+            [
+              564,
+              89
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 66,
+          "load": 15,
+          "fps": {
+            "median": 58,
+            "worst": 58,
+            "longestMs": 34,
+            "pressMs": 8,
+            "steps": 487,
+            "frames": 308,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 15,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/8002-1 Destroyer Droid.mpd",
+      "verdict": "plays",
+      "freezeMs": 64,
+      "load": 15.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 16,
-        "steps": 506,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.02,
-        "load": 4.8,
+        "steps": 494,
+        "frames": 494,
+        "seconds": 8.2,
+        "calib": 1.04,
+        "load": 15.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 14,
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 82.9,
+          "controlMoved": 73.9,
           "moves": [
             [
-              564,
-              83.7
+              619,
+              73.9
             ]
           ],
           "stays": [
             [
               0,
               0
+            ],
+            [
+              238,
+              0
+            ],
+            [
+              250,
+              0
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 180,
-          "load": 4.8,
+          "notes": [
+            "Control 1 of 2: p619 6536"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 619,
+                "moved": 73.3,
+                "shows": [
+                  [
+                    619,
+                    73.3
+                  ]
+                ]
+              },
+              {
+                "part": 856,
+                "moved": 78.5,
+                "shows": [
+                  [
+                    856,
+                    78.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 64,
+          "load": 15.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 16,
-            "steps": 506,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.02,
-            "load": 4.8,
+            "steps": 494,
+            "frames": 494,
+            "seconds": 8.2,
+            "calib": 1.04,
+            "load": 15.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 89.6,
+          "controlMoved": 73.8,
           "moves": [
             [
-              564,
-              89.6
+              619,
+              73.8
             ]
           ],
           "stays": [
             [
               0,
               0
+            ],
+            [
+              238,
+              0
+            ],
+            [
+              250,
+              0
             ]
           ],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 56,
-          "load": 5.1,
+          "notes": [
+            "Control 1 of 2: p619 6536"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 619,
+                "moved": 71,
+                "shows": [
+                  [
+                    619,
+                    71
+                  ]
+                ]
+              },
+              {
+                "part": 856,
+                "moved": 75,
+                "shows": [
+                  [
+                    856,
+                    75
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 59,
+          "load": 15.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
-            "steps": 510,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1.02,
-            "load": 5,
+            "pressMs": 14,
+            "steps": 500,
+            "frames": 500,
+            "seconds": 8.3,
+            "calib": 1.04,
+            "load": 15.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }

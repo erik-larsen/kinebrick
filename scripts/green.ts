@@ -1,6 +1,6 @@
 // Whether a set is green, and its colour bucket, as the status page shows it (ruled 2026-12-10):
-// every checked function works, its track (if any) is read as a track, and nothing it was seen to
-// do in the viewer is below Erik's bar of 10 frames a second (decision 730) or measured under load,
+// every checked function that counts works (spring functions don't yet: SPRINGS_COUNT_TOWARDS_GREEN), its track (if any) is read as a track, and nothing it was seen to
+// do in the viewer is below Erik's bar of 10 frames a second (decision 730; see noProof below),
 // and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
 // decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
 // locomotion gate, Erik's word of 2026-12-12).
@@ -13,13 +13,27 @@ import { join } from 'node:path';
 // Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
 export const BAR = 10;
 export const NEAR = 15;
+// A machine's load can only take frames away, never give them (the orchestrator's ruling of 23
+// December 2026, which narrows decision 734's point 5). So a figure of BAR or more is proof at any
+// load, and one under BAR counts where the load was MOST_LOAD or less. One under BAR at a higher load
+// is no proof either way: it keeps its set from green until it is measured again on a quiet machine.
+// The same for Play: a row that plays under load plays, one that fails under load is played again.
+export const MOST_LOAD = 12;
+export const noProof = (f: { worst: number; load: number }) => f.worst < BAR && f.load > MOST_LOAD;
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
 // did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
 export const UNMEASURED_COUNTS_GREEN = false;
+// Whether a spring function (one whose list entry carries springBack) counts towards green. Erik, 21
+// December 2026: "spring functions show their verdict but do not count towards green until the springs
+// stage is finished". So while this is false, no verdict of one, works, partly or no, makes a set green
+// or keeps it from green; its verdict shows everywhere as it is, and it counts in the set's share of
+// functions that work. No other kind of function is touched. To be taken out when the orchestrator
+// declares the springs stage finished in a decision.
+export const SPRINGS_COUNT_TOWARDS_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
-export type Frames = { median: number; worst: number; pressMs: number | null; loaded: boolean };
-type SetRecord = { set: string; curated: { model: string; functions: { model?: string }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
 // The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
@@ -44,22 +58,38 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
   return faults.length ? faults : null;
 };
 
-// A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second,
-// as [worst, median, the press's freeze in ms, measured under load]; null where neither measured it.
+// A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
+// [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
+// measure under the bar that counts goes before a slower one that is no proof.
 export const framesOf = (...all: (Frames | undefined)[]): [number, number, number | null, boolean] | null => {
-  const f = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst)[0];
-  return f ? [f.worst, f.median, f.pressMs, f.loaded] : null;
+  const slowest = all.filter((x): x is Frames => !!x).sort((a, b) => a.worst - b.worst);
+  const f = slowest.find((x) => x.worst < BAR && !noProof(x)) ?? slowest[0];
+  return f ? [f.worst, f.median, f.pressMs, noProof(f)] : null;
 };
+
+// The colour bucket of a set by its functions' verdicts (see Status.bucket): `held` where something else
+// keeps it from green. Green asks only the functions that count (see SPRINGS_COUNT_TOWARDS_GREEN), and at
+// least one of them; every other bucket goes by the share of all checked functions that work. The status
+// page's graph (scripts/status-history.ts) uses it too.
+export function bucketOf(results: { result?: string }[], functions: { springBack?: boolean }[], held: boolean, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): number {
+  const checked = (all: { result?: string }[]) => all.filter((f) => f.result === 'works' || f.result === 'partly' || f.result === 'no');
+  const all = checked(results);
+  const counted = checked(results.filter((_, i) => springsCount || !functions[i]?.springBack));
+  if (all.length === 0) return 5;
+  const share = all.filter((f) => f.result === 'works').length / all.length;
+  if (counted.length > 0 && counted.every((f) => f.result === 'works')) return held ? 3 : 4;
+  return share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
+}
 
 export type Status = {
   works: number;
   partly: number;
   no: number;
   share: number | null;
-  // 4 all work, 3 75% to 99% (or all work but held back), 2 50% to 74%, 1 1% to 49%, 0 none, 5 nothing checked.
+  // 4 all work (that count, see bucketOf), 3 75% to 99% (or all work but held back), 2 50% to 74%, 1 1% to 49%, 0 none, 5 nothing checked.
   bucket: number;
   // The functions (by number, and "roll" for the model pushed along the ground) below the bar, near
-  // it, and measured under load; each as [what, worst second, press ms].
+  // it, and `loaded`: below it at a load that makes it no proof; each as [what, worst second, press ms].
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
   // Whether anything of it has frame figures.
   measured: boolean;
@@ -75,7 +105,7 @@ export type Status = {
 // (not given at all) the menu's test is not asked: so are the sets found that are green but for it,
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
 // Without `locomotion` (not given at all) the locomotion gate is not asked either.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null): Status {
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -90,19 +120,19 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
     if (x) all.push([`fn ${f.function}`, ...x]);
   }
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
-  if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, roll.loaded]);
+  if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
   const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
-  const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => !x[4] && x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
+  const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
   const measured = all.length > 0;
   // A set whose track isn't read as a track is never green, whatever its functions' results; nor one
   // below the bar (the worst second of a function or of its roll, the press's freeze counted), nor
-  // one whose frames were measured under load, nor (once UNMEASURED_COUNTS_GREEN is off) one with no
+  // one with a figure below it that is no proof (see noProof), nor (once UNMEASURED_COUNTS_GREEN is off) one with no
   // frame figure, nor one with a row that fails the menu's test or that was not tested there.
   const menuWhy = menu === undefined ? null : menuFaults(menu);
   // Nor one that stands on tyres or tracks and fails the locomotion gate, or was not tested by it.
   const locomotionWhy = locomotion === undefined ? null : locomotionFaults(locomotion, !!sweep?.roll);
   const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null;
-  const bucket = share === null ? 5 : share >= 1 ? (heldBack ? 3 : 4) : share >= 0.75 ? 3 : share >= 0.5 ? 2 : share > 0 ? 1 : 0;
+  const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
   return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy };
 }
 

@@ -62,6 +62,11 @@ export class AirPlay {
     return this.drives.filter((d) => this.going.has(d.joint));
   }
 
+  // The way the levers' places now drive a cylinder, whether it still goes or has stopped; 0 for none.
+  wayOf(cylinder: number): number {
+    return this.drives.find((d) => d.cylinder === cylinder)?.way ?? 0;
+  }
+
   // One frame's drive, `seconds` long: the driven slides still going slid AIR_RATE × seconds LDU
   // (see Kinematics.driveSlides), those that stop held there by their air. `allowed` as for
   // driveSlides (two parts passing through each other). Returns how far they went in all, in LDU.

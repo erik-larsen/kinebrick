@@ -1,37 +1,37 @@
 {
   "set": "9396-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T10:56:31.687Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T18:35:51.021Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 3,
       "model": "omr/9396-1 Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 1959,
-      "load": 2.8,
+      "freezeMs": 11133,
+      "load": 10.2,
       "fps": {
-        "median": 23,
+        "median": 16,
         "worst": 0,
-        "longestMs": 1800,
-        "pressMs": 16,
-        "steps": 159,
-        "frames": 166,
-        "seconds": 10.2,
-        "calib": 1.04,
-        "load": 2.9,
+        "longestMs": 2517,
+        "pressMs": 11,
+        "steps": 154,
+        "frames": 160,
+        "seconds": 12.1,
+        "calib": 1.08,
+        "load": 10.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 25,
+      "seconds": 43,
       "runs": [
         {
-          "controlMoved": 178.5,
+          "controlMoved": 177.1,
           "moves": [
             [
               570,
-              179.3
+              168.5
             ],
             [
               575,
@@ -43,18 +43,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1485,
-          "load": 2.8,
+          "freezeMs": 2527,
+          "load": 10.5,
           "fps": {
-            "median": 23,
+            "median": 16,
             "worst": 0,
-            "longestMs": 1800,
-            "pressMs": 16,
-            "steps": 159,
-            "frames": 166,
-            "seconds": 10.2,
-            "calib": 1.04,
-            "load": 2.9,
+            "longestMs": 2517,
+            "pressMs": 11,
+            "steps": 154,
+            "frames": 160,
+            "seconds": 12.1,
+            "calib": 1.08,
+            "load": 10.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -62,11 +62,11 @@
           "reason": null
         },
         {
-          "controlMoved": 176.5,
+          "controlMoved": 165.1,
           "moves": [
             [
               570,
-              176.7
+              167.7
             ],
             [
               575,
@@ -78,18 +78,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 1959,
-          "load": 2.8,
+          "freezeMs": 11133,
+          "load": 10.2,
           "fps": {
-            "median": 22,
+            "median": 25,
             "worst": 0,
-            "longestMs": 1950,
-            "pressMs": 0,
-            "steps": 159,
-            "frames": 166,
-            "seconds": 9.9,
-            "calib": 1.04,
-            "load": 2.8,
+            "longestMs": 2100,
+            "pressMs": 11,
+            "steps": 160,
+            "frames": 165,
+            "seconds": 10.4,
+            "calib": 1.08,
+            "load": 10.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -99,99 +99,335 @@
       ]
     },
     {
-      "function": 6,
+      "function": 5,
       "model": "omr/9396-1 Helicopter.mpd",
-      "verdict": "plays",
-      "freezeMs": 1003,
-      "load": 3,
+      "verdict": "does not play",
+      "reason": "it stopped at an end without turning back",
+      "freezeMs": 10163,
+      "load": 9.9,
       "fps": {
-        "median": 52,
-        "worst": 33,
-        "longestMs": 383,
-        "pressMs": 148,
-        "steps": 267,
-        "frames": 267,
-        "seconds": 5.5,
-        "calib": 1.04,
-        "load": 2.7,
+        "median": 1,
+        "worst": 0,
+        "longestMs": 9250,
+        "pressMs": 0,
+        "steps": 21,
+        "frames": 273,
+        "seconds": 21.9,
+        "calib": 1.08,
+        "load": 9.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 29,
+      "seconds": 59,
       "runs": [
         {
-          "controlMoved": 172.3,
-          "moves": [],
-          "stays": [],
+          "controlMoved": 6,
+          "moves": [
+            [
+              1510,
+              0.4
+            ],
+            [
+              1511,
+              0.3
+            ],
+            [
+              1512,
+              0.4
+            ],
+            [
+              1513,
+              0.4
+            ]
+          ],
+          "stays": [
+            [
+              367,
+              0
+            ]
+          ],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
-          "notes": [],
-          "freezeMs": 590,
-          "load": 2.6,
+          "notes": [
+            "Stopped: it's jammed"
+          ],
+          "freezeMs": 10163,
+          "load": 9.9,
           "fps": {
-            "median": 52,
-            "worst": 33,
-            "longestMs": 383,
-            "pressMs": 148,
-            "steps": 267,
-            "frames": 267,
-            "seconds": 5.5,
-            "calib": 1.04,
-            "load": 2.7,
+            "median": 1,
+            "worst": 0,
+            "longestMs": 9250,
+            "pressMs": 0,
+            "steps": 21,
+            "frames": 273,
+            "seconds": 21.9,
+            "calib": 1.08,
+            "load": 9.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "it stopped at an end without turning back"
         },
         {
-          "controlMoved": 171.5,
-          "moves": [],
-          "stays": [],
+          "controlMoved": 6,
+          "moves": [
+            [
+              1510,
+              0.4
+            ],
+            [
+              1511,
+              0.3
+            ],
+            [
+              1512,
+              0.4
+            ],
+            [
+              1513,
+              0.4
+            ]
+          ],
+          "stays": [
+            [
+              367,
+              0
+            ]
+          ],
           "paused": 0,
-          "kept": true,
+          "kept": false,
           "alone": true,
-          "notes": [],
-          "freezeMs": 908,
-          "load": 2.8,
+          "notes": [
+            "Stopped: it's jammed"
+          ],
+          "freezeMs": 9213,
+          "load": 9.8,
           "fps": {
-            "median": 52,
-            "worst": 31,
-            "longestMs": 400,
-            "pressMs": 147,
-            "steps": 268,
-            "frames": 268,
-            "seconds": 5.6,
-            "calib": 1.04,
-            "load": 2.8,
+            "median": 1,
+            "worst": 0,
+            "longestMs": 9200,
+            "pressMs": 193,
+            "steps": 21,
+            "frames": 270,
+            "seconds": 21.8,
+            "calib": 1.08,
+            "load": 9.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
-        },
+          "reason": "it stopped at an end without turning back"
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/9396-1 Helicopter.mpd",
+      "verdict": "plays",
+      "freezeMs": 685,
+      "load": 9.8,
+      "fps": {
+        "median": 60,
+        "worst": 30,
+        "longestMs": 433,
+        "pressMs": 0,
+        "steps": 696,
+        "frames": 697,
+        "seconds": 13,
+        "calib": 1.08,
+        "load": 9.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 50,
+      "runs": [
         {
-          "controlMoved": 163.3,
+          "controlMoved": 74.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
-          "notes": [],
-          "freezeMs": 1003,
-          "load": 3,
+          "notes": [
+            "Control 1 of 4: p36 42610"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 36,
+                "moved": 73,
+                "shows": [
+                  [
+                    36,
+                    71.3
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 82.9,
+                "shows": [
+                  [
+                    1198,
+                    82.9
+                  ]
+                ]
+              },
+              {
+                "part": 1224,
+                "moved": 76.5,
+                "shows": [
+                  [
+                    1224,
+                    76.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 592,
+          "load": 9.7,
           "fps": {
-            "median": 51,
-            "worst": 22,
+            "median": 60,
+            "worst": 30,
             "longestMs": 433,
-            "pressMs": 15,
-            "steps": 266,
-            "frames": 260,
-            "seconds": 5.7,
-            "calib": 1.04,
-            "load": 2.8,
+            "pressMs": 0,
+            "steps": 696,
+            "frames": 697,
+            "seconds": 13,
+            "calib": 1.08,
+            "load": 9.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 71,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 4: p36 42610"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 36,
+                "moved": 68.8,
+                "shows": [
+                  [
+                    36,
+                    67.1
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 78.6,
+                "shows": [
+                  [
+                    1198,
+                    78.6
+                  ]
+                ]
+              },
+              {
+                "part": 1224,
+                "moved": 84.4,
+                "shows": [
+                  [
+                    1224,
+                    84.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 685,
+          "load": 9.8,
+          "fps": {
+            "median": 60,
+            "worst": 30,
+            "longestMs": 417,
+            "pressMs": 193,
+            "steps": 684,
+            "frames": 684,
+            "seconds": 12.9,
+            "calib": 1.08,
+            "load": 9.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 79.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "Control 1 of 4: p36 42610"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 36,
+                "moved": 77.6,
+                "shows": [
+                  [
+                    36,
+                    75.7
+                  ]
+                ]
+              },
+              {
+                "part": 1198,
+                "moved": 84.5,
+                "shows": [
+                  [
+                    1198,
+                    84.5
+                  ]
+                ]
+              },
+              {
+                "part": 1224,
+                "moved": 76.4,
+                "shows": [
+                  [
+                    1224,
+                    76.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 680,
+          "load": 10.1,
+          "fps": {
+            "median": 60,
+            "worst": 18,
+            "longestMs": 467,
+            "pressMs": 12,
+            "steps": 680,
+            "frames": 673,
+            "seconds": 13.1,
+            "calib": 1.08,
+            "load": 10.1,
             "cores": 12,
             "pages": 1,
             "loaded": false

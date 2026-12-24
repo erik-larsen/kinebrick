@@ -17,7 +17,7 @@ export function panelsPlugin(root: string): Plugin {
     const viewer = existsSync(join(root, `data/viewer/${set}.json`)) ? read(`data/viewer/${set}.json`) : null;
     const played = existsSync(join(root, `data/panel/${set}.json`)) ? read(`data/panel/${set}.json`) : null;
     const made = panelsOf(set, read(`data/sets/${set}.json`), viewer, read('data/holds.json'), read('data/mechanisms.json').kinds, played);
-    return Object.fromEntries([...made].filter(([, p]) => p.rows.length || p.cannot.length || p.trial.length).map(([model, p]) => [panelName(model), p]));
+    return Object.fromEntries([...made].filter(([, p]) => p.rows.length || p.cannot.length || p.trial.length || p.hangs?.length).map(([model, p]) => [panelName(model), p]));
   };
   // The train layouts' panels (see trainPanel), each by its set as "trains/<set>" and its model as
   // "trains/<model>": a layout may have a Technic set's name (the 10001 Metroliner is both).

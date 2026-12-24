@@ -41,10 +41,11 @@
           "hinge: hitch"
         ],
         "source": "book: book 2 step 20 and page 11 (trailer hitched on); inferred: that it's meant to swing",
-        "control": "p0 32316",
+        "control": "p3 87082",
         "moves": [
-          "p3 87082 against p230 32278"
-        ]
+          "p0 32316 against p230 32278"
+        ],
+        "note": "standing, the tractor is held by its own tyres on the ground, so the hitch pin p3 is the control and the tractor and the trailer turn against each other"
       },
       {
         "does": "The black gear at the back of the trailer slews the crane: a long axle under the trailer bed carries its turn forward to a bevel gear, which turns a 20-tooth bevel gear on an upright axle, whose 8-tooth gear drives the turntable under the crane.",
@@ -57,7 +58,7 @@
           "p253 32270",
           "p246 32269",
           "p267 10928",
-          "p404 48452",
+          "p403 48168",
           "p417 32009",
           "p424 32278"
         ],
@@ -179,15 +180,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 33,
+    "date": "2026-12-23",
+    "seconds": 19,
     "counts": {
-      "works": 5,
+      "works": 7,
       "pivoted": 1,
-      "no": 1,
-      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -211,6 +210,24 @@
       "p503 3941",
       "p504 3941",
       "p505 3941"
+    ],
+    "standing": [
+      {
+        "model": "omr/8049-1 Tractor with Log Loader.mpd",
+        "ground": [
+          "p202 61480",
+          "p204 61480",
+          "p206 55976",
+          "p207 55976",
+          "p488 55976",
+          "p490 55976",
+          "p492 55976",
+          "p494 55976"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "airTraced": [
       "p420 47224 base port (extend): p291 47222ac01 outlet 0",
@@ -336,22 +353,22 @@
           {
             "p62 32072": [
               1,
-              2.05e-13
+              0.0281
             ],
             "p52 32270": [
               1,
-              3.26e-13
+              0.0643
             ],
             "p34 87761": [
               0,
               15.8
             ],
             "p205 56145": [
-              0.483,
+              0.484,
               19.8
             ],
             "p208 56145": [
-              0.483,
+              0.484,
               19.8
             ],
             "p201 41896 against p0 32316": [
@@ -417,24 +434,21 @@
           "rise": 0.94,
           "tyre": "p207 55976"
         },
-        "seconds": 2.2
+        "seconds": 1.3
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.88,
+            -0.88
           ]
-        ],
-        "still": [
-          "p3 87082 against p230 32278"
         ],
         "rates": [
           {
-            "p3 87082 against p230 32278": [
-              0,
-              0
+            "p0 32316 against p230 32278": [
+              1,
+              44.7
             ]
           }
         ],
@@ -464,32 +478,43 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            202,
+            291,
+            0.88,
+            0.88
+          ],
+          [
+            0,
+            -1,
+            204,
+            230,
+            0.88,
+            0.88
+          ]
         ],
-        "cause": "control-jammed",
-        "seconds": 1.1
+        "seconds": 1.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p404 48452"
-        ],
         "rates": [
           {
             "p253 32270": [
               1,
-              1.89e-14
+              3.79e-14
             ],
             "p246 32269": [
               0.6,
@@ -499,8 +524,8 @@
               0.6,
               0
             ],
-            "p404 48452": [
-              0,
+            "p403 48168": [
+              0.0857,
               0
             ],
             "p417 32009": [
@@ -551,12 +576,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p404 48452",
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -583,10 +603,10 @@
           {
             "place": "up",
             "drove": {
-              "p420 47224": -31.09
+              "p420 47224": -40.68
             },
             "stopped": {
-              "p420 47224": "blocked: p375 40490 meets p485 32348"
+              "p420 47224": "blocked: p335 32009 meets p477 32348"
             },
             "movedParts": [
               "p424 32278 against p417 32009",
@@ -594,7 +614,7 @@
             ]
           }
         ],
-        "seconds": 1.6
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -632,45 +652,45 @@
             ]
           }
         ],
-        "seconds": 3
+        "seconds": 0.4
       },
       {
         "result": "works",
         "turned": [
           [
             1.5,
-            -1.3
+            -1.32
           ]
         ],
         "rates": [
           {
             "p466 4716": [
               1,
-              5.97e-13
+              5.25e-13
             ],
             "p473 10928": [
               0.125,
-              6.07e-13
+              4.52e-13
             ],
             "p482 94925": [
               0.125,
-              6.07e-13
+              4.47e-13
             ],
             "p483 94925": [
               0.125,
-              6.43e-13
+              4.28e-13
             ],
             "p477 32348": [
               0.125,
-              6.05e-13
+              4.52e-13
             ],
             "p479 32348": [
               0.125,
-              6.43e-13
+              4.28e-13
             ],
             "p471 2905": [
               0,
-              5.77e-13
+              3.85e-13
             ]
           }
         ],
@@ -710,11 +730,11 @@
             -1,
             477,
             479,
-            1.3,
-            1.3
+            1.32,
+            1.32
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.6
       },
       {
         "result": "skipped",
@@ -940,16 +960,16 @@
           [],
           []
         ],
-        "seconds": 20.8
+        "seconds": 13.2
       }
     ],
-    "peak": 852,
+    "peak": 655,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "9f135a37de57f473496f0c65ff4601a7450e487e6c34a3f682c6c6bf6a53951a"
+      "readings": "1dfb7454dfd291e0a1bd73903895e019e6be0fc93c9f6d4ec19a6612f62cbbae"
     }
   }
 }

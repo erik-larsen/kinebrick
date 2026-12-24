@@ -104,7 +104,11 @@
         ],
         "stays": [
           "p212 48168"
-        ]
+        ],
+        "held": [
+          "p187 32270"
+        ],
+        "note": "The rear knob p187, which slews the crane (function 4), is held still. On the real model that knob's gear train and its friction keep the crane from slewing while the front knob turns; here nothing resists, and the front knob would slew the crane instead of lifting its arm. The booklet does not show a hand holding it."
       },
       {
         "does": "The gear knob at the top of the red arm folds the black jib up and down: it turns a worm inside the arm, which drives an 8-tooth gear and a linkage to the jib.",
@@ -227,10 +231,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "d65af7c0d",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 54,
+    "date": "2026-12-24",
+    "seconds": 32,
     "counts": {
       "works": 6,
       "no": 1,
@@ -252,6 +256,22 @@
       "p737 8273 - ls51",
       "p738 8273 - ls51",
       "p750 8273 - ls50"
+    ],
+    "standing": [
+      {
+        "model": "omr/8273-1 Off Road Truck.mpd",
+        "ground": [
+          "p4001 55976",
+          "p4003 55976",
+          "p4005 55976",
+          "p4007 55976",
+          "p4009 55976",
+          "p4011 55976"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "errata": {
       "applied": [
@@ -296,11 +316,11 @@
             ],
             "p4004 56145": [
               0,
-              5.4e-16
+              2.29e-17
             ],
             "p4006 56145": [
               0,
-              5.4e-16
+              2.29e-17
             ]
           }
         ],
@@ -328,7 +348,7 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 1.6
       },
       {
         "result": "no",
@@ -358,7 +378,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -410,7 +430,7 @@
             null
           ]
         ],
-        "seconds": 3.5
+        "seconds": 2
       },
       {
         "result": "partly",
@@ -446,7 +466,7 @@
               ],
               "p4000 56145": [
                 0,
-                1.83e-11
+                2.55e-11
               ]
             }
           ],
@@ -475,78 +495,88 @@
             ]
           ],
           "onPlay": 6,
-          "seconds": 9.8
+          "seconds": 5.6
         }
       },
       {
         "result": "partly",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "moved": [
-          "p212 48168"
-        ],
-        "rates": [
-          {
-            "p130 32270": [
-              1,
-              0
-            ],
-            "p199 32270": [
-              1,
-              0
-            ],
-            "p451 4716": [
-              1,
-              0
-            ],
-            "p446 3650c": [
-              1,
-              40
-            ],
-            "p455 32525": [
-              1,
-              21.4
-            ],
-            "p212 48168": [
-              1,
-              3.91e-14
+        "hold": {
+          "reason": "The check raises the crane's arm, but by hand in the viewer p455 32525 does not move and no listed part moves (gate 758's sweep). Held until a drag of the knob is shown to raise the arm.",
+          "date": "2026-12-23"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p130 32270": [
+                1,
+                1.52e-13
+              ],
+              "p199 32270": [
+                1,
+                0
+              ],
+              "p451 4716": [
+                1,
+                0
+              ],
+              "p446 3650c": [
+                0.0417,
+                4.56e-13
+              ],
+              "p455 32525": [
+                0.0521,
+                3.13
+              ],
+              "p212 48168": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "stay-forced",
-        "detail": "p212 48168",
-        "seconds": 1.9
+          ],
+          "freed": 2,
+          "freedFor": [
+            {
+              "pin": "p473 2780",
+              "for": "p184 32270"
+            },
+            {
+              "pin": "p474 2780",
+              "for": "p184 32270"
+            }
+          ],
+          "seconds": 2.3
+        }
       },
       {
         "result": "works",
@@ -560,11 +590,11 @@
           {
             "p463 4716": [
               1,
-              6.77e-13
+              0.00237
             ],
             "p470 3647": [
               0.125,
-              2.05e-20
+              0.000296
             ],
             "p489 32524": [
               0.125,
@@ -600,7 +630,7 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.2
       },
       {
         "result": "partly",
@@ -622,7 +652,7 @@
             "tilt": 0.1,
             "tiltAt": 1,
             "unsettled": 0,
-            "carried": 30.08
+            "carried": 30.09
           },
           "back": [
             [
@@ -632,7 +662,7 @@
               ]
             ]
           ],
-          "seconds": 12.6
+          "seconds": 7.5
         }
       },
       {
@@ -647,7 +677,7 @@
           {
             "p114 6538b": [
               1,
-              5.68e-14
+              2.38e-13
             ],
             "p296 40490": [
               0.373,
@@ -659,11 +689,11 @@
             ],
             "p4008 56145": [
               0,
-              7.28e-16
+              3.48e-16
             ],
             "p212 48168": [
               0,
-              1.91e-42
+              9.18e-41
             ]
           }
         ],
@@ -707,7 +737,7 @@
             0
           ]
         ],
-        "seconds": 1.5
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -731,7 +761,7 @@
               ],
               "p370 40490": [
                 0,
-                1.18e-64
+                2.84e-63
               ]
             }
           ],
@@ -778,7 +808,7 @@
               0
             ]
           ],
-          "seconds": 1.8
+          "seconds": 0.6
         }
       },
       {
@@ -786,7 +816,7 @@
         "turned": [
           [
             0.08,
-            -0.2
+            -0.22
           ]
         ],
         "rates": [
@@ -849,11 +879,11 @@
             -1,
             77,
             233,
-            0.2,
-            0.2
+            0.22,
+            0.22
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -1023,20 +1053,20 @@
           [],
           []
         ],
-        "seconds": 14.8
+        "seconds": 8.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 853,
+    "peak": 886,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "83a649d36e5a6dadc2a91f929365eacb08a929c6e379d5a4d13281596ced3f9f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "bf86c507759fc150ea921b7c1376666d4dfa972cd02170cbe45ebf0219266337",
+      "holds": "59d8c0c3fdf129f0d2f33f2a486771bd35615f94b79a2fc195c44f6d4042c6fb",
       "plan": "one",
-      "readings": "3903b7a87244f909ae3844ba23e27022f1d9e62ec7a53a403f4933aa96304e2a"
+      "readings": "557b977f51ef14c301e240fcf0767b2489cab3a9a0eec92080744e036ec0a6a7"
     }
   }
 }

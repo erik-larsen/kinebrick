@@ -199,8 +199,14 @@
           "multi-axle-steering"
         ],
         "source": "book: pages 334-335 (G, H, I); pages 91-92 (the three positions); step 88 (page 58); inferred: which part is the knob",
-        "control": "p250 6628",
-        "note": "check with the steering knob: in each mode, turning the knob should turn the rear hubs p145 and p148 42054 - 23801 opposite, not at all, or alongside the front hubs p480 and p484"
+        "control": "p1345 42054 - 18575",
+        "note": "worked by the steering knob in the mode the file is drawn in: the rear hubs p145 and p148 must turn as well as the front hubs p480 and p484. In each mode, turning the knob should turn the rear hubs opposite, not at all, or alongside the front hubs; the selector is the red knob p250 6628 on its lever p244 32062",
+        "moves": [
+          "p145 42054 - 23801",
+          "p148 42054 - 23801",
+          "p480 42054 - 23801",
+          "p484 42054 - 23801"
+        ]
       },
       {
         "does": "The four wheels roll freely; there is no drive to them.",
@@ -231,10 +237,10 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 261,
+    "date": "2026-12-23",
+    "seconds": 255,
     "counts": {
       "works": 11,
       "partly": 3
@@ -252,6 +258,20 @@
       "p1974 92947",
       "p1975 92947",
       "p1976 92947"
+    ],
+    "standing": [
+      {
+        "model": "omr/42054-1 CLAAS XERION 5000 TRAC VC.mpd",
+        "ground": [
+          "p1443 42054 - 23798",
+          "p1449 42054 - 23798",
+          "p1455 42054 - 23798",
+          "p1461 42054 - 23798"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -314,7 +334,7 @@
             ]
           ]
         ],
-        "seconds": 6.8
+        "seconds": 6.2
       },
       {
         "result": "partly",
@@ -362,7 +382,7 @@
         ],
         "cause": "control-jammed",
         "onPlay": 0.13,
-        "seconds": 3
+        "seconds": 6.2
       },
       {
         "result": "works",
@@ -384,7 +404,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              1.55e-69
+              0
             ]
           }
         ],
@@ -433,7 +453,7 @@
             1.44
           ]
         ],
-        "seconds": 15.9
+        "seconds": 15.3
       },
       {
         "result": "works",
@@ -446,7 +466,7 @@
         "rates": [
           {
             "p1820 92696 against p1818 92693c01": [
-              1e-7,
+              1.04e-7,
               0.096
             ],
             "p1841 40490 against p1659 42054 - 18938": [
@@ -455,7 +475,7 @@
             ],
             "p1659 42054 - 18938 against p1660 18939": [
               0,
-              8.4e-50
+              1.34e-48
             ]
           }
         ],
@@ -483,7 +503,7 @@
             ]
           ]
         ],
-        "seconds": 108.2
+        "seconds": 111.2
       },
       {
         "result": "works",
@@ -529,7 +549,7 @@
             ]
           ]
         ],
-        "seconds": 26.7
+        "seconds": 28.2
       },
       {
         "result": "works",
@@ -571,7 +591,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -585,15 +605,15 @@
           {
             "p1943 4716": [
               1,
-              3.91e-13
+              1.52e-13
             ],
             "p1924 3648b": [
               0.0417,
-              9.99e-15
+              9.19e-14
             ],
             "p1929 32348": [
               0.0417,
-              1.43e-13
+              1.35e-13
             ],
             "p1933 32348": [
               0.0417,
@@ -625,14 +645,14 @@
             ]
           ]
         ],
-        "seconds": 4
+        "seconds": 3.1
       },
       {
         "result": "works",
         "turned": [
           [
-            0.4,
-            -0.4
+            0.42,
+            -0.42
           ]
         ],
         "rates": [
@@ -679,19 +699,19 @@
             1,
             1953,
             1959,
-            0.4,
-            0.4
+            0.43,
+            0.42
           ],
           [
             0,
             -1,
             1953,
             1959,
-            0.4,
-            0.4
+            0.43,
+            0.42
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -771,7 +791,7 @@
             "p1660 18939"
           ]
         ],
-        "seconds": 18
+        "seconds": 18.2
       },
       {
         "result": "works",
@@ -918,14 +938,14 @@
             "for": "p1776 32524"
           }
         ],
-        "seconds": 31
+        "seconds": 22.1
       },
       {
         "result": "partly",
         "turned": [
           [
             0,
-            -0.07
+            -0.09
           ]
         ],
         "still": [
@@ -1011,22 +1031,45 @@
             -1,
             302,
             1354,
-            0.07,
-            0.07
+            0.09,
+            0.09
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.2
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            1.5,
-            -1.5
+            0,
+            -0.09
           ]
         ],
+        "still": [
+          "p145 42054 - 23801",
+          "p148 42054 - 23801",
+          "p480 42054 - 23801",
+          "p484 42054 - 23801"
+        ],
         "rates": [
-          {}
+          {
+            "p145 42054 - 23801": [
+              0,
+              0
+            ],
+            "p148 42054 - 23801": [
+              0,
+              0
+            ],
+            "p480 42054 - 23801": [
+              0,
+              0
+            ],
+            "p484 42054 - 23801": [
+              0,
+              0
+            ]
+          }
         ],
         "back": [
           [
@@ -1052,7 +1095,36 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "part-fixed",
+        "detail": "p145 42054 - 23801",
+        "collisionStops": [
+          [
+            0,
+            1,
+            702,
+            1354,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            302,
+            1354,
+            0.09,
+            0.09
+          ]
+        ],
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -1170,84 +1242,77 @@
           [],
           []
         ],
-        "seconds": 32.8
+        "seconds": 27.8
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The bonnet tips only 0.05 rad in the check and by hand in the viewer, where the real one tips far up. Its front piece (22 parts) hangs on one tan pin without friction, as the booklet builds it (steps 288 to 324), and rests on the bonnet by its weight; in a drag the solver keeps that piece still in the world and the bonnet runs into it (parts 1035 and 1040 one way, 1027 and 1152 the other). Turned without the drag's holds the bonnet tips 1.055 rad. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729).",
-          "date": "2026-12-10"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.05,
-              -0.04
-            ]
-          ],
-          "rates": [
-            {}
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+        "result": "works",
+        "turned": [
+          [
+            0.09,
+            -1.05
+          ]
+        ],
+        "rates": [
+          {}
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              1035,
-              1040,
-              0.05,
-              0.05
+              0
             ],
             [
               0,
-              -1,
-              1027,
-              1152,
-              0.04,
-              0.04
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1035,
+            1040,
+            0.09,
+            0.09
           ],
-          "seconds": 1.5
-        }
+          [
+            0,
+            -1,
+            1027,
+            1152,
+            1.05,
+            1.05
+          ]
+        ],
+        "seconds": 4
       }
     ],
-    "peak": 1471,
+    "peak": 1492,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "a91a7cd71c903db9cd69b20cb25f85b4a11f027b7078931d042dc8940cddc22c",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "0506ad9f22f7c537e2dd19064bc0af33d61275ebf0096ed9d42029c282bf8548"
+      "readings": "a2aff0060d8a7130550134b7e2dca5c3afee0f3aaabb561e156ad48f4581b3e3"
     }
   }
 }

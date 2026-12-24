@@ -108,7 +108,7 @@
           "p1348 46490c02",
           "p1351 46490c02"
         ],
-        "note": "The motor is one part; its 12 tooth gear (p1710 32270) is what it turns."
+        "note": "The motor is one part; its 12 tooth gear (p1710 32270) is what it turns. Its \"not back\" is accepted (orchestrator, 2026-12-22): the front wheels roll while they are steered, and what differs between them turns the front propeller shaft (p750), whose gears are free, so it is left 1.83 degrees round about its own line. The hubs and the rack come home; no part is out of place."
       },
       {
         "does": "Each axle is held under the chassis on swinging suspension arms and sways and rises over rough ground, between two shock absorbers.",
@@ -146,8 +146,7 @@
           "p1215 4254 against p1216 4255",
           "p1218 4254 against p1219 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are a suspension arm of each axle, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       },
       {
         "does": "The steering wheel in the cab is for show: it sits fixed on a red axle 2 in a black connector, which is fitted into the cab on a pin (step 352). It is not connected to the steering, and it does not spin on its own axle.",
@@ -169,15 +168,16 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 161,
+    "date": "2026-12-23",
+    "seconds": 130,
     "counts": {
       "works": 7,
-      "not back": 1,
+      "not back": 2,
+      "moved whole": 1,
       "torn": 1,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p21 23816c02",
@@ -223,6 +223,20 @@
       "p2979 4032a",
       "p2980 15535"
     ],
+    "standing": [
+      {
+        "model": "omr/42129-1 4x4 Mercedes-Benz Zetros Trial Truck.mpd",
+        "ground": [
+          "p2930 42129 - 69912",
+          "p2932 42129 - 69912",
+          "p2934 42129 - 69912",
+          "p2936 42129 - 69912"
+        ],
+        "tipped": [
+          0.2
+        ]
+      }
+    ],
     "functions": [
       {
         "result": "works",
@@ -240,15 +254,15 @@
           {
             "p468 6573": [
               1,
-              1.89e-13
+              2.41e-13
             ],
             "p1309 65414": [
               0.429,
-              6.72e-13
+              3.86e-13
             ],
             "p1032 65414": [
               0.429,
-              5.8e-13
+              5.08e-13
             ],
             "p2930 42129 - 69912": [
               0.0794,
@@ -262,15 +276,15 @@
           {
             "p468 6573": [
               1,
-              1.28e-13
+              2.75e-13
             ],
             "p1309 65414": [
               0.429,
-              7.22e-13
+              4.84e-13
             ],
             "p1032 65414": [
               0.429,
-              3.79e-13
+              5.13e-13
             ],
             "p2930 42129 - 69912": [
               0.0794,
@@ -350,7 +364,7 @@
             "p2932 42129 - 69912"
           ]
         ],
-        "seconds": 30.9
+        "seconds": 25.5
       },
       {
         "result": "works",
@@ -364,15 +378,15 @@
           {
             "p1309 65414": [
               2.7,
-              1.34e-12
+              1.1e-12
             ],
             "p471 4519 against p468 6573": [
               6.3,
-              2.96e-13
+              3.25e-13
             ],
             "p1032 65414": [
               2.7,
-              7.94e-13
+              7.56e-13
             ]
           }
         ],
@@ -400,7 +414,7 @@
             ]
           ]
         ],
-        "seconds": 12.6
+        "seconds": 11.3
       },
       {
         "result": "works",
@@ -422,7 +436,7 @@
             ],
             "p2934 42129 - 69912 against p1032 65414": [
               0.00447,
-              5.75e-13
+              8.14e-13
             ]
           },
           {
@@ -432,7 +446,7 @@
             ],
             "p2934 42129 - 69912 against p1032 65414": [
               1,
-              1.23e-12
+              1.2e-12
             ]
           }
         ],
@@ -488,7 +502,7 @@
             "p2934 42129 - 69912 against p1032 65414"
           ]
         ],
-        "seconds": 21.8
+        "seconds": 20.4
       },
       {
         "result": "works",
@@ -502,15 +516,15 @@
           {
             "p517 35188": [
               0.267,
-              1.3e-13
+              6.5e-14
             ],
             "p1064 35188": [
               0.267,
-              1.42e-11
+              1.45e-11
             ],
             "p513 18947 against p468 6573": [
               0,
-              3.97e-31
+              1.56e-40
             ],
             "p1030 18947 against p1032 65414": [
               0,
@@ -571,81 +585,60 @@
             0.22
           ]
         ],
-        "seconds": 66
+        "seconds": 20.1
       },
       {
         "result": "works",
         "turned": [
           [
-            0.28,
-            -0.28
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
           {
             "p1402 87761": [
-              0,
+              1.4e-7,
               15
             ],
             "p1348 46490c02": [
-              0.233,
-              11.7
+              0.24,
+              1.08e-10
             ],
             "p1351 46490c02": [
-              0.273,
-              13.6
+              0.304,
+              1.33e-10
             ]
           }
         ],
         "back": [
           [
             [
-              0.18,
-              0.11
+              0.27,
+              1.83
             ],
             [
-              0.18,
-              0.11
+              0.27,
+              1.83
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.18,
-              0.11
+              0.27,
+              1.83
             ],
             [
-              0.18,
-              0.11
+              0.27,
+              1.83
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
+        "strayed": [
+          "p750 42129 - 77590"
         ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            1345,
-            1351,
-            0.28,
-            0.28
-          ],
-          [
-            0,
-            -1,
-            1344,
-            1348,
-            0.28,
-            0.28
-          ]
-        ],
-        "seconds": 5.4
+        "seconds": 22.4
       },
       {
         "result": "works",
@@ -662,20 +655,20 @@
         "rates": [
           {
             "p1309 65414": [
-              0.0471,
+              0.0468,
               80
             ],
             "p1032 65414": [
-              0.00376,
-              0.000296
+              0.00374,
+              0.000293
             ],
             "p1379 4254 against p1380 4255": [
               0.144,
               77.7
             ],
             "p1215 4254 against p1216 4255": [
-              6.98e-7,
-              0.00028
+              4.09e-7,
+              0.000277
             ]
           },
           {
@@ -704,7 +697,7 @@
               0
             ],
             [
-              7.2,
+              7.17,
               3.92
             ]
           ],
@@ -726,7 +719,7 @@
               0
             ],
             [
-              7.2,
+              7.17,
               3.92
             ]
           ],
@@ -783,11 +776,86 @@
           ]
         ],
         "onPlay": 0.32,
-        "seconds": 16
+        "seconds": 17
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "springs": {
+          "p1379 4254 against p1380 4255": 0,
+          "p1382 4254 against p1383 4255": 0,
+          "p1215 4254 against p1216 4255": 0,
+          "p1218 4254 against p1219 4255": 0
+        },
+        "settled": 0,
+        "back": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "no motion"
+          ],
+          [
+            "no motion"
+          ]
+        ],
+        "onPlayLoop": [
+          {
+            "shock": "p1379 4254 against p1380 4255",
+            "opening": 0.14,
+            "joint": "p1379 4254 and p1380 4255"
+          },
+          {
+            "shock": "p1382 4254 against p1383 4255",
+            "opening": 0.14,
+            "joint": "p1379 4254 and p1380 4255"
+          },
+          {
+            "shock": "p1215 4254 against p1216 4255",
+            "opening": 0.2,
+            "joint": "p1215 4254 and p1216 4255"
+          },
+          {
+            "shock": "p1218 4254 against p1219 4255",
+            "opening": 0.2,
+            "joint": "p1215 4254 and p1216 4255"
+          }
+        ],
+        "why": [
+          "p1379 4254 against p1380 4255 moves only on play: a step on play leaves its loop open 0.14 LDU, at the joint of p1379 4254 and p1380 4255",
+          "p1382 4254 against p1383 4255 moves only on play: a step on play leaves its loop open 0.14 LDU, at the joint of p1379 4254 and p1380 4255",
+          "p1215 4254 against p1216 4255 moves only on play: a step on play leaves its loop open 0.2 LDU, at the joint of p1215 4254 and p1216 4255",
+          "p1218 4254 against p1219 4255 moves only on play: a step on play leaves its loop open 0.2 LDU, at the joint of p1215 4254 and p1216 4255"
+        ],
+        "cause": "shock-on-play",
+        "detail": "p1379 4254 against p1380 4255",
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -853,16 +921,16 @@
             0.15
           ]
         ],
-        "seconds": 4.2
+        "seconds": 4
       }
     ],
-    "peak": 1477,
+    "peak": 1530,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ee581dbdea6cc4f7b9747bce5c61efdaeee176673951dd5724ba7080288aabba"
+      "readings": "d16e4e1f37f944c2d8326aa11d7134c8a17d107d6d7e303c7e743b166a6b4556"
     }
   }
 }

@@ -4,7 +4,7 @@ More than one axle steers: the rear wheels steer too, or two front axles steer t
 
 First appears in 1990, in [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1): The handwheel on the roof steers the front and rear wheels together, the middle pair staying straight: its shaft's 24 tooth gear drives a crown gear on a shaft along the chassis, whose two 8 tooth gears slide the front and rear steering racks the same way; as the front tie rods sit behind their pivots and the rear ones in front of theirs, the front and rear wheels turn opposite ways for a tight turn.
 
-Used in 12 of the 186 surveyed sets, by 14 functions. Kinebrick: 11 works, 3 partly.
+Used in 12 of the 186 surveyed sets, by 14 functions. Kinebrick: 10 works, 4 partly.
 
 ## By decade
 
@@ -50,7 +50,7 @@ Each detail by the set it first appears in.
 **2016, [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1)**
 
 - The knob at the top of the cab's back steers the tractor: a pair of bevel gears turns a shaft down through the middle of the cab's turntable, so it steers wherever the cab faces, and its 8 tooth gear turns a 24 tooth gear that works the steering linkages to the front and rear wheels. (partly)
-- The red knob at the back, between the rear mudguards, picks one of three steering modes: four wheel steering (the rear wheels turn opposite to the front), front axle steering (the rear wheels stay straight), and crab steering (the rear wheels turn the same way as the front). (works)
+- The red knob at the back, between the rear mudguards, picks one of three steering modes: four wheel steering (the rear wheels turn opposite to the front), front axle steering (the rear wheels stay straight), and crab steering (the rear wheels turn the same way as the front). (partly)
 
 **2017, [42061 Telehandler](https://erik-larsen.github.io/kinebrick/?model=42061-1%20Telehandler)**
 

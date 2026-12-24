@@ -1,49 +1,105 @@
 {
   "set": "8209-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T09:36:46.599Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T16:59:19.242Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8209-1 Future F1.mpd",
       "verdict": "plays",
-      "freezeMs": 48,
-      "load": 3.2,
+      "freezeMs": 38,
+      "load": 15.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
-        "steps": 522,
+        "pressMs": 6,
+        "steps": 509,
         "frames": 321,
-        "seconds": 5.4,
-        "calib": 1,
-        "load": 3.4,
+        "seconds": 5.3,
+        "calib": 1.06,
+        "load": 15.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 45,
+          "controlMoved": 46.2,
           "moves": [
             [
               46,
-              30.6
+              31
             ],
             [
               45,
-              30.6
+              31
             ],
             [
               25,
-              64.6
+              65.6
             ],
             [
               11,
-              18.1
+              18.5
+            ]
+          ],
+          "stays": [
+            [
+              47,
+              0
+            ],
+            [
+              48,
+              0
+            ],
+            [
+              22,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 38,
+          "load": 15.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 509,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 1.06,
+            "load": 15.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 39.1,
+          "moves": [
+            [
+              46,
+              26.2
+            ],
+            [
+              45,
+              29.9
+            ],
+            [
+              25,
+              62.9
+            ],
+            [
+              11,
+              17.6
             ]
           ],
           "stays": [
@@ -65,76 +121,20 @@
           "alone": true,
           "notes": [],
           "freezeMs": 29,
-          "load": 3.2,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 16,
-            "steps": 522,
-            "frames": 321,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 3.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 46.2,
-          "moves": [
-            [
-              46,
-              31
-            ],
-            [
-              45,
-              31
-            ],
-            [
-              25,
-              65.3
-            ],
-            [
-              11,
-              18.4
-            ]
-          ],
-          "stays": [
-            [
-              47,
-              0
-            ],
-            [
-              48,
-              0
-            ],
-            [
-              22,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 48,
-          "load": 3.2,
+          "load": 15,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 1,
-            "steps": 526,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 3.2,
+            "steps": 515,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1.06,
+            "load": 15,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -144,99 +144,144 @@
       "function": 3,
       "model": "omr/8209-1 Future F1.mpd",
       "verdict": "plays",
-      "freezeMs": 56,
-      "load": 3.1,
+      "freezeMs": 41,
+      "load": 14.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 5,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.2,
-        "calib": 1,
-        "load": 3.1,
+        "pressMs": 4,
+        "steps": 318,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 1.06,
+        "load": 14.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 23,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 174.5,
+          "controlMoved": 164.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 56,
-          "load": 3.1,
+          "controls": {
+            "played": [
+              {
+                "part": 46,
+                "moved": 164.5,
+                "shows": [
+                  [
+                    46,
+                    164.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 32,
+          "load": 14.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 3.1,
+            "pressMs": 4,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 1.06,
+            "load": 14.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 172.5,
+          "controlMoved": 164.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 39,
-          "load": 2.8,
+          "controls": {
+            "played": [
+              {
+                "part": 46,
+                "moved": 164.9,
+                "shows": [
+                  [
+                    46,
+                    164.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 41,
+          "load": 14.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 313,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 2.8,
+            "pressMs": 18,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.06,
+            "load": 14.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 165,
+          "controlMoved": 163.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 31,
-          "load": 2.6,
+          "controls": {
+            "played": [
+              {
+                "part": 46,
+                "moved": 163.2,
+                "shows": [
+                  [
+                    46,
+                    163.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 29,
+          "load": 14.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 313,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 2.7,
+            "pressMs": 3,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 1.06,
+            "load": 14.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }

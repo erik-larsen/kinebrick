@@ -5,7 +5,7 @@
 
 import type { Vector3 } from 'three';
 import { Kinematics } from '../kinematics.ts';
-import { combine, nullSpace } from '../linalg.ts';
+import { mixes, nullSpace } from '../linalg.ts';
 import { pinOf } from './pins.ts';
 import { type Mechanism, motorOutput } from '../mechanism.ts';
 
@@ -27,8 +27,10 @@ const LINE_NEAR = 0.5;
 // without: a motion that moves the part and turns them, and no other friction pin. A motor named
 // as the part is taken by its output, as the check works it. Pins are parts, as fixPins knows
 // them (a connection's male part); none if no motion moves the part even with every pin free.
-export function pinsToFree(allFree: Mechanism, part: number): number[] {
+// The parts `heldStill` stand still meanwhile, so no motion that moves them counts.
+export function pinsToFree(allFree: Mechanism, part: number, heldStill: number[] = []): number[] {
   const kin = new Kinematics(allFree);
+  kin.frozen = new Set(heldStill.map((p) => allFree.bodyOf[p]));
   const body = bodyToMove(allFree, part);
   const link = kin.parentLink(body);
   if (!freeWithEveryPin(allFree, part) || !link) return [];
@@ -142,7 +144,7 @@ function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (
   // if the part still moves.
   for (const group of groups) {
     const rows = group.flatMap((pin) => pins.get(pin)!.flatMap(([a, b]) => [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * a + k] - m[6 * b + k]))));
-    const held = nullSpace(rows, motions.length).map((amounts) => scaled(combine(motions, amounts)));
+    const held = mixes(motions, nullSpace(rows, motions.length)).map(scaled);
     if (held.some(movesPart)) motions = held;
   }
   return turning.filter((p) => motions.some((m) => movesPart(m) && turns(m, p))).sort((x, y) => x - y);

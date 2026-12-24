@@ -145,8 +145,7 @@
           "p1200 4254 against p1201 4255",
           "p1278 4254 against p1279 4255"
         ],
-        "springBack": true,
-        "skip": "a spring: waits for the check's rule for springs (decision 755, stage 1). The controls are the two arms that carry the tracks' front idlers, the sprung parts a hand pushes, each worked alone; each shock absorber named in moves must go half its travel and come back by its spring alone"
+        "springBack": true
       }
     ],
     "questions": [
@@ -156,13 +155,13 @@
     ]
   },
   "generated": {
-    "commit": "14c7db8aa",
+    "commit": "61846919c",
     "freeParts": "wheels",
-    "date": "2026-12-21",
-    "seconds": 33,
+    "date": "2026-12-23",
+    "seconds": 21,
     "counts": {
       "works": 7,
-      "skipped": 1
+      "partly": 1
     },
     "loose": [
       "p105 30395",
@@ -190,6 +189,24 @@
       "p1399 6143",
       "p1400 6143",
       "p1401 3708"
+    ],
+    "standing": [
+      {
+        "model": "omr/42094-1 Tracked Loader.mpd",
+        "ground": [
+          "p1310 57518",
+          "p1310 57518",
+          "p1310 57518",
+          "p1310 57518",
+          "p1345 57518",
+          "p1345 57518",
+          "p1345 57518",
+          "p1345 57518"
+        ],
+        "tipped": [
+          0
+        ]
+      }
     ],
     "functions": [
       {
@@ -228,15 +245,15 @@
             ],
             "p80 32270": [
               0,
-              2.73e-41
+              2.16e-41
             ],
             "p42 18938": [
               0,
-              9.07e-41
+              9.18e-41
             ],
             "p104 32012": [
               0,
-              7.25e-54
+              1.24e-53
             ]
           }
         ],
@@ -249,11 +266,11 @@
           [
             [
               0.03,
-              0.01
+              0
             ],
             [
               0.03,
-              0.01
+              0
             ]
           ]
         ],
@@ -261,15 +278,15 @@
           [
             [
               0.03,
-              0.01
+              0
             ],
             [
               0.03,
-              0.01
+              0
             ]
           ]
         ],
-        "seconds": 6.5
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -287,7 +304,7 @@
             ],
             "p42 18938": [
               0.2,
-              0
+              9.47e-15
             ],
             "p926 26603": [
               0.2,
@@ -327,7 +344,7 @@
             ]
           ]
         ],
-        "seconds": 3.3
+        "seconds": 1.9
       },
       {
         "result": "works",
@@ -341,19 +358,19 @@
           {
             "p104 32012": [
               1,
-              7.58e-14
+              9.47e-14
             ],
             "p113 32073": [
               1,
-              1.89e-14
+              7.58e-14
             ],
             "p79 32270": [
               0,
-              1.38e-62
+              0
             ],
             "p80 32270": [
               0,
-              8.12e-63
+              0
             ]
           }
         ],
@@ -387,14 +404,14 @@
             ]
           ]
         ],
-        "seconds": 4.2
+        "seconds": 2.5
       },
       {
         "result": "works",
         "turned": [
           [
-            0.5,
-            -0.5
+            0.51,
+            -0.51
           ]
         ],
         "rates": [
@@ -445,19 +462,19 @@
             1,
             144,
             149,
-            0.5,
-            0.5
+            0.51,
+            0.51
           ],
           [
             0,
             -1,
             145,
             149,
-            0.5,
-            0.5
+            0.51,
+            0.51
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -529,7 +546,7 @@
             "for": "p1064 32270"
           }
         ],
-        "seconds": 6.8
+        "seconds": 5.5
       },
       {
         "result": "works",
@@ -653,7 +670,7 @@
             0.05
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -719,20 +736,68 @@
           [],
           []
         ],
-        "seconds": 6.7
+        "seconds": 3.9
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "partly",
+        "pushed": [
+          true,
+          true
+        ],
+        "turned": [
+          [
+            8,
+            0
+          ],
+          [
+            8,
+            0
+          ]
+        ],
+        "springs": {
+          "p1200 4254 against p1201 4255": 0.29,
+          "p1278 4254 against p1279 4255": 0.29
+        },
+        "settled": 29,
+        "back": [
+          [
+            [
+              0.05,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.05,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit"
+          ],
+          [
+            "limit"
+          ]
+        ],
+        "why": [
+          "p1200 4254 against p1201 4255, p1278 4254 against p1279 4255 went less than half its travel from rest, short of its end"
+        ],
+        "cause": "stopped-early",
+        "detail": "p1200 4254 against p1201 4255",
+        "seconds": 0.8
       }
     ],
-    "peak": 1240,
+    "peak": 1201,
     "replay": {
-      "code": "b59d35b9566f6e7db587f034126ee4c288b074da3bc3a76a6558939c5c3659a1",
+      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6020ff72a6a26005a0b4c0176e3631343fb996fafe38723a67346e1226f56042"
+      "readings": "ef1495aa1eb1c1f18c8376bd5eaec0de283282d2c280c5064fc9951619db5fa5"
     }
   }
 }

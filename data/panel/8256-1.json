@@ -1,41 +1,169 @@
 {
   "set": "8256-1",
-  "commit": "a26bbaf7f",
-  "date": "2026-12-22T09:39:57.128Z",
-  "mode": "rpm=60, option=paneltest, sampled every 370 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "5e3287dda",
+  "date": "2026-12-23T17:02:49.855Z",
+  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
+    {
+      "function": 1,
+      "model": "omr/8256-1 Super Kart.mpd",
+      "verdict": "plays",
+      "freezeMs": 89,
+      "load": 13.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 508,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 1.04,
+        "load": 13.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": true
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 32.3,
+          "moves": [
+            [
+              83,
+              21.8
+            ],
+            [
+              84,
+              21.8
+            ],
+            [
+              89,
+              15.1
+            ],
+            [
+              135,
+              27.7
+            ],
+            [
+              137,
+              27.7
+            ]
+          ],
+          "stays": [
+            [
+              5,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 89,
+          "load": 13.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 508,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 13.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 62.6,
+          "moves": [
+            [
+              83,
+              31.3
+            ],
+            [
+              84,
+              31.3
+            ],
+            [
+              89,
+              21.6
+            ],
+            [
+              135,
+              39.7
+            ],
+            [
+              137,
+              39.7
+            ]
+          ],
+          "stays": [
+            [
+              5,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 43,
+          "load": 13.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "steps": 503,
+            "frames": 321,
+            "seconds": 5.3,
+            "calib": 1.04,
+            "load": 13.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": true
+          },
+          "reason": null
+        }
+      ]
+    },
     {
       "function": 2,
       "model": "omr/8256-1 Super Kart.mpd",
       "verdict": "plays",
-      "freezeMs": 63,
-      "load": 2.7,
+      "freezeMs": 48,
+      "load": 13,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 19,
-        "pressMs": 11,
-        "steps": 318,
-        "frames": 318,
-        "seconds": 5.3,
-        "calib": 0.99,
-        "load": 2.5,
+        "longestMs": 17,
+        "pressMs": 2,
+        "steps": 325,
+        "frames": 325,
+        "seconds": 5.4,
+        "calib": 1.04,
+        "load": 13,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 174.3,
+          "controlMoved": 165.9,
           "moves": [
             [
               16,
-              179.2
+              165.9
             ],
             [
               12,
-              179.2
+              165.9
             ],
             [
               14,
@@ -56,34 +184,61 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 63,
-          "load": 2.7,
+          "controls": {
+            "played": [
+              {
+                "part": 131,
+                "moved": 165.9,
+                "shows": [
+                  [
+                    16,
+                    165.9
+                  ],
+                  [
+                    12,
+                    165.9
+                  ],
+                  [
+                    14,
+                    22.7
+                  ],
+                  [
+                    15,
+                    17.6
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 48,
+          "load": 13,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 18,
-            "steps": 318,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.6,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 2,
+            "steps": 325,
+            "frames": 325,
+            "seconds": 5.4,
+            "calib": 1.04,
+            "load": 13,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 180,
+          "controlMoved": 166.1,
           "moves": [
             [
               16,
-              180
+              166.1
             ],
             [
               12,
-              180
+              166.1
             ],
             [
               14,
@@ -91,7 +246,7 @@
             ],
             [
               15,
-              17.5
+              17.6
             ]
           ],
           "stays": [
@@ -104,21 +259,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 61,
-          "load": 2.5,
+          "controls": {
+            "played": [
+              {
+                "part": 131,
+                "moved": 166.1,
+                "shows": [
+                  [
+                    16,
+                    167.6
+                  ],
+                  [
+                    12,
+                    167.6
+                  ],
+                  [
+                    14,
+                    22.7
+                  ],
+                  [
+                    15,
+                    17.6
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 39,
+          "load": 12.4,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 19,
-            "pressMs": 11,
-            "steps": 318,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.5,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 328,
+            "frames": 328,
+            "seconds": 5.5,
+            "calib": 1.04,
+            "load": 12.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }
@@ -128,73 +310,103 @@
       "function": 3,
       "model": "omr/8256-1 Super Kart.mpd",
       "verdict": "plays",
-      "freezeMs": 61,
-      "load": 2.5,
+      "freezeMs": 36,
+      "load": 11.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 0.99,
-        "load": 2.5,
+        "pressMs": 16,
+        "steps": 321,
+        "frames": 321,
+        "seconds": 5.4,
+        "calib": 1.04,
+        "load": 12,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": true
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 172.8,
+          "controlMoved": 163,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 61,
-          "load": 2.5,
+          "controls": {
+            "played": [
+              {
+                "part": 131,
+                "moved": 166,
+                "shows": [
+                  [
+                    131,
+                    166
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 36,
+          "load": 11.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.5,
+            "pressMs": 16,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 1.04,
+            "load": 12,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         },
         {
-          "controlMoved": 174.7,
+          "controlMoved": 164.3,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 56,
-          "load": 2.7,
+          "controls": {
+            "played": [
+              {
+                "part": 131,
+                "moved": 164.3,
+                "shows": [
+                  [
+                    131,
+                    164.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 34,
+          "load": 11.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 315,
-            "frames": 315,
+            "pressMs": 6,
+            "steps": 319,
+            "frames": 319,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 2.6,
+            "calib": 1.04,
+            "load": 11.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": true
           },
           "reason": null
         }

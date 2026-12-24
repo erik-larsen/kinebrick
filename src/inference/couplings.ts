@@ -13,6 +13,11 @@ import { BALL_LINE, rigidGroups, type WorldCylinder } from './shared.ts';
 // other end). Where both turn in bearings of their own, on axes through the ball (a drive shaft
 // joined at an angle to another, as an official bucket wheel excavator's are), the joint would
 // tie them a second way, which shafts built a hair out of line can't keep: they locked.
+// But one ball stays for a part such a shaft turns in, where that part hangs on a single hinge and
+// has nothing else but the shafts: it is then the balls that keep it from swinging. That excavator's
+// three upright shafts turn, at the top, in one row of connectors on the axle at the boom's pivot;
+// with every ball gone, its motor swung that row round and turned neither the slewing ring nor
+// the tracks. One ball holds it; a second would lock it again.
 export function dropBallsInBearings(joints: Joint[], joined: { partA: number; partB: number; center: Vector3 }[], roles: string[], bodyOf: number[]) {
   const turnsThrough = (body: number, center: Vector3) =>
     joints.some((j) => {
@@ -21,12 +26,24 @@ export function dropBallsInBearings(joints: Joint[], joined: { partA: number; pa
       const rel = new Vector3().subVectors(center, j.from);
       return rel.addScaledVector(dir, -rel.dot(dir)).length() < BALL_LINE;
     });
+  const shafts = new Set(joined.flatMap(({ partA, partB }) => [bodyOf[partA], bodyOf[partB]]));
+  const otherEnd = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
+  const jointsOf = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
+  const hangsOnOneHinge = (body: number) => {
+    const own = jointsOf(body).filter((j) => !shafts.has(otherEnd(j, body)));
+    return own.length === 1 && own[0].kind === 'revolute';
+  };
+  const held = new Set<number>(); // the parts so hung that a ball kept holds already
   for (const { partA, partB, center } of joined) {
     if (roles[partA] !== 'nudged ball') continue;
     const [a, b] = [bodyOf[partA], bodyOf[partB]];
     if (!turnsThrough(a, center) || !turnsThrough(b, center)) continue;
     const k = joints.findIndex((j) => j.kind === 'ball' && [j.bodyA, j.bodyB].includes(a) && [j.bodyA, j.bodyB].includes(b) && j.from.distanceTo(center) < BALL_LINE);
-    if (k >= 0) joints.splice(k, 1);
+    if (k < 0) continue;
+    const housings = [a, b].flatMap((shaft) => jointsOf(shaft).filter((j) => j.kind === 'revolute').map((j) => otherEnd(j, shaft)));
+    const hung = housings.filter((h) => !shafts.has(h) && !held.has(h) && hangsOnOneHinge(h));
+    if (hung.length) for (const h of hung) held.add(h);
+    else joints.splice(k, 1);
   }
 }
 
@@ -267,4 +284,55 @@ export function lockedJoints(count: number, connections: Connection[], joined: {
     locked.push(j);
   }
   return locked;
+}
+
+// A Flex-System cable (the thin cable in a hose that works a crank or a flap from afar) ends in
+// two caps, each in a connector: a 2900 with a pin hole, or a 2901 with a ball's socket. The caps
+// and the connectors are parts; the cable between them is only drawn, so nothing held its two ends
+// together. A real cable in its hose keeps its length: it pushes as well as pulls, so, unlike a
+// rope, which only pulls, there is no slack side to this rule. A cable that runs straight between
+// its connectors is a rod with a ball at each end: the connectors are fixed to each other, and
+// each turns on what it holds as a ball at its middle, not as a hinge, for the cable bends a
+// little where a hinge would not (with hinges the 8836's two wing cranks tear by 0.6 LDU).
+//
+// Straight: the cable leaves both connectors within STRAIGHT_CABLE of the line from one to the
+// other. In the four sets with such connectors (the 8074, 8828, 8836 and 8856) seventeen cables
+// leave at 0 to 8 degrees; the eighteenth, the 8856's round its corner, at 36 and 42. That one
+// passes a push round a bend, which a rod does not do, and it is left as it was.
+//
+// A cable's two caps are two one after the other from the same submodel: LDCad's path, or the
+// parts it wrote out for programs that do not know paths (the 8836).
+const CABLE_CAP = '342.dat';
+const CABLE_CONNECTORS = new Set(['2900.dat', '2901.dat']);
+const CAP_IN_CONNECTOR = 12; // LDU between the middles of a cap and the connector it sits in: 9.5 or 10 in all four sets
+const STRAIGHT_CABLE = 20; // degrees
+
+export function flexCables(parts: PlacedPart[], connections: Connection[]): Connection[] {
+  const plain = (i: number) => parts[i].name.replace(/^.* - /, '');
+  const from = (i: number) => (parts[i].within ?? []).join('|');
+  const middle = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  const connectors = parts.flatMap((p, i) => (CABLE_CONNECTORS.has(plain(i)) && !p.removed ? [i] : []));
+  // The connector a cap sits in, or -1. (Its fit there is a loose one, made only later: see looseFits.)
+  const connectorOf = (cap: number) => connectors.find((i) => middle(i).distanceTo(middle(cap)) < CAP_IN_CONNECTOR) ?? -1;
+  const caps = parts.flatMap((p, i) => (plain(i) === CABLE_CAP && !p.removed ? [i] : []));
+  const rods: Connection[] = [];
+  for (let k = 0; k + 1 < caps.length; k++) {
+    if (from(caps[k]) !== from(caps[k + 1])) continue;
+    const [a, b] = [connectorOf(caps[k]), connectorOf(caps[k + 1])];
+    k++; // these two caps are one cable's, whatever comes of it
+    if (a < 0 || b < 0) continue;
+    // A connector's x axis points along its cable.
+    const line = middle(b).sub(middle(a));
+    const leaves = (i: number, to: Vector3) => (new Vector3().setFromMatrixColumn(parts[i].matrix, 0).angleTo(to) * 180) / Math.PI;
+    if (leaves(a, line) > STRAIGHT_CABLE || leaves(b, line.clone().negate()) > STRAIGHT_CABLE) continue;
+    rods.push({ male: a, female: b, kind: 'rigid', from: middle(a), to: middle(b) });
+    for (const c of connections) {
+      const end = [a, b].find((i) => i === c.male || i === c.female);
+      if (c.kind !== 'revolute' || end === undefined) continue;
+      c.kind = 'ball';
+      c.from = middle(end);
+      c.to = middle(end);
+    }
+  }
+  return rods;
 }
