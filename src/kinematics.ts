@@ -2865,6 +2865,7 @@ export class Kinematics {
         for (const b of steering) this.drag.held.add(b);
         if (!stillPossible()) for (const b of steering) this.drag.held.delete(b);
       }
+      if (wormLocked && !stillPossible()) this.holdTrainsEnds(worms, joint);
       return wormLocked;
     }
     // A drag that turns its joint without the car moving on its suspension keeps to that: a hold
@@ -4175,6 +4176,38 @@ export class Kinematics {
     }
     for (const screw of this.mech.screws ?? []) if (!this.gearedTo(screw.input, true).has(grabbed)) worms.push(screw.input);
     return worms;
+  }
+
+  // Where a drag has no exact motion with these worms (see wormsAgainst) held against what they turn in,
+  // holds the far end of the gears that drive each instead, if the loops then open clearly less (see playMotion).
+  // A worm that locks isn't turned by its gear, but it is by its own drive: where its mount swings round
+  // the gear that drives it, that gear stands still and the worm turns in its mount. The 42100's bucket
+  // actuators hang on the boom, each driven by a bevel gear on the axis its housing swings on, and swing
+  // as the stick goes: their inputs held in their housings, the two bevels had to turn opposite ways,
+  // which the gears between them don't let them, and the stick's own screws gave way instead, 0.40 LDU
+  // for each radian of its motor. With the bevels' drive held, the bucket's rods are 0.003 LDU off.
+  // (Not simply let go: the stick then goes exactly, and the bucket's drive spins 5.5 radians for one.)
+  private holdTrainsEnds(worms: number[], joint: number) {
+    const asWorms = this.drag.held;
+    const inputs = new Set(worms);
+    const held = new Set(asWorms);
+    for (const worm of worms) {
+      const train = [...this.gearedTo(worm, true)]; // the nearest first
+      const mount = this.parentLink(worm)?.parent;
+      const elsewhere = train.filter((b) => !inputs.has(b) && this.parentJoint[b] >= 0 && this.parentLink(b)!.parent !== mount);
+      if (!elsewhere.length) continue;
+      held.delete(worm);
+      if (!elsewhere.some((b) => held.has(b))) held.add(elsewhere[elsewhere.length - 1]);
+    }
+    if (worms.every((worm) => held.has(worm))) return;
+    const opened = (): number => {
+      const { rate, size } = this.measures(joint, this.treeBasis());
+      return this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]) ? this.playOpened : Infinity;
+    };
+    const before = opened();
+    this.drag.held = held;
+    const after = opened();
+    if (!(after < 0.9 * before)) this.drag.held = asWorms; // a tie keeps the worms held
   }
 
   // What a drag of `grabbed` would drive from the wrong end, if anything (see wormsAgainst): a worm
