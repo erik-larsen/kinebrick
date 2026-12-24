@@ -2397,12 +2397,20 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const against = mech.bodyOf[ring];
         return Math.max(0, ...catches.filter((c) => c.rotary && c.ring.part === ring).map((c) => angle(relative(c.part, against, startPoses), relative(c.part, against, kin.poses)) / turned));
       };
-      // What hangs on a string: its hook, and the pulley in the hook that the string goes round.
-      const onAString = new Set((mech.strings ?? []).flatMap((s) => (s.hook ? [s.hook.body, s.pulleys[s.hook.pulley]?.body ?? s.hook.body] : [])));
-      // And what hangs on the hook in turn: the 8285's string is tied to a pin its hook hangs on.
+      // What hangs on a string: its hook, and everything joined to it (the pulley in the hook that the string
+      // goes round; the 8285's hook, on a pin the string is tied to; the 8258's, on an eye the string is tied
+      // to, which in turn is joined to the hook). So all that has the hook's own first body, going up from
+      // joint to joint, where that is a free one: neither the frame nor what the string's drum is on.
+      const rootOf = (body: number): number => {
+        const link = kin.parentLink(body);
+        return link && link.parent >= 0 ? rootOf(link.parent) : body;
+      };
+      const hungRoots = new Set((mech.strings ?? []).flatMap((s) => (s.hook && !kin.frames.includes(rootOf(s.hook.body)) && !(s.drum && rootOf(s.drum.body) === rootOf(s.hook.body)) ? [rootOf(s.hook.body)] : [])));
+      // A hook joined to the model as well: itself, its pulley, and what hangs on them.
+      const hooks = new Set((mech.strings ?? []).flatMap((s) => (s.hook ? [s.hook.body, s.pulleys[s.hook.pulley]?.body ?? s.hook.body] : [])));
       const hangsOnAString = (body: number): boolean => {
-        const link = onAString.has(body) ? null : kin.parentLink(body);
-        return onAString.has(body) || (!!link && hangsOnAString(link.parent));
+        const link = hooks.has(body) ? null : kin.parentLink(body);
+        return hooks.has(body) || hungRoots.has(rootOf(body)) || (!!link && hangsOnAString(link.parent));
       };
       // How far a part has gone up from the start, in LDU, seen from the model's frame (LDraw's y is down).
       const riseOf = (part: number) => {
