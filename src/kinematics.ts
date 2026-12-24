@@ -218,6 +218,8 @@ const STEERING_HOME = 2e-3; // radians: steering this near where it stood is hom
 // came to rest up to 1.3 LDU out, one wheel locked. What is so chosen counts only where the loops close as
 // a drag's do.
 const LOCKED_CUTS = [1e-5, 1e-4];
+// How many steps running must have been exact for one that would go on play to be tried with those (see motionPastLock).
+const EXACT_BEFORE = 3;
 // Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
 // allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
 // its loops a little open, and a part free to spin then seems to turn others by a hair.
@@ -696,6 +698,7 @@ class Drag {
   steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
+  pastLock = false; // whether a turn went on with that coarser cut where it had just lost its exact motion (see motionPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
   springsFrom: number[] | null = null; // where the springs' slides stood before its first step (see playPastJump)
@@ -841,7 +844,7 @@ export class Kinematics {
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
   private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
-  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[] } | null = null; // the last step a turn took (see turnJoint), and how fast each joint went in it
+  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[]; exact: number } | null = null; // the last step a turn took (see turnJoint), how fast each joint went in it, and how many before it running were exact too
   private loopJoints: Set<number> | null = null;
   private turningRows: Int32Array | null = null; // each body's three turning rows of the tree basis, in order (see turningIn) // the joints in closed loops of joints (see inLoop), once worked out
   private pins: Set<number> | null = null; // bodies free to spin on their one axis (see findPins), once worked out
@@ -6896,7 +6899,7 @@ export class Kinematics {
     const way = Math.sign(turned);
     const on = this.trail && this.trail.joint === joint && this.trail.way === way && this.atTrailEnd(from);
     if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), onPlay: false, poses: [{ at: 0, state: from, played: 0 }] };
-    if (played > 0) this.trail!.onPlay = true;
+    if (played > 0 || this.drag.pastLock) this.trail!.onPlay = true;
     this.trail!.poses.push({ at: this.trail!.poses.at(-1)!.at + turned, state: this.snapshot(), played });
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
@@ -8029,7 +8032,9 @@ export class Kinematics {
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
       // On play only since this step, the last having been exact: doubled links may have just come to tie it (see
       // LOCKED_CUTS), and the exact motion be there with a coarser cut, going on as the last step went.
-      if (this.played && last && !last.played && last.joint === joint && last.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === last.angles[k]))
+      // Not where it was exact only as built, lost a step on: the 42115 Sián's pushrods, so turned, stood 10 LDU out
+      // after a turn there and back, and on play 0.
+      if (this.played && last && !last.played && last.exact >= EXACT_BEFORE && last.joint === joint && last.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === last.angles[k]))
         motion = this.motionPastLock(joint, (m) => !wild(m) && [...loops].every((k) => Math.abs(this.jointRate(m, k) - last.rates[k]) <= DEAD_POINT * last.ratio)) ?? motion;
       const why = deadBy(motion);
       // An exact motion that jumped once in this drag is there still a step on: play again, if it goes on.
@@ -8220,7 +8225,8 @@ export class Kinematics {
       turned += step;
       this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
-      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)) };
+      const ran = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep.exact + 1 : 1;
+      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)) };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never
@@ -8328,7 +8334,10 @@ export class Kinematics {
       this.lastSearch = null;
       this.gripped = false;
       const motion = this.jointMotion(joint, false);
-      if (motion && goesOn(motion)) return motion;
+      if (motion && goesOn(motion)) {
+        this.drag.pastLock = true;
+        return motion;
+      }
     }
     this.drag.cut = was;
     [this.played, this.stepByTiers, this.gripped, this.lastSearch] = flags;
