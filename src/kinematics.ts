@@ -5215,12 +5215,20 @@ export class Kinematics {
   // closingLoops). Held in every closing, the 42093's front wheel had every step refused, its loops
   // 0.0022 LDU apart with no column left to close them; let go in every closing, held joints crept by
   // the second order each step and the wheel came back with parts 1.5 LDU out.
+  // And where an exact step leaves them open past DEAD_POINT_GAP, though within their play, if they close
+  // with the holds let go. The rule holds what doesn't move as the drag starts, and as built the 42063 BMW's
+  // two pistons stand at dead centre: held for the drag, they stayed behind the crank as its rear wheel turned,
+  // their rods up to 1.1 LDU open, no exact motion went on from there, and with its fork turned the
+  // motorbike leaned 1 radian for each of the wheel on that play, 8 degrees in five steps, and stood up in the next.
   private closeLoops(keep: number): number {
     this.seatShafts();
     const held = this.drag.heldJoints.size > 0 && !this.closingLoops;
     const before = held ? this.snapshot() : null;
     const last = this.closeLoopsHeld(keep);
-    if (!before || !(this.options.loopPlay ? !this.withinPlay() : last > DEAD_POINT_GAP)) return last;
+    if (!before) return last;
+    const far = this.options.loopPlay ? !this.withinPlay() : last > DEAD_POINT_GAP;
+    if (!far && (this.played || last <= DEAD_POINT_GAP)) return last;
+    const heldOpen = far ? null : this.snapshot();
     this.restore(before);
     const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
     const was = rel();
@@ -5230,6 +5238,10 @@ export class Kinematics {
       closed = this.closeLoopsHeld(keep);
     } finally {
       this.closingLoops = false;
+    }
+    if (heldOpen && closed > DEAD_POINT_GAP) {
+      this.restore(heldOpen);
+      return last;
     }
     // The held joints that closing had to move block the loops, as decision 319's holds that block the
     // motion do: they give way for the rest of the drag, so that the steps' motions take them in, and
