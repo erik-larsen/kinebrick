@@ -18,7 +18,8 @@ describe('the steering bodies are kept', () => {
       for (let n = 0; n < 6; n++) kin.turnJoint(joint, way * 0.05);
       kin.letGoAfterDrag();
     }
-    expect(kin.onPlay).toBeGreaterThan(0.5);
+    // 0.375 of the 0.6: the first steps go by an exact motion (see tests/play-frame-still.test.ts).
+    expect(kin.onPlay).toBeGreaterThan(0.3);
     expect(kin.steeringParts().length).toBeGreaterThan(0);
   });
 });
