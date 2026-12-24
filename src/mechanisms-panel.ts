@@ -165,11 +165,12 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
   });
 
   // `reset`: Reset was pressed. A row asked for that still waits (its first steps, friction pins) does not
-  // start then, so it is marked no longer; it had kept its note, "Doing its first steps…", for good.
+  // start then, so it is marked no longer; it had kept its note, "Doing its first steps…", for good. And no
+  // row's note says any longer why it stopped: the 8258's boom, back up as loaded, still read "it's jammed".
   const update = (reset = false) => {
-    if (reset && asked) {
-      tell(asked, '');
+    if (reset) {
       asked = null;
+      for (const row of rows) tell(row, '');
     }
     const running = hooks.running();
     if (asked && running) {
