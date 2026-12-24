@@ -155,6 +155,13 @@ const DEAD_POINT_GAP = 1e-3;
 // terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
 // rounding (1e-16), far below a row that reaches the column (decision 393).
 const WS_SHARED = 1e-6;
+// How near a step on the working set and the same step in full are, for each radian of the step, to have gone
+// the same way (see Kinematics.sameStep): in radians, and in LDU.
+const WS_SAME = 1e-3;
+// The least a ring column turns (rad, or LDU for a root) to count (see Kinematics.ringTurned). The closing left 3e-10
+// in the 42066's universal joints at steps of 2 degrees; the slowest real rate known, 1e-6 of the control (see
+// turnedColumns), is 1.7e-8 at a step of 1 degree.
+const WS_RING = 1e-9;
 // How far a joint may be left from where a step's motion had it going, in radians, and the step
 // still be taken on or just after play (see turnJoint): closing loops that play left open turns
 // joints off their way, by up to 0.73 radians in twenty sets that go on play (the 8274's, 2026-11-20).
@@ -6146,6 +6153,7 @@ export class Kinematics {
     const aside = springs.length && motions.length ? orthonormalize(mixes(motions, nullSpace(dotsWith(tyreRows, motions), motions.length)).map((m) => without(m, kept)), 1e-6) : [];
     const suspension = aside.length ? [...aside, ...orthonormalize(sprung.map((m) => without(m, aside)), ASIDE_SLIVER)] : sprung;
     this.leastScrub = needs.least;
+    if (this.wsActive && needs.least <= this.scrub) this.wsScrub = Math.max(this.wsScrub, needs.least);
     if (needs.least > this.scrub) this.scrubNeeded = needs.least;
     // Joined again, the rolling motions are judged once more with the parked ones in. A parked
     // motion may scrub (a car steered where it stands), so a rolling one, judged with the parked
@@ -6234,7 +6242,7 @@ export class Kinematics {
   // A lone joint's set (see loneGrab) has `lone`: its far side, what the drag grabbed and its test,
   // the model as the set was made (the tyres on the ground and the slides the air holds), and
   // whether the drag's holds were chosen as today's (in compare mode, or once the set gave way).
-  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean; gap?: number; narrow?: NarrowSearch } | null = null;
+  ws: { drag: Drag; joint: number; columns: Set<number>; ring: Set<number>; turned: number; confirmed: boolean; w: Set<number>; search: Set<number> | null; lone?: { far: Set<number>; grabbed: number; stillPossible: () => boolean; model: string; holds: boolean }; kept?: boolean; scrubs?: boolean; gap?: number; narrow?: NarrowSearch } | null = null;
   // The last push step's motion, and how far apart it left the loops; null where it went on play or in
   // pieces. A push's set is made from it (see setFromPush), and has `gap`, how far apart a step on it may
   // leave them, and `narrow` (see searchNarrow).
@@ -6250,6 +6258,10 @@ export class Kinematics {
   private keptSets = new Map<number, { key: string; columns: Set<number>; ring: Set<number>; w: Set<number>; search: Set<number> | null; gap?: number; narrow?: NarrowSearch }>();
   private wsSearching = false; // in a search for a step's motion (see jointMotion), on ws.search
   private basisSearch: number[][] | null = null; // the basis of the set's search columns
+  // The most scrub that rolling was let in with, in a step on the set (see leastScrub). Over USUAL_SCRUB, a motion is let
+  // in only because no better one was found, and a set holds only the columns some drag needed: a better one
+  // may turn others (see wsLeeway).
+  private wsScrub = 0;
   private wsOpening = 0; // the most a step's closings found the loops open, in a turn on the set (compare mode)
   // A long call worked as pieces of one step each (see turnInPieces): how big a step may be, as it
   // was halved in the pieces so far, and the slides held for the turn (see turnHeld), carried from
@@ -6276,7 +6288,7 @@ export class Kinematics {
     lone: 0, // lone sets made at a grab (see loneGrab), and those given way to today's path
     hanging: 0, // of the lone sets, those of a hanging block (see hangingJoints)
     loneLeft: 0,
-    fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 } as Record<string, number>,
+    fallback: { short: 0, ring: 0, played: 0, holds: 0, scrub: 0, audit: 0 } as Record<string, number>,
     excluded: 0,
     // The rows of two bodies or more tested by their numbers as a set was made (see
     // makeWorkingSet), those that tied their whole chains, and the most a shared column reached.
@@ -7481,6 +7493,7 @@ export class Kinematics {
     const audit = usable && this.options.workingSetAudit > 0 && ws!.turned + Math.abs(angle) > this.options.workingSetAudit;
     if (usable && audit) this.wsStats.fallback.audit++;
     let compared: { turned: number; state: KinematicsState; opening: number } | null = null;
+    let leeway: KinematicsState | null = null; // where a step on the set went by more scrub than usual
     if (usable && !audit) {
       const saved = this.stepState();
       // The motion the last turn kept for its next step (see turnJointPlain) is taken as the plain
@@ -7494,6 +7507,7 @@ export class Kinematics {
     this.basisCloseSmall = null;
       this.basisSearch = null;
       this.wsOpening = 0;
+      this.wsScrub = 0;
       let turned = 0;
       try {
         turned = this.turnJointPlain(joint, angle, allowed, maxStep);
@@ -7503,7 +7517,8 @@ export class Kinematics {
     this.basisCloseSmall = null;
         this.basisSearch = null;
       }
-      const why = Math.abs(turned - angle) > 1e-12 ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, turned) ? 'ring' : null;
+      const why = Math.abs(turned - angle) > 1e-12 ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : this.ringTurned(ws!, saved.state, turned) ? 'ring' : this.wsLeeway(ws!) ? 'scrub' : null;
+      if (why === 'scrub') leeway = this.snapshot();
       if (!why && !this.options.workingSetCompare) {
         ws!.turned += Math.abs(angle);
         this.wsStats.small++;
@@ -7531,6 +7546,11 @@ export class Kinematics {
       this.wsCompared(ws!, before, compared, { joint, angle, small: compared.turned, full: turned });
       ws!.turned += Math.abs(angle);
       this.wsStats.small++;
+      return turned;
+    }
+    if (leeway && this.sameStep(leeway, turned)) {
+      ws!.scrubs = true;
+      ws!.turned += Math.abs(angle);
       return turned;
     }
     this.ws = this.makeWorkingSet(joint, before, turned, ours && !ws!.confirmed ? ws!.w : null);
@@ -7701,8 +7721,8 @@ export class Kinematics {
   // root's pose (all six, if it moved at all). EPSILON is the solver's "counts as zero": the full
   // calculation's noise is about 1e-15 of a step, and the smallest real rate in the stored records
   // about 1e-6 (the 9395's winch drives p431 at 9.5e-7 of the control).
-  private turnedColumns(before: KinematicsState, turned: number): Set<number> {
-    const bound = EPSILON * Math.abs(turned);
+  private turnedColumns(before: KinematicsState, turned: number, least = 0): Set<number> {
+    const bound = Math.max(least, EPSILON * Math.abs(turned));
     const out = new Set<number>();
     this.mech.joints.forEach((_, j) => {
       if (this.jointColumn[j] >= 0 && Math.abs(this.jointAngles[j] - before.jointAngles[j]) > bound) out.add(this.jointColumn[j]);
@@ -7931,10 +7951,32 @@ export class Kinematics {
   }
 
   // Whether a turn on the set turned a column of its ring (see turnedColumns): its neighbours may
-  // have had to move too, so it is worked again in full.
+  // have had to move too, so it is worked again in full. Not by less than WS_RING, what closing the
+  // loops leaves in a joint: steps of 1 or 2 degrees counted that as turned and made the set afresh midway.
   private ringTurned(ws: NonNullable<Kinematics['ws']>, before: KinematicsState, turned: number): boolean {
-    for (const c of this.turnedColumns(before, turned)) if (ws.ring.has(c)) return true;
+    for (const c of this.turnedColumns(before, turned, WS_RING)) if (ws.ring.has(c)) return true;
     return false;
+  }
+
+  // Whether a step on the set went by scrub beyond the usual, which the whole model has not been asked about
+  // for this set. Rolling that scrubs least is let in up to the model's own allowance where nothing scrubs
+  // less (see leastScrub), so a set without the columns of a better motion takes a worse one, and turns no
+  // ring column in doing so. The 42066's landing gear, folded, lifts its tyres off the ground by 0.052 of what
+  // they travel until it is 0.09 radian up, over LIFT, so the plane rolls on it; after that by less, and the plane stands.
+  // A set made after that and kept for the next drag had no column of the plane's, and let the lift in from
+  // the start: the plane stood still where it had moved 0.30 LDU. Asked in full once: where the
+  // whole model goes the same way, the set goes on (`scrubs`); where not, it is made afresh.
+  private wsLeeway(ws: NonNullable<Kinematics['ws']>): boolean {
+    return !ws.scrubs && !ws.lone && this.wsScrub > Math.min(this.scrub, USUAL_SCRUB);
+  }
+
+  // Whether the model, stepped in full, came to where a step on the set had it, to within
+  // WS_SAME of the step.
+  private sameStep(onSet: KinematicsState, turned: number): boolean {
+    const near = WS_SAME * Math.abs(turned);
+    const now = this.snapshot();
+    if (now.jointAngles.some((a, j) => Math.abs(a - onSet.jointAngles[j]) > near)) return false;
+    return [...now.roots].every(([root, m]) => m.elements.every((x, i) => Math.abs(x - onSet.roots.get(root)!.elements[i]) <= near));
   }
 
   // Not on the working set (decision 266, iii): tyres near what they may scrub (a car that might
@@ -8556,6 +8598,7 @@ export class Kinematics {
     if (!(this.ws && this.ws.drag === this.drag && this.ws.joint === joint)) this.takeKeptSet(joint, true);
     const ws = this.ws;
     const ours = ws !== null && ws.drag === this.drag && ws.joint === joint;
+    let leeway: KinematicsState | null = null; // as in turnJointSet
     if (ours && ws!.confirmed && !this.wsExcluded(ws!)) {
       const saved = this.stepState();
       const way = dir.clone();
@@ -8564,6 +8607,7 @@ export class Kinematics {
     this.basisCloseSmall = null;
       this.basisSearch = null;
       this.wsOpening = 0;
+      this.wsScrub = 0;
       let how: 'moved' | 'stuck' | 'blocked' = 'stuck';
       try {
         how = this.pushStepByTiersWhole(body, grab, dir, step, allowed);
@@ -8574,7 +8618,8 @@ export class Kinematics {
         this.basisSearch = null;
       }
       const turned = this.jointAngles[joint] - saved.state.jointAngles[joint];
-      const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : ws!.gap !== undefined ? (!this.pushed || this.pushed.gap > ws!.gap ? 'gap' : null) : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : null;
+      const why = how !== 'moved' ? 'short' : this.onPlay > saved.onPlay ? 'played' : !this.sameHolds(saved.drag) ? 'holds' : ws!.gap !== undefined ? (!this.pushed || this.pushed.gap > ws!.gap ? 'gap' : null) : this.ringTurned(ws!, saved.state, Math.max(Math.abs(turned), EPSILON)) ? 'ring' : this.wsLeeway(ws!) ? 'scrub' : null;
+      if (why === 'scrub') leeway = this.snapshot();
       if (!why && !this.options.workingSetCompare) {
         this.wsStats.small++;
         this.wsStats.pushSmall++;
@@ -8603,6 +8648,10 @@ export class Kinematics {
     if (lone && this.backToLone(lone, joint)) return how;
     if (how === 'moved') {
       const turned = this.jointAngles[joint] - before.jointAngles[joint];
+      if (leeway && this.sameStep(leeway, turned)) {
+        ws!.scrubs = true;
+        return how;
+      }
       this.ws = this.setFromPush(this.makeWorkingSet(joint, before, Math.max(Math.abs(turned), EPSILON), ours && !ws!.confirmed ? ws!.w : null, this.pushed && this.columnsMovedBy((this.pushed as { motion: number[] }).motion)));
       this.keepSet();
     }
