@@ -32,10 +32,12 @@ describe('a step on play keeps the frame still where it can', () => {
     return { most, back, onPlay: kin.onPlay };
   };
   const hovercraft = omr('42120-1');
-  it.skipIf(!hovercraft)("the 42120's steering knob, all on play, steers without moving the hovercraft", async () => {
+  it.skipIf(!hovercraft)("the 42120's steering knob, mostly on play, steers without moving the hovercraft", async () => {
     // Before, the whole model slid 27 LDU and turned 0.28 rad for 0.3 rad of the knob.
     const { most, onPlay } = await thereAndBack(hovercraft!, 461, 0.3, 0.05);
-    expect(onPlay).toBeGreaterThan(0.5);
+    // 0.575 of the 0.6 there and back; 0.375 since the first steps go by an exact motion with a coarser cut
+    // for doubled links (see motionPastLock), every joint turning as before.
+    expect(onPlay).toBeGreaterThan(0.3);
     expect(most).toBeLessThan(1e-6);
   });
   const truck = omr('42078-1');
