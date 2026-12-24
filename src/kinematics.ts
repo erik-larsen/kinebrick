@@ -4701,6 +4701,10 @@ export class Kinematics {
     const still = frameRows.length ? mixes(all, nullSpace(frameRows, all.length)) : all;
     const key = `${drives.map((d) => `${d.joint}:${d.way}`).join(',')}|${[...this.airHeld.keys()].join(',')}`;
     const driven = new Set(drives.map((d) => d.joint));
+    // Not the wheels a string runs over: they turn as it runs, though each only hangs on its axle. Held,
+    // the 8854's boom couldn't go up with its hook on its rope, and its crane was slewed 0.9 radians for
+    // each LDU of the cylinders instead.
+    const runs = new Set((this.mech.strings ?? []).flatMap((s) => s.pulleys.map((w) => w.joint).filter((j) => j >= 0)));
     for (const space of [still.length ? orthonormalize(still) : [], all]) {
       if (!space.length) continue;
       // Each joint's rate in each motion of the space, worked out once for the step.
@@ -4719,7 +4723,7 @@ export class Kinematics {
       const movingIn = (m: number[], skip: number[]) => {
         const rates = this.mech.joints.map((J, j) => (J.kind === 'ball' || driven.has(j) ? 0 : rate(m, j)));
         const fastest = Math.max(...rates);
-        return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) ? [j] : []));
+        return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) && !runs.has(j) ? [j] : []));
       };
       // The joints held at the last step of the same drive first, where they still let it go and
       // nothing new starts to move; else those and the joints the motion now moves, from the
