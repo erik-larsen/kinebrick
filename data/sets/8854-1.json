@@ -182,21 +182,16 @@
     ]
   },
   "generated": {
-    "commit": "6c4c29358",
+    "commit": "6eeda356b",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 8,
+    "seconds": 15,
     "counts": {
-      "works": 7,
-      "partly": 1,
+      "works": 8,
       "skipped": 2,
       "not checked": 1
     },
-    "loose": [
-      "p951 70644",
-      "p952 4185",
-      "p953 3704"
-    ],
+    "loose": [],
     "standing": [
       {
         "model": "models/8854-Power Crane.mpd",
@@ -266,7 +261,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -284,7 +279,7 @@
             ],
             "p811 3709b against p533 3709b": [
               8.43e-8,
-              1.33e-13
+              1.66e-12
             ]
           }
         ],
@@ -317,7 +312,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 2
       },
       {
         "result": "works",
@@ -339,7 +334,7 @@
             ],
             "p533 3709b": [
               0,
-              6.72e-51
+              3.56e-51
             ]
           }
         ],
@@ -367,7 +362,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -461,10 +456,10 @@
             1.12
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -475,37 +470,42 @@
             -1.5
           ]
         ],
-        "still": [
-          "p951 70644"
-        ],
         "rates": [
           {
             "p951 70644": [
-              0,
-              0
+              8.43e-8,
+              3.93
             ],
             "p811 3709b against p533 3709b": [
               0,
-              0
+              1.42e-12
             ],
             "p903 2428 against p811 3709b": [
               0,
-              0
+              5.86e-13
             ]
           },
           {
             "p951 70644": [
-              0,
-              0
+              8.43e-8,
+              3.93
             ],
             "p811 3709b against p533 3709b": [
               0,
-              0
+              1.42e-12
             ],
             "p903 2428 against p811 3709b": [
               0,
-              0
+              5.86e-13
             ]
+          }
+        ],
+        "hookUp": [
+          {
+            "p951 70644": -3.93
+          },
+          {
+            "p951 70644": -3.93
           }
         ],
         "back": [
@@ -553,16 +553,14 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p951 70644"
+          ],
+          [
+            "p951 70644"
+          ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "loose-part",
-        "detail": "p951 70644",
-        "seconds": 0.7
+        "seconds": 3.3
       },
       {
         "result": "skipped",
@@ -583,12 +581,12 @@
               2.19
             ],
             "p897 3482 against p811 3709b": [
-              0,
+              0.102,
               2.19
             ],
             "p811 3709b against p533 3709b": [
               0,
-              3.39e-55
+              2.89e-34
             ]
           }
         ],
@@ -632,7 +630,7 @@
             0.76
           ]
         ],
-        "seconds": 0.5
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -675,7 +673,7 @@
             ]
           }
         ],
-        "seconds": 0.3
+        "seconds": 0.6
       },
       {
         "result": "skipped",
@@ -797,20 +795,20 @@
           [],
           []
         ],
-        "seconds": 2.4
+        "seconds": 3.8
       },
       {
         "result": "not checked",
         "seconds": 0
       }
     ],
-    "peak": 482,
+    "peak": 873,
     "replay": {
-      "code": "be0cf3a0cc250826ad608bc4a1fbc9e045cff6d6a7177be74ba9a484dae9ac8c",
+      "code": "b3947bb9d47f0dfcdc3e639e530b4f20506dd4453d2e84f4d19a0677d5b44fbc",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6fa18a9b22ae2e82588edaf718a093661a00b8c51cb74a7e51b72cbba9e872ed"
+      "readings": "331b52dd63649eaa770408508e5adaaa3913e3dcdc1ea48b4387fcee41f87d17"
     }
   }
 }
