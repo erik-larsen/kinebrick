@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { threadOpening } from '../src/constraints/screws.ts';
 
 const MODEL = 'omr/42131-1 Cat D11 Bulldozer.mpd';
 
@@ -17,16 +18,25 @@ it.skipIf(!existsSync(MODEL) || !existsSync('ldraw/parts'))("the 42131's blade l
 
 // The screw's line was carried round by the input, 1.49 degrees off the axis it turns on, so the rod went
 // out by 1.10 LDU a radian of the input at first and by nothing half a turn on.
+// The rods may lag a little on their threads (0.035 LDU in the first radian, 0.27 after 21 radians): that is
+// play along their lines, which the lift needs since the set's errata of 24 December 2026 put the blade on
+// both its tilt rods and both its push arms. Without those errata the lag was 0.0000. It is kept within
+// bounds here on the way out, and is gone when the input is back where it began.
 it.skipIf(!existsSync(MODEL) || !existsSync('ldraw/parts'))('their rods go out by the same for each radian, all the way round', async () => {
   const { mech, kin } = await loadModel(MODEL, true);
-  const [input, rod, barrel] = [4120, 4122, 4121].map((p) => mech.bodyOf[p]);
+  const input = mech.bodyOf[4120];
   const joint = kin.parentLink(input)!.joint;
-  const slide = mech.joints.findIndex((j) => j.kind === 'slide' && [j.bodyA, j.bodyB].includes(rod) && [j.bodyA, j.bodyB].includes(barrel));
+  const slideOf = (rod: number, barrel: number) => mech.joints.findIndex((j) => j.kind === 'slide' && [j.bodyA, j.bodyB].includes(mech.bodyOf[rod]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[barrel]));
+  const slide = slideOf(4122, 4121);
   const { lead } = mech.screws.find((s) => s.input === input)!;
   kin.holdWhatTheDragDoesntNeed(input, () => kin.jointMotion(joint) !== null, joint);
+  const otherSlide = slideOf(4197, 4196);
   for (let n = 0; n < 7; n++) {
     const before = kin.slideOffset(slide);
     expect(kin.turnJoint(joint, 1)).toBeCloseTo(1, 6);
-    expect(Math.abs(kin.slideOffset(slide) - before)).toBeCloseTo(lead / (2 * Math.PI), 2);
+    expect(Math.abs(Math.abs(kin.slideOffset(slide) - before) - lead / (2 * Math.PI))).toBeLessThan(0.05);
+    for (const s of [slide, otherSlide]) expect(threadOpening(kin, s)).toBeLessThan(0.4);
   }
-}, 120_000);
+  for (let n = 0; n < 7; n++) expect(kin.turnJoint(joint, -1)).toBeCloseTo(-1, 6);
+  for (const s of [slide, otherSlide]) expect(threadOpening(kin, s)).toBeLessThan(0.001);
+}, 240_000);
