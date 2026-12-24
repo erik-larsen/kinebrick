@@ -962,7 +962,7 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).
 - The address keeps it as `autospin=`, with its direction as seen from where the camera starts, with the model as loaded. So opening the address turns it the same way, whatever the camera did before the Ctrl-click.
 
-**Big steps.** Bigger steps are just as exact (loops close after each, and a steadily turning car follows its circle exactly), except:
+**Big steps.** Bigger steps are just as exact (loops close after each, a linear actuator's rod is put back on its thread with them, and a steadily turning car follows its circle exactly), except:
 
 - where they run into something: a step that would is undone, and the motor creeps up to it in 2 degree steps, getting as far as a drag would;
 - a step too big for the loops to follow in one go is taken again in 2 degree steps too, and only those can tell a dead point.
