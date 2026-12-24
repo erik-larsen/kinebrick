@@ -25,6 +25,12 @@ export function joints(solver: Kinematics, eq: Equations) {
     const loose = gaps && closesLoop;
     const gap = loose ? pointOnB(joint).clone().applyMatrix4(solver.poses[joint.bodyB]).sub(c) : new Vector3();
     const twist = loose ? misalignment(solver, joint) : new Vector3();
+    // Where it stood a hair open before the drag, it is closed to there only (see Kinematics.standingGap).
+    const stood = loose ? solver.standingGap(index) : null;
+    if (stood) {
+      gap.sub(stood.gap);
+      twist.sub(stood.twist);
+    }
 
     const pointRow = (dir: Vector3) => {
       const row = new BodyRow(n);
@@ -55,7 +61,7 @@ export function joints(solver: Kinematics, eq: Equations) {
 // the direction, its length the angle in radians): for a revolute joint (or a slide joint
 // that turns), how far its axis as carried by bodyA has tipped away from its axis as carried
 // by bodyB; for a slide joint, which mustn't turn at all, bodyA's whole turn relative to bodyB.
-function misalignment(solver: Kinematics, joint: Joint): Vector3 {
+export function misalignment(solver: Kinematics, joint: Joint): Vector3 {
   const poseA = solver.poses[joint.bodyA];
   const poseB = solver.poses[joint.bodyB];
   if (joint.kind === 'revolute' || joint.turns) {
