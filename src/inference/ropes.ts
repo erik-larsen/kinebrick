@@ -249,6 +249,16 @@ export function hangsFrom(fixed: Vector3, hook: Vector3): boolean {
   return v.length() > 0 && v.y / v.length() >= Math.cos(Math.PI / 6);
 }
 
+// Where a rope that goes round a circle leaves it for the point `to`, by the way it goes round (as
+// its turn has it); null for a plain point, or if `to` lies inside the circle.
+export function leavesCircle({ circle, center, axis, radius, turn }: PathPoint, to: Vector3): Vector3 | null {
+  const d = new Vector3().subVectors(to, center);
+  d.addScaledVector(axis, -d.dot(axis));
+  if (!circle || !(radius > 0) || d.length() <= radius) return null;
+  const between = Math.acos(radius / d.length());
+  return center.clone().add(d.normalize().applyAxisAngle(axis, -turn * between).multiplyScalar(radius));
+}
+
 // The smallest round a rope goes round as a pulley, in LDU: a pin or an axle is 6 at most.
 const LEAST_RIM = 8;
 

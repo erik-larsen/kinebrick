@@ -4,7 +4,7 @@ import { Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { type Drum, drumAt, guidesOf, hangsFrom, leavesDrum, type PartShapes, rimsOf, type Rope } from './ropes.ts';
+import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope } from './ropes.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
@@ -303,7 +303,13 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
   const ends = strings.map((p) => {
     const last = p.points[p.points.length - 1].center;
     const before = [...p.points].reverse().find((q) => q.center.distanceTo(last) >= 20);
-    if (!before || last.clone().sub(before.center).normalize().y < Math.cos(Math.PI / 6)) return -1;
+    if (!before) return -1;
+    // Plumb from the point before, or, where that is a circle, from where the rope leaves it: the 9390's
+    // boom tip bends its string round 27 LDU, so its hook hangs plumb below the circle's side and 45
+    // degrees off plumb from its middle.
+    const plumb = (from: Vector3) => hangsFrom(from, last);
+    const leaves = leavesCircle(before, last);
+    if (!plumb(before.center) && !(leaves && plumb(leaves))) return -1;
     return parts.reduce((best, part, i) => (!part.path && (best < 0 || at[i].distanceTo(last) < at[best].distanceTo(last)) ? i : best), -1);
   });
   const isLoose = new Set(loose);
