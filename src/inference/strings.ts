@@ -11,6 +11,12 @@ import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 // findStrings): LSynth runs a crane's rope round the edge of a cross block 12 LDU from its middle.
 const GUIDE_REACH = 15;
 
+// The most bodies a hook block by itself is of: its pulley, its hook, and one more.
+const HOOK_BLOCK = 3;
+
+// How thick a string is taken to be, its radius in LDU, where its file doesn't say (LDCad's strings are 1.5).
+const STRING_THICK = 1.5;
+
 // A string (a path that isn't looped, as LDCad draws a crane's rope): wound on a drum at its
 // start, if its first point is a circle on a wheel; over the pulleys after that (its other
 // circles on wheels, in order; any other point it passes is left out); and tied at its last
@@ -33,6 +39,13 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   const hungBodies = new Set([...hanging].map((i) => bodyOf[i]));
   // The bodies a joint joins: a body with none is a hook block's at most (see blockAt).
   const jointed = new Set(joints.flatMap((j) => [j.bodyA, j.bodyB]));
+  // Whether a body and what it is joined to are a hook block by themselves: a pulley that turns in its
+  // hook, the two joined to nothing else (the 8074's).
+  const blockAlone = (body: number, drum: LoopWheel | null): boolean => {
+    const group = new Set([body]);
+    for (const b of group) for (const j of joints) if (j.bodyA === b || j.bodyB === b) group.add(j.bodyA).add(j.bodyB);
+    return group.size <= HOOK_BLOCK && !group.has(0) && !(drum && group.has(drum.body));
+  };
   const wound = shapes
     ? ropes.flatMap((rope): StringLine[] => {
         const pts = rope.path.points;
@@ -135,17 +148,49 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           let best: { body: number; off: number } | null = null;
           for (const c of cyls) {
             const body = bodyOf[c.part];
-            if (body === 0 || jointed.has(body) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
+            if (body === 0 || (jointed.has(body) && !blockAlone(body, drum)) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
             const o = point.center.clone().sub(c.start);
             const off = o.addScaledVector(c.dir, -o.dot(c.dir)).length();
             if (off <= point.radius + GUIDE_REACH && (!best || off < best.off)) best = { body, off };
           }
           if (!best) return null;
           hookBlocks.add(index);
-          return { body: best.body, joint: -1, mount: best.body, point: index };
+          // A pulley that turns in its hook: the hook is what hangs.
+          const { body } = best;
+          const joint = joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body) && Math.abs(new Vector3().subVectors(j.to, j.from).normalize().dot(point.axis)) > 0.95);
+          if (joint < 0) return { body, joint, mount: body, point: index };
+          return { body, joint, mount: joints[joint].bodyA === body ? joints[joint].bodyB : joints[joint].bodyA, point: index };
         };
-        const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
+        // The plain points of a string wound on a drum that lie in a hole of a part (see guidesOf): the
+        // string runs through there. Where it runs along the hole, it is taken through the hole's
+        // middle: the 8074's is drawn 4 LDU beside its turntable's axis, and there it would slew the crane.
+        const holes = shapes && drum ? guidesOf({ path, pieces: [path], radius: path.radius ?? STRING_THICK, joins: [] }, cyls, (part) => loose.includes(part) || hanging.has(part) || bodyOf[part] === drum!.body, path.points[from]) : null;
+        const hole = (index: number): LoopWheel | null => {
+          const part = path.points[index].circle ? undefined : holes?.get(index);
+          if (part === undefined) return null;
+          if (!pieces) {
+            pieces = [drawn];
+            path = { ...path, points: [...path.points] };
+          }
+          const { center } = path.points[index];
+          const way = path.points[index + 1].center.clone().sub(path.points[index - 1].center).normalize();
+          const beside = (c: WorldCylinder) => {
+            const o = center.clone().sub(c.start);
+            return o.addScaledVector(c.dir, -o.dot(c.dir));
+          };
+          const along = cyls.find((c) => c.part === part && Math.abs(c.dir.dot(way)) > 0.7 && beside(c).length() <= Math.max(...c.secs.map((x) => x.radius)));
+          path.points[index] = { ...path.points[index], center: along ? center.clone().sub(beside(along)) : center, circle: true, radius: 0, turn: 1 };
+          return { body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index };
+        };
+        const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => hole(from + k + 1) ?? findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
         if (!drum && !pulleys.some((w) => w.joint >= 0)) return [];
+        // An axle that holds more than its pulley (joined to another body than the one it turns in) is not
+        // turned by the string, which slides over it: the 8074's runs over the pivot axle of its jib.
+        // Not what hangs on the string.
+        for (const w of pulleys) {
+          if (w.joint < 0 || hookBlocks.has(w.point) || hungBodies.has(w.body) || hungBodies.has(w.mount)) continue;
+          if (joints.some((j) => (j.bodyA === w.body && j.bodyB !== w.mount) || (j.bodyB === w.body && j.bodyA !== w.mount))) w.joint = -1;
+        }
         const last = path.points[path.points.length - 1].center;
         const start = drum ? null : { body: bodyOf[nearest(path.points[0].center)], at: path.points[0].center.clone() };
         const hungLoose = pulleys.findIndex((w) => parts.some((_, i) => hanging.has(i) && (bodyOf[i] === w.body || bodyOf[i] === w.mount)));

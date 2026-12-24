@@ -739,7 +739,9 @@ async function start() {
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
-  const strung = mech.strings.filter((s) => !s.pieces).map((s) => s.path.points[0].center.toArray().join());
+  // So is one whose holes are found with the shapes (the 8074's), which the loader may have been told of.
+  const startOf = (s: (typeof mech.strings)[number]) => s.path.points[0].center.toArray().join();
+  const strung = mech.strings.filter((s) => !s.pieces || stringPaths.includes(startOf(s))).map(startOf);
   if (strung.length !== stringPaths.length || strung.some((k) => !stringPaths.includes(k))) console.warn('The strings found before loading are not the mechanism\'s: a rope may be drawn wrong.');
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
