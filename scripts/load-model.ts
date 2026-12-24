@@ -51,7 +51,9 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   };
   // What a path runs round (a hose's ends, a rope's pulleys, a band's wheels) takes the path with it
   // before the mechanism is read again, as in the viewer (see movePaths): each of its points goes as
-  // the part nearest it as built has gone since.
+  // the part nearest it as built has gone since. One thing differs: the viewer moves the points on
+  // from its last reading, by the part nearest each there, and the check from the model as built each
+  // time, so that a reading doesn't depend on those before it.
   const allPaths = [...new Set([...paths, ...parts.flatMap((p) => (p.path ? [p.path] : []))])];
   const movedPaths = (placed: PlacedPart[]) => {
     const moved = allPaths.map((path) => ({ ...path, points: path.points.map((q) => ({ ...q, center: q.center.clone(), axis: q.axis.clone() })) }));
