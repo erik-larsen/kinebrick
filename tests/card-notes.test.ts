@@ -110,4 +110,15 @@ describe('the notes under the rows of the Mechanisms card', () => {
     c.update(true);
     expect([c.note(0)[2], c.marked(0)]).toEqual([true, '▶']);
   });
+
+  it('Reset takes away why a row stopped', () => {
+    const c = card([row(1)], () => ((c.state.running = true), null));
+    c.play(0);
+    c.state.running = false;
+    c.state.ended = 'Stopped: two parts jam';
+    c.update();
+    expect(c.note(0)[2]).toBe(false);
+    c.update(true);
+    expect(c.note(0).slice(1)).toEqual(['', true]);
+  });
 });
