@@ -2795,7 +2795,9 @@ export class Kinematics {
   // steering turned on as its engine ran, 0.8 radians each radian, and stopped it at the steering's end.
   private withMoreScrub(possible: () => boolean): boolean {
     const scrub = this.scrub;
-    if (this.scrubNeeded === null || scrub >= MAX_SCRUB / 100) return false;
+    // Nor asked where the least it needs is more than the page may ever allow: what a roll needs does not
+    // depend on what is allowed it. The 8110 Unimog's needs 0.61 with its steering's input held.
+    if (this.scrubNeeded === null || scrub >= MAX_SCRUB / 100 || this.scrubNeeded > MAX_SCRUB / 100) return false;
     this.scrub = MAX_SCRUB / 100;
     try {
       return possible();
@@ -2837,6 +2839,9 @@ export class Kinematics {
         const roots = this.steeringRootsInRoll(grabbed);
         const bodies = new Set([...this.steeringHeldInRoll(grabbed), ...roots]);
         const input = [...this.steeringInput(grabbed), ...bodies].filter((b, i, all) => all.indexOf(b) === i && !this.frozen.has(b) && !this.drag.held.has(b));
+        // The search with nothing of the steering held, if that was the last made: put back below, once the
+        // steering is let go again (see lastSearch, taken only where everything it depends on is the same).
+        const free = this.lastSearch;
         for (const b of input) this.drag.held.add(b);
         for (const b of roots) this.drag.carried.set(b, this.frameOf[b]);
         this.drag.needsScrub = input.length > 0 && !stillPossible() && this.withMoreScrub(stillPossible);
@@ -2844,6 +2849,7 @@ export class Kinematics {
         if (input.length && !stillPossible()) {
           for (const b of input) this.drag.held.delete(b);
           for (const b of roots) this.drag.carried.delete(b);
+          this.lastSearch = free;
         }
         else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
         this.holdSteeringLeftFree(grabbed, joint, stillPossible);
@@ -8880,6 +8886,7 @@ export class Kinematics {
     const grips = this.drag.gripsOnPlay;
     this.drag.heldJoints = new Set();
     this.syncHeldColumns();
+    this.scrubTrial = true;
     const free = this.jointMotionWhole(joint, play);
     const rate = free ? Math.abs(this.anyJointRate(free, joint)) : 0;
     let moved = free && this.scrubNeeded === null && rate > 0 ? [...held].filter((j) => Math.abs(this.anyJointRate(free, j)) > 1e-9 * rate) : [];
@@ -8897,6 +8904,7 @@ export class Kinematics {
       const m = this.jointMotionWhole(joint, play);
       if (m && this.scrubNeeded === null && Math.abs(this.anyJointRate(m, joint)) > 0) moved = trial;
     }
+    this.scrubTrial = false;
     this.drag.heldJoints = new Set([...held].filter((j) => !moved.includes(j)));
     this.drag.gripsOnPlay = grips;
     this.syncHeldColumns();
@@ -8908,6 +8916,7 @@ export class Kinematics {
     this.scrubTried = { drag: this.drag, key: [...this.drag.heldJoints].sort((a, b) => a - b).join(',') };
     return this.jointMotionWhole(joint, play);
   }
+  private scrubTrial = false; // whether a step is sought only to see if it needs more scrub than there is (see letGoForScrub)
   private scrubTried: { drag: Drag; key: string } | null = null;
 
   // A joint's exact motion, worked on the drag's working set for that joint where it has a confirmed
@@ -9352,6 +9361,9 @@ export class Kinematics {
     // Nor where the roll waits for more scrub (see withMoreScrub): on play, the 9392's wheels turned on
     // the spot, and the page was not asked for it.
     if (this.options.loopPlay && (!play || this.drag.turning?.joint !== joint || (this.drag.needsScrub && this.scrubNeeded !== null))) return null;
+    // Nor in a trial of which held joints to let go for the scrub (see letGoForScrub): a step that needs more
+    // scrub than there is has failed it, whatever play would find.
+    if (this.scrubTrial && this.scrubNeeded !== null) return null;
     if (TRACE) traceJam(this, joint, rate);
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });
