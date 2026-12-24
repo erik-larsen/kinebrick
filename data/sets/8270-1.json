@@ -86,7 +86,11 @@
         ],
         "stays": [
           "p30 57779 against p0 2905"
-        ]
+        ],
+        "held": [
+          "p30 57779"
+        ],
+        "note": "The outer boom is held in the other hand: pulled by the inner boom alone, it swings up on its worm's gear first."
       },
       {
         "does": "The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle.",
@@ -172,13 +176,13 @@
     ]
   },
   "generated": {
-    "commit": "d65af7c0d",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 5,
+    "seconds": 6,
     "counts": {
-      "works": 3,
-      "partly": 4,
+      "works": 4,
+      "partly": 3,
       "skipped": 1
     },
     "loose": [],
@@ -217,7 +221,7 @@
             ],
             "p30 57779 against p0 2905": [
               1.68e-7,
-              5.03e-13
+              5.64e-13
             ]
           }
         ],
@@ -248,7 +252,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.7
+        "seconds": 1.1
       },
       {
         "result": "partly",
@@ -362,7 +366,7 @@
           {
             "p34 2585 against p0 2905": [
               1,
-              1.89e-14
+              9.47e-15
             ],
             "p57 30395 against p30 57779": [
               0,
@@ -370,7 +374,57 @@
             ],
             "p30 57779 against p0 2905": [
               0,
-              1.12e-47
+              1.86e-47
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.6
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            20,
+            -20
+          ]
+        ],
+        "rates": [
+          {
+            "p55 32278 against p30 57779": [
+              1.48e-8,
+              1
+            ],
+            "p50 6632 against p30 57779": [
+              1.48e-8,
+              1
+            ],
+            "p30 57779 against p0 2905": [
+              8.43e-9,
+              1.28e-14
             ]
           }
         ],
@@ -402,96 +456,6 @@
       },
       {
         "result": "partly",
-        "turned": [
-          [
-            1.22,
-            -0.03
-          ]
-        ],
-        "still": [
-          "p55 32278 against p30 57779",
-          "p50 6632 against p30 57779"
-        ],
-        "moved": [
-          "p30 57779 against p0 2905"
-        ],
-        "rates": [
-          {
-            "p55 32278 against p30 57779": [
-              3.44e-8,
-              1.5e-13
-            ],
-            "p50 6632 against p30 57779": [
-              3.44e-8,
-              1.91e-13
-            ],
-            "p30 57779 against p0 2905": [
-              1,
-              141
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "why": [
-          "p55 32278 against p30 57779 is held by friction pins the control doesn't reach",
-          "p50 6632 against p30 57779 is fixed to p51 32062 by a rigid connection"
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p55 32278 against p30 57779",
-        "collisionStops": [
-          [
-            0,
-            1,
-            55,
-            57,
-            1.22,
-            1.22
-          ],
-          [
-            0,
-            -1,
-            26,
-            30,
-            0.03,
-            0.03
-          ]
-        ],
-        "seconds": 0.2
-      },
-      {
-        "result": "partly",
         "hold": {
           "reason": "The outrigger legs fold in the check, but by hand in the viewer the parts listed to stay move with them (p64 and p65 32523 against p61 32184; gate 758's sweep). Held until the legs fold by hand with the chassis still.",
           "date": "2026-12-23"
@@ -512,7 +476,7 @@
             {
               "p77 32140 against p61 32184": [
                 1,
-                2.41e-13
+                5.95e-14
               ],
               "p76 32140 against p61 32184": [
                 0,
@@ -534,7 +498,7 @@
               ],
               "p76 32140 against p61 32184": [
                 1,
-                2.06e-13
+                2.15e-13
               ],
               "p64 32523 against p61 32184": [
                 0,
@@ -634,7 +598,7 @@
               0.54
             ]
           ],
-          "seconds": 1.5
+          "seconds": 1.6
         }
       },
       {
@@ -753,7 +717,7 @@
           [],
           []
         ],
-        "seconds": 1
+        "seconds": 1.3
       },
       {
         "result": "skipped",
@@ -831,16 +795,16 @@
             1.22
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       }
     ],
-    "peak": 394,
+    "peak": 381,
     "replay": {
-      "code": "83a649d36e5a6dadc2a91f929365eacb08a929c6e379d5a4d13281596ced3f9f",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "250d550c3c012d39bca93f652a96605ff46f25a9a88badf8370a06145fae82a1",
       "plan": "one",
-      "readings": "021bf13204acca9c52250b477c8aea610adc7a3f7d429e52b4aafa144e7303c7"
+      "readings": "dd1c97dba8d68fa92dec40e9ce5cf26ae1a86111bda5334165bbd97016cffd12"
     }
   }
 }

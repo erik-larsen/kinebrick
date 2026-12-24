@@ -73,13 +73,12 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
     "seconds": 1,
     "counts": {
-      "works": 3,
-      "partly": 1
+      "works": 4
     },
     "loose": [
       "p85 4274",
@@ -155,27 +154,29 @@
         "seconds": 0.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p45 3708 against p0 2825",
-          "p95 2711 against p0 2825"
-        ],
         "rates": [
           {
             "p45 3708 against p0 2825": [
-              0,
-              0
+              1.71,
+              9.47e-14
             ],
             "p95 2711 against p0 2825": [
-              0,
-              0
+              1.71,
+              7.58e-14
             ]
+          }
+        ],
+        "expected": [
+          {
+            "p45 3708 against p0 2825": 1.71,
+            "p95 2711 against p0 2825": 1.71
           }
         ],
         "back": [
@@ -202,11 +203,6 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p45 3708 against p0 2825",
         "seconds": 0.1
       },
       {
@@ -244,20 +240,20 @@
             ]
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0
       },
       {
         "result": "works",
         "seconds": 0.1
       }
     ],
-    "peak": 262,
+    "peak": 289,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8d4ee0c25a059d73e776958dd8da80051438f310899404cbe5e9d0e5b727c2a9"
+      "readings": "27cdc221f7d6c67c0f542675c912b0343e450b6b567f5ec13c0f3587c321dcb1"
     }
   }
 }

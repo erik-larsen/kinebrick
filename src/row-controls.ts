@@ -43,6 +43,13 @@ export function legOver(round: Round, went: number, met: boolean): boolean {
   return true;
 }
 
+// Whether a row's controls are wheels, by their parts' titles. A part its model file brings along may have
+// none, or only its number ("13971"): then the others say (the 42057's front wheel).
+export function areWheels(titles: string[]): boolean {
+  const known = titles.filter((title) => /[a-z]/i.test(title));
+  return known.length > 0 && known.every((title) => /^(Wheel|Tyre)\b/.test(title));
+}
+
 // The order a row's controls are played in. `apart(part, against)`: where a part is as seen from
 // `against` (-1: the frame), and how far one place is from another, in LDU or degrees, whichever is more.
 export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: number, against: number) => Place, far: (a: Place, b: Place) => number) {

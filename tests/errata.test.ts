@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { applyErrata, type Errata, setOfFile } from '../src/errata.ts';
 import { parseModel } from '../src/ldr.ts';
-import { readErrata } from '../scripts/load-model.ts';
+import { readErrata, readParts } from '../scripts/load-model.ts';
 import { PAGE, pageWithSection } from '../scripts/errata.ts';
 
 // A small model: a main model placing a submodel and a part.
@@ -53,12 +53,47 @@ describe('errata', () => {
     expect(after.slice(before.length)).toEqual(['3010.dat']);
   });
 
+  it('add a part to a submodel, moved with it and once for each time it is placed, no number moved', () => {
+    // The submodel placed twice, 100 LDU apart, and ended by a NOFILE line; the added line places a
+    // submodel that the entry brings with it.
+    const model = MODEL.replace('1 4 0 -24 0', '1 16 100 0 0 1 0 0 0 1 0 0 0 1 sub.ldr\n1 4 0 -24 0') + '\n0 NOFILE';
+    const add: Errata['entries'][number] = { id: 'a', what: 'add', file: 'Sub.ldr', lines: ['1 15 0 8 0 1 0 0 0 1 0 0 0 1 band.ldr', '0 FILE band.ldr', '1 0 0 0 5 1 0 0 0 1 0 0 0 1 3010.dat'], evidence: '', signedOff: signed };
+    // (And one added to the main model, listed after it: its part comes first all the same.)
+    const main: Errata['entries'][number] = { id: 'b', what: 'add', lines: ['1 14 0 -72 0 1 0 0 0 1 0 0 0 1 3622.dat'], evidence: '', signedOff: signed };
+    const { text, applied, refused } = applyErrata(model, errata([add, main]), false, null);
+    expect([applied, refused]).toEqual([['a', 'b'], []]);
+    const before = names(model);
+    expect(names(text)).toEqual([...before, '3622.dat', '3010.dat', '3010.dat']);
+    expect([1, 2].map((k) => at(text, before.length + k))).toEqual([[0, 8, 5], [100, 8, 5]]);
+    expect(parseModel(text).parts[before.length + 1].within).toEqual(['sub.ldr', 'band.ldr']);
+  });
+
+  it("refuse to add to a submodel the model hasn't got, or to one placement of it", () => {
+    const add: Errata['entries'][number] = { id: 'a', what: 'add', file: 'other.ldr', lines: ['1 14 0 0 0 1 0 0 0 1 0 0 0 1 3010.dat'], evidence: '', signedOff: signed };
+    const one = { ...add, id: 'o', file: 'sub.ldr', within: { file: '', line: '1 16 0 0 0 1 0 0 0 1 0 0 0 1 sub.ldr' } };
+    const { text, applied, refused } = applyErrata(MODEL, errata([add, one]), false, null);
+    expect([text, applied, refused.length]).toEqual([MODEL, [], 2]);
+  });
+
   it('remove a part, which keeps its number, marked removed, with no connection points', () => {
     const { text, applied } = applyErrata(MODEL, errata([{ id: 'r', what: 'remove', file: 'sub.ldr', line: '1 1 0 0 0 1 0 0 0 1 0 0 0 1 3003.dat', part: 'p0 3003', evidence: '', signedOff: signed }]), false, (n) => parseModel(MODEL).parts[n]?.name);
     expect(applied).toEqual(['r']);
     const parts = parseModel(text).parts;
     expect(parts.map((p) => p.name)).toEqual(names(MODEL));
     expect(parts.map((p) => !!p.removed)).toEqual([true, false, false]);
+  });
+
+  it('remove a rubber band that MLCad drew, all its pieces with it, and refuse a block without an end (the 8844)', () => {
+    const piece = '1 0 17 20 152 0 0 1.5 1 0 0 0 1 0 4-4cyli.dat';
+    const block = ['0 MLCAD RUBBER_BELT 0 17 10 146 0 0 1 0 1 0 -1 0 0 38 0 12 30 3 16 1', '0 MLCAD SKIP_BEGIN', piece, piece, '0 MLCAD SKIP_END'];
+    const last = '1 3 80 0 0 1 0 0 0 1 0 0 0 1 3005.dat';
+    const entry = { id: 'b', what: 'remove' as const, file: 'sub.ldr', line: block[0], evidence: '', signedOff: signed };
+    const { text, applied, refused } = applyErrata([MODEL, ...block, last].join('\n'), errata([entry]), false, null);
+    expect([applied, refused]).toEqual([['b'], []]);
+    expect(parseModel(text).parts.filter((p) => !p.removed).map((p) => p.name)).toEqual(names([MODEL, last].join('\n')));
+    const open = [MODEL, ...block.slice(0, -1), last].join('\n');
+    const not = applyErrata(open, errata([entry]), false, null);
+    expect([not.text, not.applied, not.refused.length]).toEqual([open, [], 1]);
   });
 
   it('move a part in one placement of a submodel placed twice, the other placement and every number unchanged', () => {
@@ -104,16 +139,15 @@ describe('errata', () => {
   });
 
   // The OMR files are not in the repository: a checkout on GitHub has none, and skips this.
-  it.skipIf(!existsSync('omr'))("apply each set's entries to its own OMR file: each line found once, each number naming its part", () => {
-    for (const [set, file] of [['42064-1', 'omr/42064-1 Ocean Explorer.mpd'], ['8258-1', 'omr/8258-1 Crane Truck.mpd'], ['9396-1', 'omr/9396-1 Helicopter.mpd'], ['8838-1', 'omr/8838-1 Shock Cycle.mpd'], ['42083-1', 'omr/42083-1 Bugatti Chiron.mpd'], ['42109-1', 'omr/42109-1 App-Controlled Top Gear Rally Car.mpd'], ['850-1', 'omr/850-1 Fork Lift.mpd'], ['42078-1', 'omr/42078-1 Mack Anthem.mpd']]) {
-      const original = readFileSync(file, 'utf-8');
-      const found = readErrata(file);
-      expect(found?.set).toBe(set);
-      const { refused, applied } = applyErrata(original, found, true, null);
-      expect(refused, set).toEqual([]);
-      expect(applied.length, set).toBe(found!.entries.length);
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("apply each set's entries to its own OMR file: each line found once, each number naming its part", () => {
+    for (const name of readdirSync('data/errata')) {
+      // The entries are for the OMR's file, also where the set is played on a model of our own.
+      const file = readdirSync('omr').find((f) => f.startsWith(name.replace('.json', ' ')) && f.endsWith('.mpd'))!;
+      const { applied, refused } = readParts(`omr/${file}`, true).errata;
+      expect(refused, name).toEqual([]);
+      expect(applied.length, name).toBe(readErrata(`omr/${file}`)!.entries.filter((e) => e.signedOff).length);
     }
-  });
+  }, 120_000);
 
   it('are listed on the errata page as the entries have them (npm run errata)', () => {
     const page = readFileSync(PAGE, 'utf-8');

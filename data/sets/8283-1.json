@@ -21,22 +21,23 @@
         "mechanisms": [
           "linkage-steering"
         ],
-        "source": "book 1: page 3 (knob and top view of the front wheels steering); steps 35-36 (column and knob)",
+        "source": "book 1: page 3 (knob and top view of the front wheels steering); step 18 (page 16: the steering arms, each a cross block with a 3-long stud axle for its wheel, on a bracket); steps 35-36 (column and knob)",
         "control": "p264 6143",
         "moves": [
           "p255 32073 against p65 32524",
           "p50 3647 against p65 32524",
           "p54 3648b against p65 32524",
-          "p83 32069 against p65 32524",
-          "p88 32069 against p65 32524"
+          "p80 6587 against p65 32524",
+          "p85 6587 against p65 32524"
         ],
         "stays": [
           "p311 6595 against p65 32524",
           "p105 32525 against p65 32524"
         ],
-        "note": "Read from the model file: that the 8-tooth gear at the column's foot (p50) drives the 24-tooth gear (p54) that works the steering, and which parts form the steering linkage to the front wheels' arms."
+        "note": "Read from the model file: that the 8-tooth gear at the column's foot (p50) drives the 24-tooth gear (p54) that works the steering, and which parts form the steering linkage to the front wheels' arms. The wheels' stud axles p80 and p85 stand for the arms; the brackets p83 and p88 that carry them are fixed to the frame."
       },
       {
+        "name": "Worm drive: boom",
         "does": "The left of the two knobs at the back (a 12-tooth double bevel gear) raises and lowers the boom: it turns a worm, which turns a 24-tooth gear on the boom's pivot axle.",
         "mechanisms": [
           "worm-drive"
@@ -48,36 +49,39 @@
           "p41 3648b against p65 32524",
           "p105 32525 against p65 32524",
           "p133 32525 against p65 32524",
+          "p176 32524 against p172 6536",
           "p223 41239 against p65 32524",
           "p310 2951 against p65 32524"
         ],
         "stays": [
-          "p223 41239 against p105 32525",
           "p175 32270 against p65 32524"
         ],
-        "note": "Which knob does which is read from the gears in the model file (the left knob's worm meets the 24-tooth gear on the boom's pivot axle); page 3 doesn't make it plain. The worm holds the boom wherever it's left."
+        "note": "Which knob does which is read from the gears in the model file (the left knob's worm meets the 24-tooth gear on the boom's pivot axle); page 3 doesn't make it plain. The worm holds the boom wherever it's left. As the boom rises, the inner boom slides in it a little (1.2 LDU for each radian of the knob), because the link that pushes it hangs on the chassis; so it is not named as still."
       },
       {
-        "does": "The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot, and that slides the inner boom with the bucket out of the outer one.",
+        "name": "Worm drive: boom extension",
+        "does": "The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot; a crank on its axle and a link push the inner boom with the bucket out of the outer one.",
         "mechanisms": [
           "worm-drive",
-          "rack-and-pinion: inner boom"
+          "crank-and-link: inner boom"
         ],
-        "source": "book 1: page 3 (icon of the boom extending); steps 22-24 (inner and outer boom); inferred: the linkage between the 8-tooth gear and the inner boom",
+        "source": "book 1: page 3 (icon of the boom extending); steps 29-34 (pages 31-40: the crank, the link and the inner boom)",
         "control": "p175 32270",
         "moves": [
           "p148 4716 against p65 32524",
           "p137 3647 against p105 32525",
           "p223 41239 against p105 32525",
-          "p310 2951 against p105 32525"
+          "p310 2951 against p105 32525",
+          "p176 32524 against p172 6536"
         ],
         "stays": [
           "p105 32525 against p65 32524",
           "p174 32270 against p65 32524"
         ],
-        "note": "How the 8-tooth gear drives the inner boom isn't clear from the book or the model file (a crank on the cross axle p117 and the thin beams inside the boom are a guess). The worm holds the boom at whatever length it's left."
+        "note": "The inner boom slides between the outer beams by contact alone: that joint is made by hand (data/joins). The worm holds the boom at whatever length it's left."
       },
       {
+        "name": "Worm drive: bucket",
         "does": "Turning the axle end at the boom's head tilts the bucket: a worm on that axle turns an 8-tooth gear on the bucket's pivot axle.",
         "mechanisms": [
           "worm-drive"
@@ -123,13 +127,12 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "0924832f6",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 5,
+    "seconds": 7,
     "counts": {
-      "partly": 3,
-      "works": 3
+      "works": 6
     },
     "loose": [],
     "standing": [
@@ -148,16 +151,12 @@
     ],
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.08,
             -0.64
           ]
-        ],
-        "still": [
-          "p83 32069 against p65 32524",
-          "p88 32069 against p65 32524"
         ],
         "rates": [
           {
@@ -173,13 +172,13 @@
               0.333,
               3.29e-14
             ],
-            "p83 32069 against p65 32524": [
-              0,
-              7.71e-33
+            "p80 6587 against p65 32524": [
+              0.644,
+              10.6
             ],
-            "p88 32069 against p65 32524": [
-              0,
-              1.7e-32
+            "p85 6587 against p65 32524": [
+              0.644,
+              10.6
             ],
             "p311 6595 against p65 32524": [
               0,
@@ -220,21 +219,12 @@
             ]
           ]
         ],
-        "why": [
-          "p83 32069 against p65 32524 is fixed to p56 32525 by revolutes that lock in a loop",
-          "p88 32069 against p65 32524 is fixed to p74 32525 by revolutes that lock in a loop"
-        ],
         "stop": [
           [
             "limit",
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p83 32069 against p65 32524",
         "collisionStops": [
           [
             0,
@@ -253,51 +243,45 @@
             0.64
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.12,
-            -0.1
+            1.26,
+            -1.5
           ]
-        ],
-        "still": [
-          "p105 32525 against p65 32524",
-          "p133 32525 against p65 32524",
-          "p223 41239 against p65 32524",
-          "p310 2951 against p65 32524"
         ],
         "rates": [
           {
             "p26 4716 against p65 32524": [
               1,
-              0
+              7.8e-14
             ],
             "p41 3648b against p65 32524": [
               0.0417,
               0
             ],
             "p105 32525 against p65 32524": [
-              0.0581,
-              5.81
+              0.0573,
+              5.73
             ],
             "p133 32525 against p65 32524": [
-              0.0581,
-              5.81
+              0.0573,
+              5.73
+            ],
+            "p176 32524 against p172 6536": [
+              0.0195,
+              1.17
             ],
             "p223 41239 against p65 32524": [
-              0,
-              0
+              0.0573,
+              9.23
             ],
             "p310 2951 against p65 32524": [
-              0,
-              0
-            ],
-            "p223 41239 against p105 32525": [
-              0.0581,
-              9.38
+              0.0573,
+              26.6
             ],
             "p175 32270 against p65 32524": [
               0,
@@ -337,31 +321,18 @@
         "stop": [
           [
             "limit",
-            "limit"
+            null
           ]
         ],
-        "freed": 2,
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p223 41239 against p65 32524",
+        "freed": 4,
         "collisionStops": [
           [
             0,
             1,
-            114,
-            223,
-            0.12,
-            0.12
-          ],
-          [
-            0,
-            -1,
-            109,
-            194,
-            0.1,
-            0.1
+            181,
+            218,
+            1.26,
+            1.26
           ]
         ],
         "freedFor": [
@@ -372,42 +343,51 @@
           {
             "pin": "p129 2780",
             "for": "p174 32270"
+          },
+          {
+            "pin": "p173 6558",
+            "for": "p176 32524 against p172 6536"
+          },
+          {
+            "pin": "p224 6558",
+            "for": "p176 32524 against p172 6536"
           }
         ],
-        "seconds": 0.4
+        "seconds": 1.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.05,
-            -0.05
+            1.5,
+            -0.22
           ]
-        ],
-        "still": [
-          "p137 3647 against p105 32525"
         ],
         "rates": [
           {
             "p148 4716 against p65 32524": [
               1,
-              0
+              1.3e-13
             ],
             "p137 3647 against p105 32525": [
               0.125,
-              0
+              8.75e-14
             ],
             "p223 41239 against p105 32525": [
-              0.125,
-              20.2
+              2.81e-8,
+              2.83
             ],
             "p310 2951 against p105 32525": [
-              0.125,
-              57.6
+              2.81e-8,
+              2.83
+            ],
+            "p176 32524 against p172 6536": [
+              0.0439,
+              2.63
             ],
             "p105 32525 against p65 32524": [
               0,
-              0
+              9.31e-14
             ],
             "p174 32270 against p65 32524": [
               0,
@@ -441,33 +421,40 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "stopped-early",
+        "freed": 4,
         "collisionStops": [
           [
             0,
-            1,
-            109,
-            194,
-            0.05,
-            0.05
-          ],
-          [
-            0,
             -1,
-            114,
-            223,
-            0.05,
-            0.05
+            166,
+            172,
+            0.22,
+            0.22
           ]
         ],
-        "seconds": 0.1
+        "freedFor": [
+          {
+            "pin": "p108 6558",
+            "for": "p175 32270"
+          },
+          {
+            "pin": "p129 2780",
+            "for": "p175 32270"
+          },
+          {
+            "pin": "p173 6558",
+            "for": "p176 32524 against p172 6536"
+          },
+          {
+            "pin": "p224 6558",
+            "for": "p176 32524 against p172 6536"
+          }
+        ],
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -521,7 +508,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -639,7 +626,7 @@
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 2.6
       },
       {
         "result": "works",
@@ -679,13 +666,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 384,
+    "peak": 386,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "83f59c61a3e20a745e7087159d91db2b8b304cc32f4dd435dea391c798d727e2"
+      "readings": "cefba072331ab52a20053c91bad907baaef82f50f1df19c3cbef4f400f470029"
     }
   }
 }

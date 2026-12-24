@@ -1,5 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import type { ConnectionTable } from '../../src/connections.ts';
+import { Kinematics } from '../../src/kinematics.ts';
+import { modelSettings } from '../../src/ldr.ts';
+import { inferMechanism } from '../../src/mechanism.ts';
+import { findSliders, sliderMovedTo } from '../../src/shift.ts';
 import { load, readShapes } from './load.ts';
+
+const table: ConnectionTable = JSON.parse(readFileSync('data/connections.json', 'utf-8'));
+const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
 
 await readShapes('models/8865-Test Car.mpd');
 
@@ -44,5 +53,25 @@ describe('8865 Test Car', () => {
     pistons.forEach((_, k) => expect(high[k] - low[k]).toBeCloseTo(20 * Math.SQRT2, 0)); // the crank pins are 10 LDU across and 10 up from the main axle
     expect(topAxle).toHaveLength(4);
     expect(topSlid).toBeLessThan(1e-6);
+  });
+
+  it("its gear lever slides the gearbox's shaft to three places, as page 17 of the booklet draws them: a turn of a rear wheel turns the crankshaft 4 times in first speed, 3 in second, and 4/3 in third, as built", () => {
+    const shaft = findSliders(parts, mech, table, modelSettings(readFileSync('models/8865-Test Car.mpd', 'utf-8')).slides).find((s) => s.origin)!;
+    expect(shaft.part).toBe(400);
+    expect(shaft.riders).toContain(405); // the blue knob rides on it
+    expect(shaft.positions).toEqual([-60, -20, 0]);
+    const speeds = shaft.positions.map((position) => {
+      const by = sliderMovedTo(parts, table, shaft, position).multiply(parts[shaft.part].matrix.clone().invert());
+      const shifted = parts.map((p, i) => (shaft.riders!.includes(i) ? { ...p, matrix: by.clone().multiply(p.matrix) } : p));
+      const m = inferMechanism(shifted, table, roles);
+      const k = new Kinematics(m);
+      const joint = k.parentLink(m.bodyOf[900])!.joint;
+      k.holdWhatTheDragDoesntNeed(m.bodyOf[900], () => k.jointMotion(joint) !== null, joint);
+      const turned = k.turnJoint(joint, 0.1);
+      return Math.abs(k.jointAngles[k.parentLink(m.bodyOf[514])!.joint] / turned);
+    });
+    expect(speeds[0]).toBeCloseTo(4, 4);
+    expect(speeds[1]).toBeCloseTo(3, 4);
+    expect(speeds[2]).toBeCloseTo(4 / 3, 4);
   });
 });

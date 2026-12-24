@@ -134,17 +134,20 @@
         "skip": "springs only matter under gravity or force"
       },
       {
-        "does": "The rear spoiler rises and tilts: a lever in the interior pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose yellow axles push the wing up.",
+        "does": "The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up.",
         "mechanisms": [
           "crank-and-link: spoiler"
         ],
         "source": "book 1: pages 299-304 (steps 462-471: a lever with a curved yellow arrow, fitted in the chassis), page 315 (step 491, a second lever); book 2: pages 37-39 (steps 555-563: the spoiler lift, the yellow arrow pushing its axle), the 'Rear spoiler' page 54 and the photo on page 55",
-        "control": "p2652 43093",
+        "control": "p1468 3705",
         "moves": [
+          "p1996 32556",
+          "p1988 32073",
+          "p2631 32016",
           "p2673 11946",
           "p2678 11947"
         ],
-        "note": "which lever raises the spoiler, and how the flexible axles carry the push, are inferred from the pages read: the owner should name the control. p2652 and p2653 are the wing's pivots"
+        "note": "The lever is the shaft p1468 with its two L beams p1469 and p1470. Its crank p1471 pushes the links back to the shaft p1927, whose cranks lift the pin p1996 of the lift. The two upright axles p1999 and p2000 slide in the frame."
       },
       {
         "does": "The two scissor doors swing up and forward on hinges at their front edges.",
@@ -173,15 +176,17 @@
         ]
       },
       {
-        "does": "The engine cover behind the cabin lifts to show the V12.",
+        "does": "The engine cover behind the cabin lifts off to show the V12.",
         "mechanisms": [
-          "hinge: engine cover"
+          "removable: engine cover"
         ],
-        "source": "book 2: box 4, rear hood submodel; inferred that it opens from its hinge pins and the engine photos",
+        "source": "book 2: steps 852-856 (pages 184-186, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6394695.pdf#page=184), where it is put on from above",
         "control": "p2775 32278",
         "moves": [
           "p2772 32140"
-        ]
+        ],
+        "skip": "the cover lifts off; it has no hinge",
+        "note": "It stands on two upright axle pins, p2812 and p2813, in the crossbar; its spine, axle and beam (p2790, p2783) are a triangle with no hinge to the car."
       },
       {
         "does": "The two seats are fixed to the floor; their backs don't tilt.",
@@ -203,24 +208,18 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "16c4dd773",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 593,
+    "date": "2026-12-24",
+    "seconds": 366,
     "counts": {
-      "works": 5,
+      "works": 8,
       "not back": 1,
       "free-turned": 1,
-      "partly": 3,
-      "skipped": 1,
-      "no": 1,
+      "skipped": 2,
       "not checked": 1
     },
     "loose": [
-      "p186 87994",
-      "p189 87994",
-      "p970 87994",
-      "p973 87994",
       "p1867 27940",
       "p1868 4519",
       "p1869 26287",
@@ -243,18 +242,6 @@
       "p3642 32015",
       "p3643 32015",
       "p3644 59443",
-      "p3645 93609",
-      "p3646 2540",
-      "p3647 93273",
-      "p3648 93609",
-      "p3649 2540",
-      "p3650 93273",
-      "p3651 93609",
-      "p3652 2540",
-      "p3653 93273",
-      "p3654 93609",
-      "p3655 2540",
-      "p3656 93273",
       "p3661 42115 - 98138pt3",
       "p3662 42115 - 98138pt3",
       "p3663 42115 - 98138pt3",
@@ -298,15 +285,15 @@
           {
             "p38 62821": [
               1,
-              6.81e-14
+              5.43e-14
             ],
             "p797 62821": [
               1,
-              6.44e-13
+              5.68e-13
             ],
             "p681 2854": [
               3.89,
-              2.53e-13
+              1.53e-13
             ],
             "p702 2851": [
               0,
@@ -351,8 +338,8 @@
             ]
           ]
         ],
-        "seconds": 67.8,
-        "peak": 1761
+        "seconds": 39.6,
+        "peak": 1996
       },
       {
         "result": "works",
@@ -412,7 +399,8 @@
         ],
         "freeTurned": true,
         "strayed": [
-          "p571 3673"
+          "p326 3705",
+          "p569 32073"
         ],
         "stop": [
           [
@@ -444,8 +432,8 @@
             0.06
           ]
         ],
-        "seconds": 33.4,
-        "peak": 1832
+        "seconds": 28.3,
+        "peak": 1988
       },
       {
         "result": "works",
@@ -515,8 +503,8 @@
             0.51
           ]
         ],
-        "seconds": 7.6,
-        "peak": 1596
+        "seconds": 5.7,
+        "peak": 1853
       },
       {
         "result": "works",
@@ -554,7 +542,7 @@
           [
             [
               0.01,
-              0.06
+              0.07
             ],
             [
               0,
@@ -565,8 +553,8 @@
         "torn": [
           [
             [
-              0,
-              0.06
+              0.01,
+              0.07
             ],
             [
               0,
@@ -598,19 +586,19 @@
             0.63
           ]
         ],
-        "seconds": 41.8,
-        "peak": 1637
+        "seconds": 29,
+        "peak": 2040
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.09,
+            -0.3
           ],
           [
-            0,
-            0
+            0.3,
+            -0.09
           ],
           [
             0.3,
@@ -621,147 +609,137 @@
             -0.3
           ]
         ],
-        "still": [
-          "p97 35189",
-          "p73 6632",
-          "p177 4254 against p176 4255",
-          "p179 4254 against p178 4255",
-          "p105 35189",
-          "p83 6632",
-          "p181 4254 against p180 4255",
-          "p183 4254 against p182 4255"
-        ],
         "rates": [
           {
             "p97 35189": [
-              0,
-              0
+              0.0497,
+              100
             ],
             "p73 6632": [
-              0,
-              0
+              1,
+              60
             ],
             "p177 4254 against p176 4255": [
-              0,
-              0
+              1.4e-7,
+              42
             ],
             "p179 4254 against p178 4255": [
-              0,
-              0
+              1.4e-7,
+              42
             ],
             "p105 35189": [
               0,
-              0
+              2.75e-12
             ],
             "p83 6632": [
               0,
-              0
+              1.98e-12
             ],
             "p181 4254 against p180 4255": [
               0,
-              0
+              1.28e-12
             ],
             "p183 4254 against p182 4255": [
               0,
-              0
+              1.28e-12
             ],
             "p886 35189": [
               0,
-              0
+              7.11e-13
             ],
             "p870 6632": [
               0,
-              0
+              3.89e-13
             ],
             "p965 4254 against p964 4255": [
               0,
-              0
+              2.84e-13
             ],
             "p967 4254 against p966 4255": [
               0,
-              0
+              2.84e-13
             ],
             "p894 35189": [
               0,
-              0
+              1.07e-12
             ],
             "p860 6632": [
               0,
-              0
+              2.59e-13
             ],
             "p961 4254 against p960 4255": [
               0,
-              0
+              9.47e-14
             ],
             "p963 4254 against p962 4255": [
               0,
-              0
+              9.47e-14
             ]
           },
           {
             "p97 35189": [
-              0,
-              0
+              0.0000566,
+              2.92e-12
             ],
             "p73 6632": [
               0,
-              0
+              2.03e-12
             ],
             "p177 4254 against p176 4255": [
               0,
-              0
+              1.32e-12
             ],
             "p179 4254 against p178 4255": [
               0,
-              0
+              1.32e-12
             ],
             "p105 35189": [
-              0,
-              0
+              0.0497,
+              100
             ],
             "p83 6632": [
-              0,
-              0
+              1,
+              60
             ],
             "p181 4254 against p180 4255": [
               0,
-              0
+              42
             ],
             "p183 4254 against p182 4255": [
               0,
-              0
+              42
             ],
             "p886 35189": [
               0,
-              0
+              1.03e-12
             ],
             "p870 6632": [
               0,
-              0
+              2.95e-13
             ],
             "p965 4254 against p964 4255": [
               0,
-              0
+              1.89e-13
             ],
             "p967 4254 against p966 4255": [
               0,
-              0
+              1.89e-13
             ],
             "p894 35189": [
               0,
-              0
+              1.11e-12
             ],
             "p860 6632": [
               0,
-              0
+              3.61e-13
             ],
             "p961 4254 against p960 4255": [
               0,
-              0
+              1.89e-13
             ],
             "p963 4254 against p962 4255": [
               0,
-              0
+              1.89e-13
             ]
           },
           {
@@ -771,15 +749,15 @@
             ],
             "p73 6632": [
               0,
-              1.06e-13
+              9.47e-14
             ],
             "p177 4254 against p176 4255": [
               0,
-              0
+              9.47e-14
             ],
             "p179 4254 against p178 4255": [
               0,
-              0
+              9.47e-14
             ],
             "p105 35189": [
               0,
@@ -787,15 +765,15 @@
             ],
             "p83 6632": [
               0,
-              1.06e-13
+              9.47e-14
             ],
             "p181 4254 against p180 4255": [
               0,
-              0
+              1.34e-13
             ],
             "p183 4254 against p182 4255": [
               0,
-              1.57e-37
+              1.34e-13
             ],
             "p886 35189": [
               0.136,
@@ -815,19 +793,19 @@
             ],
             "p894 35189": [
               1.4e-7,
-              5.56e-13
+              3.33e-13
             ],
             "p860 6632": [
               0,
-              1.71e-13
+              4.74e-14
             ],
             "p961 4254 against p960 4255": [
               0,
-              9.47e-14
+              1.34e-13
             ],
             "p963 4254 against p962 4255": [
               0,
-              9.47e-14
+              1.34e-13
             ]
           },
           {
@@ -865,7 +843,7 @@
             ],
             "p886 35189": [
               0,
-              3.79e-13
+              0
             ],
             "p870 6632": [
               0,
@@ -888,11 +866,11 @@
               60
             ],
             "p961 4254 against p960 4255": [
-              1.4e-7,
+              0,
               42
             ],
             "p963 4254 against p962 4255": [
-              1.4e-7,
+              0,
               42
             ]
           }
@@ -939,6 +917,84 @@
             ]
           ]
         ],
+        "ownBack": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ],
+        "springsHome": [
+          [
+            [
+              0,
+              3.71
+            ],
+            [
+              0,
+              10.79
+            ]
+          ],
+          [
+            [
+              0,
+              10.79
+            ],
+            [
+              0,
+              3.71
+            ]
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            null
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -984,10 +1040,10 @@
         "stop": [
           [
             "dead point",
-            "dead point"
+            "limit"
           ],
           [
-            "dead point",
+            "limit",
             "dead point"
           ],
           [
@@ -1001,8 +1057,18 @@
         ],
         "freed": 7,
         "movedBy": [
-          [],
-          [],
+          [
+            "p97 35189",
+            "p73 6632",
+            "p177 4254 against p176 4255",
+            "p179 4254 against p178 4255"
+          ],
+          [
+            "p105 35189",
+            "p83 6632",
+            "p181 4254 against p180 4255",
+            "p183 4254 against p182 4255"
+          ],
           [
             "p886 35189",
             "p870 6632",
@@ -1016,14 +1082,6 @@
             "p963 4254 against p962 4255"
           ]
         ],
-        "judged": [
-          0,
-          0,
-          0,
-          1
-        ],
-        "cause": "part-fixed",
-        "detail": "p83 6632",
         "freedFor": [
           {
             "pin": "p137 2780",
@@ -1066,33 +1124,41 @@
             "for": "p60 57515"
           }
         ],
-        "seconds": 73.8,
-        "peak": 2418
+        "seconds": 76,
+        "peak": 3250
       },
       {
         "result": "skipped"
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.14,
-            -0.16
+            0.1,
+            -0.5
           ]
-        ],
-        "still": [
-          "p2673 11946",
-          "p2678 11947"
         ],
         "rates": [
           {
+            "p1996 32556": [
+              0.0809,
+              79.2
+            ],
+            "p1988 32073": [
+              8.43e-8,
+              79.2
+            ],
+            "p2631 32016": [
+              8.43e-8,
+              79.2
+            ],
             "p2673 11946": [
-              0,
-              0
+              8.43e-8,
+              79.2
             ],
             "p2678 11947": [
-              0,
-              0
+              8.43e-8,
+              79.2
             ]
           }
         ],
@@ -1108,6 +1174,15 @@
             ]
           ]
         ],
+        "ownBack": [
+          [
+            [
+              0,
+              0
+            ],
+            null
+          ]
+        ],
         "torn": [
           [
             [
@@ -1120,51 +1195,25 @@
             ]
           ]
         ],
-        "why": [
-          "p2673 11946 is held by friction pins the control doesn't reach: with p2641 6558, p2661 2780, p2662 6558 freed it is loose, and the control leaves it still",
-          "p2678 11947 is held by friction pins the control doesn't reach: with p2640 6558, p2668 2780, p2669 6558 freed it is loose, and the control leaves it still"
-        ],
         "stop": [
           [
             "limit",
             "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p2673 11946",
-        "collisionStops": [
-          [
-            0,
-            1,
-            2641,
-            2657,
-            0.14,
-            0.14
-          ],
-          [
-            0,
-            -1,
-            2641,
-            2657,
-            0.16,
-            0.16
-          ]
-        ],
-        "seconds": 148.3,
-        "peak": 1892
+        "onPlay": 0.2,
+        "seconds": 17.3,
+        "peak": 1839
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0,
-            -0.03
+            -1.1
           ],
           [
-            0.03,
+            1.1,
             0
           ]
         ],
@@ -1198,13 +1247,13 @@
             ],
             [
               0,
-              0
+              0.04
             ]
           ],
           [
             [
               0,
-              0
+              0.04
             ],
             [
               0,
@@ -1220,13 +1269,13 @@
             ],
             [
               0,
-              0
+              0.04
             ]
           ],
           [
             [
               0,
-              0
+              0.04
             ],
             [
               0,
@@ -1237,12 +1286,16 @@
         "stop": [
           [
             "limit",
-            "dead point"
+            "limit"
           ],
           [
-            "dead point",
+            "limit",
             "limit"
           ]
+        ],
+        "pushed": [
+          true,
+          true
         ],
         "movedBy": [
           [
@@ -1252,32 +1305,42 @@
             "p3544 64680"
           ]
         ],
-        "judged": [
-          1,
-          0
-        ],
-        "cause": "control-jammed",
         "collisionStops": [
           [
             0,
             1,
-            3446,
-            3465,
+            1767,
+            3457,
             0,
             0
           ],
           [
+            0,
+            -1,
+            1762,
+            1772,
+            1.1,
+            1.1
+          ],
+          [
+            1,
+            1,
+            1673,
+            1683,
+            1.1,
+            1.1
+          ],
+          [
             1,
             -1,
-            3538,
-            3557,
+            1678,
+            3549,
             0,
             0
           ]
         ],
-        "onPlay": 0.13,
-        "seconds": 29.2,
-        "peak": 2028
+        "seconds": 108.2,
+        "peak": 2325
       },
       {
         "result": "works",
@@ -1346,79 +1409,22 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 33.7,
-        "peak": 2140
+        "seconds": 18,
+        "peak": 2411
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p2772 32140"
-        ],
-        "rates": [
-          {
-            "p2772 32140": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "no motion",
-            "no motion"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p2772 32140",
-        "seconds": 64.3,
-        "peak": 1469
+        "result": "skipped"
       },
       {
         "result": "not checked"
       }
     ],
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "9dbec2e0191c394bea0956a549d23564eb236a8cd11d5f5ad3cb7ee019ada4a1"
+      "readings": "db41036b39e1a79f102f48d3e6e6c3499df65d0ced463ead48d5257329248022"
     }
   }
 }

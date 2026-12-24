@@ -76,10 +76,14 @@ export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, name
   return result;
 }
 
+// How much of a square rod stays in its bore at the least, pulled out: a stud's width.
+const STAYS_IN = 20;
+
 // A square rod in a square bore closed at one end that no shock absorber's data covers (a crane
-// arm's inner beam in its outer arm, 32278 in 57779: a telescopic boom) is fixed at the length it
-// was built at, as shock absorbers were before they slid. `shocks`: the connections
-// shockAbsorbers made, whose parts this leaves alone.
+// arm's inner beam in its outer arm, 32278 in 57779: a telescopic boom) slides in it, held by
+// friction at the length it was built at (see Joint.springHeld): a hand pulls it out or pushes it
+// in, and nothing else moves it. It goes in as far as the closed end, and out as long as a stud's
+// width of it stays in. `shocks`: the connections shockAbsorbers made, whose parts this leaves alone.
 export function squareRodsInBores(cyls: WorldCylinder[], shocks: Connection[]): Connection[] {
   const taken = new Set(shocks.flatMap((c) => [c.male, c.female]));
   const square = (c: WorldCylinder, gender: string, caps: string) => c.gender === gender && c.caps === caps && c.secs.length === 1 && c.secs[0].shape === 'S' && c.secs[0].radius > 6;
@@ -87,7 +91,13 @@ export function squareRodsInBores(cyls: WorldCylinder[], shocks: Connection[]): 
   for (const rod of cyls.filter((c) => square(c, 'M', 'none') && !taken.has(c.part))) {
     for (const bore of cyls.filter((c) => square(c, 'F', 'one') && c.part !== rod.part && !taken.has(c.part) && Math.abs(c.secs[0].radius - rod.secs[0].radius) < AXIS_TOLERANCE)) {
       const overlap = axialOverlap(rod, bore);
-      if (overlap) result.push({ male: rod.part, female: bore.part, kind: 'rigid', ...overlap });
+      if (!overlap) continue;
+      // The rod's two ends along the bore, from its open end (its start) to its closed one.
+      const ends = [0, rod.secs[0].length].map((at) => rod.start.clone().addScaledVector(rod.dir, at).sub(bore.start).dot(bore.dir));
+      const inward = Math.max(0, bore.secs[0].length - Math.max(...ends)) + ALIGN_TOLERANCE;
+      const outward = Math.max(0, Math.max(...ends) - STAYS_IN) + ALIGN_TOLERANCE;
+      const from = overlap.from.clone();
+      result.push({ male: rod.part, female: bore.part, kind: 'slide', springHeld: true, from, to: from.clone().add(bore.dir), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
     }
   }
   return result;

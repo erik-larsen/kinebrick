@@ -106,7 +106,8 @@ describe('an idle gear on a turning shaft, beside a train in neutral', () => {
   const turnOf = (text: string, freeParts: 'off' | 'all') => {
     const parts = parseLdr(text);
     const mech = inferMechanism(parts, table, roles);
-    const kin = new Kinematics(mech, { freeParts });
+    // Without the clutch gear's own rule (Options.freeClutch): the 2471 is one, and slips by it alone.
+    const kin = new Kinematics(mech, { freeParts, freeClutch: false });
     const shaft = mech.bodyOf[parts.findIndex((p) => p.name === '3704.dat')];
     const gear = mech.bodyOf[parts.findIndex((p) => p.name === '2471.dat')];
     const train = parts.flatMap((p, i) => (p.name === '3648.dat' ? [mech.bodyOf[i]] : []));

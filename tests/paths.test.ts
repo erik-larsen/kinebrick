@@ -295,9 +295,18 @@ describe('chains placed link by link', () => {
 
   it("the 8844 Helicopter's landing gear chain is found, on the front axle's sprocket and, 5 LDU off, on the rear leg's own 24 tooth gear: its other end goes round a gear the model places twice (see docs/ldraw-errata.md), within a tooth's depth of the real one", () => {
     const { mech } = model('8844-Helicopter');
-    expect(mech.loops).toHaveLength(1);
+    // The chain, and the tail rotor's rubber band.
+    expect(mech.loops).toHaveLength(2);
     expect(mech.loops[0].links).toHaveLength(25);
     // The rear leg's axle (p15, with its 24 tooth gear p17) and the front axle (p8, with its 16 tooth gear p10).
     expect(mech.loops[0].wheels.map((w) => w.body)).toEqual([mech.bodyOf[15], mech.bodyOf[8]]);
+  });
+
+  it("the 8844 Helicopter's rubber band, corrected to a path, goes round the tail's belt wheel and the half bush on the tail rotor's axle", () => {
+    const { mech } = model('8844-Helicopter');
+    // The rotor's axle (p131, with its half bush p136) and the belt wheel's (p132, with the wheel p133).
+    expect(mech.loops[1].wheels.map((w) => w.body)).toEqual([mech.bodyOf[131], mech.bodyOf[132]]);
+    expect(mech.bodyOf[136]).toBe(mech.bodyOf[131]);
+    expect(mech.bodyOf[133]).toBe(mech.bodyOf[132]);
   });
 });

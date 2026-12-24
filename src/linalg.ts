@@ -62,7 +62,11 @@ export function freeCut(values: number[], tiny: number, unit: number, tolerance 
 export function smallestTurning(motions: number[][], rate: (m: number[]) => number, size: (m: number[]) => number[]): number[] | null {
   const rates = motions.map(rate);
   const sizes = motions.map(size);
-  const gram = sizes.map((a) => sizes.map((b) => a.reduce((sum, x, i) => sum + x * b[i], 0)));
+  // The same both ways round, so each pair is worked out once.
+  const gram = sizes.map(() => new Array<number>(sizes.length).fill(0));
+  sizes.forEach((a, i) => {
+    for (let j = i; j < sizes.length; j++) gram[i][j] = gram[j][i] = a.reduce((sum, x, k) => sum + x * sizes[j][k], 0);
+  });
   // How fast joints turn in the motions at all. Motions are made to unit size, and moving a body
   // far from the model's origin counts for more and more (its speed there), so a car driven far
   // off has motions in which every joint turns slowly: whether this joint turns is judged
@@ -207,6 +211,11 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         if (w) {
           const ridge = RIDGE * Math.max(0, ...gram.map((row, i) => row[i]));
           gram.forEach((row, i) => (row[i] += ridge));
+          // Every direction counts in such a round (no eigenvalue is below the ridge), so its answer is
+          // that of plain equations, solved by Cholesky's method: the eigenvalues of the 8110 Unimog's
+          // 304 directions, round after round, took two thirds of choosing a drag's held joints.
+          const solved = choleskySolve(gram, g.map((x) => -x));
+          if (solved) return { y: solved, left: [] };
         }
       }
       const solved = eigen(gram);
@@ -524,6 +533,36 @@ export function solveSymmetric(a: number[][], b: number[], tiny: number): number
   return x;
 }
 
+// The x with  a · x = b  for a symmetric a whose eigenvalues are all above 0, by Cholesky's method
+// (a = L Lᵀ); null if a pivot comes to 0 or less, or to nothing finite. L is kept row after row.
+export function choleskySolve(a: number[][], b: number[]): number[] | null {
+  const n = a.length;
+  const l = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) {
+    const row = a[i];
+    const at = i * n;
+    for (let j = 0; j <= i; j++) {
+      const other = j * n;
+      let sum = row[j];
+      for (let k = 0; k < j; k++) sum -= l[at + k] * l[other + k];
+      if (j < i) l[at + j] = sum / l[other + j];
+      else if (sum > 0 && Number.isFinite(sum)) l[at + i] = Math.sqrt(sum);
+      else return null;
+    }
+  }
+  const x = b.slice();
+  for (let i = 0; i < n; i++) {
+    let sum = x[i];
+    for (let k = 0; k < i; k++) sum -= l[i * n + k] * x[k];
+    x[i] = sum / l[i * n + i];
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    x[i] /= l[i * n + i];
+    for (let k = 0; k < i; k++) x[k] -= l[i * n + k] * x[i];
+  }
+  return x;
+}
+
 // The dot products of each of `rows` with each of `columns`, x · z, summed in order: the same
 // numbers as dot gives, to the last bit, but over only the places where both are not 0 (see
 // sparseDot), and for a Gram matrix of a list with itself, from one half (x · z and z · x are
@@ -583,20 +622,21 @@ export function dot(x: number[], z: number[]): number {
 
 // The eigenvalues and eigenvectors of a symmetric matrix: Householder reflections bring it to
 // tridiagonal form, and the QL method with implicit shifts finds that one's (tred2 and tql2 from
-// EISPACK). Plain loops on flat typed arrays, v[i * n + j] for v[i][j]: on a big model this is
-// much of a step's work, and Jacobi's method, which this replaced, took ten times as long on the
+// EISPACK). Plain loops on flat typed arrays, column after column, v[j * n + i] for v[i][j], as the
+// inner loops go down the columns: the same numbers as row after row, a fifth to a quarter sooner at
+// 300 motions. On a big model this is much of a step's work, and Jacobi's method, which this replaced, took ten times as long on the
 // 8110 Unimog's 646 motions.
 export function symmetricEigen(matrix: number[][]): { values: number[]; vectors: number[][] } {
   const n = matrix.length;
-  const v = new Float64Array(n * n); // ends with the eigenvectors as its columns
-  matrix.forEach((row, i) => v.set(row, i * n));
+  const v = new Float64Array(n * n); // ends with the eigenvectors, one after another
+  matrix.forEach((row, i) => row.forEach((x, j) => (v[j * n + i] = x)));
   const d = new Float64Array(n); // the eigenvalues
   const e = new Float64Array(n);
   if (n === 0) return { values: [], vectors: [] };
 
   // Householder: v becomes the product of the reflections, d and e the diagonal and the
   // entries next to it.
-  for (let j = 0; j < n; j++) d[j] = v[(n - 1) * n + j];
+  for (let j = 0; j < n; j++) d[j] = v[j * n + n - 1];
   for (let i = n - 1; i > 0; i--) {
     let scale = 0;
     let h = 0;
@@ -604,9 +644,9 @@ export function symmetricEigen(matrix: number[][]): { values: number[]; vectors:
     if (scale === 0) {
       e[i] = d[i - 1];
       for (let j = 0; j < i; j++) {
-        d[j] = v[(i - 1) * n + j];
-        v[i * n + j] = 0;
+        d[j] = v[j * n + i - 1];
         v[j * n + i] = 0;
+        v[i * n + j] = 0;
       }
     } else {
       for (let k = 0; k < i; k++) {
@@ -622,11 +662,11 @@ export function symmetricEigen(matrix: number[][]): { values: number[]; vectors:
       for (let j = 0; j < i; j++) e[j] = 0;
       for (let j = 0; j < i; j++) {
         f = d[j];
-        v[j * n + i] = f;
+        v[i * n + j] = f;
         g = e[j] + v[j * n + j] * f;
         for (let k = j + 1; k <= i - 1; k++) {
-          g += v[k * n + j] * d[k];
-          e[k] += v[k * n + j] * f;
+          g += v[j * n + k] * d[k];
+          e[k] += v[j * n + k] * f;
         }
         e[j] = g;
       }
@@ -640,30 +680,30 @@ export function symmetricEigen(matrix: number[][]): { values: number[]; vectors:
       for (let j = 0; j < i; j++) {
         f = d[j];
         g = e[j];
-        for (let k = j; k <= i - 1; k++) v[k * n + j] -= f * e[k] + g * d[k];
-        d[j] = v[(i - 1) * n + j];
-        v[i * n + j] = 0;
+        for (let k = j; k <= i - 1; k++) v[j * n + k] -= f * e[k] + g * d[k];
+        d[j] = v[j * n + i - 1];
+        v[j * n + i] = 0;
       }
     }
     d[i] = h;
   }
   for (let i = 0; i < n - 1; i++) {
-    v[(n - 1) * n + i] = v[i * n + i];
+    v[i * n + n - 1] = v[i * n + i];
     v[i * n + i] = 1;
     const h = d[i + 1];
     if (h !== 0) {
-      for (let k = 0; k <= i; k++) d[k] = v[k * n + i + 1] / h;
+      for (let k = 0; k <= i; k++) d[k] = v[(i + 1) * n + k] / h;
       for (let j = 0; j <= i; j++) {
         let g = 0;
-        for (let k = 0; k <= i; k++) g += v[k * n + i + 1] * v[k * n + j];
-        for (let k = 0; k <= i; k++) v[k * n + j] -= g * d[k];
+        for (let k = 0; k <= i; k++) g += v[(i + 1) * n + k] * v[j * n + k];
+        for (let k = 0; k <= i; k++) v[j * n + k] -= g * d[k];
       }
     }
-    for (let k = 0; k <= i; k++) v[k * n + i + 1] = 0;
+    for (let k = 0; k <= i; k++) v[(i + 1) * n + k] = 0;
   }
   for (let j = 0; j < n; j++) {
-    d[j] = v[(n - 1) * n + j];
-    v[(n - 1) * n + j] = 0;
+    d[j] = v[j * n + n - 1];
+    v[j * n + n - 1] = 0;
   }
   v[(n - 1) * n + n - 1] = 1;
   e[0] = 0;
@@ -709,11 +749,12 @@ export function symmetricEigen(matrix: number[][]): { values: number[]; vectors:
           c = p / r;
           p = c * d[i] - s * g;
           d[i + 1] = h + s * (c * g + s * d[i]);
+          const at = i * n;
+          const next = at + n;
           for (let k = 0; k < n; k++) {
-            const vk = k * n;
-            h = v[vk + i + 1];
-            v[vk + i + 1] = s * v[vk + i] + c * h;
-            v[vk + i] = c * v[vk + i] - s * h;
+            h = v[next + k];
+            v[next + k] = s * v[at + k] + c * h;
+            v[at + k] = c * v[at + k] - s * h;
           }
         }
         p = (-s * s2 * c3 * el1 * e[l]) / dl1;
@@ -727,7 +768,7 @@ export function symmetricEigen(matrix: number[][]): { values: number[]; vectors:
   }
   return {
     values: Array.from(d),
-    vectors: Array.from({ length: n }, (_, col) => Array.from({ length: n }, (_, k) => v[k * n + col])),
+    vectors: Array.from({ length: n }, (_, col) => Array.from(v.subarray(col * n, (col + 1) * n))),
   };
 }
 
@@ -1137,7 +1178,7 @@ function checkPlaces(r: Row, known: number[], n: number) {
 // over those only: a step's rows have a few places each out of hundreds (decision 277). A row inBasis
 // made comes with its places (see placesOf), and isn't gone over whole. The pivots, and every sum,
 // are those of the plain elimination (the test keeps it, oldNullSpace).
-export function nullSpace(rows: Row[], n: number): number[][] {
+export function nullSpace(rows: Row[], n: number, cut = RANK_TOLERANCE): number[][] {
   kernelSpy.on?.('nullSpace', [rows, n]);
   // Each row as a line: its numbers; its places that may not be 0 (all those that aren't, and some
   // that came to 0), with a mark for each, so that the search for a row's largest goes over these only;
@@ -1235,14 +1276,14 @@ export function nullSpace(rows: Row[], n: number): number[][] {
       if (done) break;
       c = k;
     }
-    if (Math.abs(lines[best].x[c]) < RANK_TOLERANCE) {
+    if (Math.abs(lines[best].x[c]) < cut) {
       for (let i = r; i < lines.length; i++) {
         if (lines[i].tiny) continue;
         const k = largestInRow(i);
-        if (Math.abs(lines[i].x[k]) < RANK_TOLERANCE) lines[i].tiny = true;
+        if (Math.abs(lines[i].x[k]) < cut) lines[i].tiny = true;
         if (Math.abs(lines[i].x[k]) > Math.abs(lines[best].x[c])) [best, c] = [i, k];
       }
-      if (Math.abs(lines[best].x[c]) < RANK_TOLERANCE) break;
+      if (Math.abs(lines[best].x[c]) < cut) break;
     }
     used[c] = 1;
     [lines[r], lines[best]] = [lines[best], lines[r]];

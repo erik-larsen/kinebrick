@@ -129,6 +129,11 @@ export interface Drum {
 // body in `hung` (what hangs on a rope, a hook block's sheave say, doesn't wind it).
 export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPart[], bodyOf: number[], joints: Joint[], cyls: WorldCylinder[], shapes: PartShapes, hung: Set<number>, sectors = SECTORS): Drum | null {
   const found: Drum[] = [];
+  // The parts near the end, whichever body they are of.
+  const near = parts.flatMap((part, i) => {
+    const box = part.path || bodyOf[i] === 0 || hung.has(bodyOf[i]) ? null : shapes.box(i, part.matrix);
+    return box && box.distanceToPoint(end) <= rope.radius + ALIGN_TOLERANCE ? [i] : [];
+  });
   joints.forEach((j, ji) => {
     if (j.kind !== 'revolute') return;
     const dir = new Vector3().subVectors(j.to, j.from).normalize();
@@ -138,15 +143,13 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
     for (const [body, mount] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
       if (body === 0 || hung.has(body) || found.some((f) => f.body === body)) continue;
       let R = -1;
-      parts.forEach((part, i) => {
-        if (bodyOf[i] !== body || part.path) return;
-        const box = shapes.box(i, part.matrix);
-        if (!box || box.distanceToPoint(end) > rope.radius + ALIGN_TOLERANCE) return;
+      for (const i of near) {
+        if (bodyOf[i] !== body) continue;
         const onAxle = cyls.some((c) => c.part === i && Math.abs(Math.abs(c.dir.dot(dir)) - 1) < 0.01 && new Vector3().subVectors(c.start, j.from).addScaledVector(dir, -new Vector3().subVectors(c.start, j.from).dot(dir)).length() < ALIGN_TOLERANCE);
-        if (!onAxle) return;
-        const r = shapes.round(i, part.matrix, j.from, dir, along, rope.radius, sectors, 2 * rope.radius);
+        if (!onAxle) continue;
+        const r = shapes.round(i, parts[i].matrix, j.from, dir, along, rope.radius, sectors, 2 * rope.radius);
         if (r !== null && r > R) R = r;
-      });
+      }
       if (R < 0 || off > R + rope.radius + ALIGN_TOLERANCE) continue;
       const center = j.from.clone().addScaledVector(dir, along);
       const radial = new Vector3().subVectors(end, center);
@@ -245,13 +248,14 @@ export function rimsOf(rope: Rope, parts: PlacedPart[], cyls: WorldCylinder[], s
   const out = new Map<number, { part: number; circle: PathPoint; off: number }>();
   const pts = rope.path.points;
   const allowed = cyls.filter((c) => ask(c.part));
+  const boxes = new Map([...new Set(allowed.map((c) => c.part))].map((part) => [part, shapes.box(part, parts[part].matrix)]));
   for (let k = 1; k < pts.length - 1; k++) {
     const p = pts[k].center;
     const run = new Vector3().subVectors(pts[k + 1].center, pts[k - 1].center).normalize();
     const near = new Map<number, boolean>();
     const isNear = (part: number) => {
       if (!near.has(part)) {
-        const box = shapes.box(part, parts[part].matrix);
+        const box = boxes.get(part)!;
         near.set(part, box !== null && box.distanceToPoint(p) <= rope.radius + reach);
       }
       return near.get(part)!;

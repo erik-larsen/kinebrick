@@ -4,6 +4,7 @@ import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { findGears, rackMesh } from './gears.ts';
 import { axialOverlap, AXIS_TOLERANCE, axleStops, rigidGroups, type WorldCylinder } from './shared.ts';
+import { across, betweenBodies, closesTriangle, oneLine, oneWay, otherBody, wayOf } from './triangles.ts';
 
 // A part turning on an axle may slide along it too, as far as the parts either side of it on
 // the axle let it, if a linkage works it that way: its body turns on another body about an
@@ -200,50 +201,28 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
 // plane if the axle turned, so it can't turn; and if it can't slide either, the three hinge lines are
 // a triangle and nothing of it can move. Over more lines than that the linkage moves with the axle
 // still, and says nothing of a slide. And it must have ROOM on its line, or it is a brace.
+// The rod may end in a ball too (the 42105's sails, whose push rod works the jib's boom through a
+// ball joint at its front end): a ball lets the rod slide and turn, and says nothing against it.
 // Its hinges in the holes become slides that turn, for as far as the axle stays in each hole; what
 // it carries stops against the holes as any parts that meet do (see collisions.ts).
 // Returns the bodies made to slide.
 const ROOM = 10; // LDU, half a hole: less is only play
 export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): number[] {
-  const ONE_WAY = 0.02; // the sine of the angle by which two lines may differ and still run one way
-  const wayOf = (c: Connection) => new Vector3().subVectors(c.to, c.from).normalize();
-  const oneWay = (a: Vector3, b: Vector3) => new Vector3().crossVectors(a, b).length() < ONE_WAY;
-  const oneLine = (from: Vector3, at: Vector3, way: Vector3) => new Vector3().subVectors(from, at).cross(way).length() < AXIS_TOLERANCE;
-  const otherOf = (c: Connection, body: number) => (bodyOf[c.male] === body ? bodyOf[c.female] : bodyOf[c.male]);
-  const byBody = new Map<number, Connection[]>();
-  for (const c of connections) {
-    const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
-    if (a === b) continue;
-    for (const x of [a, b]) (byBody.get(x) ?? byBody.set(x, []).get(x)!).push(c);
-  }
+  const byBody = betweenBodies(connections, bodyOf);
   const found: number[] = [];
   for (const [body, own] of byBody) {
-    if (body === 0 || own.some((c) => c.kind !== 'revolute')) continue;
+    if (body === 0 || own.some((c) => c.kind !== 'revolute' && c.kind !== 'ball')) continue;
     const first = own.find((c) => bodyOf[c.male] === body && roles[c.male] === 'axle');
     if (!first) continue;
     const line = wayOf(first);
     const holder = bodyOf[first.female];
-    const bearings = own.filter((c) => otherOf(c, body) === holder);
+    const bearings = own.filter((c) => otherBody(c, body, bodyOf) === holder);
     if (!bearings.every((c) => bodyOf[c.male] === body && roles[c.male] === 'axle' && oneWay(wayOf(c), line) && oneLine(c.from, first.from, line))) continue;
-    const pins = own.filter((c) => !bearings.includes(c));
+    const pins = own.filter((c) => c.kind === 'revolute' && !bearings.includes(c));
     if (!pins.length) continue;
-    const across = wayOf(pins[0]);
-    if (Math.abs(across.dot(line)) > ONE_WAY || !pins.every((c) => oneWay(wayOf(c), across) && oneLine(c.from, pins[0].from, across))) continue;
-
-    // The way back to the holder, by hinges the same way as the pin: over two hinge lines more.
-    const queue = pins.map((c) => ({ at: otherOf(c, body), lines: [pins[0]], seen: [body] }));
-    let triangle = false;
-    while (queue.length && !triangle) {
-      const { at, lines, seen } = queue.shift()!;
-      for (const c of byBody.get(at) ?? []) {
-        const next = otherOf(c, at);
-        if (c.kind !== 'revolute' || seen.includes(next) || !oneWay(wayOf(c), across)) continue;
-        const over = lines.some((k) => oneLine(c.from, k.from, across)) ? lines : [...lines, c];
-        if (next === holder) triangle ||= over.length === 3;
-        else if (over.length < 3) queue.push({ at: next, lines: over, seen: [...seen, at] });
-      }
-    }
-    if (!triangle) continue;
+    const way = wayOf(pins[0]);
+    if (!across(way, line) || !pins.every((c) => oneWay(wayOf(c), way) && oneLine(c.from, pins[0].from, way))) continue;
+    if (!closesTriangle(byBody, bodyOf, body, pins, holder)) continue;
 
     // Where a part's cylinders of one gender lie on the axle's line, from the first bearing's start.
     const spans = (part: number, gender: 'M' | 'F'): [number, number][] =>
@@ -391,7 +370,10 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
     }
   }
   for (const { rider, holder, axles: on, loose } of rides.values()) {
-    if (rider === frame || on.length < 2) continue;
+    if (on.length < 2 || (rider === frame && loose)) continue;
+    // Where the frame has the holes, it is the axles that move (the 42115's rear spoiler, lifted on two
+    // upright axles).
+    const [moving, still] = rider === frame ? [holder, rider] : [rider, holder];
     const ref = on[0].dir;
     if (on.some((a) => new Vector3().crossVectors(a.dir, ref).length() > 1e-3)) continue;
     const lines = on.filter((a, k) => !on.slice(0, k).some((b) => new Vector3().subVectors(a.start, b.start).cross(ref).length() < AXIS_TOLERANCE));
@@ -401,14 +383,23 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
     const holding = loose ? on.map((a) => group[a.part]) : [holder];
     const between = connections.filter((c) => c.kind === 'revolute' && ((group[c.male] === rider && holding.includes(group[c.female])) || (group[c.female] === rider && holding.includes(group[c.male]))));
     if (!between.every((c) => on.some((a) => onLine(a, c)))) continue;
+    // A pin that turns on one line in both is a hinge between them too, on that line (the 42100's
+    // boom turntables, on two axles and two pins across them).
+    const pinned = (ofGroup.get(moving) ?? []).some((c) => {
+      const pin = group[c.male] === moving ? group[c.female] : group[c.male];
+      if (c.kind !== 'revolute' || pin === moving || pin === still) return false;
+      const way = new Vector3().subVectors(c.to, c.from).normalize();
+      return (ofGroup.get(pin) ?? []).some((d) => d.kind === 'revolute' && (group[d.male] === still || group[d.female] === still) && Math.max(...[d.from, d.to].map((p) => new Vector3().subVectors(p, c.from).cross(way).length())) < AXIS_TOLERANCE);
+    });
+    if (rider === frame && pinned) continue;
     // The test of need: a hinge across the axles, or a ball, from the rider to another body
     // that joins back to the holder without the rider.
     const joinsHolder = (start: number) => {
-      const seen = new Set([start, rider]);
+      const seen = new Set([start, moving]);
       const queue = [start];
       while (queue.length) {
         const g = queue.shift()!;
-        if (g === holder) return true;
+        if (g === still) return true;
         for (const c of ofGroup.get(g) ?? []) {
           if (c.kind !== 'revolute' && c.kind !== 'ball' && c.kind !== 'slide') continue;
           const [a, b] = [group[c.male], group[c.female]];
@@ -421,11 +412,11 @@ export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cy
       }
       return false;
     };
-    const linked = (ofGroup.get(rider) ?? []).some((c) => {
+    const linked = (ofGroup.get(moving) ?? []).some((c) => {
       if (c.kind !== 'ball' && c.kind !== 'revolute') return false;
       const [a, b] = [group[c.male], group[c.female]];
-      const other = a === rider ? b : b === rider ? a : -1;
-      if (other < 0 || other === rider || other === holder) return false;
+      const other = a === moving ? b : b === moving ? a : -1;
+      if (other < 0 || other === moving || other === still) return false;
       if (c.kind === 'revolute' && new Vector3().subVectors(c.to, c.from).normalize().cross(ref).length() <= 0.5) return false;
       return joinsHolder(other);
     });

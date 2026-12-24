@@ -2,7 +2,7 @@
 // by hand): each model opened as the model menu opens it (?model=<name>: the packed file and the
 // site's own tables, not the set's file with ?file=, which every other test opens), and Play pressed
 // on every row its Mechanisms card lists, as a user finds it. A row passes when no message shows
-// under it (how it gets on, as "Control 1 of 4" or a wait, is not one: the card marks the two apart,
+// under it (how it gets on, as "Wheel 1 of 4" or a wait, is not one: the card marks the two apart,
 // see MESSAGE in src/mechanisms-panel.ts) and something of the model moves
 // within WAIT_S seconds. A set is green, and its models under Working sets, only where every row of
 // every model of it passes (scripts/green.ts).

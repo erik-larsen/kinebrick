@@ -4,7 +4,7 @@ Handlebars turn the whole fork with its wheel or ski, as on a motorbike. (Steeri
 
 First appears in 1991, in [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer) and [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1): The handlebars steer the front wheel: the whole front fork, with its two long fork legs, headlight and handlebars, turns on a 4-long axle pushed down through the frame's motorcycle steering head.
 
-Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 4 partly.
+Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 8 works.
 
 ## By decade
 
@@ -21,23 +21,23 @@ Used in 8 of the 186 surveyed sets, by 8 functions. Kinebrick: 4 works, 4 partly
 
 **1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1)**
 
-- The handlebars steer the front wheel: the whole front fork, with its two triangular clamps, the number board, both front shock absorbers and the front wheel, turns on a 4-long axle in the frame's motorcycle steering head. (partly)
+- The handlebars steer the front wheel: the whole front fork, with its two triangular clamps, the number board, both front shock absorbers and the front wheel, turns on a 4-long axle in the frame's motorcycle steering head. (works)
 
-**1992, [8826 ATX Sport Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8826-1)**
+**1992, [8826 ATX Sport Cycle](https://erik-larsen.github.io/kinebrick/?model=8826-1%20ATX%20Sport%20Cycle)**
 
-- The handlebars steer: the whole front end, with its two fork legs, both front wheels, the yellow mudguards and the headlight, turns on a 4-long axle pushed down through the frame's motorcycle steering head. (partly)
+- The handlebars steer: the whole front end, with its two fork legs, both front wheels, the yellow mudguards and the headlight, turns on a 4-long axle pushed down through the frame's motorcycle steering head. (works)
 
-**1998, [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1)**
+**1998, [8208 Custom Cruiser](https://erik-larsen.github.io/kinebrick/?model=8208-1%20Custom%20Cruiser)**
 
-- The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin). (partly)
+- The handlebars steer the front wheel: the long front fork hangs from the head of the frame on a single black friction pin, steeply raked along the fork legs, so the whole fork, handlebars and front wheel swing round it together (stiffly, as the pin is a friction pin). (works)
 
 **1998, [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer)**
 
 - The handlebars steer the front fork, which swivels on a single friction pin at the front of the frame, turning the front wheel left and right. (works)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
-- The handlebars steer the front fork and wheel. (partly)
+- The handlebars steer the front fork and wheel. (works)
 
 **2017, [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure)**
 

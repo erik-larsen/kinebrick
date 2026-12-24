@@ -67,6 +67,12 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
       else if (isSwivelPin(m) && isSwivelHole(f)) c = studInHole(m, f, align);
       else if ((isRoundSocket(m) && isRoundSocket(f)) || (isSquareSocket(m) && isSquareSocket(f))) c = connect(m, f, align);
       else if (isClickRing(m) && isClickRing(f)) c = connect(m, f, align);
+      else if (goesInForTechnic(m) && isBar(m) && isClosedTube(f)) {
+        // A bar in a tube closed at one end, where no rule above joins the two: it turns, stiffly, like a
+        // hinge.
+        c = connect(m, f, align);
+        if (c) turnsStiffly(c, frictionRigid, freed.has(c.male));
+      }
       if (c && (isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) c.click = true;
       if (c && (isSwivelPin(m) || m.secs[0].shape === 'H' || isClickRing(m) || (c.kind === 'revolute' && isClickSocket(f)))) turnsStiffly(c, frictionRigid, freed.has(c.male));
       if (c && c.kind === 'revolute' && isBarClip(f) && isBar(m)) c.clip = true;
@@ -80,7 +86,14 @@ export function findConnections(cyls: WorldCylinder[], frictionRigid: boolean, f
   // (a 1 x 1 round brick, 3062b, turns on the stud under it, as it does in the real set). A stud
   // joint with no turn between the same two parts on the same axis (a half pin's end in the
   // underside of a plate, a brick on its studs) still holds.
-  return connections.filter((s) => s.kind !== 'stud' || !connections.some((r) => r.kind === 'revolute' && r.male === s.male && r.female === s.female && onOneAxis(r, s, align)));
+  const turning = new Map<string, Connection[]>(); // the turning joints between each two parts
+  for (const r of connections) {
+    if (r.kind !== 'revolute') continue;
+    const key = `${r.male},${r.female}`;
+    if (!turning.has(key)) turning.set(key, []);
+    turning.get(key)!.push(r);
+  }
+  return connections.filter((s) => s.kind !== 'stud' || !turning.get(`${s.male},${s.female}`)?.some((r) => onOneAxis(r, s, align)));
 }
 
 // Whether two connections lie on one axis: parallel, and each one's line through the other's.
@@ -192,6 +205,13 @@ function isBottomPin(c: WorldCylinder): boolean {
 // tile can sit half a stud off the grid, crosswise over a row of Technic bricks.
 function isHollowStud(c: WorldCylinder): boolean {
   return c.caps === 'one' && c.secs.length === 1 && c.secs[0].shape === 'R' && Math.abs(c.secs[0].radius - 4) < AXIS_TOLERANCE;
+}
+
+// A tube of a bar's radius closed at one end, deeper than a hollow stud's hole (4 LDU): a bar goes
+// into it and stays. In a stud's hole it only stands, and that joins nothing here. Nor does a pneumatic
+// hose's end, which gives: held by its hoses' stiff tubes, the 8868's crane could not slew or lift.
+function isClosedTube(c: WorldCylinder): boolean {
+  return isHollowStud(c) && c.secs[0].length > 4 && !c.hose;
 }
 
 // A swivel hinge's pin: a thin round peg with a lip at its end (a 1 x 4 swivel hinge plate's
