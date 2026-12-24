@@ -32,7 +32,7 @@ Used in 6 of the 186 surveyed sets, by 7 functions. Kinebrick: 6 works, 1 partly
 
 - The upright axle behind the cab steers the compactor by bending it in the middle: its 12 tooth bevel gear turns a 20 tooth bevel gear that turns the turntable carrying the front half. (works)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
 - The black gear on top of the rear unit, just behind the cab, steers the machine: through a pair of gears it turns the 60 tooth turntable joining the front and rear units, and a lever linkage steers the front wheels with it. (works)
 

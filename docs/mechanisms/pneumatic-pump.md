@@ -69,7 +69,7 @@ Each detail by the set it first appears in.
 
 - *hand:* Pumping the hand pump on the upper body's right side, pushing its black top down, fills the pneumatic system with air for the three valves. (skipped)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
 - The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (works)
 

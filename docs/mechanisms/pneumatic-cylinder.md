@@ -32,7 +32,7 @@ Each detail by the set it first appears in.
 | main boom | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 1 |
 | grab | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 2 |
 | crane booms, telescope and grab | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
-| gripper arms | 2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1) | 1 |
+| gripper arms | 2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine) | 1 |
 
 ## Sets
 
@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 - *stick:* Valve B, the middle lever, sends air to the cylinder on top of the boom, which swings the stick in and out at the boom tip. (skipped)
 - *grab:* Valve C, the right lever, sends air to a small cylinder inside the grab at the stick's end, which opens and closes the two clamshell halves together. (skipped)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
 - *boom:* The black gear on the machine's left, by the cab, turns a pneumatic valve that sends air to the two big yellow cylinders, raising and lowering the boom. (works)
 - *gripper arms:* The black gear on the machine's right, by the cab, turns the second pneumatic valve, which works the small cylinder in the harvester head, opening and closing its two spiked gripper arms. (works)
