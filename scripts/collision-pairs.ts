@@ -9,17 +9,9 @@
 //   npm run collisions -- 42114 8012   only models whose file name has one of these in it
 //   npm run collisions -- --force      worked out again even where the key matches
 //
-// The largest models (the 42082, 42083, 42100, 42115 and 42131) take about 8 GB to work out,
-// more than node's usual heap, so the script in package.json gives it 12 GB.
-
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { collisionKey, keptFileName, libraryRelease, nearPairsOf } from '../src/collisions.ts';
-import { readParts } from './load-model.ts';
-import { partShapes } from './part-shapes.ts';
-
-export const DIR = 'data/collisions';
-export const RELEASE_FILE = `${DIR}/library.json`;
-
+// The largest models take about 1.1 GB to work out (the 42100 and the 42131, 85 s each, 24 December 2026),
+// where they took 8 before parts shared their shapes: through the pool, 3,000 MB is plenty to ask for
+// (npx tsx scripts/check-pool.ts run --mb 3000 --what … -- npm run collisions -- 42100).
 // Every model a set's functions are checked on, and Kinebrick's own models.
 export function keptModels(): string[] {
   const models = new Set<string>();
