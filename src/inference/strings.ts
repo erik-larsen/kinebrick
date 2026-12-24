@@ -49,10 +49,14 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const guides = guidesOf(rope, cyls, (part) => looseSet.has(part) || hungBodies.has(bodyOf[part]) || bodyOf[part] === drum.body, drum.circle);
         if (!guides) return [];
         const index = (k: number) => (ends[0] ? k : pts.length - 1 - k);
-        const points = ends[0] ? [...pts] : [...pts].reverse();
-        points[0] = drum.circle;
+        const ordered = ends[0] ? pts : [...pts].reverse();
+        // It leaves the drum from its last turn, not from the knot at its end: that says which side of
+        // the drum it hangs from, so which way the hook goes, and how far out (the 42038's, the
+        // 42052's and the 8285's hooks went the wrong way until 24 December 2026).
+        const { turns, circle } = leavesDrum(ordered, drum);
+        const points = [circle, ...ordered.slice(turns)];
         // Each guide a point the string runs through, on its part's body (joint -1).
-        const pulleys = [...guides].map(([k, part]) => ({ body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index(k) })).sort((a, b) => a.point - b.point);
+        const pulleys = [...guides].map(([k, part]) => ({ body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index(k) - turns + 1 })).filter((w) => w.point > 0).sort((a, b) => a.point - b.point);
         for (const w of pulleys) points[w.point] = { ...points[w.point], circle: true, radius: 0, turn: 1 };
         const last = points[points.length - 1].center;
         const tied = nearestTo(last);
