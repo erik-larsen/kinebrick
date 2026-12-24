@@ -54,8 +54,10 @@ describe('the notes under the rows of the Mechanisms card', () => {
     const c = card([row(1)], (_row, tell) => ((later = tell), 'Finding the pins that hold it…'));
     c.play(0);
     expect(c.note(0)[0]).toBe('note progress');
+    expect(c.marked(0)).toBe('⏸');
     later('It is held fast');
     expect(c.note(0)).toEqual(['note', 'It is held fast', false]);
+    expect(c.marked(0)).toBe('▶'); // it does not start
   });
 
   it('the next control is progress, one that cannot go on is a message', () => {

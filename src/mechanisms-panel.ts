@@ -96,7 +96,18 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
         // While the control before still runs, the next one's start updates the card.
         if (!hooks.running()) update();
       };
-      const why = hooks.start(row, (text, progress) => tell(row, text, progress), next);
+      const why = hooks.start(
+        row,
+        (text, progress) => {
+          tell(row, text, progress);
+          // A wait that ends in a message and in no motor: the row does not start, and is marked no longer.
+          if (note.textContent && note.className === 'note' && asked === row && !hooks.running()) {
+            asked = null;
+            update();
+          }
+        },
+        next,
+      );
       if (!hooks.running()) {
         if (why) tell(row, why);
         // It can't move, unless it waits for something (friction pins being looked for, its first
