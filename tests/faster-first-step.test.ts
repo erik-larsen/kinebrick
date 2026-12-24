@@ -206,8 +206,9 @@ describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a 
     kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
     // With nothing of the steering held, with its input held, and with its bodies held too. It searched six
     // times: again for more scrub each time the roll could not go (it needs 0.61, and 0.3 is the most the
-    // page allows), and again with nothing held.
-    expect(kin.searchStats.worked - before.worked).toBe(3);
+    // page allows), and again with nothing held. The fourth asks whether the roll would take a gear selector
+    // along (see holdSelectors).
+    expect(kin.searchStats.worked - before.worked).toBe(4);
     expect(kin.searchStats.reused - before.reused).toBe(1);
     expect(kin.turnJoint(joint, 0.035)).toBeCloseTo(0.035, 9);
     // Of the joints held to let go for the scrub (see letGoForScrub), each tried without a motion on play.
