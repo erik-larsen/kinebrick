@@ -104,22 +104,24 @@ const arocs = omr.find((f) => f.startsWith('42043-1'));
 describe.skipIf(!arocs)("the 42043's shaft p2163", () => {
   const slides = (mech: Mechanism) => mech.couplings.find((c) => c.plunges?.part === 2029)?.plunges?.body === mech.bodyOf[2163];
 
-  it('slides at its joint end p2029', async () => {
+  it('slides at its joint end p2029, and no drawn piece of an air hose rides with it', async () => {
     const { mech } = await loadModel(`omr/${arocs}`, true);
     expect(slides(mech)).toBe(true);
-    // The air hose that passes it rides whole with the pump it is plugged into (p1664).
-    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[1664]);
+    // Two pieces of the hose (p1510 and p1511) rode with the shaft while the set's valves were not
+    // read; the hose now rides with its valve, on the crane's base.
+    expect(mech.roles[1510]).toBe('path');
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2366]);
+    expect(mech.bodyOf[1510]).not.toBe(mech.bodyOf[2029]);
   });
 
-  // The hose's drawn pieces rode with whatever was nearest until the pump's outlet was known, two of them
-  // with p2029, and what is only drawn holds nothing. So here with the pump's base out of the way.
-  it('slides there also where two drawn pieces of the hose ride with that end', async () => {
+  // What is only drawn holds nothing. No hose's piece rides with that end any more, so here a sticker does,
+  // put in the place of one of them.
+  it('slides there also where something only drawn rides with that end', async () => {
     const model = await loadModel(`omr/${arocs}`, true);
-    const { mech } = model.read(model.parts.map((p, i) => (i === 1664 ? { ...p, matrix: new Matrix4().makeTranslation(0, 5000, 0).multiply(p.matrix) } : p)));
-    for (const piece of [1510, 1511]) {
-      expect(mech.roles[piece]).toBe('path');
-      expect(mech.bodyOf[piece]).toBe(mech.bodyOf[2029]);
-    }
+    const sticker = model.table.stickers![0];
+    const { mech } = model.read(model.parts.map((p, i) => (i === 1510 ? { name: sticker, color: p.color, matrix: model.parts[2029].matrix.clone() } : p)));
+    expect(mech.roles[1510]).toBe('decoration');
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2029]);
     expect(slides(mech)).toBe(true);
   });
 });

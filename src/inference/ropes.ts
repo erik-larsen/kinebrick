@@ -3,7 +3,7 @@
 // from a circle at its start (see strings.ts); for these the circle is worked out here, from where
 // the end lies on the drum, and the rope is handed on as a string like any other.
 //
-// What is a rope: an open path whose skin has the role "rope" (data/roles.json). Its radius is its
+// What is a rope: an open path whose skin has the role "rope" (data/roles.json), or whose submodel calls it one. Its radius is its
 // own: the segments LDCad draws it with are 4-4cyli.dat scaled across by the rope's radius.
 //
 // Joins: two rope paths whose ends meet, within the rope's diameter, are one rope (the 8270's, in
@@ -54,11 +54,15 @@ export interface Rope {
   joins: number[]; // where the pieces meet: indices into path.points
 }
 
+// Whether a path is a rope: its skin's role says so, or its submodel's keywords do (see pathOf in ldr.ts).
+export function isRope(path: PlacedPath, roleList: Record<string, string>): boolean {
+  return path.rope === true || roleList[path.skin.replace(/^.* - /, '').toLowerCase()] === 'rope';
+}
+
 // The ropes among a model's paths: open, with a rope skin, and with no circle point (a rope with
 // one is read as before). Joined where their ends meet.
 export function ropesOf(paths: PlacedPath[], roleList: Record<string, string>): Rope[] {
-  const skinRole = (path: PlacedPath) => roleList[path.skin.replace(/^.* - /, '').toLowerCase()];
-  const candidates = paths.filter((p) => !p.looped && p.points.length >= 2 && skinRole(p) === 'rope' && !p.points.some((q) => q.circle));
+  const candidates = paths.filter((p) => !p.looped && p.points.length >= 2 && isRope(p, roleList) && !p.points.some((q) => q.circle));
   // Each piece's radius: its own segments' (see pathOf in ldr.ts).
   const radiusOf = (path: PlacedPath) => path.radius ?? null;
   const pieces = candidates.flatMap((path) => {

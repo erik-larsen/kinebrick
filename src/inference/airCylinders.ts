@@ -16,6 +16,7 @@ import { ACTUATOR_REACH } from './actuators.ts';
 // is given. A piston part and the same piston with its gasket (c01) share their coordinates.
 const ROD_2X2 = ['2796.dat', '2796c01.dat'];
 const ROD_1X1 = ['2944.dat', '2944c01.dat'];
+const ROD_1X11 = ['u9111.dat', 'u9111c01.dat', '21828.dat', '21828c01.dat'];
 export const AIR_CYLINDERS: Record<string, { pistons: string[]; stroke: [number, number]; source: string }> = {
   // 2793c01-f1/-f2: 2793c03 at 0, 2796c01 at y -120 and -188.
   '2793c03.dat': { pistons: ROD_2X2, stroke: [-120, -188], source: '2793c01-f1.dat, 2793c01-f2.dat' },
@@ -28,6 +29,12 @@ export const AIR_CYLINDERS: Record<string, { pistons: string[]; stroke: [number,
   // 19475-f1/-f2: 2947bc01 at 0 (which places 2947b at 0), 2944c01 at y -78 and -116.
   '2947b.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '19475-f1.dat, 19475-f2.dat, 2947bc01.dat' },
   '2947bc01.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '19475-f1.dat, 19475-f2.dat' },
+  // 2947 is an older name of 2947a (the library's 2947.dat: "~Moved to 2947a").
+  '2947.dat': { pistons: ROD_1X1, stroke: [-78, -116], source: '2947.dat, 74981-f1.dat, 74981-f2.dat' },
+  // 19476-f1/-f2: u9145c01 at 0 (which places u9145 at 0), u9111c01 at y -200 and -320. The library
+  // has since moved u9111 and u9111c01 to 21828 and 21828c01.
+  'u9145c01.dat': { pistons: ROD_1X11, stroke: [-200, -320], source: '19476-f1.dat, 19476-f2.dat' },
+  'u9145.dat': { pistons: ROD_1X11, stroke: [-200, -320], source: '19476-f1.dat, 19476-f2.dat, u9145c01.dat' },
   // 19478-f1/-f2: 19466c01 at 0 (which places 19466 at 0), 19467c01 at y -200 and -320.
   '19466c01.dat': { pistons: ['19467.dat', '19467c01.dat'], stroke: [-200, -320], source: '19478-f1.dat, 19478-f2.dat' },
   '19466.dat': { pistons: ['19467.dat', '19467c01.dat'], stroke: [-200, -320], source: '19478-f1.dat, 19478-f2.dat, 19466c01.dat' },

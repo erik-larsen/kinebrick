@@ -192,12 +192,13 @@
           "p4019 94925",
           "p4001 4716",
           "p4029 76019",
-          "p4030 32012"
+          "p4030 32012",
+          "p4038 30395"
         ],
         "stays": [
           "p2216 48168"
         ],
-        "note": "the hook’s rise and fall isn’t expressed by the fields; the levers are read from the file: the catch p512 6641 carries the red lever (handle p561 59443) and p516 6641 the yellow one (handle p558 62462); as built both handles lie level, and p512 by +0.4 tips the red one down, p516 by +0.4 tips the yellow one up, so the first step is red down and yellow up, as page 43 shows"
+        "note": "the hook p4038 hangs on the winch’s rope, which the file draws from the drum over the block p4005 to the hook; the levers are read from the file: the catch p512 6641 carries the red lever (handle p561 59443) and p516 6641 the yellow one (handle p558 62462); as built both handles lie level, and p512 by +0.4 tips the red one down, p516 by +0.4 tips the yellow one up, so the first step is red down and yellow up, as page 43 shows"
       },
       {
         "name": "Worm drive: crane slew",
@@ -250,13 +251,14 @@
         ],
         "moves": [
           "p422 94925",
-          "p730 6587"
+          "p730 6587",
+          "p4041 2944c02 against p378 2943a"
         ],
         "stays": [
           "p2216 48168",
           "p4030 32012"
         ],
-        "note": "the pump p378 99798-f1 is drawn retracted and its stroke isn’t expressed; the levers are read from the file: the catch p512 6641 carries the red lever (handle p561 59443) and p516 6641 the yellow one (handle p558 62462); as built both handles lie level, and p512 by +0.4 tips the red one down, p516 by +0.4 tips the yellow one up, so the first step is yellow down; with it, the red lever’s line is idle, so the red lever doesn’t matter. The red knob is p832 59443, on the lever of the valve p826 47223a-f1 (function 16): it switches the air, not the drive"
+        "note": "the pump p378 is drawn retracted; its piston rod p4041 slides in it; the levers are read from the file: the catch p512 6641 carries the red lever (handle p561 59443) and p516 6641 the yellow one (handle p558 62462); as built both handles lie level, and p512 by +0.4 tips the red one down, p516 by +0.4 tips the yellow one up, so the first step is yellow down; with it, the red lever’s line is idle, so the red lever doesn’t matter. The red knob is p832 59443, on the lever of the valve p826 47223a-f1 (function 16): it switches the air, not the drive"
       },
       {
         "does": "With the yellow lever down and the red knob pushed in, the motor runs the compressor as in function 9; the knob, pushed in, is the valve’s other setting.",
@@ -448,10 +450,10 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "f640cacfe",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 1481,
+    "seconds": 750,
     "counts": {
       "works": 15,
       "pivoted": 1,
@@ -462,8 +464,7 @@
       "p1726 3068b",
       "p3122 8110 - 4631649a",
       "p3124 8110 - 4631649a",
-      "p3165 2941",
-      "p4038 30395"
+      "p3165 2941"
     ],
     "standing": [
       {
@@ -494,7 +495,8 @@
         "front-drive-shaft-joint-tilt-half",
         "front-drive-shaft-joint-tilt-axle",
         "front-steering-rack-left-leg",
-        "front-left-steering-universal-joint"
+        "front-left-steering-universal-joint",
+        "winch-rope-through-the-hook"
       ],
       "refused": []
     },
@@ -511,14 +513,14 @@
           {
             "p1498 32072": [
               1,
-              3.31e-14
+              0
             ],
             "p1088 32270": [
               1,
               0.0124
             ],
             "p1080 87761": [
-              4.91e-8,
+              9.82e-8,
               15.3
             ],
             "p1005 92909": [
@@ -539,11 +541,11 @@
             ],
             "p1438 44772": [
               0,
-              9.93e-14
+              1.66e-14
             ],
             "p1439 44772": [
               0,
-              9.93e-14
+              1.66e-14
             ]
           }
         ],
@@ -600,8 +602,8 @@
           "rise": 3.32,
           "tyre": "p1441 92912"
         },
-        "seconds": 57.7,
-        "peak": 2057
+        "seconds": 39.8,
+        "peak": 3155
       },
       {
         "result": "works",
@@ -643,8 +645,8 @@
             ]
           ]
         ],
-        "seconds": 9.2,
-        "peak": 2204
+        "seconds": 6.1,
+        "peak": 3178
       },
       {
         "result": "works",
@@ -674,105 +676,15 @@
             ],
             "p590 62821": [
               0,
-              5.22e-14
+              9.77e-15
             ],
             "p1145 94925": [
               0.35,
-              9.49e-14
+              0
             ],
             "p1124 2854": [
               0.35,
-              1.19e-13
-            ],
-            "p1133 2851": [
-              0,
-              0.688
-            ],
-            "p1136 2851": [
-              0,
-              1.11
-            ],
-            "p1109 2850a": [
-              0,
-              4.74e-14
-            ]
-          },
-          {
-            "p969 62821": [
-              0,
-              7.11e-14
-            ],
-            "p590 62821": [
-              0.5,
-              0.0249
-            ],
-            "p1145 94925": [
-              0.35,
-              4.81e-13
-            ],
-            "p1124 2854": [
-              0.35,
-              2.52e-13
-            ],
-            "p1133 2851": [
-              0,
-              0.688
-            ],
-            "p1136 2851": [
-              0,
-              1.11
-            ],
-            "p1109 2850a": [
-              0,
-              3.41e-13
-            ]
-          },
-          {
-            "p969 62821": [
-              0,
-              7.37e-14
-            ],
-            "p590 62821": [
-              0.5,
-              0.0249
-            ],
-            "p1145 94925": [
-              0.35,
-              4.49e-13
-            ],
-            "p1124 2854": [
-              0.35,
-              3.06e-13
-            ],
-            "p1133 2851": [
-              0,
-              0.688
-            ],
-            "p1136 2851": [
-              0,
-              1.11
-            ],
-            "p1109 2850a": [
-              0,
-              3.85e-13
-            ]
-          },
-          {
-            "p969 62821": [
-              0.5,
-              0.0249
-            ],
-            "p590 62821": [
-              0,
-              2.37e-15
-            ],
-            "p1145 94925": [
-              0.35,
-              2.37e-15
-            ],
-            "p1124 2854": [
-              0.35,
-              2.37e-15
+              0
             ],
             "p1133 2851": [
               0,
@@ -785,6 +697,96 @@
             "p1109 2850a": [
               0,
               0
+            ]
+          },
+          {
+            "p969 62821": [
+              0,
+              9.16e-14
+            ],
+            "p590 62821": [
+              0.5,
+              0.0249
+            ],
+            "p1145 94925": [
+              0.35,
+              4.77e-13
+            ],
+            "p1124 2854": [
+              0.35,
+              2.86e-13
+            ],
+            "p1133 2851": [
+              0,
+              0.688
+            ],
+            "p1136 2851": [
+              0,
+              1.11
+            ],
+            "p1109 2850a": [
+              0,
+              4.48e-13
+            ]
+          },
+          {
+            "p969 62821": [
+              0,
+              5.63e-14
+            ],
+            "p590 62821": [
+              0.5,
+              0.0249
+            ],
+            "p1145 94925": [
+              0.35,
+              4.93e-13
+            ],
+            "p1124 2854": [
+              0.35,
+              3.26e-13
+            ],
+            "p1133 2851": [
+              0,
+              0.688
+            ],
+            "p1136 2851": [
+              0,
+              1.11
+            ],
+            "p1109 2850a": [
+              0,
+              4.96e-13
+            ]
+          },
+          {
+            "p969 62821": [
+              0.5,
+              0.0249
+            ],
+            "p590 62821": [
+              0,
+              2.38e-14
+            ],
+            "p1145 94925": [
+              0.35,
+              2.37e-14
+            ],
+            "p1124 2854": [
+              0.35,
+              3.32e-14
+            ],
+            "p1133 2851": [
+              0,
+              0.688
+            ],
+            "p1136 2851": [
+              0,
+              1.11
+            ],
+            "p1109 2850a": [
+              0,
+              2.15e-14
             ]
           }
         ],
@@ -902,8 +904,8 @@
             "p1136 2851"
           ]
         ],
-        "seconds": 136.7,
-        "peak": 2603
+        "seconds": 98.2,
+        "peak": 3653
       },
       {
         "result": "works",
@@ -945,8 +947,8 @@
             ]
           ]
         ],
-        "seconds": 47.5,
-        "peak": 2083
+        "seconds": 41.8,
+        "peak": 3065
       },
       {
         "result": "works",
@@ -984,16 +986,6 @@
               0.09,
               0.02
             ]
-          ]
-        ],
-        "homeOpen": [
-          [
-            0,
-            0
-          ],
-          [
-            0,
-            0
           ]
         ],
         "torn": [
@@ -1046,8 +1038,8 @@
             0.06
           ]
         ],
-        "seconds": 299.1,
-        "peak": 3038
+        "seconds": 69.1,
+        "peak": 3551
       },
       {
         "result": "works",
@@ -1089,26 +1081,26 @@
             ]
           ]
         ],
-        "seconds": 21.5,
-        "peak": 2124
+        "seconds": 15,
+        "peak": 3007
       },
       {
         "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            6.1,
+            -6.1
           ]
         ],
         "rates": [
           {
             "p4019 94925": [
               1,
-              7.11e-15
+              1.45e-14
             ],
             "p4001 4716": [
               1,
-              7.11e-15
+              1.96e-13
             ],
             "p4029 76019": [
               0.0417,
@@ -1117,6 +1109,10 @@
             "p4030 32012": [
               0.0417,
               0
+            ],
+            "p4038 30395": [
+              0,
+              0.167
             ],
             "p2216 48168": [
               0,
@@ -1148,8 +1144,8 @@
             ]
           ]
         ],
-        "seconds": 54.7,
-        "peak": 4162
+        "seconds": 89.1,
+        "peak": 5365
       },
       {
         "result": "works",
@@ -1163,27 +1159,27 @@
           {
             "p767 94925": [
               1,
-              3.08e-14
+              3.65e-14
             ],
             "p2199 94925": [
               1,
-              3.34e-13
+              3.18e-13
             ],
             "p2172 4716": [
               1,
-              3.34e-13
+              3.18e-13
             ],
             "p2216 48168": [
               0.00595,
-              3.55e-13
+              5e-13
             ],
             "p2319 47224": [
               0.00595,
               0.0528
             ],
             "p2215 48452": [
-              1.4e-8,
-              2.76e-13
+              2.81e-8,
+              3.22e-13
             ],
             "p4030 32012": [
               0,
@@ -1215,34 +1211,38 @@
             ]
           ]
         ],
-        "seconds": 142.4,
-        "peak": 3346
+        "seconds": 110.9,
+        "peak": 5199
       },
       {
         "result": "works",
         "turned": [
           [
-            0.38,
-            -0.38
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
           {
             "p422 94925": [
-              0.743,
-              1.43
+              1,
+              6.63e-14
             ],
             "p730 6587": [
-              0.743,
-              2.66
+              1,
+              1.04e-13
+            ],
+            "p4041 2944c02 against p378 2943a": [
+              5.62e-8,
+              13.5
             ],
             "p2216 48168": [
-              0.000157,
-              0.243
+              0,
+              9.47e-15
             ],
             "p4030 32012": [
-              0.00142,
-              0.31
+              0,
+              0
             ]
           }
         ],
@@ -1258,18 +1258,6 @@
             ]
           ]
         ],
-        "ownBack": [
-          [
-            [
-              5.53,
-              13.32
-            ],
-            [
-              5.56,
-              13.72
-            ]
-          ]
-        ],
         "torn": [
           [
             [
@@ -1282,51 +1270,26 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            5,
-            273,
-            0.38,
-            0.38
-          ],
-          [
-            0,
-            -1,
-            0,
-            273,
-            0.38,
-            0.38
-          ]
-        ],
-        "onPlay": 1.46,
-        "seconds": 242.2,
-        "peak": 3474
+        "seconds": 30.6,
+        "peak": 4225
       },
       {
         "result": "works",
         "turned": [
           [
-            0.38,
-            -0.38
+            1.5,
+            -1.5
           ]
         ],
         "rates": [
           {
             "p422 94925": [
-              0.743,
-              1.43
+              1,
+              6.63e-14
             ],
             "p730 6587": [
-              0.743,
-              2.66
+              1,
+              1.04e-13
             ]
           }
         ],
@@ -1342,18 +1305,6 @@
             ]
           ]
         ],
-        "ownBack": [
-          [
-            [
-              5.53,
-              13.32
-            ],
-            [
-              5.56,
-              13.72
-            ]
-          ]
-        ],
         "torn": [
           [
             [
@@ -1366,33 +1317,8 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            5,
-            273,
-            0.38,
-            0.38
-          ],
-          [
-            0,
-            -1,
-            0,
-            273,
-            0.38,
-            0.38
-          ]
-        ],
-        "onPlay": 1.46,
-        "seconds": 212,
-        "peak": 3363
+        "seconds": 31.9,
+        "peak": 4274
       },
       {
         "result": "works",
@@ -1428,8 +1354,8 @@
             ]
           }
         ],
-        "seconds": 22,
-        "peak": 2239
+        "seconds": 15.6,
+        "peak": 3229
       },
       {
         "result": "works",
@@ -1465,8 +1391,8 @@
             ]
           }
         ],
-        "seconds": 23.1,
-        "peak": 2424
+        "seconds": 16.7,
+        "peak": 3426
       },
       {
         "result": "works",
@@ -1506,8 +1432,8 @@
             ]
           }
         ],
-        "seconds": 24.2,
-        "peak": 2747
+        "seconds": 16.1,
+        "peak": 3522
       },
       {
         "result": "works",
@@ -1529,13 +1455,13 @@
             ],
             "p2120 32524": [
               0,
-              4.12e-15
+              6.34e-16
             ]
           },
           {
             "p2112 32524": [
               0,
-              1.9e-15
+              1.59e-15
             ],
             "p2120 32524": [
               0.174,
@@ -1643,8 +1569,8 @@
             0
           ]
         ],
-        "seconds": 37.6,
-        "peak": 2411
+        "seconds": 30.6,
+        "peak": 3553
       },
       {
         "result": "no",
@@ -1712,8 +1638,8 @@
         ],
         "cause": "not-driven",
         "detail": "p1761 32278",
-        "seconds": 36.7,
-        "peak": 1024
+        "seconds": 29.2,
+        "peak": 1955
       },
       {
         "result": "skipped"
@@ -1758,16 +1684,16 @@
             ]
           ]
         ],
-        "seconds": 39,
-        "peak": 2063
+        "seconds": 33.9,
+        "peak": 2972
       }
     ],
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "9574c61777aa78a34167d381afb374e1a63245672c986f7ad3f20ec19c4022f8",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "6243e6eef5fc93b9d20ddf1076a559623d1658a0492caba23e290ee724e29f6e"
+      "readings": "82456a95368479585eff768f33b9cd088f2378bf792a9376e3e2ad2cf2d883bc"
     }
   }
 }

@@ -27,7 +27,7 @@
           "pneumatic-cylinder: boom"
         ],
         "source": "book: pages 218-219, functions 1 and A; steps 176-183 (pages 102-106, the boom's two cylinders); which valve feeds which cylinder is read from the model's hoses, which run from this valve to the boom cylinder",
-        "control": "p522 42053 - 47223d-f1",
+        "control": "p2715 4695",
         "moves": [
           "p756 2730",
           "p793 42053 - 19467c01 against p792 42053 - 19466c01"
@@ -35,8 +35,17 @@
         "stays": [
           "p285 42053 - 18938"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump",
-        "note": "dragging the boom p756 2730 stands in for the cylinder until its valve is tried: the cylinder's rod p793 should slide out of its barrel p792, which tilts on its pivot on the upper body"
+        "air": "function 1 (the hand pump)",
+        "ways": {
+          "p792 42053 - 19466c01": {
+            "source": "no page: page 218 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6197964.pdf#page=218) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 42053's fn 2, 3 and 4 with their levers as controls: yes."
+        }
       },
       {
         "does": "Valve B, the middle lever, sends air to the cylinder on top of the boom, which swings the stick in and out at the boom tip.",
@@ -44,7 +53,7 @@
           "pneumatic-cylinder: stick"
         ],
         "source": "book: pages 218-219, functions 1 and B; steps 183-186 (pages 106-107) and 238-247 (pages 137-146, the stick); the hoses run from this valve to the stick cylinder",
-        "control": "p521 42053 - 47223d-f1",
+        "control": "p2713 4695",
         "moves": [
           "p2028 2730 against p756 2730",
           "p810 42053 - 19467c01 against p809 42053 - 19466c01"
@@ -52,8 +61,17 @@
         "stays": [
           "p756 2730"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump",
-        "note": "dragging the stick p2028 2730 stands in for the cylinder until its valve is tried"
+        "air": "function 1 (the hand pump)",
+        "ways": {
+          "p809 42053 - 19466c01": {
+            "source": "no page: page 218 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6197964.pdf#page=218) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 42053's fn 2, 3 and 4 with their levers as controls: yes."
+        }
       },
       {
         "does": "Valve C, the right lever, sends air to a small cylinder inside the grab at the stick's end, which opens and closes the two clamshell halves together.",
@@ -61,7 +79,7 @@
           "pneumatic-cylinder: grab"
         ],
         "source": "book: pages 218-219, functions 1 and C; steps 220-229 (pages 129-133, the grab and its cylinder); the hoses run from this valve down the boom to the grab's cylinder",
-        "control": "p520 42053 - 47223d-f1",
+        "control": "p2711 4695",
         "moves": [
           "p1991 42053 - 18943 against p2028 2730",
           "p2010 42053 - 18943 against p2028 2730",
@@ -70,8 +88,17 @@
         "stays": [
           "p2028 2730 against p756 2730"
         ],
-        "skip": "pneumatic: works by air pressure from the hand pump",
-        "note": "dragging either clamshell half (p1991 or p2010) stands in for the cylinder until its valve is tried; the two halves are linked and should close together"
+        "air": "function 1 (the hand pump)",
+        "ways": {
+          "p2003 42053 - 2947-v2": {
+            "source": "no page: page 218 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6197964.pdf#page=218) shows two-way arrows at the levers only"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 42053's fn 2, 3 and 4 with their levers as controls: yes."
+        }
       },
       {
         "does": "The knob on top of the upper body, behind the cab, raises and lowers the cab: its upright shaft carries a worm that turns a 24 tooth gear, whose two arms lift the cab on a parallel linkage, so the cab rises well above the upper body and stays level.",
@@ -175,70 +202,124 @@
     ]
   },
   "generated": {
-    "commit": "bc1b19fea",
+    "commit": "50680b77f",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 44,
+    "date": "2026-12-24",
+    "seconds": 25,
     "counts": {
-      "skipped": 4,
-      "works": 5
+      "skipped": 1,
+      "works": 8
     },
     "loose": [
       "p412 42053 - 26288-p2",
-      "p463 166",
-      "p464 166",
-      "p465 166",
-      "p466 166",
-      "p467 166",
-      "p468 166",
-      "p469 166",
       "p537 165",
       "p539 166",
       "p540 166",
       "p541 166",
       "p542 166",
+      "p543 166",
+      "p544 166",
+      "p545 166",
+      "p546 166",
+      "p547 166",
+      "p548 166",
+      "p549 166",
+      "p550 166",
+      "p551 166",
+      "p552 166",
+      "p553 166",
+      "p554 166",
       "p556 165",
-      "p588 166",
-      "p589 166",
-      "p590 166",
-      "p591 166",
-      "p592 166",
-      "p593 166",
       "p594 4697b",
+      "p595 4697b",
+      "p596 165",
+      "p598 166",
+      "p599 166",
+      "p600 166",
+      "p601 166",
+      "p602 166",
+      "p603 166",
+      "p604 166",
+      "p605 166",
+      "p606 166",
+      "p607 166",
+      "p608 166",
+      "p609 166",
+      "p610 166",
+      "p611 166",
+      "p612 166",
+      "p613 166",
+      "p614 165",
+      "p616 166",
+      "p617 166",
+      "p618 166",
+      "p619 166",
+      "p620 166",
+      "p621 166",
+      "p622 166",
+      "p623 166",
+      "p624 166",
+      "p625 166",
+      "p626 166",
+      "p627 166",
+      "p628 166",
+      "p629 166",
+      "p630 166",
+      "p631 166",
+      "p632 166",
+      "p633 166",
+      "p634 166",
+      "p635 166",
+      "p636 166",
+      "p637 166",
+      "p638 166",
+      "p639 166",
+      "p640 166",
+      "p641 166",
+      "p642 166",
+      "p643 166",
+      "p644 166",
+      "p645 166",
+      "p646 166",
+      "p647 166",
+      "p648 166",
+      "p649 166",
+      "p650 166",
+      "p651 166",
+      "p652 166",
+      "p653 166",
+      "p654 166",
+      "p655 166",
+      "p656 166",
+      "p657 166",
+      "p658 166",
+      "p659 166",
+      "p660 166",
+      "p661 166",
+      "p662 166",
+      "p663 166",
+      "p664 166",
+      "p665 166",
+      "p666 166",
+      "p667 166",
+      "p668 166",
+      "p669 166",
+      "p670 166",
+      "p671 166",
+      "p672 166",
+      "p673 166",
+      "p674 166",
+      "p675 166",
+      "p676 166",
+      "p677 166",
+      "p678 166",
+      "p679 166",
+      "p680 166",
+      "p681 166",
+      "p723 165",
       "p724 165",
       "p725 166",
-      "p986 166",
-      "p987 166",
-      "p988 166",
-      "p989 166",
-      "p990 166",
-      "p991 166",
-      "p992 166",
-      "p993 166",
-      "p994 166",
-      "p995 166",
-      "p996 166",
-      "p997 166",
-      "p998 166",
-      "p999 166",
-      "p1000 166",
-      "p1001 166",
-      "p1002 166",
-      "p1003 166",
-      "p1004 166",
-      "p1005 166",
-      "p1006 166",
-      "p1007 166",
-      "p1008 166",
-      "p1009 166",
-      "p1010 166",
-      "p1011 166",
-      "p1012 166",
-      "p1013 166",
-      "p2003 42053 - 2947-v2",
       "p2004 2941",
-      "p2068 165",
-      "p2131 166",
       "p2460 77",
       "p2472 77",
       "p2473 77",
@@ -272,7 +353,10 @@
       "p2536 77",
       "p2537 77",
       "p2538 77",
-      "p2539 77"
+      "p2539 77",
+      "p2710 4713",
+      "p2712 4713",
+      "p2714 4713"
     ],
     "standing": [
       {
@@ -289,10 +373,12 @@
       }
     ],
     "airTraced": [
-      "p792 42053 - 19466c01 base port (extend): not traced, no hose on this port in the file",
-      "p792 42053 - 19466c01 rod port (retract): not traced, no hose on this port in the file",
-      "p809 42053 - 19466c01 base port (extend): not traced, no hose on this port in the file",
-      "p809 42053 - 19466c01 rod port (retract): not traced, no hose on this port in the file"
+      "p792 42053 - 19466c01 base port (extend): p522 47222b outlet 0",
+      "p792 42053 - 19466c01 rod port (retract): p522 47222b outlet 1",
+      "p809 42053 - 19466c01 base port (extend): p521 47222b outlet 1",
+      "p809 42053 - 19466c01 rod port (retract): p521 47222b outlet 0",
+      "p2003 42053 - 2947-v2 base port (extend): p520 47222b outlet 1 via p2066 99021",
+      "p2003 42053 - 2947-v2 rod port (retract): p520 47222b outlet 0 via p2065 99021"
     ],
     "functions": [
       {
@@ -300,16 +386,134 @@
         "seconds": 0
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p791 6558",
+            "for": "p792 42053 - 19466c01, driven at down"
+          }
+        ],
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p792 42053 - 19466c01": 55.8
+            },
+            "stopped": {
+              "p792 42053 - 19466c01": "end"
+            },
+            "movedParts": [
+              "p756 2730",
+              "p793 42053 - 19467c01 against p792 42053 - 19466c01"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p792 42053 - 19466c01": -64.79
+            },
+            "stopped": {
+              "p792 42053 - 19466c01": "blocked: p2010 42053 - 18943 goes below the ground"
+            },
+            "movedParts": [
+              "p756 2730",
+              "p793 42053 - 19467c01 against p792 42053 - 19466c01"
+            ]
+          }
+        ],
+        "seconds": 3.3
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "freed": 1,
+        "freedFor": [
+          {
+            "pin": "p2027 6558",
+            "for": "p809 42053 - 19466c01, driven at down"
+          }
+        ],
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p809 42053 - 19466c01": -29.96
+            },
+            "stopped": {
+              "p809 42053 - 19466c01": "end"
+            },
+            "movedParts": [
+              "p2028 2730 against p756 2730",
+              "p810 42053 - 19467c01 against p809 42053 - 19466c01"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p809 42053 - 19466c01": 53.57
+            },
+            "stopped": {
+              "p809 42053 - 19466c01": "blocked: p2010 42053 - 18943 goes below the ground"
+            },
+            "movedParts": [
+              "p2028 2730 against p756 2730",
+              "p810 42053 - 19467c01 against p809 42053 - 19466c01"
+            ]
+          }
+        ],
+        "seconds": 3.1
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p2003 42053 - 2947-v2": -1.96
+            },
+            "stopped": {
+              "p2003 42053 - 2947-v2": "blocked: p2012 6632 meets p2014 4274"
+            },
+            "movedParts": [
+              "p1991 42053 - 18943 against p2028 2730",
+              "p2010 42053 - 18943 against p2028 2730",
+              "p2005 2944 against p2003 42053 - 2947-v2"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p2003 42053 - 2947-v2": 33.9
+            },
+            "stopped": {
+              "p2003 42053 - 2947-v2": "blocked: p1991 42053 - 18943 meets p2010 42053 - 18943"
+            },
+            "movedParts": [
+              "p1991 42053 - 18943 against p2028 2730",
+              "p2010 42053 - 18943 against p2028 2730",
+              "p2005 2944 against p2003 42053 - 2947-v2"
+            ]
+          }
+        ],
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -327,11 +531,11 @@
             ],
             "p2201 3648b": [
               0.0417,
-              4.74e-14
+              1.89e-14
             ],
             "p2222 42053 - 33299b": [
               0.0417,
-              4.74e-14
+              1.89e-14
             ],
             "p2407 32073": [
               0,
@@ -339,7 +543,7 @@
             ],
             "p285 42053 - 18938": [
               0,
-              3.6e-40
+              8.04e-40
             ],
             "p756 2730": [
               0,
@@ -388,7 +592,7 @@
             "for": "p2207 32270"
           }
         ],
-        "seconds": 10.6
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -405,7 +609,7 @@
               0
             ],
             "p66 87761": [
-              9.68e-8,
+              0,
               15.3
             ],
             "p55 59426": [
@@ -426,7 +630,7 @@
             ],
             "p284 18939": [
               0,
-              2.27e-31
+              1.16e-31
             ]
           }
         ],
@@ -478,7 +682,7 @@
             0.87
           ]
         ],
-        "seconds": 1.9
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -496,11 +700,11 @@
             ],
             "p66 87761 against p0 92907": [
               0,
-              1.61e-13
+              1.08e-13
             ],
             "p55 59426 against p0 92907": [
               0,
-              3.08e-13
+              3e-13
             ]
           }
         ],
@@ -528,7 +732,7 @@
             ]
           ]
         ],
-        "seconds": 5.2
+        "seconds": 2.8
       },
       {
         "result": "works",
@@ -655,7 +859,7 @@
             "for": "p169 32316"
           }
         ],
-        "seconds": 11.2
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -773,16 +977,16 @@
           [],
           []
         ],
-        "seconds": 11.9
+        "seconds": 6.5
       }
     ],
-    "peak": 960,
+    "peak": 1206,
     "replay": {
-      "code": "40f279ceab0c2cd0c46d55ab13f9c4417fd7be0b143926e1e0fc86f4e6a8a520",
+      "code": "47869d5f510e868cddcbc8ca578fcc2e3cabaed3e7da3c135d34453196a98ba3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b2613fb1ba294e9c04c9c0e734b6082d7348098e6daf88b24d616cba9041fd12"
+      "readings": "2e461a15b0231b33f3883f65348ba2f846c772abd902bd4a51755dc37ff63874"
     }
   }
 }

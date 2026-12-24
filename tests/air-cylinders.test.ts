@@ -34,6 +34,14 @@ describe('a pneumatic piston slides in its cylinder (decision 512)', () => {
     expect(pairs[0].axis.distanceTo(out)).toBeLessThan(1e-9);
   });
 
+  it("reads the 1 x 11 cylinder with its older and newer piston, and the 1 x 5 by its older name (the 42043's telescope and grab)", () => {
+    for (const piston of ['u9111c01.dat', '21828c01.dat']) {
+      const [pair] = airCylinders([part('u9145c01.dat', 0, 0), part(piston, 0, -220)], []);
+      expect(pair).toMatchObject({ cylinder: 0, piston: 1, stroke: [-20, 100] });
+    }
+    expect(airCylinders([part('2947.dat', 0, 0), part('2944.dat', 0, -106)], [])[0]).toMatchObject({ stroke: [-28, 10] });
+  });
+
   it('takes the built place as the end for a piston built past its stroke, and says how far past it is', () => {
     // Built 2 LDU past the extended end (y -190 where the stroke ends at -188): it may go 70 in, and
     // out no further than where it is built (decision 514, as a linear actuator's piston).
