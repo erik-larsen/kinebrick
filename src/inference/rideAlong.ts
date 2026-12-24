@@ -5,6 +5,9 @@ import { PlacedPart } from '../ldr.ts';
 import type { Connection, ConnectionKind } from '../mechanism.ts';
 import type { WorldCylinder } from './shared.ts';
 
+// The segments LSynth draws a hose or a string with, one by one.
+const LSYNTH = /(^|[ /])ls\d+[a-z]?\.dat$/;
+
 // Decoration: parts that are there for looks and connect to nothing in a way that matters,
 // such as stickers and the old pneumatic hoses models use for exhausts and cables. Each moves
 // with the part whose connection point (stud, hole, axle) is nearest to it. A hose of a model with a
@@ -69,6 +72,8 @@ export function decorations(parts: PlacedPart[], roles: string[], cyls: WorldCyl
 // Loose parts of one submodel that touch each other as built are one group too (24 December 2026):
 // each else rode on what is nearest it alone, and one thing came apart as the model moved (the 42081's
 // drone from its propellers, the 8855's pilot). `touches` names the loose parts a loose part touches too.
+// But not a hose's or a string's segments (LSYNTH), which bend between the parts that hold them: the
+// 9394's hoses, each half on one part, stopped its landing gear.
 export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connections: Connection[], loose: number[], among?: Set<number>, carried: number[][] = [], touches: Map<number, number[]> | null = null, bodyOf: number[] | null = null): Connection[] {
   if (loose.length === 0) return [];
   const isLoose = new Set(loose);
@@ -80,8 +85,9 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
   for (const c of connections) if (isLoose.has(c.male) && isLoose.has(c.female)) leader.set(find(c.male), find(c.female));
   const joined: Connection[] = [];
   for (const i of loose) {
+    if (LSYNTH.test(parts[i].name)) continue;
     for (const j of touches?.get(i) ?? []) {
-      if (!isLoose.has(j) || parts[i].submodel === undefined || parts[i].submodel !== parts[j].submodel || find(i) === find(j)) continue;
+      if (!isLoose.has(j) || LSYNTH.test(parts[j].name) || parts[i].submodel === undefined || parts[i].submodel !== parts[j].submodel || find(i) === find(j)) continue;
       leader.set(find(i), find(j));
       const from = new Vector3().setFromMatrixPosition(parts[i].matrix);
       joined.push({ male: i, female: j, kind: 'rigid', from, to: from.clone() });
