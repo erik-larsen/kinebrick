@@ -190,6 +190,8 @@ const WILD_RATE = 50;
 // How far a drag must have moved a spring's slide, in LDU, to count as moving it (see playPastJump): by the
 // drag's motion or only by closing the loops after its steps, as the 42122's shock absorbers were moved.
 const SPRUNG = 0.01;
+// How far off the ground a drag may leave a tyre, in LDU, for the springs' own way home still to be taken (see settleStep).
+const TYRES_DOWN = 0.05;
 // How much a motion must move the frame for each turn of the joint (radians, and LDU) to count as moving it, where
 // that is set against leaving it still (see motionChoices): above what rounding makes of nothing, scaled up.
 const FRAME_MOVES = 1e-3;
@@ -6428,6 +6430,16 @@ export class Kinematics {
       this.steeringHome.clear();
       return 0;
     }
+    // Before their own way where the drag left its loops open: an exact motion found there holds only for
+    // loops that are closed. The 8466 4 X 4 Off-Roader's rear arm p1057, on the ground, let go with its loops 0.33
+    // LDU open: the other springs crept home by such motions, its own stayed 12.65 LDU out. Nor does one put back
+    // tyres the drag left off the ground: the 8110 Unimog's axle arm p1094, one step of it, leaves two 1.76 LDU up
+    // and two as far down, crosswise, which setting the truck down whole can't mend (see settleFrame), and its
+    // springs stayed 0.90 LDU out.
+    if (this.trail?.homing || (this.trail && (this.loopOpening().most > DEAD_POINT_GAP || !this.standsOnItsTyres(TYRES_DOWN)))) {
+      const back = this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+      if (back > 0) return back;
+    }
     const sprung = this.mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
     const bands = this.mech.bands ?? [];
     const before = [...sprung.map((i) => this.slideOffset(i)), ...bands.map((b) => this.bandLength(b))];
@@ -6477,7 +6489,118 @@ export class Kinematics {
       }
     }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
-    return went ? moved() : 0;
+    return went ? moved() : this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+  }
+
+  // How far the springs stand from rest, the most of any one, in LDU.
+  springsOut(): number {
+    const slides = this.mech.joints.map((j, i) => (j.spring && j.kind === 'slide' ? Math.abs(this.slideOffset(i) - j.spring.rest) : 0));
+    return Math.max(0, ...slides, ...(this.mech.bands ?? []).map((band) => this.bandLength(band) - band.rest));
+  }
+
+  // A settling step back along the poses the drag kept (see Kinematics.trail), where the springs find no way of
+  // their own and everything stands where the drag left it: as far as brings the spring furthest out nearer to
+  // rest by what one step of `dt` seconds brings it, and no further than to the pose that has it nearest. Then
+  // the rest of the way too (`homing`). Where it goes out further first, as the drag took it over a hump, a pose
+  // a step (the 8466's p1124: 1.19, 2.38 and 2.01 LDU out as it was dragged). A drag on play goes on through poses
+  // the pins' play allows, and a step of the springs from there, exact or on play, may be refused: the 8466 4 X 4
+  // Off-Roader's rear arm p1057, 14 LDU of its shock absorber out, never moved once let go. How far the springs
+  // went, in LDU, 0 where there's no such way.
+  private springsBackOnTrail(dt: number, allowed?: () => boolean): number {
+    const trail = this.keepsPoses ? this.trail : null;
+    if (!trail || trail.poses.length < 2 || !this.atTrailEnd(this.snapshot())) return 0;
+    const from = this.stepState();
+    const out = this.springsOut();
+    const aim = out * Math.exp(-dt / Math.max(...Object.values(SPRING_CLASSES).map((c) => c.tau)));
+    const poses = trail.poses.slice();
+    const outs = poses.map(({ state }) => {
+      this.restore(state);
+      return this.springsOut();
+    });
+    // The pose that has them nearest, the last of equals: as far back as there is any use going.
+    const nearest = outs.lastIndexOf(Math.min(...outs));
+    if (nearest === poses.length - 1) {
+      this.restoreStepState(from);
+      return 0;
+    }
+    let now = out;
+    while (poses.length - 1 > nearest && now > aim) {
+      const last = poses.pop()!;
+      const next = outs[poses.length - 1];
+      if (next >= now) {
+        now = next;
+        break;
+      }
+      if (next < aim) {
+        // Part of the way between the two.
+        const before = poses.at(-1)!;
+        const part = (aim - next) / (now - next);
+        this.restore(between(before.state, last.state, part));
+        poses.push({ at: before.at + part * (last.at - before.at), state: this.snapshot(), played: last.played * part });
+        now = this.springsOut();
+        break;
+      }
+      now = next;
+    }
+    this.restore(poses.at(-1)!.state);
+    // A slide's end doesn't stop it: the drag went through here, and part of the way between two poses that stand
+    // at the end of an axle's play lies a hair past it (the 42037's front arms). Parts that touch do.
+    this.pastBefore = new Map(this.mech.joints.flatMap((j, i) => (j.range ? [[i, Infinity] as const] : [])));
+    let may: boolean;
+    try {
+      may = !allowed || allowed();
+    } finally {
+      this.pastBefore = null;
+    }
+    if (!may) {
+      this.restoreStepState(from);
+      this.trail = null;
+      return 0;
+    }
+    [this.deadPoint, this.lastStep, this.aheadKept] = [null, null, null];
+    this.springsHomeKept += Math.max(0, out - now);
+    this.trail = { ...trail, poses, homing: true };
+    return Math.max(SPRING_REST, Math.abs(out - now));
+  }
+  // How far springs have come home through kept poses so far, in LDU (see springsBackOnTrail).
+  springsHomeKept = 0;
+
+  // The drag just worked is let go and its springs settle, at most `steps` steps of a thirtieth of a second. Where
+  // they go home through the poses the drag kept: how far out they are left, and how far by the solver's own way
+  // alone, in LDU. Null where they don't use them, told by the first step: any other leaves the trail's end. All is
+  // put back as it stood. The check keeps the two beside each other.
+  springsHomeBothWays(steps: number, allowed?: () => boolean): [number, number] | null {
+    if (!this.trail || this.trail.poses.length < 2 || !this.springTargets(1 / 30).length) return null;
+    const there = this.snapshot();
+    const carried = this.carriedOver();
+    const { drag } = this;
+    const steering = new Map(this.steeringHome);
+    this.letGoAfterDrag();
+    const home = new Map(this.steeringHome);
+    const settle = () => {
+      for (let n = 0; n < steps && this.springTargets(1 / 30).length && this.settleStep(1 / 30, allowed) > 0; n++) if (this.keepsPoses && !this.trail?.homing && n === 0) return null;
+      return this.springsOut();
+    };
+    const again = () => {
+      this.restore(there);
+      this.carryOver(carried);
+    };
+    try {
+      const kept = settle();
+      if (kept === null || !this.trail?.homing) return null;
+      again();
+      this.steeringHome = home;
+      this.drag = new Drag();
+      this.syncHeldColumns();
+      this.keepsPoses = false;
+      return [kept, settle()!];
+    } finally {
+      this.keepsPoses = true;
+      again();
+      this.steeringHome = steering;
+      this.drag = drag;
+      this.syncHeldColumns();
+    }
   }
 
   // A step that targets ask for (decision 755): of the motions the joints, holds, ends and frames
@@ -6581,10 +6704,14 @@ export class Kinematics {
     // With the coarser cut, or the steering on its way home, a step counts only where its loops close as a
     // drag's do.
     const strict = this.coarseTargets || this.steeringReturns;
+    const stood = !this.options.loopPlay || this.withinPlay();
     for (let n = share === 1 ? 0 : 1; n < tries; n++, share /= 2) {
       const state = this.snapshot();
       const gap = play ? 0 : this.advance(exact!, share);
-      const went = play ? this.stepOnPlay(play, share) : !strict || gap <= DEAD_POINT_GAP;
+      // An exact step from where a drag on play left the loops open may throw them apart as it closes them (the
+      // 8466's rear arm p1057, let go 12.65 LDU out: 190 LDU). One that leaves them past their play is refused,
+      // unless they stood so before it.
+      const went = play ? this.stepOnPlay(play, share) : gap <= DEAD_POINT_GAP || (!strict && (!this.options.loopPlay || this.withinPlay() || !stood));
       past = this.slidesPastEnds().filter((j) => !this.noFurther(j));
       if (went && this.atLimit() === null && (!allowed || allowed())) {
         if (play) this.returnOpened = Math.max(this.returnOpened, play.opens);
@@ -6754,7 +6881,7 @@ export class Kinematics {
   // turn's end is kept, and once one went on play (`onPlay`), a turn the other way of the same joint, everything still
   // where the last one left it, goes back through them, part of a turn between two of them. `at`: how far
   // the turns took it, as turnJoint tells it; the joint itself may stand a little short of that on play.
-  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
+  private trail: { joint: number; way: number; frozen: string; onPlay: boolean; homing?: boolean; poses: { at: number; state: KinematicsState; played: number }[] } | null = null;
 
   // Whether a turn back goes through the kept poses (off only while the check measures the solver's own way back),
   // and how far turns have gone back through them so far, in radians.
@@ -9231,14 +9358,55 @@ export class Kinematics {
       for (let link = this.parentLink(body); link; link = this.parentLink(link.parent)) path.push(link.joint);
       return path;
     };
+    const rootOf = (body: number) => {
+      let at = body;
+      for (let link = this.parentLink(at); link; link = this.parentLink(at)) at = link.parent;
+      return at;
+    };
+    const on: number[][] = Array.from({ length: this.bodyCount }, () => []);
+    this.mech.joints.forEach((joint, j) => {
+      on[joint.bodyA].push(j);
+      on[joint.bodyB].push(j);
+    });
+    // The joints of the shortest way from one of joint `j`'s bodies to the other but by it; none if there's none.
+    const round = (j: number): number[] => {
+      const { bodyA, bodyB } = this.mech.joints[j];
+      const by = new Map<number, number>([[bodyA, -1]]);
+      const queue = [bodyA];
+      for (const body of queue) {
+        if (body === bodyB) break;
+        for (const k of on[body]) {
+          if (k === j) continue;
+          const next = this.mech.joints[k].bodyA === body ? this.mech.joints[k].bodyB : this.mech.joints[k].bodyA;
+          if (!by.has(next)) {
+            by.set(next, k);
+            queue.push(next);
+          }
+        }
+      }
+      const path: number[] = [];
+      for (let body = bodyB; by.has(body) && by.get(body)! >= 0; ) {
+        const k = by.get(body)!;
+        path.push(k);
+        body = this.mech.joints[k].bodyA === body ? this.mech.joints[k].bodyB : this.mech.joints[k].bodyA;
+      }
+      return path;
+    };
     this.budgets = new Map();
     this.mech.joints.forEach((joint, j) => {
       if (this.inTree(j) || clearance(j) === 0) return;
+      // Two bodies in no one tree (a link or a knuckle held by its balls alone hangs in none): the joints of
+      // the shortest way round the loop through the others. Taken as none, the 8466 4 X 4 Off-Roader's track
+      // links had one ball's clearance for a loop of two arms, two pins and four balls.
+      const allRound = rootOf(joint.bodyA) === rootOf(joint.bodyB) ? [] : round(j);
       const a = up(joint.bodyA);
       const b = new Set(up(joint.bodyB));
       // The joints on one path and not the other: those between the two bodies.
       const between = [...a.filter((k) => !b.has(k)), ...[...b].filter((k) => !a.includes(k))];
-      this.budgets!.set(j, clearance(j) + between.reduce((sum, k) => sum + clearance(k), 0));
+      // The wider of the two: with the way round alone, some joints had less than before (a ball of the 8110
+      // Unimog, 0.05 LDU, which opened 0.051), and its axle arm p1146 stopped at once in steps of 0.02 radian.
+      const widest = (way: number[]) => way.reduce((sum, k) => sum + clearance(k), 0);
+      this.budgets!.set(j, clearance(j) + Math.max(widest(between), widest(allRound)));
     });
     return this.budgets;
   }
