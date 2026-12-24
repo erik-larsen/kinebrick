@@ -1096,6 +1096,12 @@ export class Kinematics {
     // the check, or of a visitor's play) is worked as from loading, whatever was dragged before.
     this.keptSets.clear();
     this.driveSets.clear();
+    // Nor with the free parts' choice of the last drag, the joints a push took to turning, or where the
+    // steering stood before one: the 42063's front wheel, turned again after a reset, left the
+    // motorcycle 0.40 LDU from where its first turn did.
+    this.lastFreeChoice = null;
+    this.pushTurns.clear();
+    this.steeringHome.clear();
   }
 
   // Moves the whole model as one by `pose`, opening no joint: a model worked out afresh where its
