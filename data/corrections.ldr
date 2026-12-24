@@ -851,6 +851,14 @@
 0 // Its cylinder sits on it: a seat (shape N, read as fixed, as a window's glass in its frame) where the cylinder's foot meets it, so the cylinder and its cap stay on the base, which the shortcut splits them from; they touch nothing else, and rode with the part nearest them (the 8110's crank beam).
 0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=N 5 8] [center=true] [pos=0 -20 0]
 
+0 FILE 2943-v2.dat
+0 // Technic Pneumatic Pump 1 x 1 Base with Stepped Outlet, with its piston: the 42043's pump, drawn as its pieces, under the number the OMR's 42043 and 42053 embed it by (the library has it since as 2943b). The same pump as the 2943a's but for its outlet: 19482-f1 (retracted) places the piston 100 above the base, 19482-f2 (extended) 140. Its piston is drawn without its gasket, 2944, not 2944c02.
+0 !LDCAD SNAP_INCL [ref=connhole.dat] [ori=0 1 0 -1 0 0 0 0 1]
+0 !LDCAD SNAP_CYL [gender=M] [caps=one] [secs=R 4 11   R 3.2 5] [pos=0 -10 -10] [ori=1 0 0 0 0 -1 0 1 0]
+0 !KINEBRICK SHOCK [rod=2944] [dir=0 -1 0] [from=100] [to=140]
+0 // Its cylinder sits on it, as on the 2943a: without this seat the cylinder and its cap went round with the piston, on the crank.
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=N 5 8] [center=true] [pos=0 -20 0]
+
 0 FILE 99799.dat
 0 // Technic Pneumatic Cylinder 1 x 1 for Pump 6L: its foot on the pump base 2943a (local y 68, the base's top at -20 in the pump), its top in its cap 2941 (local y 6)
 0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=N 5 8] [center=true] [pos=0 68 0]

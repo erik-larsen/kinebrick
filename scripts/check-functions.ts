@@ -80,6 +80,7 @@ import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
+import { rodApart } from '../src/inference/pistons.ts';
 import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
@@ -699,11 +700,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // frame of the model it is in: a set's second vehicle's own, see Kinematics.frames).
   const against = (ref: string) => {
     const [a, b] = ref.split(' against ');
-    return { ref, part: part(a), body: b ? mech.bodyOf[part(b)] : kin.frameOf[mech.bodyOf[part(a)]] };
+    return { ref, part: part(a), body: b ? mech.bodyOf[part(b)] : kin.frameOf[mech.bodyOf[part(a)]], apart: !!b && rodApart(parts, mech.connections, table, (n) => libraryName(n, table), part(a), part(b)) };
   };
   // Whether a part moved against its body, from the poses at `start` to now, or is a driving
   // ring a catch has shifted (`shifted`).
-  const moved = ({ part, body }: { part: number; body: number }, start: Matrix4[], shifted: Map<number, number>, least = MOVED) => {
+  const moved = ({ part, body, apart }: { part: number; body: number; apart?: boolean }, start: Matrix4[], shifted: Map<number, number>, least = MOVED) => {
+    if (apart) return false; // a piston rod beside its cylinder, not in it (see rodApart)
     if (shifted.has(part)) return true;
     const rel = (poses: Matrix4[]) => poses[body].clone().invert().multiply(poses[mech.bodyOf[part]]);
     const was = rel(start);

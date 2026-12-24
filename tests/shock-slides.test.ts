@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { libraryConnections } from '../src/connections.ts';
-import { inferMechanism } from '../src/mechanism.ts';
+import { rodApart } from '../src/inference/pistons.ts';
+import { inferMechanism, libraryName } from '../src/mechanism.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 
 const table = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
@@ -39,5 +40,27 @@ describe('a shock absorber in two parts', () => {
 
   it('keeps the rod on its axis, and only that one, where another stands 1.5 LDU off', () => {
     expect(slides([placed('4255.dat', 0, 0, 0), placed('4254.dat', 1.5, 100, 0), placed('4254.dat', 0, 110, 0)])).toEqual([[2, 0]]);
+  });
+});
+
+// The 42043's pneumatic pump, drawn as its pieces under a number of its own file: the base 2943-v2, the
+// cylinder 99799 on it, the cap 2941 and the piston rod 2944, 111.4 above the base (its stroke is 100 to 140).
+describe("the 42043's pump", () => {
+  const pump = (rodAt: number) => [placed('42043 - 2943-v2.dat', 0, 0, 0), placed('99799.dat', 0, -88, 0), placed('2941.dat', 0, -90, 0), placed('2944.dat', 0, -rodAt, 0)];
+  const read = (rodAt: number) => inferMechanism(pump(rodAt), table, roles, []);
+  const apart = (rodAt: number, rod: number, cylinder: number) => rodApart(pump(rodAt), read(rodAt).connections, table, (name) => libraryName(name, table), rod, cylinder);
+
+  it('has its rod sliding in it, and its cylinder and cap fixed to its base', () => {
+    const mech = read(111.4);
+    expect(mech.connections.filter((c) => c.kind === 'slide').map((c) => [c.male, c.female])).toEqual([[3, 0]]);
+    expect(mech.bodyOf[1]).toBe(mech.bodyOf[0]);
+    expect(mech.bodyOf[2]).toBe(mech.bodyOf[0]);
+    expect(mech.bodyOf[3]).not.toBe(mech.bodyOf[0]);
+  });
+
+  it('counts its rod as apart only where it is a rod with its cylinder and does not slide in it', () => {
+    expect(apart(111.4, 3, 0)).toBe(false);
+    expect(apart(160, 3, 0)).toBe(true); // drawn beyond its stroke
+    expect(apart(160, 3, 2)).toBe(false); // the cap is no cylinder
   });
 });
