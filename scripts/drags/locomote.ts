@@ -79,6 +79,11 @@ const ROW_START_MS = 30_000;
 const ROW_DRIVES_MS = 2500;
 const ROW_DRIVES_RAD = 0.2;
 const FRAME_MS = 1000 / 60;
+// A row that turns its wheels there and back (see rows): how often it is looked at, how far its tread must
+// have rolled (LDU) before a way back counts, and how near its furthest it is judged.
+const SWING_MS = 150;
+const SWING_ROLLED = 5;
+const SWING_NEAR = 0.6;
 
 const packed = new Set(Object.keys(JSON.parse(readFileSync(join('packed', 'models.json'), 'utf-8'))));
 const exceptions: Record<string, string> = existsSync(join(OUT, 'exceptions.json')) ? JSON.parse(readFileSync(join(OUT, 'exceptions.json'), 'utf-8')) : {};
@@ -390,6 +395,33 @@ async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns 
   return null;
 }
 
+// A ground wheel to grab, by a part of it: as aimAt finds it, or, where the hull hides it in each of those
+// views, with the camera put round the wheel at the distance it has: along its axle first, then all round,
+// low above the ground first. The 9396 Helicopter's two, 22 LDU in radius under its nose, were the only
+// ones of any set not found (25 December 2026). `looked` says from where it was found so.
+async function aimAtWheel(page: Page, part: number): Promise<{ x: number; y: number; part: number; looked?: string } | null> {
+  const hit = await aimAt(page, [part], part, 2);
+  if (hit) return hit;
+  for (const height of [5, 20, 40])
+    for (let round = 0; round < 360; round += 30) {
+      await page.evaluate(`(() => {
+        const k = window.kinebrick, s = k.setup, kin = k.kin;
+        const link = kin.parentLink(k.mech.bodyOf[${part}]), { point, dir } = kin.jointAxisNow(link.joint);
+        const at = s.camera.position.clone().setFromMatrixPosition(k.matrices()[${part}]);
+        const middle = point.clone().addScaledVector(dir, at.clone().sub(point).dot(dir)).applyMatrix4(s.ldrawSpace.matrixWorld);
+        const axle = dir.clone().transformDirection(s.ldrawSpace.matrixWorld);
+        const far = s.camera.position.distanceTo(s.controls.target), up = ${height} * Math.PI / 180, turn = Math.atan2(axle.z, axle.x) + ${round} * Math.PI / 180;
+        s.controls.target.copy(middle);
+        s.camera.position.set(Math.cos(up) * Math.cos(turn), Math.sin(up), Math.cos(up) * Math.sin(turn)).multiplyScalar(far).add(middle);
+        s.controls.update();
+        s.camera.updateMatrixWorld(true);
+      })()`);
+      const found = await aimAt(page, [part], part, 0);
+      if (found) return { ...found, looked: `${round} degrees round from its axle, ${height} above level` };
+    }
+  return null;
+}
+
 // Where a point (LDU, the model's own coordinates) is drawn, in pixels.
 const screenOf = (page: Page, p: number[]) =>
   page.evaluate(`(() => {
@@ -490,7 +522,7 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
 // (b): a ground wheel turned by the pointer, two turns round where its middle is drawn.
 async function wheel(page: Page, info: Info) {
   for (const w of info.wheels) {
-    const hit = await aimAt(page, [w.part], w.part, 2);
+    const hit = await aimAtWheel(page, w.part);
     if (!hit) continue;
     const before = await snap(page, info.wheels.map((v) => v.part));
     await page.mouse.down();
@@ -542,7 +574,7 @@ async function wheel(page: Page, info: Info) {
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, wheelTurned: turned, caughtUp, ...judge(info, before, after, 2 * Math.PI * w.radius) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, caughtUp, ...judge(info, before, after, 2 * Math.PI * w.radius) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
@@ -558,7 +590,7 @@ async function wheel(page: Page, info: Info) {
 const MOTOR_MOST_MS = 120_000;
 async function motor(page: Page, info: Info) {
   for (const w of info.wheels) {
-    const hit = await aimAt(page, [w.part], w.part, 2);
+    const hit = await aimAtWheel(page, w.part);
     if (!hit) continue;
     const before = await snap(page, info.wheels.map((v) => v.part));
     const treadsBefore = await treadSnap(page);
@@ -585,6 +617,7 @@ async function motor(page: Page, info: Info) {
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     return {
       part: hit.part,
+      ...(hit.looked ? { looked: hit.looked } : {}),
       started: running,
       seconds,
       verdict: notJudged ? 'not judged' : passes ? 'passes' : 'fails',
@@ -680,10 +713,25 @@ async function rows(page: Page, info: Info, set: string) {
     // Run until the largest tread it rolls has rolled half a turn, by the solver's own figure (see
     // rowMeasure): up to RUN_MOST_MS, then on up to ROW_LONG_MS for a row geared down (the 8054's
     // belt), and "not judged" at that limit where no tread it rolls has, which doesn't pass.
+    // But a row that turns its wheels there and back, by less than half a turn, goes no further: once its
+    // tread has come back over half of the furthest it rolled, that is the row's own travel, and it is judged
+    // on it, taken near its furthest the next time. The 9396's Free wheels turns each wheel 1.5 radians there
+    // and back, and looked at when it was back, "no ground tread" had rolled.
     let measure = rowMeasure(treadsBefore, await treadSnap(page));
+    let furthest = 0;
+    let swings = false;
     while (Date.now() - drives < ROW_LONG_MS && !measure?.done) {
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(SWING_MS);
       measure = rowMeasure(treadsBefore, await treadSnap(page));
+      const rolled = measure?.rolled ?? 0;
+      furthest = Math.max(furthest, rolled);
+      if (furthest >= SWING_ROLLED && rolled < furthest / 2) swings = true;
+      if (!swings || rolled < SWING_NEAR * furthest) continue;
+      // Paused there, so that the treads and the parts are taken of one moment.
+      await page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
+      await page.waitForTimeout(300);
+      measure = rowMeasure(treadsBefore, await treadSnap(page));
+      break;
     }
     const seconds = round((Date.now() - drives) / 1000);
     now = await snap(page, info.wheels.map((w) => w.part));
@@ -694,7 +742,7 @@ async function rows(page: Page, info: Info, set: string) {
     // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
     const rowInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
     const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0);
-    const notJudged = measure.rolled < measure.halfTurn;
+    const notJudged = measure.rolled < (swings ? furthest / 2 : measure.halfTurn);
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     out.push({
       name,
@@ -704,6 +752,7 @@ async function rows(page: Page, info: Info, set: string) {
       tread: measure.part,
       rolled: round(measure.rolled),
       halfTurn: round(measure.halfTurn),
+      ...(swings ? { thereAndBack: round(furthest) } : {}),
       travel: round(measure.travel),
       least: round(ROW_SHARE * measure.rolled),
       share: Math.round(measure.share * 100) / 100,
