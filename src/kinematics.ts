@@ -6360,6 +6360,12 @@ export class Kinematics {
     return wB.sub(wA).dot(d);
   }
 
+  // Whether a motion turns a screw (a linear actuator's, or a worm's along a rack): its input against its piston.
+  turnsAScrew(motion: number[]): boolean {
+    const most = Math.max(...motion.map(Math.abs));
+    return (this.mech.screws ?? []).some(({ input, piston }) => [0, 1, 2].some((k) => Math.abs(motion[6 * input + k] - motion[6 * piston + k]) > 1e-6 * most));
+  }
+
   // Turns a joint by `angle` radians (bodyB relative to bodyA), letting the rest of the
   // mechanism follow, in steps of at most `maxStep` (MAX_TURN_STEP unless given). Returns how
   // far it actually turned, which is less if the joint can't turn (jammed) or comes to a dead

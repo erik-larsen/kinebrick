@@ -78,6 +78,7 @@ import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
+import { runSteps, turnFar } from '../src/pieces.ts';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
@@ -749,14 +750,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   };
   // Works a body's joint as a drag does, as far as it goes up to `amount`; how far it went. Two wheels
   // worked together across one differential: their drive, by `amount` straight ahead's worth.
-  const turn = (body: number, amount: number) => {
+  // `far`: a first step, which goes in large steps where the control is geared far down (see turnFar).
+  const turn = (body: number, amount: number, far = false) => {
     const across = acrossOf(body);
     const dragged = across ? across.drive : body;
     const scale = across ? across.r : 1;
     const joint = kin.parentLink(dragged)!.joint;
     if (together.length && !across) kin.turnTogether(body, together);
     kin.holdWhatTheDragDoesntNeed(dragged, () => kin.jointMotion(joint) !== null, joint);
-    const turned = kin.turnJoint(joint, amount * scale, mayGo);
+    const turned = far ? runSteps(turnFar(kin, joint, amount * scale, mayGo, Infinity, matricesNow)) : kin.turnJoint(joint, amount * scale, mayGo);
     kin.letGoAfterDrag();
     return turned / scale;
   };
@@ -769,7 +771,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const turnFirst = (ref: string, body: number, by: number, why: string[]) => {
     stopping = collide ? collisionsNow() : null;
     stoppedBy = null;
-    const went = kin.parentLink(body) ? turn(body, by) : 0;
+    const went = kin.parentLink(body) ? turn(body, by, true) : 0;
     const met = stoppedBy as [number, number] | null;
     stopping = null;
     stoppedBy = null;

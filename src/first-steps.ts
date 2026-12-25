@@ -9,7 +9,7 @@
 
 import { Matrix4, Vector3 } from 'three';
 import { motorOutput } from './mechanism.ts';
-import { runSteps, turnInPieces } from './pieces.ts';
+import { runSteps, turnFar } from './pieces.ts';
 import { endOfSlide, letGoOwnSlides, staysWhereSlid } from './slide.ts';
 
 // A slide on the part's axle (decision 279, item 4): Shift pressed on the part asks for the slide
@@ -293,7 +293,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
     // with the viewer's own collision stop (decision 267's look at the 8110's catches).
     k.kin.holdWhatTheDragDoesntNeed(body, () => k.kin.jointMotion(link.joint) !== null, link.joint);
     try {
-      yield* turnInPieces(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice);
+      yield* turnFar(k.kin, link.joint, want, () => k.setup.blockedBy() === null, slice, k.matrices);
     } finally {
       k.kin.letGoAfterDrag();
     }
