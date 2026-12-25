@@ -34,6 +34,14 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
   return basis.length;
 }
 
+// The first question of a push, before its holds are chosen: in how many directions the point can go,
+// asked with a coarser cut where it can go nowhere (see Kinematics.passLock). The check and the viewer
+// both ask it. What is asked while the holds are chosen is pointDirections: a hold that locks the point
+// would be let through by a coarser cut there.
+export function pushDirections(kin: Kinematics, body: number, g: Vector3): number {
+  return kin.passLock(() => pointDirections(kin, body, g) > 0) ? pointDirections(kin, body, g) : 0;
+}
+
 // Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is
 // held now: the part of `forward` that the point's speeds under the free motions span is nearly all of
 // it (ROLLS_ALONG). For a push of the body a model stands on, on the ground (see interaction.ts): a
@@ -79,7 +87,7 @@ export function rollsAlong(kin: Kinematics, body: number, g: Vector3, forward: V
 export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparing = false): number {
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
-  const directions = sparing ? sparingDirections(kin, body, now()) : pointDirections(kin, body, now());
+  const directions = sparing ? sparingDirections(kin, body, now()) : pushDirections(kin, body, now());
   if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
   return directions;
 }
@@ -102,7 +110,7 @@ export function sparingDirections(kin: Kinematics, body: number, g: Vector3): nu
   } finally {
     kin.drag.springs = false;
   }
-  return sparing > 0 && (onFrame || !movesOnFrame(kin, body, g)) ? sparing : pointDirections(kin, body, g);
+  return sparing > 0 && (onFrame || !movesOnFrame(kin, body, g)) ? sparing : pushDirections(kin, body, g);
 }
 
 // Whether the point can move against the model's frame, not only with it.
@@ -245,9 +253,14 @@ export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vect
 
 function pushStepCounted(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
   const before = kin.snapshot();
+  const way = dir.clone();
   try {
     // Each end of a slide's travel is one-sided for the step (decisions 517 and 518).
-    return kin.pushStepHoldingEnds(body, (ok) => pushStepWhole(kin, body, grab, dir, step, ok), allowed, (how) => how === 'moved');
+    const how = kin.pushStepHoldingEnds(body, (ok) => pushStepWhole(kin, body, grab, dir, step, ok), allowed, (h) => h === 'moved');
+    if (how !== 'moved' || !kin.openPastLock()) return how;
+    kin.restore(before);
+    dir.copy(way);
+    return 'stuck';
   } catch (err) {
     if (!(err instanceof NotFinite)) throw err;
     kin.restore(before);

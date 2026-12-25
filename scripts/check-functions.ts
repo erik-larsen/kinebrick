@@ -88,7 +88,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { aimJoint, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -939,13 +939,18 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const g = (grabOf(body, control)?.grab ?? at[control]).clone().applyMatrix4(kin.poses[body]);
     let none = kin.jointMotion(link.joint, false) === null;
     if (!none) {
-      const directions = pointDirections(kin, body, g);
+      const directions = pushDirections(kin, body, g);
       if (directions === 0) return -1;
       kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, g) === directions);
       none = kin.jointMotion(link.joint, false) === null;
       kin.letGoAfterDrag();
     }
-    return none ? aimJoint(kin, body, g) : -1;
+    if (!none) return -1;
+    // Asked again: letting go the holds let go the cut a locked point needs too (see pushDirections).
+    pushDirections(kin, body, g);
+    const aim = aimJoint(kin, body, g);
+    if (kin.drag.pushCut) kin.letGoAfterDrag();
+    return aim;
   };
   // The body an aim joint turns, below it in the tree.
   const belowJoint = (j: number) => (kin.parentLink(mech.joints[j].bodyA)?.joint === j ? mech.joints[j].bodyA : mech.joints[j].bodyB);
@@ -998,7 +1003,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const along = () => grab.clone().applyMatrix4(kin.poses[other].clone().invert().multiply(kin.poses[body])).dot(axis);
     const start = along();
     const grabNow = () => grab.clone().applyMatrix4(kin.poses[body]);
-    const directions = pointDirections(kin, body, grabNow());
+    const directions = pushDirections(kin, body, grabNow());
     if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
     const went = parts.map(() => [0, 0]);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
@@ -1079,7 +1084,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const q = new Quaternion().setFromRotationMatrix(from.clone().invert().multiply(against()));
       return 2 * Math.atan2(new Vector3(q.x, q.y, q.z).dot(axis), q.w);
     };
-    const directions = pointDirections(kin, body, grabNow());
+    const directions = pushDirections(kin, body, grabNow());
     if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
@@ -1112,10 +1117,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // The joint the push works on: the control's own, or its aim joint (see aimFor).
     const aim = 'back' in to ? to.back.aim : to.aim;
     const joint = aim >= 0 ? aim : kin.parentLink(body)!.joint;
-    const start = 'back' in to ? null : grabOf(body, control, aim);
+    let start = 'back' in to ? null : grabOf(body, control, aim);
+    // Where the joint can't turn, asked again as a push asks it (see pushDirections).
+    if (!('back' in to) && !start && pushDirections(kin, body, at[control].clone().applyMatrix4(kin.poses[body])) > 0) start = grabOf(body, control, aim);
     const grab = 'back' in to ? to.back.grab : (start?.grab ?? at[control]);
     const grabNow = () => grab.clone().applyMatrix4(kin.poses[body]);
-    const directions = pointDirections(kin, body, grabNow());
+    const directions = pushDirections(kin, body, grabNow());
     if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
     // The way it goes: back along the earlier push, or the way its joint carries the point.
     const dir = new Vector3();

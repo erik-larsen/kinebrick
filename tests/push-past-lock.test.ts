@@ -1,0 +1,117 @@
+import { existsSync } from 'node:fs';
+import { Quaternion, Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { Kinematics } from '../src/kinematics.ts';
+import { Joint, Mechanism } from '../src/mechanism.ts';
+import { aimJoint, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
+
+// A push of a point that no motion moves is asked again with a coarser cut (see pushDirections in
+// src/push.ts and Kinematics.passLock): links doubled and drawn a hair off true move so, and links that
+// are truly wrong stand still.
+
+const pin = (bodyA: number, bodyB: number, x: number, y: number): Joint => ({ kind: 'revolute', bodyA, bodyB, from: new Vector3(x, y, 3), to: new Vector3(x, y, -3), stiff: false });
+
+// The frame (body 0) and a bar (4) on three upright links (1, 2, 3), 40 LDU long and 20 apart: one link
+// too many, which leaves the bar its swing only where all three are true. The third link's upper pin is
+// `off` LDU out of place along the bar. A door (5) hangs on the frame by itself.
+function threeLinks(off: number): Mechanism {
+  return {
+    roles: [0, 1, 2, 3, 4, 5].map(() => 'structure' as const),
+    bodyOf: [0, 1, 2, 3, 4, 5],
+    bodies: [0, 1, 2, 3, 4, 5].map((i) => ({ name: i === 0 ? 'frame' : `body ${i}`, parts: [i] })),
+    joints: [pin(0, 1, 0, 0), pin(0, 2, 20, 0), pin(0, 3, 40, 0), pin(1, 4, 0, 40), pin(2, 4, 20, 40), pin(3, 4, 40 + off, 40), pin(0, 5, 100, 0)],
+    connections: [],
+    treads: [],
+    gears: [],
+    meshes: [],
+    loose: [],
+    couplings: [],
+    loops: [],
+    strings: [],
+    screws: [],
+    rests: [],
+  };
+}
+
+const BAR = 4;
+const DOOR = 5;
+const grab = new Vector3(10, 45, 0);
+
+// Pushes the bar along itself, 1 LDU a step, and says how far it went.
+function pushBar(kin: Kinematics, steps: number, way: number): number {
+  const start = grab.clone().applyMatrix4(kin.poses[BAR]);
+  const dir = new Vector3(way, 0, 0);
+  for (let i = 0; i < steps; i++) if (pushStep(kin, BAR, grab, dir, 1) !== 'moved') break;
+  return grab.clone().applyMatrix4(kin.poses[BAR]).sub(start).x;
+}
+
+describe('a push past a lock', () => {
+  it('moves links drawn a hair off true, there and back, with the loops closed as ever', () => {
+    const kin = new Kinematics(threeLinks(0.002));
+    expect(pointDirections(kin, BAR, grab)).toBe(0);
+    expect(holdForPush(kin, BAR, grab)).toBe(1);
+    expect(kin.drag.pushCut).toBe(true); // kept through the choice of the holds
+    expect(pushBar(kin, 5, 1)).toBeCloseTo(5, 1);
+    expect(kin.loopOpening().most).toBeLessThanOrEqual(0.001);
+    expect(pushBar(kin, 5, -1)).toBeCloseTo(-5, 1);
+    expect(kin.loopOpening().most).toBeLessThanOrEqual(0.001);
+    kin.letGoAfterDrag();
+    expect(kin.drag.pushCut).toBe(false);
+    expect(pointDirections(kin, BAR, grab)).toBe(0); // the next question starts at the usual cut
+  });
+
+  it('leaves links alone that need no coarser cut', () => {
+    const kin = new Kinematics(threeLinks(0));
+    expect(holdForPush(kin, BAR, grab)).toBe(1);
+    expect(kin.drag.pushCut).toBe(false);
+    expect(pushBar(kin, 5, 1)).toBeCloseTo(5, 1);
+  });
+
+  it('stands still where a link is a whole LDU out', () => {
+    const kin = new Kinematics(threeLinks(1));
+    expect(holdForPush(kin, BAR, grab)).toBe(0);
+    expect(kin.drag.pushCut).toBe(false);
+    for (const way of [1, -1]) expect(Math.abs(pushBar(kin, 5, way))).toBeLessThan(1e-6);
+    // Even with the coarser cut forced on it, no step leaves its loops open.
+    [kin.drag.cut, kin.drag.pushCut] = [0.1, true];
+    pushBar(kin, 5, 1);
+    expect(kin.loopOpening().most).toBeLessThanOrEqual(0.001);
+  });
+
+  it('leaves the next drag as it was, where the push stays locked', () => {
+    const drag = (locked: boolean) => {
+      const kin = new Kinematics(threeLinks(1));
+      if (locked) {
+        expect(pushDirections(kin, BAR, grab)).toBe(0);
+        expect(kin.drag.cut).toBeUndefined();
+      }
+      const { joint } = kin.parentLink(DOOR)!;
+      kin.holdWhatTheDragDoesntNeed(DOOR, () => kin.jointMotion(joint) !== null, joint);
+      const motion = kin.jointMotion(joint);
+      const turned = kin.turnJoint(joint, 0.05);
+      return { motion, turned, held: [...kin.drag.held], angles: [...kin.jointAngles] };
+    };
+    expect(drag(true)).toEqual(drag(false));
+  });
+
+  const TEST_CAR = 'omr/8865-1 Test Car.mpd';
+  it.skipIf(!existsSync('ldraw') || !existsSync(TEST_CAR))('swings the front arms of the 8865 Test Car', async () => {
+    const { mech, parts } = await loadModel(TEST_CAR, true);
+    for (const control of [37, 38]) {
+      const kin = new Kinematics(mech, { lifted: true }); // as its function 5 is checked
+      const body = mech.bodyOf[control];
+      const point = new Vector3().setFromMatrixPosition(parts[control].matrix);
+      expect(pointDirections(kin, body, point)).toBe(0);
+      expect(pushDirections(kin, body, point)).toBeGreaterThan(0);
+      const aim = aimJoint(kin, body, point);
+      expect(aim).toBeGreaterThanOrEqual(0);
+      const dir = wayOnJoint(kin, body, point, aim)!;
+      holdForPush(kin, body, point);
+      for (let i = 0; i < 3; i++) expect(pushStep(kin, body, point, dir, 1)).toBe('moved');
+      // The arm itself, against the frame: it may turn on its axle or with it.
+      expect(new Quaternion().setFromRotationMatrix(kin.poses[body]).angleTo(new Quaternion())).toBeGreaterThan(0.05);
+      expect(kin.loopOpening().most).toBeLessThanOrEqual(0.001);
+    }
+  }, 120_000);
+});

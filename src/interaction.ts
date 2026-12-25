@@ -45,7 +45,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { rollsAlong, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { rollsAlong, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnInPieces } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -927,6 +927,12 @@ export function setUpInteraction(s: InteractionSetup) {
         const before = s.kin.snapshot();
         const want = most > MAX_STEP ? g.clone().add(s.kin.pointVelocity(step.motion, d.body, g)) : null;
         s.kin.advance(step.motion, 1);
+        // A push by a coarser cut whose loops don't close ends here (see Kinematics.openPastLock); a longer
+        // step is tried again half as long.
+        if (s.kin.openPastLock()) {
+          s.kin.restore(before);
+          return most > MAX_STEP ? 'blocked' : 'none';
+        }
         // A longer step whose point lands off where its motion aimed it (a linkage's curve, which
         // the step, straight, leaves and the loop's closing puts right otherwise) is refused as if
         // something were in the way: on the curve's 1 LDU steps the push meets its stop where it
@@ -2397,7 +2403,7 @@ export function setUpInteraction(s: InteractionSetup) {
         if (d.joint >= 0) {
           wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
         } else {
-          const directions = grabDirections(d);
+          const directions = pushDirections(s.kin, body, grabPoint(d));
           // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
           // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
           // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
@@ -2462,7 +2468,7 @@ export function setUpInteraction(s: InteractionSetup) {
         // joint carries it, the nearest pivot above it that moves the point (decision 712; see
         // aimJoint and stillCandidates), as the check pushes it; where the pointer goes another
         // way, or it has none, as before, which may carry the model (see updateArrow).
-        if (hingeStuck && drag === d && grabDirections(d) > 0) {
+        if (hingeStuck && drag === d && pushDirections(s.kin, body, grabPoint(d)) > 0) {
           showingMessage = false;
           hideLabel();
           if (PUSH_STILL) d.still = stillCandidates(s.kin, body, aimJoint(s.kin, body, grabPoint(d)));
