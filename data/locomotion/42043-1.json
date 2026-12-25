@@ -1,11 +1,11 @@
 {
   "set": "42043-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:34:29.739Z",
-  "load": 21.8,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:21:38.679Z",
+  "load": 7,
   "model": "42043-1 Mercedes-Benz Arocs 3245",
   "opened": "file",
-  "loadSeconds": 4.3,
+  "loadSeconds": 2.3,
   "ground": {
     "wheels": [
       2212,
@@ -27,36 +27,32 @@
     "way": 1,
     "strokeLdu": 983.9,
     "caughtUp": true,
-    "travel": 137.7,
+    "travel": 807.5,
     "least": 492,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p6169 42043 - 18943.dat / p7053 64782.dat ×104"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 2391,
       "way": -1,
       "strokeLdu": 983.9,
       "caughtUp": true,
-      "travel": 31.7,
+      "travel": 1216,
       "least": 492,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "p5178 18940.dat / p5209 32526.dat ×118"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
     "part": 2214,
     "wheelTurned": 0.7,
     "caughtUp": true,
-    "travel": 53.4,
+    "travel": 53.5,
     "least": 492,
     "standingBody": 0,
     "behind": [],
@@ -67,7 +63,7 @@
   "motor": {
     "part": 2214,
     "started": true,
-    "seconds": 6.9,
+    "seconds": 5,
     "verdict": "passes",
     "tread": 2222,
     "rolled": 526.4,
@@ -84,41 +80,49 @@
   },
   "rows": [
     {
+      "name": "Slip clutch",
+      "drives": false
+    },
+    {
       "name": "Pneumatic pump",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Turntable: crane",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
+      "name": "Rack and pinion: outriggers",
+      "drives": false
     },
     {
       "name": "Worm drive: outrigger feet",
       "drives": false,
       "said": "Control 1 of 2: p1537 32270",
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Multi-axle steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Piston engine: 6 cylinders",
       "drives": true,
-      "seconds": 3.7,
+      "seconds": 4.5,
       "verdict": "passes",
-      "tread": 2226,
-      "rolled": 258.7,
+      "tread": 2232,
+      "rolled": 266.8,
       "halfTurn": 246,
-      "travel": 258.7,
-      "least": 194,
+      "travel": 266.8,
+      "least": 200.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -130,18 +134,17 @@
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Hinge: doors",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     }
   ],
-  "seconds": 163.3,
+  "seconds": 183.6,
   "passes": false,
   "fails": [
-    "push",
     "wheel"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "set": "42055-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:36:41.599Z",
-  "load": 22.4,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:24:04.064Z",
+  "load": 6.1,
   "model": "42055-1 Bucket Wheel Excavator",
   "opened": "file",
-  "loadSeconds": 4.2,
+  "loadSeconds": 2.9,
   "ground": {
     "wheels": [
       295,
@@ -44,14 +44,14 @@
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "p295 15413.dat / p3621 6020.dat ×77",
-        "p294 56145.dat / p3621 6020.dat ×61"
+        "p295 15413.dat / p3621 6020.dat ×76",
+        "p294 56145.dat / p3621 6020.dat ×65"
       ]
     }
   },
   "wheel": {
     "part": 295,
-    "wheelTurned": 0.6,
+    "wheelTurned": 0.7,
     "caughtUp": true,
     "travel": 0,
     "least": 389,
@@ -64,13 +64,13 @@
   "motor": {
     "part": 295,
     "started": true,
-    "seconds": 4.5,
+    "seconds": 4.3,
     "verdict": "passes",
     "tread": 295,
-    "rolled": 425.1,
+    "rolled": 403,
     "turn": 389,
-    "travel": 425.1,
-    "least": 318.8,
+    "travel": 403,
+    "least": 302.2,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -82,47 +82,49 @@
   "rows": [
     {
       "name": "Rotary tool: bucket wheel",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Crawler tracks",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Turntable: discharge belt",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Catch: discharge belt",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Linear actuator: boom",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Crank and link: dump body",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 1.6,
+      "seconds": 2.1,
       "verdict": "passes",
-      "tread": 304,
-      "rolled": 195.7,
+      "tread": 301,
+      "rolled": 230.7,
       "halfTurn": 194.5,
-      "travel": 195.7,
-      "least": 146.8,
+      "travel": 230.7,
+      "least": 173,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -132,7 +134,7 @@
       "passes": true
     }
   ],
-  "seconds": 101.6,
+  "seconds": 65.6,
   "passes": false,
   "fails": [
     "push",

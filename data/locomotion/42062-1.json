@@ -1,11 +1,11 @@
 {
   "set": "42062-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:39:11.675Z",
-  "load": 20.1,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:24:29.324Z",
+  "load": 5.5,
   "model": "42062-1 Container Yard",
   "opened": "file",
-  "loadSeconds": 1.2,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       178,
@@ -72,8 +72,7 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p309 2780.dat / p623 2780.dat ×9",
-      "p309 2780.dat / p626 64179.dat ×6"
+      "p309 2780.dat / p623 2780.dat ×15"
     ]
   },
   "motor": {
@@ -82,22 +81,22 @@
     "seconds": 4.6,
     "verdict": "fails",
     "tread": 294,
-    "rolled": 256.6,
+    "rolled": 253.9,
     "turn": 238.8,
-    "travel": 255.7,
-    "least": 192.4,
+    "travel": 253.1,
+    "least": 190.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [
-      "p610 43093.dat b106 went 0, 255.7 off",
-      "p611 43093.dat b107 went 0, 255.7 off",
-      "p612 43093.dat b108 went 0, 255.7 off",
-      "p613 43093.dat b109 went 0, 255.7 off",
-      "p624 64782.dat b110 went 0, 255.7 off",
-      "p625 64782.dat b111 went 0, 255.7 off",
-      "p627 43093.dat b112 went 0, 255.7 off",
-      "p628 43093.dat b113 went 0, 255.7 off"
+      "p610 43093.dat b106 went 0, 253.1 off",
+      "p611 43093.dat b107 went 0, 253.1 off",
+      "p612 43093.dat b108 went 0, 253.1 off",
+      "p613 43093.dat b109 went 0, 253.1 off",
+      "p624 64782.dat b110 went 0, 253.1 off",
+      "p625 64782.dat b111 went 0, 253.1 off",
+      "p627 43093.dat b112 went 0, 253.1 off",
+      "p628 43093.dat b113 went 0, 253.1 off"
     ],
     "behindCount": 10,
     "passes": false,
@@ -106,7 +105,8 @@
   "rows": [
     {
       "name": "Linkage steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Hinge: semi-trailer coupling",
@@ -116,22 +116,23 @@
     },
     {
       "name": "Linkage steering: rear wheels",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Worm drive",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Rack and pinion: boom extension",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Hinge: spreader",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
@@ -142,7 +143,7 @@
       "rolled": 151.9,
       "halfTurn": 144.5,
       "travel": 151.9,
-      "least": 113.9,
+      "least": 114,
       "share": 1,
       "seen": true,
       "standingBody": 61,
@@ -152,7 +153,7 @@
       "passes": true
     }
   ],
-  "seconds": 27.2,
+  "seconds": 25.2,
   "passes": false,
   "fails": [
     "push",

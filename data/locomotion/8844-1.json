@@ -1,8 +1,8 @@
 {
   "set": "8844-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:20:39.917Z",
-  "load": 25.1,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:46:35.954Z",
+  "load": 10.5,
   "model": "8844-Helicopter",
   "opened": "model",
   "loadSeconds": 0.5,
@@ -47,7 +47,7 @@
     "part": 270,
     "wheelTurned": 13.2,
     "caughtUp": true,
-    "travel": 409.7,
+    "travel": 409.6,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -61,10 +61,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 285,
-    "rolled": 206.3,
+    "rolled": 207.1,
     "turn": 194.8,
-    "travel": 206.3,
-    "least": 154.7,
+    "travel": 207.1,
+    "least": 155.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,26 +77,34 @@
     {
       "name": "Retractable landing gear",
       "drives": true,
-      "seconds": 32.9,
+      "seconds": 33.5,
       "verdict": "fails",
       "tread": 285,
-      "rolled": 102.1,
+      "rolled": 102.3,
       "halfTurn": 97.4,
-      "travel": 20.5,
-      "least": 76.6,
-      "share": 0.2,
+      "travel": 22.1,
+      "least": 76.8,
+      "share": 0.22,
       "seen": true,
       "standingBody": 0,
       "behind": [
-        "p303 3712.dat b20 went 32.1, 13.3 off"
+        "p303 3712.dat b20 went 35.3, 15.2 off"
       ],
       "behindCount": 1,
       "stops": [
-        "p78 3713.dat / p274 4273a.dat ×2010",
-        "p76 3713.dat / p265 4273a.dat ×835",
-        "p70 3705.dat / p94 3069b.dat ×296"
+        "p78 3713.dat / p274 4273a.dat ×2029",
+        "p76 3713.dat / p265 4273a.dat ×956",
+        "p70 3705.dat / p94 3069b.dat ×284"
       ],
       "passes": false
+    },
+    {
+      "name": "Driven rotor: main rotor",
+      "drives": false
+    },
+    {
+      "name": "Driven rotor: tail rotor",
+      "drives": false
     },
     {
       "name": "Free wheels",
@@ -104,10 +112,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 280,
-      "rolled": 113.3,
+      "rolled": 112.6,
       "halfTurn": 97.4,
-      "travel": 113.3,
-      "least": 85,
+      "travel": 112.6,
+      "least": 84.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -119,10 +127,10 @@
     {
       "name": "Free wheels: engines",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     }
   ],
-  "seconds": 57.9,
+  "seconds": 65,
   "passes": false,
   "fails": [
     "row: Retractable landing gear"

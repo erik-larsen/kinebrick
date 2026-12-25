@@ -1,11 +1,11 @@
 {
   "set": "42131-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:01:45.862Z",
-  "load": 20.3,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:41:58.972Z",
+  "load": 8.8,
   "model": "42131-1 Cat D11 Bulldozer",
   "opened": "file",
-  "loadSeconds": 3.3,
+  "loadSeconds": 2.8,
   "ground": {
     "wheels": [
       4611,
@@ -68,13 +68,13 @@
   "motor": {
     "part": 6105,
     "started": true,
-    "seconds": 5.4,
+    "seconds": 4.8,
     "verdict": "passes",
     "tread": 4611,
-    "rolled": 188.8,
+    "rolled": 190.1,
     "turn": 169.6,
-    "travel": 205.4,
-    "least": 141.6,
+    "travel": 206.8,
+    "least": 142.6,
     "share": 1.09,
     "seen": true,
     "standingBody": 0,
@@ -87,27 +87,9 @@
     {
       "name": "Planetary hub: right track",
       "drives": true,
-      "seconds": 10.3,
+      "seconds": 10,
       "verdict": "passes",
       "tread": 4326,
-      "rolled": 88,
-      "halfTurn": 84.8,
-      "travel": 96.3,
-      "least": 66,
-      "share": 1.09,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [],
-      "behindCount": 0,
-      "stops": [],
-      "passes": true
-    },
-    {
-      "name": "Planetary hub: left track",
-      "drives": true,
-      "seconds": 7.1,
-      "verdict": "passes",
-      "tread": 4611,
       "rolled": 90,
       "halfTurn": 84.8,
       "travel": 98.5,
@@ -119,9 +101,57 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
+    },
+    {
+      "name": "Planetary hub: left track",
+      "drives": true,
+      "seconds": 6.1,
+      "verdict": "passes",
+      "tread": 4611,
+      "rolled": 86.1,
+      "halfTurn": 84.8,
+      "travel": 94.1,
+      "least": 64.5,
+      "share": 1.09,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Skid steering",
+      "steering": true
+    },
+    {
+      "name": "Piston engine: V12",
+      "drives": true,
+      "seconds": 10,
+      "verdict": "passes",
+      "tread": 4326,
+      "rolled": 90,
+      "halfTurn": 84.8,
+      "travel": 98.5,
+      "least": 67.5,
+      "share": 1.09,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Linear actuator: blade lift",
+      "drives": false
+    },
+    {
+      "name": "Worm drive",
+      "drives": false
     }
   ],
-  "seconds": 161.4,
+  "seconds": 183.7,
   "passes": false,
   "fails": [
     "push"
