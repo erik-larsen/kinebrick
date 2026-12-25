@@ -151,6 +151,14 @@ export function stepOffset(k: any, part: number): number {
 // How near its angle as loaded a turned control counts as back there, in radians (about a degree).
 export const BACK_TURN = 0.02;
 
+// How near its click-in place as loaded a ring or a shifted shaft counts as back there, in LDU. The play
+// between the parts leaves it a hair off: the 956's gear lever, put back after its row had played, stood 0.001 to 0.004
+// off, and with a millionth allowed here every other row then said that it "cannot go back to its place".
+export const BACK_RING = 0.1;
+
+// Whether a control that a row had set stands again where it was loaded.
+export const isBack = (k: any, part: number): boolean => Math.abs(stepOffset(k, part)) <= (k.setup.slideOf?.(part) ? BACK_RING : BACK_TURN);
+
 // How far short of its distance a first step's slide may end, in LDU, where something in its way
 // stopped it: further short, the part stands in no place the row can work from, so the row says so
 // and does not start.
