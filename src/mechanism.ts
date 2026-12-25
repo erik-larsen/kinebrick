@@ -904,7 +904,7 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   const loose = (rails.length ? smallGroups(parts.length, connections, riding) : riding).filter((i) => !figures.has(parts[i].submodel ?? ''));
   const scenery = new Set(riding.filter((i) => !loose.includes(i)));
   // What the loose parts touch as built (decision 259): asked here, where they are known.
-  const touches = touching && loose.length ? touching(parts.map((p) => p.matrix), loose) : null;
+  const touches = touching && loose.length ? touching(parts.map((p) => p.matrix), loose, true) : null;
   // The bodies so far, to tell whether what a loose group touches is all of one body, and which body
   // of a loose group is its largest.
   const bodiesSoFar = loose.length ? groupIntoBodies(parts.length, frameRoles, connections) : null;
