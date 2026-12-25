@@ -1,6 +1,8 @@
 // The viewer as far as a row's first steps need it (src/first-steps.ts), in Node: for the tests, and for
 // scripts/perf/first-steps-time.ts. It does what main.ts does round the steps (readAsBuilt, readWhereItIs,
-// meshAfresh, afterSlide, slideOnAxle), without the drawing.
+// meshAfresh, afterSlide, slideOnAxle), without the drawing. What a set's list names as standing in the model's
+// way (src/obstacles.ts) stops nothing here, unlike on the page: read again, the model is not carried back to
+// where it had come (see readWhereItIs), so such a thing would stand elsewhere before it.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
