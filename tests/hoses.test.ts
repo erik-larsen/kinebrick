@@ -150,6 +150,30 @@ describe('an electric cable', () => {
       ['p414 58123.dat', 'p415 58124c01.dat'],
     ]);
   }, 60000);
+
+  // Their ends at a motor lie in or near a hole of another part, on another body, which took them along: the
+  // 42070's p593 in one of a connecting rod of the engine (25 December 2026).
+  it.each([
+    ['42066-1 Air Race Jet', [['p22 58120.dat', 'p23 58124c01.dat']]],
+    ['42070-1 6x6 All Terrain Tow Truck', [
+      ['p185 58120.dat', 'p186 58124c01.dat'],
+      ['p593 58121.dat', 'p594 58124c01.dat'],
+      ['p1594 58123.dat', 'p1595 58124c01.dat'],
+    ]],
+    ['42080-1 Forest Machine', [['p654 99499.dat', 'p655 58124c01.dat']]],
+    ['42099-1 4x4 X-treme Off-Roader', [
+      ['p138 42099 - 22172.dat', 'p139 42099 - 23816c02.dat'],
+      ['p629 42099 - 22172.dat', 'p630 42099 - 23816c02.dat'],
+      ['p891 42099 - 22169.dat', 'p892 42099 - 23816c02.dat'],
+    ]],
+  ])("is held by them also where an end lies in another part's hole: the %s", async (set, ends) => {
+    const file = `omr/${set}.mpd`;
+    if (!existsSync(file)) return;
+    const model: any = await loadModel(file, true);
+    const { parts } = model.read(model.parts, new Set<number>());
+    const cables = findHoses(parts, carrierCylinders(parts, model.table), new Set()).filter((h) => ['u9190.dat', 'u9218.dat'].includes(parts[h.pieces[0]].name));
+    expect(cables.map((h) => h.ends.map((i) => `p${i} ${parts[i].name}`))).toEqual(ends);
+  }, 60000);
 });
 
 describe('a hose bent too tightly', () => {
