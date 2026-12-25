@@ -1174,6 +1174,7 @@ export class Kinematics {
     this.lastFreeChoice = null;
     this.pushTurns.clear();
     this.steeringHome.clear();
+    this.driveStill.clear();
   }
 
   // Moves the whole model as one by `pose`, opening no joint: a model worked out afresh where its
@@ -5117,7 +5118,7 @@ export class Kinematics {
       // lifts it) moves again. Asked that nothing at all move but what is held, no step of a cylinder
       // that moves anything was taken so, and every step searched afresh: 122 solves of up to 117 holds a
       // step on the 8110 Unimog's crane, 1.3 s for each LDU of its stroke.
-      const last = this.driveStill?.key === key ? this.driveStill : null;
+      const last = this.driveStill.get(key) ?? null;
       const kept = last?.joints ?? [];
       if (last) {
         const found = kept.length ? solve(kept) : motion;
@@ -5141,15 +5142,18 @@ export class Kinematics {
       const { chosen, mix } = this.holdable(drives.map((d) => row(d.joint).map((x) => d.way * x)), tried, row);
       const best = chosen.length ? combine(space, mix) : motion;
       // What moves all the same is the next step's `movers`.
-      this.driveStill = { key, joints: chosen, movers: new Set(movingIn(best, chosen)) };
+      if (this.driveStill.size >= 8 && !last) this.driveStill.clear();
+      this.driveStill.set(key, { joints: chosen, movers: new Set(movingIn(best, chosen)) });
       return best;
     }
     return null;
   }
 
-  // The joints a drive holds still (see slideDriveMotion), for the drives and air-held slides of
-  // `key`.
-  private driveStill: { key: string; joints: number[]; movers: Set<number> } | null = null;
+  // The joints a drive holds still (see slideDriveMotion), by its slides, their ways and the slides the air
+  // holds: kept from stroke to stroke, as the drives' working sets are (see driveSets). Kept for the last one
+  // only, a valve's lever put over to and fro had each stroke of the 8110 Unimog's crane search the whole
+  // truck twice again, 5 to 6 s, though it had gone that way two strokes before.
+  private driveStill = new Map<string, { joints: number[]; movers: Set<number> }>();
 
   // Which of the joints `tried`, taken in turn, can be held still while the drive goes on, each beside
   // those before it: `drives` the driven slides' rows (each to go at rate 1), `row` a joint's rate in each
