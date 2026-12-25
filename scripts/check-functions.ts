@@ -2865,10 +2865,15 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const checked = functions.map((fn, i): Checked => {
     const started = Date.now();
     let found: Checked;
-    kin.pivoted = null;
-    kin.onPlay = 0;
+    // The model as loaded too, which the function starts on: the one before may have left another in use,
+    // read afresh, and the loaded one with what earlier functions counted there (the 42024's function 5,
+    // whose wheels roll freely, was said to go 0.5 radians on play, which its functions 3 and 4 had).
+    for (const k of new Set([kin, asLoaded.kin])) {
+      k.pivoted = null;
+      k.onPlay = 0;
+      k.scrub = modelScrub;
+    }
     plungedPast.clear();
-    kin.scrub = modelScrub;
     scrubRaised = 0;
     try {
       found = checkOne(fn, priors[i]);
