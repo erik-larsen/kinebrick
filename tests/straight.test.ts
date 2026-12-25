@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { askedAlong, rolledAndSlid, type Wheel } from '../scripts/drags/straight.ts';
+import { askedAlong, crooked, slidSideways, type Wheel } from '../scripts/drags/straight.ts';
 
 // Four wheels round (x, z), the model turned by `heading`, its front wheels steered by `steer` on top; the
 // right wheels' axles point the other way.
@@ -14,17 +14,13 @@ const car = (x: number, z: number, heading: number, steer = 0): Wheel[] =>
   });
 const steps = Array.from({ length: 101 }, (_, i) => i / 100);
 
-test('a model rolled straight goes forward only', () => {
-  const { forward, sideways } = rolledAndSlid(steps.map((s) => car(0, 300 * s, 0)));
-  expect(forward).toBeCloseTo(300, 6);
-  expect(sideways).toBeCloseTo(0, 6);
+test('a model rolled straight does not slide', () => {
+  expect(slidSideways(steps.map((s) => car(0, 300 * s, 0)))).toBeCloseTo(0, 6);
 });
 
 test('a model that slides is found, whatever way it goes', () => {
   // The 42042 on claude/solver-760, 25 December 2026: 371 forward and 224 to the side, not turned.
-  const { forward, sideways } = rolledAndSlid(steps.map((s) => car(-224 * s, 371 * s, 0)));
-  expect(forward).toBeCloseTo(371, 6);
-  expect(sideways).toBeCloseTo(224, 6);
+  expect(slidSideways(steps.map((s) => car(-224 * s, 371 * s, 0)))).toBeCloseTo(224, 6);
 });
 
 test('a steered model goes round a bend without sliding', () => {
@@ -37,14 +33,12 @@ test('a steered model goes round a bend without sliding', () => {
     const [bx, bz] = [radius - radius * Math.cos(heading), radius * Math.sin(heading)];
     return car(bx + 80 * Math.sin(heading), bz + 80 * Math.cos(heading), heading, steer);
   });
-  const { forward, sideways } = rolledAndSlid(frames);
-  expect(forward).toBeGreaterThan(300);
-  expect(sideways / forward).toBeLessThan(0.03);
+  // 320 LDU along the bend.
+  expect(slidSideways(frames)).toBeLessThan(10);
 });
 
 test('tracks that turn on the spot do not slide as a whole', () => {
-  const { sideways } = rolledAndSlid(steps.map((s) => car(0, 0, s)));
-  expect(sideways).toBeLessThan(1);
+  expect(slidSideways(steps.map((s) => car(0, 0, s)))).toBeLessThan(1);
 });
 
 test('how far the pointer asks grows as the model goes from the camera', () => {
@@ -53,4 +47,13 @@ test('how far the pointer asks grows as the model goes from the camera', () => {
   expect(askedAlong([0, 0, 0], [0, 0, 1], [0, 100, -100], ray(50))).toBeCloseTo(50, 6);
   expect(askedAlong([0, 0, 0], [0, 0, 1], [0, 100, -100], ray(400))).toBeCloseTo(400, 6);
   expect(askedAlong([0, 0, 0], [0, 0, 1], [0, 100, -100], ray(-60))).toBeCloseTo(-60, 6);
+});
+
+test('what slides or goes too far fails, what is near what was asked does not', () => {
+  // The 42042, pushed on claude/solver-760 before and after the mend of its strings, 25 December 2026.
+  expect(crooked({ asked: 194.6, went: 479.2, sideways: 248.6 })).toHaveLength(2);
+  expect(crooked({ asked: 194.6, went: 193.8, sideways: 0 })).toEqual([]);
+  // The two that came nearest on preview: the 42116 the furthest, the 8270 the most sideways.
+  expect(crooked({ asked: 723, went: 812.4, sideways: 0 })).toEqual([]);
+  expect(crooked({ asked: 653.1, went: 348, sideways: 46.6 })).toEqual([]);
 });

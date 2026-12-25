@@ -26,7 +26,8 @@
 // KB_LOCOMOTE_OUT) as it ends.
 //
 // The push (a) also says how straight it went (see straight.ts): how far the pointer asked along the way the
-// model rolls, how far the model rolled, and how far it slid sideways over its wheels. A report only.
+// model rolls, how far the point grabbed went, and how far the model slid sideways over its wheels. A push that
+// slid, or went much further than asked, fails.
 //
 //   npx tsx scripts/drags/locomote.ts <viewer> [<set> …]
 //
@@ -41,7 +42,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
-import { askedAlong, rolledAndSlid, type Wheel } from './straight.ts';
+import { askedAlong, crooked, slidSideways, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
 import { MESSAGE } from '../../src/mechanisms-panel.ts';
 import { functionName } from '../../src/panel-rows.ts';
@@ -502,7 +503,11 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   const start = await pointerRay(page, hit.x, hit.y);
   const end = await pointerRay(page, hit.x + sign * px * ux, hit.y + sign * px * uy);
   const deep = start.ray.reduce((sum, v, k) => sum + v * (way.at[k] - start.eye[k]), 0);
-  const asked = Math.abs(askedAlong(start.eye.map((v, k) => v + start.ray[k] * deep), way.forward, end.eye, end.ray));
+  const grab = start.eye.map((v, k) => v + start.ray[k] * deep) as [number, number, number];
+  const asked = Math.abs(askedAlong(grab, way.forward, end.eye, end.ray));
+  // The part grabbed, as it stands now.
+  const matrixOf = async () => new Matrix4().fromArray((await page.evaluate(`Array.from(window.kinebrick.matrices()[${hit.part}].elements)`)) as number[]);
+  const grabbed = await matrixOf();
   await watchWheels(page, info);
   await page.mouse.down();
   const moves = Math.round(STROKE_MS / FRAME_MS);
@@ -514,9 +519,12 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   await page.mouse.up();
   await page.waitForTimeout(300);
   const after = await snap(page, info.wheels.map((w) => w.part));
-  const { forward, sideways } = rolledAndSlid((await page.evaluate('(() => { const f = window.kbWheels; window.kbWheels = null; return f; })()')) as Wheel[][]);
-  const straight = { asked: round(asked), forward: round(forward), sideways: round(sideways) };
-  return { part: hit.part, way: sign, strokeLdu: round(px / perLdu), straight, caughtUp, ...judge(info, before, after, Math.min(info.least, px / perLdu / 2)) };
+  const sideways = slidSideways((await page.evaluate('(() => { const f = window.kbWheels; window.kbWheels = null; return f; })()')) as Wheel[][]);
+  const went = new Vector3(...grab).applyMatrix4((await matrixOf()).multiply(grabbed.invert())).distanceTo(new Vector3(...grab));
+  const straight: Straight = { asked: round(asked), went: round(went), sideways: round(sideways) };
+  const why = crooked(straight);
+  const judged = judge(info, before, after, Math.min(info.least, px / perLdu / 2));
+  return { part: hit.part, way: sign, strokeLdu: round(px / perLdu), straight, ...(why.length ? { crooked: why } : {}), caughtUp, ...judged, passes: judged.passes && why.length === 0 };
 }
 
 // (b): a ground wheel turned by the pointer, two turns round where its middle is drawn.
@@ -850,8 +858,8 @@ for (const set of sets) {
   writeFileSync(join(OUT, `${set}.json`), JSON.stringify(recordOut, null, 2) + '\n');
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
   const rowWay = (row: any) => (row?.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
-  // The straightness of the push, each way (see straight.ts): sideways as a share of forward, forward over asked.
-  const straight = (x: any) => (x?.straight ? `${x.straight.forward} of ${x.straight.asked} asked (${round(x.straight.forward / x.straight.asked)}), ${x.straight.sideways} sideways (${Math.round((100 * x.straight.sideways) / Math.max(1, x.straight.forward))}%)` : '-');
+  // How straight the push was, each way (see straight.ts).
+  const straight = (x: any) => (x?.straight ? `went ${x.straight.went} of ${x.straight.asked} asked, ${x.straight.sideways} sideways${x.crooked ? ' (NOT straight)' : ''}` : '-');
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
   console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
