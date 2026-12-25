@@ -900,6 +900,8 @@ For the length of a push (or, with `?holds`, a turn), Kinebrick holds still ever
 4. **Parts on friction pins, and what turns in a motor.**
 5. **The deepest parts of the mechanism** (a differential's planet gear before the differential).
 
+**A model pushed along goes straight where it can.** Pushed by the body it stands on, a model on tyres or tracks keeps only holds that leave that body a way to roll. Where it can roll straight ahead at the press, no hold may leave it only a curve, and each step first tries the ways that don't turn the body about the upright, and takes them where they bring the point within 60 degrees of the pointer's way. The 42100 Liebherr R 9800's two tracks run free of each other: with one held it still rolled along, but in a curve, and a push turned it by 31 degrees. Pushed further to the side, it still turns. Its steps are whole ones of 1 LDU, as are those of any part that one motion alone moves: with a large drive train that motion moves the point little for its size, and the damping of the mix made each step 0.15 LDU on the 42042, whose push stopped half-way. A step that would turn some body over half a radian for each LDU, or that lands off its aim near a linkage's dead point, is taken short as before (`freePushStep` and `takePushStep` in `src/interaction.ts`).
+
 **What it never holds, or holds differently:**
 
 - **Not in a way that carries along the shaft a part turns on**, if that shaft could have stayed put (a clutch gear freewheeling on a gearbox's output shaft).
