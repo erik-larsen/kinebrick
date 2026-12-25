@@ -6,7 +6,7 @@
 // aren't in the LDraw library (the official model repository embeds unofficial parts this
 // way). Submodels are flattened: each part they hold is placed where the submodel puts it.
 
-import { Matrix4, Vector3 } from 'three';
+import { CubicBezierCurve3, Matrix4, Vector3 } from 'three';
 import { normalizePartName } from './connections.ts';
 import type { Join } from './joins.ts';
 
@@ -87,6 +87,37 @@ function pathOf(lines: string[], placement: Matrix4): PlacedPath | null {
   // (the 8002, the 8844) and a cable (the 8245).
   const rope = lines.some((line) => /^\s*0\s+!KEYWORDS\b.*\brope\b/i.test(line));
   return { looped: param(content, 'looped') === 'true', skin: normalizePartName(skin ? param(skin, 'donPart') ?? '' : ''), points, ...(radius ? { radius } : {}), ...(rope ? { rope } : {}) };
+}
+
+// The parts a path's submodel names on its lines of one kind: its caps (PATH_CAP) or what it is drawn with (PATH_SKIN).
+function namedOn(lines: string[], kind: string): string[] {
+  const its = lines.filter((line) => new RegExp(`^\\s*0\\s+!LDCAD\\s+${kind}\\b`).test(line));
+  return its.flatMap((line) => [...line.matchAll(/part=([^\]]*)\]/gi)].map((m) => normalizePartName(m[1])));
+}
+
+// The line a path that isn't looped was drawn along, from its submodel's lines: LDCad's curve
+// through its points, which leaves each along its y (going up, so towards y less than nought) as far as
+// the point says. Empty where the lines aren't such a path's.
+const CURVE_STEPS = 24; // points from one of the path's points to the next
+export function pathCurve(lines: string[]): Vector3[] {
+  const param = (line: string, key: string) => new RegExp(`\\[${key}=([^\\]]*)\\]`).exec(line)?.[1].trim() ?? '';
+  const points = lines
+    .filter((line) => /^\s*0\s+!LDCAD\s+PATH_POINT\b/.test(line))
+    .map((line) => {
+      const e = param(line, 'posOri').split(/\s+/).map(Number);
+      const at = new Vector3(e[0], e[1], e[2]);
+      const up = new Vector3(e[4], e[7], e[10]);
+      const before = at.clone().addScaledVector(up, Number(param(line, 'prevCPDist')));
+      const after = at.clone().addScaledVector(up, -Number(param(line, 'nextCPDist')));
+      return { curved: param(line, 'type') === 'bezier', at, before, after };
+    });
+  if (points.length < 2 || !points.every((p) => p.curved)) return [];
+  const line = [points[0].at.clone()];
+  for (let k = 1; k < points.length; k++) {
+    const curve = new CubicBezierCurve3(points[k - 1].at, points[k - 1].after, points[k].before, points[k].at);
+    for (let j = 1; j <= CURVE_STEPS; j++) line.push(curve.getPoint(j / CURVE_STEPS));
+  }
+  return line;
 }
 
 // The paths LSynth drew: runs of its segments, one after another in a submodel (a crane's rope,
@@ -594,6 +625,7 @@ export interface PlacedShape {
   matrix: Matrix4; // submodel coordinates -> model coordinates
   nearPart: number; // a part placed by the same submodel line (it moves with that part), or else the part nearest where it's drawn; -1 only in a model with no parts
   path?: PlacedPath; // the path they're drawn along, if their submodel is a path's
+  curve?: Vector3[]; // the line that path runs along in the file (see pathCurve), in model coordinates
 }
 
 // Every part in the model, with submodels flattened, in the order their lines come (a
@@ -663,6 +695,7 @@ export function parseModel(
   // A path's caps (a cable's plugs, or the receiver it comes out of) are parts in their own
   // right, not links of it: by path, the parts its submodel names as caps.
   const capsOf = new Map<PlacedPath, Set<string>>();
+  const curveOf = new Map<PlacedPath, Vector3[]>();
   // `pieces`: the lines are a part's pieces, which go in the submodel the part is in. `path`:
   // the lines are a path's (see PlacedPath). `within`: the submodels they're in, outermost first.
   const place = (lines: string[], placement: Matrix4, color: number, submodel: string | undefined, depth: number, pieces = false, path: PlacedPath | null = null, within: string[] = [], removed = false) => {
@@ -700,7 +733,10 @@ export function parseModel(
       // A submodel inside a path's is more of the path: LDCad puts the links it gives a colour
       // of their own in a subpart (the 42131 Cat D11's tracks).
       const subPath = sub ? pathOf(sub, matrix) : null;
-      if (subPath) capsOf.set(subPath, new Set(sub!.filter((line) => /^\s*0\s+!LDCAD\s+PATH_CAP\b/.test(line)).map((line) => normalizePartName(/\[part=([^\]]*)\]/.exec(line)?.[1] ?? ''))));
+      if (subPath && !subPath.looped) curveOf.set(subPath, pathCurve(sub!).map((p) => p.applyMatrix4(matrix)));
+      // Not a cap: a part the path itself is drawn with, one more bit of it at its end (the 42131's
+      // function motors' cables, whose 2,611 segments all have the name of such a cap).
+      if (subPath) capsOf.set(subPath, new Set(namedOn(sub!, 'PATH_CAP').filter((cap) => !namedOn(sub!, 'PATH_SKIN').includes(cap))));
       if (sub) place(sub, matrix, partColor, name, depth + 1, false, subPath ?? path, [...within, name], gone);
       else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER || piece.trim() === PIECES_LAST)) {
         const pieceLines = ownPieces.filter((piece) => /^\s*1\s/.test(piece));
@@ -710,7 +746,7 @@ export function parseModel(
       else parts.push({ name, color: partColor, matrix, built: matrix.clone(), ...hairOf(matrix, exact), ...(submodel ? { submodel } : {}), ...(within.length ? { within } : {}), ...(path && !caps.has(name) ? { path } : {}), ...(gone ? { removed: true } : {}) });
     }
     const drawnHere = submodel && !pieces ? shapeLines.get(submodel)! : [];
-    if (drawnHere.length) shapes.push({ submodel: submodel!, lines: drawnHere, color, matrix: placement, nearPart: parts.length > first ? first : -1, ...(path ? { path } : {}) });
+    if (drawnHere.length) shapes.push({ submodel: submodel!, lines: drawnHere, color, matrix: placement, nearPart: parts.length > first ? first : -1, ...(path ? { path } : {}), ...(path && curveOf.get(path)?.length ? { curve: curveOf.get(path) } : {}) });
   };
   const main = [...files.values()][0] ?? [];
   const addedAt = main.findIndex((line) => line.trim() === ADDED);
