@@ -8499,6 +8499,9 @@ export class Kinematics {
     if (kept) [this.played, this.stepByTiers, this.gripped] = [kept.played, kept.stepByTiers, kept.gripped];
     // How big a step may be: halved for each step undone (see below), down to LEAST_TURN_STEP.
     let most = this.piece ? Math.min(Math.abs(full), this.piece.most) : Math.abs(full);
+    // What a step shortened by a refusal grows back to (see `smaller`): this call's, and the piece's own, which
+    // may be bigger, a motor's step taken here in usual ones.
+    const [mostAtFirst, pieceAtFirst] = [most, this.piece?.most ?? 0];
     // Closing on what a step met (see the collision's halving below): each step after it is half the
     // last, so the turn ends inside the step that was refused.
     let closing = false;
@@ -8918,10 +8921,10 @@ export class Kinematics {
         most /= 2;
         if (this.piece) this.piece.most = most;
       } else if (smaller) {
-        most = Math.min(Math.abs(full), 2 * most);
-        smaller = most < Math.abs(full);
+        most = Math.min(mostAtFirst, 2 * most);
+        smaller = most < mostAtFirst;
         afterRefusal &&= smaller;
-        if (this.piece) this.piece.most = most;
+        if (this.piece) this.piece.most = smaller ? most : pieceAtFirst;
       }
     }
     if (ahead) keep(ahead);
