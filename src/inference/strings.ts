@@ -17,6 +17,15 @@ const HOOK_BLOCK = 3;
 // How thick a string is taken to be, its radius in LDU, where its file doesn't say (LDCad's strings are 1.5).
 const STRING_THICK = 1.5;
 
+// How far a point lies from the line through two others.
+function offLine(p: Vector3, from: Vector3, to: Vector3): number {
+  const d = new Vector3().subVectors(to, from).normalize();
+  const o = new Vector3().subVectors(p, from);
+  return o.addScaledVector(d, -o.dot(d)).length();
+}
+
+const sameLine = (a: Joint, b: Joint) => offLine(a.from, b.from, b.to) < ALIGN_TOLERANCE && offLine(a.to, b.from, b.to) < ALIGN_TOLERANCE;
+
 // A string (a path that isn't looped, as LDCad draws a crane's rope): wound on a drum at its
 // start, if its first point is a circle on a wheel; over the pulleys after that (its other
 // circles on wheels, in order; any other point it passes is left out); and tied at its last
@@ -246,7 +255,18 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const hook = hung >= 0 ? { body: pulleys[hung].mount, pulley: hung } : hanging.has(tied) ? { body: end.body, pulley: pulleys.length } : null;
         // Wound on a drum and going nowhere but to what the drum turns in, with no hook, it can move
         // nothing, and it would hold the drum still (the 41999's front winch, its cable tied to its bumper).
-        if (drum && !hook && [end.body, ...pulleys.map((w) => w.mount)].every((b) => b === drum.mount)) return [];
+        // Nor does a roller there that it runs over (that winch's too): it turns about its own middle, and
+        // so takes the cable's point nowhere. `line` is the axis all that carries the roller turns about.
+        const standsOn = (body: number, line: Joint, from: number[] = []): boolean =>
+          body === drum!.mount || jointsOf(body).some((n) => joints[n].kind === 'revolute' && sameLine(joints[n], line) && !from.includes(other(joints[n], body)) && standsOn(other(joints[n], body), line, [...from, body]));
+        const stands = (w: LoopWheel): boolean =>
+          w.mount === drum!.mount ||
+          jointsOf(w.mount).some((n) => {
+            const { from, to } = joints[n];
+            const rim = Math.max(0, ...cyls.filter((c) => bodyOf[c.part] === w.mount && offLine(c.start, from, to) < ALIGN_TOLERANCE && Math.abs(c.dir.dot(new Vector3().subVectors(to, from).normalize())) > 0.99).flatMap((c) => c.secs.map((x) => x.radius)));
+            return rim > 0 && offLine(path.points[w.point].center, from, to) <= rim + STRING_THICK + ALIGN_TOLERANCE && standsOn(w.mount, joints[n]);
+          });
+        if (drum && !hook && end.body === drum.mount && pulleys.every(stands)) return [];
         return [{ path, drum, start, pulleys, end, hook, ...(pieces ? { pieces } : {}) }];
       };
       return read();
