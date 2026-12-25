@@ -9,7 +9,6 @@
 
 import { Matrix4, Vector3 } from 'three';
 import type { Magnet } from './inference/trains.ts';
-import type { Kinematics } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
 import { coupled, couplingsOf, type Face, type Meeting, magnetsNear, outerFace, trainCars, uncoupled } from './track.ts';
 
@@ -186,18 +185,4 @@ export class Couplings {
     }
     return cars.size;
   }
-}
-
-// Two cars just coupled, their magnets some LDU apart, drawn together where they stand: the least turn
-// of a wheel on `part`'s car has the solver close the gap. Whether it could.
-export function drawTogether(mech: Mechanism, kin: Kinematics, part: number): boolean {
-  const find = trainCars(mech);
-  const car = find(mech.bodyOf[part]);
-  const wheel = (mech.riders ?? []).find((r) => find(r.body) === car)?.body;
-  const joint = mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === wheel || j.bodyB === wheel));
-  if (wheel === undefined || joint < 0) return false;
-  kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
-  const turned = [1e-4, -1e-4].some((by) => kin.turnJoint(joint, by) !== 0);
-  kin.letGoAfterDrag();
-  return turned;
 }

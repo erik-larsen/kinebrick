@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel, readParts } from '../scripts/load-model.ts';
-import { CLICK_REACH, type Click, Couplings, drawTogether, MEETS_AT } from '../src/couplings.ts';
+import { CLICK_REACH, type Click, Couplings, MEETS_AT } from '../src/couplings.ts';
 import { worldCylinders } from '../src/inference/shared.ts';
 import { magnetsOf } from '../src/inference/trains.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -78,7 +78,7 @@ describe("a click on a train's magnet", () => {
     expect(couplings.carsWith(again, parts, b)).toBe(4);
     const c = posed(again, k.poses.map((p, i) => (click.meeting.swings.find((s) => s.body === i)?.turn.clone() ?? new Matrix4()).multiply(p)));
     expect(gap(again, c)).toBeGreaterThan(5);
-    expect(drawTogether(again, c, a)).toBe(true);
+    expect(c.drawTogether()).toBe(true);
     expect(gap(again, c)).toBeLessThan(0.1);
     // By themselves: not a pair just let go, though it stands as near; once it has been a stud
     // apart and comes back within MEETS_AT.
@@ -129,4 +129,45 @@ describe("a click on a train's magnet", () => {
     const body = now.bodyOf[Number(/^p(\d+)/.exec(wheel)![1])];
     expect(k.jointMotion(now.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(body)))).not.toBeNull();
   }, 60_000);
+
+  // Its magnets a few LDU apart there, no wheel of its train could turn, so drawn together by the least turn of
+  // one the cars stayed apart, and the next turn turned the track under the train.
+  const night = 'data/trains/10194-1.json';
+  const second = existsSync(night) ? JSON.parse(readFileSync(night, 'utf-8')).curated.model : null;
+  it.skipIf(!second || !existsSync('ldraw/LDConfig.ldr'))('the 10194: its cars are drawn together on the curve, the track still, and the train then rolls', async () => {
+    const { parts, mech, kin } = await loadModel(second, true);
+    const magnets = magnetsOf(mech.roles, worldCylinders(parts, readParts(second, true).table));
+    const [a, b, wheel] = [33, 770, 36]; // the tender's magnet and the coach's, and a wheel ahead of them
+    const wheelJoint = (m: Mechanism) => m.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(m.bodyOf[wheel]));
+    const turn = (m: Mechanism, k: Kinematics, by: number) => {
+      const joint = wheelJoint(m);
+      k.holdWhatTheDragDoesntNeed(m.bodyOf[wheel], () => k.jointMotion(joint) !== null, joint);
+      k.turnJoint(joint, by);
+      k.letGoAfterDrag();
+    };
+    const couplings = new Couplings(magnets);
+    couplings.open(a, b);
+    const open = couplings.applied(mech, parts);
+    const k = new Kinematics(open);
+    k.scrub = kin.scrub;
+    turn(open, k, 14 / 22);
+    const meeting = magnetsNear(open, [outerFace(open, magnets.find((m) => m.part === a)!), outerFace(open, magnets.find((m) => m.part === b)!)], k.poses);
+    expect(meeting.apart).toBeGreaterThan(1);
+    couplings.close(open, parts, k.poses, a, b, meeting);
+    const again = couplings.applied(mech, parts);
+    const c = new Kinematics(again);
+    c.scrub = kin.scrub;
+    c.poseAs(k.poses.map((p, i) => (meeting.swings.find((s) => s.body === i)?.turn.clone() ?? new Matrix4()).multiply(p)));
+    const j = again.joints.at(-1)!;
+    const gap = () => j.from.clone().applyMatrix4(c.poses[j.bodyA]).distanceTo(j.onB!.clone().applyMatrix4(c.poses[j.bodyB]));
+    expect(gap()).toBeGreaterThan(0.5);
+    expect(c.drawTogether()).toBe(true);
+    expect(gap()).toBeLessThan(1e-6);
+    // The wheel turned half a radian takes the train half its radius of 22 LDU along.
+    const middle = () => again.riders!.find((r) => r.body === again.bodyOf[wheel])!.center.clone().applyMatrix4(c.poses[again.bodyOf[wheel]]);
+    const was = middle();
+    turn(again, c, 0.5);
+    expect(Math.abs(middle().distanceTo(was) - 11)).toBeLessThan(0.2);
+    expect(Math.max(...c.poses[0].elements.map((x, i) => Math.abs(x - new Matrix4().elements[i])))).toBeLessThan(1e-6);
+  });
 });

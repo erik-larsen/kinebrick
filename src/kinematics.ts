@@ -1034,6 +1034,30 @@ export class Kinematics {
     this.settingOnRails = false;
   }
 
+  // Two cars just coupled, their magnets some LDU apart, drawn together where they stand: the loops
+  // closed from there, as setOnRails closes them, by the smallest motion that does it. Whether they
+  // closed; where they can't (both cars frozen), everything is put back. Not by a turn of a wheel, however
+  // small: with the magnets of the 10194 Emerald Night 1.1 LDU apart on a curve no wheel could turn at all, so
+  // its cars stayed apart, and the next turn, let go by a coarser cut (see turnJointPastLock), turned
+  // the track instead.
+  drawTogether(): boolean {
+    const before = this.snapshot();
+    const held = this.drag.heldJoints;
+    this.drag.heldJoints = this.idleHinges();
+    this.syncHeldColumns();
+    let gap = Infinity;
+    for (let round = 0; round < 6 && gap > LOOP_TOLERANCE; round++) {
+      const left = this.closeLoopsHeld(-1);
+      if (left >= gap) break;
+      gap = left;
+    }
+    this.drag.heldJoints = held;
+    this.syncHeldColumns();
+    const closed = this.loopOpening().most <= DEAD_POINT_GAP;
+    if (!closed) this.restore(before);
+    return closed;
+  }
+
   // The tree's hinges that nothing the loops are closed by needs: no equation is on the body that
   // hangs on the hinge, nor on any that hangs on that one (a wagon's flap, a door). Closing the
   // loops moves the bodies as little as it can, and so turned these too as it turned their car: the

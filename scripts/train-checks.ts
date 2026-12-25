@@ -803,13 +803,15 @@ function metAs(meeting: Meeting | null, seen: Opened['seen']): { met: Partial<Tr
   return { met, why: null };
 }
 
-// A mechanism's fresh Kinematics posed as the train stands, the free holders swung to their magnets.
+// A mechanism's fresh Kinematics posed as the train stands, the free holders swung to their magnets,
+// and the two cars drawn together there, as the viewer does it (see Kinematics.drawTogether).
 // (Its collisions are taken from the train as built, as a run's are.)
 function posedAs(mech: Mechanism, k: Kinematics, angles: (number | undefined)[], meeting: Meeting, parts: { name: string; matrix: Matrix4; path?: unknown }[], shapes: { name: string; shape: PartMesh[] }[]) {
   const c = new Kinematics(mech);
   c.scrub = k.scrub;
   const blockedBy = blocker(mech, c, parts, shapes);
   c.poseAs(k.poses.map((p, i) => (meeting.swings.find((s) => s.body === i)?.turn.clone() ?? new Matrix4()).multiply(p)), angles);
+  c.drawTogether();
   return { c, blockedBy };
 }
 

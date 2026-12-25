@@ -91,7 +91,7 @@ import workingSets from '../data/working-sets.json';
 import { viewKey, Views } from './views.ts';
 import carrierFile from '../data/carriers.json';
 import { applyCarriers, type Carriers, setOfName } from './carriers.ts';
-import { type Click, Couplings, drawTogether } from './couplings.ts';
+import { type Click, Couplings } from './couplings.ts';
 import { magnetsOf } from './inference/trains.ts';
 import { worldCylinders } from './inference/shared.ts';
 import { applyJoins, type Joins, joinSetOf } from './joins.ts';
@@ -2007,7 +2007,7 @@ async function start() {
     for (const p of frozen) if (!kin.isFrozen(mech.bodyOf[p])) kin.toggleFreeze(mech.bodyOf[p]);
     if (click.does === 'couple') {
       kin.poseAs(kin.poses.map((p, i) => (click.meeting.swings.find((s) => s.body === i)?.turn.clone() ?? new Matrix4()).multiply(p)), [...kin.jointAngles]);
-      drawTogether(mech, kin, click.a);
+      kin.drawTogether();
       showPoses();
     }
     interaction.motionsChanged();
