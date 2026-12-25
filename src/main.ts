@@ -64,7 +64,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
-import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
+import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
@@ -840,9 +840,10 @@ async function start() {
   // the helper's own answer, found by npm run pins, at once, and an empty one too: the helper asks
   // at a press's points beside the one given (see canMove), so its answer is a press's wherever
   // on the part it presses (decision 666; the guard of decision 663, which asked the helper again
-  // for an empty answer, is taken out).
+  // for an empty answer, is taken out). With parts frozen (a row's held ones, or by hand), the helper is
+  // asked, and told which: the kept answers were found with nothing held (see pinsForDrag).
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
-    const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
+    const kept = search && !exact && !kin.frozenBodies().length && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
     return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
@@ -851,7 +852,7 @@ async function start() {
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
