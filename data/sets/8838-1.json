@@ -169,13 +169,13 @@
     ]
   },
   "generated": {
-    "commit": "1c368820e",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 5,
+    "seconds": 4,
     "counts": {
-      "works": 6,
-      "partly": 1,
+      "works": 5,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [
@@ -296,7 +296,7 @@
             1.2
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -370,7 +370,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -471,7 +471,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p141 3706",
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -592,7 +592,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -632,111 +632,118 @@
         "seconds": 0.8
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.15,
-            -0.07
-          ]
-        ],
-        "rates": [
-          {
-            "p146 2825": [
-              1,
-              0.0186
-            ],
-            "p178 3706": [
-              1,
-              60
-            ],
-            "p211 3705": [
-              1,
-              108
-            ],
-            "p214 3705": [
-              1,
-              108
-            ],
-            "p212 3651": [
-              1,
-              137
-            ],
-            "p215 3651": [
-              1,
-              137
-            ],
-            "p157 2825": [
-              0,
-              0
-            ],
-            "p159 2825": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer no listed part moves by hand, and the centre stand p138 2825 stops at 0.07 rad on the ground (p211) (gate 759's sweep). Held until the stand swings down in the viewer.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.15,
+              -0.07
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            35,
-            138,
-            0.15,
-            0.15
           ],
-          [
-            0,
-            -1,
-            211,
-            211,
-            0.07,
-            0.07
-          ]
-        ],
-        "seconds": 0.4
+          "rates": [
+            {
+              "p146 2825": [
+                1,
+                0.0186
+              ],
+              "p178 3706": [
+                1,
+                60
+              ],
+              "p211 3705": [
+                1,
+                108
+              ],
+              "p214 3705": [
+                1,
+                108
+              ],
+              "p212 3651": [
+                1,
+                137
+              ],
+              "p215 3651": [
+                1,
+                137
+              ],
+              "p157 2825": [
+                0,
+                0
+              ],
+              "p159 2825": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              35,
+              138,
+              0.15,
+              0.15
+            ],
+            [
+              0,
+              -1,
+              211,
+              211,
+              0.07,
+              0.07
+            ]
+          ],
+          "seconds": 0.3
+        }
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 483,
+    "peak": 384,
     "replay": {
-      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "0978ff0ef6894d6992d53103653a38d9603304a1865de18b8f7de8dcd4c3a471",
       "plan": "one",
-      "readings": "cee32607c615757cefb6ed3b8eea2c1a68e3ec9220d52e997db2777ac553edbd"
+      "readings": "cb2593b5117c2dce3b00badc41b858abc60c031051fded5d3d3df1baad5e2ca0"
     }
   }
 }

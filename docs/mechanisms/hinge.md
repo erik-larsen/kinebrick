@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 91 works, 18 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 90 works, 19 partly, 8 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -132,7 +132,7 @@ Each detail by the set it first appears in.
 
 **1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1)**
 
-- *centre stand:* The centre stand under the engine swings down onto its two legs to hold the bike up, and folds back up to ride; its two light grey levers turn on a 4-long axle in the frame and carry the legs on a 6-long axle. (works)
+- *centre stand:* The centre stand under the engine swings down onto its two legs to hold the bike up, and folds back up to ride; its two light grey levers turn on a 4-long axle in the frame and carry the legs on a 6-long axle. (partly)
 
 **1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1)**
 
@@ -202,7 +202,7 @@ Each detail by the set it first appears in.
 
 **2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
 
-- *outrigger legs:* The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle. (partly)
+- *outrigger legs:* The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle. (works)
 
 **2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
 
@@ -438,7 +438,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (works)
+- *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (partly)
 - *hood:* The front hood lifts, showing the luggage space and the set's bag. (works)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**

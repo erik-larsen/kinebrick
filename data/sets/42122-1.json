@@ -141,15 +141,15 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 13,
+    "date": "2026-12-25",
+    "seconds": 7,
     "counts": {
-      "works": 6,
+      "partly": 2,
+      "works": 5,
       "no": 1,
-      "skipped": 1,
-      "partly": 1
+      "skipped": 1
     },
     "loose": [
       "p195 22977",
@@ -173,95 +173,102 @@
     ],
     "functions": [
       {
-        "result": "works",
-        "turned": [
-          [
-            0.3,
-            -0.3
-          ]
-        ],
-        "rates": [
-          {
-            "p145 40490 against p70 99009": [
-              0.0127,
-              38.3
-            ],
-            "p130 42122 - 65489 against p70 99009": [
-              0.963,
-              19.3
-            ],
-            "p131 42122 - 65489 against p70 99009": [
-              0.944,
-              18.9
-            ],
-            "p157 32524": [
-              0.0000918,
-              0.00189
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer no listed part moves by hand (gate 759's sweep). Held until the steering is shown by hand.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.3,
+              -0.3
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "ownBack": [
-          [
-            [
-              4.55,
-              3.52
-            ],
-            [
-              7.81,
-              13.43
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            5,
-            186,
-            0.3,
-            0.3
           ],
-          [
-            0,
-            -1,
-            5,
-            190,
-            0.3,
-            0.3
-          ]
-        ],
-        "onPlay": 1.13,
-        "seconds": 2
+          "rates": [
+            {
+              "p145 40490 against p70 99009": [
+                0.0127,
+                38.3
+              ],
+              "p130 42122 - 65489 against p70 99009": [
+                0.963,
+                19.3
+              ],
+              "p131 42122 - 65489 against p70 99009": [
+                0.944,
+                18.9
+              ],
+              "p157 32524": [
+                0.0000918,
+                0.00189
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "ownBack": [
+            [
+              [
+                4.55,
+                3.52
+              ],
+              [
+                7.81,
+                13.43
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              5,
+              186,
+              0.3,
+              0.3
+            ],
+            [
+              0,
+              -1,
+              5,
+              190,
+              0.3,
+              0.3
+            ]
+          ],
+          "onPlay": 1.13,
+          "seconds": 1.1
+        }
       },
       {
         "result": "works",
@@ -331,7 +338,7 @@
             0.16
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "no",
@@ -419,7 +426,7 @@
             0
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -465,7 +472,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "partly",
@@ -556,7 +563,7 @@
               "for": "p457 32524"
             }
           ],
-          "seconds": 0.8
+          "seconds": 0.6
         }
       },
       {
@@ -670,7 +677,7 @@
             "for": "p378 32524"
           }
         ],
-        "seconds": 1.2
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -731,7 +738,7 @@
             0.12
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -849,16 +856,16 @@
           [],
           []
         ],
-        "seconds": 5.1
+        "seconds": 2.7
       }
     ],
-    "peak": 688,
+    "peak": 916,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "f6beea51e7c4336d15e49ff695ab89b10acda3c1eb62230f8e4f56482bbbd7de",
+      "holds": "082ff6f93cef8424225077d58bc69fa8c384a353d8ff2dbc32d34c34f1ee0e5e",
       "plan": "one",
-      "readings": "0984406bebfa22d3e5a887bfa48e1626ede1bfedabecbb548a30f5ade5311846"
+      "readings": "5268adf1428e749b9ceb0edb61bd795792aa5c2be84718b508fdf60eed3f257c"
     }
   }
 }
