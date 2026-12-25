@@ -1784,12 +1784,15 @@ export function setUpInteraction(s: InteractionSetup) {
   // of the model's size that way per second. Returns why it can't, if it can't.
   // `row`: a Mechanisms card row whose check pushed its control: where the part's middle is no place
   // to push it from (a wheel's, on its own axle), it is grabbed off its middle and pushed the way
-  // its joint carries that point, as the check does (see grabOffAxle).
+  // its joint carries that point, as the check does (see grabOffAxle). So too a part whose own joint
+  // is a motor's, set going by hand: the 42080's motor output, pushed at its middle 1 LDU off its
+  // axle, rolled the whole machine and stood still itself (function 1, gate 760).
   function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; done: () => void }): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
-    if (row) {
+    const link = s.kin.parentLink(body);
+    if (row || (link && s.mech.joints[link.joint].motor)) {
       const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
       const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
       if (off) {
@@ -2567,6 +2570,15 @@ export function setUpInteraction(s: InteractionSetup) {
     // Held still by a worm only where, without the drag's holds, it would move: else it may be
     // friction pins that hold it, asked for below.
     if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
+    // Nor where a turning drag can take a step on play (see Kinematics.dragMoves), as the check's does:
+    // the 42100's bucket hangs on two linear actuators, a loop with no exact motion, and its parts were
+    // called locked by one of them (functions 6 and 7, gate 760). It takes about a second there, so its
+    // answer is kept for the search for pins below.
+    let movesOnPlay: boolean | null = null;
+    if (!canMove && wormLocked && d.joint >= 0) {
+      movesOnPlay = s.kin.dragMoves(body, true, true);
+      if (movesOnPlay) wormLocked = false;
+    }
     // Held still by a worm or screw it would drive the wrong way: a release means nothing more.
     // A worm elsewhere that the holds lock (most models with one) is not this drag's.
     d.wormLocked = !canMove && wormLocked;
@@ -2603,7 +2615,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // The trial search for pins only for a part that can't move even on play: where play moves
       // it, freeing a pin elsewhere could let a part swing away (decision 139 of 2026-11-17). The
       // same test as the check's (see Kinematics.dragMoves); the drag keeps its holds.
-      const movesOnPlay = d.joint >= 0 && s.kin.dragMoves(body, true, true);
+      movesOnPlay ??= d.joint >= 0 && s.kin.dragMoves(body, true, true);
       waitingForPins = d;
       freeIfHeld(hit.part, x, y, why, () => {
         waitingForPins = null;
