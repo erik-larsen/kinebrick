@@ -30,7 +30,7 @@ import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { pinsForDrive } from './airPins.ts';
-import { AirPlay } from './airPlay.ts';
+import { airDone, AirPlay } from './airPlay.ts';
 import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
 import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
@@ -2218,7 +2218,8 @@ async function start() {
   // from where the mechanism stands), the promise gives the row's note instead, and the row does not
   // start: the card does not fall back on a reset without saying so.
   const placedNow = () => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
-  const prepareRow = (row: PanelRow): Promise<boolean | string> | null => {
+  // `tell` shows the row's note while the row waits for the air after its first steps (see airDone).
+  const prepareRow = (row: PanelRow, tell: (text: string) => void): Promise<boolean | string> | null => {
     let fellBack: Matrix4[] | null = null; // where the parts stood before the model was set down as it was lifted
     const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
@@ -2297,7 +2298,11 @@ async function start() {
       for (const pin of row.shift ?? []) if (rowPins.has(pin)) rowPins.set(pin, row.n);
     };
     if (!back.undo.length) holdBack();
-    if (!fellBack && !back.undo.length && !first.length) return null;
+    // Whether a valve's lever drives a cylinder as the levers stand. A row whose first steps are done still
+    // waits for the air they set going, where Play is pressed again meanwhile.
+    const airDrives = () => !!airPlay && airPlay.set(kin).length > 0;
+    const airGoes = !first.length && !!row.first?.length && airDrives();
+    if (!fellBack && !back.undo.length && !first.length && !airGoes) return null;
     if (first.length) cardSet.prepared.add(row.n);
     const controls = [row.control, ...(row.together ?? [])];
     // A frame drawn, and the page free to answer, before each step and before the Play: a step
@@ -2430,7 +2435,13 @@ async function start() {
     return (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(() => putBack(0)).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
-      const done = await step(0);
+      let done = await step(0);
+      if (done === true && row.first?.length) {
+        // The air read afresh where the steps left the levers (see onDragEnded): a drive that a frame
+        // began during a step, under its holds, may have stopped where it stood.
+        if (first.length) airPlay?.again();
+        done = await airDone(airDrives, nextFrame, () => cardSet.undone !== undone, tell);
+      }
       // The row does not start (where another row or Reset stopped it, they have done this).
       if (done !== true && cardSet.undone === undone) nextSlide.takeBack();
       return done;
@@ -2606,7 +2617,7 @@ async function start() {
           });
           return text;
         };
-        const steps = prepareRow(row);
+        const steps = prepareRow(row, tell);
         // Reset, or Play on another row, while this one waits (see later): it does not start. Asked
         // after prepareRow, which may put the model back (Reset) for it.
         const ask = interaction.askMotor();
