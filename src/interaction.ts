@@ -941,7 +941,10 @@ export function setUpInteraction(s: InteractionSetup) {
           s.kin.restore(before);
           return 'blocked';
         }
-        if (allowed()) return 'moved';
+        if (allowed()) {
+          s.kin.notePush(before);
+          return 'moved';
+        }
         s.kin.restore(before);
         return 'blocked';
       };

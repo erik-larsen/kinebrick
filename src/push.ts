@@ -257,7 +257,11 @@ function pushStepCounted(kin: Kinematics, body: number, grab: Vector3, dir: Vect
   try {
     // Each end of a slide's travel is one-sided for the step (decisions 517 and 518).
     const how = kin.pushStepHoldingEnds(body, (ok) => pushStepWhole(kin, body, grab, dir, step, ok), allowed, (h) => h === 'moved');
-    if (how !== 'moved' || !kin.openPastLock()) return how;
+    if (how !== 'moved') return how;
+    if (!kin.openPastLock()) {
+      kin.notePush(before);
+      return how;
+    }
     kin.restore(before);
     dir.copy(way);
     return 'stuck';

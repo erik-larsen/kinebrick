@@ -7340,6 +7340,14 @@ export class Kinematics {
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
 
+  // A push's step past a lock (see passLock), from `from` to here, kept as a turn's is: the springs go home by
+  // these poses (see springsBackOnTrail). Of their own way, the 8865 Test Car's front arm, let go 11 LDU of its
+  // shock absorbers out, took no step: its loops, a hair off true, closed on none.
+  notePush(from: KinematicsState) {
+    const { pushCut, turning } = this.drag;
+    if (pushCut && turning) this.noteTrail(turning.joint, this.jointAngles[turning.joint] - from.jointAngles[turning.joint], from, 0);
+  }
+
   // Whether everything stands where the springs, on their own way from the trail's end, last brought it.
   private settledFromTrail(): boolean {
     return this.standsAt(this.trail?.settled, this.snapshot());
