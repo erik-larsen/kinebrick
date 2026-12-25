@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { onePinLinks } from '../src/inference/onePin.ts';
+import { holdingAgain, onePinLinks } from '../src/inference/onePin.ts';
 import type { Connection } from '../src/mechanism.ts';
 
 // A crank that tilts an arm through a link, whose pin in the crank is a friction pin (the 42113's
@@ -35,6 +35,15 @@ describe('a link that one friction pin holds', () => {
   });
   it('turns where it is two beams side by side on that shaft, and the rest has no part of it', () => {
     expect(onePinLinks([...crank, ...link, ...arm, held(3, 6, 60, 0), join('revolute', 6, 5, 60, 80)], [0, 1, 1, 1, 1, 2, 1])).toEqual([3]);
+  });
+  it('is found with a freed pin beside it holding again', () => {
+    // The crank's arm sits on its shaft's part by a friction pin (6) 30 along, which the user freed: the
+    // crank is two bodies and the triangle has a fourth line, until that pin holds again.
+    const freed = { ...held(6, 2, 30, 0), kind: 'revolute' as const, held: false, stiff: true, freed: true };
+    const all = [crank[0], join('rigid', 6, 1, 30, 0), freed, ...link, ...arm];
+    expect(onePinLinks(all, [0, 1, 2, 2, 2, 3, 1])).toEqual([]);
+    expect(onePinLinks(holdingAgain(all, new Set([6])), [0, 1, 1, 1, 1, 2, 1])).toEqual([3, 6]); // 6 by the same rule, and free already
+    expect(holdingAgain(all, new Set([3]))).toEqual(all); // a pin that holds anyway
   });
   it('is no link where its two ends lie on one line, or where no friction pin holds it', () => {
     expect(onePinLinks([...crank, ...link, join('revolute', 4, 5, 60, 0), arm[1]], bodies)).toEqual([]);
