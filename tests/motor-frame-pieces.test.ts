@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
 import { Collisions, connectedPairs } from '../src/collisions.ts';
-import { motorPiece, pieceTurn } from '../src/interaction.ts';
+import { motorPiece } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { panelsOf } from '../src/panel-rows.ts';
 import { findCatches, findSliders } from '../src/shift.ts';
@@ -79,20 +79,6 @@ describe("a frame of a part kept turning: whole, or in pieces", () => {
     expect(motorPiece(1 / 60, 5 * Math.PI, false) * 5 * Math.PI).toBeCloseTo((6 * Math.PI) / 180, 12);
     // A frame shorter than a piece is taken as it is.
     expect(motorPiece(1 / 120, 2 * Math.PI, false)).toBe(1 / 120);
-  });
-  it('turns further on a row geared far down, only where nothing new can be met', () => {
-    const deg = (d: number) => (d * Math.PI) / 180;
-    // A row with an end by the check: 6 degrees over new ground, its own piece over ground turned over
-    // before, and 6 again in the last 6 degrees before where that ends.
-    expect(pieceTurn(deg(45), false, 0, false)).toBeCloseTo(deg(6), 9);
-    expect(pieceTurn(deg(45), false, deg(200), true)).toBeCloseTo(deg(45), 9);
-    expect(pieceTurn(deg(45), false, deg(30), true)).toBeCloseTo(deg(24), 9);
-    expect(pieceTurn(deg(45), false, deg(5), true)).toBeCloseTo(deg(6), 9);
-    // One with none by the check: its own piece, until it has met an end that way.
-    expect(pieceTurn(deg(45), true, 0, false)).toBeCloseTo(deg(45), 9);
-    expect(pieceTurn(deg(45), true, deg(30), true)).toBeCloseTo(deg(24), 9);
-    // A row geared no further down than a part of its own size: 6 degrees, as ever.
-    expect(pieceTurn(deg(6), false, deg(200), true)).toBeCloseTo(deg(6), 9);
   });
   const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
   const rowsOf = (set: string) => [...panelsOf(set, read(`data/sets/${set}.json`), read(`data/viewer/${set}.json`), read('data/holds.json'), read('data/mechanisms.json').kinds, 'all').values()].flatMap((p) => p.rows);

@@ -45,15 +45,6 @@ export function playSpeed(rates: number[], slides: number[]): number {
   return Math.round(Math.min(PLAY_MOST, Math.max(USUAL_RPM, (radians * 60) / (2 * Math.PI))));
 }
 
-// The most a control geared far down turns between two tests for an end, in radians: as far as moves
-// its fastest listed part PIECE_GOES, what 6 degrees move a part 20 LDU out (the motor's own piece,
-// MOTOR_PIECE in interaction.ts), up to 45 degrees, its largest step. In pieces of 6 degrees, such a
-// control fell behind its speed wherever a step is slow. Where it may turn so far: see pieceTurn there.
-const PIECE_LEAST = (6 * Math.PI) / 180;
-const PIECE_MOST = (45 * Math.PI) / 180;
-const PIECE_GOES = 20 * PIECE_LEAST; // LDU
-export const playPiece = (rates: number[]): number => Math.min(PIECE_MOST, Math.max(PIECE_LEAST, PIECE_GOES / Math.max(...rates)));
-
 // One control of a row whose function lists several, worked one at a time.
 export type RowControl = {
   part: number;
@@ -65,7 +56,6 @@ export type RowControl = {
   pushed?: boolean; // as PanelRow.pushed
   endless?: boolean; // as PanelRow.endless
   rpm?: number; // as PanelRow.rpm
-  piece?: number; // as PanelRow.piece
   held?: number[]; // the parts frozen while it is worked
   // What it is there to show, each with the part it is measured against: the listed parts the check's
   // record says it moves; where the function lists none, itself.
@@ -137,11 +127,9 @@ export type PanelRow = {
   // src/interaction.ts); a row with no record of its turn is taken as one that has.
   endless?: boolean;
   // How fast Play turns its control, in turns a minute, where that is not the usual speed (see
-  // playSpeed), and how far between two tests for its end, in radians, where that is more than the
-  // motor's 6 degrees (see playPiece). None for an air, spring or pushed row, whose control is not
-  // turned at the motor's speed, nor for a control that is the only part its row lists or that the check brought to an end both ways.
+  // playSpeed). None for an air, spring or pushed row, whose control is not turned at the motor's
+  // speed, nor for a control that is the only part its row lists or that the check brought to an end both ways.
   rpm?: number;
-  piece?: number;
   // A spring row (the list's springBack; decision 755, stage 1): each control pushed until its shock
   // absorbers have gone half their travel or met their end, let go, and the springs bring it back,
   // then the next control, and round again (see startSpring in src/interaction.ts). It needs the
@@ -299,8 +287,8 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const working = row.together ? (results[i]?.turned ?? [[]]).map((_, k) => k) : [0];
     const isEndless = (k: number) => turnedAll(k) && !results[i]?.stop?.[k]?.some((halt) => halt) && !results[i]?.collisionStops?.some((stop) => stop[0] === k);
     if (working.every(isEndless)) row.endless = true;
-    // How control `k` is played: its speed and its piece, from the parts it moves by the record.
-    const pace = (k: number): { rpm?: number; piece?: number } => {
+    // How fast control `k` is played, from the parts it moves by the record.
+    const pace = (k: number): { rpm?: number } => {
       if (fn.air || fn.springBack || isPushed(k)) return {};
       const parts = (fn.moves ?? []).filter((m) => partOf(m) !== controls[k] && results[i]?.rates?.[k]?.[m]);
       if (!parts.length) return {};
@@ -311,8 +299,7 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
       // nothing of a gearing (the 42129's other wheel turns 0.3 degrees a radian): the fastest alone.
       const fastest = fn.mechanisms.some((m) => m.startsWith('differential')) ? [Math.max(...rates)] : rates;
       const rpm = playSpeed(fastest, parts.map((m) => Math.abs(results[i]!.rates![k][m][1])));
-      const piece = playPiece(rates);
-      return { ...(rpm !== USUAL_RPM && !(ends[0] && ends[1]) ? { rpm } : {}), ...(piece > PIECE_LEAST ? { piece } : {}) };
+      return rpm !== USUAL_RPM && !(ends[0] && ends[1]) ? { rpm } : {};
     };
     Object.assign(row, pace(0));
     if (Array.isArray(fn.control) && controls.length > 1 && !fn.together && !fn.air && !fn.springBack) {

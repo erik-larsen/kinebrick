@@ -197,11 +197,11 @@ describe('the Mechanisms panel rows', () => {
   it("gives a row its speed from the check's record, and none where Play does not turn it by the motor or it lists nothing else", () => {
     const rowsOf = (set: string) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows);
     const rowOf = (set: string, n: number) => rowsOf(set).find((r) => r.n === n)!;
-    expect(rowOf('42054-1', 4)).toMatchObject({ rpm: 200, piece: Math.PI / 4 }); // its boom, 0.1 LDU a radian
+    expect(rowOf('42054-1', 4).rpm).toBe(200); // its boom, 0.1 LDU a radian
     expect(rowOf('42096-1', 2).rpm).toBeUndefined(); // ends both ways in the check, 1.5 radians apart from the middle
-    for (const set of ['42043-1', '42055-1', '8049-1', '8820-1', '8832-1']) for (const row of rowsOf(set)) if (row.air || row.spring || row.pushed) expect([row.rpm, row.piece], `${set} fn${row.n}`).toEqual([undefined, undefined]);
+    for (const set of ['42043-1', '42055-1', '8049-1', '8820-1', '8832-1']) for (const row of rowsOf(set)) if (row.air || row.spring || row.pushed) expect(row.rpm, `${set} fn${row.n}`).toBeUndefined();
     const alone = rowOf('956-1', 7); // the armrest: the list names no part but its control
-    expect([alone.moves, alone.rpm, alone.piece]).toEqual([[], undefined, undefined]);
+    expect([alone.moves, alone.rpm]).toEqual([[], undefined]);
   });
 
   it("gives the 956's rows as its list has them", () => {

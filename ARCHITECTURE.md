@@ -962,7 +962,9 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 
 **Speed.** A Ctrl-clicked part turns at 15 rpm. A row of the Mechanisms card has a speed of its own (`playSpeed` in `src/panel-rows.ts`), from how fast the check found that its control moves the parts it lists: the faster of the speed that moves the slowest of them 5 LDU a second, none sliding faster than 40, and the speed that moves the fastest of them 20; never under 15 rpm nor over 200. Such a part geared far down is hardly seen to move at 15 rpm: the 42054's boom took over a minute to its end. Air, spring and pushed rows, and rows that list only their own control, keep the usual speed.
 
-**In pieces.** A step tests for a collision only where it ends, so a part that has an end to meet turns at most 6 degrees at a time. On a row geared far down a piece may turn up to 45, by how far its listed parts move, but only over ground the motor has already turned over in this run, or where the check found no end (`pieceTurn` in `src/interaction.ts`).
+**In pieces.** A step tests for a collision only where it ends, so a part that has an end to meet turns at most 6 degrees at a time (`motorPiece` in `src/interaction.ts`). On a model where a step is slow, such a part falls behind its speed.
+
+**On a linear actuator.** For now a part that turns a linear actuator's screw takes steps of at most 9 degrees: in longer ones the rod falls behind its screw (`SCREW_STEP` in `src/interaction.ts`).
 
 **A first step** (what a row of the Mechanisms card, the check and the sweep set before the function) turns in steps of 2 degrees, as a drag does. One of over 2 radians on a control geared far down goes in steps of up to 45 degrees, as far as takes no part of the model over 2 LDU, and its last 6 degrees in small ones (`turnFar` in `src/pieces.ts`): the 42082's legs rise in 106 radians of one shaft. The check, the sweep and the page take the same steps, so a row starts from the place that the check proved.
 
