@@ -73,7 +73,7 @@ Each detail by the set it first appears in.
 - With one lever to one side, the motor tips the container frame up and down with the big linear actuator under it. (works)
 - With the other lever to one side, the motor raises and lowers the plough at the front with the small linear actuator. (works)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - *2 functions:* The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it. (works)
 - *2 functions:* The same knob, with the yellow selector lever pushed toward the front, lifts the whole engine cover: two small linear actuators beside the engine raise it. (works)

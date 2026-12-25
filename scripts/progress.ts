@@ -5,9 +5,7 @@
 // sweep in its fixed waits uses almost none and is at work, and one with no new line for
 // PROGRESS_MIN minutes is named, whatever its processes do. The job removes its file as its
 // process ends; one left by a job that was killed is older than any entry that later takes its
-// name, and the check passes it by. (The pool itself, scripts/check-pool.ts, is left as it was:
-// the function check loads it, and a change there would change the check's code digest, so that
-// --skip checked every set again.) A job not run by the wrapper writes nothing.
+// name, and the check passes it by. A job not run by the wrapper writes nothing.
 
 import { appendFileSync, existsSync, rmSync } from 'node:fs';
 

@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | levers | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
 | steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 27 |
 | rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
-| rams | 2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1) | 1 |
+| rams | 2009, [8259 Mini Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8259-1%20Mini%20Bulldozer) | 1 |
 | handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
 | rudder | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | joystick | 2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter) | 1 |
@@ -76,7 +76,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns on an axle pin but isn't joined to the steering. (works)
 
-**2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1)**
+**2009, [8259 Mini Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8259-1%20Mini%20Bulldozer)**
 
 - *rams:* The two yellow rams standing on the blade are only for show: each is an axle in an axle joiner, fixed to the blade's side. (skipped)
 
@@ -112,7 +112,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns, but isn't linked to the front wheels. (works)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - *steering wheel:* The steering wheel in the cockpit turns, but steers nothing: the front wheels are on a fixed axle. (works)
 

@@ -1,13 +1,14 @@
 {
   "set": "42033-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:12:56.697Z",
-  "load": 10.3,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:31:22.343Z",
+  "load": 21.5,
   "model": "42033-1 Record Breaker",
   "opened": "file",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
+      113,
       119
     ],
     "radius": 46.2,
@@ -20,37 +21,33 @@
     "way": 1,
     "strokeLdu": 580.3,
     "caughtUp": true,
-    "travel": 376.1,
+    "travel": 460.1,
     "least": 290.1,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "ground p109 ×3"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 82,
       "way": -1,
       "strokeLdu": 580.3,
       "caughtUp": true,
-      "travel": 3,
+      "travel": 913.1,
       "least": 290.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "ground p40 ×119"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
-    "part": 119,
-    "wheelTurned": 16.4,
+    "part": 117,
+    "wheelTurned": 18.6,
     "caughtUp": true,
-    "travel": 755.5,
-    "least": 290.1,
+    "travel": 708.2,
+    "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
@@ -58,15 +55,15 @@
     "stops": []
   },
   "motor": {
-    "part": 119,
+    "part": 117,
     "started": true,
-    "seconds": 4.5,
+    "seconds": 5.6,
     "verdict": "passes",
     "tread": 119,
-    "rolled": 306.6,
+    "rolled": 311.6,
     "turn": 290.1,
-    "travel": 306.6,
-    "least": 230,
+    "travel": 311.6,
+    "least": 233.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -82,10 +79,28 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 119,
-      "rolled": 166.2,
+      "rolled": 150.1,
       "halfTurn": 145.1,
-      "travel": 166.2,
-      "least": 124.7,
+      "travel": 150.1,
+      "least": 112.6,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2.6,
+      "verdict": "passes",
+      "tread": 119,
+      "rolled": 169.2,
+      "halfTurn": 145.1,
+      "travel": 169.2,
+      "least": 126.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -97,17 +112,15 @@
     {
       "name": "Hinge: canopy",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     }
   ],
-  "seconds": 23.8,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 30.3,
+  "passes": true,
+  "fails": []
 }

@@ -100,7 +100,9 @@ const poseOf = async (page: Page, part: number, against = -1) => ((await page.ev
 const moved = (a: number[], b: number[]) => Math.max(...a.map((x, k) => Math.abs(x - b[k]) * (k >= 12 ? 1 : 20)));
 const marked = (page: Page, i: number) => page.evaluate(([sel, k]) => (document.querySelectorAll(sel as string)[k as number] as HTMLElement).classList.contains('on'), [buttons, i] as const);
 const click = (page: Page, i: number) => page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
-const lists = (row: PanelRow, part: number) => row.control === part || row.moves.some(([p]) => p === part);
+// A part a row works or lists to move; each control of a row that works several in turn (the 42113's row 1
+// turns its levers p591 and then p594, which row 4's first step sets).
+const lists = (row: PanelRow, part: number) => row.control === part || !!row.controls?.some((c) => c.part === part) || row.moves.some(([p]) => p === part);
 
 // Whether a row is still at what it does before its motor (its first steps, a search for pins), and a
 // wait until it is done: its note ends in "…" meanwhile.
@@ -149,7 +151,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // after the switch. And up to four of the parts it lists to move, its first-step controls and what
   // the new row lists or sets left out: where the earlier row left them after the switch.
   const sets = (row: PanelRow, part: number) => (row.first ?? []).some((f) => f.control === part);
-  const selectors = [...new Set((rows[from].first ?? []).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
+  // Nor a row's own control that a step turned: its motor turned it on, and it stays (see toPutBack).
+  const own = (f: { control: number; slide?: boolean }) => !f.slide && f.control === rows[from].control;
+  const selectors = [...new Set((rows[from].first ?? []).filter((f) => !own(f)).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
   // Not an air row's: its valve stays where it was left, and the air goes on working its cylinder
   // while the next row pumps (the 8851's stick after its valve's row, 19 December 2026).
   // Each against the part the list measures it against: the 8258's upper boom's actuator stands still
