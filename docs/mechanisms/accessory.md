@@ -59,7 +59,7 @@ Each detail by the set it first appears in.
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
-- *wall frames:* The hook carries the load: a grey wall frame hangs from the hook on four chains, and two more wall frames lie on the ground beside the crane. (not checked)
+- *wall frames:* The hook carries the load: a grey wall frame hangs from the hook on four chains, and three more stand on the ground before the crane, joined as three sides of a building. (not checked)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
