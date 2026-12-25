@@ -232,14 +232,13 @@
     ]
   },
   "generated": {
-    "commit": "1ed09f290",
+    "commit": "8c5940208",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 12,
+    "seconds": 23,
     "counts": {
-      "works": 6,
-      "skipped": 1,
-      "partly": 1
+      "works": 7,
+      "skipped": 1
     },
     "loose": [
       "p171 6141",
@@ -332,7 +331,7 @@
             "for": "p291 2819"
           }
         ],
-        "seconds": 2.1
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -398,7 +397,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 1.7
+        "seconds": 2.7
       },
       {
         "result": "works",
@@ -478,7 +477,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 5.7
       },
       {
         "result": "works",
@@ -532,7 +531,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -586,7 +585,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 1.1
       },
       {
         "result": "skipped",
@@ -649,59 +648,52 @@
             ]
           }
         ],
-        "seconds": 2.2
+        "seconds": 4.4
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The function works, is shown and plays, but played after row 7 it says 'No valve found that this control works': the air's holds are set before the model is posed again after a pin is freed (gate 759's pairs; the third worker's cause, mended on claude/drawn-and-air for the next gate). Held until that mend is in, so that the set is not marked green with it.",
-          "date": "2026-12-24"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.52,
-              -0.52
-            ]
-          ],
-          "air": [
-            {
-              "place": "down",
-              "drove": {
-                "p203 2793c03": 5.04
-              },
-              "stopped": {
-                "p203 2793c03": "blocked: p558 32030 goes below the ground"
-              },
-              "movedParts": [
-                "p558 32030 against p234 3702",
-                "p203 2793c03"
-              ]
+        "result": "works",
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p203 2793c03": 5.04
             },
-            {
-              "place": "up",
-              "drove": {
-                "p203 2793c03": -5.04
-              },
-              "stopped": {
-                "p203 2793c03": "end"
-              },
-              "movedParts": [
-                "p558 32030 against p234 3702",
-                "p203 2793c03"
-              ]
-            }
-          ],
-          "seconds": 0.3
-        }
+            "stopped": {
+              "p203 2793c03": "blocked: p558 32030 goes below the ground"
+            },
+            "movedParts": [
+              "p558 32030 against p234 3702",
+              "p203 2793c03"
+            ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p203 2793c03": -5.04
+            },
+            "stopped": {
+              "p203 2793c03": "end"
+            },
+            "movedParts": [
+              "p558 32030 against p234 3702",
+              "p203 2793c03"
+            ]
+          }
+        ],
+        "seconds": 0.8
       }
     ],
-    "peak": 624,
+    "peak": 510,
     "replay": {
-      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "697327e53f8d0673889f98b41dfc532d29b25a8849fed9a3af4f73996d74d115",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
       "readings": "bbe35e27cb6b287eea3f28450c9723680681cad983717928155752a5835e820d"
     }
