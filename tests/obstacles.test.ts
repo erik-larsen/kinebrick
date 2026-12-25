@@ -1,26 +1,28 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { BoxGeometry, BufferGeometry, Matrix4, Vector3 } from 'three';
+import { BoxGeometry, BufferGeometry, CylinderGeometry, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { obstaclesByModel } from '../scripts/obstacles.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
-import { Collisions, connectedPairs, nearPairsOf, pairNumber, PartMesh } from '../src/collisions.ts';
+import { Collisions, connectedPairs, INSET, nearPairsOf, pairNumber, PartMesh } from '../src/collisions.ts';
+import type { ConnectionTable } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { neverStops } from '../src/mechanism.ts';
+import { parseLdr } from '../src/ldr.ts';
+import { inferMechanism, type Mechanism, neverStops } from '../src/mechanism.ts';
 import { type Obstacle, obstacleParts } from '../src/obstacles.ts';
 import { placements } from '../src/placed.ts';
 import { holdForPush, pushStep } from '../src/push.ts';
 
 // What stands in the model's way, by its set's list (src/obstacles.ts and Collisions.obstacles).
 
-// A 20 LDU cube, as a part with one mesh.
-function cube(): PartMesh[] {
-  const box = new BoxGeometry(20, 20, 20);
+// A shape as a part has it, `middle` from the part's own place.
+function mesh(shape: BufferGeometry, middle = new Vector3()): PartMesh[] {
   const geometry = new BufferGeometry();
-  geometry.setAttribute('position', box.getAttribute('position').clone());
-  geometry.setIndex(box.getIndex()!.clone());
-  return [{ geometry, matrix: new Matrix4() }];
+  geometry.setAttribute('position', shape.getAttribute('position').clone());
+  geometry.setIndex(shape.getIndex()!.clone());
+  return [{ geometry, matrix: new Matrix4().makeTranslation(middle) }];
 }
+const cube = () => mesh(new BoxGeometry(20, 20, 20));
 const at = (x: number, y = 0) => new Matrix4().makeTranslation(x, y, 0);
 
 describe('an obstacle in the collision test', () => {
@@ -117,108 +119,159 @@ describe('the lists that name obstacles', () => {
   });
 });
 
-// A model with the page's own stop test, for rolling and pushing it. Built once for a model.
-async function onThePage(file: string) {
-  const { mech, parts } = await loadModel(file, true);
-  const shapes = await partShapes(file);
+// A model with the page's own stop test, for rolling and pushing it: `shapes` a part, `near` the pairs that touch
+// as built (the kept collision file), `obstacles` what its list names.
+function onThePage(mech: Mechanism, parts: { name: string; matrix: Matrix4 }[], shapes: PartMesh[][], near: [number, number][], obstacles: Map<number, Matrix4>) {
   const built = parts.map((p) => p.matrix);
   const connected = connectedPairs(mech);
-  const curated = JSON.parse(readFileSync(`data/sets/${/\/(\d+-\d+) /.exec(file)![1]}.json`, 'utf-8')).curated;
-  const obstacles = obstacleParts(curated.obstacles ?? [], parts)!;
-  const collisions = new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : shapes[i].shape)), mech.bodyOf, connected, built, true, obstacles);
+  const collisions = new Collisions(shapes, mech.bodyOf, connected, built, true, obstacles);
   for (const key of collisions.faceToFace(mech, built).keys()) connected.add(key);
   collisions.ignored = neverStops(mech);
-  const near: [number, number][] = JSON.parse(readFileSync(`data/collisions/${file.replace(/^.*\//, '').replace(/\.mpd$/, '')}.json`, 'utf-8')).near;
   collisions.setNear(collisions.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, parts.length))), built, built);
   // `off`: carried so far from where it was built, before anything moves.
   const go = (off = new Vector3()) => {
     const kin = new Kinematics(mech);
     kin.carry(new Matrix4().makeTranslation(off));
     const place = placements();
+    // What last stopped it: a turn is cut short until nothing does, so its last question says nothing.
     const met: { pair: [number, number] | null } = { pair: null };
-    const allowed = () => (met.pair = collisions.check(place(kin.poses, mech.bodyOf, built), kin.movedBy) ?? kin.atLimit()) === null;
-    const from = new Vector3().setFromMatrixPosition(kin.poses[0]);
-    const gone = () => new Vector3().setFromMatrixPosition(kin.poses[0]).sub(from);
-    return { kin, met, allowed, gone };
+    const allowed = () => {
+      const pair = collisions.check(place(kin.poses, mech.bodyOf, built), kin.movedBy) ?? kin.atLimit();
+      if (pair) met.pair = pair;
+      return !pair;
+    };
+    const at = () => new Vector3().setFromMatrixPosition(kin.poses[0]);
+    // Rolls it by the joint that turns `wheel`, as Play's engine row does, `step` radians a call, until it stops or is `far` off.
+    const roll = (wheel: number, step: number, far: number) => {
+      met.pair = null;
+      const { joint } = kin.parentLink(wheel)!;
+      kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
+      while (at().length() < far) if (Math.abs(kin.turnJoint(joint, step, allowed) - step) > 1e-9) break;
+      return at();
+    };
+    // Pushes it by its part `part` along `dir`, 4 LDU a step.
+    const push = (part: number, dir: Vector3, far: number) => {
+      met.pair = null;
+      const body = mech.bodyOf[part];
+      const grab = new Vector3().setFromMatrixPosition(built[part]).applyMatrix4(kin.poses[body]);
+      holdForPush(kin, body, grab);
+      while (at().length() < far) if (pushStep(kin, body, grab.clone(), dir, 4, allowed) !== 'moved') break;
+      return at();
+    };
+    // As the page does where the mechanism is read again: the test knows the parts by where they stand now.
+    const readAfresh = () => {
+      const now = built.map((m, i) => kin.poses[mech.bodyOf[i]].clone().multiply(m));
+      collisions.watch(mech.bodyOf, connected, now);
+      collisions.passWhereItOverlaps(now);
+    };
+    return { kin, met, allowed, at, roll, push, readAfresh };
   };
-  return { mech, parts, obstacles, near, collisions, connected, built, go };
+  return { near, collisions, go };
 }
 
-// Pushes body 0 by its part `part` along `dir`, 4 LDU a step, until it stops or has gone `far`.
-function push(k: Awaited<ReturnType<typeof onThePage>>, part: number, dir: Vector3, far: number) {
-  const { kin, met, allowed, gone } = k.go();
-  const grab = new Vector3().setFromMatrixPosition(k.parts[part].matrix);
-  const body = k.mech.bodyOf[part];
-  holdForPush(kin, body, grab);
-  while (gone().length() < far) if (pushStep(kin, body, grab.clone(), dir, 4, allowed) !== 'moved') break;
-  expect(kin.movedBy).toBeNull();
-  return { gone: gone(), met: met.pair };
-}
+// A small car, 160 LDU long about x = 0, and two bricks standing on the ground before it, their near side at x = 400.
+describe('a small car and a wall before it', () => {
+  const FREE = 320;
+  const text = `${readFileSync('models/simple-car.ldr', 'utf-8')}
+1 7 420 -7 0 0 0 1 0 1 0 -1 0 0 3001.dat
+1 7 420 -31 0 0 0 1 0 1 0 -1 0 0 3001.dat
+`;
+  const parts = parseLdr(text);
+  const table: ConnectionTable = JSON.parse(readFileSync('data/connections.json', 'utf-8'));
+  const mech = inferMechanism(parts, table, JSON.parse(readFileSync('data/roles.json', 'utf-8')));
+  // The plate, the tyres and the bricks have shapes, by their measures; the rest is inside of them.
+  const shapes = parts.map(({ name }) => {
+    if (name === '3035.dat') return mesh(new BoxGeometry(160, 8, 80), new Vector3(0, 4, 0));
+    if (name === '3483.dat') return mesh(new CylinderGeometry(31, 31, 20, 32).rotateX(Math.PI / 2));
+    if (name === '3001.dat') return mesh(new BoxGeometry(80, 24, 40), new Vector3(0, 12, 0));
+    return [];
+  });
+  const { near } = nearPairsOf(shapes, parts.map((p) => p.matrix));
+  const bricks = parts.flatMap((p, i) => (p.name === '3001.dat' ? [i] : []));
+  const car = (named: boolean) => onThePage(mech, parts, shapes, near, new Map(named ? bricks.map((i) => [i, parts[i].matrix]) : []));
+  const wheel = mech.bodyOf[parts.findIndex((p) => p.name === '3483.dat')];
+  const plate = parts.findIndex((p) => p.name === '3035.dat');
+  const ahead = new Vector3(1, 0, 0);
+  const atWall = (pair: [number, number] | null) => !!pair && pair.some((p) => bricks.includes(p)) && pair.some((p) => !bricks.includes(p));
+  // Which way its wheel turns to roll it on.
+  const on = Math.sign(car(true).go().roll(wheel, 0.1, 2).x) * 0.1;
 
-const omr = (set: string) => (existsSync('omr') ? readdirSync('omr').filter((f) => f.startsWith(`${set} `)).map((f) => `omr/${f}`)[0] : undefined);
-const crane = omr('42082-1');
-// From the crane's foremost part low enough to meet them, the frames begin 269 LDU off by the parts'
-// boxes; the first two parts meet some way on, as the frames stand askew.
-const FREE = 269;
-
-describe('the 42082 Rough Terrain Crane and the wall frames before it', () => {
-  it.skipIf(!crane)('stops at them rolled by a wheel and pushed by hand, and goes free the other way', async () => {
-    const k = await onThePage(crane!);
-    expect(k.obstacles.size).toBe(120);
-    const atFrames = (pair: [number, number] | null) => !!pair && pair.some((p) => k.obstacles.has(p)) && !pair.every((p) => k.obstacles.has(p));
-
-    // The kept pairs join none of them to the crane, so none is left out from the start.
-    expect(k.near.filter(([a, b]) => k.obstacles.has(a) !== k.obstacles.has(b))).toEqual([]);
-
-    // Rolled by a front wheel's axle, as Play's engine row does, `step` radians a call.
-    const wheel = k.mech.bodyOf[2284];
-    const roller = (off?: Vector3) => {
-      const run = k.go(off);
-      const { joint } = run.kin.parentLink(wheel)!;
-      run.kin.holdWhatTheDragDoesntNeed(wheel, () => run.kin.jointMotion(joint) !== null, joint);
-      const roll = (step: number, far: number) => {
-        while (Math.abs(run.gone().z) < far) if (Math.abs(run.kin.turnJoint(joint, step, run.allowed) - step) > 1e-9) break;
-        expect(run.kin.movedBy).toBeNull();
-        return run.gone().z;
-      };
-      return { ...run, joint, roll };
-    };
-    const there = roller();
-    const stop = there.roll(0.1, FREE + 200);
-    expect(atFrames(there.met.pair)).toBe(true);
-    expect(stop).toBeLessThan(-FREE);
-    expect(stop).toBeGreaterThan(-FREE - 100);
-
-    // Read afresh as it stands there, it is still stopped, and may drive away.
-    const readAfresh = (run: typeof there) => {
-      const now = k.parts.map((p, i) => run.kin.poses[k.mech.bodyOf[i]].clone().multiply(p.matrix));
-      k.collisions.watch(k.mech.bodyOf, k.connected, now);
-      k.collisions.passWhereItOverlaps(now);
-    };
-    readAfresh(there);
-    expect(there.roll(0.1, FREE + 200)).toBeCloseTo(stop, 0);
-    expect(atFrames(there.met.pair)).toBe(true);
-    for (let i = 0; i < 5; i++) there.kin.turnJoint(there.joint, -0.1, there.allowed);
-    expect(there.gone().z - stop).toBeGreaterThan(50);
-
-    // From further off, read afresh there: in one call of many steps, and in many small ones. The solver works
-    // each with the model moved back to the origin (Kinematics.movedBy).
-    for (const [step, off] of [[10, 300], [0.05, -200]]) {
-      const far = roller(new Vector3(0, 0, off));
-      readAfresh(far);
-      const z = far.roll(step, FREE + 500);
-      expect(atFrames(far.met.pair)).toBe(true);
-      expect(Math.abs(z + off - stop)).toBeLessThan(4);
+  it('stops it at the same place, in many short turns and in one long one, from near and from far off', () => {
+    for (const off of [0, -200, -2000]) for (const step of [on, 100 * on, 1000 * on]) {
+      const run = car(true).go(new Vector3(off, 0, 0));
+      const { x } = run.roll(wheel, step, 5000);
+      expect(atWall(run.met.pair), `from ${off}, ${step} radians a turn`).toBe(true);
+      expect(x).toBeLessThan(FREE + 2 * INSET);
+      expect(x).toBeGreaterThan(FREE - 1);
     }
+  });
 
-    // The other way nothing is before it.
-    const away = roller();
-    expect(away.roll(-0.2, FREE + 100)).toBeGreaterThan(FREE + 100);
-    expect(away.met.pair).toBeNull();
+  it('stops it at the same place pushed by hand, within a step', () => {
+    for (const off of [0, -2000]) {
+      const run = car(true).go(new Vector3(off, 0, 0));
+      const { x } = run.push(plate, ahead, 5000);
+      expect(atWall(run.met.pair)).toBe(true);
+      expect(x).toBeLessThan(FREE + 2 * INSET);
+      expect(x).toBeGreaterThan(FREE - 5);
+    }
+  });
 
-    const pushed = push(k, 2007, new Vector3(0, 0, -1), FREE + 200);
-    expect(atFrames(pushed.met)).toBe(true);
-    // A push goes by whole steps of 4 LDU, a turn closes on what it meets by halves.
-    expect(Math.abs(pushed.gone.z - stop)).toBeLessThan(4);
-  }, 600_000);
+  it('stops it again where it is read afresh there, and lets it drive away', () => {
+    const run = car(true).go();
+    const { x } = run.roll(wheel, on, 5000);
+    run.readAfresh();
+    expect(run.roll(wheel, on, 5000).x).toBeCloseTo(x, 0);
+    expect(atWall(run.met.pair)).toBe(true);
+    expect(run.roll(wheel, -100 * on, 1000).x).toBeLessThan(-900);
+    expect(run.met.pair).toBeNull();
+    run.readAfresh();
+    expect(run.roll(wheel, on, 5000).x).toBeCloseTo(x, 0);
+  });
+
+  it('leaves the solver no place it moved the model to, after a turn, a push or a step refused', () => {
+    const run = car(true).go();
+    const { joint } = run.kin.parentLink(wheel)!;
+    expect(run.kin.turnJoint(joint, on, run.allowed)).toBeCloseTo(on, 9);
+    expect(run.kin.movedBy).toBeNull();
+    run.roll(wheel, on, 5000);
+    expect(Math.abs(run.kin.turnJoint(joint, on, run.allowed))).toBeLessThan(0.05);
+    expect(run.kin.movedBy).toBeNull();
+    const pushed = car(true).go();
+    pushed.push(plate, ahead, 10);
+    expect(pushed.kin.movedBy).toBeNull();
+    const at = pushed.push(plate, ahead, 5000);
+    expect(pushStep(pushed.kin, 0, at.clone(), ahead, 4, pushed.allowed)).not.toBe('moved');
+    expect(pushed.kin.movedBy).toBeNull();
+  });
+
+  it('is driven and pushed through where no list names it', () => {
+    for (const move of ['roll', 'push'] as const) {
+      const run = car(false).go();
+      const { x } = move === 'roll' ? run.roll(wheel, on, 1000) : run.push(plate, ahead, 1000);
+      expect(x).toBeGreaterThan(999);
+      expect(run.met.pair).toBeNull();
+    }
+  });
+});
+
+// The set whose list names one. One roll only: a step of this model takes long.
+const file = existsSync('omr') && existsSync('ldraw/parts') ? readdirSync('omr').find((f) => f.startsWith('42082-1 ')) : undefined;
+describe('the 42082 Rough Terrain Crane and the wall frames before it', () => {
+  it.skipIf(!file)('stops at them, rolled by a front wheel', async () => {
+    const { mech, parts } = await loadModel(`omr/${file}`, true);
+    const obstacles = obstacleParts(JSON.parse(readFileSync('data/sets/42082-1.json', 'utf-8')).curated.obstacles, parts)!;
+    expect(obstacles.size).toBe(120);
+    const drawn = await partShapes(`omr/${file}`);
+    const shapes = parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : drawn[i].shape));
+    const { near } = JSON.parse(readFileSync(`data/collisions/${file!.replace(/\.mpd$/, '')}.json`, 'utf-8')) as { near: [number, number][] };
+    // The kept pairs join none of them to the crane, so none is left out from the start.
+    expect(near.filter(([a, b]) => obstacles.has(a) !== obstacles.has(b))).toEqual([]);
+    // By the parts' boxes the frames begin 269 LDU off; the first two parts meet some way on, as the frames stand askew.
+    // It starts 200 LDU nearer to them than it was built.
+    const run = onThePage(mech, parts, shapes, near, obstacles).go(new Vector3(0, 0, -200));
+    const { z } = run.roll(mech.bodyOf[2284], 0.1, 500);
+    expect(run.met.pair!.filter((p) => obstacles.has(p))).toHaveLength(1);
+    expect(z).toBeLessThan(-269);
+    expect(z).toBeGreaterThan(-369);
+  }, 300_000);
 });
