@@ -83,7 +83,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
 
   let before: number[] = [];
   const slid = new Set<number>();
-  let sliders = findSliders(parts, mech, table, []);
+  const slides = whole ? (model as any).slides : [];
+  let sliders = findSliders(parts, mech, table, slides);
   let catches = findCatches(parts, sliders, mech.roles, []);
   const built = start.map((p) => p.matrix);
   const joined = () => {
@@ -106,7 +107,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
 
   const read = (placed: PlacedPart[]) => {
     timed('read', () => ({ mech, kin, parts } = readModel(placed, slid)));
-    sliders = findSliders(parts, mech, table, []);
+    sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
     timed('watch', () => {
       const connected = joined();
@@ -185,7 +186,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     camera: new PerspectiveCamera(),
     slideOf: (part: number) => {
       const s = sliderOf(part);
-      return s ? { position: sliderPosition(partsNow(), table, s), positions: s.positions } : null;
+      return s ? { position: sliderPosition(partsNow(), table, s), built: sliderPosition(start, table, s), positions: s.positions } : null;
     },
     slideOnAxle: (part: number) => {
       nextSlide.begin(part);
@@ -195,6 +196,13 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       return !!mech.slid?.includes(part);
     },
     blockedBy: () => timed('collide', () => collisions.check(matrices())) ?? kin.atLimit(),
+    // As main.ts's shift.
+    shift: (part: number, position: number) => {
+      const s = sliderOf(part)!;
+      const now = partsNow();
+      const by = sliderMovedTo(now, table, s, position).multiply(now[s.part].matrix.clone().invert());
+      readAsBuilt(new Map((s.riders ?? [s.part]).map((i) => [i, by])));
+    },
     onDragEnded: (firstStep = false, stays = -1) =>
       nextSlide.during(() => {
         meshAfresh(firstStep);

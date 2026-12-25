@@ -1,11 +1,11 @@
 {
   "set": "42042-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:16:05.596Z",
-  "load": 10.1,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:34:49.632Z",
+  "load": 22.3,
   "model": "42042-1 Crawler Crane",
   "opened": "file",
-  "loadSeconds": 2.7,
+  "loadSeconds": 2.6,
   "ground": {
     "wheels": [
       245,
@@ -17,7 +17,7 @@
     "radius": 15,
     "least": 94.2,
     "standingPart": 0,
-    "notMeasured": 93
+    "notMeasured": 92
   },
   "push": {
     "part": 428,
@@ -60,13 +60,13 @@
   "motor": {
     "part": 245,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.7,
     "verdict": "passes",
-    "tread": 252,
-    "rolled": 103.7,
+    "tread": 245,
+    "rolled": 106.3,
     "turn": 94.2,
-    "travel": 103.7,
-    "least": 77.8,
+    "travel": 106.3,
+    "least": 79.7,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -79,18 +79,18 @@
     {
       "name": "Electric motor: PF L",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Crawler tracks: driven by the motor",
       "drives": true,
-      "seconds": 14.2,
+      "seconds": 14.6,
       "verdict": "passes",
-      "tread": 277,
-      "rolled": 48.4,
+      "tread": 270,
+      "rolled": 48.7,
       "halfTurn": 47.1,
-      "travel": 48.4,
-      "least": 36.3,
+      "travel": 48.7,
+      "least": 36.5,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -102,23 +102,27 @@
     {
       "name": "Worm drive",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
+    },
+    {
+      "name": "Function selector: boom and slewing, two H gates",
+      "drives": false
     },
     {
       "name": "Linear actuator: claws",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Crawler tracks: free",
       "drives": true,
       "seconds": 0.6,
       "verdict": "passes",
-      "tread": 252,
-      "rolled": 73.8,
+      "tread": 245,
+      "rolled": 78.6,
       "halfTurn": 47.1,
-      "travel": 73.8,
-      "least": 55.4,
+      "travel": 78.6,
+      "least": 59,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -126,9 +130,13 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
+    },
+    {
+      "name": "Function selector: tracks and hoist, two H gates",
+      "drives": false
     }
   ],
-  "seconds": 89.5,
+  "seconds": 101.9,
   "passes": true,
   "fails": []
 }

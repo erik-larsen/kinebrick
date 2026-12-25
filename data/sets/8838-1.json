@@ -120,7 +120,10 @@
           "p19 2850a",
           "p22 2850a"
         ],
-        "note": "The model file defines the 6-long axle with the 8-tooth and 14-tooth bevel gears as the submodel Axle-with-Gears but never places it; an erratum places it."
+        "held": [
+          "p109 4273a"
+        ],
+        "note": "The model file defines the 6-long axle with the 8-tooth and 14-tooth bevel gears as the submodel Axle-with-Gears but never places it; an erratum places it. The handlebars p109 are held: a rider's hand on the bars while the bike is rolled, and not cover for a fault. That the bike's fork swings free on the ground, as nothing holds it when a wheel is dragged by hand, is a fault of its own that this hold does not mend."
       },
       {
         "does": "The front wheel rolls freely on its 6-long axle.",
@@ -166,13 +169,13 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 6,
+    "date": "2026-12-25",
+    "seconds": 4,
     "counts": {
-      "works": 6,
-      "partly": 1,
+      "works": 5,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [
@@ -293,7 +296,7 @@
             1.2
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -367,7 +370,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -468,7 +471,7 @@
         ],
         "cause": "stay-forced",
         "detail": "p141 3706",
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -509,7 +512,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -546,16 +549,16 @@
               30.2
             ],
             "p6 2851": [
-              5.62e-8,
+              8.43e-8,
               29.3
             ],
             "p19 2850a": [
               0,
-              1.07e-13
+              6.87e-14
             ],
             "p22 2850a": [
               0,
-              1.07e-13
+              6.87e-14
             ]
           }
         ],
@@ -589,7 +592,7 @@
             ]
           ]
         ],
-        "seconds": 1.2
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -626,114 +629,121 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 0.8
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.15,
-            -0.07
-          ]
-        ],
-        "rates": [
-          {
-            "p146 2825": [
-              1,
-              0.0186
-            ],
-            "p178 3706": [
-              1,
-              60
-            ],
-            "p211 3705": [
-              1,
-              108
-            ],
-            "p214 3705": [
-              1,
-              108
-            ],
-            "p212 3651": [
-              1,
-              137
-            ],
-            "p215 3651": [
-              1,
-              137
-            ],
-            "p157 2825": [
-              0,
-              0
-            ],
-            "p159 2825": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer no listed part moves by hand, and the centre stand p138 2825 stops at 0.07 rad on the ground (p211) (gate 759's sweep). Held until the stand swings down in the viewer.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.15,
+              -0.07
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            35,
-            138,
-            0.15,
-            0.15
           ],
-          [
-            0,
-            -1,
-            211,
-            211,
-            0.07,
-            0.07
-          ]
-        ],
-        "seconds": 0.5
+          "rates": [
+            {
+              "p146 2825": [
+                1,
+                0.0186
+              ],
+              "p178 3706": [
+                1,
+                60
+              ],
+              "p211 3705": [
+                1,
+                108
+              ],
+              "p214 3705": [
+                1,
+                108
+              ],
+              "p212 3651": [
+                1,
+                137
+              ],
+              "p215 3651": [
+                1,
+                137
+              ],
+              "p157 2825": [
+                0,
+                0
+              ],
+              "p159 2825": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              35,
+              138,
+              0.15,
+              0.15
+            ],
+            [
+              0,
+              -1,
+              211,
+              211,
+              0.07,
+              0.07
+            ]
+          ],
+          "seconds": 0.3
+        }
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 476,
+    "peak": 384,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "0978ff0ef6894d6992d53103653a38d9603304a1865de18b8f7de8dcd4c3a471",
       "plan": "one",
-      "readings": "5a882155e94dc5612c9c55c1c9746cb2e8f16adb9312b57c4f82e966c803bd33"
+      "readings": "cb2593b5117c2dce3b00badc41b858abc60c031051fded5d3d3df1baad5e2ca0"
     }
   }
 }

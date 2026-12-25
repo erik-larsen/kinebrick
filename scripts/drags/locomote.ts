@@ -337,9 +337,11 @@ async function reset(page: Page) {
 
 // The pointer put on a part of one of `bodies` (by a part of each), found where the viewer marks it as
 // the part under the pointer, in rings round where `near` (a part) is drawn, or round the screen's
-// middle; the camera turned round by hand between tries, up to `turns` times. Where it was found, and
-// the part, or null.
-async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns = 6): Promise<{ x: number; y: number; part: number } | null> {
+// middle; the camera turned round by hand between tries, up to `turns` times. With `noLinks`, not
+// a link of a track or chain: a track's links count with the body it stands on, but a press on one turns
+// the track's wheel (see linkOnWheel in interaction.ts), so the push of the 42100 turned a wheel.
+// Where it was found, and the part, or null.
+async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns = 6, noLinks = false): Promise<{ x: number; y: number; part: number } | null> {
   for (let turn = 0; turn <= turns; turn++) {
     const hit = (await page.evaluate(`(() => {
       const k = window.kinebrick, s = k.setup, camera = s.camera;
@@ -347,6 +349,7 @@ async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns 
       const r = s.renderer.domElement.getBoundingClientRect();
       let cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const near = ${near};
+      const links = new Set(${noLinks} ? k.mech.loops.flatMap((l) => l.links) : []);
       if (near !== null) {
         const v = camera.position.clone().setFromMatrixPosition(k.drawn()[near]).applyMatrix4(s.ldrawSpace.matrixWorld).project(camera);
         if (Math.abs(v.x) < 1 && Math.abs(v.y) < 1 && v.z < 1) [cx, cy] = [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height];
@@ -357,7 +360,7 @@ async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns 
         if (x < r.left + 5 || y < r.top + 5 || x > r.right - 5 || y > r.bottom - 5) continue;
         s.renderer.domElement.dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
         const p = s.appearance.hoveredPart;
-        if (p !== null && p !== undefined && p >= 0 && bodies.has(k.mech.bodyOf[p])) return { x, y, part: p };
+        if (p !== null && p !== undefined && p >= 0 && !links.has(p) && bodies.has(k.mech.bodyOf[p])) return { x, y, part: p };
       }
       return null;
     })()`)) as { x: number; y: number; part: number } | null;
@@ -403,7 +406,7 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
     const k = window.kinebrick, kin = k.kin;
     return [k.mech.bodies[kin.standingBody(0)].parts[0]];
   })()`)) as number[];
-  const hit = await aimAt(page, bodiesOf, null);
+  const hit = await aimAt(page, bodiesOf, null, 6, true);
   if (!hit) return { error: 'no part of the body it stands on found on the screen' };
   // The way its first ground tyre rolls, as drawn there, and a stroke of two turns' worth of LDU,
   // kept on the page.

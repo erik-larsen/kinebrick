@@ -112,20 +112,6 @@
     "date": "2026-11-25"
   },
   {
-    "set": "8259-1",
-    "function": 1,
-    "result": "partly",
-    "reason": "The viewer's own turn of the knob goes 1.5 rad the way that raises the blade, and on that turn the two gears p74 and p75, listed to stay, turn 2.96 degrees. The check turns them at the same rate and passes the function on its other way, which the floor stops after 0.2 rad with the gears at 0.39 degree. By hand p75 turns 14.6 degrees where the least-moved listed part turns 56.7. The sweep at f3b86e27, decision 376; the ways set right by the worker's trace, decision 415.",
-    "date": "2026-12-01"
-  },
-  {
-    "set": "8466-1",
-    "function": 8,
-    "result": "partly",
-    "reason": "An early stop, by the hand judgement of decision 529: page 3 shows the body pressed down between the wheels and the arms turn 0.4 and 0.63 rad to the shock absorbers' ends, but the viewer stops them at 0 to 0.03 rad where they meet the wheel's drive (the axle driver 32494 on axle p641), which is joined to nothing and stays still. The check passes it on its 0.03 rad.",
-    "date": "2026-12-04"
-  },
-  {
     "set": "8880-1",
     "function": 12,
     "result": "partly",
@@ -245,13 +231,6 @@
     "date": "2026-12-23"
   },
   {
-    "set": "8270-1",
-    "function": 5,
-    "result": "partly",
-    "reason": "The outrigger legs fold in the check, but by hand in the viewer the parts listed to stay move with them (p64 and p65 32523 against p61 32184; gate 758's sweep). Held until the legs fold by hand with the chassis still.",
-    "date": "2026-12-23"
-  },
-  {
     "set": "8273-1",
     "function": 5,
     "result": "partly",
@@ -273,10 +252,87 @@
     "date": "2026-12-23"
   },
   {
-    "set": "42077-1",
-    "function": 4,
+    "set": "8838-1",
+    "function": 7,
     "result": "partly",
-    "reason": "A spring function. The check moves the suspension, but by hand in the viewer four listed parts do not move (p1081 and p1077 15038, p579 and p578 4254; gate 758's sweep). Held until all four wheels' arms are shown to move.",
-    "date": "2026-12-23"
+    "reason": "Works in the check, but in the viewer no listed part moves by hand, and the centre stand p138 2825 stops at 0.07 rad on the ground (p211) (gate 759's sweep). Held until the stand swings down in the viewer.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "8868-1",
+    "function": 10,
+    "result": "partly",
+    "reason": "A rigid row. The check finds the parts stay, but in the viewer the sweep could not see p2093 3700, and p3282 6143 moved 2.35 LDU by hand (gate 759's sweep). Held until both are shown to stay.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "41999-1",
+    "function": 2,
+    "result": "partly",
+    "reason": "Works in the check, but in the viewer the sweep could not see the control, so the steering by the servo is not shown (gate 759's sweep). Held until the row is shown.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "42100-1",
+    "function": 7,
+    "result": "partly",
+    "reason": "Works in the check (the bucket's tilt), but in the viewer no listed part moves by hand (gate 759's sweep). One of the two bucket actuators is driven by nothing in the model file (the gear p3787 lies on no axle; erratum signed on 24 December, on a branch for the next gate). Held until the row is shown with it.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "42115-1",
+    "function": 7,
+    "result": "partly",
+    "reason": "Works in the check, but in the viewer the sweep could not see the control, so the rear spoiler's rise is not shown (gate 759's sweep). Held until the row is shown.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "42115-1",
+    "function": 8,
+    "result": "partly",
+    "reason": "Works in the check, but in the viewer the doors p3452 64394 and p3544 64680 do not move, and by hand p3449 and p3541 55615 stop at 0.33 and 0 degrees (1767/3457, 1678/3549) (gate 759's sweep). Held until the scissor doors open in the viewer.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "42122-1",
+    "function": 1,
+    "result": "partly",
+    "reason": "Works in the check, but in the viewer no listed part moves by hand (gate 759's sweep). Held until the steering is shown by hand.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "42131-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "Works in the check, but in the viewer the sweep could not see the control, so the gearbox's shift is not shown (gate 759's sweep). Held until the row is shown.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "42131-1",
+    "function": 6,
+    "result": "partly",
+    "reason": "Works in the check, but in the viewer the ripper's parts do not move by hand (p3399 and p3408 62274c01 in their housings, p5917 32524, p3618 and p3619 41239) (gate 759's sweep). Held until the ripper is shown to move.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "8837-1",
+    "function": 5,
+    "result": "partly",
+    "reason": "The function works, is shown and plays, but after its row has played, rows 1, 2 and 6 fail in the pairs test: the knob p227 is read as up while it is drawn as down, so it is put back 16 LDU too low and the upper body is slewed back (gate 759's pairs; the third worker's cause, mended on claude/drawn-and-air for the next gate). Held until that mend is in, so that the set is not marked green with it.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "8464-1",
+    "function": 8,
+    "result": "partly",
+    "reason": "The function works, is shown and plays, but played after row 7 it says 'No valve found that this control works': the air's holds are set before the model is posed again after a pin is freed (gate 759's pairs; the third worker's cause, mended on claude/drawn-and-air for the next gate). Held until that mend is in, so that the set is not marked green with it.",
+    "date": "2026-12-24"
+  },
+  {
+    "set": "8049-1",
+    "function": 8,
+    "result": "partly",
+    "reason": "The function works, is shown and plays alone, but played after row 1 or row 2 its row says 'This part can't turn: a worm gear can only be turned from the worm' and the wheel does not turn (the pairs test at gate 759's close, twice, also on a quiet machine). Held until rows played after rows 1 and 2 turn the wheels, so that the set is not marked green with it.",
+    "date": "2026-12-25"
   }
 ]

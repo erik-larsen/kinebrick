@@ -33,7 +33,7 @@ Each detail by the set it first appears in.
 - The two big rear wheels turn together on their axle, which runs through the pull-back motor at the back. (works)
 - Pull the racer back along the floor and let go: the pull-back motor's spring drives the rear wheels and it races forward. (skipped)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - The two big rear wheels turn together on their axle, which runs through the pull-back motor in the tail. (works)
 - Pull the car back along the floor and let go: the pull-back motor's spring drives the rear wheels and the car shoots forward. (skipped)
