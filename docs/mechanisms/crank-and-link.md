@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 59 works, 17 partly, 2 no, 2 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 58 works, 18 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -308,7 +308,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (works)
+- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (partly)
 
 **2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader)**
 
