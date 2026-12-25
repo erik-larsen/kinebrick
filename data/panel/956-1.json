@@ -1,45 +1,46 @@
 {
   "set": "956-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T18:45:51.330Z",
+  "commit": "4626ffa45",
+  "date": "2026-12-25T01:25:22.110Z",
   "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/956-Auto Chassis.mpd",
-      "verdict": "plays",
-      "freezeMs": 339,
-      "load": 5.2,
+      "verdict": "does not play",
+      "reason": "after row 4, the control did not move",
+      "freezeMs": 211,
+      "load": 2.9,
       "fps": {
         "median": 59,
         "worst": 58,
         "longestMs": 33,
         "pressMs": 8,
-        "steps": 479,
-        "frames": 307,
-        "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5.2,
+        "steps": 494,
+        "frames": 315,
+        "seconds": 5.4,
+        "calib": 1.1,
+        "load": 2.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 125.5,
+          "controlMoved": 128.3,
           "moves": [
             [
               342,
-              64
+              64.5
             ],
             [
               340,
-              61.8
+              62.2
             ],
             [
               295,
-              21.9
+              22
             ]
           ],
           "stays": [
@@ -56,18 +57,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 339,
-          "load": 5.2,
+          "freezeMs": 211,
+          "load": 2.9,
           "fps": {
             "median": 59,
             "worst": 58,
             "longestMs": 33,
             "pressMs": 8,
-            "steps": 479,
-            "frames": 307,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.2,
+            "steps": 494,
+            "frames": 315,
+            "seconds": 5.4,
+            "calib": 1.1,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -75,19 +76,19 @@
           "reason": null
         },
         {
-          "controlMoved": 128.2,
+          "controlMoved": 126.4,
           "moves": [
             [
               342,
-              63.7
+              64.6
             ],
             [
               340,
-              64
+              62.3
             ],
             [
               295,
-              21.9
+              22.1
             ]
           ],
           "stays": [
@@ -104,70 +105,131 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 51,
-          "load": 5.5,
+          "freezeMs": 45,
+          "load": 3,
           "fps": {
             "median": 59,
             "worst": 58,
-            "longestMs": 34,
-            "pressMs": 16,
-            "steps": 488,
-            "frames": 309,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5.4,
+            "longestMs": 33,
+            "pressMs": 7,
+            "steps": 479,
+            "frames": 307,
+            "seconds": 5.2,
+            "calib": 1.1,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
           "reason": null
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              342,
+              0
+            ],
+            [
+              340,
+              0
+            ],
+            [
+              295,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              450,
+              0
+            ],
+            [
+              571,
+              0
+            ]
+          ],
+          "paused": 177.84,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "p555, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "putBack": [
+            [
+              450,
+              0
+            ],
+            [
+              571,
+              0
+            ]
+          ],
+          "freezeMs": 155,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 16,
+            "steps": 0,
+            "frames": 316,
+            "seconds": 5.4,
+            "calib": 1.1,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "after row 4, the control did not move"
         }
       ]
     },
     {
       "function": 2,
       "model": "models/956-Auto Chassis.mpd",
-      "verdict": "plays",
-      "freezeMs": 47,
-      "load": 5.3,
+      "verdict": "does not play",
+      "reason": "after row 4, the control did not move",
+      "freezeMs": 138,
+      "load": 2.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
-        "steps": 323,
-        "frames": 322,
-        "seconds": 5.4,
-        "calib": 0.99,
-        "load": 5.3,
+        "pressMs": 14,
+        "steps": 318,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 1.1,
+        "load": 2.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 163.9,
+          "controlMoved": 164,
           "moves": [
             [
               571,
-              28.8
+              29.1
             ],
             [
               577,
-              29.8
+              30.2
             ],
             [
               583,
-              28.8
+              29.1
             ],
             [
               589,
-              29.8
+              30.2
             ],
             [
               600,
-              148.2
+              142.7
             ]
           ],
           "stays": [
@@ -196,45 +258,45 @@
             "played": [
               {
                 "part": 450,
-                "moved": 163.9,
+                "moved": 164,
                 "shows": [
                   [
                     571,
-                    28.8
+                    29.1
                   ],
                   [
                     577,
-                    29.8
+                    30.2
                   ],
                   [
                     583,
-                    28.8
+                    29.1
                   ],
                   [
                     589,
-                    29.8
+                    30.2
                   ],
                   [
                     600,
-                    148.2
+                    150
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 47,
-          "load": 5.3,
+          "freezeMs": 48,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
-            "steps": 323,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 0.99,
-            "load": 5.3,
+            "pressMs": 14,
+            "steps": 318,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.1,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -242,27 +304,27 @@
           "reason": null
         },
         {
-          "controlMoved": 163.7,
+          "controlMoved": 164,
           "moves": [
             [
               571,
-              28.9
+              29.1
             ],
             [
               577,
-              30
+              30.2
             ],
             [
               583,
-              28.9
+              29.1
             ],
             [
               589,
-              30
+              30.2
             ],
             [
               600,
-              144.4
+              151.4
             ]
           ],
           "stays": [
@@ -291,27 +353,208 @@
             "played": [
               {
                 "part": 450,
-                "moved": 163.7,
+                "moved": 164,
                 "shows": [
                   [
                     571,
-                    28.9
+                    29.1
                   ],
                   [
                     577,
-                    29.9
+                    30.2
                   ],
                   [
                     583,
-                    28.9
+                    28.8
                   ],
                   [
                     589,
-                    29.9
+                    29.7
                   ],
                   [
                     600,
-                    144.4
+                    151.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 43,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 318,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.1,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              571,
+              0
+            ],
+            [
+              577,
+              0
+            ],
+            [
+              583,
+              0
+            ],
+            [
+              589,
+              0
+            ],
+            [
+              600,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              354,
+              0
+            ],
+            [
+              559,
+              0
+            ],
+            [
+              143,
+              0
+            ],
+            [
+              148,
+              0
+            ]
+          ],
+          "paused": 86.02,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "p555, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 450,
+                "moved": 0,
+                "shows": [
+                  [
+                    571,
+                    0
+                  ],
+                  [
+                    577,
+                    0
+                  ],
+                  [
+                    583,
+                    0
+                  ],
+                  [
+                    589,
+                    0
+                  ],
+                  [
+                    600,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "putBack": [
+            [
+              354,
+              0
+            ],
+            [
+              559,
+              20
+            ],
+            [
+              143,
+              0
+            ],
+            [
+              148,
+              0
+            ]
+          ],
+          "freezeMs": 138,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 5,
+            "steps": 0,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 1.1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "after row 4, the control did not move"
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "models/956-Auto Chassis.mpd",
+      "verdict": "does not play",
+      "reason": "after row 4, the control did not move",
+      "freezeMs": 152,
+      "load": 2.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 2,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 1.1,
+        "load": 2.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 24,
+      "runs": [
+        {
+          "controlMoved": 166.6,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 340,
+                "moved": 166.6,
+                "shows": [
+                  [
+                    340,
+                    166.6
                   ]
                 ]
               }
@@ -319,41 +562,125 @@
             "all": true
           },
           "freezeMs": 47,
-          "load": 5.2,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
-            "steps": 321,
-            "frames": 320,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5.2,
+            "pressMs": 2,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.1,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
           "reason": null
+        },
+        {
+          "controlMoved": 165.2,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 340,
+                "moved": 165.2,
+                "shows": [
+                  [
+                    340,
+                    165.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 51,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 3,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.1,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 0,
+          "moves": [],
+          "stays": [],
+          "paused": 86.02,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "p555, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 340,
+                "moved": 0,
+                "shows": [
+                  [
+                    340,
+                    0
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 152,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 14,
+            "steps": 0,
+            "frames": 315,
+            "seconds": 5.4,
+            "calib": 1.1,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "after row 4, the control did not move"
         }
       ]
     },
     {
-      "function": 3,
+      "function": 4,
       "model": "models/956-Auto Chassis.mpd",
       "verdict": "plays",
-      "freezeMs": 49,
-      "load": 5.1,
+      "freezeMs": 61,
+      "load": 2.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
-        "steps": 314,
-        "frames": 314,
+        "pressMs": 4,
+        "steps": 498,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5.1,
+        "calib": 1.1,
+        "load": 2.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -361,40 +688,38 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 166.4,
-          "moves": [],
+          "controlMoved": 169.3,
+          "moves": [
+            [
+              571,
+              29.1
+            ],
+            [
+              577,
+              30.2
+            ],
+            [
+              600,
+              177.6
+            ]
+          ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 340,
-                "moved": 166.4,
-                "shows": [
-                  [
-                    340,
-                    166.4
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 49,
-          "load": 5.1,
+          "freezeMs": 61,
+          "load": 2.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 4,
+            "steps": 498,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.1,
+            "calib": 1.1,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -402,40 +727,38 @@
           "reason": null
         },
         {
-          "controlMoved": 166.7,
-          "moves": [],
+          "controlMoved": 175.8,
+          "moves": [
+            [
+              571,
+              28.4
+            ],
+            [
+              577,
+              29.2
+            ],
+            [
+              600,
+              163.5
+            ]
+          ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 340,
-                "moved": 166.7,
-                "shows": [
-                  [
-                    340,
-                    166.7
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 46,
-          "load": 5.3,
+          "freezeMs": 51,
+          "load": 2.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 313,
+            "pressMs": 7,
+            "steps": 500,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.3,
+            "calib": 1.1,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -447,31 +770,32 @@
     {
       "function": 5,
       "model": "models/956-Auto Chassis.mpd",
-      "verdict": "plays",
-      "freezeMs": 42,
-      "load": 5.6,
+      "verdict": "does not play",
+      "reason": "after row 4, the control did not move",
+      "freezeMs": 142,
+      "load": 3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
-        "steps": 468,
+        "pressMs": 6,
+        "steps": 474,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5.2,
+        "calib": 1.1,
+        "load": 2.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 178.7,
+          "controlMoved": 174,
           "moves": [
             [
               143,
-              39.3
+              39
             ]
           ],
           "stays": [
@@ -484,18 +808,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 42,
-          "load": 5.6,
+          "freezeMs": 52,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 468,
+            "pressMs": 6,
+            "steps": 474,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.2,
+            "calib": 1.1,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -503,11 +827,11 @@
           "reason": null
         },
         {
-          "controlMoved": 173.9,
+          "controlMoved": 175.8,
           "moves": [
             [
               143,
-              38.9
+              39
             ]
           ],
           "stays": [
@@ -520,50 +844,131 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 42,
-          "load": 5.5,
+          "freezeMs": 47,
+          "load": 2.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 462,
+            "pressMs": 15,
+            "steps": 474,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.5,
+            "calib": 1.1,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
           "reason": null
+        },
+        {
+          "controlMoved": 0,
+          "moves": [
+            [
+              143,
+              0
+            ]
+          ],
+          "stays": [
+            [
+              148,
+              0
+            ]
+          ],
+          "paused": 0.97,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "p555, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "putBack": [
+            [
+              148,
+              0
+            ]
+          ],
+          "freezeMs": 142,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 8,
+            "steps": 0,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.1,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "after row 4, the control did not move"
         }
       ]
     },
     {
       "function": 6,
       "model": "models/956-Auto Chassis.mpd",
-      "verdict": "plays",
-      "freezeMs": 47,
-      "load": 5.2,
+      "verdict": "does not play",
+      "reason": "after row 4, the control did not move",
+      "freezeMs": 140,
+      "load": 2.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 12,
-        "steps": 471,
+        "pressMs": 6,
+        "steps": 464,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5.5,
+        "calib": 1.1,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 171,
+          "controlMoved": 169.3,
+          "moves": [
+            [
+              148,
+              38.9
+            ]
+          ],
+          "stays": [
+            [
+              143,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 52,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "steps": 464,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1.1,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 179.9,
           "moves": [
             [
               148,
@@ -580,18 +985,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 33,
-          "load": 5.2,
+          "freezeMs": 45,
+          "load": 3.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
-            "steps": 471,
-            "frames": 312,
+            "pressMs": 14,
+            "steps": 470,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.5,
+            "calib": 1.1,
+            "load": 3.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -599,11 +1004,11 @@
           "reason": null
         },
         {
-          "controlMoved": 173.4,
+          "controlMoved": 0,
           "moves": [
             [
               148,
-              39.1
+              0
             ]
           ],
           "stays": [
@@ -612,72 +1017,81 @@
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
+          "paused": 16.36,
+          "kept": false,
           "alone": true,
-          "notes": [],
-          "freezeMs": 47,
-          "load": 5.2,
+          "notes": [
+            "p555, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "putBack": [
+            [
+              143,
+              0
+            ]
+          ],
+          "freezeMs": 140,
+          "load": 2.9,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 465,
-            "frames": 312,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.2,
+            "worst": 54,
+            "longestMs": 100,
+            "pressMs": 8,
+            "steps": 0,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.1,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": null
+          "reason": "after row 4, the control did not move"
         }
       ]
     },
     {
       "function": 7,
       "model": "models/956-Auto Chassis.mpd",
-      "verdict": "plays",
-      "freezeMs": 44,
-      "load": 5.1,
+      "verdict": "does not play",
+      "reason": "after row 4, the control did not move",
+      "freezeMs": 150,
+      "load": 2.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 15,
-        "steps": 503,
+        "pressMs": 7,
+        "steps": 494,
         "frames": 311,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5.1,
+        "calib": 1.1,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 173.4,
+          "controlMoved": 172.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 44,
-          "load": 5.1,
+          "freezeMs": 54,
+          "load": 3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
-            "steps": 503,
+            "pressMs": 7,
+            "steps": 494,
             "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.1,
+            "calib": 1.1,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -685,15 +1099,15 @@
           "reason": null
         },
         {
-          "controlMoved": 178.1,
+          "controlMoved": 178,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 40,
-          "load": 5.2,
+          "freezeMs": 46,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 60,
@@ -702,13 +1116,41 @@
             "steps": 492,
             "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.2,
+            "calib": 1.1,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
           "reason": null
+        },
+        {
+          "controlMoved": 0,
+          "moves": [],
+          "stays": [],
+          "paused": 64.93,
+          "kept": false,
+          "alone": true,
+          "notes": [
+            "p555, which the row played before had set, cannot go back to its place from here: Reset puts the model back"
+          ],
+          "freezeMs": 150,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 8,
+            "steps": 0,
+            "frames": 314,
+            "seconds": 5.3,
+            "calib": 1.1,
+            "load": 2.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "after row 4, the control did not move"
         }
       ]
     }

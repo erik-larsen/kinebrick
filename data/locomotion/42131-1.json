@@ -1,11 +1,11 @@
 {
   "set": "42131-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:43:42.188Z",
-  "load": 14.6,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T12:01:45.862Z",
+  "load": 20.3,
   "model": "42131-1 Cat D11 Bulldozer",
   "opened": "file",
-  "loadSeconds": 4.3,
+  "loadSeconds": 3.3,
   "ground": {
     "wheels": [
       4611,
@@ -27,14 +27,15 @@
     "way": 1,
     "strokeLdu": 339.3,
     "caughtUp": true,
-    "travel": 0.4,
+    "travel": 2.3,
     "least": 169.6,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p6045 42131 - 61332.dat / p6426 42131 - 69819.dat ×116"
+      "p6045 42131 - 61332.dat / p6771 15462.dat ×75",
+      "p6046 18654.dat / p6771 15462.dat ×33"
     ],
     "back": {
       "part": 3972,
@@ -67,13 +68,13 @@
   "motor": {
     "part": 6105,
     "started": true,
-    "seconds": 4.8,
+    "seconds": 5.4,
     "verdict": "passes",
     "tread": 4611,
-    "rolled": 178.1,
+    "rolled": 188.8,
     "turn": 169.6,
-    "travel": 194,
-    "least": 133.6,
+    "travel": 205.4,
+    "least": 141.6,
     "share": 1.09,
     "seen": true,
     "standingBody": 0,
@@ -82,8 +83,45 @@
     "passes": true,
     "stops": []
   },
-  "rows": [],
-  "seconds": 122.9,
+  "rows": [
+    {
+      "name": "Planetary hub: right track",
+      "drives": true,
+      "seconds": 10.3,
+      "verdict": "passes",
+      "tread": 4326,
+      "rolled": 88,
+      "halfTurn": 84.8,
+      "travel": 96.3,
+      "least": 66,
+      "share": 1.09,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Planetary hub: left track",
+      "drives": true,
+      "seconds": 7.1,
+      "verdict": "passes",
+      "tread": 4611,
+      "rolled": 90,
+      "halfTurn": 84.8,
+      "travel": 98.5,
+      "least": 67.5,
+      "share": 1.09,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    }
+  ],
+  "seconds": 161.4,
   "passes": false,
   "fails": [
     "push"

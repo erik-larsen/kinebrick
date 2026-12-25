@@ -1,11 +1,11 @@
 {
   "set": "42100-1",
-  "commit": "b205d5034",
-  "date": "2026-12-23T21:03:29.388Z",
-  "load": 4.9,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:52:35.515Z",
+  "load": 13.7,
   "model": "42100-1 Liebherr R 9800",
   "opened": "file",
-  "loadSeconds": 4.4,
+  "loadSeconds": 3.5,
   "ground": {
     "wheels": [
       47,
@@ -36,7 +36,7 @@
       "way": -1,
       "strokeLdu": 314.2,
       "caughtUp": true,
-      "travel": 74.2,
+      "travel": 74.4,
       "least": 157.1,
       "standingBody": 1,
       "behind": [],
@@ -49,7 +49,7 @@
     "part": 1346,
     "wheelTurned": 0,
     "caughtUp": true,
-    "travel": 796.9,
+    "travel": 793.4,
     "least": 88,
     "standingBody": 1,
     "behind": [],
@@ -63,10 +63,10 @@
     "seconds": 1.8,
     "verdict": "passes",
     "tread": 47,
-    "rolled": 186.2,
+    "rolled": 193.1,
     "turn": 157.1,
-    "travel": 193.7,
-    "least": 139.6,
+    "travel": 200.8,
+    "least": 144.8,
     "share": 1.04,
     "seen": true,
     "standingBody": 1,
@@ -77,37 +77,74 @@
   },
   "rows": [
     {
-      "name": "Slip clutch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Crawler track: right",
+      "drives": true,
+      "seconds": 7.4,
+      "verdict": "passes",
+      "tread": 47,
+      "rolled": 81,
+      "halfTurn": 78.5,
+      "travel": 84.6,
+      "least": 60.7,
+      "share": 1.04,
+      "seen": true,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
-      "name": "Slip clutch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Crawler track: left",
+      "drives": true,
+      "seconds": 7.4,
+      "verdict": "passes",
+      "tread": 859,
+      "rolled": 83.3,
+      "halfTurn": 78.5,
+      "travel": 87,
+      "least": 62.5,
+      "share": 1.04,
+      "seen": true,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "slips": [
+        {
+          "part": 0,
+          "rolled": 83.3,
+          "travel": 23.9
+        },
+        {
+          "part": 0,
+          "rolled": 83.3,
+          "travel": 23.9
+        }
+      ],
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Skid steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at b205d5034"
     },
     {
-      "name": "Slip clutch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Turntable: superstructure",
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at b205d5034"
     },
     {
       "name": "Linear actuator: stick",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at b205d5034"
     }
   ],
-  "seconds": 138,
+  "seconds": 171.9,
   "passes": false,
   "fails": [
     "push"

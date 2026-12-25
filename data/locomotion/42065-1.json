@@ -1,11 +1,11 @@
 {
   "set": "42065-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:20:39.368Z",
-  "load": 10.1,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:40:40.541Z",
+  "load": 13.5,
   "model": "42065-1 RC Tracked Racer",
   "opened": "file",
-  "loadSeconds": 1.2,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       109,
@@ -48,7 +48,7 @@
     "part": 651,
     "wheelTurned": 12.9,
     "caughtUp": true,
-    "travel": 260.7,
+    "travel": 260.6,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
@@ -61,12 +61,12 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 109,
-    "rolled": 167.3,
+    "tread": 105,
+    "rolled": 166.9,
     "turn": 157.1,
-    "travel": 172.2,
-    "least": 125.5,
-    "share": 1.03,
+    "travel": 171,
+    "least": 125.1,
+    "share": 1.02,
     "seen": true,
     "standingBody": 0,
     "behind": [],
@@ -76,19 +76,70 @@
   },
   "rows": [
     {
-      "name": "Skid steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Crawler track: right",
+      "drives": true,
+      "seconds": 1,
+      "verdict": "passes",
+      "tread": 109,
+      "rolled": 87.6,
+      "halfTurn": 78.5,
+      "travel": 90.9,
+      "least": 65.7,
+      "share": 1.04,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
-      "name": "Crawler tracks",
-      "drives": false,
-      "said": "Control 1 of 6: p523 57519"
+      "name": "Crawler track: left",
+      "drives": true,
+      "seconds": 1,
+      "verdict": "passes",
+      "tread": 101,
+      "rolled": 86.2,
+      "halfTurn": 78.5,
+      "travel": 89.5,
+      "least": 64.6,
+      "share": 1.04,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Skid steering",
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 5e3287dda"
+    },
+    {
+      "name": "Crawler tracks: idlers and road wheels",
+      "drives": true,
+      "seconds": 60.3,
+      "verdict": "not judged",
+      "tread": 105,
+      "rolled": 20.9,
+      "halfTurn": 78.5,
+      "travel": 21.7,
+      "least": 15.7,
+      "share": 1.04,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "why": "rolled 20.9 of half a turn, 78.5 LDU, in 60.3 s",
+      "stops": [],
+      "passes": false
     }
   ],
-  "seconds": 25.1,
+  "seconds": 88.8,
   "passes": false,
   "fails": [
-    "push"
+    "push",
+    "row: Crawler tracks: idlers and road wheels"
   ]
 }

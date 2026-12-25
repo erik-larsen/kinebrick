@@ -1,13 +1,14 @@
 {
   "set": "8202-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:59:56.066Z",
-  "load": 10.1,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:53:10.548Z",
+  "load": 12.9,
   "model": "8202-1 Bungee Chopper",
   "opened": "file",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
+      63,
       66
     ],
     "radius": 38,
@@ -20,79 +21,71 @@
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 75.8,
+    "travel": 32.9,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p14 3713.dat / p45 32013.dat ×46"
+      "p29 32009.dat / p49 32013.dat ×115"
     ],
     "back": {
       "part": 5,
       "way": -1,
       "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 2.4,
+      "travel": 59.9,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "ground p58 ×232"
+        "p14 3713.dat / p45 32013.dat ×109"
       ]
     }
   },
   "wheel": {
-    "part": 66,
-    "wheelTurned": 0,
+    "part": 62,
+    "wheelTurned": 32.9,
     "caughtUp": true,
-    "travel": 33.3,
+    "travel": 1251.2,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p29 32009.dat / p49 32013.dat ×15"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
-    "part": 66,
+    "part": 62,
     "started": true,
-    "seconds": 120.3,
-    "verdict": "not judged",
-    "tread": 66,
-    "rolled": 51.3,
+    "seconds": 4.6,
+    "verdict": "passes",
+    "tread": 63,
+    "rolled": 252.6,
     "turn": 238.8,
-    "travel": 51.3,
-    "least": 38.4,
+    "travel": 252.6,
+    "least": 189.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 51.3 of a turn, 238.8 LDU, in 120.3 s",
-    "passes": false,
-    "stops": [
-      "p14 3713.dat / p45 32013.dat ×3222",
-      "p29 32009.dat / p49 32013.dat ×382"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     }
   ],
-  "seconds": 136.5,
+  "seconds": 21.1,
   "passes": false,
   "fails": [
-    "push",
-    "wheel",
-    "motor"
+    "push"
   ]
 }

@@ -1,11 +1,11 @@
 {
   "set": "42064-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:40:48.667Z",
-  "load": 14,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:38:23.612Z",
+  "load": 20.6,
   "model": "42064-1 Ocean Explorer",
-  "opened": "file",
-  "loadSeconds": 2,
+  "opened": "model",
+  "loadSeconds": 1.4,
   "ground": {
     "wheels": [
       203,
@@ -60,13 +60,13 @@
   "motor": {
     "part": 204,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 644,
-    "rolled": 131.9,
+    "rolled": 128.1,
     "turn": 119.4,
-    "travel": 131.9,
-    "least": 98.9,
+    "travel": 128.1,
+    "least": 96.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,15 +77,29 @@
   },
   "rows": [
     {
+      "name": "Worm drive: crane boom",
+      "drives": false
+    },
+    {
+      "name": "Turntable: crane",
+      "drives": false
+    },
+    {
+      "name": "Rudder",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 632,
-      "rolled": 64.8,
+      "tread": 203,
+      "rolled": 63.8,
       "halfTurn": 59.7,
-      "travel": 64.8,
-      "least": 48.6,
+      "travel": 63.8,
+      "least": 47.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -97,20 +111,19 @@
     {
       "name": "Driven rotor: propellers",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Worm drive: submarine arms",
+      "drives": false
     },
     {
       "name": "Hangs free: hook",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     }
   ],
-  "seconds": 34.3,
+  "seconds": 44.7,
   "passes": true,
   "fails": []
 }

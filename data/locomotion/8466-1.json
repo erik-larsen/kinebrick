@@ -1,11 +1,11 @@
 {
   "set": "8466-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:42:57.555Z",
-  "load": 15.8,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T12:02:21.435Z",
+  "load": 20.6,
   "model": "8466-1 4 X 4 Off-Roader",
   "opened": "file",
-  "loadSeconds": 3.5,
+  "loadSeconds": 3.3,
   "ground": {
     "wheels": [
       656,
@@ -16,43 +16,41 @@
     "radius": 131,
     "least": 823.1,
     "standingPart": 104,
-    "notMeasured": 22
+    "notMeasured": 13
   },
   "push": {
     "part": 449,
     "way": 1,
     "strokeLdu": 1486.6,
     "caughtUp": true,
-    "travel": 21,
+    "travel": 2868.6,
     "least": 743.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
-    "stops": [
-      "p1048 32494.dat / p1134 2910.dat ×120"
-    ],
+    "stops": [],
     "back": {
       "part": 449,
       "way": -1,
       "strokeLdu": 1486.6,
       "caughtUp": true,
-      "travel": 24.3,
+      "travel": 32.5,
       "least": 743.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "p626 3713.dat / p1147 2910.dat ×122"
+        "p700 3460.dat / p724 6629.dat ×121"
       ]
     }
   },
   "wheel": {
     "part": 656,
-    "wheelTurned": 20.9,
+    "wheelTurned": 21.2,
     "caughtUp": true,
-    "travel": 2740.5,
+    "travel": 2771.3,
     "least": 823.1,
     "standingBody": 0,
     "behind": [],
@@ -63,13 +61,13 @@
   "motor": {
     "part": 656,
     "started": true,
-    "seconds": 4.2,
+    "seconds": 4.3,
     "verdict": "passes",
-    "tread": 1050,
-    "rolled": 838.6,
+    "tread": 1068,
+    "rolled": 836.6,
     "turn": 823.1,
-    "travel": 838.6,
-    "least": 628.9,
+    "travel": 836.6,
+    "least": 627.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -80,12 +78,21 @@
   },
   "rows": [
     {
+      "name": "Rack and pinion steering: steering wheel",
+      "steering": true
+    },
+    {
+      "name": "Rack and pinion steering: roof knob",
+      "steering": true
+    },
+    {
       "name": "Hinge: gull-wing doors",
       "drives": false,
-      "said": "Control 1 of 2: p134 32009"
+      "said": "Control 1 of 2: p134 32009",
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     }
   ],
-  "seconds": 40.4,
+  "seconds": 46.6,
   "passes": false,
   "fails": [
     "push"

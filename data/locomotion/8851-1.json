@@ -1,11 +1,11 @@
 {
   "set": "8851-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:50:51.278Z",
-  "load": 17.6,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T12:06:16.363Z",
+  "load": 18.1,
   "model": "8851-Excavator",
   "opened": "model",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       919,
@@ -47,54 +47,49 @@
   },
   "wheel": {
     "part": 920,
-    "wheelTurned": 0.1,
+    "wheelTurned": 15.5,
     "caughtUp": true,
-    "travel": 6.4,
+    "travel": 791.2,
     "least": 321.7,
     "standingBody": 9,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p891 3703.dat / p893 3702.dat ×5"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 920,
     "started": true,
-    "seconds": 120.4,
-    "verdict": "not judged",
+    "seconds": 4.6,
+    "verdict": "passes",
     "tread": 898,
-    "rolled": 3.8,
+    "rolled": 344.4,
     "turn": 321.7,
-    "travel": 3.8,
-    "least": 2.8,
+    "travel": 344.4,
+    "least": 258.3,
     "share": 1,
     "seen": true,
     "standingBody": 9,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 3.8 of a turn, 321.7 LDU, in 120.4 s",
-    "passes": false,
-    "stops": [
-      "p891 3703.dat / p893 3702.dat ×6711"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
       "name": "Pneumatic cylinder: boom",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Pneumatic cylinder: stick",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Pneumatic cylinder: bucket",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Turntable: cab",
@@ -103,10 +98,7 @@
       "note": "turns a wheel, not held to rolling"
     }
   ],
-  "seconds": 143.1,
-  "passes": false,
-  "fails": [
-    "wheel",
-    "motor"
-  ]
+  "seconds": 27.8,
+  "passes": true,
+  "fails": []
 }

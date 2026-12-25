@@ -1,11 +1,11 @@
 {
   "set": "42099-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:28:23.536Z",
-  "load": 9.6,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:47:18.286Z",
+  "load": 21.7,
   "model": "42099-1 4x4 X-treme Off-Roader",
   "opened": "file",
-  "loadSeconds": 2.2,
+  "loadSeconds": 2.1,
   "ground": {
     "wheels": [
       1862,
@@ -53,84 +53,85 @@
   },
   "wheel": {
     "part": 1861,
-    "wheelTurned": 0,
+    "wheelTurned": 10.1,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 1349.2,
     "least": 841.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p445 6558.dat / p604 11478.dat ×17",
-      "p445 6558.dat / p607 11478.dat ×1",
-      "p446 6558.dat / p604 11478.dat ×1"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 1861,
     "started": true,
-    "seconds": 120.7,
-    "verdict": "not judged",
+    "seconds": 5.4,
+    "verdict": "passes",
     "tread": 1866,
-    "rolled": 2.7,
+    "rolled": 946.9,
     "turn": 841.3,
-    "travel": 0,
-    "least": 2,
-    "share": 0,
+    "travel": 946.6,
+    "least": 710.1,
+    "share": 1,
     "seen": true,
     "standingBody": 0,
-    "behind": [
-      "p559 41677.dat b56 went 1.1, 1.1 off",
-      "p560 4519.dat b56 went 1.1, 1.1 off",
-      "p561 41677.dat b56 went 1.1, 1.1 off",
-      "p562 43093.dat b56 went 1.3, 1.3 off",
-      "p566 6536.dat b56 went 1.1, 1.1 off",
-      "p567 6628.dat b56 went 1.5, 1.5 off",
-      "p568 6628.dat b56 went 1.3, 1.3 off",
-      "p571 41677.dat b59 went 1.1, 1.1 off"
-    ],
-    "behindCount": 40,
-    "why": "rolled 2.7 of a turn, 841.3 LDU, in 120.7 s",
-    "passes": false,
-    "stops": [
-      "p445 6558.dat / p604 11478.dat ×817",
-      "p445 6558.dat / p607 11478.dat ×34",
-      "p446 6558.dat / p604 11478.dat ×13"
-    ]
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
-      "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Drive: front wheels",
+      "lifted": true
+    },
+    {
+      "name": "Drive: rear wheels",
+      "lifted": true
+    },
+    {
+      "name": "Electric motor: Control+ XL",
+      "drives": true,
+      "seconds": 5.4,
+      "verdict": "passes",
+      "tread": 1864,
+      "rolled": 424.4,
+      "halfTurn": 420.6,
+      "travel": 424.4,
+      "least": 318.3,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Differential: front",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Differential: rear",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     }
   ],
-  "seconds": 148.9,
+  "seconds": 73.9,
   "passes": false,
   "fails": [
-    "push",
-    "wheel",
-    "motor"
+    "push"
   ]
 }
