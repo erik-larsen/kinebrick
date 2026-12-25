@@ -77,7 +77,9 @@ export function hangOn(kin: Kinematics, parts: { name: string; matrix: Matrix4 }
 // test given the parts placed now and the hanging parts: the first pair that meets, or null.
 // `only`: the hanging bodies, where nothing else moves while the test is used (the viewer settling at
 // once, as loaded and at Reset): the rest is then taken as one body, so that only pairs with a hanging
-// part are looked at, which is quick with no kept file too.
+// part are looked at, which is quick with no kept file too. What stands in the model's way (see
+// Collisions.obstacles) isn't in this test, which finds where a part comes to rest; the page's weight step
+// asks its own stop test too (weightAllowed in main.ts), and there a hanging part meets it.
 export function weightStop(mech: Mechanism, parts: { matrix: Matrix4 }[], meshes: PartMesh[][], built: Matrix4[], near: [number, number][] | null, loose: Set<number>, only?: Set<number>): (now: Matrix4[], group: number[]) => [number, number] | null {
   const connected = connectedPairs(mech);
   const rest = only ? mech.bodies.findIndex((_, b) => !only.has(b)) : -1;

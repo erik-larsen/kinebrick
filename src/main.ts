@@ -32,6 +32,7 @@ import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
 import { pinsForDrive } from './airPins.ts';
 import { airDone, AirPlay } from './airPlay.ts';
 import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
+import obstaclesJson from '../data/obstacles.json' with { type: 'json' };
 import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
 import { readAutospin, writeAutospin } from './autospin.ts';
@@ -78,6 +79,7 @@ import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
+import { type Obstacle, obstacleParts } from './obstacles.ts';
 import { staysPut } from './stays-put.ts';
 import { thumbnail } from './thumbnail.ts';
 import connectionsUrl from '../data/connections.json?url';
@@ -1062,6 +1064,8 @@ async function start() {
   // The set's pairings of hoseless ports (data/air-pairings.json, by the model's name), so that the
   // viewer drives what the check drives (decision 578).
   const airPairings = ((airPairingsJson as Record<string, AirPairing[]>)[FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL] ?? []) as AirPairing[];
+  // What stands in the model's way, by its set's list (data/obstacles.json, by the model's name too).
+  const obstacles = obstacleParts((obstaclesJson as Record<string, Obstacle[]>)[FILE ? FILE.replace(/^.*[\\/]/, '').replace(/\.(ldr|mpd|io)$/i, '') : MODEL] ?? [], startParts) ?? new Map<number, Matrix4>();
   let airPlay: AirPlay | null = AIR_HELD ? new AirPlay(mech, parts, airPairings) : null;
   airPlay?.set(kin);
   let sliders: Slider[] = [];
@@ -1139,13 +1143,15 @@ async function start() {
   // Loose parts that stay where they stand on the ground, whatever the model does, each with where
   // that is: which ones, see stays-put.ts. Found once the pairs that touch as built are all known
   // (a kept file; see keptPairs.ts).
-  const standing = new Map<number, Matrix4>();
+  // What stands in the model's way is among them from the start, by its set's list (see obstacles.ts).
+  const standing = new Map<number, Matrix4>(obstacles);
 
   // The loose pieces that stand, as the model now stands: their parts, each where it was built.
   // Where it now is was after the settle had moved its parts: the 42059's ramp beams, read as
   // bodies of their own on its pins, stood 6.2 LDU from where they were built.
   function findStanding(near: [number, number][]) {
     standing.clear();
+    for (const [i, built] of obstacles) standing.set(i, built);
     if (!collisions || kin.groundY === null || !mech.loose.length) return;
     const now = partMatrices();
     const onGround = (i: number) => collisions!.meetsGround(i, now[i], kin.groundY!);
@@ -1277,7 +1283,7 @@ async function start() {
       const placedAt = partMatrices();
       // A pneumatic hose's parts are not tested, as a path's pieces aren't: a hose bends (see
       // collisionsNow in check-functions.ts).
-      collisions = new Collisions(shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s)), mech.bodyOf, connected, placedAt, true);
+      collisions = new Collisions(shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s)), mech.bodyOf, connected, placedAt, true, obstacles);
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = neverStops(mech);
@@ -1530,6 +1536,7 @@ async function start() {
     before = turnedBefore(mech, was, turns, (body) => places[body]);
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
     kin.carry(moved);
+    collisions?.passWhereItOverlaps(partMatrices());
     if (followed && followedBody() !== 0) followedMiddle = followed.applyMatrix4(kin.poses[followedBody()].clone().invert());
     showPoses();
   }
@@ -1574,6 +1581,7 @@ async function start() {
   // `posedAs`: see readAsBuilt.
   function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
     kin.poseAsRead(was, poses, jointAngles, posedAs);
+    collisions?.passWhereItOverlaps(partMatrices());
     // The air holds each cylinder where it now stands. read() set the air with the parts as built, so with the
     // 8464's boom raised it held the boom's cylinders at their length as built, and no turn went anywhere.
     airPlay?.again();
@@ -1869,7 +1877,7 @@ async function start() {
     airDriving: () => !!airPlay?.driving(),
     blockedBy: () => {
       const now = placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
-      const met = collisions!.check(now);
+      const met = collisions!.check(now, kin.movedBy);
       // What only hangs gives way there (see mayStand).
       kin.met = () => met;
       return met ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
@@ -2138,6 +2146,7 @@ async function start() {
     read(startParts);
     if (was) {
       kin.carry(alongTheGround(was, kin.poses[kin.standingBody(0)]));
+      collisions?.passWhereItOverlaps(partMatrices());
       follow(followedNow(true).sub(middleWas));
     } else grid.position.copy(grid.userData.home);
     settleHanging();

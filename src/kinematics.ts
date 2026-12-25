@@ -936,6 +936,11 @@ export class Kinematics {
   traceNames: string[] | null = null; // with TRACE, each row's kind of connection, as buildEquations adds it (see traceJam in trace.ts)
   private traceName = ''; // with TRACE, the kind of connection whose rows buildEquations is adding
   private nearOriginDepth = 0; // how deep in calls that have moved the model to near the origin (see nearOrigin)
+  // How far the model is moved across the ground meanwhile, or null: `allowed`, asked there, is told of the
+  // model's parts at the origin, and whatever stands beside the model must be put as far along
+  // (see Collisions.obstacles). Only a test against something outside the model needs it: the parts of the
+  // model meet each other there as anywhere, and the ground is as high. To be read at each question, never kept.
+  movedBy: Vector3 | null = null;
   private closingStands: Set<number> | null = null; // while a drag's step closes the loops: the joints that stood open before the drag and still stand (see standingGap)
   private closingQuietly = false; // the loops are closed again with the bodies a step left still held (see closeQuietly)
   private closingStill: number[] = []; // least motion: the bodies a step left still, kept so as the loops close (see advance)
@@ -2190,11 +2195,13 @@ export class Kinematics {
       return out;
     };
     moveBy(at.clone().negate());
+    this.movedBy = at.clone().negate();
     this.nearOriginDepth++;
     try {
       return work((m) => shifted(m, 1), (m) => shifted(m, -1));
     } finally {
       this.nearOriginDepth--;
+      this.movedBy = null;
       moveBy(at);
     }
   }
