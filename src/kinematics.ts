@@ -25,6 +25,7 @@ import { Band, type Coupling, Joint, Mechanism, StringLine } from './mechanism.t
 import { StringCircle, stringLayout } from './paths.ts';
 import { links, spinners } from './constraints/balls.ts';
 import { couplings, heldByMounts, swingPoint } from './constraints/couplings.ts';
+import type { Slider } from './inference/sliders.ts';
 import { BALL_LINE } from './inference/shared.ts';
 import { acrossDirections, addPointVelocity, axisOf, type Connection, DOWN, DRIVE_WEIGHT, type Equations, pointOnB, STUD, UP } from './constraints/equations.ts';
 import { gears, meshContact } from './constraints/gears.ts';
@@ -885,6 +886,11 @@ export class Kinematics {
   private pins: Set<number> | null = null; // bodies free to spin on their one axis (see findPins), once worked out
   private framed: Set<number> | null = null; // the bodies that can't move against the frame (see fixedToFrame), once worked out
   contactTreads: number[] = []; // indices into mech.treads
+  // The sliders (Mechanism.sliders) that reach the ground as the model is built, on a model that stands on
+  // tyres: each keeps the height it stood at, and slides freely. The 42045 Hydroplane Racer stands on two small
+  // tyres on one axle and two dishes under its hull: on the tyres alone, a push along the ground tipped it
+  // about the axle until its hull met the ground, 10 LDU on.
+  slidersDown: (Slider & { height: number })[] = [];
   private contactHeights: number[] = []; // for each tyre, where it touched the ground at the start (LDraw y)
   // Bodies held only by a ball joint at each end (a steering link), and those two joints.
   links: { body: number; balls: [number, number] }[] = [];
@@ -979,6 +985,11 @@ export class Kinematics {
     this.findMounts();
     this.reset();
     this.settleFooting();
+    // The sliders still on the ground once the model has settled, each held at the height it then has.
+    this.slidersDown = this.slidersDown.flatMap((s) => {
+      const { y } = this.sliderPoint(s);
+      return Math.abs(y - this.frameGrounds.get(this.frameOf[s.body])!) < GROUND_TOLERANCE ? [{ ...s, height: y }] : [];
+    });
     this.bearHangingTyres();
     // With centres (see onAxis), where each tyre touches the ground at the start is where it
     // touches with its centre on its axle's axis, so that settling doesn't move the car at once.
@@ -1477,6 +1488,25 @@ export class Kinematics {
       else this.stillFrames.add(f);
     }
     this.groundY = lowest.size ? (lowest.get(0) ?? Math.max(...lowest.values())) : null;
+    this.slidersDown = (this.mech.sliders ?? []).flatMap((s) => {
+      const f = this.frameOf[s.body];
+      const height = s.center.y + s.radius;
+      const stands = this.contactTreads.some((i) => this.frameOf[this.mech.treads[i].body] === f);
+      return stands && Math.abs(height - lowest.get(f)!) < GROUND_TOLERANCE ? [{ ...s, height }] : [];
+    });
+  }
+
+  // Where a slider touches the ground, or is nearest it: straight below the middle of its round underside.
+  sliderPoint(s: Slider): Vector3 {
+    return s.center.clone().applyMatrix4(this.poses[s.body]).addScaledVector(DOWN, s.radius);
+  }
+
+  // What a model stands on: the tyres among `contacts` and its sliders, each with the height it is held at.
+  private footing(f: number, contacts: number[]): { body: number; point: () => Vector3 | null; height: number }[] {
+    return [
+      ...contacts.map((i) => ({ body: this.mech.treads[i].body, point: () => this.contactPoint(i), height: this.contactHeights[i] })),
+      ...this.slidersDown.filter((s) => this.frameOf[s.body] === f).map((s) => ({ body: s.body, point: () => this.sliderPoint(s), height: s.height })),
+    ];
   }
 
   // A model standing on contacts that aren't a complete footing is tipped as one, before anything
@@ -1579,8 +1609,8 @@ export class Kinematics {
         // on. A model standing on none that bear (the 42060 Roadwork Crew, drawn on its arm's two
         // small wheels, its own wheels 4 LDU up) stays as it stands.
         const touching = own.filter((i) => this.contactTreads.includes(i) && this.bears(i));
-        const at = touching.map((i) => this.contactPoint(i)).filter((p): p is Vector3 => p !== null);
-        if (at.length === 0 || this.footingComplete(own, at)) break;
+        const at = this.footing(f, touching).map((x) => x.point()).filter((p): p is Vector3 => p !== null);
+        if (touching.length === 0 || this.footingComplete(own, at)) break;
         const next = this.nextSupport(own.filter((i) => !this.contactTreads.includes(i) && this.bears(i)), at, ground);
         if (!next) break;
         // Tipped about the axis through `next.through`, a few times over: a tread's lowest point
@@ -10285,7 +10315,7 @@ export class Kinematics {
     // still as it can be, as its weight would: else nothing costs it, every tier being measured
     // against it, and turning a rear wheel of the 8865 Test Car, its front tyres built clear of
     // the ground, swung it round the other rear wheel and tipped it forward.
-    const tipping = this.contactTreads.length > 0 && this.contactTreads.length < 3;
+    const tipping = this.contactTreads.length > 0 && this.contactTreads.length + this.slidersDown.length < 3;
     const frameTurning = (z: number[]) => (tipping ? [0, 1, 2].map((k) => dot(basis[k], z)) : []);
     // A resting body following its support as the loops close (see advance): its joints' turning costs
     // nothing either.
@@ -10588,7 +10618,8 @@ export class Kinematics {
 
   // Settles one model on its own tyres (see settle and frames), moving only the roots in it.
   private settleFrame(f: number) {
-    const contacts = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f && this.bearsNow(i));
+    const tyres = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f && this.bearsNow(i));
+    const contacts = tyres.length ? this.footing(f, tyres) : [];
     if (contacts.length < 2 || this.fixedBody === f || this.stillFrames.has(f) || this.frozen.has(f) || this.drag.held.has(f)) return;
     if (contacts.length === 2) return this.settleOnTwo(f, contacts);
     for (let round = 0; round < 3; round++) {
@@ -10597,11 +10628,11 @@ export class Kinematics {
       // has to go.
       const rows: number[][] = [];
       const wanted: number[] = [];
-      for (const i of contacts) {
-        const p = this.contactPoint(i);
+      for (const { point, height } of contacts) {
+        const p = point();
         if (!p) continue;
         rows.push([1, -p.z, p.x]);
-        wanted.push(this.contactHeights[i] - p.y);
+        wanted.push(height - p.y);
       }
       if (Math.max(...wanted.map(Math.abs)) < LOOP_TOLERANCE) return;
       const gram = [0, 1, 2].map((a) => [0, 1, 2].map((b) => rows.reduce((sum, r) => sum + r[a] * r[b], 0)));
@@ -10617,11 +10648,11 @@ export class Kinematics {
   // leaned, which its tyres don't say. The 8838 Shock Cycle, its bars turned 68.7 degrees while lifted, was
   // set down with its front tyre 3.58 LDU in the ground, its fork being raked, and rolled on so, leaning over
   // until its stand touched.
-  private settleOnTwo(f: number, contacts: number[]) {
+  private settleOnTwo(f: number, contacts: ReturnType<Kinematics['footing']>) {
     for (let round = 0; round < 3; round++) {
-      const [a, b] = contacts.map((i) => this.contactPoint(i));
+      const [a, b] = contacts.map((c) => c.point());
       if (!a || !b) return;
-      const [downA, downB] = contacts.map((i, k) => this.contactHeights[i] - [a, b][k].y);
+      const [downA, downB] = contacts.map((c, k) => c.height - [a, b][k].y);
       if (Math.max(Math.abs(downA), Math.abs(downB)) < LOOP_TOLERANCE) return;
       const along = b.clone().sub(a).setY(0);
       const apart = along.length();
@@ -10639,18 +10670,18 @@ export class Kinematics {
   // rocking puts them back. The 8826 ATX Sport Cycle's handlebars, turned 0.8 radian and back, left its
   // rear beam rocked 0.18 degrees and its tyres up to 0.16 LDU off the ground.
   // Not the hinge being dragged, nor one held or frozen, nor where everything already stands.
-  private settleRocking(f: number, contacts: number[]) {
+  private settleRocking(f: number, contacts: ReturnType<Kinematics['footing']>) {
     const still = (b: number) => this.frozen.has(b) || this.drag.held.has(b) || this.drag.heldToFrame.has(b);
     const rockers = this.rockers().filter(({ joint, tree }) => this.frameOf[this.mech.joints[joint].bodyA] === f && joint !== this.drag.turning?.joint && !this.drag.heldJoints.has(joint) && ![...tree].some(still));
     if (!rockers.length) return;
     for (let round = 0; round < 3; round++) {
       const rows: number[][] = [];
       const wanted: number[] = [];
-      for (const i of contacts) {
-        const p = this.contactPoint(i);
+      for (const { body, point, height } of contacts) {
+        const p = point();
         if (!p) continue;
         const rocking = rockers.map(({ joint, tree }) => {
-          if (!tree.has(this.mech.treads[i].body)) return 0;
+          if (!tree.has(body)) return 0;
           const j = this.mech.joints[joint];
           const pose = this.poses[j.bodyA];
           // The tree side turns with the joint's angle as its body B, against it as its body A (see updatePoses).
@@ -10659,7 +10690,7 @@ export class Kinematics {
           return sign * new Vector3().crossVectors(axisOf(j.from, j.to).transformDirection(pose), arm).y;
         });
         rows.push([1, -p.z, p.x, ...rocking]);
-        wanted.push(this.contactHeights[i] - p.y);
+        wanted.push(height - p.y);
       }
       if (Math.max(...wanted.map(Math.abs)) < LOOP_TOLERANCE) return;
       const columns = rows[0].map((_, a) => a);
