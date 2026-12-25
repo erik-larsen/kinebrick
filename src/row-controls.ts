@@ -18,6 +18,11 @@ const MOVED = 1;
 export type Round = { reach: [number, number]; at: number; way: number; leg: number; furthest: number };
 export const newRound = (reach: [number, number]): Round => ({ reach, at: 0, way: 0, leg: 0, furthest: 0 });
 
+// The way it went first, where it has only now moved, by `went`. One that stands at its end as built is
+// refused its first leg: it moves in the second, back from the way it was to go. Taken for the first way,
+// that made its far end home, and the 8865's row 6 could end 40 LDU out (25 December 2026).
+const firstWay = (round: Round, went: number) => (round.way !== 0 || Math.abs(went) <= 1e-9 ? round.way : round.leg === 1 ? -Math.sign(went) : Math.sign(went));
+
 // The way it goes in this leg, and how far it has still to go, that way.
 const legWay = (round: Round) => (round.leg === 1 ? -round.way : round.way);
 function left(round: Round): number {
@@ -32,12 +37,19 @@ export function room(round: Round, angle: number): number {
   return Math.sign(angle) * Math.min(Math.abs(angle), Math.max(0, left(round)));
 }
 
+// How far this leg has still to go once it has gone `went` further, in its joint's own measure; no end
+// is known before it has moved.
+export function toEnd(round: Round, went: number): number {
+  const way = firstWay(round, went);
+  return way === 0 ? Infinity : left({ ...round, way, at: round.at + went });
+}
+
 // It went `went`; `met`: it can go no further this way. Whether the leg is over (then it turns back,
 // or, with `leg` now 3, it is done).
 export function legOver(round: Round, went: number, met: boolean): boolean {
   round.at += went;
   round.furthest = Math.max(round.furthest, Math.abs(round.at));
-  if (round.way === 0 && Math.abs(went) > 1e-9) round.way = Math.sign(went);
+  round.way = firstWay(round, went);
   if (!met && (round.way === 0 || left(round) > 1e-9)) return false;
   round.leg++;
   return true;
