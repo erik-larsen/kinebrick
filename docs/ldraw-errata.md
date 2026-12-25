@@ -255,7 +255,7 @@ The winch's string is an LDCad path, `8854 - Rope.ldr`, from the drum along the 
 0 // warning: 274 of 274 segments are 'empty' please check your (path_skin) configuration.
 ```
 
-So no viewer draws the string, and the hook hangs on nothing. Its 18 points are all bezier points, too, none a circle round the drum or a pulley, so even drawn it wouldn't say what it's wound on. Kinebrick found this because it finds no string for the winch. Other files in the OMR (the 855 Mobile Crane's) name LDCad's own rope segment, `ldcLQRopeSeg.dat`, which LDCad draws into the file itself. A correction would name that and generate the path again in LDCad, with circles round the drum and the pulleys.
+So a viewer that shows the file as it is draws no string, and the hook hangs on nothing. Its 18 points are all bezier points, too, none a circle round the drum or a pulley, so even drawn it wouldn't say what it's wound on. Kinebrick found this because it found no string for the winch. Since 24 December 2026 it reads the string from those 18 points, so the winch lifts the hook, and draws it as it draws every string, as a thin tube where it runs. Other files in the OMR (the 855 Mobile Crane's) name LDCad's own rope segment, `ldcLQRopeSeg.dat`, which LDCad draws into the file itself. A correction would name that and generate the path again in LDCad, with circles round the drum and the pulleys.
 
 ## 8880-1 Super Car
 

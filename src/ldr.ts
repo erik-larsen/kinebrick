@@ -193,6 +193,11 @@ export function joinStringRuns(runs: { kind: string; segments: number[] }[], at:
   return out;
 }
 
+// The radius in LDU of a rope whose file gives its points but draws nothing of it, nor says how thick it is:
+// LDCad's strings are 1.5. The 8854 Power Crane's winch rope has 18 points, and all 274 of its pieces came
+// out empty when the file was saved.
+const UNDRAWN_ROPE = 1.5;
+
 const throughPoint = (center: Vector3): PathPoint => ({ circle: false, center, axis: new Vector3(0, 0, 1), radius: 0, turn: 1 });
 
 // The chains and tracks placed link by link, as older models place them, with no path to say
@@ -692,6 +697,8 @@ export function parseModel(
   // The lines an erratum adds to a submodel (see ADDED), for each time it is placed.
   const addedIn: typeof after = [];
   const shapes: PlacedShape[] = [];
+  // Ropes their file draws nothing of (see UNDRAWN_ROPE).
+  const undrawn: PlacedPath[] = [];
   // A path's caps (a cable's plugs, or the receiver it comes out of) are parts in their own
   // right, not links of it: by path, the parts its submodel names as caps.
   const capsOf = new Map<PlacedPath, Set<string>>();
@@ -737,8 +744,11 @@ export function parseModel(
       // Not a cap: a part the path itself is drawn with, one more bit of it at its end (the 42131's
       // function motors' cables, whose 2,611 segments all have the name of such a cap).
       if (subPath) capsOf.set(subPath, new Set(namedOn(sub!, 'PATH_CAP').filter((cap) => !namedOn(sub!, 'PATH_SKIN').includes(cap))));
-      if (sub) place(sub, matrix, partColor, name, depth + 1, false, subPath ?? path, [...within, name], gone);
-      else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER || piece.trim() === PIECES_LAST)) {
+      if (sub) {
+        const placed = parts.length + shapes.length;
+        place(sub, matrix, partColor, name, depth + 1, false, subPath ?? path, [...within, name], gone);
+        if (subPath?.rope && !gone && parts.length + shapes.length === placed) undrawn.push({ ...subPath, radius: subPath.radius ?? UNDRAWN_ROPE });
+      } else if (ownPieces && ownPieces.some((piece) => piece.trim() === PIECES_AFTER || piece.trim() === PIECES_LAST)) {
         const pieceLines = ownPieces.filter((piece) => /^\s*1\s/.test(piece));
         place(pieceLines.slice(0, 1), matrix, partColor, submodel, depth + 1, true, null, within, gone);
         (ownPieces.some((piece) => piece.trim() === PIECES_LAST) ? last : after).push({ lines: pieceLines.slice(1), matrix, color: partColor, submodel, depth: depth + 1, within, removed: gone });
@@ -793,8 +803,8 @@ export function parseModel(
   }
   lsynthPaths(parts);
   chainPaths(parts);
-  // Every path placed, whether drawn with parts (a chain's links) or shapes (a string's).
-  const paths = [...new Set([...parts.flatMap((p) => (p.path ? [p.path] : [])), ...shapes.flatMap((s) => (s.path ? [s.path] : []))])];
+  // Every path placed, whether drawn with parts (a chain's links) or shapes (a string's), or a rope drawn with nothing.
+  const paths = [...new Set([...parts.flatMap((p) => (p.path ? [p.path] : [])), ...shapes.flatMap((s) => (s.path ? [s.path] : [])), ...undrawn])];
   return { parts, shapes, paths };
 }
 
