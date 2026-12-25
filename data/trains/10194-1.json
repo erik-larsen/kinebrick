@@ -17,6 +17,7 @@
           "p153 70720c01",
           "p155 70720c01",
           "p180 85544",
+          "p182 85544",
           "p1014 70720c01",
           "p1016 70720c01",
           "p1074 70720c01",
@@ -58,19 +59,20 @@
         "kind": "uncouple",
         "does": "Uncoupled there, the train run by its wheel 640 LDU away from the cars beyond the coupling takes the cars still coupled to it along and leaves the others standing, every part on its car and every wheel on the rails",
         "control": "p36 70720c01",
-        "coupling": "p150 64417c01 to p1007 64417c01"
+        "coupling": "p33 64417c01 to p770 64417c01"
       },
       {
         "kind": "couple",
         "does": "Uncoupled there, run 640 LDU away and back, the train couples to the cars it left where the two magnets meet, and then runs the full length of the track with every car",
         "control": "p36 70720c01",
-        "coupling": "p150 64417c01 to p1007 64417c01",
+        "coupling": "p33 64417c01 to p770 64417c01",
         "wheelsets": [
           "p36 70720c01",
           "p38 70720c01",
           "p153 70720c01",
           "p155 70720c01",
           "p180 85544",
+          "p182 85544",
           "p1014 70720c01",
           "p1016 70720c01",
           "p1074 70720c01",
@@ -79,9 +81,15 @@
           "p729 3749",
           "p772 3749"
         ]
+      },
+      {
+        "kind": "meet",
+        "does": "Uncoupled there and run the other way round, the train meets the far end of the cars it left, couples to them where two other magnets meet, and pushes them 640 LDU on",
+        "control": "p36 70720c01",
+        "coupling": "p33 64417c01 to p770 64417c01"
       }
     ],
-    "offLine": 54.3
+    "offLine": 18.6
   },
   "generated": {
     "commit": "7ca0f6f54",
