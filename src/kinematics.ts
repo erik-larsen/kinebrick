@@ -1114,16 +1114,21 @@ export class Kinematics {
 
   // Rows saying how fast a length worked out from a string's layout (by `measure`) changes as
   // the bodies carrying its circles move: for each circle, the change of the length with its
-  // middle (by finite differences), times how fast that middle moves. And its change as the plane it is laid
-  // out in turns with the body its axis is on: held still, a turn of the whole model about the upright
-  // lengthened the 42082's string by 24 LDU a radian by its row, and the 8258's by 9.8, where it lengthens
-  // neither, as their circles lie a little off one plane.
+  // middle (by finite differences), times how fast that middle moves against the body whose axis the string's
+  // plane is square to (`plane`). That plane turns with it, and a move of the whole model changes no string's
+  // length, so what that body does alone counts for nothing in itself. Counted in the model's coordinates with
+  // the plane held still, a turn of the whole model about the upright lengthened the 42082's string by 24 LDU a
+  // radian by its row, as its circles lie a little off one plane. With the plane's turning counted beside it, the
+  // finite differences left a hair of each whole move (9e-5 LDU for each LDU along the 42042 Crawler Crane's
+  // tracks), and closing its strings by such a hair slid the crane: pushed 37 LDU straight ahead, it went 459,
+  // and 257 to the side.
   stringRate(s: StringLine, measure: (layout: ReturnType<typeof stringLayout>) => number, n: number): BodyRow {
     const { circles, axis, bodies, plane } = this.stringNow(s);
     const row = new BodyRow(n);
     const base = measure(stringLayout(circles, axis));
     const h = 1e-3;
     circles.forEach((circle, i) => {
+      if (bodies[i] === plane) return;
       const g = new Vector3();
       for (let k = 0; k < 3; k++) {
         const moved = circles.map((c, m) => (m === i ? { ...c, center: c.center.clone().setComponent(k, c.center.getComponent(k) + h) } : c));
@@ -1132,15 +1137,12 @@ export class Kinematics {
       // The middle moves at v + ω × c, so the length changes at g · v + (c × g) · ω.
       const turn = new Vector3().crossVectors(circle.center, g);
       for (let k = 0; k < 3; k++) {
-        row.add(6 * bodies[i] + k, turn.getComponent(k));
-        row.add(6 * bodies[i] + 3 + k, g.getComponent(k));
+        for (const [body, sign] of [[bodies[i], 1], [plane, -1]]) {
+          row.add(6 * body + k, sign * turn.getComponent(k));
+          row.add(6 * body + 3 + k, sign * g.getComponent(k));
+        }
       }
     });
-    for (let k = 0; k < 3; k++) {
-      const about = new Vector3().setComponent(k, 1);
-      const tipped = (by: number) => measure(stringLayout(circles, axis.clone().applyAxisAngle(about, by)));
-      row.add(6 * plane + k, (tipped(h) - tipped(-h)) / (2 * h));
-    }
     return row;
   }
 

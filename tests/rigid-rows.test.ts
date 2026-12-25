@@ -52,23 +52,25 @@ describe('a motion of the whole model as one breaks none of its rows', () => {
 
   // A hook hangs plumb, so tilting the whole model swings it off beneath its pulleys: its rows are
   // gravity's, and only turning about the upright and moving are asked of the strings' rows. Those take
-  // the string's length by finite differences (see Kinematics.stringRate), so they hold to those: before
-  // the plane a string is laid out in turned with its body there, the 855's broke by 0.066 for each radian,
-  // the 8258's by 9.8 and the 42082's by 24.5.
+  // the string's length by finite differences (see Kinematics.stringRate), each circle's against the body
+  // whose axis the string's plane is square to, so they hold as the others do. With the plane held still,
+  // the 855's broke by 0.066 for each radian, the 8258's by 9.8 and the 42082's by 24.5. With its turning
+  // counted beside, they broke by the differences' own errors, up to 0.01, which this test let by: closing the
+  // 42042 Crawler Crane's strings slid the crane along (tests/string-push.test.ts).
   it("the 855 Mobile Crane's strings: turning about the upright breaks none of their rows", () => {
     const found = broken(load('models/855-Mobile Crane.mpd').mech);
-    expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(1e-4);
+    expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(1e-9);
   });
 
   // Sets whose models carry what the models above don't: universal joints built a hair apart (the
   // 42131 D11 Bulldozer's, before decision 428), grooved balls hanging in their sockets (the 42129
   // 4x4 Mercedes-Benz Zetros's), rests and screws on one model (the 42078 Mack Anthem's).
   const omr = (set: string) => (existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith(`${set} `)) : undefined);
-  for (const set of ['8258-1', '8285-1', '42082-1', '42108-1']) {
+  for (const set of ['8258-1', '8285-1', '42042-1', '42082-1', '42108-1']) {
     const file = omr(set);
     it.skipIf(!file)(`${set}: turning about the upright breaks none of its string's rows`, async () => {
       const found = broken((await loadModel(`omr/${file}`, true)).mech);
-      expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(0.02);
+      expect(worst(found, 'strings', [1, 3, 4, 5])).toBeLessThan(1e-9);
     });
   }
   for (const set of ['42131-1', '42129-1', '42078-1']) {
