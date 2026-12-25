@@ -148,7 +148,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorbers' springs hold the chassis up on its axles. (skipped)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - *suspension:* The shock absorbers' springs hold the car up on its suspension. (partly)
 

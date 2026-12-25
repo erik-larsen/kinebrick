@@ -70,7 +70,7 @@ Each kind by the year it first appears, the newest last.
 | 2011 | [Sprung live axle suspension](sprung-axle.md) | Suspension | [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser) |
 | 2011 | [Portal axle](portal-axle.md) | Drivetrain | [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) |
 | 2012 | [Swing wings](swing-wing.md) | Engines and aircraft | [9394 Jet Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9394-1) |
-| 2013 | [Pushrod suspension](pushrod-suspension.md) | Suspension | [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1) |
+| 2013 | [Pushrod suspension](pushrod-suspension.md) | Suspension | [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer) |
 | 2013 | [Lights and electrics](lights.md) | Not mechanisms | [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) |
 | 2016 | [Steering mode selector](steering-mode-selector.md) | Steering | [42054 CLAAS XERION 5000 TRAC VC](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42054-1) |
 | 2016 | [Sequential gearbox](sequential-gearbox.md) | Gearboxes | [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) |
@@ -200,7 +200,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 148 works, 1 partly, 3 skipped, 1 not checked |
+| [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 147 works, 2 partly, 3 skipped, 1 not checked |
 | [Hinge](hinge.md) | 75 | 1978 | 2 | 2 | 10 | 11 | 38 | 12 | 90 works, 19 partly, 8 no, 7 skipped, 4 not checked |
 | [Slide](slide.md) | 9 | 1978 | 1 |  | 1 | 2 | 5 |  | 6 works, 1 partly, 1 no, 1 skipped, 1 not checked |
 | [Posable joint](posable-joint.md) | 10 | 1988 |  | 3 |  | 4 | 3 |  | 10 works, 1 skipped |

@@ -7,7 +7,7 @@ import { Kinematics } from '../src/kinematics.ts';
 // Excavator's loose track links are read with the wheels they lie on, 7 LDU off an idler's axle; the beam
 // (p893) rocked on its pin to spare the idlers a turn, and met the beam p891 below it after 0.12 radian.
 const model = 'models/8851-Excavator.mpd';
-it.skipIf(!existsSync(model))("the 8851's sprocket turns its track's idlers without rocking their beam", async () => {
+it.skipIf(!existsSync(model) || !existsSync('ldraw/parts'))("the 8851's sprocket turns its track's idlers without rocking their beam", async () => {
   const { mech } = await loadModel(model, true);
   const kin = new Kinematics(mech);
   const joint = kin.parentLink(mech.bodyOf[908])!.joint;
