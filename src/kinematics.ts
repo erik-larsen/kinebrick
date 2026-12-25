@@ -7360,7 +7360,13 @@ export class Kinematics {
     // short on play, its loops standing open, may have found no step without the holds where the drag taken
     // again finds one: the 10194 Emerald Night coupled again, whose end truck's pivot, held all along a
     // curve, must turn where the truck's wheels come off it.
-    if (this.takeAgainLoosened(joint, asked, maxStep) && !refused && Math.sign(angle) * (angle - turned) > 1e-12) turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+    const refusedBefore = refused;
+    if (this.takeAgainLoosened(joint, asked, maxStep)) {
+      const short = Math.sign(angle) * (angle - turned) > 1e-12;
+      const from = turned;
+      if (!refusedBefore && !refused && short) turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+      console.error(`RETAKE ${typeof process === 'undefined' ? '' : process.argv.slice(2).join(' ')} j${joint} of ${angle.toFixed(4)} at ${from.toFixed(4)} ${short ? 'short' : 'whole'} refused ${refusedBefore} ${refused} rest ${(turned - from).toFixed(4)}`);
+    }
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
     if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
       const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
