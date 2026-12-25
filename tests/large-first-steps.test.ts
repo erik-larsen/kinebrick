@@ -37,7 +37,7 @@ describe('a long first step of a control geared far down', () => {
     const large = tests;
     const small = places(held(() => turnInPieces(kin, joint, BY, allowed, Infinity)));
     expect(large).toBeLessThan(tests / 5);
-    expect(furthest(check, small)).toBeLessThan(0.05);
+    expect(furthest(check, small)).toBeLessThan(0.01);
     const turned = (slice: number) => () => void runSteps(shiftOrTurnFirstSteps(k, PART, BY, null, slice));
     expect(furthest(check, places(turned(Infinity)))).toBeLessThan(1e-9); // the sweep
     expect(furthest(check, places(turned(0.035)))).toBeLessThan(1e-9); // the page
