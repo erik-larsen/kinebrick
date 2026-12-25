@@ -7582,6 +7582,7 @@ export class Kinematics {
   // the truck at a dead point.)
   private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
+    this.creeps = 'no';
     let hangingMet = false;
     const from = this.jointAngles[joint];
     const refuse = () => {
@@ -7717,6 +7718,17 @@ export class Kinematics {
       }
       if (stopped) this.stopsGivenWay++;
     }
+    // Refused its very first step though nothing more gives way: tried in smaller ones, last of all (see `creeps`).
+    if (turned === 0 && !refused && (this.creeps as string) === 'asked') {
+      this.creeps = 'may';
+      this.deadPoint = null;
+      this.aheadKept = null;
+      try {
+        turned = this.turnJointGuarded(joint, angle, asked, maxStep);
+      } finally {
+        this.creeps = 'no';
+      }
+    }
     this.takeAgainLoosened(joint, asked, maxStep);
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
     if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
@@ -7726,6 +7738,12 @@ export class Kinematics {
     }
     return turned;
   }
+
+  // Whether a turn's first step, refused from closed loops, may be tried smaller (see turnJointNearOrigin). Only
+  // once the held parts that block it were let go (turnJointGivingWay): tried smaller before that, the step went
+  // with them held, and the way back, without, was another (the 42049 Mining Loader, rolled: 0.67 LDU out).
+  // 'asked': a first step was refused so in this turn, and not tried smaller.
+  private creeps: 'no' | 'asked' | 'may' = 'no';
 
   // Where the free-parts rule's holds were let go during a drag (a give-way, or the loops closed without
   // them), the drag so far is taken again from where it began, with the holds as they now are: the parts
@@ -8755,8 +8773,11 @@ export class Kinematics {
         // Refused from closed loops, an exact step may only be too big: near a linkage's furthest reach its
         // links turn ever faster, and a whole step's way bends off the one its start gives, back as well as on.
         // Tried again at half the size. The same ramp, turned to its end, could not be turned back at all.
-        // Before the drag has moved, only where the refused step's loops closed (see `overreached`).
-        if (wasClosed && most / 2 >= LEAST_TURN_STEP && (gap <= DEAD_POINT_GAP || hasMoved)) {
+        // Before the drag has moved, only where the refused step's loops closed (see `overreached`), and only
+        // once nothing else let it go (see `creeps`).
+        const first = wasClosed && !hasMoved && gap <= DEAD_POINT_GAP;
+        if (first && this.creeps === 'no') this.creeps = 'asked';
+        if (wasClosed && most / 2 >= LEAST_TURN_STEP && (hasMoved || (first && this.creeps === 'may'))) {
           for (const b of strayHeld) this.drag.held.delete(b);
           strayHeld = [];
           most = Math.min(most, Math.abs(step)) / 2;

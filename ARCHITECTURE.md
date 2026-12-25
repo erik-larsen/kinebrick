@@ -574,7 +574,7 @@ The equations depend on where things are: tyre contact points and axles move as 
 
 A step refused where the loops were closed is also tried again at half the size, down to the same least, and each step after it is up to twice the last. Near the end of its reach a linkage's joints turn ever faster, and a whole step's way bends off the one its start gives, back as well as on: an official hovercraft's bow ramp, turned to its end, could not be turned back at all. So is an exact step that leaves closed loops open, if a smaller one leaves them closed: it went past the end (the same ramp, by 0.7 degrees in steps of 1 degree and by 7.6 in one of 21, its loops 0.11 LDU open). The ramp's turn now ends within 0.3 degrees of its true end at every step size tried, and comes back from it. An official tractor's hitch ends within 0.6 of its own, where the rule for joints that speed up (above) stops it. Three limits:
 
-- **From a standing start** a step is only made smaller where the refused one's loops closed. Begun with shorter steps, a locked steering of an official buggy crept 0.11 radians and came back 3.9 LDU out.
+- **From a standing start** a step is only made smaller where the refused one's loops closed. Begun with shorter steps, a locked steering of an official buggy crept 0.11 radians and came back 3.9 LDU out. And only once the held parts that block it were let go: a loader rolled in smaller steps with them held came back 0.67 LDU out.
 - **No play there:** once a step has been refused and shortened, the turn doesn't go on by play.
 - **Slowing down isn't straying:** right beside the end, the least step back may turn the joints much less than its start gives. It stands if the loops close and no joint turned against its way.
 
