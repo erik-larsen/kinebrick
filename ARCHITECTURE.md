@@ -533,6 +533,8 @@ Real steering only gets close to every wheel rolling round one centre, and real 
 
 **Setting the car back down.** Rolling, a car makes use of that little rise and sink to scrub less, and step after step it would add up: a car driven round in circles slowly tipped over. So after each step, unless the car is held still, the whole model is set back down on its tyres. It's moved as one, up or down and tipped about level directions, as little as puts each tyre back at the height it touched the ground at the start. Moving it all as one opens no joint. A model on two tyres, a bike, is moved up or down and pitched along the line between them, and never leaned, which two tyres don't say (`settleOnTwo`): a raked fork turned while the bike is lifted puts its tyre lower than it was, 3.58 LDU on the 8838 Shock Cycle with its bars at 68.7 degrees.
 
+**Sliders.** A round slider plate (the 2 x 2 dish, LEGO part 2654) that faces the ground and reaches it as the model is built is part of what the model stands on (`src/inference/sliders.ts`, `Kinematics.slidersDown`). It keeps its height as a tyre does and slides any way without cost. It doesn't count where a car on fewer than three tyres is kept from turning (`tipping` in `leastTiers`): the dishes hold nothing sideways. The 42045 Hydroplane Racer stands on two tyres on one axle and two such dishes; without them a push tipped it about the axle until its hull met the ground.
+
 How the test cars scrub:
 
 | Car | Scrub |
