@@ -91,7 +91,8 @@
         "stays": [
           "p7053 64782"
         ],
-        "note": "unsure which way the lever must turn for the pump (the sign of 'by')"
+        "note": "unsure which way the lever must turn for the pump (the sign of 'by')",
+        "name": "Pneumatic pump: crane"
       },
       {
         "does": "Function C: with the red lever on the left of the chassis pushed forward, to C, the motor slews the crane on its turntable, through 180 degrees: the left driving ring locks its front clutch gear, which turns through two idler clutch gears a 16-tooth gear on a shaft running forward, then bevel gears up to a 12-tooth gear on the turntable's 60 teeth.",
@@ -105,6 +106,10 @@
           {
             "control": "p2181 6536",
             "by": 0.4
+          },
+          {
+            "control": "p7325 4695",
+            "by": -0.5236
           }
         ],
         "moves": [
@@ -122,7 +127,7 @@
           "p1519 18942",
           "p2367 18939"
         ],
-        "note": "unsure which way the lever must turn for C (the sign of 'by')"
+        "note": "the lever is set first, then the outer boom is raised by its own switch (G, p7325): as built the grab lies in the dump body, between its walls p7086 and p7087, which stop the crane's turning; with the boom up it slews 92 degrees each way (24 December 2026), page 473's 180; the other order, boom first and then the lever, must work too: it jammed at 0.07 radians while the check read a moved model with its hoses still where the file draws them, and works once it moves them (claude/check-moves-paths, 24 December 2026); unsure which way the lever must turn for C (the sign of 'by')"
       },
       {
         "does": "Function B: with the left lever pulled back, to B, the motor slides the two outriggers out sideways from under the chassis, one to each side: the left driving ring locks its rear clutch gear, which turns a row of gears whose two 12-tooth gears drive the outriggers' two racks.",
@@ -332,6 +337,10 @@
         "control": [
           "p6740 32316",
           "p6747 32316"
+        ],
+        "moves": [
+          "p6805 11946",
+          "p6806 11947"
         ]
       },
       {

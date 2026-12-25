@@ -59,7 +59,7 @@ Each detail by the set it first appears in.
 
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 
-- *compressor:* With the yellow lever down and the red knob on the side pushed out, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. (works)
+- *compressor:* With the yellow lever down, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. The red knob on the side, pushed out, sends the air to the rear mount, where the crane is built. The next function has the same drive and the same motion; only the knob, which switches the air, differs. (works)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
