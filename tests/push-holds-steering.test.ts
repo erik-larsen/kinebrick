@@ -177,3 +177,21 @@ describe('a model dragged by a point that trails', () => {
     }, 120_000);
   }
 });
+
+// Its first step was off to the side by what damping the mix leaves (0.06 LDU in 1), and each step follows the
+// last: without the roll rule 55 LDU took it 50 to the side and 12 along.
+const helicopter = 'omr/9396-1 Helicopter.mpd';
+it.skipIf(!ready || !existsSync(helicopter))('the 9396, pushed 55 LDU along its wheels, goes 55 LDU along them', async () => {
+  const { mech, parts, kin } = await loadModel(helicopter, true);
+  const body = kin.standingBody(0);
+  const grab = new Vector3().setFromMatrixPosition(parts[mech.bodies[body].parts[0]].matrix);
+  const tread = mech.treads[kin.contactTreads[0]];
+  const along = new Vector3(0, 1, 0).cross(tread.axis.clone().transformDirection(kin.poses[tread.body])).normalize();
+  const from = grab.clone().applyMatrix4(kin.poses[body]);
+  const dir = along.clone();
+  holdForPush(kin, body, grab);
+  for (let n = 0; n < 55; n++) expect(pushStep(kin, body, grab, dir, 1)).toBe('moved');
+  const went = grab.clone().applyMatrix4(kin.poses[body]).sub(from);
+  expect(went.dot(along)).toBeCloseTo(55, 1);
+  expect(went.addScaledVector(along, -went.dot(along)).length()).toBeLessThan(0.1);
+}, 60_000);

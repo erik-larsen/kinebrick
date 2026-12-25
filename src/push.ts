@@ -291,8 +291,8 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   };
   const way = dir.toArray();
   const rolled = rollStraight(kin, body, g, all, choose, way, way, (v) => v.toArray());
-  if (rolled === 'there') return 'stuck'; // not met: `way` is all of the push's way
-  const chosen = rolled ?? choose(all);
+  // 'there' here is a push that goes more up or down than along the way the model rolls: that is no roll.
+  const chosen = rolled && rolled !== 'there' ? rolled : choose(all);
   // Nowhere to go, or only well off the way it was going.
   if (!chosen || chosen.move.length() < 1e-6 || !goesNear(chosen.shown, way)) {
     if (TRACE) tracePushStuck(kin, body, g, dir, all);
@@ -334,7 +334,8 @@ export function rollStraight<T extends { moving: number[][]; shown: number[] }>(
   const straight = choose(mixes(all, nullSpace([all.map((m) => m[6 * body + 1])], all.length)));
   if (!straight) return null;
   // The way it rolls, whatever is left to go along it.
-  const way = straight.moving.map((m) => kin.pointVelocity(m, body, g)).reduce((a, b) => (b.length() > a.length() ? b : a));
+  // Over the ground: a body that can tip too rises with some of its motions.
+  const way = straight.moving.map((m) => kin.pointVelocity(m, body, g).setY(0)).reduce((a, b) => (b.length() > a.length() ? b : a));
   if (goesAlong(way, heading, seen)) {
     const s = seen(way);
     return Math.abs(dot(s, target)) < 0.5 * Math.hypot(...s) ? 'there' : straight;
@@ -358,9 +359,8 @@ const ALONG_MOST = Math.cos(Math.PI / 6);
 // apart into the way and the level way square to it, each as it is seen. Seen so flat that the two are one
 // line on screen: no.
 function goesAlong(way: Vector3, h: number[], seen: (v: Vector3) => number[]): boolean {
-  const along = way.clone().setY(0);
-  if (along.length() < 1e-9) return false;
-  along.normalize();
+  if (way.length() < 1e-9) return false;
+  const along = way.clone().normalize();
   const a = seen(along);
   const b = seen(new Vector3(-along.z, 0, along.x));
   const [aa, ab, bb, ah, bh] = [dot(a, a), dot(a, b), dot(b, b), dot(a, h), dot(b, h)];
