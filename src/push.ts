@@ -5,7 +5,7 @@
 
 import { Vector2, Vector3 } from 'three';
 import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
-import { Kinematics } from './kinematics.ts';
+import { DEAD_POINT_GAP, Drag, Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
@@ -38,8 +38,41 @@ export function pointDirections(kin: Kinematics, body: number, g: Vector3): numb
 // asked with a coarser cut where it can go nowhere (see Kinematics.passLock). The check and the viewer
 // both ask it. What is asked while the holds are chosen is pointDirections: a hold that locks the point
 // would be let through by a coarser cut there.
+// A coarser cut is taken only where a push would go by it (see goesPastLock).
 export function pushDirections(kin: Kinematics, body: number, g: Vector3): number {
-  return kin.passLock(() => pointDirections(kin, body, g) > 0) ? pointDirections(kin, body, g) : 0;
+  const { cut } = kin.drag;
+  const goes = () => pointDirections(kin, body, g) > 0 && (kin.drag.cut === cut || goesPastLock(kin, body, g));
+  return kin.passLock(goes) ? pointDirections(kin, body, g) : 0;
+}
+
+// Whether a push of 1 LDU, the way a coarser cut lets the point `g` on `body` go fastest, takes it at least
+// half as far, with the loops as closed as a push past a lock needs them (see Kinematics.openPastLock), and
+// leaves every frame that is kept still where it is. A coarser cut can drop what keeps a frame still: the
+// 10001 Metroliner's turned about the upright, and a push slid it along. And it finds ways the loops don't
+// allow, by which a push goes nowhere (the 8464 Pneumatic Front End Loader's arms) or tears them (the 8844
+// Helicopter's landing gear).
+function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
+  const dir = new Vector3();
+  for (const m of kin.freeMotions()) {
+    const v = kin.pointVelocity(m, body, g);
+    if (v.length() > dir.length()) dir.copy(v);
+  }
+  // In a drag of its own, that has the point's body for its grabbed one, as the push will have.
+  const drag = kin.drag;
+  const joint = kin.parentLink(body)?.joint;
+  kin.drag = new Drag(drag.together);
+  [kin.drag.cut, kin.drag.springs] = [drag.cut, drag.springs];
+  if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
+  const before = kin.snapshot();
+  const still = [...(kin.fixedBody >= 0 ? [kin.fixedBody] : []), ...kin.stillFrames].map((b) => ({ b, was: kin.poses[b].clone() }));
+  const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
+  const moved = pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) === 'moved';
+  const went = grab.applyMatrix4(kin.poses[body]).distanceTo(g);
+  const closed = kin.loopOpening().most <= DEAD_POINT_GAP;
+  const stay = still.every(({ b, was }) => was.elements.every((x, i) => Math.abs(kin.poses[b].elements[i] - x) < 1e-6));
+  kin.restore(before);
+  kin.drag = drag;
+  return moved && went >= 0.5 && closed && stay;
 }
 
 // Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is

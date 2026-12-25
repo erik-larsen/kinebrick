@@ -154,7 +154,7 @@ const DEAD_POINT_RATE = 1.5;
 const DEAD_POINT_SAMPLE = (10 * Math.PI) / 180;
 // How far apart a joint may be left after closing the loops, in LDU, before the step counts as
 // past a dead point (see turnJoint). Models' rounded-off positions leave a hundred-thousandth.
-const DEAD_POINT_GAP = 1e-3;
+export const DEAD_POINT_GAP = 1e-3;
 // How much a column on the chains of all of a row's bodies may change the row, as a share of its
 // terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
 // rounding (1e-16), far below a row that reaches the column (decision 393).
@@ -708,7 +708,7 @@ interface SearchInputs {
 // A drag's state: what it holds still and what it has found out, made when the drag starts
 // (holdWhatTheDragDoesntNeed) and dropped when it ends (letGoAfterDrag). Between drags the solver
 // has an empty one, which holds nothing.
-class Drag {
+export class Drag {
   held = new Set<number>(); // bodies held still for the length of the drag
   // Bodies held against the frame rather than against what they turn on (which the drag turns):
   // an assembly hanging on a driven axle stays level, not carried round.
