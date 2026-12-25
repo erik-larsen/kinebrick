@@ -7729,6 +7729,7 @@ export class Kinematics {
   // the truck at a dead point.)
   private turnJointGivingWay(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     let refused = false;
+    this.creeps = 'no';
     let hangingMet = false;
     const from = this.jointAngles[joint];
     const refuse = () => {
@@ -7864,6 +7865,17 @@ export class Kinematics {
       }
       if (stopped) this.stopsGivenWay++;
     }
+    // Refused its very first step though nothing more gives way: tried in smaller ones, last of all (see `creeps`).
+    if (turned === 0 && !refused && (this.creeps as string) === 'asked') {
+      this.creeps = 'may';
+      this.deadPoint = null;
+      this.aheadKept = null;
+      try {
+        turned = this.turnJointGuarded(joint, angle, asked, maxStep);
+      } finally {
+        this.creeps = 'no';
+      }
+    }
     // Taken again so, with nothing refusing the turn, the rest of it is tried from there. A turn that ended
     // short on play, its loops standing open, may have found no step without the holds where the drag taken
     // again finds one: the 10194 Emerald Night coupled again, whose end truck's pivot, held all along a
@@ -7884,6 +7896,12 @@ export class Kinematics {
     }
     return turned;
   }
+
+  // Whether a turn's first step, refused from closed loops, may be tried smaller (see turnJointNearOrigin). Only
+  // once the held parts that block it were let go (turnJointGivingWay): tried smaller before that, the step went
+  // with them held, and the way back, without, was another (the 42049 Mining Loader, rolled: 0.67 LDU out).
+  // 'asked': a first step was refused so in this turn, and not tried smaller.
+  private creeps: 'no' | 'asked' | 'may' = 'no';
 
   // Where the free-parts rule's holds were let go during a drag (a give-way, or the loops closed without
   // them), the drag so far is taken again from where it began, with the holds as they now are: the parts
@@ -8663,9 +8681,17 @@ export class Kinematics {
     if (kept) [this.played, this.stepByTiers, this.gripped] = [kept.played, kept.stepByTiers, kept.gripped];
     // How big a step may be: halved for each step undone (see below), down to LEAST_TURN_STEP.
     let most = this.piece ? Math.min(Math.abs(full), this.piece.most) : Math.abs(full);
+    // What a step shortened by a refusal grows back to (see `smaller`): this call's, and the piece's own, which
+    // may be bigger, a motor's step taken here in usual ones.
+    const [mostAtFirst, pieceAtFirst] = [most, this.piece?.most ?? 0];
     // Closing on what a step met (see the collision's halving below): each step after it is half the
     // last, so the turn ends inside the step that was refused.
     let closing = false;
+    // Refused, an exact step is tried smaller (see below), and each step after it is up to twice the last:
+    // whether steps are so shortened, whether a refused one began it, and the bodies held for that one.
+    let smaller = false;
+    let afterRefusal = false;
+    let strayHeld: number[] = [];
     // Whether the drag was under way as this turn began (see moving), read here: undoing a step
     // (restore) clears it.
     const underWay = this.moving !== null && this.moving.joint === joint && this.moving.way === Math.sign(angle);
@@ -8693,6 +8719,12 @@ export class Kinematics {
       if (!motion) {
         if (TRACE) trace({ event: 'stopped', joint, turned, why: 'no motion' });
         break;
+      }
+      // On play only after exact steps were refused here: the end of the linkage's reach, not play in its parts.
+      // Nor is a jump in the rates passed on play there (below).
+      if (this.played && afterRefusal) {
+        if (TRACE) trace({ event: 'stopped', joint, turned, why: 'play past a refused step' });
+        return stop(turned);
       }
       // What a resting body rests on (see Rest) may change in a step (a pin coming round under a push
       // rod), and with it how fast it goes, as a dead point wouldn't.
@@ -8750,11 +8782,11 @@ export class Kinematics {
       const why = deadBy(motion);
       // An exact motion that jumped once in this drag is there still a step on: play again, if it goes on.
       const jump = this.drag.jump;
-      if (!why && !this.played && jump !== undefined && ratioOf(motion) > DEAD_POINT_RATE * jump) motion = this.playPastJump(joint, (m) => !wild(m) && ratioOf(m) <= DEAD_POINT_RATE * jump) ?? motion;
+      if (!why && !this.played && !afterRefusal && jump !== undefined && ratioOf(motion) > DEAD_POINT_RATE * jump) motion = this.playPastJump(joint, (m) => !wild(m) && ratioOf(m) <= DEAD_POINT_RATE * jump) ?? motion;
       if (why) {
         const spun = spinsAlone(motion, why === 'rate' ? Math.min(WILD_RATE, DEAD_POINT_RATE * last!.ratio) : WILD_RATE);
         motion = spun !== null ? this.calmMotion(joint, (m) => deadBy(m) !== null, spun) : null;
-        if (!motion && why === 'rate') {
+        if (!motion && why === 'rate' && !afterRefusal) {
           motion = this.playPastJump(joint, (m) => !wild(m) && ratioOf(m) <= DEAD_POINT_RATE * last!.ratio);
           if (motion) this.drag.jump = last!.ratio;
         }
@@ -8767,6 +8799,8 @@ export class Kinematics {
       const played = this.played;
       const opens = played ? this.playOpened : 0;
       const before = this.snapshot();
+      const hasMoved = Math.abs(turned) > 1e-12 || underWay;
+      const wasClosed = !played && this.loopOpening().most <= DEAD_POINT_GAP;
       if (!played) motion = this.motionHalfway(joint, motion, step) ?? motion;
       // How far each joint should turn in the step, and how far it has. Not a resting body's.
       const predicted = this.mech.joints.map((j, k) => (j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) ? this.jointRate(motion, k) * step : 0));
@@ -8779,7 +8813,14 @@ export class Kinematics {
         // two couldn't close, 0.008 LDU, was shared out into the hook's string, until it stopped the boom at a fifth
         // of the way.
         if (this.options.loopPlay && (played || this.firmOpening() > DEAD_POINT_GAP)) this.closeFirmRows(joint);
-        const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
+        const off = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
+        // From right beside a linkage's furthest reach, its links slow down within the least step there is: all
+        // that stray fall short of their way, and none turns against it. That is no flip, if the loops close.
+        const slowed = wasClosed && Math.abs(step) / 2 < LEAST_TURN_STEP && gap <= DEAD_POINT_GAP && off.every((k) => {
+          const went = this.jointAngles[k] - before.jointAngles[k];
+          return went * predicted[k] >= 0 && Math.abs(went) <= Math.abs(predicted[k]);
+        });
+        const strayed = slowed ? [] : off;
         // With loopPlay, a step taken on play is judged by the budgets, and other joints may stray:
         // its motion keeps the loops only to first order by design, so closing them always turns
         // some joints off where it had them going, and a linkage that flips opens its loops far past
@@ -8820,9 +8861,39 @@ export class Kinematics {
         }
       }
       const { gap, strayed, ownTurnLost } = took;
-      if (took.refused) {
+      // An exact step from closed loops that leaves them open may have gone past the furthest a linkage
+      // reaches. A smaller one that leaves them closed is taken for it, so the turn ends at that reach, not a
+      // step past it: the 42076 Hovercraft's ramp, its links stretched out at 3.566 radians, jumped 4 LDU to
+      // 3.578 in steps of 1 degree, and in one of 21 degrees went on to 3.699, its loops 0.11 LDU apart. Where
+      // none does, the parts don't quite fit, and the step stands. Not before the drag has moved, as for a
+      // collision (below): begun with a shorter step, the 42124 Off-Road Buggy's steering, which meets a part in
+      // its first whole one, crept 0.11 radian past it and came back 3.9 LDU out.
+      const overreached = !took.refused && wasClosed && this.loopOpening().most > DEAD_POINT_GAP;
+      if (overreached && hasMoved && Math.abs(step) <= MAX_TURN_STEP + 1e-12) {
+        const after = this.stepState();
+        let fits = 0;
+        for (let s = Math.abs(step) / 2; !fits && s >= LEAST_TURN_STEP; s /= 2) {
+          this.restore(before);
+          this.advance(taken, Math.sign(step) * s, joint);
+          if (this.loopOpening().most <= DEAD_POINT_GAP) fits = s;
+        }
+        // Come this near by smaller steps, the least one stands.
+        if (!fits && smaller && Math.abs(step) > LEAST_TURN_STEP + 1e-12) fits = LEAST_TURN_STEP;
+        if (fits) {
+          if (TRACE) trace({ event: 'undone', joint, turned, why: 'past its reach', fits });
+          this.restore(before);
+          ahead = motion;
+          most = fits;
+          smaller = true;
+          if (this.piece) this.piece.most = most;
+          continue;
+        }
+        this.restoreStepState(after);
+      }
+      if (took.refused || (overreached && Math.abs(step) > MAX_TURN_STEP + 1e-12)) {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
+        if (smaller) afterRefusal = true;
         // A bigger step than usual (a motor's) may just be too big to follow: taken in the usual
         // steps, it may go. Only those can tell a dead point, and only those say anything by the
         // joints that stray, so it is taken so before the rules below. Taken after them, a motor's
@@ -8855,8 +8926,26 @@ export class Kinematics {
           for (const b of bodies) this.drag.held.add(b);
           // An exact motion only: else play took the turn on past the dead point (the 956 Auto
           // Chassis's steering, a step past where its linkage nearly locks, then couldn't come back).
-          if (bodies.length && this.jointMotion(joint, false)) continue;
+          if (bodies.length && this.jointMotion(joint, false)) {
+            strayHeld.push(...bodies);
+            continue;
+          }
           for (const b of bodies) this.drag.held.delete(b);
+        }
+        // Refused from closed loops, an exact step may only be too big: near a linkage's furthest reach its
+        // links turn ever faster, and a whole step's way bends off the one its start gives, back as well as on.
+        // Tried again at half the size. The same ramp, turned to its end, could not be turned back at all.
+        // Before the drag has moved, only where the refused step's loops closed (see `overreached`), and only
+        // once nothing else let it go (see `creeps`).
+        const first = wasClosed && !hasMoved && gap <= DEAD_POINT_GAP;
+        if (first && this.creeps === 'no') this.creeps = 'asked';
+        if (wasClosed && most / 2 >= LEAST_TURN_STEP && (hasMoved || (first && this.creeps === 'may'))) {
+          for (const b of strayHeld) this.drag.held.delete(b);
+          strayHeld = [];
+          most = Math.min(most, Math.abs(step)) / 2;
+          smaller = afterRefusal = true;
+          if (this.piece) this.piece.most = most;
+          continue;
         }
         // A step on play refused with slides held at their ends, where without them the joint
         // has an exact motion: they hold it at the end of its travel, not at a dead point (the
@@ -8961,6 +9050,7 @@ export class Kinematics {
       if (played) this.onPlay += Math.abs(step);
       this.stepped = { motion, opens };
       turned += step;
+      strayHeld = [];
       this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
       const ran = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep.exact + 1 : 1;
@@ -9015,6 +9105,11 @@ export class Kinematics {
         }
         most /= 2;
         if (this.piece) this.piece.most = most;
+      } else if (smaller) {
+        most = Math.min(mostAtFirst, 2 * most);
+        smaller = most < mostAtFirst;
+        afterRefusal &&= smaller;
+        if (this.piece) this.piece.most = smaller ? most : pieceAtFirst;
       }
     }
     if (ahead) keep(ahead);
