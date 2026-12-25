@@ -49,7 +49,7 @@ import { rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, ho
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
-import { legOver, newRound, room, type Round } from './row-controls.ts';
+import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
@@ -62,6 +62,8 @@ const ARC_ANGLE = 1.8; // radians covered by the turning arc (about 100 degrees)
 const MIN_ARC_RADIUS = 10; // LDU, so an arc grabbed near the axle is still visible
 // Largest distance the grabbed point moves in one push step, in LDU. Smaller is more exact.
 const MAX_STEP = 1;
+// The shortest step of a push that ends where a control's round turns back or is home (LDU).
+const ROUND_END_STEP = 0.01;
 // A push that goes with nothing in its way takes longer steps, up to this (LDU), so the model keeps up
 // with the pointer (the orchestrator's mend (3) of 2026-12-10: the 42129, pushed along the ground at
 // one step of MAX_STEP a frame, rolled 16 LDU a second and trailed a 2 s stroke by 24 s). A plate's
@@ -581,8 +583,9 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
-  // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second.
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number } | null = null;
+  // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second; in a
+  // round, how far its joint went for each LDU of its last step.
+  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number; jointEach?: number } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -2181,13 +2184,16 @@ export function setUpInteraction(s: InteractionSetup) {
     const from = jointAt();
     const distance = push.speed * seconds;
     let moved = 0;
+    // A round's push ends where its leg does, however long the frame was: after a slow frame the next asks
+    // for up to MOTOR_MOST_SECONDS, and the 42069's track unit (p1799) went 8 LDU past home (gate 760).
+    let legDone = false;
     let stuck = false;
     let ranInto = false;
     // As a drag's frame (FRAME_BUDGET): its steps stop once MOTOR_FRAME_BUDGET is spent, at least
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
     const started = performance.now();
-    for (let attempt = 0; attempt < 2 && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
+    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart, true);
@@ -2200,7 +2206,10 @@ export function setUpInteraction(s: InteractionSetup) {
         // the push would keep it to by moving other parts (see wayOnJoint).
         const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]), aim);
         if (way) push.dir.copy(way.dot(push.dir) >= 0 ? way : way.negate());
-        const step = Math.min(MAX_STEP, distance - moved);
+        // As far as its leg goes, by how far its joint went for each LDU of the step before.
+        const jointWas = jointAt();
+        const toGo = motorRound && push.jointEach ? toEnd(motorRound.round, jointWas - from) / push.jointEach : Infinity;
+        const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
         const went = pushStep(s.kin, body, push.grabStart, push.dir, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
@@ -2217,6 +2226,9 @@ export function setUpInteraction(s: InteractionSetup) {
         moved += step;
         motorMoved = true;
         push.triedBack = false;
+        push.jointEach = Math.abs(jointAt() - jointWas) / step;
+        legDone = !!motorRound && toEnd(motorRound.round, jointAt() - from) <= 1e-9;
+        if (legDone) break;
       }
     }
     let done: (() => void) | null = null;

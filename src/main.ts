@@ -2503,12 +2503,17 @@ async function start() {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
     const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
     const tip = () => controls[inTurn.place() - 1].ref;
+    // Where a control stands: a motor's, the part it turns, as its housing stands still.
+    const standsAt = (c: RowControl) => placeSeen(motorRunPart(mech, c.part), -1);
+    let began = standsAt(controls[0]);
     const work = (c: RowControl): string | null => {
       rowRpm(c.part, c.way, c.rpm);
+      began = standsAt(c);
       return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
     };
     const done = () => {
       if (playing !== inTurn) return;
+      inTurn.ended(apart(began, standsAt(controls[inTurn.place() - 1])));
       const c = inTurn.next();
       holdForRow(c.held ?? []);
       const why = (text: string | null) => {
