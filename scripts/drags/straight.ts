@@ -35,6 +35,36 @@ export function slidSideways(frames: Wheel[][]): number {
   return Math.abs(sideways);
 }
 
+// How far a body turned over the ground, in degrees: `noses` is one direction fixed in it, level as built,
+// in each frame. Added up from frame to frame, with its sign, so that a turn of 200 degrees isn't read as
+// 160 the other way.
+export function turnedBy(noses: number[][]): number {
+  let turned = 0;
+  for (let f = 1; f < noses.length; f++) {
+    const [[x0, , z0], [x1, , z1]] = [noses[f - 1], noses[f]];
+    turned += Math.atan2(x0 * z1 - z0 * x1, x0 * x1 + z0 * z1);
+  }
+  return Math.abs((turned * 180) / Math.PI);
+}
+
+// How far the wheels were steered at most, in degrees: how far an axle turned against the body, between the
+// first frame and any other.
+export function steeredBy(noses: number[][], frames: Wheel[][]): number {
+  const against = (f: number, w: number) => {
+    const [[x0, , z0], [x1, , z1]] = [noses[f], frames[f][w].axle];
+    return Math.atan2(x0 * z1 - z0 * x1, x0 * x1 + z0 * z1);
+  };
+  let most = 0;
+  for (let w = 0; w < (frames[0]?.length ?? 0); w++) {
+    if (Math.hypot(frames[0][w].axle[0], frames[0][w].axle[2]) < 0.5) continue;
+    for (let f = 1; f < frames.length; f++) {
+      const by = against(f, w) - against(0, w);
+      most = Math.max(most, Math.abs(Math.atan2(Math.sin(by), Math.cos(by))));
+    }
+  }
+  return (most * 180) / Math.PI;
+}
+
 // How far along the way it rolls the pointer asks the grabbed point to go: from `grab`, along `way` (a unit
 // vector), to where that line passes nearest to what the pointer points at, the ray from `eye` along `ray`.
 // The stroke's own length holds only near the grab: further from the camera, a pixel is more LDU.
@@ -46,8 +76,11 @@ export function askedAlong(grab: number[], way: number[], eye: number[], ray: nu
 }
 
 // A push, in LDU: how far the pointer asked along the way the model rolls, how far the point grabbed went, and
-// how far the model slid sideways.
-export type Straight = { asked: number; went: number; sideways: number };
+// how far the model slid sideways. `turned` (degrees): how far the body it stands on turned over the ground;
+// `steered`: how far the wheel that turned most against that body did, its steering; `tracks`: it stands on
+// tracks. These three are a report, and fail no push: a real track resists being twisted on the floor, where
+// the 42065 and the 42121, pushed at one end, swing round (the orchestrator, 25 December 2026).
+export type Straight = { asked: number; went: number; sideways: number; turned?: number; steered?: number; tracks?: boolean };
 
 // The most a push may show, as shares of what the pointer asked. By the push of every set that stands on
 // wheels or tracks, forward and back, on preview 1154c6ea5 (25 December 2026, 338 pushes of 169 sets):

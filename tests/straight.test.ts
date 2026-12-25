@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { askedAlong, crooked, slidSideways, type Wheel } from '../scripts/drags/straight.ts';
+import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, type Wheel } from '../scripts/drags/straight.ts';
 
 // Four wheels round (x, z), the model turned by `heading`, its front wheels steered by `steer` on top; the
 // right wheels' axles point the other way.
@@ -39,6 +39,17 @@ test('a steered model goes round a bend without sliding', () => {
 
 test('tracks that turn on the spot do not slide as a whole', () => {
   expect(slidSideways(steps.map((s) => car(0, 0, s)))).toBeLessThan(1);
+});
+
+test('how far the model turned is added up, and told from its steering', () => {
+  const nose = (heading: number) => [Math.cos(heading), 0, -Math.sin(heading)];
+  // Round by 200 degrees, its front wheels steered 20 degrees on the way.
+  const turn = (200 * Math.PI) / 180;
+  const noses = steps.map((s) => nose(turn * s));
+  expect(turnedBy(noses)).toBeCloseTo(200, 6);
+  expect(turnedBy([...noses, ...[...noses].reverse()])).toBeCloseTo(0, 6);
+  expect(steeredBy(noses, steps.map((s) => car(0, 0, turn * s, (Math.sin(s * Math.PI) * 20 * Math.PI) / 180)))).toBeCloseTo(20, 6);
+  expect(steeredBy(noses, steps.map((s) => car(0, 0, turn * s)))).toBeCloseTo(0, 6);
 });
 
 test('how far the pointer asks grows as the model goes from the camera', () => {
