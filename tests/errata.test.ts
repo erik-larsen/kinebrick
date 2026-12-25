@@ -145,10 +145,13 @@ describe('errata', () => {
       const own = (folder: string) => (existsSync(folder) ? readdirSync(folder).find((f) => f.startsWith(name.replace('.json', ' ')) && f.endsWith('.mpd')) : undefined);
       const file = own('omr');
       // A train set's file is in a folder of its own, and its layout is made from it as corrected
-      // (scripts/train-layouts.ts), its parts without their numbers.
+      // (scripts/train-layouts.ts), its parts without their numbers. GitHub fetches only the Technic
+      // sets' files, so there a train set is passed over.
       if (!file && existsSync(`data/trains/${name}`)) {
+        const train = own('omr/trains');
+        if (!train) continue;
         const errata: Errata = JSON.parse(readFileSync(`data/errata/${name}`, 'utf-8'));
-        const { applied, refused } = applyErrata(readFileSync(`omr/trains/${own('omr/trains')}`, 'utf-8'), errata, false, null);
+        const { applied, refused } = applyErrata(readFileSync(`omr/trains/${train}`, 'utf-8'), errata, false, null);
         expect(refused, name).toEqual([]);
         expect(applied.length, name).toBe(errata.entries.filter((e) => e.signedOff).length);
         continue;
