@@ -795,6 +795,14 @@ export function setUpInteraction(s: InteractionSetup) {
     }
   }
 
+  // The part last refused as locked by a worm or screw, no step on play turning it, and what that hung on:
+  // pressed again with nothing changed since, it is refused at once.
+  let refusedAsLocked: { kin: Kinematics; body: number; state: KinematicsState; frozen: string; scrub: number } | null = null;
+  function refusedBefore(body: number): boolean {
+    const r = refusedAsLocked;
+    return r !== null && r.kin === s.kin && r.body === body && r.frozen === [...s.kin.frozen].join() && r.scrub === s.kin.scrub && Kinematics.sameState(r.state, s.kin.snapshot());
+  }
+
   // Whether a worm the drag's holds keep still (see Kinematics.holdWhatTheDragDoesntNeed) is what
   // stops a part that can't move: it could move by `moves` without the drag's holds. A worm held is
   // not always the cause: the 42038 Arctic Truck's steering gear, which friction pins hold, has its
@@ -2570,14 +2578,14 @@ export function setUpInteraction(s: InteractionSetup) {
     // Held still by a worm only where, without the drag's holds, it would move: else it may be
     // friction pins that hold it, asked for below.
     if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
-    // Nor where a turning drag can take a step on play (see Kinematics.dragMoves), as the check's does:
-    // the 42100's bucket hangs on two linear actuators, a loop with no exact motion, and its parts were
-    // called locked by one of them (functions 6 and 7, gate 760). It takes about a second there, so its
-    // answer is kept for the search for pins below.
-    let movesOnPlay: boolean | null = null;
-    if (!canMove && wormLocked && d.joint >= 0) {
-      movesOnPlay = s.kin.dragMoves(body, true, true);
-      if (movesOnPlay) wormLocked = false;
+    // Nor where a turning drag can take a step on play, as the check's does: the 42100's bucket hangs on
+    // two linear actuators, a loop with no exact motion, and its parts were called locked by one of them
+    // (functions 6 and 7, gate 760). Only one step is tried (see Kinematics.stepsOnPlay), and a no is
+    // kept for the next press on the part (see refusedAsLocked). Where it goes, the holds it goes on with
+    // are chosen below, as any drag's on play (see movesOnPlay).
+    if (!canMove && wormLocked && d.joint >= 0 && !refusedBefore(body)) {
+      if (s.kin.stepsOnPlay(d.joint)) wormLocked = false;
+      else refusedAsLocked = { kin: s.kin, body, state: s.kin.snapshot(), frozen: [...s.kin.frozen].join(), scrub: s.kin.scrub };
     }
     // Held still by a worm or screw it would drive the wrong way: a release means nothing more.
     // A worm elsewhere that the holds lock (most models with one) is not this drag's.
@@ -2615,7 +2623,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // The trial search for pins only for a part that can't move even on play: where play moves
       // it, freeing a pin elsewhere could let a part swing away (decision 139 of 2026-11-17). The
       // same test as the check's (see Kinematics.dragMoves); the drag keeps its holds.
-      movesOnPlay ??= d.joint >= 0 && s.kin.dragMoves(body, true, true);
+      const movesOnPlay = d.joint >= 0 && s.kin.dragMoves(body, true, true);
       waitingForPins = d;
       freeIfHeld(hit.part, x, y, why, () => {
         waitingForPins = null;
