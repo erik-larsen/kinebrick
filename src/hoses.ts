@@ -133,20 +133,24 @@ function round(line: Vector3[], least: number) {
 
 // An electric cable is fixed to its motor at one end and to its plug at the other. A file has the three in
 // one submodel (the cable drawn by a submodel of that one), with nothing else but a second plug: every
-// one of the OMR's has, but for the 8868's cable, which is placed among the set's other parts. So an end
-// beside its plug is held by that, whatever hole is near, and an end that no hole holds by the nearer of
-// the two; by nearness alone it rode on whatever stands beside it (the plug end of a cable of the
-// 42114's on its beacon).
+// one of the OMR's has, but for the 8868's cable, which is placed among the set's other parts. So the
+// ends share the two out, each its own and as near as can be, whatever hole is near: a hole took 13 of
+// the ends, as a motor's own origin is 100 to 147 LDU from its cable's (one of the 42070's rode on a
+// connecting rod of its engine, and went 21 LDU from its motor). A cable with only one of them there is
+// held by that where it is beside it (`within`), or where no hole holds the end; by nearness alone it rode
+// on whatever stands beside it (the plug end of a cable of the 42114's on its beacon).
 const CABLE = new Set(['u9190.dat', 'u9218.dat']);
 const FEW = 3;
-function cableHolder(end: Vector3, piece: PlacedPart, parts: PlacedPart[], within: number): number {
+function cableHolder(end: Vector3, other: Vector3, piece: PlacedPart, parts: PlacedPart[], within: number): number {
   const around = piece.within?.[piece.within.length - 2];
   if (!CABLE.has(plain(piece.name)) || !around) return -1;
   const beside = parts.flatMap((p, i) => (p.submodel === around ? [i] : []));
   if (beside.length > FEW) return -1;
-  const far = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix).distanceTo(end);
-  const nearest = beside.reduce((best, i) => (best < 0 || far(i) < far(best) ? i : best), -1);
-  return nearest >= 0 && far(nearest) < within ? nearest : -1;
+  const far = (i: number, from = end) => new Vector3().setFromMatrixPosition(parts[i].matrix).distanceTo(from);
+  // With the nearest one left for the cable's other end.
+  const both = (i: number) => far(i) + Math.min(...beside.filter((j) => j !== i).map((j) => far(j, other)));
+  if (beside.length > 1) return beside.reduce((best, i) => (both(i) < both(best) ? i : best));
+  return beside.length && far(beside[0]) < within ? beside[0] : -1;
 }
 
 // A shape the model draws a hose with (PlacedShape), and the part it moves with.
@@ -222,7 +226,8 @@ export function findHoses(parts: PlacedPart[], cylinders: WorldCylinder[], strun
     // Who holds an end: the hole it lies in, or the first the hose runs through from there.
     const holder = (order: number[], last: number): number => {
       const end = run[order[0]];
-      const plug = last >= 0 ? cableHolder(end, parts[last], parts, INWARDS) : -1;
+      const other = run[order[order.length - 1]];
+      const plug = last >= 0 ? cableHolder(end, other, parts[last], parts, INWARDS) : -1;
       if (plug >= 0) return plug;
       const near = cylinders.filter((c) => c.start.distanceTo(end) < 2 * INWARDS + lengthOf(c));
       for (const k of order) {
@@ -230,7 +235,7 @@ export function findHoses(parts: PlacedPart[], cylinders: WorldCylinder[], strun
         const held = pathCarrier({ ...path, points: [{ ...path.points[0], center: run[k] }] }, near);
         if (held >= 0) return held;
       }
-      const motor = last >= 0 ? cableHolder(end, parts[last], parts, Infinity) : -1;
+      const motor = last >= 0 ? cableHolder(end, other, parts[last], parts, Infinity) : -1;
       return motor >= 0 ? motor : last;
     };
     // (Its own end piece where none does; a shape alone, with an end that nothing holds, moves as one.)

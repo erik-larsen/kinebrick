@@ -150,6 +150,19 @@ describe('an electric cable', () => {
       ['p414 58123.dat', 'p415 58124c01.dat'],
     ]);
   }, 60000);
+
+  // The end at its motor lies in a hole of a connecting rod of the engine, which took it along.
+  const crane = 'omr/42070-1 6x6 All Terrain Tow Truck.mpd';
+  it.skipIf(!existsSync(crane))("is held by them also where an end lies in another part's hole: the 42070's three", async () => {
+    const model: any = await loadModel(crane, true);
+    const { parts } = model.read(model.parts, new Set<number>());
+    const cables = findHoses(parts, carrierCylinders(parts, model.table), new Set()).filter((h) => parts[h.pieces[0]].name === 'u9190.dat');
+    expect(cables.map((h) => h.ends.map((i) => `p${i} ${parts[i].name}`))).toEqual([
+      ['p185 58120.dat', 'p186 58124c01.dat'],
+      ['p593 58121.dat', 'p594 58124c01.dat'],
+      ['p1594 58123.dat', 'p1595 58124c01.dat'],
+    ]);
+  }, 60000);
 });
 
 describe('a hose bent too tightly', () => {
