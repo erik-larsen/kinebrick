@@ -44,6 +44,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
+import { sameCodeAs } from './same-code.ts';
 import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
 import { MESSAGE } from '../../src/mechanisms-panel.ts';
@@ -131,8 +132,9 @@ function rowsWithSteps(set: string): Set<string> {
   const fns = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions;
   return new Set(fns.filter((fn: { mechanisms?: string[]; first?: unknown[] }) => fn.mechanisms && fn.first?.length).map((fn: Parameters<typeof functionName>[0]) => functionName(fn, kinds)));
 }
-// The record before (the same folder), for the rows that drove then: only those, and rows it hasn't,
-// are played again (the ruling's time: KB_LOCOMOTE_ALLROWS=1 plays every row).
+// The record before (the same folder). A row that turned no ground wheel then is not played again, but only
+// where nothing has changed since it was played (see sameCodeAs): at gate 760 the 8835's forks and the 42110's
+// engine stood on answers of older code. KB_LOCOMOTE_ALLROWS=1 plays every row all the same.
 const recordBefore = (set: string) => (existsSync(join(OUT, `${set}.json`)) ? JSON.parse(readFileSync(join(OUT, `${set}.json`), 'utf-8')) : null);
 console.log(`${sets.length} sets`);
 
@@ -676,12 +678,12 @@ async function rows(page: Page, info: Info, set: string) {
   const out: Record<string, unknown>[] = [];
   const heldTo = rowKinds(set);
   const stepped = rowsWithSteps(set);
-  const last = new Map<string, Record<string, unknown>>(((recordBefore(set)?.rows ?? []) as Record<string, unknown>[]).map((r) => [r.name as string, r]));
+  const last = (recordBefore(set)?.rows ?? []) as Record<string, unknown>[];
   for (const [i, name] of names.entries()) {
-    // Played again only where it turned a ground wheel last time, or is new.
-    const was = last.get(name);
-    if (!process.env.KB_LOCOMOTE_ALLROWS && was && !was.drives && !was.turnsWheel && !was.error) {
-      out.push({ ...was, notPlayed: `turned no ground wheel at ${recordBefore(set)?.commit}` });
+    // Played again but where it turned no ground wheel on this same code. `playedAt`: the commit it was played at.
+    const was = last[i]?.name === name ? last[i] : undefined;
+    if (!process.env.KB_LOCOMOTE_ALLROWS && was && !was.drives && !was.turnsWheel && !was.error && sameCodeAs(was.playedAt as string | undefined)) {
+      out.push({ ...was, notPlayed: `turned no ground wheel at ${was.playedAt}` });
       continue;
     }
     // Steering turns the wheels on the ground round their kingpins, which rolls them a little; it is
@@ -794,7 +796,7 @@ async function rows(page: Page, info: Info, set: string) {
       passes,
     });
   }
-  return out;
+  return out.map((row) => ('notPlayed' in row || !sameCodeAs(commit) ? row : { ...row, playedAt: commit }));
 }
 
 async function testSet(set: string) {
