@@ -211,8 +211,10 @@ describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a 
     expect(kin.searchStats.worked - before.worked).toBe(4);
     expect(kin.searchStats.reused - before.reused).toBe(1);
     expect(kin.turnJoint(joint, 0.035)).toBeCloseTo(0.035, 9);
-    // Of the joints held to let go for the scrub (see letGoForScrub), each tried without a motion on play.
-    expect([...kin.drag.firstHeld].filter((j) => !kin.drag.heldJoints.has(j))).toEqual([470, 471, 472, 473]);
+    // Of the joints held, four let go for the scrub (470 to 473: see letGoForScrub), each tried without a motion on
+    // play, and nine more so that the loops close (see closeLoops): held, they left them 0.015 LDU open.
+    expect([...kin.drag.firstHeld].filter((j) => !kin.drag.heldJoints.has(j))).toEqual([195, 198, 373, 375, 376, 463, 465, 467, 468, 470, 471, 472, 473]);
+    expect(kin.loopOpening().most).toBeLessThan(1e-9);
     expect(inTrial).toBe(0);
   });
 });
