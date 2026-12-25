@@ -30,8 +30,9 @@ export function driveOf(kin: Kinematics, wheels: number[]): { body: number; rate
 
 // A first step done: its control, and whether it slid on its axle (else it was turned, or a
 // driving ring shifted); how far it slid, in LDU along its own axis (not given where it was stopped on
-// the way, or where a later step turned it: it is then turned back too).
-export type StepDone = { control: number; slide: boolean; by?: number };
+// the way, or where a later step turned it: it is then turned back too). `own`: turned, and the row's motor
+// then turned the same control on (see toPutBack).
+export type StepDone = { control: number; slide: boolean; by?: number; own?: boolean };
 
 // What the card has set since the model was last as loaded: the row that set it, whether that row
 // lifted the model, the parts it froze, and the first steps done. `pins`: the friction pins rows freed
@@ -41,13 +42,15 @@ export type RowSet = { row: number; lifted: boolean; frozen: number[]; steps: St
 
 // What Play on `next` puts back of what an earlier row set: the parts to let go, whether the lift
 // comes off, the first steps to undo (the last done first), and the friction pins that hold again.
-// Nothing where `next` is the row that set it.
+// Nothing where `next` is the row that set it. A step that turned the row's own control stays: the motor
+// turned it on from there, by then for something else. The 42068's knob p309 first raises the boom, then,
+// its lever over, slews it: turned back to its angle as loaded, it slewed the boom back, and did not lower it.
 export function toPutBack(set: RowSet, next: { n: number; lifted?: boolean; first?: { control: number }[]; shift?: number[] }): { unfreeze: number[]; unlift: boolean; undo: StepDone[]; hold: number[] } {
   if (set.row === next.n) return { unfreeze: [], unlift: false, undo: [], hold: [] };
   const kept = new Set((next.first ?? []).map((f) => f.control));
   const undo: StepDone[] = [];
   for (const step of [...set.steps].reverse()) {
-    if (!kept.has(step.control) && !undo.some((u) => u.control === step.control)) undo.push(step);
+    if (!step.own && !kept.has(step.control) && !undo.some((u) => u.control === step.control)) undo.push(step);
   }
   const hold = [...(set.pins ?? [])].filter(([pin, row]) => row !== next.n && !next.shift?.includes(pin)).map(([pin]) => pin);
   return { unfreeze: [...set.frozen], unlift: set.lifted && !next.lifted, undo, hold };
