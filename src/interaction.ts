@@ -515,7 +515,7 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
   // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second.
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean } | null = null;
+  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -2088,7 +2088,17 @@ export function setUpInteraction(s: InteractionSetup) {
     const body = bodyAt(motorPart);
     // Where its joint is, for a control that goes there and back (see Round). One that hangs on no joint
     // is measured along its slide, as the check measures it (the 855's outriggers, 20 LDU each way).
-    const joint = s.kin.parentLink(body)?.joint ?? s.mech.joints.findIndex((j) => j.kind === 'slide' && (j.bodyA === body || j.bodyB === body));
+    // One whose own joint can't turn under the push's holds is measured on the joint that carries it, and
+    // follows that round, as the check does (see aimJoint): the 42069's track units (p1799, p1834) turn on
+    // a joint above them, and measured on their own, which never turned, were said to be jammed.
+    if (motorRound && motorHeldIn !== s.kin) {
+      holdForPush(s.kin, body, push.grabStart, true);
+      motorHeldIn = s.kin;
+      const own = s.kin.parentLink(body);
+      push.aim = own && s.kin.jointMotion(own.joint, false) === null ? aimJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) : -1;
+    }
+    const aim = motorRound && push.aim !== undefined && push.aim >= 0 ? push.aim : undefined;
+    const joint = aim ?? s.kin.parentLink(body)?.joint ?? s.mech.joints.findIndex((j) => j.kind === 'slide' && (j.bodyA === body || j.bodyB === body));
     const slides = s.mech.joints[joint]?.kind === 'slide';
     const jointAt = () => (joint < 0 ? 0 : slides ? s.kin.slideOffset(joint) * (s.mech.joints[joint].bodyB === body ? 1 : -1) : s.kin.jointAngles[joint]);
     const from = jointAt();
@@ -2111,7 +2121,7 @@ export function setUpInteraction(s: InteractionSetup) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
         // the push would keep it to by moving other parts (see wayOnJoint).
-        const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]));
+        const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]), aim);
         if (way) push.dir.copy(way.dot(push.dir) >= 0 ? way : way.negate());
         const step = Math.min(MAX_STEP, distance - moved);
         const went = pushStep(s.kin, body, push.grabStart, push.dir, step, () => {

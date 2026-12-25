@@ -82,6 +82,7 @@ const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
 const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
+const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
@@ -217,6 +218,25 @@ describe('a part kept turning from a stop', () => {
         expect(v.s.kin.jointAngles[joint] * way).toBeGreaterThan(0);
       }, 60_000);
     }
+  }
+});
+
+// The 42069's track units (p1799, p1834) stand on a pin that their loop locks, and turn on a joint above it.
+// Measured on their own joint, which never turned, a round of one was said to be jammed (gate 759).
+describe('a control pushed there and back', () => {
+  for (const part of [1799, 1834]) {
+    it.skipIf(missing(ADVENTURE))(`is measured on the joint that carries it (the 42069's p${part})`, async () => {
+      const v = await viewer(ADVENTURE);
+      const from = v.pose(part);
+      let over = false;
+      let most = 0;
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false, { reach: [-0.24, 0.24], done: () => (over = true) })).toBeNull();
+      for (let i = 0; i < 150 && !over && v.interaction.motorRunning(); i++) await v.run(1, () => (most = Math.max(most, v.moved(from, v.pose(part)))));
+      expect(over).toBe(true);
+      expect(most).toBeGreaterThan(5);
+      // Within the last frame's push, which is not cut short where the round ends.
+      expect(v.moved(from, v.pose(part))).toBeLessThan(3);
+    }, 60_000);
   }
 });
 
