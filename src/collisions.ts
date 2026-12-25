@@ -469,9 +469,13 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 
 // The key a kept result of the first pass is filed under (see nearPairsOf, data/collisions/):
 // what the result depends on, and nothing of the reading. The model's parts as the viewer has
-// them, in their order (each part's name, its placement to a hundredth of an LDU, and whether an
-// erratum removed it): so a change in the model's file, its errata, or how a part is cut into
-// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. And
+// them, in their order (each part's name, its placement to a hundredth of an LDU, whether an
+// erratum removed it, and whether it has no shape here because it lies on a path or is flexible: see
+// PlacedPart): so a change in the model's file, its errata, how a part is cut into pieces
+// (roles.json's "pieces" and "split"), or which parts are read as a path's (a cable's bits, a hose's
+// segments) changes the key, and the kept file goes stale. The last was left out until 25 December
+// 2026: where only that changed, the old file passed as fresh, its near pairs still naming the parts
+// that no longer had a shape. A model with no such part keeps the key it had. And
 // the parts library's release (LDConfig.ldr's update line, which a release changes; a part
 // changed between releases isn't caught), INSET and NEAR, and PASS (below). A SHA-256 in hex.
 
@@ -481,9 +485,9 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // near pairs fewer than the test finds now. 3 since 23 December 2026 (the distance between two boxes
 // mended, see libraryDistanceToBox), which left about 1 near pair in 100 out.
 export const PASS = 3;
-export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean }[], libraryRelease: string): Promise<string> {
+export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean; path?: unknown; flexible?: boolean }[], libraryRelease: string): Promise<string> {
   const placement = (m: Matrix4) => [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14].map((k) => Math.round(m.elements[k] * 100) / 100 || 0).join(' ');
-  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}`);
+  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}${p.path || p.flexible ? ' no shape' : ''}`);
   const bytes = new TextEncoder().encode(JSON.stringify([lines, libraryRelease, INSET, NEAR, PASS]));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');

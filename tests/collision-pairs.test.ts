@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { Box3 } from 'three';
+import { Box3, Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { collisionKey, Collisions, connectedPairs, libraryRelease, NEAR, shapesNear } from '../src/collisions.ts';
 import { DIR, keptModels, keptName, modelParts, modelText, RELEASE_FILE } from '../scripts/collision-pairs.ts';
@@ -31,8 +31,22 @@ describe('the kept collision pass', () => {
       // A second guard: a pair naming a part beyond the model's parts is for some other cut of
       // the model into parts (a part since read as its pieces).
       expect((kept.near as [number, number][]).filter(([a, b]) => Math.max(a, b) >= parts.length)).toEqual([]);
+      // A third: a path's part and a flexible one have no shape in the pass, so none is near another.
+      const noShape = (i: number) => !!parts[i].path || !!parts[i].flexible;
+      expect((kept.near as [number, number][]).filter(([a, b]) => noShape(a) || noShape(b))).toEqual([]);
     });
   }
+  // The 42131's cable bits, read as a path from 24 December 2026 on, kept the file made before.
+  it('has another key where a part comes to lie on a path, or to be flexible, and nothing else changed', async () => {
+    const parts = () => ['3001.dat', '80.dat'].map((name) => ({ name, matrix: new Matrix4() }) as { name: string; matrix: Matrix4; path?: unknown; flexible?: boolean });
+    const plain = await collisionKey(parts(), release);
+    const [onPath, flexible] = [parts(), parts()];
+    onPath[1].path = {};
+    flexible[1].flexible = true;
+    expect(await collisionKey(onPath, release)).not.toBe(plain);
+    expect(await collisionKey(flexible, release)).not.toBe(plain);
+    expect(await collisionKey(parts(), release)).toBe(plain);
+  });
 });
 
 // The pass finds the pairs whose boxes meet by sorting them (see meetingPairs), not by trying
