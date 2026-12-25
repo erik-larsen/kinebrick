@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ConnectionTable } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { parseLdr, parseModel } from '../src/ldr.ts';
+import { isRope } from '../src/inference/ropes.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { LoopPath, loopLinks } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
@@ -61,6 +62,14 @@ const TIED = `0 FILE Tied.ldr
 `;
 
 describe('paths', () => {
+  // The 8110's winch rope is skinned with a plain cylinder, as others' rubber bands are.
+  it('takes a path for a rope where its submodel says so', () => {
+    const plain = TIED.replace('ldcLQRopeSeg.dat', '4-4cyli.dat').replace('2 16 -20', '1 16 0 0 0 1 0 0 0 1 0 0 0 1 3701.dat\n2 16 -20');
+    const named = plain.replace('0 !LDCAD CONTENT', '0 !KEYWORDS flexible, string, rope\n0 !LDCAD CONTENT');
+    const rope = (text: string) => isRope(parseLdr(text).find((p) => p.path)!.path!, { 'ldclqropeseg.dat': 'rope' });
+    expect(rope(named)).toBe(true);
+    expect(rope(plain)).toBe(false);
+  });
   it("reads a path LDCad drew, its circles placed where its submodel puts them, and knows its links", () => {
     const parts = parseLdr(MPD);
     expect(parts).toHaveLength(2);

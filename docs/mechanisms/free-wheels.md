@@ -496,7 +496,7 @@ Each detail by the set it first appears in.
 
 - The rear wheels roll freely; they aren't driven. (works)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
 - *saw blade:* The circular saw blade under the harvester head spins freely. (works)
 - All eight wheels roll freely; none is driven. (works)

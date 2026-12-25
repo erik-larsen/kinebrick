@@ -4,7 +4,7 @@ A pump, worked by hand or by a motor, fills the pneumatic system with air. (Powe
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): The hand pump: pushing the red plunger down blows air through the valves, and its spring pushes it back up.
 
-Used in 12 of the 186 surveyed sets, by 13 functions. Kinebrick: 5 works, 1 partly, 7 skipped.
+Used in 12 of the 186 surveyed sets, by 13 functions. Kinebrick: 6 works, 7 skipped.
 
 ## By decade
 
@@ -69,9 +69,9 @@ Each detail by the set it first appears in.
 
 - *hand:* Pumping the hand pump on the upper body's right side, pushing its black top down, fills the pneumatic system with air for the three valves. (skipped)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
-- The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (partly)
+- The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (works)
 
 ---
 

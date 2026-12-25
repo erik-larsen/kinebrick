@@ -5,7 +5,8 @@ import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
 import type { ConnectionTable } from '../connections.ts';
-import { isSpringPart, springOf } from '../springs.ts';
+import { hasNoSpring, isSpringPart, springOf } from '../springs.ts';
+import { AIR_CYLINDERS } from './airCylinders.ts';
 import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, LOOSE_ALIGN_TOLERANCE, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A shock absorber in two parts: its rod slides in its cylinder along their shared axis, and
@@ -13,7 +14,7 @@ import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, LOOSE_A
 // elsewhere). It moves as far as what it's fixed to is moved, between its end stops, rod fully in
 // and fully out, and its spring brings it back to where it was built when let go (decision 755, see
 // Kinematics.settleStep; its spring and class from data/springs.json, see springOf: a pump's base
-// has none). Its end stops are what the
+// has none, and the drag doesn't hold it at its length: a crank works it). Its end stops are what the
 // cylinder's part data gives (see ConnectionTable.shocks). A rod is in its cylinder when its
 // origin lies on the cylinder's axis, the rod placed the same way round, within those stops.
 // On the axis is within ALIGN_TOLERANCE of it. A rod and a cylinder that have no other so near get a
@@ -69,7 +70,7 @@ export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, name
           .sort((x, y) => Math.abs(x.a) - Math.abs(y.a))
           .map(({ name }) => name);
         const spring = springOf(nameOf(cylinder.name), beside, [cylinder.submodel, ...(cylinder.within ?? [])].filter((x): x is string => !!x));
-        result.push({ male: r, female: c, kind: 'slide', turns: true, springHeld: true, ...(spring ? { spring } : {}), from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
+        result.push({ male: r, female: c, kind: 'slide', turns: true, ...(hasNoSpring(nameOf(cylinder.name)) ? {} : { springHeld: true }), ...(spring ? { spring } : {}), from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
       });
     }
   });
@@ -127,4 +128,14 @@ export function guidedPistons(parts: PlacedPart[], roles: string[], cyls: WorldC
     guided.push({ male: piston, female: nearest.part, kind: 'slide', from: at, to: at.clone().add(axis) });
   });
   return guided;
+}
+
+// Whether two parts are a piston rod and its cylinder, by the table's pairs (shock absorbers and pumps, and
+// air cylinders), but the rod was not found to slide in it. The function check never counts such a rod as
+// moved against its cylinder: the 42043's pump rod could go round with its crank, beside its cylinder, and pass.
+export function rodApart(parts: PlacedPart[], connections: Connection[], table: ConnectionTable, nameOf: (name: string) => string, rod: number, cylinder: number): boolean {
+  const rodName = nameOf(parts[rod].name);
+  const cylinderName = nameOf(parts[cylinder].name);
+  const pair = table.shocks?.[cylinderName]?.some((s) => s.rod === rodName) || AIR_CYLINDERS[cylinderName]?.pistons.includes(rodName);
+  return !!pair && !connections.some((c) => c.kind === 'slide' && c.male === rod && c.female === cylinder);
 }

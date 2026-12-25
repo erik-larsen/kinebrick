@@ -6,7 +6,7 @@
 import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
-import { ConnectionTable } from './connections.ts';
+import { ConnectionTable, currentName } from './connections.ts';
 import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
@@ -682,7 +682,7 @@ export function motorOutput(mech: Mechanism, motor: number): number {
 // the library's, if Kinebrick knows nothing of its own name.
 export function libraryName(name: string, table: ConnectionTable): string {
   // "42078 - 209b.dat", and the one-space form "42057 -32523p01.dat" (decision 461).
-  const part = /(?: - | -)([^ /][^/]*)$/.exec(name)?.[1];
+  const part = currentName(/(?: - | -)([^ /][^/]*)$/.exec(name)?.[1] ?? '');
   return !table.parts[name] && part && table.parts[part] ? part : name;
 }
 
