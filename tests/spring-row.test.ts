@@ -36,21 +36,35 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('a spring row, 
 });
 
 // A shock absorber that the push moves only on play reads partly, shock-on-play (the orchestrator's
-// ruling of 2026-12-21): the 8865 Test Car's front arm p37 slides its two shock absorbers only on
-// play (its loop is locked by lengths, the arms tied twice). Its function 7 given that control and
-// shock absorber here, as the worker's list has them.
-const CAR = 'models/8865-Test Car.mpd';
-describe.skipIf(!existsSync(CAR) || !existsSync('ldraw/parts'))('a spring row whose shock absorber moves only on play', () => {
+// ruling of 2026-12-21): the 42111 Charger's front lower arm, its function 7 as listed.
+const checked = (set: string, index: number, change: object) => {
+  const d = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
+  const { skip: _, ...fn } = d.curated.functions[index];
+  d.curated.functions[index] = { ...fn, ...change };
+  const copy = join(mkdtempSync(join(tmpdir(), 'spring-play-')), `${set}.json`);
+  writeFileSync(copy, JSON.stringify(d));
+  const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', copy, '--only', String(index)], { encoding: 'utf-8', maxBuffer: 1e8 });
+  return JSON.parse(r.stdout).functions[index];
+};
+const CHARGER = 'omr/42111-1 Dom\'s Dodge Charger.mpd';
+describe.skipIf(!existsSync(CHARGER) || !existsSync('ldraw/parts'))('a spring row whose shock absorber moves only on play', () => {
   it('reads partly, shock-on-play, naming the shock absorber', () => {
-    const d = JSON.parse(readFileSync('data/sets/8865-1.json', 'utf-8'));
-    const { skip: _, ...fn } = d.curated.functions[6];
-    d.curated.functions[6] = { ...fn, control: 'p37 2738', moves: ['p246 4254 against p912 4255'], lifted: true, springBack: true };
-    const file = join(mkdtempSync(join(tmpdir(), 'spring-play-')), '8865-1.json');
-    writeFileSync(file, JSON.stringify(d));
-    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', '6'], { encoding: 'utf-8', maxBuffer: 1e8 });
-    const f = JSON.parse(r.stdout).functions[6];
+    const f = checked('42111-1', 6, {});
     expect(f.result).toBe('partly');
     expect(f.cause).toBe('shock-on-play');
-    expect(f.onPlayLoop.map((o: { shock: string }) => o.shock)).toEqual(['p246 4254 against p912 4255']);
+    expect(f.onPlayLoop.map((o: { shock: string }) => o.shock)).toEqual(['p102 4254 against p101 4255', 'p106 4254 against p105 4255']);
+  }, 120_000);
+});
+
+// The 8865 Test Car's front arm p37 was such a one: its loop is locked by a pin drawn 0.002 LDU off, the
+// arms tied twice. A push goes past that lock (see Kinematics.passLock), and its springs bring it home by
+// the poses it went through (see Kinematics.notePush).
+const CAR = 'omr/8865-1 Test Car.mpd';
+describe.skipIf(!existsSync(CAR) || !existsSync('ldraw/parts'))('a spring row whose control a push takes past a lock', () => {
+  it('works: its shock absorber past half its travel, and all back once let go', () => {
+    const f = checked('8865-1', 6, { control: 'p37 2738', moves: ['p246 4254 against p912 4255'], lifted: true, springBack: true });
+    expect(f.result).toBe('works');
+    expect(f.springs['p246 4254 against p912 4255']).toBeGreaterThanOrEqual(0.5);
+    expect(f.back[0][0][0]).toBeLessThan(0.1);
   }, 120_000);
 });

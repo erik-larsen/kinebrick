@@ -36,7 +36,7 @@ import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { steeredPins } from './inference/steeredPins.ts';
-import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
+import { coilsOnRods, guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
 import { onBeams } from './inference/clasps.ts';
 import { guidedRacks, guidedRings, racksOnAxles, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
@@ -806,7 +806,15 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   const air = findAirLines(parts, roles, roleList, table, cyls, paths, new Map(airPairs.map((a) => [a.cylinder, a.piston])));
   const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
   const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors).filter((i) => !toFrame.has(i));
-  connections.push(...decorations(parts, roles, cyls, air.rides));
+  // A shock absorber's coil rides with its rod (see coilsOnRods), not with what is nearest it.
+  const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
+  const coils = coilsOnRods(parts, shocks, (name) => libraryName(name, table));
+  connections.push(...decorations(parts, roles, cyls, new Map([...air.rides, ...coils])));
+  for (const [coil, rod] of coils) {
+    if (roles[coil] === 'decoration') continue; // connected by decorations
+    const from = new Vector3().setFromMatrixPosition(parts[coil].matrix);
+    connections.push({ male: coil, female: rod, kind: 'rigid', from, to: from.clone() });
+  }
   // Each air junction rides with the part at the other end of the hose that leads back toward
   // its valve's outlet (decision 513, applied by decision 558): a T-piece hangs on its hoses, and
   // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that nothing
@@ -837,7 +845,6 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
     connections.push({ male: junction, female: on, kind: 'rigid', from: at, to: at.clone() });
   }
   connections.push(...guidedPistons(parts, roles, cyls, connections));
-  const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
   connections.push(...shocks, ...squareRodsInBores(cyls, shocks));
   // After the slides above: a group hung by one hinge on a slider, kept in line by its guide.
   const found = new Set<Connection>([...beforeGuides, ...guides]);
