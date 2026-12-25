@@ -238,7 +238,7 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     // lever before it are set, so the slide is named here.
     const joint = mech.joints.findIndex((x) => x.kind === 'slide' && x.range && [x.bodyA, x.bodyB].includes(mech.bodyOf[2319]));
     const drives = [{ joint, way: 1 as const }];
-    const inner = kin as unknown as { slideDriveIn: (...a: unknown[]) => number[] | null; driveStill: { joints: number[]; movers: Set<number> } | null };
+    const inner = kin as unknown as { slideDriveIn: (...a: unknown[]) => number[] | null; driveStill: Map<string, { joints: number[]; movers: Set<number> }> };
     const solve = inner.slideDriveIn.bind(kin);
     let solves = 0;
     inner.slideDriveIn = (...a) => {
@@ -253,12 +253,13 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     }
     // Two a step: with nothing held, and with what was held.
     expect(each.slice(-2)).toEqual([2, 2]);
-    expect(inner.driveStill!.joints.length).toBeGreaterThan(50);
+    const [still] = [...inner.driveStill.values()];
+    expect(still.joints.length).toBeGreaterThan(50);
     // Those held stand still in the step's motion; those that move are the arm's, few.
     const motion = kin.slideDriveMotion(drives)!;
     const rate = (j: number) => Math.abs((kin as unknown as { anyJointRate: (m: number[], j: number) => number }).anyJointRate(motion, j));
-    for (const j of inner.driveStill!.joints) expect(rate(j)).toBeLessThan(1e-3);
-    expect(inner.driveStill!.movers.size).toBeLessThan(mech.joints.length / 20);
+    for (const j of still.joints) expect(rate(j)).toBeLessThan(1e-3);
+    expect(still.movers.size).toBeLessThan(mech.joints.length / 20);
   }, 120_000);
   // Its working set (see driveSets in kinematics.ts): two steps in full, the rest on the few columns the arm
   // moves; and the truck, which the full steps' closing moved a hair more at each, stays put.
@@ -289,5 +290,22 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     expect(onSet.at[2080].distanceTo(onSet.afterFull)).toBeLessThan(1e-9);
     const built = new Vector3().setFromMatrixPosition(parts[2080].matrix);
     expect(onSet.at[2080].distanceTo(built)).toBeLessThan(0.01);
+  }, 120_000);
+  // A valve's lever put over to and fro: a stroke that goes a way the cylinder has gone before is worked on
+  // that way's set from its first step, and searches for nothing. With the joints it holds kept for the last way
+  // only, its first two steps were worked in full again at each turn of the lever, 2 to 6 s on this model.
+  it('goes a way it has gone before without a step in full', async () => {
+    const { mech } = await load('8110-1');
+    const joint = mech.joints.findIndex((x) => x.kind === 'slide' && x.range && [x.bodyA, x.bodyB].includes(mech.bodyOf[2319]));
+    const kin = new Kinematics(mech);
+    const stroke = (way: 1 | -1) => {
+      const { airSmall, airFull } = kin.wsStats;
+      const { went } = kin.driveSlides([{ joint, way }], 4);
+      expect(went[0]).toBeCloseTo(4, 1);
+      return [kin.wsStats.airSmall - airSmall, kin.wsStats.airFull - airFull];
+    };
+    // Each way's first stroke, with two steps in full or more.
+    for (const way of [1, -1] as const) expect(stroke(way)[1]).toBeGreaterThan(1);
+    expect([stroke(1), stroke(-1), stroke(1)]).toEqual([[4, 0], [4, 0], [4, 0]]);
   }, 120_000);
 });

@@ -2930,7 +2930,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const partsOf = (body: number | undefined) => mech.bodyOf.flatMap((bb: number, pp: number) => (bb === body ? [name(pp)] : [])).slice(0, 6);
         console.error(`ws-shadow function ${i + 1}: ${JSON.stringify({ calls: st.shadow.length, drags: byDrag.size, ldu: most.ldu, rad: mostRad, at: most.at, growingAtEnd: growing, turnedApart: apart.length, firstApart: apart[0] ?? null, parts: partsOf(most.body), radParts: partsOf(st.shadow.reduce((m, s) => (s.rad > m.rad ? s : m), st.shadow[0]).radBody) })}`);
       }
-      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, hanging: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 }, compared: [], shadow: [] });
+      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, hanging: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, scrub: 0, audit: 0 }, compared: [], shadow: [] });
     }
     return { ...found, seconds };
   });

@@ -93,6 +93,9 @@ export function connectedPairs(mech: Mechanism): Set<string> {
   // of track in turn.
   const rails = mech.roles.flatMap((r, i) => (r === 'rail' ? [i] : []));
   for (const t of mech.treads) for (const r of rails) connected.add(pairKey(t.part, r));
+  // Nor a wheel that runs round on a ring built of pieces, and the ring's pieces: it reaches each of
+  // them in turn (see onRings).
+  for (const [part, piece] of onRings(mech)) connected.add(pairKey(part, piece));
   // Nor the parts of train couplings with each other: two cars' magnets, casings and holders
   // meet face to face, and with one holder of each coupling fixed (see magnetCouplings) they
   // run into each other a little as the cars take a curve, where the real ones swivel clear.
@@ -723,6 +726,47 @@ export function nearPairsOf(meshes: PartMesh[][], partMatrices: Matrix4[]): { te
   const c = new Collisions(meshes, meshes.map((_, i) => i), new Set(), partMatrices, true);
   const tested = meetingPairs(c.shapeBoxes(), partMatrices, () => true);
   return { tested, near: tested.filter(([a, b]) => c.nearNow(a, b, partMatrices)) };
+}
+
+// How far a wheel's axle, where it holds the wheel, may be from the ring's pitch circle, in LDU: across the
+// ring's axis (a stud), and along it (half the ring's width and the wheel's radius: 10 and 10, and a little).
+const RING_ACROSS = 20;
+const RING_ALONG = 24;
+
+// The wheels that run round on a ring built of pieces, each with each of the ring's pieces, as pairs of
+// parts. A ring: internal gears on one body about one center (four quarters 24121). A wheel on it: a body
+// joined to one other and no more, on which it turns about an axis that meets the ring's own at a right
+// angle, held there at the ring's pitch circle. As built it touches one or two of the pieces, and those pairs aren't watched (see
+// Collisions); the next piece, as like as the one before, it would seem to run into: the 42082 Rough
+// Terrain Crane's upper body, on eight small wheels (50254) between two such rings, stopped 43 degrees
+// round either way as the wheel p1627 came from the quarter p1682 onto p1679.
+export function onRings(mech: Mechanism): [number, number][] {
+  const rings: Mechanism['gears'][] = [];
+  for (const g of mech.gears) {
+    if (!g.internal) continue;
+    const ring = rings.find(([f]) => f.body === g.body && f.center.distanceTo(g.center) < 0.5 && Math.abs(f.axis.dot(g.axis)) > 0.9999 && Math.abs(f.radius - g.radius) < 0.5);
+    if (ring) ring.push(g);
+    else rings.push([g]);
+  }
+  if (!rings.length) return [];
+  const joined = mech.bodies.map(() => 0);
+  for (const j of mech.joints) for (const b of [j.bodyA, j.bodyB]) joined[b]++;
+  const out: [number, number][] = [];
+  for (const ring of rings) {
+    if (new Set(ring.map((g) => g.part)).size < 2) continue;
+    const { body, center, axis, radius } = ring[0];
+    for (const j of mech.joints) {
+      if (j.kind !== 'revolute' || j.bodyA === body || j.bodyB === body) continue;
+      const along = j.to.clone().sub(j.from).normalize();
+      const across = new Vector3().crossVectors(along, axis);
+      if (Math.abs(along.dot(axis)) > 0.01 || Math.abs(center.clone().sub(j.from).dot(across)) > 0.5) continue;
+      // How far out along its axis the joint begins and ends, and where along the ring's axis it lies.
+      const [r1, r2] = [j.from, j.to].map((p) => Math.abs(p.clone().sub(center).dot(along)));
+      if (Math.min(r1, r2) > radius + RING_ACROSS || Math.max(r1, r2) < radius - RING_ACROSS || Math.abs(j.from.clone().sub(center).dot(axis)) > RING_ALONG) continue;
+      for (const b of [j.bodyA, j.bodyB]) if (joined[b] === 1) for (const part of mech.bodies[b].parts) for (const g of ring) out.push([part, g.part]);
+    }
+  }
+  return out;
 }
 
 export class Collisions {
