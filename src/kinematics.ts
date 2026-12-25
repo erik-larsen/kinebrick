@@ -9566,6 +9566,37 @@ export class Kinematics {
     return true;
   }
 
+  // The joints of the parts that sit loose and off balance, tied to nothing else (see hangingParts), on a level
+  // axle that this drag turns. The free-parts rule holds a part to what it is on, as friction would; but
+  // weight beats friction on a part whose middle is off its axle, and such a part doesn't go round with it. So
+  // these are left free, and the tiers keep them where they are in the world. Right for one that hangs below its
+  // axle. One that stands above it (decision 492) would lean until something stops it, which nothing here can
+  // say, and it stands still rather than go round: held, the 956 Auto Chassis's gear lever, standing on a shaft of
+  // the engine's drive, swung 5.5 degrees with it in the first three frames, until it met the frame, and was put
+  // back.
+  private looseOnTurning(): Set<number> {
+    const out = new Set<number>();
+    const { centers, joints } = this.mech;
+    const driven = this.drag.driven;
+    if (!centers || !driven) return out;
+    for (const [b, j] of this.hangingParts()) {
+      const joint = joints[j];
+      const from = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
+      const axis = axisOf(joint.from, joint.to).transformDirection(this.poses[joint.bodyA]);
+      if (upright(axis)) continue;
+      const off = centers[b].clone().applyMatrix4(this.poses[b]).sub(from);
+      off.addScaledVector(axis, -off.dot(axis));
+      if (off.length() < BALANCE) continue;
+      let on = joint.bodyA === b ? joint.bodyB : joint.bodyA;
+      for (let link = this.parentLink(on); link; on = link.parent, link = this.parentLink(on)) {
+        if (!driven.has(link.joint) && this.drag.turning?.joint !== link.joint) continue;
+        out.add(j);
+        break;
+      }
+    }
+    return out;
+  }
+
   private jointMotionNearOrigin(joint: number, play: boolean): number[] | null {
     // Chosen in the tree basis's coordinates (see freeMotionsInBasis), each motion's bodies'
     // turning read off the basis's rows as they're needed, and only the motion chosen turned
@@ -9596,7 +9627,9 @@ export class Kinematics {
       // step's motions those that hold them (the later steps' have their rows).
       if (this.freeRuleOn()) {
         const last = this.lastFreeChoice;
-        const held = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
+        const chosen = last && last.joint === joint ? [...last.held].filter((j) => this.drag.candidates.includes(j)) : this.chooseHeldJoints(joint, basis, [...usual, ...suspension]);
+        const loose = this.looseOnTurning();
+        const held = chosen.filter((j) => !loose.has(j));
         if (held.length) {
           this.drag.heldJoints = new Set(held);
           this.drag.firstHeld = new Set(held);
