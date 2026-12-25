@@ -463,15 +463,16 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
 
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
 // point little (`sized`, see freePushStep) goes straight, and near a linkage's dead point the point's way
-// curves within it: where the point lands off, or the push goes by a coarser cut and its loops don't close
+// curves within it: where the point lands off, or the push goes by a coarser cut and may not take the step
 // (see Kinematics.openPastLock), the step is taken again as short as the damping makes it.
 export function takePushStep(kin: Kinematics, body: number, grab: () => Vector3, stepOf: (whole: boolean) => ReturnType<typeof freePushStep>): ReturnType<typeof freePushStep> {
   const step = stepOf(true);
   if (!step) return null;
   const before = step.sized ? kin.snapshot() : null;
+  const still = kin.keptStill();
   const want = grab().add(kin.pointVelocity(step.motion, body, grab()));
   kin.advance(step.motion, 1);
-  if (!before || (grab().distanceTo(want) <= LONG_STEP_OFF && !kin.openPastLock())) return step;
+  if (!before || (grab().distanceTo(want) <= LONG_STEP_OFF && !kin.openPastLock(still))) return step;
   kin.restore(before);
   const short = stepOf(false);
   if (short) kin.advance(short.motion, 1);
@@ -1003,6 +1004,7 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight, whole);
         const before = s.kin.snapshot();
+        const still = s.kin.keptStill();
         let step: ReturnType<typeof freePushStep>;
         let want: Vector3 | null = null;
         if (most > MAX_STEP) {
@@ -1020,9 +1022,9 @@ export function setUpInteraction(s: InteractionSetup) {
         } else step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
         if (!step) return 'none';
         stills.push(step.still);
-        // A push by a coarser cut whose loops don't close ends here (see Kinematics.openPastLock); a longer
+        // A push by a coarser cut whose step may not be taken ends here (see Kinematics.openPastLock); a longer
         // step is tried again half as long.
-        if (s.kin.openPastLock()) {
+        if (s.kin.openPastLock(still)) {
           s.kin.restore(before);
           return most > MAX_STEP ? 'blocked' : 'none';
         }
