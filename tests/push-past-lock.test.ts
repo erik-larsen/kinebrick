@@ -96,10 +96,9 @@ describe('a push past a lock', () => {
     expect(drag(true)).toEqual(drag(false));
   });
 
-  // Ways that only a coarser cut finds and that are none: a frame kept still, a drive that closing the loops
-  // takes back, and one that opens them.
+  // Ways that only a coarser cut finds and that are none: a drive that closing the loops takes back, and one
+  // that opens them.
   it.skipIf(!existsSync('ldraw')).each([
-    ['frame of the 10001 Metroliner', 'models/10001-Metroliner.mpd', 0, false],
     ["8464 Pneumatic Front End Loader's arm", 'omr/8464-1 Pneumatic Front End Loader.mpd', 204, true],
     ["8844 Helicopter's landing gear", 'models/8844-Helicopter.mpd', 85, true],
   ] as [string, string, number, boolean][])('does not start for the %s', async (_, file, part, lifted) => {
@@ -115,18 +114,39 @@ describe('a push past a lock', () => {
     expect(kin.drag.pushCut).toBe(false);
   }, 120_000);
 
-  // The first question keeps such a push from starting. A step that moves the frame is refused too, for a push
-  // that began by a true way and comes to a false one; no model is known where that happens.
-  it.skipIf(!existsSync('ldraw'))("takes no step that moves the 10001 Metroliner's frame", async () => {
+  // What is kept still, a frame or a part the user froze, no motion moves, however coarse the cut (see
+  // freeMotionsOf in src/kinematics.ts): asked by a push, a turn or a spring alike.
+  it.skipIf(!existsSync('ldraw')).each([1e-5, 1e-4, 1e-3])("moves neither the 10001 Metroliner's frame nor a frozen part of it, with a cut of %s", async (cut) => {
     const { mech, parts } = await loadModel('models/10001-Metroliner.mpd', true);
     const kin = new Kinematics(mech);
+    const FROZEN = 16;
+    kin.frozen.add(FROZEN);
+    [kin.drag.cut, kin.drag.pushCut] = [cut, true];
+    const { joint } = kin.parentLink(FROZEN)!;
+    const motions = kin.freeMotions();
+    expect(motions.length).toBeGreaterThan(0);
+    for (const m of motions) {
+      expect(Math.hypot(...m.slice(0, 6))).toBeLessThan(1e-9);
+      expect(Math.abs(kin.jointRate(m, joint))).toBeLessThan(1e-9);
+    }
     const point = new Vector3().setFromMatrixPosition(parts[0].matrix).add(new Vector3(7, 5, 6));
-    [kin.drag.cut, kin.drag.pushCut] = [1e-4, true];
-    const speeds = kin.freeMotions().map((m) => kin.pointVelocity(m, 0, point));
-    const dir = speeds.reduce((a, b) => (b.length() > a.length() ? b : a)).normalize();
-    expect(dir.length()).toBeCloseTo(1, 6); // the cut finds the false way
-    expect(pushStep(kin, 0, point, dir, 1)).toBe('stuck');
+    expect(pointDirections(kin, 0, point)).toBe(0);
+    for (const dir of [new Vector3(1, 0, 0), new Vector3(0, 0, 1)]) expect(pushStep(kin, 0, point, dir, 1)).toBe('stuck');
     expect(point.clone().applyMatrix4(kin.poses[0]).distanceTo(point)).toBeLessThan(1e-6);
+  }, 120_000);
+
+  it.skipIf(!existsSync('ldraw'))("turns the 10001 Metroliner's parts with a coarser cut and leaves its frame where it is", async () => {
+    const { mech } = await loadModel('models/10001-Metroliner.mpd', true);
+    let turned = 0;
+    for (const joint of mech.joints.keys()) {
+      if (mech.joints[joint].kind !== 'revolute') continue;
+      const kin = new Kinematics(mech);
+      kin.drag.cut = 1e-4;
+      const was = kin.poses[0].elements.slice();
+      turned += Math.abs(kin.turnJoint(joint, 0.2));
+      expect(Math.max(...was.map((x, i) => Math.abs(x - kin.poses[0].elements[i])))).toBeLessThan(1e-6);
+    }
+    expect(turned).toBeGreaterThan(1);
   }, 120_000);
 
   it('puts the model and the drag back where the trial step meets a value that is not finite', () => {
@@ -144,21 +164,6 @@ describe('a push past a lock', () => {
     expect(tried).toBeGreaterThan(0);
     expect(kin.drag).toBe(drag);
     expect(kin.poses.map((p) => p.elements.join())).toEqual(poses);
-  });
-
-  // By hand, as no model is known whose push past a lock turns a frozen part.
-  it('sees a frozen part that has turned', () => {
-    const kin = new Kinematics(threeLinks(0));
-    kin.drag.pushCut = true;
-    const { joint } = kin.parentLink(DOOR)!;
-    kin.frozen.add(DOOR);
-    const still = kin.keptStill();
-    expect(still.map(({ body }) => body)).toContain(DOOR);
-    expect(kin.openPastLock(still)).toBe(false);
-    kin.frozen.delete(DOOR);
-    kin.turnJoint(joint, 0.01);
-    kin.frozen.add(DOOR);
-    expect(kin.openPastLock(still)).toBe(true);
   });
 
   const TEST_CAR = 'omr/8865-1 Test Car.mpd';

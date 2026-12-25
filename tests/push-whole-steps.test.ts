@@ -48,7 +48,6 @@ describe("a push step's length", () => {
       advance: (m: number[]) => (kin.angle += m[2]),
       snapshot: () => kin.angle,
       restore: (was: number) => (kin.angle = was),
-      keptStill: () => [],
       openPastLock: () => open && whole,
     };
     const grab = () => new Vector3(40 * Math.cos(kin.angle), 0, 0);

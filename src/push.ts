@@ -47,9 +47,8 @@ export function pushDirections(kin: Kinematics, body: number, g: Vector3): numbe
 
 // Whether a push of 1 LDU, the way a coarser cut lets the point `g` on `body` go fastest, takes it at least
 // half as far, by a step that a push past a lock may take (see Kinematics.openPastLock). A coarser cut also
-// finds ways that are none: the 10001 Metroliner's frame, which is kept still, slid along by one; by others a
-// push goes nowhere (the 8464 Pneumatic Front End Loader's arms) or tears the loops (the 8844 Helicopter's
-// landing gear).
+// finds ways that are none: a push by one goes nowhere (the 8464 Pneumatic Front End Loader's arms) or tears
+// the loops (the 8844 Helicopter's landing gear).
 function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
   const dir = new Vector3();
   for (const m of kin.freeMotions()) {
@@ -64,9 +63,8 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
   try {
-    const still = kin.keptStill();
     const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
-    if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock(still)) return false;
+    if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock()) return false;
     return grab.applyMatrix4(kin.poses[body]).distanceTo(g) >= 0.5;
   } catch (err) {
     if (!(err instanceof NotFinite)) throw err;
@@ -300,13 +298,12 @@ export function pushStep(kin: Kinematics, body: number, grab: Vector3, dir: Vect
 
 function pushStepCounted(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): 'moved' | 'stuck' | 'blocked' {
   const before = kin.snapshot();
-  const still = kin.keptStill();
   const way = dir.clone();
   try {
     // Each end of a slide's travel is one-sided for the step (decisions 517 and 518).
     const how = kin.pushStepHoldingEnds(body, (ok) => pushStepWhole(kin, body, grab, dir, step, ok), allowed, (h) => h === 'moved');
     if (how !== 'moved') return how;
-    if (!kin.openPastLock(still)) {
+    if (!kin.openPastLock()) {
       kin.notePush(before);
       return how;
     }
