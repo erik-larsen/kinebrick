@@ -426,20 +426,38 @@ const FRAME_SLACK = 1e-3;
 // A pair of parts as one number, the lower first (see Collisions).
 export const pairNumber = (a: number, b: number, count: number) => (a < b ? a * count + b : b * count + a);
 
+// Whether a mesh's tree of boxes is one box with all its triangles in it.
+const oneBox = (bvh: MeshBVH) => {
+  let one = false;
+  bvh.traverse((_depth: number, isLeaf: boolean) => {
+    one = isLeaf;
+    return true; // no further than the first
+  });
+  return one;
+};
+
 // Whether two parts' shapes (their shrunken meshes and trees of boxes) are within NEAR of each
 // other, b placed relative to a as `bToA` says. Used on the page and beside it (collisionWorker.ts).
-export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH; matrix: Matrix4 }[] }, b: { meshes: { geometry: BufferGeometry; matrix: Matrix4 }[] }, bToA: Matrix4): boolean {
+export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH; matrix: Matrix4 }[] }, b: { meshes: { geometry: BufferGeometry; bvh: MeshBVH; matrix: Matrix4 }[] }, bToA: Matrix4): boolean {
+  const hit = () => ({ point: new Vector3(), distance: 0, faceIndex: 0 });
   for (const ma of a.meshes) {
     const aMeshInverse = ma.matrix.clone().invert();
     for (const mb of b.meshes) {
       const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
       if (ma.bvh.intersectsGeometry(mb.geometry, toA)) return true;
-      const hit = () => ({ point: new Vector3(), distance: 0, faceIndex: 0 });
+      // Asked of the mesh whose tree has more than one box, if either has. The library (0.9.16, and
+      // still its newest source of 24 December 2026) skips the other mesh's boxes by their distance
+      // from the box it is in, but sets that box only on its way down the tree: in a tree of one box
+      // it still holds the box of whatever was asked before. So a pair could be near or not by what
+      // was tested before it (the 10001's 5306 and 3817, 0.5 LDU apart). Where both have one box,
+      // nothing is skipped.
+      const turned = oneBox(ma.bvh);
       // The closest points found, if any: the search skips boxes further than NEAR, but within a
       // box it keeps the closest triangles it meets, however far (on the 8838, two parts 5.3 LDU
-      // apart, or not, by which boxes it happened to enter, so the answer hung on what was tested
-      // before). So the distance is what says.
-      const closest = ma.bvh.closestPointToGeometry(mb.geometry, toA, hit(), hit(), 0, NEAR);
+      // apart, or not, by which boxes it happened to enter). So the distance is what says. The first
+      // NEAR is where it stops: at the first two triangles nearer than that the answer is yes,
+      // however near the nearest two are.
+      const closest = turned ? mb.bvh.closestPointToGeometry(ma.geometry, toA.clone().invert(), hit(), hit(), NEAR, NEAR) : ma.bvh.closestPointToGeometry(mb.geometry, toA, hit(), hit(), NEAR, NEAR);
       if (closest && closest.distance <= NEAR) return true;
     }
   }
@@ -471,19 +489,25 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // what the result depends on, and nothing of the reading. The model's parts as the viewer has
 // them, in their order (each part's name, its placement to a hundredth of an LDU, and whether an
 // erratum removed it): so a change in the model's file, its errata, or how a part is cut into
-// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. And
-// the parts library's release (LDConfig.ldr's update line, which a release changes; a part
+// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. Which
+// parts have no collision shape too: those on a path, and the flexible ones, by the connection
+// table's list (markFlexible comes first). Part by part and not the list itself, so that a change to
+// the list makes only the models with such parts stale. (Until 24 December 2026 the key left this
+// out: when a hose's loose pieces became flexible, six kept files stood stale with keys that
+// matched.) And the parts library's release (LDConfig.ldr's update line, which a release changes; a part
 // changed between releases isn't caught), INSET and NEAR, and PASS (below). A SHA-256 in hex.
 
 // The test of the first pass, by number: raised whenever what makes two parts near changes, so
 // that the files kept by an older test go stale. 2 since decision 246 of 2026-11-20 (faces in one
 // plane don't cross), which the files kept before it on 2026-11-18 didn't know: the 9397's had 3
 // near pairs fewer than the test finds now. 3 since 23 December 2026 (the distance between two boxes
-// mended, see libraryDistanceToBox), which left about 1 near pair in 100 out.
+// mended, see libraryDistanceToBox), which left about 1 near pair in 100 out. Still 3
+// with a mesh of one box asked the other way round (24 December 2026, see shapesNear): all 190 kept
+// files were made again with it, and not one pair changed.
 export const PASS = 3;
-export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean }[], libraryRelease: string): Promise<string> {
+export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean; path?: unknown; flexible?: boolean }[], libraryRelease: string): Promise<string> {
   const placement = (m: Matrix4) => [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14].map((k) => Math.round(m.elements[k] * 100) / 100 || 0).join(' ');
-  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}`);
+  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}${p.path || p.flexible ? ' no shape' : ''}`);
   const bytes = new TextEncoder().encode(JSON.stringify([lines, libraryRelease, INSET, NEAR, PASS]));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');

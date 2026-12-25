@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { BoxGeometry, BufferGeometry, Matrix4 } from 'three';
+import { BoxGeometry, BufferGeometry, Matrix4, PlaneGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Box3, Vector3 } from 'three';
-import { Collisions, inOnePlane, libraryDistanceToBox, libraryIntersects, meetingPairs, pairNumber, PartMesh } from '../src/collisions.ts';
-import { ExtendedTriangle, OrientedBox } from 'three-mesh-bvh';
+import { Collisions, inOnePlane, libraryDistanceToBox, libraryIntersects, meetingPairs, NEAR, pairNumber, PartMesh, shapesNear } from '../src/collisions.ts';
+import { ExtendedTriangle, MeshBVH, OrientedBox } from 'three-mesh-bvh';
 import { partShapes } from '../scripts/part-shapes.ts';
 
 // A 20 LDU cube, as a part with one mesh.
@@ -212,5 +212,70 @@ describe('the distance between a turned box and a box along the axes', () => {
     const { version } = JSON.parse(readFileSync('node_modules/three-mesh-bvh/package.json', 'utf-8')) as { version: string };
     const [major, minor] = version.split('.').map(Number);
     expect(major > 0 || minor >= 10, `three-mesh-bvh ${version} is installed, and the library has its distanceToBox right in 0.10.1: check that, then take our own out of src/collisions.ts (libraryDistanceToBox) with these tests`).toBe(false);
+  });
+});
+
+// Whether two parts are near is a yes or a no: the search need not find how near.
+describe('whether two shapes are near', () => {
+  // A 20 LDU cube, each face in 12 by 12 squares.
+  const fine = () => {
+    const geometry = new BoxGeometry(20, 20, 20, 12, 12, 12);
+    return { meshes: [{ geometry, bvh: (geometry.boundsTree = new MeshBVH(geometry)), matrix: new Matrix4() }] };
+  };
+  // The answer for two cubes `gap` apart along x, and how many pairs of triangles were measured.
+  const asked = (gap: number, y = 0) => {
+    const measure = ExtendedTriangle.prototype.distanceToTriangle;
+    let measured = 0;
+    ExtendedTriangle.prototype.distanceToTriangle = function (this: ExtendedTriangle, ...args: Parameters<typeof measure>) {
+      measured++;
+      return measure.apply(this, args);
+    } as typeof measure;
+    try {
+      return { near: shapesNear(fine(), fine(), new Matrix4().makeTranslation(20 + gap, y, 0)), measured };
+    } finally {
+      ExtendedTriangle.prototype.distanceToTriangle = measure;
+    }
+  };
+
+  it('stops at the first two triangles nearer than the limit', () => {
+    // The faces stand 0.9 LDU apart all over: any two triangles facing each other settle it.
+    const { near, measured } = asked(NEAR * 0.9, 0.7);
+    expect(near).toBe(true);
+    expect(measured).toBeLessThan(200);
+  });
+
+  // The library, asked of a mesh whose tree is one box, measures the other mesh's boxes from the
+  // box of whatever was asked before (see shapesNear).
+  it('says the same whatever was asked before, also of a mesh with one box', () => {
+    const plate = () => {
+      const geometry = new PlaneGeometry(20, 20); // two triangles, looking along z
+      return { meshes: [{ geometry, bvh: (geometry.boundsTree = new MeshBVH(geometry)), matrix: new Matrix4() }] };
+    };
+    const above = (z: number) => new Matrix4().makeTranslation(3, 2, z);
+    const [a, b] = [plate(), fine()];
+    const library = () => a.meshes[0].bvh.closestPointToGeometry(b.meshes[0].geometry, above(10 + NEAR / 2), {} as never, {} as never, 0, NEAR);
+    // Another question first, whose last box lies far from the two.
+    const far = new Matrix4().makeTranslation(20 + NEAR / 2, 0, 0);
+    const other = () => {
+      const [c, d] = [fine(), fine()];
+      for (const s of [c, d]) s.meshes[0].geometry.translate(500, 0, 0);
+      for (const s of [c, d]) s.meshes[0].geometry.boundsTree = s.meshes[0].bvh = new MeshBVH(s.meshes[0].geometry);
+      expect(shapesNear(c, d, far)).toBe(true);
+    };
+    other();
+    expect(library(), 'the library has this right now: check that, then take the turn out of shapesNear').toBe(null);
+    for (const [x, y, to] of [[a, b, above(10 + NEAR / 2)], [b, a, above(10 + NEAR / 2).invert()], [plate(), plate(), above(NEAR / 2)]] as const) {
+      other();
+      expect(shapesNear(x, y, to)).toBe(true);
+    }
+    other();
+    expect(shapesNear(a, b, above(10 + NEAR * 2))).toBe(false);
+  });
+
+  it('says yes up to the limit and no past it', () => {
+    expect(asked(NEAR * 0.5, 3).near).toBe(true);
+    expect(asked(NEAR * 0.999, 3).near).toBe(true);
+    expect(asked(NEAR * 1.001, 3).near).toBe(false);
+    expect(asked(NEAR * 3, 3).near).toBe(false);
   });
 });
