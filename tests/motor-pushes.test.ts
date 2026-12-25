@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { BoxGeometry, Group, Mesh, PerspectiveCamera, Vector3 } from 'three';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { AirPlay } from '../src/airPlay.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
@@ -11,7 +11,15 @@ import { pointDirections, sparingDirections } from '../src/push.ts';
 // a page of stand-ins: what two rows of the Mechanisms card did in gate 757's tests.
 const page = globalThis as any;
 const was = { document: page.document, window: page.window };
-afterAll(() => Object.assign(page, was));
+// The clock goes on by a frame's time for each frame run, and stands still within one: the viewer cuts a
+// frame's work short, and rests after a slow frame, by the clock, so on GitHub's slower machine the 42069's
+// p1799 ended 8.07 LDU from where it began, on a Mac 1.71 (25 December 2026).
+let clock = 0;
+beforeAll(() => void vi.spyOn(performance, 'now').mockImplementation(() => clock));
+afterAll(() => {
+  vi.restoreAllMocks();
+  Object.assign(page, was);
+});
 
 async function viewer(file: string, lifted = true) {
   const { mech, parts } = await loadModel(file, true);
@@ -64,12 +72,14 @@ async function viewer(file: string, lifted = true) {
   const interaction = setUpInteraction(s);
   // Seen from where the viewer's camera starts: to the right, above and in front.
   const seenFrom = new Vector3(0.9, 0.7, 1.1).multiplyScalar(1000);
-  // `frames` frames of the motor, the first `first` seconds long; it rests after a slow one, by the clock.
+  // `frames` frames of the motor, the first `first` seconds long.
   const run = async (frames: number, each: () => void = () => {}, first = 1 / 60) => {
     for (let i = 0; i < frames; i++) {
-      interaction.runMotor(i ? 1 / 60 : first);
+      const seconds = i ? 1 / 60 : first;
+      clock += 1000 * seconds;
+      interaction.runMotor(seconds);
       each();
-      await new Promise((r) => setTimeout(r, 5));
+      await new Promise((r) => setTimeout(r));
     }
   };
   // A part's pose against the frame's, and how far that has moved a point 20 LDU out.
