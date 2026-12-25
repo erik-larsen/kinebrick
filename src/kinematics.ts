@@ -691,6 +691,7 @@ class Drag {
   // The free-parts rule's classification (see Kinematics.classifyDrag), made at the drag's first step.
   free: Set<number> | null = null; // the joints free and not driven
   candidates: number[] = []; // the joints the rule may hold: all but the driven, the wheels on the ground and the control's
+  wormJoints = new Set<number>(); // the joints on which worms are held against what carries their gears, in place of held (see Kinematics.wormJoint)
   heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
   firstHeld = new Set<number>(); // those joints as first chosen, before any gave way (KINEBRICK_FREE_COUNT's count of them, see countFreeDrag)
   // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
@@ -2377,10 +2378,11 @@ export class Kinematics {
   private fixedToFrame(): Set<number> {
     if (this.framed) return this.framed;
     const holds = { frozen: this.frozen, fixedBody: this.fixedBody };
-    const drag = { held: this.drag.held, heldToFrame: this.drag.heldToFrame };
+    const drag = { held: this.drag.held, heldToFrame: this.drag.heldToFrame, wormJoints: this.drag.wormJoints };
     this.frozen = new Set();
     this.drag.held = new Set();
     this.drag.heldToFrame = new Set();
+    this.drag.wormJoints = new Set();
     this.fixedBody = -1;
     const basis = this.treeBasis();
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] }; // tyre rows go here, not into the equations
@@ -2809,10 +2811,27 @@ export class Kinematics {
 
   private chooseDragHolds(grabbed: number, asked: () => boolean, joint: number): boolean {
     const stillPossible = Kinematics.keptAnswers ? this.keptAsking(asked) : asked;
-    const worms = this.wormsAgainst(grabbed);
+    let worms = this.wormsAgainst(grabbed);
     for (const worm of worms) this.drag.held.add(worm);
     const wormLocked = worms.length > 0;
     this.drag.turning = joint >= 0 ? { grabbed, joint } : null;
+    // Held on what they hang on, the worms may leave the joint no exact motion, where held against what
+    // carries their gears they leave it one (see wormJoint): then they're held so. The 8273's crane, slewed
+    // by hand: its worm stands up through the turntable and hangs on the chassis, its gear is on the crane.
+    // Not asked of a wheel: rolling or spinning it moves no crane against its chassis, and the question costs
+    // a search (the 8110's drive has such a worm, and its wheel's first step asked it in vain).
+    const apart = joint >= 0 && !this.wheelTurned(joint) ? worms.filter((w) => this.wormJoint(w) !== undefined) : [];
+    if (apart.length && this.jointMotion(joint, false) === null) {
+      for (const w of apart) {
+        this.drag.held.delete(w);
+        this.drag.wormJoints.add(this.wormJoint(w)!);
+      }
+      if (this.jointMotion(joint, false) !== null) worms = worms.filter((w) => !apart.includes(w));
+      else {
+        this.drag.wormJoints.clear();
+        for (const w of apart) this.drag.held.add(w);
+      }
+    }
     // A drag that can go with the slides that springs hold at rest held still (see
     // Joint.springHeld) keeps them so for its whole length, its loops closed with them held too:
     // the car stays at its height while a motor steers it or drives it. Free, the 42124's
@@ -3088,7 +3107,7 @@ export class Kinematics {
     const answers = new Map<string, boolean>();
     const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
     return () => {
-      const key = `${this.scrub}|${this.drag.springs}|${this.drag.plainOnly}|${order(this.drag.held)}|${order(this.drag.heldToFrame)}`;
+      const key = `${this.scrub}|${this.drag.springs}|${this.drag.plainOnly}|${order(this.drag.held)}|${order(this.drag.heldToFrame)}|${order(this.drag.wormJoints)}`;
       const kept = answers.get(key);
       if (kept !== undefined) return kept;
       const answer = asked();
@@ -3381,12 +3400,13 @@ export class Kinematics {
   private headingMotions(): { treads: number[]; motions: Float64Array[]; headings: number[][] } {
     const standing = this.options.lifted ? this.mech.treads.map((_, i) => i) : this.contactTreads;
     const treads = [...new Set(standing.map((i) => this.mech.treads[i].body))];
-    const [contact, held, toFrame] = [this.contactTreads, this.drag.held, this.drag.heldToFrame];
+    const [contact, held, toFrame, wormJoints] = [this.contactTreads, this.drag.held, this.drag.heldToFrame, this.drag.wormJoints];
     // What working out the free motions sets, as it was (this works them out for a car that isn't there).
     const [scrubNeeded, leastScrub, slipRows] = [this.scrubNeeded, this.leastScrub, this.slipRows];
     this.contactTreads = [];
     this.drag.held = new Set(treads);
     this.drag.heldToFrame = new Set();
+    this.drag.wormJoints = new Set();
     // And the car on its springs (see Joint.springHeld): free, each suspension arm's swing turns
     // its tyre a little about the upright too, which the steering doesn't, so nothing counted as
     // steering (the 8880 Super Car, on sliding shock absorbers), and its steering crept.
@@ -3397,7 +3417,7 @@ export class Kinematics {
       const basis = this.treeBasis();
       motions = this.freeMotionsInBasis().map((z) => this.turningIn(z, basis));
     } finally {
-      [this.contactTreads, this.drag.held, this.drag.heldToFrame] = [contact, held, toFrame];
+      [this.contactTreads, this.drag.held, this.drag.heldToFrame, this.drag.wormJoints] = [contact, held, toFrame, wormJoints];
       [this.scrubNeeded, this.leastScrub, this.slipRows] = [scrubNeeded, leastScrub, slipRows];
       this.springsHeld = false;
     }
@@ -4151,13 +4171,49 @@ export class Kinematics {
     if (this.jointMotion(joint) !== null) return false;
     const worms = this.wormsAgainst(grabbed);
     if (worms.length === 0) return false;
-    const held = this.drag.held;
+    const { held, wormJoints } = this.drag;
     this.drag.held = new Set([...held].filter((b) => !worms.includes(b)));
+    this.drag.wormJoints = new Set();
     try {
       return this.jointMotion(joint) !== null;
     } finally {
       this.drag.held = held;
+      this.drag.wormJoints = wormJoints;
     }
+  }
+
+  // The joint a worm turns on in what carries its gear, where it hangs on something else (else undefined).
+  // A worm locks its gear against what carries both. Where its shaft turns in two bodies, one above the
+  // other (up through a turntable, the 8273's), it may hang on the one that doesn't carry the gear. Only
+  // where all its worm meshes agree on the joint. Worked out once, from the joints and meshes alone.
+  private wormJoints: Map<number, number> | null = null;
+  wormJoint(worm: number): number | undefined {
+    if (!this.wormJoints) {
+      this.wormJoints = new Map();
+      const { joints, meshes, gears } = this.mech;
+      // The bodies a body turns in, or that turn on it, each with the joint.
+      const turnsIn = (b: number) => {
+        const found = new Map<number, number>();
+        joints.forEach((j, i) => {
+          if (j.kind === 'revolute' && (j.bodyA === b || j.bodyB === b)) found.set(j.bodyA === b ? j.bodyB : j.bodyA, i);
+        });
+        return found;
+      };
+      const joint = (body: number, gear: number): number => {
+        const parent = this.parentLink(body)?.parent;
+        const carriers = turnsIn(gear);
+        if (parent === undefined || parent === gear || carriers.has(parent)) return -1;
+        for (const [other, j] of turnsIn(body)) if (carriers.has(other)) return j;
+        return -1;
+      };
+      const worms = meshes.filter((m) => m.kind === 'worm').map((m) => ({ body: gears[m.gearA].body, gear: gears[m.gearB].body }));
+      for (const body of new Set(worms.map((w) => w.body))) {
+        const found = new Set(worms.filter((w) => w.body === body).map((w) => joint(body, w.gear)));
+        const [only] = found;
+        if (found.size === 1 && only >= 0) this.wormJoints.set(body, only);
+      }
+    }
+    return this.wormJoints.get(worm);
   }
 
   // The worms that a drag of `grabbed` would drive from the gear side. The worm's side is
@@ -5746,7 +5802,7 @@ export class Kinematics {
   // worked out afresh. The arrays are shared: not to be changed by the caller.
   freeMotionsKept(): number[][] {
     const d = this.drag;
-    const key = [[...this.frozen].join(), this.fixedBody, this.scrub, [...d.held].join(), [...d.heldToFrame].join(), [...d.heldJoints].join(), d.springs, this.wsActive].join('|');
+    const key = [[...this.frozen].join(), this.fixedBody, this.scrub, [...d.held].join(), [...d.heldToFrame].join(), [...d.heldJoints].join(), [...d.wormJoints].join(), d.springs, this.wsActive].join('|');
     const state = this.snapshot();
     const k = this.freeKept;
     if (k && k.drag === d && k.key === key && Kinematics.sameState(k.state, state)) {
@@ -5936,7 +5992,7 @@ export class Kinematics {
       this.nullDrag = d;
       this.nullKept = [];
     }
-    return [list(this.frozen), this.fixedBody, list(this.stillFrames), list(this.stepHeld), this.springsHeld, d.springs, list(d.outOfReach), d.together.join(','), list(d.heldJoints), list(this.airHeld.keys()), list(this.endHeld), list(this.pushHeld), this.contactTreads.join(','), this.bodyCount].join('|');
+    return [list(this.frozen), this.fixedBody, list(this.stillFrames), list(this.stepHeld), this.springsHeld, d.springs, list(d.outOfReach), d.together.join(','), list(d.heldJoints), list(d.wormJoints), list(this.airHeld.keys()), list(this.endHeld), list(this.pushHeld), this.contactTreads.join(','), this.bodyCount].join('|');
   }
   private nullDrag: Drag | null = null;
 
@@ -7511,7 +7567,7 @@ export class Kinematics {
   private keptSetKey(joint: number): string {
     const d = this.drag;
     const list = (s: Iterable<number>) => [...s].sort((a, b) => a - b).join(',');
-    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, this.scrub, JSON.stringify(this.options)].join('|');
+    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), list(d.wormJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, this.scrub, JSON.stringify(this.options)].join('|');
   }
 
   // A confirmed set just made: kept for the next drag of its joint.
@@ -7627,7 +7683,7 @@ export class Kinematics {
       endReached: this.endReached,
       moving: this.moving,
       scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as const,
-      drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
+      drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), wormJoints: new Set(d.wormJoints), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
       piece: this.piece ? { most: this.piece.most, turnHeld: new Set(this.piece.turnHeld) } : null,
     };
   }
@@ -7639,13 +7695,13 @@ export class Kinematics {
     // in on a contact within its first step.
     this.moving = s.moving;
     [this.scrubNeeded, this.leastScrub, this.slipRows] = s.scrub;
-    Object.assign(this.drag, { ...s.drag, held: new Set(s.drag.held), heldToFrame: new Set(s.drag.heldToFrame) });
+    Object.assign(this.drag, { ...s.drag, held: new Set(s.drag.held), heldToFrame: new Set(s.drag.heldToFrame), wormJoints: new Set(s.drag.wormJoints) });
     if (this.piece && s.piece) this.piece = { most: s.piece.most, turnHeld: new Set(s.piece.turnHeld) };
   }
 
-  private sameHolds(d: { held: Set<number>; heldToFrame: Set<number> }): boolean {
+  private sameHolds(d: { held: Set<number>; heldToFrame: Set<number>; wormJoints: Set<number> }): boolean {
     const same = (a: Set<number>, b: Set<number>) => a.size === b.size && [...a].every((x) => b.has(x));
-    return same(d.held, this.drag.held) && same(d.heldToFrame, this.drag.heldToFrame);
+    return same(d.held, this.drag.held) && same(d.heldToFrame, this.drag.heldToFrame) && same(d.wormJoints, this.drag.wormJoints);
   }
 
   // Each body's columns from its root down: a root's six and the column of every joint on the way.
@@ -8865,7 +8921,7 @@ export class Kinematics {
   turnExactly(joints: number[]): boolean[] {
     const inFull = () => joints.map((j) => this.jointMotion(j, false) !== null);
     const d = this.drag;
-    if (!joints.length || d.turning || d.held.size || d.heldToFrame.size || d.heldJoints.size || d.choosingHolds || this.contactTreads.length || this.turnWay !== 0 || this.spinHeld >= 0) return inFull();
+    if (!joints.length || d.turning || d.held.size || d.heldToFrame.size || d.heldJoints.size || d.wormJoints.size || d.choosingHolds || this.contactTreads.length || this.turnWay !== 0 || this.spinHeld >= 0) return inFull();
     try {
       return this.nearOrigin(() => {
         const basis = this.treeBasis();
@@ -9269,7 +9325,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, this.rankCut ?? d.cut, JSON.stringify(this.options)].join('|'),
+      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), list(d.wormJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, this.rankCut ?? d.cut, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
       searched: this.wsActive && this.ws ? this.ws.search : null,
