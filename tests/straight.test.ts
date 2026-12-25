@@ -1,5 +1,7 @@
+import { existsSync, readdirSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, type Wheel } from '../scripts/drags/straight.ts';
+import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Wheel } from '../scripts/drags/straight.ts';
+import { loadModel } from '../scripts/load-model.ts';
 
 // Four wheels round (x, z), the model turned by `heading`, its front wheels steered by `steer` on top; the
 // right wheels' axles point the other way.
@@ -67,4 +69,27 @@ test('what slides or goes too far fails, what is near what was asked does not', 
   // The two that came nearest on preview: the 42116 the furthest, the 8270 the most sideways.
   expect(crooked({ asked: 723, went: 812.4, sideways: 0 })).toEqual([]);
   expect(crooked({ asked: 653.1, went: 348, sideways: 46.6 })).toEqual([]);
+});
+
+// The 8835's front axle drives its forks and turns inside its two wheels (p231, p232), which stand still. The
+// test took their joints' turn for the wheels', and called the forks' row a drive (gate 760).
+const forklift = existsSync('omr') && existsSync('ldraw/parts') ? readdirSync('omr').find((f) => f.startsWith('8835-1 ')) : undefined;
+test.skipIf(!forklift)('a wheel stands still where its axle turns inside it', async () => {
+  const { mech, kin } = await loadModel('omr/' + forklift, true);
+  const wheels = [14, 18, 231, 232].map((part) => mech.bodyOf[part]);
+  const places = () => wheels.map((b) => kin.poses[kin.standingBody(b)].clone().invert().multiply(kin.poses[b]).toArray());
+  const turn = (part: number, by: number) => {
+    const body = mech.bodyOf[part];
+    const { joint } = kin.parentLink(body)!;
+    const before = places();
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    kin.turnJoint(joint, by, () => true);
+    kin.letGoAfterDrag();
+    return places().map((now, k) => wheelTurned(before[k], now));
+  };
+  const axle = kin.parentLink(wheels[2])!.joint;
+  const forks = turn(212, 9); // the crank that raises the forks
+  expect(Math.abs(kin.jointAngles[axle])).toBeGreaterThan(0.2);
+  expect(Math.max(...forks)).toBeLessThan(0.001);
+  expect(turn(231, 0.5)[2]).toBeCloseTo(0.5, 2); // the wheel itself, rolled
 });

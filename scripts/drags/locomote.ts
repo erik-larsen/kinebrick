@@ -44,7 +44,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
-import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, type Straight, type Wheel } from './straight.ts';
+import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
 import { MESSAGE } from '../../src/mechanisms-panel.ts';
 import { functionName } from '../../src/panel-rows.ts';
@@ -77,8 +77,10 @@ const ROW_ROLLED = 1;
 const ROW_SLIP = 0.25;
 // The most (d) waits for a row to show any motion (its first steps and pin search included), and
 // then how long a ground wheel has to start turning for the row to count as one that turns it, and
-// by how much.
+// by how much. A row with first steps (the 42082 raises its legs before it rolls) is given up to
+// ROW_STEPS_MS for them: they move parts, and the motor starts only after them.
 const ROW_START_MS = 30_000;
+const ROW_STEPS_MS = 120_000;
 const ROW_DRIVES_MS = 2500;
 const ROW_DRIVES_RAD = 0.2;
 const FRAME_MS = 1000 / 60;
@@ -123,6 +125,11 @@ function rowKinds(set: string): Map<string, boolean> {
     out.set(name, (out.get(name) ?? false) || held);
   }
   return out;
+}
+// The names of the card's rows that have first steps.
+function rowsWithSteps(set: string): Set<string> {
+  const fns = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions;
+  return new Set(fns.filter((fn: { mechanisms?: string[]; first?: unknown[] }) => fn.mechanisms && fn.first?.length).map((fn: Parameters<typeof functionName>[0]) => functionName(fn, kinds)));
 }
 // The record before (the same folder), for the rows that drove then: only those, and rows it hasn't,
 // are played again (the ruling's time: KB_LOCOMOTE_ALLROWS=1 plays every row).
@@ -210,7 +217,7 @@ const INFO_FOR = (stand: string) => `((standOf) => {
 const INFO = INFO_FOR('null');
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[] };
-type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
+type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; wheels: number[][]; bodyOf: number[]; names: string[]; frame: number[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 // The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
 let measuredPart = 0;
@@ -238,7 +245,10 @@ const snap = (page: Page, wheels: number[]) =>
       return p ? [p.x, p.y, p.z] : q;
     });
     const angles = ${JSON.stringify(wheels)}.map((p) => { const link = k.kin.parentLink(k.mech.bodyOf[p]); return link ? k.kin.jointAngles[link.joint] : null; });
-    return { at, axisAt, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
+    // Each ground wheel as the body that stands on it sees it. Its joint's angle doesn't say that it turns:
+    // the 8835's front axle, which drives the forks, turns inside its two wheels, and they stand still.
+    const wheels = ${JSON.stringify(wheels)}.map((p) => { const b = mech.bodyOf[p]; return kin.poses[kin.standingBody(b)].clone().invert().multiply(kin.poses[b]).toArray(); });
+    return { at, axisAt, angles, wheels, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
   })()`) as Promise<Snap>;
 
 // Each ground tread as the solver has it now, by a part of its body (found again after the parts are
@@ -665,6 +675,7 @@ async function rows(page: Page, info: Info, set: string) {
   const names: string[] = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((b) => (b as HTMLElement).title.replace(/^(Play|Pause): /, '')), buttons);
   const out: Record<string, unknown>[] = [];
   const heldTo = rowKinds(set);
+  const stepped = rowsWithSteps(set);
   const last = new Map<string, Record<string, unknown>>(((recordBefore(set)?.rows ?? []) as Record<string, unknown>[]).map((r) => [r.name as string, r]));
   for (const [i, name] of names.entries()) {
     // Played again only where it turned a ground wheel last time, or is new.
@@ -690,8 +701,9 @@ async function rows(page: Page, info: Info, set: string) {
     let lifted = false;
     let now = before;
     let message = '';
-    const spun = (s: Snap) => Math.max(0, ...s.angles.map((a, k) => (a === null || before.angles[k] === null ? 0 : Math.abs(a - before.angles[k]!))));
-    while (Date.now() - t0 < ROW_START_MS + ROW_DRIVES_MS) {
+    const spun = (s: Snap) => Math.max(0, ...s.wheels.map((w, k) => wheelTurned(before.wheels[k], w)));
+    const startMost = stepped.has(name) ? ROW_STEPS_MS : ROW_START_MS;
+    while (Date.now() - t0 < startMost + ROW_DRIVES_MS) {
       await page.waitForTimeout(POLL_MS);
       if (await page.evaluate('window.kinebrick.kin.options.lifted')) {
         lifted = true;
@@ -705,13 +717,13 @@ async function rows(page: Page, info: Info, set: string) {
       if (message) break;
       // The parts may be read afresh (a first step's shift): counted from the wheels found again.
       now = await snap(page, info.wheels.map((w) => w.part));
-      if (!started && now.at.some((p, k) => dist(p, before.at[k] ?? p) > 0.5)) started = Date.now();
+      if (!started && (stepped.has(name) ? await page.evaluate('window.kinebrick.interaction.motorRunning()') : now.at.some((p, k) => dist(p, before.at[k] ?? p) > 0.5))) started = Date.now();
       if (spun(now) >= ROW_DRIVES_RAD) {
         drives = Date.now();
         break;
       }
       if (started && Date.now() - started > ROW_DRIVES_MS) break;
-      if (!started && Date.now() - t0 > ROW_START_MS) break;
+      if (!started && Date.now() - t0 > startMost) break;
     }
     if (lifted) {
       out.push({ name, lifted: true });

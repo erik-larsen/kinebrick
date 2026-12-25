@@ -11,6 +11,9 @@
 //   - tracks turning on the spot slide out at the front and in at the back, which cancel out: about nothing;
 //   - what turns on top of the undercarriage, on a turntable, isn't looked at: only the wheels are;
 //   - a model that slides over the ground slides at every wheel, the same way: all of it.
+
+import { Matrix4, Quaternion } from 'three';
+
 export type Wheel = { center: number[]; axle: number[] };
 
 const dot = (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -97,4 +100,11 @@ export function crooked(s: Straight): string[] {
   if (s.sideways > SIDEWAYS_MOST * s.asked) why.push(`slid ${s.sideways} LDU sideways, pushed ${s.asked}`);
   if (s.went > FURTHER_MOST * s.asked) why.push(`went ${s.went} LDU, pushed ${s.asked}`);
   return why;
+}
+
+// How far a wheel turned between two of its places (matrices as 16 numbers), in radians, half a turn at most:
+// seen from the body it stands under, so not by its joint, whose axle may turn while the wheel stands still.
+export function wheelTurned(before: number[], now: number[]): number {
+  const turn = (e: number[]) => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(e));
+  return turn(before).angleTo(turn(now));
 }
