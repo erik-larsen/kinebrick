@@ -3,7 +3,7 @@ import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { slideFirst } from '../src/first-steps.ts';
-import { pointDirections, pushStep } from '../src/push.ts';
+import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { slidePart } from '../src/slide.ts';
 
 // The two pins that hold down the 42095 Stunt Racer's top, pulled forward 40 LDU each (its function 4). The
@@ -39,7 +39,7 @@ describe.skipIf(!existsSync(racer) || !existsSync('ldraw/parts/32054.dat'))('a p
       blockedBy: () => kin.atLimit(),
       onDragEnded: () => {},
     };
-    return { readAfresh, slid, place, inBlock, state: () => ({ kin, mech, place }), viewer: { get mech() { return mech; }, get kin() { return kin; }, matrices, pushStep, pointDirections, setup } };
+    return { readAfresh, slid, place, inBlock, state: () => ({ kin, mech, place }), viewer: { get mech() { return mech; }, get kin() { return kin; }, matrices, pushStep, pointDirections, pushDirections, setup } };
   };
 
   it('comes as far out of it as the check pulls it', async () => {
