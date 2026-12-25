@@ -1510,6 +1510,9 @@ async function start() {
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
+    // Drawn where everything now is, which is what the parts' places are taken from below: a first step that
+    // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
+    showPoses();
     const [was, turns, places] = [mech, kin.jointAngles.map((a, j) => a + (before[j] ?? 0)), kin.poses.map((pose) => kin.poses[0].clone().invert().multiply(pose))];
     // The point the camera follows (see followedNow), where it is before the reading: a body the
     // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
@@ -1574,6 +1577,10 @@ async function start() {
   // `posedAs`: see readAsBuilt.
   function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
     kin.poseAsRead(was, poses, jointAngles, posedAs);
+    // The air holds each cylinder where it now stands. read() set the air with the parts as built, so with the
+    // 8464's boom raised it held the boom's cylinders at their length as built, and no turn went anywhere.
+    airPlay?.again();
+    airPlay?.set(kin);
   }
 
   // Works the mechanism out afresh from the parts as they were built (as it was last worked

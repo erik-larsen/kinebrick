@@ -153,6 +153,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const sets = (row: PanelRow, part: number) => (row.first ?? []).some((f) => f.control === part);
   // Nor a row's own control that a step turned: its motor turned it on, and it stays (see toPutBack).
   const own = (f: { control: number; slide?: boolean }) => !f.slide && f.control === rows[from].control;
+  // One that a step slid goes back along its slide, and keeps the turn that its motor gave it: its turn is
+  // asked to stay, and its place to be back (the 8837's knob, pulled up 16 LDU and then turned).
+  const slidOwn = (rows[from].first ?? []).some((f) => f.slide && f.control === rows[from].control);
   const selectors = [...new Set((rows[from].first ?? []).filter((f) => !own(f)).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
   // Not an air row's: its valve stays where it was left, and the air goes on working its cylinder
   // while the next row pumps (the 8851's stick after its valve's row, 19 December 2026).
@@ -211,7 +214,8 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   let toPart = toIsMotor ? -1 : rows[to].control;
   let toFrom = toAt;
   for (;;) {
-    fromMoved = Math.max(fromMoved, moved(fromAt, await poseOf(page, rows[from].control)));
+    const fromNow = await poseOf(page, rows[from].control);
+    fromMoved = Math.max(fromMoved, moved(fromAt, slidOwn ? [...fromNow.slice(0, 12), ...fromAt.slice(12)] : fromNow));
     for (const [k, [p, against]] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p, against)));
     if (toPart < 0) {
       const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
@@ -234,6 +238,12 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // read 132 off while it stood in neutral, 19 December 2026).
   const notBack: string[] = [];
   for (const p of selectors) {
+    if (slidOwn && p === rows[from].control) {
+      const was = setAt.get(p)!;
+      const by = moved(was, [...was.slice(0, 12), ...(await poseOf(page, p)).slice(12)]);
+      if (by >= MOVED) notBack.push(`p${p}'s place by ${by.toFixed(1)}`);
+      continue;
+    }
     const off = (await page.evaluate(`Math.abs(window.kinebrick.firstSteps.stepOffset(window.kinebrick, ${p}))`)) as number;
     if (off > BACK) notBack.push(`p${p} off ${off.toFixed(2)}`);
     // And where it is, for a turned one: the viewer counts its joint from 0 again where the step brought
