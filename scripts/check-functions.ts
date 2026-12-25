@@ -2687,7 +2687,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       let best = bestOf(each);
       // Parts the control moves too slowly to see over the usual reach are too-little, not
       // part-fixed, not-driven or control-jammed (see slowPartsRule).
-      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven' || (e?.cause === 'control-jammed' && Math.abs(best.turned) >= REACH - 1e-9)) && best.slow ? { ...e, cause: 'too-little' } : e);
+      // A control on play is measured a hair short of its reach (the 42082's boom motor, 1e-7 radian): it went it.
+      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven' || (e?.cause === 'control-jammed' && Math.abs(best.turned) >= REACH - 1e-6)) && best.slow ? { ...e, cause: 'too-little' } : e);
       let explained = best.works ? null : slowly(explain(best.still, best.moved, best.turned));
       // Parts geared so far down that the usual reach moves them too little: worked again, up
       // to LONG_REACH each way, a limit met on the way ending the turn as usual. Not a slide's
@@ -2927,7 +2928,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         const partsOf = (body: number | undefined) => mech.bodyOf.flatMap((bb: number, pp: number) => (bb === body ? [name(pp)] : [])).slice(0, 6);
         console.error(`ws-shadow function ${i + 1}: ${JSON.stringify({ calls: st.shadow.length, drags: byDrag.size, ldu: most.ldu, rad: mostRad, at: most.at, growingAtEnd: growing, turnedApart: apart.length, firstApart: apart[0] ?? null, parts: partsOf(most.body), radParts: partsOf(st.shadow.reduce((m, s) => (s.rad > m.rad ? s : m), st.shadow[0]).radBody) })}`);
       }
-      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, hanging: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, audit: 0 }, compared: [], shadow: [] });
+      Object.assign(st, { small: 0, made: 0, kept: 0, lone: 0, hanging: 0, loneLeft: 0, excluded: 0, fallback: { short: 0, ring: 0, played: 0, holds: 0, scrub: 0, audit: 0 }, compared: [], shadow: [] });
     }
     return { ...found, seconds };
   });

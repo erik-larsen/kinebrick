@@ -175,3 +175,41 @@ describe("the working set's wide search", () => {
     expect(apart).toBeLessThan(1e-9);
   }, 300_000);
 });
+
+// A set kept from one drag for the next of the same control (see keptSets), made at one step size, place or
+// way and used at another. The 42066's landing gear, folded, first lifts its tyres off the ground by more of
+// what they travel than counts as standing, so the plane rolls on it, 0.30 LDU at steps of 2 degrees, and from
+// 0.09 radian by less, and the plane stands. The set made from there on, kept for the next drag, held no column of the plane's:
+// turned again from the same place, the plane stood still (0.31 LDU off at 2 degrees, 1.44 at 45), and
+// turned the other way, 4.83 LDU off.
+describe('a kept working set', () => {
+  const race = 'omr/42066-1 Air Race Jet.mpd';
+  it.skipIf(!existsSync(race))("made by one turn of the 42066's landing gear, takes another as with none kept", async () => {
+    const loaded = await loadModel(race, true);
+    const { mech, parts } = loaded;
+    const turned = (keptSets: boolean, turns: [number, number][]) => {
+      const kin = new Kinematics(mech, { keptSets });
+      kin.scrub = loaded.kin.scrub;
+      const body = mech.bodyOf[1116];
+      const joint = kin.parentLink(body)!.joint;
+      const start = kin.snapshot();
+      return turns.map(([by, degrees]) => {
+        kin.restore(start);
+        const step = (degrees * Math.PI) / 180;
+        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+        for (let went = 0; went < Math.abs(by) - 1e-9; went += step) {
+          const next = Math.sign(by) * Math.min(step, Math.abs(by) - went);
+          expect(kin.turnJoint(joint, next, undefined, step + 1e-9)).toBeCloseTo(next, 9);
+        }
+        kin.letGoAfterDrag();
+        return parts.map((p, i) => new Vector3().setFromMatrixPosition(p.matrix).applyMatrix4(kin.poses[mech.bodyOf[i]]));
+      });
+    };
+    const turns: [number, number][] = [[1.5, 2], [1.5, 2], [1.5, 45], [1.5, 2], [-1.5, 2], [1.5, 2]];
+    const taken = Kinematics.wsShared.kept;
+    const kept = turned(true, turns);
+    expect(Kinematics.wsShared.kept - taken).toBeGreaterThan(3);
+    const none = turned(false, turns);
+    turns.forEach((_, k) => expect(Math.max(...kept[k].map((at, i) => at.distanceTo(none[k][i])))).toBeLessThan(1e-3));
+  }, 300_000);
+});
