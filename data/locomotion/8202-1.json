@@ -1,13 +1,14 @@
 {
   "set": "8202-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:59:56.066Z",
-  "load": 10.1,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:42:44.051Z",
+  "load": 8.7,
   "model": "8202-1 Bungee Chopper",
   "opened": "file",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
+      63,
       66
     ],
     "radius": 38,
@@ -20,79 +21,77 @@
     "way": 1,
     "strokeLdu": 477.5,
     "caughtUp": true,
-    "travel": 75.8,
+    "travel": 32.9,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p14 3713.dat / p45 32013.dat ×46"
+      "p29 32009.dat / p49 32013.dat ×115"
     ],
     "back": {
       "part": 5,
       "way": -1,
       "strokeLdu": 477.5,
       "caughtUp": true,
-      "travel": 2.4,
+      "travel": 59.9,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "ground p58 ×232"
+        "p14 3713.dat / p45 32013.dat ×109"
       ]
     }
   },
   "wheel": {
-    "part": 66,
-    "wheelTurned": 0,
+    "part": 62,
+    "wheelTurned": 32.7,
     "caughtUp": true,
-    "travel": 33.3,
+    "travel": 1244.5,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p29 32009.dat / p49 32013.dat ×15"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
-    "part": 66,
+    "part": 62,
     "started": true,
-    "seconds": 120.3,
-    "verdict": "not judged",
-    "tread": 66,
-    "rolled": 51.3,
+    "seconds": 4.5,
+    "verdict": "passes",
+    "tread": 63,
+    "rolled": 251.6,
     "turn": 238.8,
-    "travel": 51.3,
-    "least": 38.4,
+    "travel": 251.6,
+    "least": 188.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 51.3 of a turn, 238.8 LDU, in 120.3 s",
-    "passes": false,
-    "stops": [
-      "p14 3713.dat / p45 32013.dat ×3222",
-      "p29 32009.dat / p49 32013.dat ×382"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
+      "name": "Stored-energy launcher: bungee",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
       "name": "Free wheels",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     }
   ],
-  "seconds": 136.5,
+  "seconds": 21.7,
   "passes": false,
   "fails": [
-    "push",
-    "wheel",
-    "motor"
+    "push"
   ]
 }

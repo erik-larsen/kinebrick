@@ -3,7 +3,8 @@
 // do in the viewer is below Erik's bar of 10 frames a second (decision 730; see noProof below),
 // and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
 // decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
-// locomotion gate, Erik's word of 2026-12-12).
+// locomotion gate, Erik's word of 2026-12-12), and each function of it that a control works was shown
+// in the viewer and has a frame figure (see notProven).
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
@@ -33,7 +34,7 @@ export const SPRINGS_COUNT_TOWARDS_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
-type SetRecord = { set: string; curated: { model: string; functions: { model?: string; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
 // The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
@@ -67,6 +68,23 @@ export const framesOf = (...all: (Frames | undefined)[]): [number, number, numbe
   return f ? [f.worst, f.median, f.pressMs, noProof(f)] : null;
 };
 
+// The functions that count and work in the check, but that the viewer's records don't prove (the orchestrator,
+// 24 December 2026), one line for each: `never shown` where the sweep has no "shown" of it (a function
+// that began to work after the last sweep: the 956's gear lever), `no frame figure` where it was shown
+// but neither the sweep nor a card's row that plays measured its frames, so nothing says that it meets
+// Erik's bar. A function with no control (parts that stay rigid) has nothing to turn, and is not asked.
+export function notProven(record: SetRecord, sweep: Swept | null, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): string[] {
+  const out: string[] = [];
+  record.curated.functions.forEach((f, i) => {
+    if (record.generated?.functions?.[i]?.result !== 'works' || f.control === undefined || (f.springBack && !springsCount)) return;
+    const swept = sweep?.functions.find((x) => x.function === i + 1);
+    const played = panel?.functions.find((x) => x.function === i + 1 && x.verdict?.startsWith('plays'));
+    if (swept?.verdict !== 'shown') out.push(`never shown: function ${i + 1}`);
+    else if (!swept.fps && !played?.fps) out.push(`no frame figure: function ${i + 1}`);
+  });
+  return out;
+}
+
 // The colour bucket of a set by its functions' verdicts (see Status.bucket): `held` where something else
 // keeps it from green. Green asks only the functions that count (see SPRINGS_COUNT_TOWARDS_GREEN), and at
 // least one of them; every other bucket goes by the share of all checked functions that work. The status
@@ -98,6 +116,8 @@ export type Status = {
   // Why it fails the locomotion gate (see locomotionFaults); null where it passes, doesn't apply or
   // was not asked.
   locomotion: string[] | null;
+  // Its functions that work in the check and are not proved in the viewer (see notProven).
+  notProven: string[];
 };
 
 // A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
@@ -131,9 +151,11 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const menuWhy = menu === undefined ? null : menuFaults(menu);
   // Nor one that stands on tyres or tracks and fails the locomotion gate, or was not tested by it.
   const locomotionWhy = locomotion === undefined ? null : locomotionFaults(locomotion, !!sweep?.roll);
-  const heldBack = !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null;
+  // Nor one with a function that was never shown in the viewer, or that has no frame figure.
+  const unproved = notProven(record, sweep, panel, springsCount);
+  const heldBack = unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, notProven: unproved };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
@@ -156,7 +178,11 @@ export function workingSets(): string[] {
   const out = new Set<string>();
   for (const file of readdirSync(join('data', 'sets')).filter((f) => /^\d.*\.json$/.test(f))) {
     const record: SetRecord = read(join('data', 'sets', file));
-    if (!(record.generated?.functions ?? []).length || statusOfSet(record.set).bucket !== 4) continue;
+    if (!(record.generated?.functions ?? []).length) continue;
+    const status = statusOfSet(record.set);
+    // Said for the one who writes the list: the sets that all but this would make green.
+    if (status.notProven.length && bucketOf(record.generated!.functions!, record.curated.functions, false) === 4) console.log(`${record.set} held back: ${status.notProven.join('; ')}`);
+    if (status.bucket !== 4) continue;
     for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model && packed.has(modelName(model))) out.add(modelName(model));
   }
   return [...out].sort();
