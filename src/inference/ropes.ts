@@ -165,10 +165,31 @@ export function drumAt(end: Vector3, next: Vector3, rope: Rope, parts: PlacedPar
   return found.length === 1 ? found[0] : null;
 }
 
+// How much farther from the drum's axle than the farthest point wound on it before, in LDU, a rope's
+// next point may lie and still be wound on it. Of the sets' ropes drawn with points on their drums, a
+// wound point lies at most 7.7 farther (the 42108's knot; a layer of rope adds 3 or less), and the
+// first point off the drum 12.6 or more (the 42094's).
+const WOUND_ON = 10;
+
+// How far points go round a circle's axis, one after the other, in radians, whichever way each step
+// goes (a rope may be drawn to and fro across its drum, half a turn a step).
+export function wayRound(points: PathPoint[], circle: PathPoint): number {
+  const out = points.map((p) => {
+    const off = new Vector3().subVectors(p.center, circle.center);
+    return off.addScaledVector(circle.axis, -off.dot(circle.axis));
+  });
+  let sum = 0;
+  for (let k = 1; k < out.length; k++) sum += out[k - 1].angleTo(out[k]);
+  return sum;
+}
+
 // How many of a rope's points, from its drum on, are its turns round the drum, and the circle it
 // leaves the drum by.
-// The wound points: the plain points from the end on, each no farther from the drum's axle
-// than twice the farthest before it, or twice the drum's own rim, up to the rope's first circle. The 42042's twenty
+// The wound points: the plain points from the end on, each no more than WOUND_ON farther from the
+// drum's axle than the farthest before it, up to the rope's first circle. The first after the very end
+// may lie twice as far out as the end, or twice the drum's rim: a knot can lie on the axle, which says
+// nothing of how far out the turns are. (Twice as far for every point would take the 8285's first two
+// points on their way, 32 and 54 LDU out, for turns: its last turn is 17 out.) The 42042's twenty
 // turns all lie 15 LDU out, and its first pulley's circle comes next. The 42108 Mobile
 // Crane's rope is tied on its drum with a knot that reaches 24 LDU out, then wound in four
 // layers, 10.5, 13.5, 16.5 and 19.5 LDU out (170 points); the point after them, on its way
@@ -184,8 +205,10 @@ export function leavesDrum(points: PathPoint[], { circle, rim }: Drum): { turns:
     return o.addScaledVector(axis, -o.dot(axis)).length();
   };
   let turns = 1;
-  let farthest = Math.max(off(points[0]), rim);
-  while (turns < points.length - 1 && !points[turns].circle && off(points[turns]) <= 2 * farthest) farthest = Math.max(farthest, off(points[turns++]));
+  let farthest = off(points[0]);
+  // How far out the next point may lie and still be wound on the drum.
+  const reach = () => (turns === 1 ? 2 * Math.max(farthest, rim) : farthest + WOUND_ON);
+  while (turns < points.length - 1 && !points[turns].circle && off(points[turns]) <= reach()) farthest = Math.max(farthest, off(points[turns++]));
   const leave = points[turns - 1].center;
   const center = circle.center.clone().addScaledVector(axis, leave.clone().sub(circle.center).dot(axis));
   const radial = leave.clone().sub(center);
@@ -236,6 +259,16 @@ export function guidesOf(rope: Rope, cyls: WorldCylinder[], skip: (part: number)
 export function hangsFrom(fixed: Vector3, hook: Vector3): boolean {
   const v = new Vector3().subVectors(hook, fixed);
   return v.length() > 0 && v.y / v.length() >= Math.cos(Math.PI / 6);
+}
+
+// Where a rope that goes round a circle leaves it for the point `to`, by the way it goes round (as
+// its turn has it); null for a plain point, or if `to` lies inside the circle.
+export function leavesCircle({ circle, center, axis, radius, turn }: PathPoint, to: Vector3): Vector3 | null {
+  const d = new Vector3().subVectors(to, center);
+  d.addScaledVector(axis, -d.dot(axis));
+  if (!circle || !(radius > 0) || d.length() <= radius) return null;
+  const between = Math.acos(radius / d.length());
+  return center.clone().add(d.normalize().applyAxisAngle(axis, -turn * between).multiplyScalar(radius));
 }
 
 // The smallest round a rope goes round as a pulley, in LDU: a pin or an axle is 6 at most.

@@ -170,18 +170,37 @@ export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false)
   return (travel) => relative.map((rel, i) => path.frameAt(along[i] + travel).multiply(rel));
 }
 
+// How far past a pulley's edge a string may stand as built, in radians of the way round it, and count as
+// just off the pulley, not as gone round it almost whole. It decides only how the string is drawn, with
+// a loop round the pulley or none: its length is compared with what it was as built.
+const JUST_OFF = 0.5;
+
 // A circle a string goes round (or, with radius 0, a point it's tied to), where it is now.
 export interface StringCircle {
   center: Vector3;
   radius: number;
   turn: number; // which way the string goes round, about `axis` (see PathPoint)
+  near?: number; // how far round it the string goes as built, in radians: a later layout's is taken within half a turn of it
+  inside?: boolean; // before the hole the string leaves its drum's own body by: not laid out (see stringNow)
 }
 
 // A string's shape (see Mechanism.strings): from where it leaves the first circle (the drum it
 // winds on), round each circle after in turn, and straight between them, to the last (where
 // it's tied, radius 0). All in one plane, the one `axis` (the circles' shared axis) is square
 // to. Its free length, from the drum, and the length up to where it meets each circle.
-export function stringLayout(circles: StringCircle[], axis: Vector3): { points: Vector3[]; length: number; upTo: number[] } {
+// Circles marked `inside` are left out: the layout begins at the first after them, and they are at 0.
+// `sweeps`: how far it goes round each circle, in radians (0 at its ends). A string that comes off a pulley
+// goes a hair below 0 round it, not almost a whole turn: the 8074's touches one over 0.04 radian only,
+// and as its crane's arm swung, that fell to 0 and then read as 6.28, 46 LDU of string more. So each is
+// taken within half a turn of what it was as built (see StringCircle.near). Its limit: a string off its
+// pulley still turns it and is drawn a little crooked, which is fine for a few tenths of a radian.
+export function stringLayout(circles: StringCircle[], axis: Vector3): { points: Vector3[]; length: number; upTo: number[]; sweeps: number[] } {
+  const from = circles.findIndex((c) => !c.inside);
+  if (from > 0) {
+    const rest = stringLayout(circles.slice(from), axis);
+    const none = circles.slice(0, from).map(() => 0);
+    return { ...rest, upTo: [...none, ...rest.upTo], sweeps: [...none, ...rest.sweeps] };
+  }
   const z = axis.clone().normalize();
   const origin = circles[0].center;
   let u = new Vector3(1, 0, 0).cross(z);
@@ -209,6 +228,7 @@ export function stringLayout(circles: StringCircle[], axis: Vector3): { points: 
   });
   const points: Vector3[] = [lift(runs[0].from)];
   const upTo = [0];
+  const sweeps = [0];
   let length = 0;
   runs.forEach((run, i) => {
     length += run.to.distanceTo(run.from);
@@ -223,12 +243,17 @@ export function stringLayout(circles: StringCircle[], axis: Vector3): { points: 
     let sweep = circle.turn * (end - start);
     while (sweep < 0) sweep += 2 * Math.PI;
     while (sweep >= 2 * Math.PI) sweep -= 2 * Math.PI;
+    const { near } = circles[i + 1];
+    if (near !== undefined) sweep = near + Math.atan2(Math.sin(sweep - near), Math.cos(sweep - near));
+    else if (sweep > 2 * Math.PI - JUST_OFF) sweep -= 2 * Math.PI;
+    sweeps.push(sweep);
     length += sweep * circle.r;
-    const steps = Math.max(1, Math.ceil(sweep / 0.2));
+    const steps = Math.max(1, Math.ceil(Math.abs(sweep) / 0.2));
     for (let s = 1; s <= steps; s++) {
       const angle = start + (circle.turn * sweep * s) / steps;
       points.push(lift(circle.c.clone().add(new Vector2(Math.cos(angle), Math.sin(angle)).multiplyScalar(circle.r))));
     }
   });
-  return { points, length, upTo };
+  sweeps.push(0);
+  return { points, length, upTo, sweeps };
 }

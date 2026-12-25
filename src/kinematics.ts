@@ -1000,8 +1000,13 @@ export class Kinematics {
   // A string where it is now: the circles it goes round (its drum, or where it's tied at its
   // start; its pulleys; where it's tied at its end), each with the body carrying its middle,
   // and its layout (see stringLayout). `moved` gives the bodies' poses to use instead (to see
-  // how the layout changes as a body moves).
-  stringNow(s: StringLine, poseOf = (body: number) => this.poses[body]): { circles: StringCircle[]; bodies: number[]; axis: Vector3; layout: ReturnType<typeof stringLayout> } {
+  // how the layout changes as a body moves). `axis`: what its plane is square to, and `plane` the body
+  // that carries it.
+  // A string is laid out in one plane, square to its drum's axle. One that leaves what its drum turns in
+  // through a hole there (the 8074's, up through its turntable, its drum in the tower below) is laid out
+  // from that hole on, in the plane of the first pulley after it: the stretch before never changes its
+  // length, and as the crane slews, the drum's plane turns against the crane's.
+  stringNow(s: StringLine, poseOf = (body: number) => this.poses[body]): { circles: StringCircle[]; bodies: number[]; axis: Vector3; plane: number; layout: ReturnType<typeof stringLayout> } {
     const circles: StringCircle[] = [];
     const bodies: number[] = [];
     const point = (index: number) => s.path.points[index];
@@ -1020,9 +1025,30 @@ export class Kinematics {
     }
     circles.push({ center: s.end.at.clone().applyMatrix4(poseOf(s.end.body)), radius: 0, turn: 1 });
     bodies.push(s.end.body);
-    const first = s.drum ?? s.pulleys[0];
+    const through = this.lastHole(s);
+    for (let i = 0; i < through; i++) circles[i].inside = true;
+    const next = through ? s.pulleys.slice(through).find((w) => point(w.point).radius > 0) : undefined;
+    const first = next ?? s.drum ?? s.pulleys[0];
     const axis = point(first.point).axis.clone().transformDirection(poseOf(first.mount));
-    return { circles, bodies, axis, layout: stringLayout(circles, axis) };
+    const built = this.builtSweeps.get(s);
+    if (built) circles.forEach((c, i) => (c.near = built[i]));
+    const layout = stringLayout(circles, axis);
+    if (!built) this.builtSweeps.set(s, layout.sweeps);
+    return { circles, bodies, axis, plane: first.mount, layout };
+  }
+
+  // How far each string goes round each of its circles as built: from its first layout, and never changed.
+  private builtSweeps = new Map<StringLine, number[]>();
+
+  // The last hole a string goes through in what its drum turns in before it leaves that body, counted
+  // among its circles (the drum is 0); 0 if there is none, or if no pulley or hole comes after it.
+  private lastHole(s: StringLine): number {
+    if (!s.drum) return 0;
+    let last = 0;
+    for (let i = 0; i < s.pulleys.length - 1 && s.pulleys[i].mount === s.drum.mount; i++) {
+      if (s.pulleys[i].joint < 0 && s.path.points[s.pulleys[i].point].radius === 0) last = i + 1;
+    }
+    return last;
   }
 
   // How much string its drum has paid out since the start, in LDU (0 if it isn't wound on one):
@@ -5287,7 +5313,14 @@ export class Kinematics {
 
   // A string's layout where it is now, for drawing it (see stringLayout).
   stringPoints(string: number): Vector3[] {
-    return this.stringNow(this.mech.strings[string]).layout.points;
+    const s = this.mech.strings[string];
+    const { circles, layout } = this.stringNow(s);
+    const through = circles.findIndex((c) => !c.inside);
+    if (through <= 0) return layout.points;
+    // The stretch from the drum to the hole the layout begins at, in the drum's own plane.
+    const axis = s.path.points[s.drum!.point].axis.clone().transformDirection(this.poses[s.drum!.mount]);
+    const before = circles.slice(0, through + 1).map((c) => ({ ...c, inside: false, near: undefined }));
+    return [...stringLayout(before, axis).points, ...layout.points];
   }
 
   // How far a loop (a chain or track, an index into Mechanism.loops) has moved round since the
