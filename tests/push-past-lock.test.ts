@@ -95,6 +95,25 @@ describe('a push past a lock', () => {
     expect(drag(true)).toEqual(drag(false));
   });
 
+  // Ways that only a coarser cut finds and that are none: a frame kept still, a drive that closing the loops
+  // takes back, and one that opens them.
+  it.skipIf(!existsSync('ldraw')).each([
+    ['frame of the 10001 Metroliner', 'models/10001-Metroliner.mpd', 0, false],
+    ["8464 Pneumatic Front End Loader's arm", 'omr/8464-1 Pneumatic Front End Loader.mpd', 204, true],
+    ["8844 Helicopter's landing gear", 'models/8844-Helicopter.mpd', 85, true],
+  ] as [string, string, number, boolean][])('does not start for the %s', async (_, file, part, lifted) => {
+    if (!existsSync(file)) return;
+    const { mech, parts } = await loadModel(file, true);
+    const kin = new Kinematics(mech, lifted ? { lifted } : {});
+    const body = mech.bodyOf[part];
+    const point = new Vector3().setFromMatrixPosition(parts[part].matrix).add(new Vector3(7, 5, 6)); // off its axle
+    const found: number[] = [];
+    kin.passLock(() => (found.push(pointDirections(kin, body, point)), false));
+    expect(Math.max(...found)).toBeGreaterThan(0); // a coarser cut finds a way
+    expect(pushDirections(kin, body, point)).toBe(0);
+    expect(kin.drag.pushCut).toBe(false);
+  }, 120_000);
+
   const TEST_CAR = 'omr/8865-1 Test Car.mpd';
   it.skipIf(!existsSync('ldraw') || !existsSync(TEST_CAR))('swings the front arms of the 8865 Test Car', async () => {
     const { mech, parts } = await loadModel(TEST_CAR, true);
