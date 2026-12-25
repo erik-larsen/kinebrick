@@ -7359,8 +7359,13 @@ export class Kinematics {
     // Taken again so, with nothing refusing the turn, the rest of it is tried from there. A turn that ended
     // short on play, its loops standing open, may have found no step without the holds where the drag taken
     // again finds one: the 10194 Emerald Night coupled again, whose end truck's pivot, held all along a
-    // curve, must turn where the truck's wheels come off it.
-    if (this.takeAgainLoosened(joint, asked, maxStep) && !refused && Math.sign(angle) * (angle - turned) > 1e-12) turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+    // curve, must turn where the truck's wheels come off it. The rest may let holds go too, and then the
+    // drag is taken again once more, so that no turn ends with parts let go and the way there not taken
+    // with them free. (`refused` may stand from a step tried and put back, or from one that a shorter step
+    // got past: the rest is not tried then either.)
+    for (let tries = 0; this.takeAgainLoosened(joint, asked, maxStep) && !refused && Math.sign(angle) * (angle - turned) > 1e-12 && tries < 4; tries++) {
+      turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
+    }
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
     if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
       const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
@@ -7377,11 +7382,11 @@ export class Kinematics {
   // way there and the way back differed: the 42049 Mining Loader's rear wheel came back with a part a
   // step (0.1 rad) round, held still for the drag's first three steps and turned with the wheel after.
   // If the drag can't be taken again as far (a collision on the way), it stays as it was. True if it was
-  // taken again, and stands where that took it.
+  // taken again at least once, and so stands where that took it (a later try that fails is put back).
   private takeAgainLoosened(joint: number, allowed: (() => boolean) | undefined, maxStep: number): boolean {
     let taken = false;
     for (let tries = 0; this.drag.loosened && this.drag.begun && tries < 4; tries++) {
-      if (!this.takeAgainOnce(joint, allowed, maxStep)) return false;
+      if (!this.takeAgainOnce(joint, allowed, maxStep)) break;
       taken = true;
     }
     return taken;
