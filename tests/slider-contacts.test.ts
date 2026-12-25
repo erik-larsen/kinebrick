@@ -34,4 +34,23 @@ describe('a slider plate on the ground', () => {
     const { Kinematics } = await import('../src/kinematics.ts');
     expect(new Kinematics(mech, { lifted: true }).slidersDown).toEqual([]);
   });
+
+  // Its two tyres are on one axle, and the dishes keep it from tipping but slide any way: nothing but the drag's
+  // least motion keeps it from going sideways. It went 22 LDU aside in 57 and turned 4 degrees.
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(file))('rolls the 42045 straight along by its axle, and back', async () => {
+    const { mech, kin } = await loadModel(file, true);
+    const wheels = mech.bodyOf[93];
+    const { joint } = kin.parentLink(wheels)!;
+    const at = new Vector3(-20, -60, 0);
+    const gone = () => at.clone().applyMatrix4(kin.poses[0]).sub(at);
+    for (const way of [1, -1]) {
+      kin.letGoAfterDrag();
+      kin.holdWhatTheDragDoesntNeed(wheels, () => kin.jointMotion(joint) !== null, joint);
+      expect(kin.turnJoint(joint, way * 1.5)).toBeCloseTo(way * 1.5, 6);
+      expect(gone().z).toBeCloseTo(way * 57, 1); // 1.5 radians of a 38 LDU tyre
+      expect(Math.abs(gone().x)).toBeLessThan(0.01);
+      kin.turnJoint(joint, -way * 1.5);
+      expect(gone().length()).toBeLessThan(0.1);
+    }
+  });
 });

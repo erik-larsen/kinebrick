@@ -10314,8 +10314,10 @@ export class Kinematics {
     // A car on fewer than three tyres, which don't stand it up, has its own turning kept as
     // still as it can be, as its weight would: else nothing costs it, every tier being measured
     // against it, and turning a rear wheel of the 8865 Test Car, its front tyres built clear of
-    // the ground, swung it round the other rear wheel and tipped it forward.
-    const tipping = this.contactTreads.length > 0 && this.contactTreads.length + this.slidersDown.length < 3;
+    // the ground, swung it round the other rear wheel and tipped it forward. Its sliders don't count: they keep
+    // it from tipping, but slide any way, and rolled along by its one axle the 42045 Hydroplane Racer went 22 LDU
+    // sideways in 57 and turned 4 degrees.
+    const tipping = this.contactTreads.length > 0 && this.contactTreads.length < 3;
     const frameTurning = (z: number[]) => (tipping ? [0, 1, 2].map((k) => dot(basis[k], z)) : []);
     // A resting body following its support as the loops close (see advance): its joints' turning costs
     // nothing either.
