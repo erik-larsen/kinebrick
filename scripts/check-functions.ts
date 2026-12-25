@@ -2687,7 +2687,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       let best = bestOf(each);
       // Parts the control moves too slowly to see over the usual reach are too-little, not
       // part-fixed, not-driven or control-jammed (see slowPartsRule).
-      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven' || (e?.cause === 'control-jammed' && Math.abs(best.turned) >= REACH - 1e-9)) && best.slow ? { ...e, cause: 'too-little' } : e);
+      // A control on play is measured a hair short of its reach (the 42082's boom motor, 1e-7 radian): it went it.
+      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven' || (e?.cause === 'control-jammed' && Math.abs(best.turned) >= REACH - 1e-6)) && best.slow ? { ...e, cause: 'too-little' } : e);
       let explained = best.works ? null : slowly(explain(best.still, best.moved, best.turned));
       // Parts geared so far down that the usual reach moves them too little: worked again, up
       // to LONG_REACH each way, a limit met on the way ending the turn as usual. Not a slide's

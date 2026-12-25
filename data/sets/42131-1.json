@@ -159,7 +159,13 @@
           "linear-actuator: blade tilt"
         ],
         "source": "book 2 steps 946-976 (the push arms with their actuators); reviews of the set (both blade pairs work independently); the drive is inferred from the model",
-        "control": "p3168 32073",
+        "first": [
+          {
+            "control": "p3168 32073",
+            "by": -3.14
+          }
+        ],
+        "control": "p3167 3706",
         "moves": [
           "p6010 62274c01 against p6009 42131 - u9559c01",
           "p6078 62274c01 against p6077 42131 - u9559c01",
@@ -169,7 +175,7 @@
           "p4122 62274c01 against p4121 42131 - u9559c01",
           "p3399 62274c01 against p3398 42131 - u9559c01"
         ],
-        "note": "The selector must first be set to blade tilt. Unsure whether the blade tilts (one side up) or pitches (forward and back); the model's two actuators work together, so it pitches."
+        "note": "The control is the axle in the function L motor (p2871, marked green in the book). The shift motor (p3168) first turns the orange catch half a turn, which sets the gearbox to blade tilt; it goes there one way only, as the other way the catch's orange beam (p3317) meets the beam p3358. The model's two actuators go out together, so the blade tips forward and back, and not one side up."
       },
       {
         "does": "With the gearbox set to the ladder, the function L motor lowers and raises the boarding ladder on the left side by the cab: a worm on top of the gearbox turns a 20 tooth gear, and a shaft up into the cab and a linkage across swing the ladder down and out.",
@@ -250,13 +256,12 @@
     ]
   },
   "generated": {
-    "commit": "d6ec51179",
+    "commit": "af1c2e47c",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 589,
+    "date": "2026-12-25",
+    "seconds": 969,
     "counts": {
-      "works": 8,
-      "partly": 1,
+      "works": 9,
       "skipped": 3,
       "not checked": 1
     },
@@ -302,7 +307,15 @@
         "function-gear-onto-the-rings-shaft",
         "red-bush-onto-the-catch-shaft",
         "blade-lift-shaft-in-one-line",
-        "blade-lift-shaft-gear-in-line"
+        "blade-lift-shaft-gear-in-line",
+        "blade-lift-cross-block-right",
+        "blade-lift-cross-block-left",
+        "blade-tilt-end-piece-left",
+        "blade-tilt-end-piece-axle-left",
+        "blade-tilt-end-piece-bush-left",
+        "blade-tilt-rod-left",
+        "push-arm-right-along-its-length",
+        "push-arm-right-ball-shaft"
       ],
       "refused": []
     },
@@ -319,15 +332,15 @@
           {
             "p3610 42529": [
               0.185,
-              7.56e-13
+              6.46e-13
             ],
             "p6163 42131 - 69910": [
               0.466,
               25
             ],
             "p3613 42529": [
-              5.62e-8,
-              5.55e-13
+              1.69e-7,
+              4.99e-13
             ]
           }
         ],
@@ -360,8 +373,8 @@
             ]
           ]
         ],
-        "seconds": 34.8,
-        "peak": 1367
+        "seconds": 24.9,
+        "peak": 1359
       },
       {
         "result": "works",
@@ -375,15 +388,15 @@
           {
             "p3613 42529": [
               0.185,
-              6.24e-13
+              5.69e-13
             ],
             "p6105 42131 - 69910": [
               0.466,
               25
             ],
             "p3610 42529": [
-              1.69e-7,
-              4.49e-13
+              8.43e-8,
+              5.64e-13
             ]
           }
         ],
@@ -416,8 +429,8 @@
             ]
           ]
         ],
-        "seconds": 43.6,
-        "peak": 1350
+        "seconds": 22.4,
+        "peak": 2611
       },
       {
         "result": "works",
@@ -435,21 +448,21 @@
           {
             "p3610 42529": [
               0.185,
-              7.56e-13
+              6.46e-13
             ],
             "p3613 42529": [
-              5.62e-8,
-              5.55e-13
+              1.69e-7,
+              4.99e-13
             ]
           },
           {
             "p3610 42529": [
-              1.69e-7,
-              4.49e-13
+              8.43e-8,
+              5.64e-13
             ],
             "p3613 42529": [
               0.185,
-              6.24e-13
+              5.69e-13
             ]
           }
         ],
@@ -513,8 +526,8 @@
             "p3613 42529"
           ]
         ],
-        "seconds": 75.2,
-        "peak": 1544
+        "seconds": 50.9,
+        "peak": 1512
       },
       {
         "result": "works",
@@ -532,36 +545,36 @@
           {
             "p5 62821": [
               0.5,
-              6.7e-13
+              6.3e-13
             ],
             "p3661 2853": [
               1.17,
-              5.75e-13
+              7.28e-13
             ],
             "p3669 2851": [
-              5.62e-8,
+              1.12e-7,
               3.81
             ],
             "p3670 2851": [
-              5.62e-8,
+              1.12e-7,
               10.3
             ]
           },
           {
             "p5 62821": [
               0.5,
-              7.59e-13
+              9.01e-13
             ],
             "p3661 2853": [
               1.17,
-              5.78e-13
+              7.86e-13
             ],
             "p3669 2851": [
-              8.43e-8,
+              1.12e-7,
               3.81
             ],
             "p3670 2851": [
-              8.43e-8,
+              1.12e-7,
               10.3
             ]
           }
@@ -634,8 +647,8 @@
             "p3670 2851"
           ]
         ],
-        "seconds": 77.9,
-        "peak": 1578
+        "seconds": 47,
+        "peak": 1550
       },
       {
         "result": "works",
@@ -681,8 +694,8 @@
             ]
           ]
         ],
-        "seconds": 5.9,
-        "peak": 1431
+        "seconds": 5,
+        "peak": 1470
       },
       {
         "result": "works",
@@ -695,32 +708,32 @@
         "rates": [
           {
             "p3399 62274c01 against p3398 42131 - u9559c01": [
-              0.0000907,
+              0.00000152,
               0.279
             ],
             "p3408 62274c01 against p3407 42131 - u9559c01": [
-              0.000081,
+              9.6e-7,
               0.279
             ],
             "p5917 32524": [
-              0.000288,
-              0.71
+              0.000291,
+              0.701
             ],
             "p3618 41239": [
-              0.00298,
-              0.357
+              0.00294,
+              0.353
             ],
             "p3619 41239": [
-              0.00298,
-              0.357
+              0.00294,
+              0.353
             ],
             "p6010 62274c01 against p6009 42131 - u9559c01": [
-              4.68e-8,
-              2.69e-9
+              0,
+              0
             ],
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              4.36e-7,
-              0.0000427
+              0,
+              0
             ]
           }
         ],
@@ -776,49 +789,61 @@
           }
         ],
         "onPlay": 20.4,
-        "seconds": 233.8,
-        "peak": 1861
+        "seconds": 113.3,
+        "peak": 3211
       },
       {
         "result": "works",
         "turned": [
           [
-            4.6,
-            -4.6
+            8,
+            -8
           ]
         ],
         "rates": [
           {
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              5.5e-8,
-              0.221
+              0.00000424,
+              0.126
             ],
             "p4197 62274c01 against p4196 42131 - u9559c01": [
-              5.5e-8,
-              0.221
+              0.00000274,
+              0.126
             ],
             "p6208 32525": [
-              0.00264,
-              0.553
+              0.000224,
+              0.17
             ],
             "p5947 42131 - 32523": [
-              0.000367,
-              0.227
+              0.000223,
+              0.137
             ],
             "p3399 62274c01 against p3398 42131 - u9559c01": [
               0,
-              0
+              2.25e-10
             ]
           }
         ],
         "back": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
+              0
+            ]
+          ]
+        ],
+        "ownBack": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
               0
             ]
           ]
@@ -826,56 +851,64 @@
         "torn": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ]
         ],
-        "seconds": 75.5,
-        "peak": 1723
+        "onPlay": 38,
+        "seconds": 442.4,
+        "peak": 1935
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            3.9,
+            -3.9
           ]
-        ],
-        "still": [
-          "p6010 62274c01 against p6009 42131 - u9559c01",
-          "p6078 62274c01 against p6077 42131 - u9559c01",
-          "p6208 32525 against p5947 42131 - 32523"
         ],
         "rates": [
           {
             "p6010 62274c01 against p6009 42131 - u9559c01": [
-              0,
-              0
+              0.000669,
+              0.349
             ],
             "p6078 62274c01 against p6077 42131 - u9559c01": [
-              0,
-              0
+              0.000131,
+              0.35
             ],
             "p6208 32525 against p5947 42131 - 32523": [
-              0,
-              0
+              0.0018,
+              0.259
             ],
             "p4122 62274c01 against p4121 42131 - u9559c01": [
-              0,
-              0
+              0.0000163,
+              0.00215
             ],
             "p3399 62274c01 against p3398 42131 - u9559c01": [
-              0,
-              0
+              0.00000453,
+              0.0000904
             ]
           }
         ],
         "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "ownBack": [
           [
             [
               0,
@@ -899,13 +932,9 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p6010 62274c01 against p6009 42131 - u9559c01",
-        "seconds": 7.3,
-        "peak": 1607
+        "onPlay": 21.6,
+        "seconds": 224.7,
+        "peak": 1836
       },
       {
         "result": "works",
@@ -959,8 +988,8 @@
             ]
           ]
         ],
-        "seconds": 13.3,
-        "peak": 1710
+        "seconds": 12.4,
+        "peak": 1722
       },
       {
         "result": "skipped"
@@ -976,11 +1005,11 @@
       }
     ],
     "replay": {
-      "code": "44624a08b906e2ad4e4ae3de953bb4cb93baac18783a75c3d19fae89efbdef67",
+      "code": "fd4ac0bfe1bb166d5d974c431fc416243b8ab581f4a589cf1df1b860d85df030",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
-      "readings": "bf2330420ff91fdbccc60bd706a27b8735a48844c6dabbd7ccbe3472326aff23"
+      "readings": "fac092b0413a6e5c5fa9be8f1dd38f7e91879ab510c6ebc466879d36cc600ab1"
     }
   }
 }
