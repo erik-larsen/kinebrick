@@ -318,6 +318,7 @@ const QUIET_STIRRED = 1e-8;
 // How many times running closing again may be put back before it is tried less, and then how often.
 const QUIET_IDLE = 3;
 const QUIET_AGAIN = 8;
+const QUIET_FURTHER = 1.1;
 // How many poses of a drag on play are kept to go back by (see Kinematics.trail): a motor may run for hours.
 const TRAIL_MOST = 1000;
 const TRAIL_REST = 1e-6; // radians
@@ -739,6 +740,7 @@ class Drag {
   // The loops' joints that stood a hair open before the drag's first step (see standingGap): how far apart, how
   // far out of line, and where the joint's axis was (see axisOnFrame), all against the frame. Null until then.
   standing: Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }> | null = null;
+  quietBack = 0; // the furthest closing as usual had turned a joint where closing the loops again was put back (see closeQuietly)
   quietIdle = 0; // how many times running closing the loops again was put back (see closeQuietly)
   steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
@@ -5566,7 +5568,10 @@ export class Kinematics {
   // left it. Where it stirred none but turned some, closing again may still leave them nearer: the 42060
   // Roadwork Crew's first control went 0.23 radian each way with it and 0.14 without. Where it stirred none
   // and closing again was put back QUIET_IDLE times running in this drag, it is tried only each QUIET_AGAIN'th
-  // time: turning the 42100 Excavator's bucket motor on play it is nearly always put back, and took a quarter
+  // time, unless closing as usual turned a joint further (QUIET_FURTHER) than wherever it was put back: that
+  // is where it helps. In the 42113 Osprey's tilt it was put back wherever that had turned a joint by 0.6
+  // radian or less and taken where by 0.93 to 0.98; those left out, the flaps came back 0.73 degrees out, not 0.39.
+  // Turning the 42100 Excavator's bucket motor on play it is nearly always put back, and took a quarter
   // of each step's time.
   private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
     const calm = !this.stirred(moved);
@@ -5575,7 +5580,7 @@ export class Kinematics {
     const strayed = () => this.jointAngles.reduce((most, a, k) => Math.max(most, Math.abs(a - moved.jointAngles[k])), 0);
     const most = strayed();
     if (calm && most < 1e-9) return gap;
-    if (calm && this.drag.quietIdle >= QUIET_IDLE && ++this.drag.quietIdle % QUIET_AGAIN !== 0) return gap;
+    if (calm && this.drag.quietIdle >= QUIET_IDLE && most <= QUIET_FURTHER * this.drag.quietBack && ++this.drag.quietIdle % QUIET_AGAIN !== 0) return gap;
     this.restore(moved);
     this.closingQuietly = true;
     try {
@@ -5584,6 +5589,7 @@ export class Kinematics {
       const taken = quiet <= gap * QUIET_GAP && strayed() <= most + 1e-6 && this.withinPlay();
       if (calm) this.drag.quietIdle = taken ? 0 : this.drag.quietIdle + (this.drag.quietIdle < QUIET_IDLE ? 1 : 0);
       if (taken) return quiet;
+      if (calm) this.drag.quietBack = Math.max(this.drag.quietBack, most);
     } finally {
       this.closingQuietly = false;
     }
