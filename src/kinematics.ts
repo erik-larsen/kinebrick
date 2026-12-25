@@ -180,6 +180,10 @@ const DRIVE_STILL_TRIED = 24;
 // How far apart a driven cylinder's step on its working set may leave the loops, in LDU, where a step
 // in full leaves them closer (see driveSets): far under a joint's play, over what rounding leaves.
 const DRIVE_GAP = 1e-6;
+// How many times that limit a step on the working set may leave: a good one leaves the same gap again to
+// the last digits, and rounding says which side they fall on (2.021502830e-6 LDU against the
+// 2.021502801e-6 of the full step before it, on the 8110's boom cylinder).
+const DRIVE_GAP_SHARE = 1.001;
 // How many times as fast as the joint being turned another joint may turn, if gears don't tie it
 // to that joint, before the motion counts as a dead point (see turnJoint). Linkages turn their
 // joints a few times as fast at most; past this, the mechanism is near singular as read (the
@@ -5142,7 +5146,7 @@ export class Kinematics {
         // other way, or hardly at all, is off its way: a dead point, or a motion the loops refuse.
         const share = (i: number, k: number) => (drives[i].way * (this.slideOffset(drives[i].joint) - from[k])) / amount;
         const onWay = active.every((i, k) => share(i, k) >= 0.5 && share(i, k) <= 1.5);
-        const back = !set ? null : !onWay ? 'way' : gap > set.gap ? 'gap' : null;
+        const back = !set ? null : !onWay ? 'way' : gap > DRIVE_GAP_SHARE * set.gap ? 'gap' : null;
         if (back) {
           this.wsStats.airBack[back] = (this.wsStats.airBack[back] ?? 0) + 1;
           this.restore(before);
