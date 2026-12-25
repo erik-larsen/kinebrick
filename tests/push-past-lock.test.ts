@@ -3,6 +3,7 @@ import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import { NotFinite } from '../src/linalg.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
 import { aimJoint, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
 
@@ -127,6 +128,23 @@ describe('a push past a lock', () => {
     expect(pushStep(kin, 0, point, dir, 1)).toBe('stuck');
     expect(point.clone().applyMatrix4(kin.poses[0]).distanceTo(point)).toBeLessThan(1e-6);
   }, 120_000);
+
+  it('puts the model and the drag back where the trial step meets a value that is not finite', () => {
+    const kin = new Kinematics(threeLinks(0.002));
+    const { drag } = kin;
+    const poses = kin.poses.map((p) => p.elements.join());
+    const real = kin.pushStepByTiers.bind(kin);
+    let tried = 0;
+    kin.pushStepByTiers = (...args) => {
+      real(...args); // moved, and then
+      tried++;
+      throw new NotFinite('a trial');
+    };
+    expect(pushDirections(kin, BAR, grab)).toBe(0);
+    expect(tried).toBeGreaterThan(0);
+    expect(kin.drag).toBe(drag);
+    expect(kin.poses.map((p) => p.elements.join())).toEqual(poses);
+  });
 
   // By hand, as no model is known whose push past a lock turns a frozen part.
   it('sees a frozen part that has turned', () => {

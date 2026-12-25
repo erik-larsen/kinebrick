@@ -7615,6 +7615,7 @@ export class Kinematics {
       if (cut <= (was.cut ?? RANK_TOLERANCE)) continue;
       recut(cut);
       if (!goes()) continue;
+      recut(cut); // what `goes` found on the way is dropped: it may have tried a step, in a drag of its own (see goesPastLock in src/push.ts)
       drag.pushCut = true;
       return true;
     }

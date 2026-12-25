@@ -63,13 +63,18 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
   [kin.drag.cut, kin.drag.pushCut, kin.drag.springs] = [drag.cut, true, drag.springs];
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
-  const still = kin.keptStill();
-  const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
-  const moved = pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) === 'moved' && !kin.openPastLock(still);
-  const went = grab.applyMatrix4(kin.poses[body]).distanceTo(g);
-  kin.restore(before);
-  kin.drag = drag;
-  return moved && went >= 0.5;
+  try {
+    const still = kin.keptStill();
+    const grab = g.clone().applyMatrix4(kin.poses[body].clone().invert());
+    if (pushStepWhole(kin, body, grab, dir.normalize(), 1, () => true) !== 'moved' || kin.openPastLock(still)) return false;
+    return grab.applyMatrix4(kin.poses[body]).distanceTo(g) >= 0.5;
+  } catch (err) {
+    if (!(err instanceof NotFinite)) throw err;
+    return false;
+  } finally {
+    kin.restore(before);
+    kin.drag = drag;
+  }
 }
 
 // Whether the point `g` on `body` can still move the way `forward` goes (a unit vector), with what is
