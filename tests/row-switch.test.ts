@@ -40,6 +40,10 @@ describe('what Play on another row puts back', () => {
     const set = { row: 7, lifted: false, frozen: [], steps: [{ control: 5, slide: true }, { control: 9, slide: false }, { control: 30, slide: false }] };
     expect(toPutBack(set, { n: 8, first: [{ control: 9 }] }).undo).toEqual([{ control: 30, slide: false }, { control: 5, slide: true }]);
   });
+  it("leaves the row's own control, which its motor turned on from where a step had set it (the 42068's knob p309)", () => {
+    const set = { row: 8, lifted: false, frozen: [], steps: [{ control: 327, slide: false, own: false }, { control: 309, slide: false, own: true }] };
+    expect(toPutBack(set, { n: 1 }).undo.map((s) => s.control)).toEqual([327]);
+  });
 });
 
 // A turned first step is counted from the joint's angle in the model as loaded, as a ring's from its

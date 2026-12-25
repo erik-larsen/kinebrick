@@ -2329,7 +2329,11 @@ async function start() {
         if (cardSet.undone !== undone) return false;
         if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
       }
+      // The row's own control, which its motor turned on since: what the step did still stands (see toPutBack).
+      const own = !f.slide && !setup.slideOf(f.control) && controls.includes(f.control);
+      if (own && before?.own) return step(i + 1);
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
+      done.own = own;
       if (!before) cardSet.steps.push(done);
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
       const turned = before !== undefined && before.by === undefined;
