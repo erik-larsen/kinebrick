@@ -800,7 +800,7 @@ for (const set of sets) {
   const recordOut = { set, commit, date: new Date().toISOString(), load: round(loadavg()[0]), ...r, passes: v.passes, fails: v.fails, ...(excepted ? { exception: exceptions[set] } : {}) };
   writeFileSync(join(OUT, `${set}.json`), JSON.stringify(recordOut, null, 2) + '\n');
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
-  const rowWay = (row: any) => (row.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
+  const rowWay = (row: any) => (row?.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
   // The straightness of the push, each way (see straight.ts): sideways as a share of forward, forward over asked.
   const straight = (x: any) => (x?.straight ? `${x.straight.forward} of ${x.straight.asked} asked (${round(x.straight.forward / x.straight.asked)}), ${x.straight.sideways} sideways (${Math.round((100 * x.straight.sideways) / Math.max(1, x.straight.forward))}%)` : '-');
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
