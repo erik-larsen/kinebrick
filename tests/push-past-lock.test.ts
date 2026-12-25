@@ -114,6 +114,35 @@ describe('a push past a lock', () => {
     expect(kin.drag.pushCut).toBe(false);
   }, 120_000);
 
+  // The first question keeps such a push from starting. A step that moves the frame is refused too, for a push
+  // that began by a true way and comes to a false one; no model is known where that happens.
+  it.skipIf(!existsSync('ldraw'))("takes no step that moves the 10001 Metroliner's frame", async () => {
+    const { mech, parts } = await loadModel('models/10001-Metroliner.mpd', true);
+    const kin = new Kinematics(mech);
+    const point = new Vector3().setFromMatrixPosition(parts[0].matrix).add(new Vector3(7, 5, 6));
+    [kin.drag.cut, kin.drag.pushCut] = [1e-4, true];
+    const speeds = kin.freeMotions().map((m) => kin.pointVelocity(m, 0, point));
+    const dir = speeds.reduce((a, b) => (b.length() > a.length() ? b : a)).normalize();
+    expect(dir.length()).toBeCloseTo(1, 6); // the cut finds the false way
+    expect(pushStep(kin, 0, point, dir, 1)).toBe('stuck');
+    expect(point.clone().applyMatrix4(kin.poses[0]).distanceTo(point)).toBeLessThan(1e-6);
+  }, 120_000);
+
+  // By hand, as no model is known whose push past a lock turns a frozen part.
+  it('sees a frozen part that has turned', () => {
+    const kin = new Kinematics(threeLinks(0));
+    kin.drag.pushCut = true;
+    const { joint } = kin.parentLink(DOOR)!;
+    kin.frozen.add(DOOR);
+    const still = kin.keptStill();
+    expect(still.map(({ body }) => body)).toContain(DOOR);
+    expect(kin.openPastLock(still)).toBe(false);
+    kin.frozen.delete(DOOR);
+    kin.turnJoint(joint, 0.01);
+    kin.frozen.add(DOOR);
+    expect(kin.openPastLock(still)).toBe(true);
+  });
+
   const TEST_CAR = 'omr/8865-1 Test Car.mpd';
   it.skipIf(!existsSync('ldraw') || !existsSync(TEST_CAR))('swings the front arms of the 8865 Test Car', async () => {
     const { mech, parts } = await loadModel(TEST_CAR, true);

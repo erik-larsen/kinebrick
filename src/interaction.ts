@@ -925,11 +925,12 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         stills.push(step.still);
         const before = s.kin.snapshot();
+        const still = s.kin.keptStill();
         const want = most > MAX_STEP ? g.clone().add(s.kin.pointVelocity(step.motion, d.body, g)) : null;
         s.kin.advance(step.motion, 1);
-        // A push by a coarser cut whose loops don't close ends here (see Kinematics.openPastLock); a longer
+        // A push by a coarser cut whose step may not be taken ends here (see Kinematics.openPastLock); a longer
         // step is tried again half as long.
-        if (s.kin.openPastLock()) {
+        if (s.kin.openPastLock(still)) {
           s.kin.restore(before);
           return most > MAX_STEP ? 'blocked' : 'none';
         }

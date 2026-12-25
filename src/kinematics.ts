@@ -153,7 +153,10 @@ const DEAD_POINT_RATE = 1.5;
 const DEAD_POINT_SAMPLE = (10 * Math.PI) / 180;
 // How far apart a joint may be left after closing the loops, in LDU, before the step counts as
 // past a dead point (see turnJoint). Models' rounded-off positions leave a hundred-thousandth.
-export const DEAD_POINT_GAP = 1e-3;
+const DEAD_POINT_GAP = 1e-3;
+// How far a step of a push past a lock may move a body kept still, in LDU or radians (see openPastLock): an exact
+// step moves it by 1e-9 at the most.
+const STILL_MOVES = 1e-6;
 // How much a column on the chains of all of a row's bodies may change the row, as a share of its
 // terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
 // rounding (1e-16), far below a row that reaches the column (decision 393).
@@ -7623,10 +7626,36 @@ export class Kinematics {
     return false;
   }
 
-  // Whether a push that goes by a coarser cut (see passLock) stands with its loops open by more than any
-  // exact step may leave them: such a step is not taken, also where it goes on play or began open.
-  openPastLock(): boolean {
-    return this.drag.pushCut && this.loopOpening().most > DEAD_POINT_GAP;
+  // How the bodies kept still stand, while a push goes by a coarser cut (see passLock): a frame in the world, a
+  // frozen body against what it is held to (see holds in src/constraints/holds.ts), about its joint's axis.
+  // Taken before a step, for openPastLock after it.
+  keptStill(): { body: number; pose: Matrix4; axis: Vector3 | null }[] {
+    if (!this.drag.pushCut) return [];
+    const bodies = new Set([...this.stillFrames, ...this.frozen]);
+    if (this.fixedBody >= 0) bodies.add(this.fixedBody);
+    return [...bodies].map((body) => {
+      const joint = body === this.fixedBody ? undefined : this.mech.joints[this.parentJoint[body]];
+      let on = body === this.fixedBody ? undefined : this.mounts.get(body);
+      if (joint) on = joint.kind === 'revolute' ? this.housing(body) : joint.bodyA === body ? joint.bodyB : joint.bodyA;
+      const pose = on === undefined ? this.poses[body].clone() : this.poses[on].clone().invert().multiply(this.poses[body]);
+      return { body, pose, axis: joint ? axisOf(joint.from, joint.to) : null };
+    });
+  }
+
+  // Whether a step of a push that goes by a coarser cut (see passLock) is not to be taken, also where it goes
+  // on play or began open: its loops stand open by more than any exact step may leave them, or it moved a
+  // body kept still (`still`: how those stood before it, see keptStill). What keeps a body still goes through
+  // the same cut, and can be what it drops: the 10001 Metroliner's frame, which has no way to roll, turned
+  // about the upright with every loop closed.
+  openPastLock(still: ReturnType<Kinematics['keptStill']>): boolean {
+    if (!this.drag.pushCut) return false;
+    if (this.loopOpening().most > DEAD_POINT_GAP) return true;
+    const now = this.keptStill();
+    return still.some(({ pose, axis }, i) => {
+      if (!axis) return pose.elements.some((x, k) => Math.abs(x - now[i].pose.elements[k]) > STILL_MOVES);
+      const turn = new Quaternion().setFromRotationMatrix(pose.clone().invert().multiply(now[i].pose));
+      return Math.abs(2 * Math.atan2(axis.dot(new Vector3(turn.x, turn.y, turn.z)), turn.w)) > STILL_MOVES;
+    });
   }
 
   // The drag begun again, its holds to be chosen afresh: what it held and found before is dropped, but for
