@@ -65,10 +65,11 @@ const PLAY_S = Number(process.env.KB_PANEL_PLAY_S ?? 5);
 // every 370 ms (the 42063's pistons, seen not to move in one run of two, on gate 757's tree too).
 const SAMPLE_MS = 370; // in the mean
 const SAMPLE_GAPS = [0, -80, 80, -40, 40]; // ms, added in turn
+// And no slower than the row's own Play (PanelRow.rpm), so that its frames are those a person sees.
 const RPM = 60;
 const ANSWER_MS = 120_000;
 const ROW_LIMIT_S = Number(process.env.KB_PANEL_ROW_S ?? 240);
-const MODE = `rpm=${RPM}, option=paneltest, sampled every ${SAMPLE_MS + Math.min(...SAMPLE_GAPS)} to ${SAMPLE_MS + Math.max(...SAMPLE_GAPS)} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
+const MODE = `rpm=${RPM} or the row's own where that is more, option=paneltest, sampled every ${SAMPLE_MS + Math.min(...SAMPLE_GAPS)} to ${SAMPLE_MS + Math.max(...SAMPLE_GAPS)} ms for ${PLAY_S} s, twice; a stage 1 row once more after a stage 2 row; ${ANSWER_MS / 1000} s for the page to answer a click`;
 const outDir = process.env.KB_PANEL_OUT || 'data/panel';
 const commit = execSync('git rev-parse --short HEAD').toString().trim();
 const only: Set<string> | null = process.env.KB_PANEL_ONLY ? new Set(JSON.parse(readFileSync(process.env.KB_PANEL_ONLY, 'utf8'))) : null;
@@ -209,7 +210,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // 42129's function 1, the 42131's 3 and 4: "a further control did not move", while its parts moved).
   const watchTurns = () => Promise.all((row.controls ?? []).map(async (c) => ({ part: c.part, own: (await isMotor(c.part)) ? null : await watch(v, c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1), shows: await Promise.all(c.shows.map(([p, a]) => watch(v, p, a))), refs: c.shows, moved: 0, showed: c.shows.map(() => 0) })));
   let turns = await watchTurns();
-  await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : RPM})`));
+  await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : Math.max(RPM, row.rpm ?? 0)})`));
   let turned = null as { played: number[]; rounds: number } | null;
   await v.takeFrames();
   await v.framesOpen(true);

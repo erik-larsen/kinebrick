@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keptFileName } from '../src/collisions.ts';
-import { functionName, panelName, panelsOf, partOf, type SetRecord } from '../src/panel-rows.ts';
+import { functionName, panelName, panelsOf, partOf, playSpeed, type SetRecord } from '../src/panel-rows.ts';
 import { panelsPlugin } from '../src/panels-plugin.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
@@ -180,6 +180,28 @@ describe('the Mechanisms panel rows', () => {
         for (const row of rows) expect(row.hangs).toBe(row.n === n ? true : undefined);
       }
     }
+  });
+
+  it('plays a row at the faster of two speeds: its slowest listed part at 5 LDU a second, none sliding faster than 40; or its fastest at 20', () => {
+    const rpm = (radians: number) => Math.round((radians * 60) / (2 * Math.PI));
+    expect(playSpeed([1], [1])).toBe(rpm(20)); // one part: the fastest at 20
+    expect(playSpeed([1, 10], [0, 0])).toBe(rpm(5)); // the slowest at 5
+    expect(playSpeed([0.5, 10], [0.5, 10])).toBe(rpm(4)); // though none slides faster than 40
+    expect(playSpeed([0.01, 10], [0, 0])).toBe(rpm(2)); // a part that only shakes in the play is left out
+    expect(playSpeed([30], [0])).toBe(15); // never slower than the usual speed
+    expect(playSpeed([0.1], [0.1])).toBe(200); // nor over 200
+    expect(playSpeed([0.01], [0.01])).toBe(15);
+    expect(playSpeed([], [])).toBe(15);
+  });
+
+  it("gives a row its speed from the check's record, and none where Play does not turn it by the motor or it lists nothing else", () => {
+    const rowsOf = (set: string) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows);
+    const rowOf = (set: string, n: number) => rowsOf(set).find((r) => r.n === n)!;
+    expect(rowOf('42054-1', 4).rpm).toBe(200); // its boom, 0.1 LDU a radian
+    expect(rowOf('42096-1', 2).rpm).toBeUndefined(); // ends both ways in the check, 1.5 radians apart from the middle
+    for (const set of ['42043-1', '42055-1', '8049-1', '8820-1', '8832-1']) for (const row of rowsOf(set)) if (row.air || row.spring || row.pushed) expect(row.rpm, `${set} fn${row.n}`).toBeUndefined();
+    const alone = rowOf('956-1', 7); // the armrest: the list names no part but its control
+    expect([alone.moves, alone.rpm]).toEqual([[], undefined]);
   });
 
   it("gives the 956's rows as its list has them", () => {

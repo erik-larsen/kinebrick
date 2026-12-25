@@ -955,12 +955,18 @@ So when a drag ends, and after each part the address turns (`turn=`), Kinebrick 
 
 ### Motor
 
-A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in steps of up to 15 degrees rather than 2: one step a frame, up to 150 rpm.
+A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in steps of up to 45 degrees rather than 2. Where a step alone takes longer than a frame has (30 ms), a frame turns one step at most, so on a heavy model the motor falls behind its speed before the frame rate drops.
+
+**Speed.** A Ctrl-clicked part turns at 15 rpm. A row of the Mechanisms card has a speed of its own (`playSpeed` in `src/panel-rows.ts`), from how fast the check found that its control moves the parts it lists: the faster of the speed that moves the slowest of them 5 LDU a second, none sliding faster than 40, and the speed that moves the fastest of them 20; never under 15 rpm nor over 200. Such a part geared far down is hardly seen to move at 15 rpm: the 42054's boom took over a minute to its end. Air, spring and pushed rows, and rows that list only their own control, keep the usual speed.
+
+**In pieces.** A step tests for a collision only where it ends, so a part that has an end to meet turns at most 6 degrees at a time (`motorPiece` in `src/interaction.ts`). On a model where a step is slow, such a part falls behind its speed.
+
+**On a linear actuator.** For now a part that turns a linear actuator's screw takes steps of at most 9 degrees: in longer ones the rod falls behind its screw (`SCREW_STEP` in `src/interaction.ts`).
 
 **Which way.**
 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).
-- The address keeps it as `autospin=`, with its direction as seen from where the camera starts, with the model as loaded. So opening the address turns it the same way, whatever the camera did before the Ctrl-click.
+- The address keeps it as `autospin=`, with its direction as seen from where the camera starts, with the model as loaded. So opening the address turns it the same way, whatever the camera did before the Ctrl-click. A row's own speed is kept with it (`autospin=271,200rpm`, `src/autospin.ts`), so the address opens at what the person who shared it saw; a speed that person set is `rpm=`, and holds for every part and row.
 
 **Big steps.** Bigger steps are just as exact (loops close after each, and a steadily turning car follows its circle exactly), except:
 
