@@ -4,7 +4,7 @@ A spring or rubber band holds a part up, pulls it back, or springs it back once 
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The rubber band pulls the ratchet's lever down onto the gears.
 
-Used in 53 of the 186 surveyed sets, by 61 functions. Kinebrick: 16 works, 13 partly, 1 no, 31 skipped.
+Used in 53 of the 186 surveyed sets, by 61 functions. Kinebrick: 17 works, 12 partly, 1 no, 31 skipped.
 
 ## By decade
 
@@ -57,7 +57,7 @@ Each detail by the set it first appears in.
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
-- *suspension:* The shock absorbers' springs hold the car up and spring back. (partly)
+- *suspension:* The shock absorbers' springs hold the car up and spring back. (works)
 
 **1990, [8840 Rally Shock n' Roll Racer](https://erik-larsen.github.io/kinebrick/?model=8840-1%20Rally%20Shock%20n'%20Roll%20Racer)**
 

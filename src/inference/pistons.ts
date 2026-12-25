@@ -58,22 +58,44 @@ export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, name
         const [inward, outward] = [Math.max(0, along - shock.from) + ALIGN_TOLERANCE, Math.max(0, shock.to - along) + ALIGN_TOLERANCE];
         // Its spring (decision 755, see springOf): the spring parts on its axis, nearest first, within
         // its length of the cylinder's origin either way, and the submodels it is in.
-        const beside = parts
-          .map((p, i) => ({ i, name: nameOf(p.name) }))
-          .filter(({ i, name }) => i !== c && i !== r && isSpringPart(name))
-          .map(({ i, name }) => {
-            const o = at(i).sub(at(c));
-            const a = o.dot(out);
-            return { name, a, off: o.addScaledVector(out, -a).length() };
-          })
-          .filter(({ a, off }) => off <= ALIGN_TOLERANCE && Math.abs(a) <= shock.to + ALIGN_TOLERANCE)
-          .sort((x, y) => Math.abs(x.a) - Math.abs(y.a))
-          .map(({ name }) => name);
+        const beside = springPartsOn(parts, nameOf, at(c), out, shock.to).map((i) => nameOf(parts[i].name));
         const spring = springOf(nameOf(cylinder.name), beside, [cylinder.submodel, ...(cylinder.within ?? [])].filter((x): x is string => !!x));
         result.push({ male: r, female: c, kind: 'slide', turns: true, ...(hasNoSpring(nameOf(cylinder.name)) ? {} : { springHeld: true }), ...(spring ? { spring } : {}), from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
       });
     }
   });
+  return result;
+}
+
+// The spring parts on the axis `out` (a unit vector) of a cylinder whose origin is `from`, nearest it first, within
+// `reach` of it either way.
+function springPartsOn(parts: PlacedPart[], nameOf: (name: string) => string, from: Vector3, out: Vector3, reach: number): number[] {
+  return parts
+    .map((p, i) => {
+      const o = new Vector3().setFromMatrixPosition(p.matrix).sub(from);
+      const a = o.dot(out);
+      return { i, a, off: o.addScaledVector(out, -a).length(), name: nameOf(p.name) };
+    })
+    .filter(({ a, off, name }) => off <= ALIGN_TOLERANCE && Math.abs(a) <= reach + ALIGN_TOLERANCE && isSpringPart(name))
+    .sort((x, y) => Math.abs(x.a) - Math.abs(y.a))
+    .map(({ i }) => i);
+}
+
+// The coils drawn round shock absorbers, each with the rod it rides with. No connection data places a coil, so
+// each rode with whatever was nearest it: of the 62 in the 20 sets that have them, 58 with neither half of their
+// shock absorber, and the 8865 Test Car's front arms met one of those after a quarter of their travel. With
+// the rod, as all 16 coils drawn in a shock absorber pressed in lie at the rod's seat, the cylinder's seat
+// inside them; the others, drawn full out, touch both. A coil keeps its length: the cylinder's seat slides
+// into it as the rod goes in.
+export function coilsOnRods(parts: PlacedPart[], shocks: Connection[], nameOf: (name: string) => string): Map<number, number> {
+  const result = new Map<number, number>();
+  for (const s of shocks) {
+    const cylinder = new Vector3().setFromMatrixPosition(parts[s.female].matrix);
+    const out = s.from.clone().sub(s.to).normalize();
+    // A coil lies between the cylinder's origin and the rod's.
+    const reach = s.from.clone().sub(cylinder).dot(out);
+    for (const i of springPartsOn(parts, nameOf, cylinder, out, reach)) result.set(i, s.male);
+  }
   return result;
 }
 

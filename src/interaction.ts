@@ -45,7 +45,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -463,14 +463,16 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
 
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
 // point little (`sized`, see freePushStep) goes straight, and near a linkage's dead point the point's way
-// curves within it: where the point lands off, the step is taken again as short as the damping makes it.
+// curves within it: where the point lands off, or the push goes by a coarser cut and may not take the step
+// (see Kinematics.openPastLock), the step is taken again as short as the damping makes it.
 export function takePushStep(kin: Kinematics, body: number, grab: () => Vector3, stepOf: (whole: boolean) => ReturnType<typeof freePushStep>): ReturnType<typeof freePushStep> {
   const step = stepOf(true);
   if (!step) return null;
   const before = step.sized ? kin.snapshot() : null;
+  const still = kin.keptStill();
   const want = grab().add(kin.pointVelocity(step.motion, body, grab()));
   kin.advance(step.motion, 1);
-  if (!before || grab().distanceTo(want) <= LONG_STEP_OFF) return step;
+  if (!before || (grab().distanceTo(want) <= LONG_STEP_OFF && !kin.openPastLock(still))) return step;
   kin.restore(before);
   const short = stepOf(false);
   if (short) kin.advance(short.motion, 1);
@@ -1002,6 +1004,7 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight, whole);
         const before = s.kin.snapshot();
+        const still = s.kin.keptStill();
         let step: ReturnType<typeof freePushStep>;
         let want: Vector3 | null = null;
         if (most > MAX_STEP) {
@@ -1019,6 +1022,12 @@ export function setUpInteraction(s: InteractionSetup) {
         } else step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
         if (!step) return 'none';
         stills.push(step.still);
+        // A push by a coarser cut whose step may not be taken ends here (see Kinematics.openPastLock); a longer
+        // step is tried again half as long.
+        if (s.kin.openPastLock(still)) {
+          s.kin.restore(before);
+          return most > MAX_STEP ? 'blocked' : 'none';
+        }
         // A longer step whose point lands off where its motion aimed it (a linkage's curve, which
         // the step, straight, leaves and the loop's closing puts right otherwise) is refused as if
         // something were in the way: on the curve's 1 LDU steps the push meets its stop where it
@@ -1027,7 +1036,10 @@ export function setUpInteraction(s: InteractionSetup) {
           s.kin.restore(before);
           return 'blocked';
         }
-        if (allowed()) return 'moved';
+        if (allowed()) {
+          s.kin.notePush(before);
+          return 'moved';
+        }
         s.kin.restore(before);
         return 'blocked';
       };
@@ -2509,7 +2521,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (d.joint >= 0) {
         wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
       } else {
-        const directions = grabDirections(d);
+        const directions = pushDirections(s.kin, body, grabPoint(d));
         // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
         // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
         // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
@@ -2582,7 +2594,7 @@ export function setUpInteraction(s: InteractionSetup) {
         // joint carries it, the nearest pivot above it that moves the point (decision 712; see
         // aimJoint and stillCandidates), as the check pushes it; where the pointer goes another
         // way, or it has none, as before, which may carry the model (see updateArrow).
-        if (hingeStuck && drag === d && grabDirections(d) > 0) {
+        if (hingeStuck && drag === d && pushDirections(s.kin, body, grabPoint(d)) > 0) {
           showingMessage = false;
           hideLabel();
           if (PUSH_STILL) d.still = stillCandidates(s.kin, body, aimJoint(s.kin, body, grabPoint(d)));

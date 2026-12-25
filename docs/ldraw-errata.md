@@ -740,6 +740,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42066-1](#42066-1-motor-group-link-pin) | motor-group-link-pin | moves `43093.dat` (in `42066 - jet.ldr`) to 100 8.129 184.205 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42068-1](#42068-1-gearbox-axle-pushed-in-to-its-stop) | gearbox-axle-pushed-in-to-its-stop | moves `87083.dat` (in `42068 - gearbox.ldr`) to -20 -40 72 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42069-1](#42069-1-roof-bevel-inside-the-fork) | roof-bevel-inside-the-fork | moves `42069 - 32198.dat` to -17 -290 80 | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [42069-1](#42069-1-right-door-spring-leans-on-to-its-pin) | right-door-spring-leans-on-to-its-pin | moves `41838.dat` to -40.00022 -269.99961 60, turned | Signed off by orchestrator (decision 424), 2026-12-25 |
+| [42069-1](#42069-1-right-door-spring-cylinder-and-spring) | right-door-spring-cylinder-and-spring | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-25 |
+| [42069-1](#42069-1-left-door-spring-leans-on-to-its-pin) | left-door-spring-leans-on-to-its-pin | moves `41838.dat` to 40.00022 -269.99961 60, turned | Signed off by orchestrator (decision 424), 2026-12-25 |
+| [42069-1](#42069-1-left-door-spring-cylinder-and-spring) | left-door-spring-cylinder-and-spring | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-25 |
 | [42070-1](#42070-1-rear-differential-ring-faces-back) | rear-differential-ring-faces-back | moves `62821.dat` (in `42070 - axle3.ldr`) to 0 0 0, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-rear-differential-spider-gear-with-its-casing) | rear-differential-spider-gear-with-its-casing | moves `6589.dat` (in `42070 - axle3.ldr`) to 0 0 -17, turned | Signed off by Erik, 2026-11-16 |
 | [42070-1](#42070-1-xl-motor-on-its-axle) | xl-motor-on-its-axle | moves `42070 - powerFuncMotorXL-LQ-1.ldr` to 0 -256 -390 | Signed off by Erik, 2026-11-21 |
@@ -4797,6 +4801,60 @@ In the main model (p568 42069 - 32198), the line
 ```
 
 is read with its part at -17 -290 80.
+
+### 42069-1: right-door-spring-leans-on-to-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-25.
+
+Page 91 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=91), step 132: the two shock absorbers go on their lower pins and lean in towards each other, their upper eyes free. Page 111 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=111), step 153: both lean in, each with its upper eye on the end of one of the two long tan pins (step 143, page 97). They are the springs of the front doors: this one presses on the crank that the right door (p1055) turns with its side step. In the file it is one part, the complete 41838 at its full length of 110 LDU, upright: its lower eye on the pin p517 3673 at x -40, y -270, and its upper eye at x -40, y -380, z 50 to 70, on nothing. The free end of its long pin p561 32556 is at x -10, y -370, z 50 to 70, 31.6 LDU beside that eye. From the lower pin to the long pin is 104.4 LDU, within its travel of 90 to 110, at 16.7 degrees from upright. A complete shock absorber can't be drawn shorter, so its line places the rod alone, leaned over on the same lower pin; its cylinder and spring are added by the entry right-door-spring-cylinder-and-spring. No part number moves: the three pieces are p521, p2405 and p2406, as before. With it the door swings its whole way, 1.5 rad, where it stopped at 0.08; the spring is pressed in from 104.4 to 91.9 LDU on the way, and draws the door shut again when it is let go
+
+In the main model (p521 4254), the line
+
+```
+1 71 -40 -380 60 1 0 0 0 1 0 0 0 1 41838.dat
+```
+
+is read with its part at -40.00022 -269.99961 60, turned to 0.95783 -0.28735 0 0.28735 0.95783 0 0 0 1.
+
+### 42069-1: right-door-spring-cylinder-and-spring
+
+Signed off by orchestrator (decision 424), 2026-12-25.
+
+Follows from right-door-spring-leans-on-to-its-pin, which gives the pages: the same shock absorber's cylinder (4255), its eye on the long pin p561 32556, and its spring (41837), 38.4 LDU long where it was 44, as the rod stands 5.6 LDU further in. By the parts' shapes the cylinder then touches only that pin, the face of the beam the pin goes through (32184) and its own rod and spring; as the file has it, it cuts the thin beam p629 32063
+
+Added to the main model:
+
+```
+1 71 -10 -370 60 0.95783 -0.28735 0 0.28735 0.95783 0 0 0 1 4255.dat
+1 494 -26.0916 -316.36152 60 0.95783 -0.2508 0 0.28735 0.83599 0 0 0 1 41837.dat
+```
+
+### 42069-1: left-door-spring-leans-on-to-its-pin
+
+Signed off by orchestrator (decision 424), 2026-12-25.
+
+Page 91 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=91), step 132: the two shock absorbers go on their lower pins and lean in towards each other, their upper eyes free. Page 111 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6208467.pdf#page=111), step 153: both lean in, each with its upper eye on the end of one of the two long tan pins (step 143, page 97). They are the springs of the front doors: this one presses on the crank that the left door (p1172) turns with its side step. In the file it is one part, the complete 41838 at its full length of 110 LDU, upright: its lower eye on the pin p518 3673 at x 40, y -270, and its upper eye at x 40, y -380, z 50 to 70, on nothing. The free end of its long pin p562 32556 is at x 10, y -370, z 50 to 70, 31.6 LDU beside that eye. From the lower pin to the long pin is 104.4 LDU, within its travel of 90 to 110, at 16.7 degrees from upright. A complete shock absorber can't be drawn shorter, so its line places the rod alone, leaned over on the same lower pin; its cylinder and spring are added by the entry left-door-spring-cylinder-and-spring. No part number moves: the three pieces are p522, p2407 and p2408, as before. With it the door swings its whole way, 1.5 rad, where it stopped at 0.08; the spring is pressed in from 104.4 to 91.9 LDU on the way, and draws the door shut again when it is let go
+
+In the main model (p522 4254), the line
+
+```
+1 71 40 -380 60 1 0 0 0 1 0 0 0 1 41838.dat
+```
+
+is read with its part at 40.00022 -269.99961 60, turned to 0.95783 0.28735 0 -0.28735 0.95783 0 0 0 1.
+
+### 42069-1: left-door-spring-cylinder-and-spring
+
+Signed off by orchestrator (decision 424), 2026-12-25.
+
+Follows from left-door-spring-leans-on-to-its-pin, which gives the pages: the same shock absorber's cylinder (4255), its eye on the long pin p562 32556, and its spring (41837), 38.4 LDU long where it was 44, as the rod stands 5.6 LDU further in. By the parts' shapes the cylinder then touches only that pin, the face of the beam the pin goes through (32184) and its own rod and spring; as the file has it, it cuts the thin beam p627 32063
+
+Added to the main model:
+
+```
+1 71 10 -370 60 0.95783 0.28735 0 -0.28735 0.95783 0 0 0 1 4255.dat
+1 494 26.0916 -316.36152 60 0.95783 0.2508 0 -0.28735 0.83599 0 0 0 1 41837.dat
+```
 
 ### 42070-1: rear-differential-ring-faces-back
 

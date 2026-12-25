@@ -9,7 +9,7 @@ import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, neverStops } from '../src/mechanism.ts';
 import { runSteps, turnInPieces } from '../src/pieces.ts';
-import { pointDirections, pushStep } from '../src/push.ts';
+import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { turnedBefore } from '../src/turned-before.ts';
 
 // The two models with a stick that is slid across its gate and then tilted, as a Mechanisms card row
@@ -97,7 +97,7 @@ async function viewer(file: string, knob: number, group: number[], stands: numbe
       kin.letGoAfterDrag();
     },
   };
-  return { near, keep, readAfresh, interaction, get mech() { return mech; }, get kin() { return kin; }, matrices, setup, pushStep, pointDirections, turnsBefore: (joint: number) => before[joint] ?? 0 };
+  return { near, keep, readAfresh, interaction, get mech() { return mech; }, get kin() { return kin; }, matrices, setup, pushStep, pointDirections, pushDirections, turnsBefore: (joint: number) => before[joint] ?? 0 };
 }
 
 describe('a stick slid across its gate after a row that tilted it', () => {
