@@ -231,15 +231,15 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 145,
+    "date": "2026-12-25",
+    "seconds": 106,
     "counts": {
-      "works": 10,
+      "works": 9,
       "not back": 1,
       "free-turned": 1,
-      "partly": 1,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [
@@ -363,7 +363,7 @@
             1.27
           ]
         ],
-        "seconds": 12.8
+        "seconds": 9.7
       },
       {
         "result": "works",
@@ -445,7 +445,7 @@
             ]
           ]
         ],
-        "seconds": 37.4
+        "seconds": 30.4
       },
       {
         "result": "works",
@@ -643,7 +643,7 @@
             0
           ]
         ],
-        "seconds": 11.5
+        "seconds": 9.1
       },
       {
         "result": "works",
@@ -713,7 +713,7 @@
             0.61
           ]
         ],
-        "seconds": 1.7
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -839,7 +839,7 @@
             0.28
           ]
         ],
-        "seconds": 7.4
+        "seconds": 5.7
       },
       {
         "result": "works",
@@ -949,7 +949,7 @@
             "p2728 23800"
           ]
         ],
-        "seconds": 32.2
+        "seconds": 25.2
       },
       {
         "result": "partly",
@@ -1021,7 +1021,7 @@
         ],
         "cause": "stopped-early",
         "detail": "p816 4254 against p815 4255",
-        "seconds": 6.5
+        "seconds": 5.3
       },
       {
         "result": "works",
@@ -1172,7 +1172,7 @@
             "for": "p2437 64394"
           }
         ],
-        "seconds": 14.5
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -1233,7 +1233,7 @@
             0
           ]
         ],
-        "seconds": 6.8
+        "seconds": 3.6
       },
       {
         "result": "skipped",
@@ -1298,82 +1298,89 @@
             1.01
           ]
         ],
-        "seconds": 5.1
+        "seconds": 2.6
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "The check finds 'works' only because a small piece turns on its axle; in the viewer the sweep could not see the control (gate 759's sweep). No booklet page shows a seat that moves, and the row is taken out of the list on a branch for the next gate (the second worker's finding of 24 December). Held until then.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0,
-              0
+              1.5,
+              -1.5
             ],
             [
-              0,
-              0
+              1.5,
+              -1.5
             ]
           ],
-          [
+          "rates": [
+            {},
+            {}
+          ],
+          "back": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
           ],
-          [
+          "torn": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "seconds": 4.4
+          ],
+          "movedBy": [
+            [],
+            []
+          ],
+          "seconds": 2.3
+        }
       }
     ],
-    "peak": 1685,
+    "peak": 1877,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "5852322e3a143c16920c0a9790688b8b4d6a7721228d9bdb9bc966ba9876ad31",
       "plan": "one",
-      "readings": "72a2cdcde471e1cbfffe3372a03b63141f51777ca923ebb82bf5fb0c432b218f"
+      "readings": "a77181b3543405e63527e73c1c7b5c9d8888cc6535dbf598e531b64dc36bfb4d"
     }
   }
 }

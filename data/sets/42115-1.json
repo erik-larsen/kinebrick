@@ -208,15 +208,16 @@
     ]
   },
   "generated": {
-    "commit": "16c4dd773",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 366,
+    "date": "2026-12-25",
+    "seconds": 326,
     "counts": {
-      "works": 8,
+      "works": 6,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
+      "partly": 2,
       "not checked": 1
     },
     "loose": [
@@ -338,8 +339,8 @@
             ]
           ]
         ],
-        "seconds": 39.6,
-        "peak": 1996
+        "seconds": 39.4,
+        "peak": 2098
       },
       {
         "result": "works",
@@ -432,8 +433,8 @@
             0.06
           ]
         ],
-        "seconds": 28.3,
-        "peak": 1988
+        "seconds": 21.8,
+        "peak": 2140
       },
       {
         "result": "works",
@@ -503,8 +504,8 @@
             0.51
           ]
         ],
-        "seconds": 5.7,
-        "peak": 1853
+        "seconds": 4.5,
+        "peak": 1770
       },
       {
         "result": "works",
@@ -586,8 +587,8 @@
             0.63
           ]
         ],
-        "seconds": 29,
-        "peak": 2040
+        "seconds": 23.9,
+        "peak": 1970
       },
       {
         "result": "works",
@@ -1124,223 +1125,237 @@
             "for": "p60 57515"
           }
         ],
-        "seconds": 76,
-        "peak": 3250
+        "seconds": 71.6,
+        "peak": 3468
       },
       {
         "result": "skipped"
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.1,
-            -0.5
-          ]
-        ],
-        "rates": [
-          {
-            "p1996 32556": [
-              0.0809,
-              79.2
-            ],
-            "p1988 32073": [
-              8.43e-8,
-              79.2
-            ],
-            "p2631 32016": [
-              8.43e-8,
-              79.2
-            ],
-            "p2673 11946": [
-              8.43e-8,
-              79.2
-            ],
-            "p2678 11947": [
-              8.43e-8,
-              79.2
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer the sweep could not see the control, so the rear spoiler's rise is not shown (gate 759's sweep). Held until the row is shown.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.1,
+              -0.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p1996 32556": [
+                0.0809,
+                79.2
+              ],
+              "p1988 32073": [
+                8.43e-8,
+                79.2
+              ],
+              "p2631 32016": [
+                8.43e-8,
+                79.2
+              ],
+              "p2673 11946": [
+                8.43e-8,
+                79.2
+              ],
+              "p2678 11947": [
+                8.43e-8,
+                79.2
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "ownBack": [
-          [
+          ],
+          "ownBack": [
             [
-              0,
-              0
-            ],
-            null
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              null
             ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "onPlay": 0.2,
-        "seconds": 17.3,
-        "peak": 1839
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "onPlay": 0.2,
+          "seconds": 12.7,
+          "peak": 2007
+        }
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0,
-            -1.1
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer the doors p3452 64394 and p3544 64680 do not move, and by hand p3449 and p3541 55615 stop at 0.33 and 0 degrees (1767/3457, 1678/3549) (gate 759's sweep). Held until the scissor doors open in the viewer.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0,
+              -1.1
+            ],
+            [
+              1.1,
+              0
+            ]
           ],
-          [
-            1.1,
-            0
-          ]
-        ],
-        "rates": [
-          {
-            "p3452 64394": [
+          "rates": [
+            {
+              "p3452 64394": [
+                1,
+                151
+              ],
+              "p3544 64680": [
+                0,
+                0
+              ]
+            },
+            {
+              "p3452 64394": [
+                0,
+                0
+              ],
+              "p3544 64680": [
+                1,
+                151
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0.04
+              ]
+            ],
+            [
+              [
+                0,
+                0.04
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0.04
+              ]
+            ],
+            [
+              [
+                0,
+                0.04
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "pushed": [
+            true,
+            true
+          ],
+          "movedBy": [
+            [
+              "p3452 64394"
+            ],
+            [
+              "p3544 64680"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
               1,
-              151
-            ],
-            "p3544 64680": [
-              0,
-              0
-            ]
-          },
-          {
-            "p3452 64394": [
+              1767,
+              3457,
               0,
               0
             ],
-            "p3544 64680": [
+            [
+              0,
+              -1,
+              1762,
+              1772,
+              1.1,
+              1.1
+            ],
+            [
               1,
-              151
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
+              1,
+              1673,
+              1683,
+              1.1,
+              1.1
             ],
             [
-              0,
-              0.04
-            ]
-          ],
-          [
-            [
-              0,
-              0.04
-            ],
-            [
+              1,
+              -1,
+              1678,
+              3549,
               0,
               0
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0.04
-            ]
           ],
-          [
-            [
-              0,
-              0.04
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true,
-          true
-        ],
-        "movedBy": [
-          [
-            "p3452 64394"
-          ],
-          [
-            "p3544 64680"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            1767,
-            3457,
-            0,
-            0
-          ],
-          [
-            0,
-            -1,
-            1762,
-            1772,
-            1.1,
-            1.1
-          ],
-          [
-            1,
-            1,
-            1673,
-            1683,
-            1.1,
-            1.1
-          ],
-          [
-            1,
-            -1,
-            1678,
-            3549,
-            0,
-            0
-          ]
-        ],
-        "seconds": 108.2,
-        "peak": 2325
+          "seconds": 102.9,
+          "peak": 2396
+        }
       },
       {
         "result": "works",
@@ -1409,8 +1424,8 @@
             "for": "p3360 6632"
           }
         ],
-        "seconds": 18,
-        "peak": 2411
+        "seconds": 14.2,
+        "peak": 2431
       },
       {
         "result": "skipped"
@@ -1420,9 +1435,9 @@
       }
     ],
     "replay": {
-      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d365e688e2b339f258a34c2f7aa34e8f2e82c430d22a51f8c161ee7ba904f250",
       "plan": "functions",
       "readings": "db41036b39e1a79f102f48d3e6e6c3499df65d0ced463ead48d5257329248022"
     }

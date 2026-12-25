@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 148 works, 1 partly, 3 skipped, 1 not checked.
+Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 147 works, 2 partly, 3 skipped, 1 not checked.
 
 ## By decade
 
@@ -291,9 +291,9 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there's no drive. (works)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
-- The tractor's four wheels and the trailer's four wheels roll freely. (works)
+- The tractor's four wheels and the trailer's four wheels roll freely. (partly)
 
 **2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
@@ -319,7 +319,7 @@ Each detail by the set it first appears in.
 
 - All six wheels roll; the front pair steer. (works)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - The front wheels roll freely. (works)
 
@@ -351,7 +351,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own pin; there's no steering. (works)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - The two small front wheels roll freely on their axle. (works)
 

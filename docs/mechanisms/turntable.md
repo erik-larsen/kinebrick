@@ -4,7 +4,7 @@ A part slews round on a turntable or an upright pivot, geared or by hand. (Movin
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The cab slews round on its turntable, carrying the boom with it.
 
-Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 33 works, 5 partly, 1 no.
+Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 32 works, 6 partly, 1 no.
 
 ## By decade
 
@@ -62,7 +62,7 @@ Each detail by the set it first appears in.
 
 **1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
-- The same knob, pulled up and turned, slews the whole upper body with the boom round on the turntable: lifted, its axle's 8-tooth gear leaves the crown gear and meshes with an 8-tooth gear on a pin under the turntable instead. (works)
+- The same knob, pulled up and turned, slews the whole upper body with the boom round on the turntable: lifted, its axle's 8-tooth gear leaves the crown gear and meshes with an 8-tooth gear on a pin under the turntable instead. (partly)
 
 **1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
@@ -88,7 +88,7 @@ Each detail by the set it first appears in.
 
 - *crane:* The crane slews round on its turntable behind the cab, carrying both booms, driven by the motor when the second yellow lever (the one with p169 and p172) is pulled up. (works)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
 - *crane:* The black gear at the back of the trailer slews the crane: a long axle under the trailer bed carries its turn forward to a bevel gear, which turns a 20-tooth bevel gear on an upright axle, whose 8-tooth gear drives the turntable under the crane. (works)
 

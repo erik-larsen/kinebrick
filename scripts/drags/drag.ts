@@ -46,7 +46,9 @@ export type Viewer = {
   calibMs: number;
   turn(part: number, turn: number): Promise<void>;
   // Where the parts are now, to compare with later (see moved).
-  where(parts: number[]): Promise<number[][]>;
+  // Where parts are now; or, with `atStart`, where they were as the last row's motor started, where the
+  // page has kept that (see keepStart in panel.ts).
+  where(parts: number[], atStart?: boolean): Promise<number[][]>;
   // How far each part went, in LDU, and turned, in degrees, against `against` (a part of the
   // frame if -1; else one of `parts`), since `before` (from where(parts)).
   moved(parts: number[], before: number[][], against?: number): Promise<{ part: number; ldu: number; degrees: number; moved: boolean }[]>;
@@ -352,12 +354,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       if (down) await page.mouse.up();
       down = false;
     },
-    async where(parts) {
+    async where(parts, atStart = false) {
       const all = [...parts, framePart];
-      const m = await page.evaluate((ps) => {
-        const every = (window as any).kinebrick.matrices();
-        return ps.map((p: number) => every[p].elements.slice());
-      }, all);
+      const m = await page.evaluate(([ps, start]) => {
+        const every = (start && (window as any).placesAtStart) || (window as any).kinebrick.matrices();
+        return (ps as number[]).map((p) => every[p].elements.slice());
+      }, [all, atStart] as const);
       return m;
     },
     async moved(parts, before, against = -1) {
