@@ -31,7 +31,7 @@ import { joinedByHand, markMeshes } from './inference/byHand.ts';
 import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
-import { onePinLinks } from './inference/onePin.ts';
+import { holdingAgain, onePinLinks } from './inference/onePin.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
@@ -504,6 +504,7 @@ interface Solved {
 }
 
 function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null): { mech: Mechanism; pivots: number[] } {
+  const asked = freed; // the pins the caller freed, before this reading adds its own
   parts = parts.map((p) => ({ ...p, name: libraryName(p.name, table) }));
   // Friction pins hold what they join in place, unless they're the only way the model can
   // move (a linkage built on friction pins). So first try them as rigid: if the model can
@@ -551,11 +552,15 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   // Friction pins that turn, stiffly, though nothing about the pin itself says so: a link's one pin,
   // where holding it locks a triangle (see onePinLinks), and an upright pin that alone joins two
   // halves of the model, each standing on wheels (see steeredPins). Both are asked of this same
-  // reading, every such pin held, so what one finds doesn't depend on the other.
+  // reading, every such pin held, so what one finds doesn't depend on the other. Where the caller freed
+  // pins, the links are looked for a second time with those holding (see holdingAgain): a link that
+  // turns on its one pin in the model as loaded does so whatever else is freed.
   if (FRICTION_RIGID && !allFree) {
     const { gears } = mech;
+    const again = asked.size ? holdingAgain(mech.connections, new Set([...asked].filter((pin) => !pivots.includes(pin)))) : null;
     const turning = [
       ...onePinLinks(mech.connections, mech.bodyOf),
+      ...(again ? onePinLinks(again, groupIntoBodies(parts.length, mech.roles, again)) : []),
       ...steeredPins(mech.connections, mech.treads, mech.rails ?? [], mech.roles, mech.meshes.map((m) => [gears[m.gearA].part, gears[m.gearB].part])),
     ];
     if (turning.length) {
