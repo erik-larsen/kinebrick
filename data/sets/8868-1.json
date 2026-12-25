@@ -241,13 +241,14 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "1ed09f290",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 86,
+    "seconds": 45,
     "counts": {
-      "works": 9,
-      "skipped": 1
+      "works": 8,
+      "skipped": 1,
+      "partly": 1
     },
     "loose": [
       "p1686 71533k01",
@@ -464,7 +465,7 @@
             ]
           ]
         ],
-        "seconds": 5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -522,7 +523,7 @@
             ]
           ]
         ],
-        "seconds": 5.2
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -588,7 +589,7 @@
           [],
           []
         ],
-        "seconds": 19.8
+        "seconds": 11.2
       },
       {
         "result": "works",
@@ -808,7 +809,7 @@
             "p2910 2851"
           ]
         ],
-        "seconds": 40.8
+        "seconds": 20.3
       },
       {
         "result": "works",
@@ -854,7 +855,7 @@
             ]
           }
         ],
-        "seconds": 1.7
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -892,7 +893,7 @@
             ]
           }
         ],
-        "seconds": 2.1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -930,7 +931,7 @@
             ]
           }
         ],
-        "seconds": 1.6
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -970,22 +971,29 @@
             ]
           }
         ],
-        "seconds": 1.6
+        "seconds": 1
       },
       {
         "result": "skipped",
         "seconds": 0
       },
       {
-        "result": "works",
-        "seconds": 3.8
+        "result": "partly",
+        "hold": {
+          "reason": "A rigid row. The check finds the parts stay, but in the viewer the sweep could not see p2093 3700, and p3282 6143 moved 2.35 LDU by hand (gate 759's sweep). Held until both are shown to stay.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "seconds": 1.9
+        }
       }
     ],
-    "peak": 800,
+    "peak": 922,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "0799c50e69d39a478f9c8c614cc0f2a6b4f4a3de5c31e0ae4b8bdd5c18b9a479",
       "plan": "one",
       "readings": "e5c869f844287258089a7e7ef0562d201f04f3f4ddd62d87522bcf6bb8013eaa"
     }

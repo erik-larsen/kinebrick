@@ -232,13 +232,14 @@
     ]
   },
   "generated": {
-    "commit": "a390e4a6a",
+    "commit": "1ed09f290",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 6,
+    "seconds": 12,
     "counts": {
-      "works": 7,
-      "skipped": 1
+      "works": 6,
+      "skipped": 1,
+      "partly": 1
     },
     "loose": [
       "p171 6141",
@@ -331,7 +332,7 @@
             "for": "p291 2819"
           }
         ],
-        "seconds": 0.9
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -397,7 +398,7 @@
             "for": "p512 4032a"
           }
         ],
-        "seconds": 0.7
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -477,7 +478,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -531,7 +532,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -585,7 +586,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.7
       },
       {
         "result": "skipped",
@@ -648,52 +649,59 @@
             ]
           }
         ],
-        "seconds": 1
+        "seconds": 2.2
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.52,
-            -0.52
-          ]
-        ],
-        "air": [
-          {
-            "place": "down",
-            "drove": {
-              "p203 2793c03": 5.04
-            },
-            "stopped": {
-              "p203 2793c03": "blocked: p558 32030 goes below the ground"
-            },
-            "movedParts": [
-              "p558 32030 against p234 3702",
-              "p203 2793c03"
+        "result": "partly",
+        "hold": {
+          "reason": "The function works, is shown and plays, but played after row 7 it says 'No valve found that this control works': the air's holds are set before the model is posed again after a pin is freed (gate 759's pairs; the third worker's cause, mended on claude/drawn-and-air for the next gate). Held until that mend is in, so that the set is not marked green with it.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.52,
+              -0.52
             ]
-          },
-          {
-            "place": "up",
-            "drove": {
-              "p203 2793c03": -5.04
+          ],
+          "air": [
+            {
+              "place": "down",
+              "drove": {
+                "p203 2793c03": 5.04
+              },
+              "stopped": {
+                "p203 2793c03": "blocked: p558 32030 goes below the ground"
+              },
+              "movedParts": [
+                "p558 32030 against p234 3702",
+                "p203 2793c03"
+              ]
             },
-            "stopped": {
-              "p203 2793c03": "end"
-            },
-            "movedParts": [
-              "p558 32030 against p234 3702",
-              "p203 2793c03"
-            ]
-          }
-        ],
-        "seconds": 0.2
+            {
+              "place": "up",
+              "drove": {
+                "p203 2793c03": -5.04
+              },
+              "stopped": {
+                "p203 2793c03": "end"
+              },
+              "movedParts": [
+                "p558 32030 against p234 3702",
+                "p203 2793c03"
+              ]
+            }
+          ],
+          "seconds": 0.3
+        }
       }
     ],
-    "peak": 628,
+    "peak": 624,
     "replay": {
-      "code": "4f1a953ae99b39d61591afce0a7833747904468ea5d3015e4e4eb13033542110",
+      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "697327e53f8d0673889f98b41dfc532d29b25a8849fed9a3af4f73996d74d115",
       "plan": "one",
       "readings": "bbe35e27cb6b287eea3f28450c9723680681cad983717928155752a5835e820d"
     }

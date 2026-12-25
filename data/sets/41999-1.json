@@ -149,13 +149,13 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "1ed09f290",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 101,
+    "seconds": 36,
     "counts": {
-      "works": 4,
-      "pivoted": 1,
+      "works": 3,
+      "partly": 1,
       "no": 2,
       "skipped": 2
     },
@@ -337,74 +337,81 @@
             "p1545 44772"
           ]
         ],
-        "seconds": 43.6
+        "seconds": 16.2
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p299 87761": [
-              2.81e-8,
-              15.2
-            ],
-            "p316 87761": [
-              2.81e-8,
-              15.2
-            ],
-            "p151 92909": [
-              0.229,
-              15.2
-            ],
-            "p164 92909": [
-              0.229,
-              15.2
-            ],
-            "p249 92909": [
-              0.229,
-              15.2
-            ],
-            "p262 92909": [
-              0.229,
-              15.2
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "pivoted": {
-          "slide": 2.47,
-          "rise": 2.16,
-          "tyre": "p1544 54120"
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer the sweep could not see the control, so the steering by the servo is not shown (gate 759's sweep). Held until the row is shown.",
+          "date": "2026-12-24"
         },
-        "seconds": 19.8
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
+            ]
+          ],
+          "rates": [
+            {
+              "p299 87761": [
+                2.81e-8,
+                15.2
+              ],
+              "p316 87761": [
+                2.81e-8,
+                15.2
+              ],
+              "p151 92909": [
+                0.229,
+                15.2
+              ],
+              "p164 92909": [
+                0.229,
+                15.2
+              ],
+              "p249 92909": [
+                0.229,
+                15.2
+              ],
+              "p262 92909": [
+                0.229,
+                15.2
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "pivoted": {
+            "slide": 2.47,
+            "rise": 2.16,
+            "tyre": "p1544 54120"
+          },
+          "seconds": 7
+        }
       },
       {
         "result": "no",
@@ -489,7 +496,7 @@
           0
         ],
         "cause": "stopped-early",
-        "seconds": 6
+        "seconds": 1.8
       },
       {
         "result": "skipped",
@@ -545,7 +552,7 @@
             ]
           ]
         ],
-        "seconds": 4.4
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -677,7 +684,7 @@
             0
           ]
         ],
-        "seconds": 6.3
+        "seconds": 2.1
       },
       {
         "result": "no",
@@ -765,20 +772,20 @@
             "for": "p50 32524"
           }
         ],
-        "seconds": 14.5
+        "seconds": 5.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 957,
+    "peak": 1178,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "d0f3b4eccd74a08b8bfa58a7745448078e9c5d7fad7da8b2e31184d95d9c7fca",
       "plan": "one",
-      "readings": "0e6db67a1df8ed2cba24c87cc3326531259c32f2fe1533169eac35fab35f1756"
+      "readings": "961dbf82871c43b8de5a0395a7a0a9f1f82b240904cd2ee6c9615a63818c48b5"
     }
   }
 }
