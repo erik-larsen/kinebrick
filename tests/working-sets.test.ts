@@ -31,9 +31,9 @@ describe('the Working sets menu', () => {
     expect(s.bucket).toBe(3);
   });
 
-  it('leaves out a set with a function that does not work in full (the 8865), and keeps one that works (the 852)', () => {
-    expect(statusOfSet('8865-1').share).toBeLessThan(1);
-    expect(working).not.toContain('8865-Test Car');
+  it('leaves out a set with a function that does not work in full (the 8855), and keeps one that works (the 852)', () => {
+    expect(statusOfSet('8855-1').share).toBeLessThan(1);
+    expect(working).not.toContain('8855-Prop Plane');
     expect(statusOfSet('852-1').bucket).toBe(4);
     expect(working).toContain('852-Helicopter');
   });
