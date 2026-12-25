@@ -3339,7 +3339,11 @@ export class Kinematics {
   // that turn on it (both hubs of an axle), with a body balanced on its joint to one of them (a long pin in a
   // hub: see leastTiers); none of them tied (a gear, a coupling, a rest, a tread, an air part: what sets its
   // motion otherwise), none the frame, at most LEVEL_GROUP_MOST. The 42024 Container Truck's beams on long
-  // pins across each rear axle. Found once, as built, as leafBodies are.
+  // pins across each rear axle. The end of a track's run on the ground is a tread too, on what carries the run
+  // (see Tread.roll), but ties nothing: that body doesn't turn with the track, so its tread doesn't set how it
+  // moves. The 42069's track frames hang on their drive wheels' shafts; left out as tied, the two rear ones
+  // swung a third of the way round with their wheels, lifted, till they met the chassis. Found once, as
+  // built, as leafBodies are.
   private levelGroups(): Set<number> {
     const now = this.snapshot();
     this.jointAngles = this.mech.joints.map(() => 0);
@@ -3364,7 +3368,7 @@ export class Kinematics {
     for (const c of mech.couplings) for (const b of [c.bodyA, c.bodyB]) tied.add(b);
     for (const r of mech.rests ?? []) tied.add(r.body);
     for (const c of mech.caught ?? []) for (const b of [c.arm, ...c.rods]) tied.add(b);
-    for (const t of mech.treads) tied.add(t.body);
+    for (const t of mech.treads) if (t.roll === undefined) tied.add(t.body);
     const next = new Map<number, number[]>();
     mech.joints.forEach((j, k) => {
       next.set(j.bodyA, [...(next.get(j.bodyA) ?? []), k]);
