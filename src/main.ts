@@ -1564,6 +1564,10 @@ async function start() {
   // `posedAs`: see readAsBuilt.
   function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
     kin.poseAsRead(was, poses, jointAngles, posedAs);
+    // The air holds each cylinder where it now stands. read() set the air with the parts as built, so with the
+    // 8464's boom raised it held the boom's cylinders at their length as built, and no turn went anywhere.
+    airPlay?.again();
+    airPlay?.set(kin);
   }
 
   // Works the mechanism out afresh from the parts as they were built (as it was last worked
