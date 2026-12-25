@@ -707,7 +707,7 @@ class Drag {
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
   needsScrub = false; // whether the roll goes with its steering held only once its tyres may scrub more (see withMoreScrub)
-  steeringHeld = new Set<number>(); // the steering bodies a roll holds (see steeringHeldInRoll), let go where they block (see turnJointGivingWay)
+  steeringHeld = new Set<number>(); // the steering bodies a roll holds (see steeringHeldInRoll and steeringOnShafts), let go where they block (see turnJointGivingWay)
   selectorsHeld = new Set<number>(); // the gear selectors a roll holds (see holdSelectors), let go so too
   grip = true; // least motion: whether the drag still prefers, of the motions that leave the frame still, those in which no tyre scrubs (see chooseMotion)
   suspension: boolean | null = null; // least motion: whether the drag's motion uses the suspension, chosen at its first step (see jointMotion)
@@ -2879,14 +2879,22 @@ export class Kinematics {
         const free = this.lastSearch;
         for (const b of input) this.drag.held.add(b);
         for (const b of roots) this.drag.carried.set(b, this.frameOf[b]);
-        this.drag.needsScrub = input.length > 0 && !stillPossible() && this.withMoreScrub(stillPossible);
+        // And a fork on a loose shaft (see steeringOnShafts), against what the shaft turns in.
+        const onShafts = this.steeringOnShaftsInRoll(grabbed).filter((b) => !this.frozen.has(b));
+        for (const b of onShafts) this.drag.heldToFrame.add(b);
+        const some = input.length + onShafts.length > 0;
+        this.drag.needsScrub = some && !stillPossible() && this.withMoreScrub(stillPossible);
         if (this.drag.needsScrub) return wormLocked;
-        if (input.length && !stillPossible()) {
+        if (some && !stillPossible()) {
           for (const b of input) this.drag.held.delete(b);
           for (const b of roots) this.drag.carried.delete(b);
+          for (const b of onShafts) this.drag.heldToFrame.delete(b);
           this.lastSearch = free;
         }
-        else for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
+        else {
+          for (const b of input) if (bodies.has(b)) this.drag.steeringHeld.add(b);
+          for (const b of onShafts) this.drag.steeringHeld.add(b);
+        }
         this.holdSteeringLeftFree(grabbed, joint, stillPossible);
         if (this.drag.needsScrub) return wormLocked;
         this.holdSelectors(grabbed, joint);
@@ -3081,6 +3089,16 @@ export class Kinematics {
     if (!roots.length) return [];
     const driven = this.gearedTo(grabbed, true);
     return roots.some((b) => b === grabbed || driven.has(b)) ? [] : roots;
+  }
+
+  // And a fork on a loose shaft (see steeringOnShafts), held against what its shaft turns in, where the model
+  // has nothing else that steers. Not where the drag works it.
+  private steeringOnShaftsInRoll(grabbed: number): number[] {
+    if (Kinematics.steeringBodiesHeld === 'off' || this.mech.rails?.length || this.steeringBodies().size > 0 || this.steeringRoots().length > 0) return [];
+    const forks = this.steeringOnShafts();
+    if (!forks.length) return [];
+    const driven = this.gearedTo(grabbed, true);
+    return forks.some((b) => b === grabbed || driven.has(b)) ? [] : forks;
   }
 
   steeringInput(grabbed: number): number[] {
@@ -3391,6 +3409,51 @@ export class Kinematics {
       const rows = [0, 1, 2].map((k) => motions.map((w) => w[3 * b + k] - w[3 * f + k]));
       const size = Math.hypot(...rows.flat());
       return size > 1e-6 * most && Math.hypot(...rows.flatMap((row) => beyond(row, headings))) < 1e-6 * size;
+    });
+  }
+
+  // And a fork on a loose shaft: the 8838 Shock Cycle's bars and fork (b13) turn on an axle that itself
+  // turns freely in the frame. findSteeringBodies goes by each body's turn on its own joint, here against
+  // that axle, whose own spin steers nothing, so it found none; nothing held the fork, and a turn of the
+  // rear wheel swung it from 20 degrees to 175. The 8810 Cafe Racer's and the 8826 ATX Sport Cycle's hang
+  // so too. Such a body steers if its whole turning against the frame is down to the tyres' turning about
+  // the upright, and a wheel's axle passes its line within the tyre's diameter (0 to 40 LDU on these three): a trailer
+  // turns so on its king pin (the 42078's, on its fifth wheel), but its axles pass far behind, and it must
+  // follow. Found once, on the model as built, as the steering bodies are.
+  private keptSteeringOnShafts: number[] | null = null;
+  steeringOnShafts(): number[] {
+    if (!this.keptSteeringOnShafts) {
+      const tyred = new Set(this.mech.treads.map((t) => t.body));
+      const forks = this.order.filter((b) => {
+        const link = this.parentLink(b);
+        if (!link || tyred.has(b) || this.mech.joints[link.joint].kind !== 'revolute') return false;
+        // The shaft it is on turns in the frame, on the same line.
+        return link.parent !== this.frameOf[b] && this.housing(b) === this.frameOf[b];
+      });
+      this.keptSteeringOnShafts = forks.length ? this.asBuilt(() => this.wheeledAtLine(this.findSteeringRoots(forks))) : [];
+    }
+    return this.keptSteeringOnShafts;
+  }
+  // Of `bodies`, those a tyre on the ground turns with about the upright, its axle passing within the tyre's
+  // diameter of the line the body turns on.
+  private wheeledAtLine(bodies: number[]): number[] {
+    if (!bodies.length) return bodies;
+    const { motions } = this.headingMotions();
+    const heading = (b: number) => {
+      const f = this.frameOf[b];
+      return motions.map((w) => DOWN.x * (w[3 * b] - w[3 * f]) + DOWN.y * (w[3 * b + 1] - w[3 * f + 1]) + DOWN.z * (w[3 * b + 2] - w[3 * f + 2]));
+    };
+    return bodies.filter((b) => {
+      const joint = this.mech.joints[this.parentJoint[b]];
+      const line = axisOf(joint.from, joint.to);
+      const turns = heading(b);
+      return this.contactTreads.some((i) => {
+        const { body, center, axis, radius } = this.mech.treads[i];
+        const across = new Vector3().crossVectors(line, axis);
+        if (across.length() < 0.1 || Math.abs(new Vector3().subVectors(center, joint.from).dot(across.normalize())) >= 2 * radius) return false;
+        const tyre = heading(body);
+        return Math.hypot(...tyre.map((x, k) => x - turns[k])) < 0.1 * Math.hypot(...turns);
+      });
     });
   }
 
@@ -7313,7 +7376,10 @@ export class Kinematics {
     // The gear selectors a roll holds (see holdSelectors) first, and by themselves.
     for (const given of [this.drag.selectorsHeld, this.drag.steeringHeld]) {
       if (refused || this.drag.needsScrub || !given.size || Math.abs(turned - angle) <= 1e-12 || Math.sign(angle) * (angle - turned) <= 0) continue;
-      for (const b of given) this.drag.held.delete(b);
+      for (const b of given) {
+        this.drag.held.delete(b);
+        this.drag.heldToFrame.delete(b);
+      }
       given.clear();
       this.lastSearch = null;
       this.aheadKept = null;
