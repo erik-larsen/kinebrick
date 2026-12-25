@@ -113,7 +113,7 @@ import { FREE_PINS, freeWithEveryPin, heldPins, pinsByTrial, pinsToFree } from '
 import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
 import { digestOf } from './value-digest.ts';
-import { keepReadings, type Reading, sameReadings } from './readings.ts';
+import { keepReadings, type ListSays, listedInputs, type Reading, sameReadings } from './readings.ts';
 import { type Standing, standingOf, standsWorse, standsWrong } from './standing.ts';
 
 const SETS_DIR = join('data', 'sets');
@@ -475,14 +475,15 @@ interface ModelReadings {
 }
 
 // What works a model's check other than its readings and the check's own code, as a digest: the
-// model's text with its errata (so its parts as loaded), its settings, the functions checked on it
+// model's text with its errata (so its parts as loaded), its settings, what its list says of it besides
+// (its air pairings and obstacles, see listedInputs), the functions checked on it
 // (and, with --causes, what each came to before), and of the part data, what the check itself
 // looks up for the parts this model has: their connections and slides in the table, their roles,
 // their titles, their shapes for the collision test, and the pairs kept as touching as built.
 // Data for parts the model doesn't have isn't in it, so a change there leaves the digest as it was.
 let rolesData: Record<string, string> | null = null;
 let titlesData: Record<string, string> | null = null;
-function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, functions: Fn[], priors: (Checked | undefined)[], obstacles: Obstacle[] = []): string {
+function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, functions: Fn[], priors: (Checked | undefined)[], listed: ListSays): string {
   rolesData ??= JSON.parse(readFileSync('data/roles.json', 'utf-8')) as Record<string, string>;
   titlesData ??= existsSync('packed/titles.json') ? (JSON.parse(readFileSync('packed/titles.json', 'utf-8')) as Record<string, string>) : {};
   const names = [...new Set(loaded.parts.map((p) => p.name))].sort();
@@ -496,7 +497,7 @@ function inputsOf(model: string, loaded: Awaited<ReturnType<typeof loadModel>>, 
     titles: names.map((n) => [n, titlesData![n] ?? null]),
     shapes: (shapesOf.get(model) ?? []).map((s) => ({ name: s.name, empty: s.empty ?? null, meshes: s.shape.map((m) => [m.geometry.getAttribute('position').array, m.geometry.index?.array ?? null, m.matrix.elements]) })),
     near: keptNearOf.get(model) ?? null,
-    ...(obstacles.length ? { obstacles: obstacles.map((o) => o.parts) } : {}),
+    ...listedInputs(listed),
     functions,
     priors: causesOnly ? priors : null,
   });
@@ -509,7 +510,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const loaded = await loadModel(model, model.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(model));
   const { table, slides } = loaded;
   // Every reading of the mechanism from here on is kept, with what else works this model's check.
-  const inputs = inputsOf(model, loaded, functions, priors, obstacles);
+  const inputs = inputsOf(model, loaded, functions, priors, { airPairings: pairings, obstacles });
   // What stands in the model's way, by the set's list (see src/obstacles.ts).
   const inTheWay = obstacleParts(obstacles, loaded.parts);
   if (!inTheWay) throw new Error(`the list's obstacles name a part that isn't ${model}'s`);
@@ -3143,7 +3144,7 @@ function keptProcesses(digest: string): Processes | null {
 
 // Whether every reading a set's record keeps comes out the same today, each process's models
 // loaded afresh as that process loaded them; if not, the first that doesn't, and why.
-async function replay(set: { curated: { model: string; functions: Fn[]; obstacles?: Obstacle[] }; generated?: { functions?: Checked[]; replay?: Kept } }): Promise<{ same: true } | { same: false; why: string }> {
+async function replay(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[]; obstacles?: Obstacle[] }; generated?: { functions?: Checked[]; replay?: Kept } }): Promise<{ same: true } | { same: false; why: string }> {
   const kept = set.generated?.replay;
   if (!kept) return { same: false, why: 'no readings kept' };
   const processes = keptProcesses(kept.readings);
@@ -3160,7 +3161,7 @@ async function replay(set: { curated: { model: string; functions: Fn[]; obstacle
       const kept = p.readings[k++];
       if (!kept || kept.model !== m) return { same: false, why: 'its models are checked otherwise' };
       const loaded = await loadModel(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(m));
-      if (inputsOf(m, loaded, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? set.curated.obstacles : []) !== kept.inputs) return { same: false, why: `${m}: its text, settings, functions or part data changed` };
+      if (inputsOf(m, loaded, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? { airPairings: set.curated.airPairings, obstacles: set.curated.obstacles } : { airPairings: [], obstacles: [] }) !== kept.inputs) return { same: false, why: `${m}: its text, settings, functions or part data changed` };
       const same = sameReadings(loaded, kept.log);
       if (!same.same) return { same: false, why: `${m}: ${same.why}` };
     }
