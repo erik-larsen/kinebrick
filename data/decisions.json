@@ -5,10 +5,10 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 879,
-      "partly": 170,
-      "no": 43,
-      "functions": 1229
+      "works": 948,
+      "partly": 111,
+      "no": 27,
+      "functions": 1230
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
     "pages": [
@@ -37,18 +37,18 @@
     },
     {
       "id": "play-hints-yellow",
-      "kind": "For your look",
-      "title": "Hints: your two orders of 23 December are with the third worker; nothing glows unless Tech Hints is on",
-      "what": "On 23 December you gave two orders, and the third worker builds them for the gate after gate 758. (1) The text that names the part, structure or assembly under the pointer shows only while Hints is on. (2) Hints is renamed Tech Hints. (3) With Play Hints on, the pointer over the model shows a popup with the mechanism's name, as on its row of the Mechanisms card. (4) Your second order, later that day, which replaces your earlier answer that a card row still lights its mechanism: no paler glow when the pointer is over a card row, and glow highlighting only when Tech Hints is on. The orchestrator read that so: with Tech Hints off nothing glows at all; with Tech Hints on, its own glow shows for the pointer and in a drag, and a card row under the pointer lights its mechanism in that same glow. The paler glow is taken out. If you want no glow from a card row even with Tech Hints on, say so. You see it on the page after the next gate.",
+      "kind": "Your choice",
+      "title": "Play Hints: is the mechanism's name in the popup enough?",
+      "what": "Your two Hints orders of 23 December are built, seen in the viewer by the third worker, and in the tree of the next gate. Hints is renamed Tech Hints. The text that names the part, structure and assembly under the pointer shows only with Tech Hints on. With Play Hints on, the pointer over the model lights nothing and shows a popup that names each mechanism the part belongs to, in the words of its row on the Mechanisms card (for example \"Linear actuator: lower boom\" and \"Turntable: crane\"). A card row under the pointer lights its parts only with Tech Hints on. With both on there is one popup with both texts. Neither option costs frames. The picture hints-for-erik.png (in dist/ of the preview folder, and sent in the chat on 24 December) shows the 8258 in the four cases. The question: you asked for \"the mechanism text, the same as from the mechanism card\". The popup shows the row's name. A row also has a longer sentence that says what the function does; the popup does not show it. The gap of parts that no list names is closed on a branch for the gate after the next: the popup names every row whose play moves the part, taken from the mechanism itself. A part can then have several names; the 8880's front wheel hub has five (picture hints-many-names.png in dist/ of the preview folder, sent in the chat on 24 December). Claude leaves that as it is unless you say otherwise.",
       "asked": "2026-12-22",
-      "reply": "Nothing to answer, unless you want no glow from a card row even with Tech Hints on",
-      "since": "2026-12-23"
+      "reply": "Say \"the name is enough\", or \"add the sentence\" if the popup should also show the row's longer text.",
+      "since": "2026-12-24"
     },
     {
       "id": "three-mesh-bvh-update",
       "kind": "Your word",
       "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
-      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own.",
+      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own. On 24 December the train owner found a second fault in the same library, and Claude read the installed file and confirmed it: when a mesh is small enough to be a single box, the function that finds the closest point between two meshes uses the box left over from the question before, so whether two parts count as near can depend on the order of asking. The library's current source still has this one, so the update would mend the first slip and not the second. Our own code avoids the second by how it asks, on a branch for the gate after gate 759. What counts as a collision was never affected by either fault; only which pairs are left out as near as built.",
       "reply": "Say \"update three-mesh-bvh\" if you want the library updated after the next gate; without your word the mend in our own code stands.",
       "since": "2026-12-23"
     },
@@ -111,6 +111,22 @@
       "what": "When a session stops on a prompt that only you can answer in its own window (a permission question, for example), it is listed here with the session's name, since when, and what it asks. On 19 December, after the restart, the app held the train session stopped; you forked it, and the fork (\"Train track on preview-train (fork)\") is the train owner now and has Claude's order.",
       "reply": "Nothing to answer",
       "since": "2026-12-19"
+    },
+    {
+      "id": "own-run-downloads",
+      "kind": "Your word",
+      "title": "May sessions read the files our own GitHub runs produce?",
+      "what": "Each run of the branch check on GitHub keeps two kinds of file for seven days: the records it made for each set, and figures.tsv, which lists every difference from preview, also the small ones (the run's page prints only the 40 largest). Reading them means a download from our own repository's Actions with gh. Your standing word on downloads covers OMR model files, LEGO's booklet PDFs and part libraries, and says to ask for anything beyond that. On 24 December the second worker stopped at this file and so could not say whether small figures moved in other sets; Claude has not read one either. The files hold only what our own code wrote on GitHub's machines from the repository's own data.",
+      "reply": "Say \"yes, our own runs' files\" for a standing word to all sessions, or \"no\".",
+      "since": "2026-12-24"
+    },
+    {
+      "id": "standing-things-stop-the-model",
+      "kind": "Your choice",
+      "title": "The 42082's wall frames: may a set's list name a thing that stops the model?",
+      "what": "The look-only pass of 23 December saw the 42082's crane, played by its engine row, roll straight through the wall frames that stand beside it (picture look-42082-pads-and-wall.jpg in dist/ of the preview folder). The first worker traced it. The frames stand apart and have no wheels, so the reading calls them loose, and by decision 741, on your word of 12 December, a detached assembly that stands on the ground stays where it was built, with no collision test against the model (your words: \"no collision detection needed yet; but truely detached assemblies\"). The first worker then counted, over all 205 models, the loose things on the ground that touch nothing of the model as built and that the model can reach. There are eight sets, and only one of the things is a wall: the 42058's and the 42059's stunt ramps, the 42070's remote control (drawn between the truck's wheels), the 42082's wall frames (295 LDU away), a log on the 42094, four cones and 20 loose beams on the 42121, four flags on the 42129, and a tree trunk, a stand and a chainsaw that the 42080's cab and boom reach by slewing. So a general rule that standing things stop the model would be wrong: it would make obstacles of both stunt ramps and of a remote control, and in all seven rolling sets the model would stop short of the distance the locomotion test asks for. The recommendation now, the first worker's and Claude's: your word of 12 December stays the rule, and a set's list may name a thing that does stop the model. Today that would be the 42082's wall frames only; its engine row would roll up to the frames and turn back, and the 42082 would get an exception in the locomotion test on that side (it would stop at 295 of the 742 LDU asked). The crane's foot plates left behind in the same picture are right as they are: nothing holds them in the real set either, and the rows that roll the crane get a first step that raises the legs.",
+      "reply": "Say \"name the wall\" for the list entry on the 42082, or \"leave it\" to let the crane pass through as today.",
+      "since": "2026-12-24"
     }
   ],
   "coming": [
@@ -1920,6 +1936,15 @@
       "date": "2026-12-23",
       "n": "758",
       "what": "Gate 758 closed and preview moved: 879 of 1,229 functions work as the viewer shows them (802 before), 57 sets are green (50), 839 of 860 card rows play. A day's work of all sessions in one joined tree, after a full gate. Named: three Play rows and four ways of rolling lost, each with its cause and a mend ordered for the next gate; nine holds for functions the viewer does not show."
+    },
+    {
+      "date": "2026-12-24",
+      "what": "Signed after Claude's own check of the files and LEGO's pages, for the gate after the next: the 8110's winch rope erratum (the rope tied into the hook's ball) and four errata on the 42082 (the second outrigger unit's two gears, and both tail lights one hole in)."
+    },
+    {
+      "date": "2026-12-25",
+      "n": "759",
+      "what": "Gate 759 merged into preview: 948 of 1,230 functions work as the viewer shows them (879 before), 82 sets are green (57 before; 26 new, the 42045 lost until its two slider dishes are read as contacts), 911 of 926 card rows play, 138 of 176 sets pass the locomotion test. Three sets are held back for a row that fails after another row (8837, 8464, 8049). Your Hints orders of 23 December are in: Tech Hints, the part popup and all glow only with Tech Hints, and with Play Hints a popup with the mechanism's name. The pool keeps each job's true peak and books by it."
     }
   ]
 }

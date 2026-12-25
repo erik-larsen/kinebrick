@@ -1,4 +1,4 @@
-// The glow of decision 632 (Appearance.evenGlow, with the feel on), drawn with Hints on (decision
+// The glow of decision 632 (Appearance.evenGlow, with the feel on), drawn with Tech Hints on (decision
 // 695; Appearance.hints, option=hints): the body under the pointer
 // glows evenly, as one piece, with no part of it standing out; what a drag of it carries (the
 // bodies its first step moved, see src/interaction.ts) glows more faintly; a loop's links glow as
@@ -82,7 +82,7 @@ describe('the glow with the feel off', () => {
   });
 });
 
-describe('the glow with Hints off (decision 695)', () => {
+describe('the glow with Tech Hints off (decision 695)', () => {
   for (const feel of [true, false]) {
     it(`lights nothing for the pointer or a drag, the feel ${feel ? 'on' : 'off'}`, () => {
       const { appearance, glow } = scene(false);
@@ -99,7 +99,7 @@ describe('the glow with Hints off (decision 695)', () => {
     });
   }
 
-  it('lights them again when Hints is turned on', () => {
+  it('lights them again when Tech Hints is turned on', () => {
     const { appearance, glow } = scene(false);
     appearance.hoveredPart = 2;
     appearance.update();
@@ -110,74 +110,31 @@ describe('the glow with Hints off (decision 695)', () => {
   });
 });
 
-describe('the play hints, with Hints off', () => {
-  it("lights the pointer's body and what a drag of it would move, only while the pointer hovers", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = true;
-    appearance.hoveredPart = 3;
-    appearance.carried = new Set([1, 2]);
+// Erik, 23 December 2026: glow highlighting only with Tech Hints on, and Play Hints never makes anything glow.
+describe('the glow by the two options', () => {
+  const seen = (hints: boolean, playHints: boolean, more: Partial<Appearance>) => {
+    const { appearance, glow } = scene(hints);
+    Object.assign(appearance, { playHints, evenGlow: true, hovering: true, ...more });
     appearance.update();
-    expect(glow().every((g) => g === 0)).toBe(true); // a button is pressed, or a finger
-    appearance.hovering = true;
-    appearance.update();
-    const g = glow();
-    expect(g[2]).toBe(g[3]);
-    expect(g[4]).toBeGreaterThan(0);
-    expect(g[4]).toBeLessThan(g[3]);
-    expect([g[0], g[1], g[5]]).toEqual([0, 0, 0]);
-    appearance.playing = true; // a part is kept turning
-    appearance.update();
-    expect(glow().every((x) => x === 0)).toBe(true);
-  });
+    return glow();
+  };
+  const overModel = { hoveredPart: 3, carried: new Set([1, 2]) };
+  const overRow = { rowParts: new Set([4, 5]) };
+  for (const playHints of [false, true]) {
+    const play = `Play Hints ${playHints ? 'on' : 'off'}`;
+    it(`Tech Hints off, ${play}: no part glows, with the pointer over the model, in a drag, or over a card's row`, () => {
+      for (const more of [overModel, { ...overModel, hovering: false }, overRow]) expect(seen(false, playHints, more).every((x) => x === 0)).toBe(true);
+    });
 
-  it("lights a card row's parts, and no others", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = true;
-    appearance.rowParts = new Set([4, 5]);
-    appearance.update();
-    const g = glow();
-    expect(g[4]).toBeGreaterThan(0);
-    expect(g[5]).toBe(g[4]);
-    expect(g.filter((x) => x > 0).length).toBe(2);
-  });
-
-  it('leaves off what goes along once most changes of the glow are slow', () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = appearance.hovering = true;
-    appearance.hoveredPart = 3;
-    appearance.carried = new Set([1, 2]);
-    for (const ms of [30, 30, 30, 30, 1, 1, 1, 1, 1, 1]) appearance.noteGlowTime(ms);
-    expect(appearance.faint).toBe(true); // four slow ones in ten: as the first, which make new batches
-    for (let k = 0; k < 10; k++) appearance.noteGlowTime(9);
-    expect(appearance.faint).toBe(false);
-    appearance.update();
-    const g = glow();
-    expect(g[3]).toBeGreaterThan(0);
-    expect(g[4]).toBe(0);
-  });
-
-  it('times the longest change of a frame, not all of them together', () => {
-    const { appearance } = scene(false);
-    appearance.updateMs = 1000;
-    for (let k = 0; k < 5; k++) appearance.update();
-    expect(appearance.updateMs).toBe(1000);
-  });
-
-  it("shows by the strength of the pointer's own glow whether it would move", () => {
-    const { appearance, glow } = scene(false);
-    appearance.playHints = appearance.hovering = true;
-    appearance.hoveredPart = 3;
-    appearance.update();
-    const strong = glow()[3];
-    appearance.hoverGlow = 'carried'; // nothing moves as it stands
-    appearance.update();
-    expect(glow()[3]).toBeGreaterThan(0);
-    expect(glow()[3]).toBeLessThan(strong);
-    expect(glow()[2]).toBe(glow()[3]); // its whole body
-    appearance.hoverGlow = null; // a part of the frame
-    appearance.update();
-    expect(glow().every((x) => x === 0)).toBe(true);
-  });
+    it(`Tech Hints on, ${play}: the pointer's body glows, and a card row's parts as strongly, no others`, () => {
+      const model = seen(true, playHints, overModel);
+      expect(model[3]).toBeGreaterThan(0);
+      expect(model[4]).toBeGreaterThan(0);
+      expect(model[4]).toBeLessThan(model[3]);
+      expect(model).toEqual(seen(true, false, overModel));
+      expect(seen(true, playHints, overRow)).toEqual([0, 0, 0, 0, model[3], model[3], 0, 0]);
+    });
+  }
 });
 
 describe('the glow on the colours the packed sets use', () => {

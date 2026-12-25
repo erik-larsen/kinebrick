@@ -4,7 +4,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { Carried, HELPER_IDLE, HintAsker, revive, rowParts, SLOW_ANSWER, SLOW_ANSWERS, wentAlong, wouldMove } from '../src/hint.ts';
+import { Carried, HELPER_IDLE, HintAsker, revive, rowParts, RowsAt, SLOW_ANSWER, SLOW_ANSWERS, wentAlong, wouldMove } from '../src/hint.ts';
 import { Kinematics } from '../src/kinematics.ts';
 
 const chassis = await loadModel('models/956-Auto Chassis.mpd', false);
@@ -106,6 +106,34 @@ describe("a card row's parts", () => {
 
   it('are the named parts alone where friction pins are freed first', () => {
     expect([...rowParts(mech, { control: 354, moves: [], shift: [1] })]).toEqual([354]);
+  });
+});
+
+describe("the card's rows a part belongs to", () => {
+  const { mech } = chassis;
+  const row = (name: string, control: number, moves: number[], more = {}) => ({ n: 1, name, does: '', control, others: [], stays: [], moves: moves.map((p): [number, number] => [p, -1]), ...more });
+  // As the 956's list has them, in the card's order: the steering, the engine and the free wheels.
+  const rows = [row('Rack and pinion steering', 354, [342, 340, 295]), row('Piston engine: 4 cylinders', 450, [571, 577]), row('Free wheels', 340, [], { wheels: [340, 342] })];
+  const at = new RowsAt(rows);
+  const kin = solver(chassis);
+
+  it('are those that name it or its body, the ones it works first', () => {
+    expect(at.names(kin, 354, null)).toEqual(['Rack and pinion steering']);
+    expect(at.names(kin, 571, null)).toEqual(['Piston engine: 4 cylinders']);
+    expect(at.names(kin, 340, null)).toEqual(['Free wheels', 'Rack and pinion steering']); // a front wheel: worked by one, moved by the other
+    expect(at.names(kin, 342, null)).toEqual(['Rack and pinion steering', 'Free wheels']); // worked by neither
+  });
+
+  it('are, for a part no row names, those whose control a drag of it would move, once that is known', () => {
+    const between = mech.bodyOf.findIndex((body, part) => at.names(kin, part, null).length === 0 && kin.parentLink(body) !== null && hintOf(chassis, part).includes(mech.bodyOf[354]));
+    expect(between).toBeGreaterThanOrEqual(0);
+    expect(at.names(kin, between, null)).toEqual([]);
+    expect(at.names(kin, between, new Set(hintOf(chassis, between)))).toContain('Rack and pinion steering');
+  });
+
+  it('are none for the frame, and one name once for rows of the same name', () => {
+    expect(at.names(kin, mech.bodies[0].parts.find((p) => !rows.some((r) => rowParts(mech, r).has(p)))!, new Set())).toEqual([]);
+    expect(new RowsAt([rows[0], rows[0]]).names(kin, 354, null)).toEqual(['Rack and pinion steering']);
   });
 });
 

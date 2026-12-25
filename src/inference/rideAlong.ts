@@ -244,7 +244,32 @@ export function rideAlong(parts: PlacedPart[], cyls: WorldCylinder[], connection
     offer(members.flatMap((i) => cylsOf.get(i) ?? []), true);
   }
   for (const b of fixed.values()) weld(b);
+  if (bodyOf) for (const w of welds) holdByItsMainBody(w, loose.filter((i) => find(i) === find(w.male)), parts, bodyOf);
   return [...byCarrier, ...welds];
+}
+
+// A group that nothing joins to the main model is held to what it stands on by its largest body, not
+// by whichever part lies nearest: that part may be a wheel, a gear or a track's link of the group,
+// which then stood fast while the group itself hung on it (the 42060's excavator, held to its trailer
+// by a link of its track). A part that is a body by itself keeps the hold: the group turns on it, as
+// the 42084's container does on the roller pin in its hook, and the 42078's trailer on its coupling's
+// beam. `group` is found by the connections alone, whatever submodels the file has.
+function holdByItsMainBody(weld: Connection, group: number[], parts: PlacedPart[], bodyOf: number[]): void {
+  const size = new Map<number, number>();
+  for (const i of group) size.set(bodyOf[i], (size.get(bodyOf[i]) ?? 0) + 1);
+  const own = size.get(bodyOf[weld.male])!;
+  const largest = Math.max(...size.values());
+  if (own === 1 || own === largest) return;
+  const at = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
+  const anchor = at(weld.female);
+  let nearest = -1;
+  for (const i of group) {
+    if (size.get(bodyOf[i]) !== largest) continue;
+    if (nearest < 0 || at(i).distanceTo(anchor) < at(nearest).distanceTo(anchor)) nearest = i;
+  }
+  weld.male = nearest;
+  weld.from = at(nearest);
+  weld.to = at(nearest);
 }
 
 // The submodels that are a figure's own: what a figure holds or stands with (a porter's hand

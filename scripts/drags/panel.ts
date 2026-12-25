@@ -21,7 +21,7 @@
 //
 // A row of several controls worked one at a time (PanelRow.controls) plays until each control it plays has
 // gone there and back (the page's own account, cardTurn in main.ts), up to TURNS_MS; a run passes besides
-// only where each of those controls moved, and what it is there to show with it.
+// only where each of those controls moved, and what it is there to show with it (a motor's: only the latter).
 //
 // The page is given up to ANSWER_MS to answer each click, so that the machine's load does not
 // decide a verdict (ruled 2026-12-09): the verdict comes from the motion alone. A row's longest freeze
@@ -115,14 +115,35 @@ const state = (v: Viewer) =>
     return { on: all.flatMap((b, i) => (b.classList.contains('on') ? [i] : [])), notes: [...document.querySelectorAll('ul.mechanisms .note')].filter((n) => !(n as HTMLElement).hidden).map((n) => n.textContent) };
   }, buttons));
 // A part's move against `against` (-1: the frame) since `before`, the larger of LDU and degrees.
-const watch = async (v: Viewer, part: number, against: number) => {
+// With `atStart`, since the row's motor started (see keepStart).
+const watch = async (v: Viewer, part: number, against: number, atStart = false) => {
   const parts = against >= 0 ? [part, against] : [part];
-  const before = await timed(v.where(parts));
+  const before = await timed(v.where(parts, atStart));
   return async () => {
     const [m] = await timed(v.moved(parts, before, against));
     return Math.max(m.ldu, m.degrees);
   };
 };
+
+// Has the page keep where every part is as the next row's motor starts: a row's note clears in the same
+// moment, so a reading made after it finds the motor running. The 956's gear lever swings with the shaft
+// it hangs on for the first three frames, 1 degree in the first, and then stands upright again: read in
+// that frame, it was "a part listed to stay moved (p559 by 1)" (gate 759).
+const keepStart = (v: Viewer) =>
+  timed(v.page.evaluate(() => {
+    const w = window as any;
+    w.placesAtStart = null;
+    if (w.keepsStart) return;
+    w.keepsStart = true;
+    const { interaction } = w.kinebrick;
+    for (const name of ['startMotor', 'startAir', 'startSpring']) {
+      const start = interaction[name];
+      interaction[name] = (...args: unknown[]) => {
+        w.placesAtStart ??= w.kinebrick.matrices();
+        return start(...args);
+      };
+    }
+  }));
 
 type AirAccount = { reached: string[]; strokes: number[]; timedOut: boolean };
 // The controls a row of several played, each with how far it moved and what it shows did, and whether
@@ -166,8 +187,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // the motor keeps turning measured in its place: its output, as interaction.motorPart() names it
   // once the motor runs (34 of the 71 rows that read "the control did not move" on 2026-12-10 were
   // motors whose output turned, the 8110's fn6 among them: p60's p242).
-  const isMotor = (await timed(v.page.evaluate(`window.kinebrick.mech.roles[${row.control}] === 'motor'`))) as boolean;
-  let measured = isMotor ? -1 : row.control;
+  const isMotor = async (part: number) => (await timed(v.page.evaluate(`window.kinebrick.mech.roles[${part}] === 'motor'`))) as boolean;
+  let measured = (await isMotor(row.control)) ? -1 : row.control;
   let moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
   let stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   if (before !== undefined) {
@@ -183,13 +204,16 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
     stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
   }
-  // Each control of a row of several, and what it is there to show.
-  const watchTurns = () => Promise.all((row.controls ?? []).map(async (c) => ({ part: c.part, own: await watch(v, c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1), shows: await Promise.all(c.shows.map(([p, a]) => watch(v, p, a))), refs: c.shows, moved: 0, showed: c.shows.map(() => 0) })));
+  // Each control of a row of several, and what it is there to show. A further control that is a motor is
+  // measured by what it shows alone (`own` null): its housing stands still in the frame, as above (the
+  // 42129's function 1, the 42131's 3 and 4: "a further control did not move", while its parts moved).
+  const watchTurns = () => Promise.all((row.controls ?? []).map(async (c) => ({ part: c.part, own: (await isMotor(c.part)) ? null : await watch(v, c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1), shows: await Promise.all(c.shows.map(([p, a]) => watch(v, p, a))), refs: c.shows, moved: 0, showed: c.shows.map(() => 0) })));
   let turns = await watchTurns();
   await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : RPM})`));
   let turned = null as { played: number[]; rounds: number } | null;
   await v.takeFrames();
   await v.framesOpen(true);
+  if (before !== undefined) await keepStart(v);
   await click(v, i);
   // What the earlier row had set goes back before this row's motor starts: the click itself may set a
   // lifted model down as it stood (the 851's hitch lever goes back with its harrow), and first steps are
@@ -202,7 +226,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     for (const [k, f] of stays.entries()) putBack.push([row.stays[k][0], Math.round((await f()) * 10) / 10]);
     if (measured >= 0) control = await watch(v, row.control, own ? own[1] : -1);
     moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
-    stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
+    // What stays, from where it was as the motor started, not a frame or more after.
+    stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a, true)));
     turns = await watchTurns();
   }
   let controlMoved = 0;
@@ -221,8 +246,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     for (const [k, f] of moves.entries()) moved[k] = Math.max(moved[k], await f());
     for (const [k, f] of stays.entries()) stayed[k] = Math.max(stayed[k], await f());
     for (const c of turns) {
-      c.moved = Math.max(c.moved, await c.own());
       for (const [k, f] of c.shows.entries()) c.showed[k] = Math.max(c.showed[k], await f());
+      c.moved = c.own ? Math.max(c.moved, await c.own()) : Math.max(...c.showed);
     }
     if (turns.length) {
       // Null: its first control shows all there is, and plays on as a row of one does; or the row stopped.

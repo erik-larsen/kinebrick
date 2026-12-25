@@ -4,7 +4,7 @@ Wheels, rollers, a propeller or another part roll or spin freely, driven by noth
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The four wheels roll freely; the front pair are on short axles of their own.
 
-Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 147 works, 3 partly, 2 skipped, 1 not checked.
+Used in 132 of the 186 surveyed sets, by 153 functions. Kinebrick: 147 works, 2 partly, 3 skipped, 1 not checked.
 
 ## By decade
 
@@ -21,13 +21,13 @@ Each detail by the set it first appears in.
 |---|---|---|
 | engines | 1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter) | 1 |
 | light | 1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1) | 1 |
-| pulley | 1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1) | 1 |
+| pulley | 1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck) | 1 |
 | saw blade | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 2 |
 | tail rotor | 1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp) | 1 |
 | shell | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | hose reels | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 1 |
 | fans | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 2 |
-| propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1) | 1 |
+| propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 | container rollers | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
 | front | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
 | fan | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
@@ -74,7 +74,7 @@ Each detail by the set it first appears in.
 
 **1981, [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck)**
 
-- Pushed along, the front wheels roll freely on their stub axles in the steering arms. (partly)
+- Pushed along, the front wheels roll freely on their stub axles in the steering arms. (works)
 
 **1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
 
@@ -133,11 +133,11 @@ Each detail by the set it first appears in.
 
 - Pushed along, the six wheels roll freely on their axle pins. (works)
 
-**1990, [8840 Rally Shock n' Roll Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8840-1)**
+**1990, [8840 Rally Shock n' Roll Racer](https://erik-larsen.github.io/kinebrick/?model=8840-1%20Rally%20Shock%20n'%20Roll%20Racer)**
 
 - Pushed along, the four wheels roll freely; the right rear wheel turns on its own half-shaft, free of the engine. (works)
 
-**1990, [8850 Rally Support Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8850-1)**
+**1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck)**
 
 - The front wheels roll freely on their stub axles. (works)
 - *pulley:* The grey pulley wheel on the side of the engine turns freely on its pin. (works)
@@ -162,7 +162,7 @@ Each detail by the set it first appears in.
 
 - The three landing gear wheels roll freely. (works)
 
-**1992, [8826 ATX Sport Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8826-1)**
+**1992, [8826 ATX Sport Cycle](https://erik-larsen.github.io/kinebrick/?model=8826-1%20ATX%20Sport%20Cycle)**
 
 - The four wheels roll freely, each on its own axle pin; there's no drive. (works)
 
@@ -174,11 +174,11 @@ Each detail by the set it first appears in.
 
 - The wheels roll freely: two nose wheels on one short axle, and a main wheel on each leg. There's no steering. (works)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - The four wheels roll freely; nothing drives them. The two under the boom end steer, the two at the cab end are on a fixed axle. (works)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - The two front wheels roll freely on the steering arms. (works)
 
@@ -203,7 +203,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own pin in the yellow chassis; there's no steering. (works)
 
-**1998, [8208 Custom Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8208-1)**
+**1998, [8208 Custom Cruiser](https://erik-larsen.github.io/kinebrick/?model=8208-1%20Custom%20Cruiser)**
 
 - Both wheels roll freely: the front one on an axle between the fork's two toggle joints, the rear one on an axle at the back of the frame; nothing is driven, and the cams of the engine are fixed. (works)
 
@@ -241,11 +241,11 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely on pins; there's no steering (a skid loader). (works)
 
-**2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
+**2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor)**
 
 - The front wheels roll freely on their axle; nothing steers them. (works)
 
-**2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1)**
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
 
 - The four wheels roll freely; nothing drives them. (works)
 
@@ -291,9 +291,9 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there's no drive. (works)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
-- The tractor's four wheels and the trailer's four wheels roll freely. (works)
+- The tractor's four wheels and the trailer's four wheels roll freely. (partly)
 
 **2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck)**
 
@@ -319,7 +319,7 @@ Each detail by the set it first appears in.
 
 - All six wheels roll; the front pair steer. (works)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - The front wheels roll freely. (works)
 
@@ -351,7 +351,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own pin; there's no steering. (works)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - The two small front wheels roll freely on their axle. (works)
 
@@ -364,7 +364,7 @@ Each detail by the set it first appears in.
 - The left rear wheel rolls freely on its own axle. (works)
 - The two front wheels roll freely on their steering hubs. (works)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - Both wheels roll freely. (works)
 
@@ -416,7 +416,7 @@ Each detail by the set it first appears in.
 
 - The mine truck's four wheels roll freely. (works)
 
-**2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
+**2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter)**
 
 - The nose wheel and the two wheels on the red landing legs roll freely. (works)
 
@@ -446,7 +446,7 @@ Each detail by the set it first appears in.
 
 - The front wheel rolls freely. (works)
 
-**2017, [42064 Ocean Explorer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42064-1)**
+**2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer)**
 
 - The ship rolls on hidden wheels under its hull: a single wheel under the bow, a pair in the middle, and a pair on a bogie at the stern. (works)
 
@@ -454,7 +454,7 @@ Each detail by the set it first appears in.
 
 - The two main wheels and the twin nose wheels roll freely. (works)
 
-**2017, [42068 Airport Rescue Vehicle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42068-1)**
+**2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle)**
 
 - The six wheels roll freely. (works)
 
@@ -501,11 +501,11 @@ Each detail by the set it first appears in.
 - *saw blade:* The circular saw blade under the harvester head spins freely. (works)
 - All eight wheels roll freely; none is driven. (works)
 
-**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42081-1)**
+**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
 
 - The four wheels roll freely; there's no drive to them. (works)
 - *propellers:* The drone's four three-bladed propellers spin, and the drone lifts off its pad on top of the rear body to be played with on its own. (works)
-- *fans:* The two seven-bladed fans set into the top of the rear body spin. (partly)
+- *fans:* The two seven-bladed fans set into the top of the rear body spin. (skipped)
 
 **2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1)**
 
@@ -554,7 +554,7 @@ Each detail by the set it first appears in.
 
 - *front:* The eight wheels roll. The four rear wheels drive through a differential on each rear axle; the front wheels roll freely on their steering knuckles. (works)
 
-**2020, [42113 Bell-Boeing V-22 Osprey](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42113-1)**
+**2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey)**
 
 - The wheels on the three landing gear legs roll freely. (works)
 

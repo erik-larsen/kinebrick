@@ -17,14 +17,25 @@ import { endOfSlide, letGoOwnSlides, staysWhereSlid } from './slide.ts';
 // part's own axis that runs along the slide (as the check's slidePart), a step at a time with the
 // viewer's collision stop; the drag's end reads the model where it now is (afterSlide). How far it
 // went, or null if it can't slide.
-export function slideFirst(k: any, part: number, by: number): number | null {
-  return runSteps(slideFirstSteps(k, part, by, false))?.went ?? null;
+// A part that is to stay where it now stands, for the function's `controls`, is read there no longer asked
+// to slide (see staysWhereSlid), as in the check.
+export function slideFirst(k: any, part: number, by: number, controls: number[] = []): number | null {
+  return runSteps(slideFirstSteps(k, part, by, controls, false))?.went ?? null;
 }
 
-// slideFirst, with a pause after each of its 1 LDU steps where `pause`. `atEnd`: whether it stopped short at
-// the end of its slide, where the part is out of its hole (the 42114's axle p2956, asked 80, goes 40),
-// and not on something in its way.
-export function* slideFirstSteps(k: any, part: number, by: number, pause: boolean): Generator<void, { went: number; atEnd: boolean } | null> {
+// The longest step of a slide with nothing in its way, in LDU: a plate's height, as a drag's longest push
+// step (PUSH_STEP_MOST in interaction.ts), so that no part passes through another between two collision
+// tests. Only a straight slide takes one: a push that moves other parts with it goes on a curve (the 8270's
+// p90, 0.006 LDU off in 2), which steps of 1 follow as before, and a longer step ends elsewhere.
+const SLIDE_STEP_MOST = 8;
+const STRAIGHT = 1e-6;
+
+// slideFirst, with a pause after each of its steps where `pause`. The steps grow from 1 LDU to
+// SLIDE_STEP_MOST; one that is refused, or does not go straight, is taken again half as long, down to 1
+// LDU, so the part stops where it would in steps of 1. `atEnd`: whether it stopped short at the end of its
+// slide, where the part is out of its hole (the 42114's axle p2956, asked 80, goes 40), and not on
+// something in its way.
+export function* slideFirstSteps(k: any, part: number, by: number, controls: number[], pause: boolean): Generator<void, { went: number; atEnd: boolean } | null> {
   if (!k.setup.slideOnAxle?.(part, true)) return null;
   // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree
   // (the 42078's lock bar's closes a loop, and the body has no parent link). A user's drag of such
@@ -49,32 +60,42 @@ export function* slideFirstSteps(k: any, part: number, by: number, pause: boolea
   let moved = 0;
   let atEnd = false;
   try {
+    let most = 1;
+    let refused = false;
     while (moved < Math.abs(by) - 1e-9) {
-      const step = Math.min(1, Math.abs(by) - moved);
-      if (k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null) !== 'moved') {
+      const step = Math.min(most, Math.abs(by) - moved);
+      const [before, way] = [k.kin.snapshot(), dir.clone()];
+      const aimed = grab.clone().applyMatrix4(k.kin.poses[body]).addScaledVector(dir, step);
+      const long = step > 1;
+      k.setup.longStep = long;
+      const how = k.pushStep(k.kin, body, grab, dir, step, () => k.setup.blockedBy() === null);
+      k.setup.longStep = false;
+      if (long && (how !== 'moved' || grab.clone().applyMatrix4(k.kin.poses[body]).distanceTo(aimed) > STRAIGHT)) {
+        k.kin.restore(before);
+        dir.copy(way);
+        refused = true;
+        most = Math.max(1, Math.floor(step / 2));
+        continue;
+      }
+      if (how !== 'moved') {
         atEnd = endOfSlide(k.kin, body, grab, dir);
         break;
       }
       moved += step;
+      if (!refused) most = Math.min(2 * most, SLIDE_STEP_MOST);
       if (pause && moved < Math.abs(by) - 1e-9) yield;
     }
   } finally {
     k.kin.letGoAfterDrag();
     putBack();
   }
-  k.setup.onDragEnded();
+  k.setup.onDragEnded(false, staysWhereSlid(k.mech, part, controls) ? part : -1);
   return { went: moved, atEnd };
 }
 
 // The body a part is worked by: its own, or where a friction pin that was freed holds it fast again,
 // the one it moves with (see Kinematics.whole).
 const bodyAt = (k: any, part: number): number => k.kin.whole(k.mech.bodyOf[part]);
-
-// A part slid that is to stay where it now stands, no longer asked to slide (see staysWhereSlid), as in
-// the check.
-export function keepIfOnControl(k: any, part: number, controls: number[]) {
-  if (staysWhereSlid(k.mech, part, controls)) k.setup.keepSlidHere(part);
-}
 
 // A row's held parts, frozen again just before its motor starts (`start`), and what `start` gives.
 // They are frozen as the row is prepared, and stay so where the mechanism is then read afresh (see
@@ -130,6 +151,14 @@ export function stepOffset(k: any, part: number): number {
 // How near its angle as loaded a turned control counts as back there, in radians (about a degree).
 export const BACK_TURN = 0.02;
 
+// How near its click-in place as loaded a ring or a shifted shaft counts as back there, in LDU. The play
+// between the parts leaves it a hair off: the 956's gear lever, put back after its row had played, stood 0.001 to 0.004
+// off, and with a millionth allowed here every other row then said that it "cannot go back to its place".
+export const BACK_RING = 0.1;
+
+// Whether a control that a row had set stands again where it was loaded.
+export const isBack = (k: any, part: number): boolean => Math.abs(stepOffset(k, part)) <= (k.setup.slideOf?.(part) ? BACK_RING : BACK_TURN);
+
 // How far short of its distance a first step's slide may end, in LDU, where something in its way
 // stopped it: further short, the part stands in no place the row can work from, so the row says so
 // and does not start.
@@ -166,13 +195,19 @@ export function* slidesAsTurned(k: any, part: number, by: number, joint: number,
 // degrees before it was pushed down, slewed the upper body back 33 (23 December 2026). Whole turns are
 // left (a shaft that has spun). Where it can't turn back, the slide after it shows whether that matters.
 export function* uprightSteps(k: any, part: number, slice: number, by?: number): Generator<void, void> {
+  const upright = turnToUpright(k, part);
+  if (upright === null) return;
+  if (by !== undefined && (yield* slidesAsTurned(k, part, by, k.kin.parentLink(bodyAt(k, part)).joint, slice))) return;
+  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
+}
+
+// The angle a part's body must be turned to for that, or null where it stands so, or has no turn.
+export function turnToUpright(k: any, part: number): number | null {
   const link = k.kin.parentLink(bodyAt(k, part));
-  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return;
+  if (!link || k.mech.joints[link.joint].kind !== 'revolute') return null;
   const angle = turnsOf(k, link.joint);
   const upright = 2 * Math.PI * Math.round(angle / (2 * Math.PI));
-  if (Math.abs(angle - upright) <= BACK_TURN) return;
-  if (by !== undefined && (yield* slidesAsTurned(k, part, by, link.joint, slice))) return;
-  yield* shiftOrTurnFirstSteps(k, part, upright, null, slice);
+  return Math.abs(angle - upright) > BACK_TURN ? upright : null;
 }
 
 export function shiftOrTurnFirst(k: any, part: number, by: number, target: number | null): boolean {

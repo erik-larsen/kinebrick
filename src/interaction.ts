@@ -1,8 +1,8 @@
 // Pointer interaction in the 3D view (see "Viewer" in the README):
 //   hover    highlight the part under the pointer, tint its body, label it
 //            (a link of a track or chain stands for its whole loop: see linkOnWheel)
-//   press    show how the grabbed point can move: an arrow (push) or an arc (turn), with Hints
-//            on (Appearance.hints, decision 695); with Hints off, neither is drawn
+//   press    show how the grabbed point can move: an arrow (push) or an arc (turn), with Tech Hints
+//            on (Appearance.hints, decision 695); with Tech Hints off, neither is drawn
 //   drag     move the mechanism so the grabbed point follows the pointer
 //   release  leave the model where it is
 //   Alt-click   freeze a part, or unfreeze it
@@ -241,11 +241,14 @@ export interface InteractionSetup {
   kin: Kinematics;
   appearance: Appearance;
   partTitle: (name: string) => Promise<string>;
+  // The names of the Mechanisms card's rows a part belongs to (see RowsAt in src/hint.ts); `carried`: the
+  // bodies a drag of it would move, where known. None where the model has no card.
+  rowsAt?: (part: number, carried: Set<number> | null) => string[];
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
   onTurned: (part: number, angle: number) => void; // called after a drag turns a part like a knob, by `angle` radians about its joint
-  onDragEnded: (firstStep?: boolean) => void; // called after any drag; `firstStep` after a control turned as a function's first step (see first-steps.ts)
+  onDragEnded: (firstStep?: boolean, stays?: number) => void; // called after any drag; `firstStep` after a control turned as a function's first step (see first-steps.ts); `stays`, a part a first step slid that no longer slides from there (else -1)
   shiftDue?: () => boolean; // whether a changeover catch now holds its driving ring at another click-in place than the one it's in (then onDragEnded shifts it)
   onMotionStarted: () => void; // called as a drag that moves the mechanism, or a part kept turning or moving, starts
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
@@ -270,7 +273,6 @@ export interface InteractionSetup {
   readingAhead?: () => boolean; // whether such a reading is still to come
   slideOnAxle?: (part: number, pull?: boolean) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked), or with `pull` for a pin to be pulled: whether it can
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
-  keepSlidHere?: (part: number) => boolean; // a slid part no longer asked to slide, read where it now stands (decision 709, the sweep's first steps): whether it was asked
   springs?: () => boolean; // whether a drag let go has the springs bring the shock absorbers back (decision 755; option=springs or the Springs tick, see settleOn)
   weight?: () => (() => boolean) | null; // with the Weight option on and parts that hang by their weight (Kinematics.weights), what lets a weight step stand (see weighFrame); else null
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
@@ -480,7 +482,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // again, the one it moves with (see Kinematics.whole).
   const bodyAt = (part: number) => s.kin.whole(s.mech.bodyOf[part]);
   // What a drag of each body carries (decision 632, the glow), kept so that a second hover shows it
-  // at once: with the feel on, the bodies a drag's first step moved; with Play hints on, found beside
+  // at once: with the feel on, the bodies a drag's first step moved; with Play Hints on, found beside
   // the page before any drag (see src/hint.ts), as on a large model that takes a second.
   const carried = new Carried();
   const asker = s.startHintHelper
@@ -488,8 +490,8 @@ export function setUpInteraction(s: InteractionSetup) {
         const now = carriedOf(s.appearance.hoveredPart);
         if (!now || now === s.appearance.carried) return;
         s.appearance.carried = now;
-        s.appearance.hoverGlow = hoverGlow(s.appearance.hoveredPart);
-        s.appearance.update();
+        if (s.appearance.hints) s.appearance.update();
+        if (!drag && !showingMessage) nameHovered();
       })
     : null;
   // What a drag of `part` carries, if it is known: for a link of a loop, a drag of any of
@@ -523,6 +525,7 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorDirection = 1;
   let motorReversed = false; // whether it's been reversed since it started (a third Ctrl-click stops it)
   let motorMoved = false; // whether it's turned at all since it started or last turned back
+  let motorTriedBack = false; // it has turned back since it last moved, or since it started: it is stuck both ways, not one (see runMotorFrame)
   let motorInPieces = false; // within a frame taken in pieces (see runMotor): the poses are shown once, after the last
   let motorWhole = false; // it takes its frames whole, not in pieces: nothing gives it an end, and it has met none in this run (see MOTOR_PIECE)
   // Where the motor's last frame that turned all it was asked began, and the kinematics it was in:
@@ -773,7 +776,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(-1);
     if (s.appearance.hoveredPart >= 0) {
       s.appearance.hoveredPart = -1;
-      s.appearance.update();
+      if (s.appearance.hints) s.appearance.update();
     }
     if (!showingMessage) hideLabel();
   });
@@ -791,22 +794,11 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
-  // How the body under the pointer glows with Play hints on (see Appearance.hoverGlow). Strongly until
-  // it is known not to move: that nothing would move as it stands is the helper's answer (it can't
-  // tell whether freeing friction pins would help: that is a search of its own, made by a press).
-  function hoverGlow(part: number): 'piece' | 'carried' | null {
-    if (part < 0 || s.mech.loops[loopOfLink(part)]) return carriedOf(part)?.size === 0 ? 'carried' : 'piece';
-    const body = s.mech.bodyOf[part];
-    if (s.clicks?.(part) || rollingWay(body)) return 'piece'; // it jumps from place to place, or rolls the model
-    if (!s.kin.parentLink(body)) return null;
-    return s.kin.isFrozen(body) || carriedOf(part)?.size === 0 ? 'carried' : 'piece';
-  }
-
   // How long the pointer rests on a body before what a drag of it would move is asked for, in ms.
   const REST_MS = 120;
   let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
-  // With Play hints on: asks what a drag of the part under the pointer would move, once the pointer
+  // With Play Hints on: asks what a drag of the part under the pointer would move, once the pointer
   // has rested on its body. Not while something moves, nor for a part that jumps from place to place
   // (a gearbox's ring, a lever), which isn't dragged.
   function askSoon(hit: { part: number; point: Vector3 } | null) {
@@ -817,7 +809,9 @@ export function setUpInteraction(s: InteractionSetup) {
     clearTimeout(resting?.timer);
     asker?.forget();
     resting = null;
-    if (!hit || !s.appearance.playHints || !s.appearance.hovering || !s.appearance.faint) return;
+    if (!hit || !s.appearance.playHints || !s.appearance.hovering) return;
+    // Only for the names of the card's rows, where the part is in no row's own parts.
+    if (!s.rowsAt || s.rowsAt(hit.part, null).length) return;
     const timer = setTimeout(() => {
       const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
       if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
@@ -834,14 +828,13 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(part);
     // Nothing hovers on a touch screen, nor while a button is pressed (see Appearance.hovering).
     const hovering = e.pointerType !== 'touch' && e.buttons === 0;
-    const changed = s.appearance.playHints && hovering !== s.appearance.hovering;
     s.appearance.hovering = hovering;
-    if (part !== s.appearance.hoveredPart || changed) {
+    if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
       if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
-      if (s.appearance.playHints) s.appearance.hoverGlow = hoverGlow(part);
-      s.appearance.update();
+      if (s.appearance.hints) s.appearance.update();
     }
+    hoverAt = { x: clientX, y: clientY };
     askSoon(hit);
     if (showingMessage) {
       const recent = performance.now() - messageTime < MESSAGE_TIME;
@@ -849,21 +842,32 @@ export function setUpInteraction(s: InteractionSetup) {
       if (recent && near) return; // leave the message up
       showingMessage = false;
     }
-    if (part < 0) {
-      hideLabel();
-      return;
-    }
+    nameHovered();
+  }
+
+  // The label at the pointer: with Play Hints on, the names of the card's rows the part belongs to, a line
+  // each, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
+  // part's own number, name, role and body. With both, one label holds them, the rows above and the
+  // part's own line below, so that neither covers the other. With neither, none.
+  let hoverAt = { x: 0, y: 0 };
+  function nameHovered() {
+    const part = s.appearance.hoveredPart;
+    const showing = s.appearance.playHints && s.appearance.hovering && !s.appearance.playing;
+    const rows = part >= 0 && showing ? (s.rowsAt?.(part, s.appearance.carried) ?? []) : [];
+    const show = (own: string[]) => (rows.length + own.length ? showLabel([...rows, ...own].join('\n'), hoverAt.x, hoverAt.y) : hideLabel());
+    // What a click on a train's magnet would do is said with Tech Hints off too.
+    const click = part >= 0 ? s.magnetHint?.(part) : null;
+    if (part < 0 || !s.appearance.hints) return show(click ? [click] : []);
     const name = s.partNames[part];
     const number = name.replace(/\.dat$/, '');
     const role = s.mech.roles[part];
     // A link of a track or chain is named by its loop, not by the body it is filed under.
     const loop = s.mech.loops[loopOfLink(part)];
     const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
-    const click = s.magnetHint?.(part);
     const hint = click ? ` · ${click}` : '';
-    showLabel(`${number} · ${role} · ${body}${hint}`, clientX, clientY);
+    show([`${number} · ${role} · ${body}${hint}`]);
     s.partTitle(name).then((title) => {
-      if (s.appearance.hoveredPart === part && !drag && !showingMessage) showLabel(`${number} ${title} · ${role} · ${body}${hint}`, clientX, clientY);
+      if (s.appearance.hoveredPart === part && s.appearance.hints && !drag && !showingMessage) show([`${number} ${title} · ${role} · ${body}${hint}`]);
     });
   }
 
@@ -1547,9 +1551,13 @@ export function setUpInteraction(s: InteractionSetup) {
       });
       return "Finding the pins that hold the motor's output…";
     }
-    motorDirection = way ?? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1);
+    // `way` is the joint's own sense, as the check records it; the motor's direction is the part's about
+    // its joint, the other way round where the part is the joint's first body (see runMotorFrame). Taken as
+    // the part's, it started four bonnets and lids into the stop they stand at (the 42056's p2132).
+    motorDirection = way === undefined ? counterClockwiseFrom(part, seenFrom) * (clockwise ? -1 : 1) : way * (s.mech.joints[link.joint].bodyB === body ? 1 : -1);
     motorReversed = false;
     motorMoved = false;
+    motorTriedBack = false;
     motorGoodStart = null; // (a start kept from the motor before: another run's)
     // `endless`: what the card's row says (see PanelRow.endless); by hand, the body's own parts say.
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
@@ -2019,7 +2027,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorStepTime = costWith(motorStepTime, turned, turning);
     // It met something, or came to an end: from here on its frames are taken in pieces.
     if (blocked || Math.abs(turned - angle) > 1e-9) motorWhole = false;
-    if (Math.abs(turned) > 1e-9) motorMoved = true;
+    if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack] = [true, false];
     // A linkage's dead point can leave the motor on a pose where the solver finds no motion either
     // way: a frame that closes on it by halves (see Kinematics.turnJoint) can stop on the dead point
     // itself, and a frame that turns all it was asked can end a hair past it. The 851's three-point
@@ -2066,10 +2074,16 @@ export function setUpInteraction(s: InteractionSetup) {
         if (!motorInPieces) s.onMoved();
         return false;
       }
-      if (atEnd && motorMoved) {
+      // One that starts at an end, turning on into it, has tried one way only: it turns back too, once, as
+      // a pushed part does (see runPush). The 42043's motor, left at its end by row 3, stopped at once when
+      // row 1 played, saying "both ways", where the other way was free (gate 758).
+      if (atEnd && (motorMoved || !motorTriedBack)) {
         endSlip();
+        // What it held on its way into that end is no hold for the way back: chosen afresh.
+        if (!motorMoved) motorHeldIn = null;
         motorDirection = -motorDirection;
         motorMoved = false;
+        motorTriedBack = true;
         s.onMotorChanged();
       } else {
         // Stuck both ways, or it can't turn at all. If that's because its tyres would have to
@@ -2744,7 +2758,7 @@ export function setUpInteraction(s: InteractionSetup) {
     if ((drag && !coasting) || shifting) return;
     setCursor(-1);
     s.appearance.hoveredPart = -1;
-    s.appearance.update();
+    if (s.appearance.hints) s.appearance.update();
     askSoon(null);
     hideLabel();
   });

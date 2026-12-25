@@ -130,7 +130,8 @@
           "p432 41239",
           "p448 41239"
         ],
-        "note": "inferred which parts make up the tailgate. The panel does not swing in the check: the panel is pinned at each lower corner to the side beam there (p424 and p428 to p432, p442 and p444 to p448), and a second line of pins at the bottom holds it too (p71 and p72 in p412 and p411), so in the finished model it is one frame. The red arrows of step 5 (page 4) swing one side beam in before the beam across the back closes the frame, a building step; no page shows a hand opening it."
+        "note": "inferred which parts make up the tailgate. The panel does not swing in the check: the panel is pinned at each lower corner to the side beam there (p424 and p428 to p432, p442 and p444 to p448), and a second line of pins at the bottom holds it too (p71 and p72 in p412 and p411), so in the finished model it is one frame. The red arrows of step 5 (page 4) swing one side beam in before the beam across the back closes the frame, a building step; no page shows a hand opening it.",
+        "skip": "a building step, not a function: in the finished model the panel is pinned at both lower corners and along the bottom"
       },
       {
         "does": "The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm, and moves up and down, steering as it goes; the rear axle sits on two shock absorbers.",
@@ -172,14 +173,13 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "af48ef64b",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 22,
+    "date": "2026-12-24",
+    "seconds": 19,
     "counts": {
       "works": 7,
-      "no": 1,
-      "skipped": 1
+      "skipped": 2
     },
     "loose": [
       "p591 22977",
@@ -307,7 +307,7 @@
             1.22
           ]
         ],
-        "seconds": 3.6
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -475,7 +475,7 @@
             "p164 2851"
           ]
         ],
-        "seconds": 6
+        "seconds": 6.7
       },
       {
         "result": "works",
@@ -517,7 +517,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 1
       },
       {
         "result": "works",
@@ -590,7 +590,7 @@
             "for": "p520 64682"
           }
         ],
-        "seconds": 1.1
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -721,99 +721,11 @@
             "for": "p507 41239"
           }
         ],
-        "seconds": 1.7
+        "seconds": 2
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "still": [
-          "p455 41239",
-          "p411 87086",
-          "p412 87080"
-        ],
-        "rates": [
-          {
-            "p455 41239": [
-              0,
-              0
-            ],
-            "p411 87086": [
-              0,
-              0
-            ],
-            "p412 87080": [
-              0,
-              0
-            ],
-            "p432 41239": [
-              0,
-              0
-            ],
-            "p448 41239": [
-              0,
-              0
-            ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "dead point",
-            "dead point"
-          ]
-        ],
-        "freed": 4,
-        "judged": [
-          0
-        ],
-        "cause": "control-jammed",
-        "freedFor": [
-          {
-            "pin": "p70 2780",
-            "for": "p455 41239"
-          },
-          {
-            "pin": "p76 2780",
-            "for": "p455 41239"
-          },
-          {
-            "pin": "p435 2780",
-            "for": "p455 41239"
-          },
-          {
-            "pin": "p451 2780",
-            "for": "p455 41239"
-          }
-        ],
-        "seconds": 5.8
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -830,21 +742,21 @@
         "rates": [
           {
             "p210 6571": [
-              0.296,
+              0.292,
               80
             ],
             "p213 6571": [
-              0.0854,
+              0.0819,
               74.8
             ]
           },
           {
             "p210 6571": [
-              0.0854,
+              0.0819,
               74.8
             ],
             "p213 6571": [
-              0.296,
+              0.292,
               80
             ]
           }
@@ -869,6 +781,16 @@
               0.4,
               0.22
             ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
           ]
         ],
         "torn": [
@@ -947,7 +869,7 @@
             0.27
           ]
         ],
-        "seconds": 1.4
+        "seconds": 2.1
       },
       {
         "result": "skipped",
@@ -993,16 +915,16 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       }
     ],
-    "peak": 738,
+    "peak": 541,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ef8c1ae0956f2dc28be389b1c2f574bd82d8caa2131a1a0fd9732dfb63e98f06"
+      "readings": "bd0c8d6d569149dddc92aaefdf4e4120f9fd7118c8c409d86a29a7da2e7348a6"
     }
   }
 }

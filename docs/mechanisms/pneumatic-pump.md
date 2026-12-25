@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | hand | 1984, [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator) | 5 |
-| compressor | 1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1) | 2 |
+| compressor | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 2 |
 
 ## Sets
 
@@ -36,15 +36,15 @@ Each detail by the set it first appears in.
 
 - Pumping the pump, whose knob stands up through the bonnet, with one of the three valves at the back of the cab's left side pushed one way or the other, works that valve's cylinder. (skipped)
 
-**1992, [8837 Pneumatic Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8837-1)**
+**1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 
 - *hand:* The hand pump: pushing the black knob down blows air through the valves, and its spring pushes it back up. (skipped)
 
-**1992, [8868 Air Tech Claw Rig](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8868-1)**
+**1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
 - *compressor:* The 9V motor, switched at the battery box on the cab roof, runs the compressor: a rubber band from the motor turns a pulley on a crank, and the crank works a small pump on its pivot, feeding air to the four valves. (works)
 
-**2001, [8464 Pneumatic Front End Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8464-1)**
+**2001, [8464 Pneumatic Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8464-1%20Pneumatic%20Front%20End%20Loader)**
 
 - *hand:* Pushing the pump's black knob in and out 30-35 times fills the blue air tank. (skipped)
 
@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 
 - *hand:* Pumping the yellow hand pump on the deck fills the pneumatic system with air. (skipped)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
 - The hand pump on the trailer, with the left valve set, works the cylinder in the crane's red post, raising or lowering the boom on its pivot at the top of the post. (works)
 - The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up. (works)

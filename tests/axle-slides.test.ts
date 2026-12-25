@@ -64,6 +64,24 @@ describe('a part on two parallel axles', () => {
     expect(connections.map((c) => c.extents?.female)).toEqual([undefined, undefined, [-40, 60], undefined, [-40, 60], undefined, undefined]);
   });
 
+  // Parts 5 and 6, fixed to part 3, make it the frame; 7 is a pin across the axles, in 2 and in 3.
+  const inFrame = (more: Connection[] = []) => {
+    const fixed = (male: number, female: number): Connection => ({ male, female, kind: 'rigid', from: O.clone(), to: X.clone() });
+    const connections: Connection[] = [fixed(0, 2), fixed(1, 2), fixed(5, 3), fixed(6, 3), hinge(0, 3, X, O, -38, -22), hinge(1, 3, X, beside, -38, -22), { male: 2, female: 4, kind: 'ball', from: Y.clone(), to: Y.clone() }, hinge(4, 3, Y, new Vector3(0, 0, 80), 0, 10), ...more];
+    const structure = [...roles, 'structure', 'structure', 'pin'];
+    slidingOnParallelAxles(structure, structure, cyls, connections, 8);
+    return connections.map((c) => c.kind);
+  };
+
+  it('slides also where the frame has the holes and the axles move', () => {
+    expect(inFrame()).toEqual(['rigid', 'rigid', 'rigid', 'rigid', 'slide', 'slide', 'ball', 'revolute']);
+  });
+
+  it('is held where a pin goes through both', () => {
+    const at = new Vector3(0, 0, 20);
+    expect(inFrame([hinge(7, 2, Y, at, 0, 10), hinge(7, 3, Y, at, 10, 20)])).not.toContain('slide');
+  });
+
   const racer = 'omr/42000-1 Grand Prix Racer.mpd';
   it.skipIf(!existsSync(racer) || !existsSync('ldraw/parts'))("the 42000's body on two 5 long axles slides 5.8 LDU along them, not by the holes' distance more", async () => {
     const { parts, mech } = await loadModel(racer, true);

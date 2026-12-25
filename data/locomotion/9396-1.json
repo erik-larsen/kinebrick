@@ -1,11 +1,11 @@
 {
   "set": "9396-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:56:26.307Z",
-  "load": 13.1,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:52:28.153Z",
+  "load": 9,
   "model": "9396-1 Helicopter",
   "opened": "file",
-  "loadSeconds": 5.7,
+  "loadSeconds": 1.7,
   "ground": {
     "wheels": [
       38,
@@ -21,14 +21,14 @@
     "way": 1,
     "strokeLdu": 276.5,
     "caughtUp": true,
-    "travel": 113,
+    "travel": 112.4,
     "least": 138.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p478 32526.dat / p482 32523.dat ×135",
+      "p478 32526.dat / p482 32523.dat ×133",
       "p78 60483.dat / p314 3705.dat ×110"
     ],
     "back": {
@@ -58,17 +58,30 @@
   },
   "rows": [
     {
+      "name": "Retractable landing gear",
+      "drives": false
+    },
+    {
       "name": "Winch: hook",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
+      "name": "Crank and link: ramp",
+      "drives": false
+    },
+    {
+      "name": "Rotor blade pitch: collective",
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": false,
-      "said": "Control 1 of 4: p36 42610"
+      "said": "Control 1 of 4: p36 42610",
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     }
   ],
-  "seconds": 92.2,
+  "seconds": 104.6,
   "passes": false,
   "fails": [
     "push",

@@ -145,9 +145,10 @@ function nearMiss(group: number[], isMain: Set<number>, cyls: WorldCylinder[]): 
   const ours = cyls.filter((c) => mine.has(c.part));
   const theirs = cyls.filter((c) => isMain.has(c.part));
   const length = (c: WorldCylinder) => c.secs.reduce((sum, s) => sum + s.length, 0);
+  const cross = new Vector3();
   for (const a of ours) {
     for (const b of theirs) {
-      if (a.gender === b.gender || a.dir.clone().cross(b.dir).length() > 0.05) continue;
+      if (a.gender === b.gender || cross.crossVectors(a.dir, b.dir).length() > 0.05) continue;
       // That could fit: a section of the one of the other's radius (a pin's and its hole's), not a
       // beam's square body by a pin's end.
       if (!a.secs.some((s) => b.secs.some((r) => s.shape !== 'S' && r.shape !== 'S' && Math.abs(s.radius - r.radius) < 0.5))) continue;

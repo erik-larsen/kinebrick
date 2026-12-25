@@ -189,6 +189,10 @@ function show(s) {
   if (s.slow.below.length) d.append(el('p', 'why', `Not green: below 10 frames a second in the viewer: ${said(s.slow.below)}.`));
   if (s.slow.loaded.length) d.append(el('p', 'why', `Not green yet: below 10 frames a second, but measured on a busy computer (load over 12), which is no proof; to be measured again: ${said(s.slow.loaded)}.`));
   if (s.slow.near.length) d.append(el('p', 'sub', `Near the bar of 10 frames a second: ${said(s.slow.near)}.`));
+  if (s.joins.length) {
+    d.append(el('p', 'sub', `Joined by hand: ${s.joins.length}`));
+    for (const j of s.joins) d.append(el('p', 'sub', `${j.part} and ${j.on}: ${{ slide: 'one slides on the other', fixed: 'the two move as one', mesh: 'the two gears mesh' }[j.kind]}, ${j.reason}; for fn ${j.functions.join(', fn ')}. ${j.page}`));
+  }
   if (s.unreadTracks) d.append(el('p', 'why', `Not green: its track is not read as a track. The file draws ${s.unreadTracks.links} track links (${s.unreadTracks.parts.join(', ')}) one by one, with no path, so they do not run round their wheels: turning a sprocket moves a few links and leaves the rest.`));
   if (s.uncounted.length) d.append(el('p', 'sub', `fn ${s.uncounted.join(', fn ')}: ${s.uncounted.length > 1 ? 'spring functions' : 'a spring function'}, shown as judged but not counted towards green until the springs stage is finished.`));
   const list = el('ul');
@@ -346,9 +350,17 @@ if (DATA) {
   if (DATA.title) document.getElementById('heading').textContent = document.title = DATA.title;
   document.getElementById('when').textContent = `${sets.length} sets. Results as stored at commit ${DATA.commit}, page made ${DATA.date}. Share working = functions that work ÷ functions checked.`;
   const totals = document.getElementById('totals');
-  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working']]) {
+  for (const [n, text] of [[sum('works'), `of ${checked.toLocaleString('en')} checked functions work (${Math.round((100 * sum('works')) / checked)}%)`], [sum('partly'), 'work partly'], [sum('no'), "don't work"], [sets.filter((s) => s.bucket === 4).length, DATA.sets.some((s) => s.uncounted.length) ? 'sets with every checked function working, spring functions not counted' : 'sets with every checked function working'], ...(sum('kept') ? [[sum('kept'), 'come back only along the way they went (the solver alone ends elsewhere)']] : [])]) {
     const span = el('span');
     span.append(el('b', '', n.toLocaleString('en')), ' ' + text);
+    totals.append(span);
+  }
+  // The sets with a joint made by hand, and the functions that work only with one.
+  const byHand = sets.filter((s) => s.joins.length);
+  if (byHand.length) {
+    const only = byHand.reduce((n, s) => n + new Set(s.joins.flatMap((j) => j.functions).filter((f) => s.functions[f - 1]?.[1] === 'works')).size, 0);
+    const span = el('span');
+    span.append(el('b', '', String(only)), ` of them only with a joint made by hand, in ${byHand.length} ${byHand.length === 1 ? 'set' : 'sets'}`);
     totals.append(span);
   }
   const legend = document.getElementById('legend');

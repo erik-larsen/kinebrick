@@ -209,8 +209,10 @@ const controlMovedRule = process.env.KINEBRICK_CONTROL_MOVED !== '0';
 // however slowly (the 8258 Crane Truck's function 5, whose linear actuator's piston slides 0.2 LDU
 // for each radian of the control). And for a function whose controls share out its parts, the
 // longer turn is tried when the cause the controls come to together is too-little (the 42081
-// Volvo Concept Wheel Loader's function 2, whose piston slides 0.6 LDU for each radian). On by
-// default; KINEBRICK_SLOW_PARTS=0 turns it off.
+// Volvo Concept Wheel Loader's function 2, whose piston slides 0.6 LDU for each radian). So too
+// where its cause is control-jammed, the cause of a control that goes only on play, and the control
+// went its whole reach all the same: it isn't jammed (the 42131 Cat D11's ripper, whose two
+// actuators need 3.6 radians). On by default; KINEBRICK_SLOW_PARTS=0 turns it off.
 const slowPartsRule = process.env.KINEBRICK_SLOW_PARTS !== '0';
 const SLOW_RATE = 1e-6;
 // With --lock, each model's part shapes (see partShapes), read before it's checked.
@@ -270,7 +272,10 @@ interface Checked {
   expected?: Record<string, number>[]; // for each control, what its gears say for the parts that have a say
   wrong?: string[];
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
-  torn?: [number, number][][]; // the same, against the part's frame: how far the model came back torn, wherever it stands
+  ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
+  springsHome?: ([number, number] | null)[][]; // for each control, each way: let go at the way's end, its springs came home through the poses the drag had kept (see Kinematics.springsBackOnTrail): how far out they are left (LDU), and how far by the solver's own way alone; null for the others. It doesn't decide the result
+  homeOpen?: (number | null)[][]; // for each control, each way: the springs let go at the way's end, how much further open than the turn left them any step of their way home had the loops (LDU); null where no spring was out. Not there: no way left a spring out, or it was not measured. It doesn't decide the result
+  torn?: [number, number][][]; // `back` again, against the part's frame: how far the model came back torn, wherever it stands
   freeTurned?: boolean; // torn, but only where the model moves freely with the control held: put back by hand, every part is back (see freeBack)
   lock?: [number, number, Stop][][]; // for each steering control, each way: its steered parts' most turn (degrees), its own turn (radians), and what stopped it (see LOCK)
   strayed?: string[];
@@ -433,6 +438,8 @@ const HANG_PROVED = 10;
 const springRow = (fn: Fn) => fn.springBack === true && !!fn.control && !fn.skip;
 // The most steps of settling a spring row is given (1/30 s each: 10 s of the viewer's time).
 const SETTLE_STEPS = 300;
+// How far out, in LDU, a turn leaves a spring for its way home to be looked at (see springsHome).
+const SPRUNG_OUT = 0.05;
 // How far a spring row's control is turned each way, on play, to see whether its drag slides a shock
 // absorber that no exact motion does (rad; see checkSpring).
 const PLAY_PROBE = 0.05;
@@ -2520,24 +2527,58 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // 0.008 rad to its stop, was left there, 2.35 LDU out.)
         kin.notePlunged(plungedPast);
         const there = kin.snapshot();
+        // Let go there, do the springs come home only through the poses the drag kept? Then how far out they are left,
+        // and how far by the solver's own way (see Kinematics.springsHomeAsLetGo), stopped as the viewer stops them.
+        // And how far the loops opened on the way, whichever it was.
+        let springsHome: [number, number] | null = null;
+        let homeOpen: number | null = null;
+        if (!stepping.length && !strike && kin.springsOut() > SPRUNG_OUT) {
+          [stopping, stoppedBy] = [collide ? watching : null, null];
+          const home = kin.springsHomeAsLetGo(SETTLE_STEPS, mayGo);
+          if (home) homeOpen = round(home.opened);
+          if (home && home.own !== null) springsHome = [round(home.left), round(home.own)];
+          [stopping, stoppedBy] = [null, null];
+        }
         const away = (x: number) => Math.abs(x) > 1e-9;
-        if (measured.pushed) {
-          if (measured.pushed.length > 0 && !stepping.length && !strike) {
-            pushMeasuring(b, control, { back: measured.pushed }, []);
+        const goBack = () => {
+          if (measured.pushed) {
+            if (measured.pushed.length > 0 && !stepping.length && !strike) {
+              pushMeasuring(b, control, { back: measured.pushed }, []);
+              settleKicks(kin);
+            }
+          } else if (slideOf(b) >= 0) {
+            if (away(joint)) slideMeasuring(b, -joint, []);
+          } else if (ballOf(b) >= 0) {
+            if (away(joint)) ballMeasuring(b, control, -joint, [], () => {}, true);
+          } else if (away(joint) && !stepping.length && !strike) {
+            turn(b, -joint);
             settleKicks(kin);
           }
-        } else if (slideOf(b) >= 0) {
-          if (away(joint)) slideMeasuring(b, -joint, []);
-        } else if (ballOf(b) >= 0) {
-          if (away(joint)) ballMeasuring(b, control, -joint, [], () => {}, true);
-        } else if (away(joint) && !stepping.length && !strike) {
-          turn(b, -joint);
-          settleKicks(kin);
-        }
+        };
+        const carried = kin.carriedOver();
+        const kept = kin.wentBackKept;
+        goBack();
         const most = furthest(startPoses);
         const apart = furthest(startPoses, true);
         const free = apart.ldu > BACK && freeBack(startPoses, b);
         kin.restore(there);
+        // Back through the poses the drag kept (see Kinematics.trail), the model comes home whatever the solver would
+        // have found: so the same way back is worked once more without them, from the same place, and kept beside it.
+        let ownBack: [number, number] | null = null;
+        if (kin.wentBackKept > kept) {
+          const after = kin.carriedOver();
+          kin.carryOver({ ...carried, trail: null });
+          kin.keepsPoses = false;
+          try {
+            goBack();
+          } finally {
+            kin.keepsPoses = true;
+          }
+          const own = furthest(startPoses);
+          ownBack = [round(own.ldu), round(own.degrees)];
+          kin.restore(there);
+          kin.carryOver(after);
+        }
         const back: [number, number] = [round(most.ldu), round(most.degrees)];
         const torn: [number, number] = [round(apart.ldu), round(apart.degrees)];
         const strayed = most.ldu > BACK || most.degrees > BACK ? [name(most.part)] : [];
@@ -2564,7 +2605,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // end), what the check asked of it, so that the viewer's sweep asks the same and lets its own
         // collision test end the pull (decision 449); 0 for any other way.
         const stepAsked = stepping.length || strike ? round(reach) : 0;
-        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
+        return { turned, still, moved: wrong, rates, expected: { ...expected, ...strokes }, off, back, ownBack, springsHome, homeOpen, torn, free, strayed, halt, slow, controlMoved, stepAsked, works: shared ? share : farEnough && !still.length && !wrong.length };
       });
       // The better way: one that works, or else the one with fewer wrong parts that went further.
       // Two ways that went the same distance are a tie, and the tie goes to the first way (the sort
@@ -2589,8 +2630,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       let best = bestOf(each);
       // Parts the control moves too slowly to see over the usual reach are too-little, not
-      // part-fixed or not-driven (see slowPartsRule).
-      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven') && best.slow ? { ...e, cause: 'too-little' } : e);
+      // part-fixed, not-driven or control-jammed (see slowPartsRule).
+      const slowly = (e: Explained | null): Explained | null => (slowPartsRule && (e?.cause === 'part-fixed' || e?.cause === 'not-driven' || (e?.cause === 'control-jammed' && Math.abs(best.turned) >= REACH - 1e-9)) && best.slow ? { ...e, cause: 'too-little' } : e);
       let explained = best.works ? null : slowly(explain(best.still, best.moved, best.turned));
       // Parts geared so far down that the usual reach moves them too little: worked again, up
       // to LONG_REACH each way, a limit met on the way ending the turn as usual. Not a slide's
@@ -2671,7 +2712,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const movedParts = moves.filter((m) => !best.still.includes(m.ref)).map((m) => m.ref);
       // Why the parts no control moved didn't move, for a function whose controls share them out.
       const explainStill = (left: string[]) => explain(left, best.moved, best.turned);
-      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
+      return { works, movedParts, explainStill, pushed, judged: each.indexOf(best), turned: each.map((w) => round(w.turned)) as [number, number], stepAsked: each.map((w) => w.stepAsked) as [number, number], still: best.still, moved: best.moved, something, rates: best.rates, expected: best.expected, off: best.off, back: each.map((w) => w.back), ownBack: each.map((w) => w.ownBack), springsHome: each.map((w) => w.springsHome), homeOpen: each.map((w) => w.homeOpen), torn: each.map((w) => w.torn), free: each.map((w) => w.free), strayed: each.flatMap((w) => w.strayed), lock, stop: each.map((w) => w.halt), explained };
     };
     const all = fn.together ? controls.slice(0, 1) : controls;
     // With --way (see SPLIT_WAYS_OVER), only that control, its share written for the process that
@@ -2861,6 +2902,9 @@ interface WayShare {
   expected: Record<string, number>;
   off: string[];
   back: [number, number][];
+  ownBack?: ([number, number] | null)[]; // where a way back went through kept poses, how far out the solver's own way back ends
+  springsHome?: ([number, number] | null)[]; // where the springs, let go, came home through kept poses: how far out they are left, and how far by the solver's own way
+  homeOpen?: (number | null)[]; // where a spring was let go: how much further open the loops stood on its way home
   torn: [number, number][];
   free: boolean[];
   strayed: string[];
@@ -2906,6 +2950,9 @@ function combineWays(fn: Fn, ways: WayShare[], why: string[], freedPins: number,
     ...expected,
     ...(off.length ? { wrong: off } : {}),
     back: ways.map((w) => w.back),
+    ...(ways.some((w) => w.ownBack?.some((x) => x)) ? { ownBack: ways.map((w) => w.ownBack ?? w.back.map(() => null)) } : {}),
+    ...(ways.some((w) => w.springsHome?.some((x) => x)) ? { springsHome: ways.map((w) => w.springsHome ?? w.back.map(() => null)) } : {}),
+    ...(ways.some((w) => w.homeOpen?.some((x) => x !== null)) ? { homeOpen: ways.map((w) => w.homeOpen ?? w.back.map(() => null)) } : {}),
     torn: ways.map((w) => w.torn),
     ...(ways.some((w) => w.torn.some(([ldu]) => ldu > BACK)) && ways.every((w) => w.torn.every(([ldu], k) => ldu <= BACK || w.free[k])) ? { freeTurned: true } : {}),
     ...(strayed.length ? { strayed } : {}),
@@ -3050,12 +3097,14 @@ async function replay(set: { curated: { model: string; functions: Fn[] }; genera
 // compared one by one instead (see readings.ts). Bundling keeps only the code the check can
 // reach, without comments: a change to the reading's rules, or to a comment, leaves it the same; a
 // change to the solver, the collision test, the shifts, the pin search's own logic or a library
-// the check uses (three.js) changes it. Node's version goes with it (its arithmetic).
+// the check uses (three.js) changes it. Node's version goes with it (its arithmetic). The machine's
+// pool (check-pool.ts) is left out too: it says when a process starts, and nothing of what it finds.
 async function codeDigest(): Promise<string> {
   const { build } = await import('esbuild');
   const withoutReading = {
     name: 'without-reading',
-    setup(b: { onLoad: (o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: 'ts' }) => void }) {
+    setup(b: { onLoad: (o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: 'ts' }) => void; onResolve: (o: { filter: RegExp }, f: (a: { path: string }) => { path: string; external: true }) => void }) {
+      b.onResolve({ filter: /check-pool\.ts$/ }, (a) => ({ path: a.path, external: true }));
       b.onLoad({ filter: /scripts[\\/]load-model\.ts$/ }, (a) => {
         const text = readFileSync(a.path, 'utf-8');
         const without = text.replace("import { inferMechanism } from '../src/mechanism.ts';", 'declare const inferMechanism: never;');

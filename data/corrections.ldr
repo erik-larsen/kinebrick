@@ -494,6 +494,16 @@
 0 FILE 2428.dat
 0 // Rack 1 x 20 (the 8854 Power Crane's telescopic boom): its teeth are drawn as the slots between them (quads), each slot 6 LDU wide at the top face (y = 0) and 2 LDU wide at its root 5 LDU down, 8 LDU apart, with half slots at the ends: so 50 teeth from x = -200 to 200, their tips on the top face, 12 LDU wide (z = -6 to 6). Its pitch line is 2 LDU below the tips, as the other racks': y = 2. The 8854's 14 tooth bevel gear p907 (4143, pitch radius 17.5) turns 16 LDU above the top face, 0.5 LDU off it.
 0 !KINEBRICK RACK [teeth=50] [length=400] [width=12] [pos=-200 2 0] [dir=1 0 0] [face=0 -1 0]
+0 // Its underside holds 20 studs, as a plate's 1 wide does; neither library gives them. Without them the boom's inner section, built on the rack, was joined to nothing (the 8854's 25 parts).
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=0 14 0] [grid=C 20 1 20 0]
+
+0 FILE 32133.dat
+0 // Technic Competition Arrow Shaft: the neck behind its round head, 10.5 LDU in radius and 4 long (its shape's 4-4cylc from z 69 to 73), which the rubber tip 32134 is pushed over and stays on: a seat (shape N, read as fixed).
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=N 10.5 4] [center=true] [pos=0 0 71] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 32134.dat
+0 // Technic Competition Arrow Rubber Tip: its bore, 10.5 LDU in radius and 4 long (its shape's 4-4cylo from z 7.5 to 11.5), closes round the neck of the arrow's shaft (see 32133), which the sets place 61 LDU behind it (the 8245 and the 8257).
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=N 10.5 4] [center=true] [pos=0 0 9.5] [ori=1 0 0 0 0 1 0 -1 0]
 
 0 FILE 32185.dat
 0 // Technic Gear Rack 1 x 14 with Holes: 26 teeth along its top (toothr.dat, scaled 0.8 in y), drawn 8 LDU apart from x = -100 to 100, their bases on the top face (y = 0) and their tips 4 LDU above it; a peghole at each end, x = -130 and 130. Its pitch line is 2 LDU below the tips, as 3743's, 6574's and 18942's are: 2 LDU above the top face. The 8448 Super Street Sensation's two 8 tooth pinions (3647, pitch radius 10) turn on axles 10 LDU above the top face, at x = -60 and 60: 2 LDU into the rack, as official models set them.
@@ -1672,3 +1682,37 @@
 0 FILE 24121.dat
 0 // Technic Gear Ring Quarter 11 x 11 with 35 Teeth: a quarter of a ring of 140 inward teeth at 175 LDU, 20 wide, read as the whole ring, as the pinions inside it see it (the 42055's bucket wheel and slewing ring). It had no teeth, so nothing drove either.
 0 !KINEBRICK GEAR [teeth=140] [radius=175] [width=20] [internal=true] [center=true]
+
+0 FILE 3176.dat
+0 // Plate 2 x 3 Rounded with Hole: a stud half a stud off its grid, between two of its anti-studs, holds it too, at the middle of each side of its 2 x 2 underside. LEGO builds on it so: the 10194's booklet (4611661, page 5, step 3, and page 6, step 4) sets it on the studs of two jumper plates side by side, and its locomotive's leading truck hangs on it. (The LDraw shape draws a tube, radius 8, in the middle of the underside, which such a stud would cut into by 4 LDU; the booklet's picture decides.)
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=-10 8 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=10 8 0]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=0 8 -10]
+0 !LDCAD SNAP_CYL [gender=F] [caps=one] [secs=S 6 4] [pos=0 8 10]
+
+0 FILE 32496.dat
+0 // Technic Wheel Spindle (the 8466's): the socket at its middle that the nudged ball of the axle driver 32494 turns it by, as in the portal hub 92909; its shadow file gives only its bearing
+0 !LDCAD SNAP_GEN [gender=F] [bounding=sph 6]
+
+0 FILE 2815.dat
+0 // Wedge Belt Wheel Tyre: sits in the wedge belt wheel's groove (4185)
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=T 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 4185a.dat
+0 // Wedge Belt Wheel: its groove is a seat for its tyre (2815)
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=T 28 6] [center=true] [ori=1 0 0 0 0 1 0 -1 0]
+
+0 FILE 69730.dat
+0 // Electric Powered Up Large Angular Motor, read as its pieces (role "pieces"): the case u9367c02 and the drive hub u9363p02 (u9363 in the OMR's 42114), which turns in it. The hub's face has pin holes round its axle hole, and a part pinned there turns with the hub, not with the case (the 42114's steering cranks). An axle in either face turns with it too.
+
+0 FILE u9367c02.dat
+0 // Electric Powered Up Large Angular Motor Body Assembly (a piece of 69730): the seat its drive hub turns in, on the hub's axis (y), as the axle hole of a motor read whole is
+0 !LDCAD SNAP_CYL [gender=F] [caps=none] [secs=A 28 20] [center=true]
+
+0 FILE u9363p01.dat
+0 // Electric Powered Up Angular Motor Drive Hub (a piece of 69730): its seat in the motor's case, 50 LDU from its face
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 28 20] [center=true] [pos=0 50 0]
+
+0 FILE u9363p02.dat
+0 // Electric Powered Up Angular Motor Drive Hub, light grey pointer (a piece of 69730): as u9363p01
+0 !LDCAD SNAP_CYL [gender=M] [caps=none] [secs=A 28 20] [center=true] [pos=0 50 0]

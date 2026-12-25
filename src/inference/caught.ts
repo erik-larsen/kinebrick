@@ -76,6 +76,8 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
     const turns = line.clone().cross(h.dir).length() < ANGLE_TOLERANCE && off.addScaledVector(line, -off.dot(line)).length() < AXIS_TOLERANCE;
     return [h, turns ? joinedTo(body)[0] : body];
   }));
+  // The submodel each hole's part came with, as text.
+  const cameWith = new Map(holes.map((h) => [h, String(parts[h.part].within ?? '')]));
   const found: Caught[] = [];
   for (const end of ends) {
     const last = !inARow(end);
@@ -85,14 +87,16 @@ export function mayBeCaught(parts: PlacedPart[], cyls: WorldCylinder[], bodyOf: 
       const [x, y, z] = cellOf(end.start.clone().addScaledVector(end.dir, Math.min(t, lengthOf(end))));
       for (const i of [-1, 0, 1]) for (const j of [-1, 0, 1]) for (const k of [-1, 0, 1]) for (const h of grid.get([x + i, y + j, z + k].join()) ?? []) near.add(h);
     }
-    const others = [...near].filter((h) => bodyOf[h.part] !== arm && wallOf.get(h) !== arm && wallOf.get(h) !== 0 && inReach(end, h));
+    const others = [...near].flatMap((h) => {
+      const body = wallOf.get(h)!;
+      return bodyOf[h.part] !== arm && body !== arm && body !== 0 && inReach(end, h) ? [{ h, body, within: cameWith.get(h) }] : [];
+    });
     // The pair of walls the end stands most squarely between, for each body or two.
     const best = new Map<string, { place: Caught; off: number }>();
-    for (const one of others) {
-      for (const other of others) {
-        const rods: Caught['rods'] = [wallOf.get(one)!, wallOf.get(other)!];
-        if (one.part >= other.part || (rods[0] === rods[1] && !last)) continue;
-        if (String(parts[one.part].within ?? '') !== String(parts[other.part].within ?? '')) continue;
+    for (const { h: one, body, within } of others) {
+      for (const { h: other, body: second, within: withOther } of others) {
+        if (one.part >= other.part || (body === second && !last) || within !== withOther) continue;
+        const rods: Caught['rods'] = [body, second];
         const at = between(end, one, other);
         // The way from the arm's point to each hole's line, square to the hole.
         const [toOne, toOther] = [one, other].map((h) => {

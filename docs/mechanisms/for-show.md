@@ -22,13 +22,13 @@ Each detail by the set it first appears in.
 | levers | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
 | steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 27 |
 | rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
-| rams | 2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1) | 1 |
+| rams | 2009, [8259 Mini Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8259-1%20Mini%20Bulldozer) | 1 |
 | handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
 | rudder | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
-| joystick | 2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1) | 1 |
+| joystick | 2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter) | 1 |
 | wheel arches | 2018, [42079 Heavy Duty Forklift](https://erik-larsen.github.io/kinebrick/?model=42079-1%20Heavy%20Duty%20Forklift) | 1 |
 | seats | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
-| cylinder | 2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1) | 1 |
+| cylinder | 2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator) | 1 |
 
 ## Sets
 
@@ -56,11 +56,11 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on an axle pin and turns, but isn't linked to the wheels. (works)
 
-**2006, [8281 Mini Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8281-1)**
+**2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor)**
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels. (works)
 
-**2006, [8283 Telehandler (Front End Loader)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8283-1)**
+**2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader))**
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels. (works)
 
@@ -76,7 +76,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns on an axle pin but isn't joined to the steering. (works)
 
-**2009, [8259 Mini Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8259-1)**
+**2009, [8259 Mini Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8259-1%20Mini%20Bulldozer)**
 
 - *rams:* The two yellow rams standing on the blade are only for show: each is an axle in an axle joiner, fixed to the blade's side. (skipped)
 
@@ -84,7 +84,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel turns on its axle in the cab, but steers nothing: the front wheels sit on fixed pins. (works)
 
-**2011, [8081 Extreme Cruiser](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8081-1)**
+**2011, [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it doesn't steer. (works)
 
@@ -112,7 +112,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns, but isn't linked to the front wheels. (works)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - *steering wheel:* The steering wheel in the cockpit turns, but steers nothing: the front wheels are on a fixed axle. (works)
 
@@ -144,7 +144,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab turns freely; it doesn't steer. (works)
 
-**2017, [42057 Ultralight Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42057-1)**
+**2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter)**
 
 - *joystick:* The joystick in front of the pilot's seat tilts. (works)
 
@@ -172,7 +172,7 @@ Each detail by the set it first appears in.
 
 - *seats:* The two seats are fixed to the floor; their backs don't tilt. (not checked)
 
-**2021, [42121 Heavy Duty Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42121-1)**
+**2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator)**
 
 - *cylinder:* The bucket is fixed to the end of the stick; the grey cylinder on the stick is only for show. (not checked)
 

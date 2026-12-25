@@ -49,6 +49,7 @@ export interface WorldCylinder {
   secs: Section[];
   face?: Vector3; // a rack: the way its teeth face
   turns?: boolean; // a motor's output: what's fixed in it turns in the motor (see buildMechanism)
+  hose?: boolean; // a pneumatic hose's end (the role "air hose"): it gives, so a bar in it is not held (see isClosedTube in fits.ts)
 }
 
 // For each part, a representative of the parts fixed to it (rigid and stud connections).
@@ -132,7 +133,8 @@ export function axialOverlap(m: WorldCylinder, f: WorldCylinder, align = ALIGN_T
 export function findLooseParts(count: number, connections: Connection[], anchors: Set<number> = new Set(), biggestStands = true): number[] {
   const leader = Array.from({ length: count }, (_, i) => i);
   const find = (i: number): number => {
-    while (leader[i] !== i) i = leader[i];
+    // Each part passed on the way is put nearer its leader, so that the next search is shorter.
+    while (leader[i] !== i) i = leader[i] = leader[leader[i]];
     return i;
   };
   for (const c of connections) leader[find(c.male)] = find(c.female);

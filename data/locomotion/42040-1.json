@@ -1,11 +1,11 @@
 {
   "set": "42040-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:13:20.004Z",
-  "load": 9.7,
+  "commit": "9396a17a2",
+  "date": "2026-12-24T11:31:46.265Z",
+  "load": 21.2,
   "model": "42040-1 Fire Plane",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       174,
@@ -47,7 +47,7 @@
     "part": 171,
     "wheelTurned": 13.1,
     "caughtUp": true,
-    "travel": 390,
+    "travel": 389.9,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -60,11 +60,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 175,
-    "rolled": 199.9,
+    "tread": 174,
+    "rolled": 202.9,
     "turn": 186.5,
-    "travel": 199.9,
-    "least": 149.9,
+    "travel": 202.9,
+    "least": 152.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -75,25 +75,43 @@
   },
   "rows": [
     {
+      "name": "Driven rotor: propeller",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 174,
+      "rolled": 100.5,
+      "halfTurn": 93.3,
+      "travel": 100.5,
+      "least": 75.4,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
       "name": "Piston engine",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Control surfaces: elevator",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 5e3287dda"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 3.1,
       "verdict": "passes",
       "tread": 174,
-      "rolled": 106.7,
+      "rolled": 108.5,
       "halfTurn": 93.3,
-      "travel": 106.7,
-      "least": 80,
+      "travel": 108.5,
+      "least": 81.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -103,7 +121,7 @@
       "passes": true
     }
   ],
-  "seconds": 31.3,
+  "seconds": 37.7,
   "passes": true,
   "fails": []
 }

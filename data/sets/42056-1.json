@@ -40,6 +40,12 @@
           "sequential-gearbox"
         ],
         "source": "book: box 1 introduction (page 39: dual clutch gearbox, paddle shifters, suspension and the 4.0 flat six engine), pages 210-221 (the engine); the gear path is read from the model",
+        "first": [
+          {
+            "control": "p39 18947",
+            "by": 10
+          }
+        ],
         "control": [
           "p2725 23800",
           "p2728 23800"
@@ -55,7 +61,7 @@
           "p925 2851",
           "p927 2851"
         ],
-        "note": "unsure which gear the model file sits in; with the gearbox in neutral the engine would stay still"
+        "note": "The file has the changeover ring p39 18947 in its middle place, neutral, where the engine stays still; the first step slides it to one side. Slid the other way, by -10, the wheels run the engine as well. One side is drive and the other reverse; which is which is not settled: the booklet has no page that names the lever's places."
       },
       {
         "does": "The paddle shifters behind the steering wheel shift the sequential gearbox up and down: each paddle swings a lever that steps a knob gear round, and a shaft with constant velocity joints takes the turn back to the gearbox, where a selector moves the driving rings through the gears one by one.",
@@ -86,12 +92,12 @@
           "driving-ring-gearbox: reverse, neutral and drive"
         ],
         "source": "inferred: the lever on the console (p478, a tile on a cross block) and the changeover catch p317 over the driving ring p39 are read from the model; the book's box 1 introduction names only the dual clutch gearbox and the paddles",
-        "control": "p478 87079",
+        "control": "p318 32062",
         "moves": [
           "p317 6641",
           "p39 18947"
         ],
-        "note": "unsure whether the console lever is linked to the changeover catch, and what its positions are"
+        "note": "the catch p317 has a lever of its own, the axle p318 standing in it, and that is the control here; the tile p478 on the console is on another body and reaches nothing in the reading. No page shows a hand on the lever; what it does stands in the parts: a catch that slides a driving ring between two clutch gears. Unsure what its positions are"
       },
       {
         "does": "Each front wheel has independent suspension: a double wishbone with a shock absorber lets the wheel rise and fall, the steering still working.",
@@ -225,15 +231,15 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 124,
+    "date": "2026-12-25",
+    "seconds": 106,
     "counts": {
-      "works": 8,
-      "partly": 3,
+      "works": 9,
       "not back": 1,
       "free-turned": 1,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [
@@ -357,70 +363,62 @@
             1.27
           ]
         ],
-        "seconds": 14.3
+        "seconds": 9.7
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
             -1.5
           ]
         ],
-        "still": [
-          "p910 2853",
-          "p917 2851",
-          "p919 2851",
-          "p921 2851",
-          "p923 2851",
-          "p925 2851",
-          "p927 2851"
-        ],
         "rates": [
           {
             "p689 62821": [
               1,
-              5.3e-13
+              4.29e-13
             ],
             "p910 2853": [
-              0,
-              0
+              0.467,
+              1.23e-14
             ],
             "p917 2851": [
               0,
-              2.2e-13
+              1.22
             ],
             "p919 2851": [
               0,
-              3.65e-13
+              1.92
             ],
             "p921 2851": [
               0,
-              2.33e-13
+              1.22
             ],
             "p923 2851": [
               0,
-              1.68e-13
+              1.92
             ],
             "p925 2851": [
               0,
-              2.1e-13
+              1.22
             ],
             "p927 2851": [
               0,
-              1.68e-13
+              1.92
             ]
           }
         ],
         "expected": [
           {
             "p689 62821": 1,
-            "p917 2851": 0,
-            "p919 2851": 0,
-            "p921 2851": 0,
-            "p923 2851": 0,
-            "p925 2851": 0,
-            "p927 2851": 0
+            "p910 2853": 0.467,
+            "p917 2851": 1.22,
+            "p919 2851": 1.92,
+            "p921 2851": 1.22,
+            "p923 2851": 1.92,
+            "p925 2851": 1.22,
+            "p927 2851": 1.92
           }
         ],
         "back": [
@@ -447,12 +445,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p917 2851",
-        "seconds": 45
+        "seconds": 30.4
       },
       {
         "result": "works",
@@ -650,25 +643,21 @@
             0
           ]
         ],
-        "seconds": 11.7
+        "seconds": 9.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -0.08
+            0.61,
+            -0.61
           ]
-        ],
-        "still": [
-          "p317 6641",
-          "p39 18947"
         ],
         "rates": [
           {
             "p317 6641": [
-              0,
-              0
+              1,
+              20
             ],
             "p39 18947": [
               0,
@@ -702,23 +691,26 @@
         ],
         "stop": [
           [
-            null,
+            "limit",
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p317 6641",
         "collisionStops": [
           [
             0,
+            1,
+            60,
+            317,
+            0.61,
+            0.61
+          ],
+          [
+            0,
             -1,
-            58,
-            478,
-            0.08,
-            0.08
+            59,
+            317,
+            0.61,
+            0.61
           ]
         ],
         "seconds": 1.4
@@ -779,6 +771,16 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -837,7 +839,7 @@
             0.28
           ]
         ],
-        "seconds": 4.5
+        "seconds": 5.7
       },
       {
         "result": "works",
@@ -895,6 +897,16 @@
             ]
           ]
         ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
         "torn": [
           [
             [
@@ -937,7 +949,7 @@
             "p2728 23800"
           ]
         ],
-        "seconds": 14.3
+        "seconds": 25.2
       },
       {
         "result": "partly",
@@ -1009,7 +1021,7 @@
         ],
         "cause": "stopped-early",
         "detail": "p816 4254 against p815 4255",
-        "seconds": 6.2
+        "seconds": 5.3
       },
       {
         "result": "works",
@@ -1160,7 +1172,7 @@
             "for": "p2437 64394"
           }
         ],
-        "seconds": 10.6
+        "seconds": 8.1
       },
       {
         "result": "works",
@@ -1221,7 +1233,7 @@
             0
           ]
         ],
-        "seconds": 4.1
+        "seconds": 3.6
       },
       {
         "result": "skipped",
@@ -1286,82 +1298,89 @@
             1.01
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2.6
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {},
-          {}
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "The check finds 'works' only because a small piece turns on its axle; in the viewer the sweep could not see the control (gate 759's sweep). No booklet page shows a seat that moves, and the row is taken out of the list on a branch for the next gate (the second worker's finding of 24 December). Held until then.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0,
-              0
+              1.5,
+              -1.5
             ],
             [
-              0,
-              0
+              1.5,
+              -1.5
             ]
           ],
-          [
+          "rates": [
+            {},
+            {}
+          ],
+          "back": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
           ],
-          [
+          "torn": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "movedBy": [
-          [],
-          []
-        ],
-        "seconds": 3
+          ],
+          "movedBy": [
+            [],
+            []
+          ],
+          "seconds": 2.3
+        }
       }
     ],
-    "peak": 1483,
+    "peak": 1877,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "5852322e3a143c16920c0a9790688b8b4d6a7721228d9bdb9bc966ba9876ad31",
       "plan": "one",
-      "readings": "874c4a29890a400ecb9f012955b8f5a4cc113ccc39e263ca33a1b8a0b268b773"
+      "readings": "a77181b3543405e63527e73c1c7b5c9d8888cc6535dbf598e531b64dc36bfb4d"
     }
   }
 }

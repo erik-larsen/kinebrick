@@ -19,7 +19,7 @@ Used in 3 of the 186 surveyed sets, by 3 functions. Kinebrick: 3 works.
 
 - The front wheel has telescopic suspension: it hangs from the piston rods of two long shock absorbers whose cylinders are held in the fork, so the front wheel can rise and fall. (works)
 
-**2015, [42036 Street Motorcycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42036-1)**
+**2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle)**
 
 - The front wheel rides between two long shock absorbers, a telescopic front fork, so it moves up and down. (works)
 

@@ -18,8 +18,10 @@
 import { execSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
 import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
 const trains = process.argv.includes('--trains');
@@ -56,6 +58,13 @@ function byBoth(set: string, kind: string, found: Result): Result {
   const seen = v.why.filter((w) => !/dragged, every part in its place$/.test(w)).map((w) => w.replace(/^\S+ /, '')).join('; ');
   return { ...r, result: r.result === 'works' ? 'partly' : r.result, detail: [r.detail, `the viewer's drag fails (${when}): ${seen}`].filter(Boolean).join('; ') };
 }
+
+// A set's joins made by hand that are signed off (src/joins.ts).
+const joinsOf = (set: string) => {
+  const file = join('data', 'joins', `${set}.json`);
+  const all: Joins | null = existsSync(file) ? JSON.parse(readFileSync(file, 'utf-8')) : null;
+  return (all?.entries ?? []).filter((e) => e.signedOff).map((e) => ({ part: e.part, on: e.on, kind: e.kind, reason: e.reason, page: e.page, functions: e.functions }));
+};
 
 // The fields of a CSV line. Fields may be quoted, with commas inside.
 function csvFields(line: string): string[] {
@@ -115,6 +124,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,
     loose: (set.generated.loose ?? []).length,
+    // Its functions that come home only through the poses their drag kept (see ownBack in check-functions.ts).
+    kept: results.filter(homeByKeptPoses).length,
     // Its track links that are on no path, if its track isn't read as a track (see unread-tracks.ts).
     unreadTracks: set.generated.unreadTracks ?? null,
     // Its model's name in the viewer on the preview site, if that has it, and its page in the OMR.
@@ -130,6 +141,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     // A train set not yet working in full is work in progress, and its box and card say so.
     ...(trains && results.some((r: { result: string }) => r.result !== 'works') ? { wip: true } : {}),
     ...(trains && NOTES[set.set] ? { note: NOTES[set.set] } : {}),
+    // Its joins made by hand, signed off (see src/joins.ts): the parts, the kind, the reason, the page, and the functions that need it.
+    joins: joinsOf(set.set),
     // Each function: what it does (in full: a set's card wraps the text), its result, and if it doesn't work, why (see causes.ts) and the part that's about.
     // Last, its times in the viewer if the sweep has them (see `times`), else null.
     // (A train function held at a worse result than found, see holds.ts: its hold's reason.)

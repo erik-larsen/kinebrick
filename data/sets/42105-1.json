@@ -71,7 +71,7 @@
         ]
       },
       {
-        "does": "The sails swing from side to side: a crank on the deck turns, and black link rods from it swing the booms, so the sails can be set to the wind.",
+        "does": "The sails swing from side to side: a crank on the deck turns, and a black link rod from it slides an axle fore and aft below the deck, whose ball end swings the boom of the front sail, so the sail can be set to the wind.",
         "mechanisms": [
           "crank-and-link: sails"
         ],
@@ -79,13 +79,13 @@
         "control": "p54 42105 - 33299b",
         "moves": [
           "p128 4519",
-          "p393 44294"
+          "p100 44294"
         ],
         "stays": [
           "p161 32278",
           "p60 40490"
         ],
-        "note": "inferred: which crank works the sails isn't clear from the book. The guess is the black arm with two white levers on the deck's left side (p54, p50 6632, p51 6632), which drives a 9-long beam, a fore-and-aft axle and a link rod to the jib boom (p128); whether the main boom (p393) and mast swing with it, or swing freely, is unknown"
+        "note": "Inferred: which crank works the sails is not clear from the book. The guess is the black arm with two white levers on the left of the deck (p54, p50 6632, p51 6632), which drives a 9-long beam, a fore-and-aft axle (p100) and its ball end to the boom of the front sail (p128). Nothing in the model ties the main boom (p393) to it: the main sail swings freely."
       },
       {
         "does": "The boat floats on its two hollow hull shells.",
@@ -103,14 +103,15 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "fa4016f37",
     "freeParts": "wheels",
     "date": "2026-12-23",
-    "seconds": 9,
+    "seconds": 5,
     "counts": {
       "partly": 1,
-      "works": 2,
-      "no": 1,
+      "works": 3,
+      "not back": 1,
+      "free-turned": 1,
       "skipped": 1
     },
     "loose": [
@@ -155,15 +156,15 @@
               ],
               "p161 32278": [
                 0,
-                9.05e-38
+                1.36e-37
               ],
               "p236 32278": [
                 0,
-                9.05e-38
+                1.36e-37
               ],
               "p128 4519": [
                 0,
-                1.01e-37
+                3.27e-37
               ]
             }
           ],
@@ -215,7 +216,7 @@
               0.06
             ]
           ],
-          "seconds": 0.5
+          "seconds": 0.2
         }
       },
       {
@@ -283,7 +284,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2
       },
       {
         "result": "works",
@@ -346,88 +347,102 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            1.48,
+            -0.75
           ]
-        ],
-        "still": [
-          "p128 4519",
-          "p393 44294"
         ],
         "rates": [
           {
             "p128 4519": [
-              0,
-              0
+              0.881,
+              28.3
             ],
-            "p393 44294": [
-              0,
-              0
+            "p100 44294": [
+              2.84e-8,
+              32.9
             ],
             "p161 32278": [
               0,
-              0
+              1.61e-39
             ],
             "p60 40490": [
               0,
-              0
+              2.68e-37
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0
+              5.34,
+              1.91
             ],
             [
-              0,
-              0
+              0.08,
+              0.03
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0
+              5.34,
+              1.91
             ],
             [
-              0,
-              0
+              0.08,
+              0.03
             ]
           ]
         ],
+        "freeTurned": true,
+        "strayed": [
+          "p133 32293"
+        ],
         "stop": [
           [
-            "dead point",
-            "dead point"
+            "limit",
+            "limit"
           ]
         ],
-        "judged": [
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            40,
+            111,
+            1.48,
+            1.48
+          ],
+          [
+            0,
+            -1,
+            46,
+            50,
+            0.75,
+            0.75
+          ]
         ],
-        "cause": "control-jammed",
-        "seconds": 0.7
+        "seconds": 0.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 448,
+    "peak": 388,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "37f9a32b22d04287fbe3f594ae9b2ffd8a0b6803cd14f34f0ddca86a70a0cc85",
       "plan": "one",
-      "readings": "5ac1f2918ed564fdc3902b03ce3d45fae2329afc04ec5a834facd6a3debcaf7e"
+      "readings": "bfa89627e86e768ec1fecb3c4433c4776b24a1ed3a646ec7e3f6d4b573990cdd"
     }
   }
 }
