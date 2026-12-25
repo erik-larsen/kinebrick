@@ -4,7 +4,8 @@
 // and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
 // decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
 // locomotion gate, Erik's word of 2026-12-12), and each function of it that a control works was shown
-// in the viewer and has a frame figure (see notProven).
+// in the viewer and has a frame figure (see notProven), and no row of its card fails after another
+// row (the test of the pairs of rows, see pairFaults).
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
@@ -32,6 +33,10 @@ export const UNMEASURED_COUNTS_GREEN = false;
 // declares the springs stage finished in a decision.
 export const SPRINGS_COUNT_TOWARDS_GREEN = false;
 
+// Whether a set whose pairs of rows were not tested counts as green (see pairFaults): it does until the
+// first run over all sets is stored (data/pairs); then this is to be false.
+export const UNTESTED_PAIRS_COUNT_GREEN = true;
+
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
@@ -41,6 +46,10 @@ export type Played = { functions: { function: number; verdict?: string; fps?: Fr
 // of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
 // message shows and something moves; `error` where the model did not open or the page failed.
 export type Menu = { models: { model: string; rows: { name: string; passes: boolean; why: string | null; moved: number }[]; error?: string }[] };
+// The test of the pairs of rows (scripts/drags/switch.ts --pairs, data/pairs/<set>.json): Play on one row
+// after another that leaves something standing. `rows`: the rows its card listed then, by function number;
+// `pairs`: how many pairs were played; `fails`: those that failed twice, `load` the machine's at the second.
+export type Pairs = { models: { model: string; rows: number[]; pairs: number; fails: { from: number; to: number; why: string; load: number }[]; error?: string }[] };
 // The locomotion gate (scripts/drags/locomote.ts, data/locomotion/<set>.json): `passes` null where the
 // model stands on no tyres or tracks on the ground; `fails` the ways that fail; `exception` where the
 // set is named in data/locomotion/exceptions.json (what locks it, the booklet's page).
@@ -58,6 +67,18 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
   const faults = menu.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.rows.filter((r) => !r.passes).map((r) => `${m.model}: ${r.name}: ${r.why}`)]);
   return faults.length ? faults : null;
 };
+
+// Why a set fails the test of the pairs of rows, or null where it passes (the orchestrator's rule of gate
+// 759): a line for each pair that failed twice, each model that did not open, and each row that plays now
+// and was not on the card then (its hold was lifted since). A card of one row has no pair to test.
+export function pairFaults(record: SetRecord, panel: Played | null, pairs: Pairs | null, untestedCounts = UNTESTED_PAIRS_COUNT_GREEN): string[] | null {
+  const playing = (panel?.functions ?? []).filter((f) => f.verdict?.startsWith('plays') && record.generated?.functions?.[f.function - 1]?.result === 'works').map((f) => f.function);
+  if (!pairs) return untestedCounts || playing.length < 2 ? null : ['pairs of rows not tested'];
+  const faults = pairs.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.fails.map((f) => `function ${f.to} after function ${f.from}: ${f.why}`)]);
+  const tested = new Set(pairs.models.flatMap((m) => m.rows));
+  faults.push(...playing.filter((n) => !tested.has(n)).map((n) => `function ${n} not in the test of the pairs`));
+  return faults.length ? faults : null;
+}
 
 // A function's frames: its slowest measure (the sweep's hand, the card's Play), by the worst second, as
 // [worst, median, the press's freeze in ms, no proof (see noProof)]; null where neither measured it. A
@@ -116,6 +137,8 @@ export type Status = {
   // Why it fails the locomotion gate (see locomotionFaults); null where it passes, doesn't apply or
   // was not asked.
   locomotion: string[] | null;
+  // Why it fails the test of the pairs of rows (see pairFaults); null where it passes or was not asked.
+  pairs: string[] | null;
   // Its functions that work in the check and are not proved in the viewer (see notProven).
   notProven: string[];
 };
@@ -124,8 +147,9 @@ export type Status = {
 // test's (data/panel), the menu's test's (data/menu); the last three may be missing. Without `menu`
 // (not given at all) the menu's test is not asked: so are the sets found that are green but for it,
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
-// Without `locomotion` (not given at all) the locomotion gate is not asked either.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): Status {
+// Without `locomotion` (not given at all) the locomotion gate is not asked either, nor without `pairs`
+// the test of the pairs of rows, which asks a packed model too.
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): Status {
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -151,20 +175,23 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const menuWhy = menu === undefined ? null : menuFaults(menu);
   // Nor one that stands on tyres or tracks and fails the locomotion gate, or was not tested by it.
   const locomotionWhy = locomotion === undefined ? null : locomotionFaults(locomotion, !!sweep?.roll);
+  // Nor one with a row that fails after another.
+  const pairsWhy = pairs === undefined ? null : pairFaults(record, panel, pairs);
   // Nor one with a function that was never shown in the viewer, or that has no frame figure.
   const unproved = notProven(record, sweep, panel, springsCount);
-  const heldBack = unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null;
+  const heldBack = unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, notProven: unproved };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
 
 // A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
-// false, without the menu's test (see statusOf).
+// false, without the menu's test and that of the pairs of rows (see statusOf).
 export function statusOfSet(set: string, withMenu = true): Status {
   const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
-  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu, read(join('data', 'locomotion', `${set}.json`)));
+  const pairs = withMenu ? (read(join('data', 'pairs', `${set}.json`)) as Pairs | null) : undefined;
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu, read(join('data', 'locomotion', `${set}.json`)), pairs);
 }
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
@@ -181,7 +208,8 @@ export function workingSets(): string[] {
     if (!(record.generated?.functions ?? []).length) continue;
     const status = statusOfSet(record.set);
     // Said for the one who writes the list: the sets that all but this would make green.
-    if (status.notProven.length && bucketOf(record.generated!.functions!, record.curated.functions, false) === 4) console.log(`${record.set} held back: ${status.notProven.join('; ')}`);
+    const why = [...status.notProven, ...(status.pairs ?? [])];
+    if (why.length && bucketOf(record.generated!.functions!, record.curated.functions, false) === 4) console.log(`${record.set} held back: ${why.join('; ')}`);
     if (status.bucket !== 4) continue;
     for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model && packed.has(modelName(model))) out.add(modelName(model));
   }
