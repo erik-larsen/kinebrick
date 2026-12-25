@@ -21,10 +21,14 @@
         "source": "book: page 203 (the Power Functions and Pneumatic V2 badges; picture 1 of each pair shows the battery box switched on); the pump's build steps are inferred",
         "control": "p654 99499",
         "moves": [
-          "p821 6632",
-          "p653 u9413"
+          "p650 98585",
+          "p653 u9413",
+          "p2059 2944c02 against p653 u9413"
         ],
-        "note": "Signed by Erik, 2026-11-21: the control is the motor itself (p654 99499); the axle p820 named before is a pivot at the pump's head that rocks, not the motor's output (booklet page 92). Unsure which parts make up the pump"
+        "stays": [
+          "p821 6632"
+        ],
+        "note": "Signed by Erik, 2026-11-21: the control is the motor itself (p654 99499); the axle p820 named before is a pivot at the pump's head that rocks, not the motor's output (booklet page 92). Added 2026-12-24: the pump’s piston rod, p2059, which slides in its base p653. Corrected 2026-12-24 from booklet pages 85 to 87: the red arm p821 is part of the fixed bracket that holds the pump’s head, so it stays; the crank p650 on the motor’s output turns, and the pump rocks on the axle p828"
       },
       {
         "does": "The black gear on the machine's left, by the cab, turns a pneumatic valve that sends air to the two big yellow cylinders, raising and lowering the boom.",
@@ -159,13 +163,12 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "a390e4a6a",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 65,
+    "date": "2026-12-25",
+    "seconds": 19,
     "counts": {
-      "partly": 1,
-      "works": 7,
+      "works": 8,
       "not back": 1,
       "free-turned": 1
     },
@@ -314,79 +317,61 @@
     ],
     "functions": [
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet's motor drives the pump crank round without end (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245456.pdf#page=92), but the check runs the motor only 0.1 rad each way before a collision (parts 56/71), and in the viewer the listed parts do not move. Second viewer sweep, decision 327.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.1,
-              -0.1
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p650 98585": [
+              1,
+              9.47e-15
+            ],
+            "p653 u9413": [
+              0.112,
+              4.74e-15
+            ],
+            "p2059 2944c02 against p653 u9413": [
+              8.43e-8,
+              13.5
+            ],
+            "p821 6632": [
+              0,
+              4.74e-15
             ]
-          ],
-          "rates": [
-            {
-              "p821 6632": [
-                2.84,
-                485
-              ],
-              "p653 u9413": [
-                3.04,
-                424
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                199.43,
-                95.7
-              ],
-              [
-                224.44,
-                100
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                199.43,
-                95.7
-              ],
-              [
-                224.44,
-                100
-              ]
-            ]
-          ],
-          "strayed": [
-            "p2044 3062b"
-          ],
-          "stop": [
-            [
-              "limit",
-              "stuck"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              56,
-              71,
-              0.1,
-              0.1
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "seconds": 26.8
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -430,7 +415,7 @@
             ]
           }
         ],
-        "seconds": 3
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -469,7 +454,7 @@
             ]
           }
         ],
-        "seconds": 1
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -511,7 +496,7 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -525,7 +510,7 @@
           {
             "p586 18938 against p554 40490": [
               0.2,
-              3.23e-14
+              2.84e-14
             ],
             "p1073 56145 against p0 64179": [
               0.626,
@@ -565,7 +550,7 @@
         "strayed": [
           "p2056 6117"
         ],
-        "seconds": 7.6
+        "seconds": 3.7
       },
       {
         "result": "works",
@@ -627,7 +612,7 @@
             1.12
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -664,7 +649,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -886,16 +871,16 @@
           [],
           []
         ],
-        "seconds": 16.5
+        "seconds": 7.4
       }
     ],
-    "peak": 1063,
+    "peak": 1020,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "4f1a953ae99b39d61591afce0a7833747904468ea5d3015e4e4eb13033542110",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "cc3cd532d79521b17d4d1a5ec89eb5a3bf876f4d1b5529e1496658821ea7693d",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "06628b79799475edd396ae1e5ec807d331a941614183184a5f22cde0a26cf51a"
+      "readings": "13478c6b43bc3ccfafc4d573c8d0436620c118fee04c0183f4d7fe482eb96d36"
     }
   }
 }

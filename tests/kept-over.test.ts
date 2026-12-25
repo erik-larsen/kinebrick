@@ -4,7 +4,7 @@ import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { libraryConnections } from '../src/connections.ts';
-import { keepFrozen, type Stood, stoodOver } from '../src/kept-over.ts';
+import { frozenParts, keepFrozen, type Stood, stoodOver } from '../src/kept-over.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { holdAgain, inferMechanism, meshesChanged } from '../src/mechanism.ts';
@@ -47,6 +47,16 @@ describe('the parts frozen, over a fresh reading', () => {
     const byRow = read([PIN]);
     keepFrozen(was, byRow, [ARM]);
     expect(byRow.kin.frozenBodies()).toEqual([bodyAt(byRow, ARM)]);
+  });
+  it('are named for the pin helper: the part a row holds, or the first part of a body frozen by hand', () => {
+    const now = read([]);
+    expect(frozenParts(now)).toEqual([]);
+    now.kin.toggleFreeze(bodyAt(now, FRAME));
+    expect(bodyAt(now, ARM)).toBe(bodyAt(now, FRAME));
+    expect(frozenParts(now)).toEqual([FRAME]);
+    expect(frozenParts(now, [ARM])).toEqual([ARM]);
+    now.kin.toggleFreeze(bodyAt(now, AXLE));
+    expect(frozenParts(now, [ARM]).sort()).toEqual([ARM, AXLE]);
   });
   it('a part frozen on a pin that holds again does not freeze the frame it is then one with', () => {
     const was = read([PIN]);

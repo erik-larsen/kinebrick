@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) and [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 42 works, 7 partly.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 44 works, 5 partly.
 
 ## By decade
 
@@ -103,7 +103,7 @@ Each detail by the set it first appears in.
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
-- *dump body:* Function A: with the red lever on the right of the chassis pushed forward, to A, the motor tips the dump body backwards: the right driving ring locks its front clutch gear, which turns through a 16-tooth gear and bevel gears a shaft running back to the large linear actuator under the body, which pushes the body up on its hinge at the back. (partly)
+- *dump body:* Function A: with the red lever on the right of the chassis pushed forward, to A, the motor tips the dump body backwards: the right driving ring locks its front clutch gear, which turns through a 16-tooth gear and bevel gears a shaft running back to the large linear actuator under the body, which pushes the body up on its hinge at the back. (works)
 
 **2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
 
@@ -184,7 +184,7 @@ Each detail by the set it first appears in.
 
 - *ripper:* With the gearbox set to the ripper, the function L motor raises and lowers the ripper at the back: its drive runs across the gearbox in a row of 16 tooth gears to 20 tooth gears at both sides, back to two linear actuators that push the ripper's arms. (partly)
 - *blade lift:* With the gearbox set to blade lift, the function L motor raises and lowers the blade: a shaft runs forward from the gearbox through universal joints and up to a cross shaft at the front, which drives the two linear actuators standing on turntables either side of the radiator; they lift the blade on its push arms. (works)
-- *blade tilt:* With the gearbox set to blade tilt, the function L motor tilts the blade forward and back: its drive runs out to both sides, through CV joints at the push arms' pivots on the track frames and along each push arm, to a linear actuator on each arm that pushes the top of the blade. (partly)
+- *blade tilt:* With the gearbox set to blade tilt, the function L motor tilts the blade forward and back: its drive runs out to both sides, through CV joints at the push arms' pivots on the track frames and along each push arm, to a linear actuator on each arm that pushes the top of the blade. (works)
 
 ---
 

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { BoxGeometry, Group, Mesh, PerspectiveCamera, Vector3 } from 'three';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { AirPlay } from '../src/airPlay.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
@@ -11,9 +11,17 @@ import { pointDirections, sparingDirections } from '../src/push.ts';
 // a page of stand-ins: what two rows of the Mechanisms card did in gate 757's tests.
 const page = globalThis as any;
 const was = { document: page.document, window: page.window };
-afterAll(() => Object.assign(page, was));
+// The clock goes on by a frame's time for each frame run, and stands still within one: the viewer cuts a
+// frame's work short, and rests after a slow frame, by the clock, so on GitHub's slower machine the 42069's
+// p1799 ended 8.07 LDU from where it began, on a Mac 1.71 (25 December 2026).
+let clock = 0;
+beforeAll(() => void vi.spyOn(performance, 'now').mockImplementation(() => clock));
+afterAll(() => {
+  vi.restoreAllMocks();
+  Object.assign(page, was);
+});
 
-async function viewer(file: string) {
+async function viewer(file: string, lifted = true) {
   const { mech, parts } = await loadModel(file, true);
   const element = () => ({ addEventListener: () => {}, style: {}, offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) });
   page.document = { getElementById: element };
@@ -40,7 +48,7 @@ async function viewer(file: string) {
     model,
     partNames: parts.map((p) => p.name),
     mech,
-    kin: new Kinematics(mech, { lifted: true }),
+    kin: new Kinematics(mech, { lifted }),
     appearance: { update: nothing, flashBlocked: nothing } as any,
     partTitle: async (name) => name,
     onMoved: place,
@@ -64,12 +72,14 @@ async function viewer(file: string) {
   const interaction = setUpInteraction(s);
   // Seen from where the viewer's camera starts: to the right, above and in front.
   const seenFrom = new Vector3(0.9, 0.7, 1.1).multiplyScalar(1000);
-  // `frames` frames of the motor, the first `first` seconds long; it rests after a slow one, by the clock.
+  // `frames` frames of the motor, the first `first` seconds long.
   const run = async (frames: number, each: () => void = () => {}, first = 1 / 60) => {
     for (let i = 0; i < frames; i++) {
-      interaction.runMotor(i ? 1 / 60 : first);
+      const seconds = i ? 1 / 60 : first;
+      clock += 1000 * seconds;
+      interaction.runMotor(seconds);
       each();
-      await new Promise((r) => setTimeout(r, 5));
+      await new Promise((r) => setTimeout(r));
     }
   };
   // A part's pose against the frame's, and how far that has moved a point 20 LDU out.
@@ -82,6 +92,8 @@ const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
 const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
+const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
+const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
 describe('a part kept moving by a push', () => {
@@ -217,4 +229,63 @@ describe('a part kept turning from a stop', () => {
       }, 60_000);
     }
   }
+});
+
+// The 42069's track units (p1799, p1834) stand on a pin that their loop locks, and turn on a joint above it.
+// Measured on their own joint, which never turned, a round of one was said to be jammed (gate 759).
+describe('a control pushed there and back', () => {
+  for (const part of [1799, 1834]) {
+    it.skipIf(missing(ADVENTURE))(`is measured on the joint that carries it (the 42069's p${part})`, async () => {
+      const v = await viewer(ADVENTURE);
+      const from = v.pose(part);
+      let over = false;
+      let most = 0;
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false, { reach: [-0.24, 0.24], done: () => (over = true) })).toBeNull();
+      for (let i = 0; i < 150 && !over && v.interaction.motorRunning(); i++) await v.run(1, () => (most = Math.max(most, v.moved(from, v.pose(part)))));
+      expect(over).toBe(true);
+      expect(most).toBeGreaterThan(5);
+      // Within the last frame's push, which is not cut short where the round ends.
+      expect(v.moved(from, v.pose(part))).toBeLessThan(3);
+    }, 60_000);
+  }
+});
+
+// The 8049's worm (p466) works its log loader, and is held in every drag. With the tractor swung on its
+// hitch (p3), its wheels turn only if the tyres may scrub a little more than usual.
+describe('a part kept turning in a model with a worm', () => {
+  const swung = async () => {
+    const v = await viewer(TRACTOR, false);
+    const { s } = v;
+    const hitch = s.kin.whole(v.mech.bodyOf[3]);
+    const { joint } = s.kin.parentLink(hitch)!;
+    s.kin.scrub = 0.1;
+    s.kin.holdWhatTheDragDoesntNeed(hitch, () => s.kin.jointMotion(joint) !== null, joint);
+    expect(s.kin.turnJoint(joint, 0.72)).toBeCloseTo(0.72, 3);
+    s.kin.letGoAfterDrag();
+    s.scrubLimit = 30;
+    s.allowScrub = (needed) => {
+      s.kin.scrub = Math.min(0.3, needed + 0.05);
+      return Math.round(s.kin.scrub * 100);
+    };
+    return v;
+  };
+
+  it.skipIf(missing(TRACTOR))('is a wheel whose tyres are let scrub, and no worm is to blame (the 8049)', async () => {
+    const v = await swung();
+    expect(v.interaction.startMotor(201, v.seenFrom, false, undefined, false, undefined, [], false, true)).toBeNull();
+    expect(v.s.kin.scrub).toBeGreaterThan(0.1);
+    const from = v.pose(201);
+    let most = 0;
+    await v.run(60, () => (most = Math.max(most, v.moved(from, v.pose(201)))));
+    expect(most).toBeGreaterThan(20);
+  }, 60_000);
+
+  it.skipIf(missing(TRACTOR))('is the gear that the worm turns: refused for the worm, the scrub left as it was', async () => {
+    const v = await swung();
+    const { gears, meshes } = v.mech;
+    const mesh = meshes.find((m) => gears[m.gearA].worm || gears[m.gearB].worm)!;
+    const driven = gears[gears[mesh.gearA].worm ? mesh.gearB : mesh.gearA].part;
+    expect(v.interaction.startMotor(driven, v.seenFrom, false)).toMatch(/a worm gear can only be turned from the worm/);
+    expect(v.s.kin.scrub).toBe(0.1);
+  }, 60_000);
 });

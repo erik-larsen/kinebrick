@@ -1,10 +1,11 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { couplings } from '../src/constraints/couplings.ts';
 import type { BodyRow, Equations } from '../src/constraints/equations.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import type { Mechanism } from '../src/mechanism.ts';
 
 // A drive shaft between two joints slides along itself at one of them (see plungingShafts in
 // inference/plunge.ts), so that the suspension its wheel hangs on can move: the 42115's four half
@@ -101,12 +102,27 @@ for (const { set, end, arm, way, shocks, shorter, asked } of CASES) {
 
 const arocs = omr.find((f) => f.startsWith('42043-1'));
 describe.skipIf(!arocs)("the 42043's shaft p2163", () => {
-  it('slides at its joint end p2029, which two drawn pieces of an air hose ride with', async () => {
+  const slides = (mech: Mechanism) => mech.couplings.find((c) => c.plunges?.part === 2029)?.plunges?.body === mech.bodyOf[2163];
+
+  it('slides at its joint end p2029, and no drawn piece of an air hose rides with it', async () => {
     const { mech } = await loadModel(`omr/${arocs}`, true);
-    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2029]);
+    expect(slides(mech)).toBe(true);
+    // Two pieces of the hose (p1510 and p1511) rode with the shaft while the set's valves were not
+    // read; the hose now rides with its valve, on the crane's base.
     expect(mech.roles[1510]).toBe('path');
-    const end = mech.couplings.find((c) => c.plunges?.part === 2029);
-    expect(end?.plunges?.body).toBe(mech.bodyOf[2163]);
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2366]);
+    expect(mech.bodyOf[1510]).not.toBe(mech.bodyOf[2029]);
+  });
+
+  // What is only drawn holds nothing. No hose's piece rides with that end any more, so here a sticker does,
+  // put in the place of one of them.
+  it('slides there also where something only drawn rides with that end', async () => {
+    const model = await loadModel(`omr/${arocs}`, true);
+    const sticker = model.table.stickers![0];
+    const { mech } = model.read(model.parts.map((p, i) => (i === 1510 ? { name: sticker, color: p.color, matrix: model.parts[2029].matrix.clone() } : p)));
+    expect(mech.roles[1510]).toBe('decoration');
+    expect(mech.bodyOf[1510]).toBe(mech.bodyOf[2029]);
+    expect(slides(mech)).toBe(true);
   });
 });
 

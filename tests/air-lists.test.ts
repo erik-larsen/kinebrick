@@ -13,8 +13,8 @@ const sets = readdirSync('data/sets').filter((f) => f.endsWith('.json')).map((f)
 const leverFns = sets.flatMap((d) => (d.curated.functions as { ways?: Record<string, Way>; air?: string; control?: string; signedOff?: unknown; skip?: string }[]).flatMap((fn, i) => (fn.ways ? [{ set: d.set as string, n: i + 1, fn }] : [])));
 
 describe("the lists' pneumatic functions worked by their levers", () => {
-  it('are written for the eight sets whose traces reach their valves', () => {
-    expect([...new Set(leverFns.map((x) => x.set))].sort()).toEqual(['42080-1', '8049-1', '8110-1', '8285-1', '8464-1', '8851-1', '8854-1', '8868-1']);
+  it('are written for the eleven sets whose traces reach their valves', () => {
+    expect([...new Set(leverFns.map((x) => x.set))].sort()).toEqual(['42043-1', '42053-1', '42080-1', '8049-1', '8110-1', '8285-1', '8464-1', '8851-1', '8854-1', '8862-1', '8868-1']);
   });
   it('each name a control, the pump, a way or "no page" with its source for each cylinder, and are signed off', () => {
     for (const { fn } of leverFns) {
@@ -22,7 +22,7 @@ describe("the lists' pneumatic functions worked by their levers", () => {
       expect(fn.air).toBeTruthy();
       expect(fn.signedOff).toBeTruthy();
       for (const [ref, w] of Object.entries(fn.ways!)) {
-        expect(ref).toMatch(/^p\d+ \S+$/);
+        expect(ref).toMatch(/^p\d+ (\d+ - )?\S+$/);
         expect(w.source.length).toBeGreaterThan(10);
         // A way at one place has one at the other, the opposite; "no page" has none.
         if (w.down || w.up) expect([w.down, w.up].sort()).toEqual(['extend', 'retract']);

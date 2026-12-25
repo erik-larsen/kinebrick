@@ -255,7 +255,7 @@ The winch's string is an LDCad path, `8854 - Rope.ldr`, from the drum along the 
 0 // warning: 274 of 274 segments are 'empty' please check your (path_skin) configuration.
 ```
 
-So no viewer draws the string, and the hook hangs on nothing. Its 18 points are all bezier points, too, none a circle round the drum or a pulley, so even drawn it wouldn't say what it's wound on. Kinebrick found this because it finds no string for the winch. Other files in the OMR (the 855 Mobile Crane's) name LDCad's own rope segment, `ldcLQRopeSeg.dat`, which LDCad draws into the file itself. A correction would name that and generate the path again in LDCad, with circles round the drum and the pulleys.
+So a viewer that shows the file as it is draws no string, and the hook hangs on nothing. Its 18 points are all bezier points, too, none a circle round the drum or a pulley, so even drawn it wouldn't say what it's wound on. Kinebrick found this because it found no string for the winch. Since 24 December 2026 it reads the string from those 18 points, so the winch lifts the hook, and draws it as it draws every string, as a thin tube where it runs. Other files in the OMR (the 855 Mobile Crane's) name LDCad's own rope segment, `ldcLQRopeSeg.dat`, which LDCad draws into the file itself. A correction would name that and generate the path again in LDCad, with circles round the drum and the pulleys.
 
 ## 8880-1 Super Car
 
@@ -573,6 +573,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-axle) | front-drive-shaft-joint-tilt-axle | moves `4519.dat` to 20 43.486 79.848, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
 | [8110-1](#8110-1-front-steering-rack-left-leg) | front-steering-rack-left-leg | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-16 |
 | [8110-1](#8110-1-front-left-steering-universal-joint) | front-left-steering-universal-joint | adds 3 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-15 |
+| [8110-1](#8110-1-winch-rope-through-the-hook) | winch-rope-through-the-hook | moves `0 1] [prevCPDist=2] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]` (in `8110 - ropeLQ-1.ldr`) to -0.425376 85.128068 5, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
@@ -754,6 +755,10 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42082-1](#42082-1-boom-gear-p3070-on-its-axle) | boom-gear-p3070-on-its-axle | moves `24505.dat` (in `42082 - boom2.ldr`) to 20 -20 -60 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [42082-1](#42082-1-luffing-gear-on-the-red-axle) | luffing-gear-on-the-red-axle | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42082-1](#42082-1-boom-foot-on-its-pivot) | boom-foot-on-its-pivot | moves `42082 - boom.ldr` to 0 -980.803 -961.352, turned | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42082-1](#42082-1-outrigger-2-left-gear-by-the-beam) | outrigger-2-left-gear-by-the-beam | moves `6589.dat` (in `42082 - outrigger.ldr` as placed in `the main model` only) to -40 23 20, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42082-1](#42082-1-outrigger-2-right-gear-by-the-beam) | outrigger-2-right-gear-by-the-beam | moves `6589.dat` (in `42082 - outrigger.ldr` as placed in `the main model` only) to 40 23 20, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42082-1](#42082-1-tail-light-1-one-hole-in) | tail-light-1-one-hole-in | moves `42082 - taillight1.ldr` to -180 -219 520, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42082-1](#42082-1-tail-light-2-one-hole-in) | tail-light-2-one-hole-in | moves `42082 - taillight2.ldr` to 180 -219 520, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42083-1](#42083-1-speed-key-in-its-hole) | speed-key-in-its-hole | moves `42083 - startkey.ldr` to 240 -123 400, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [42083-1](#42083-1-ring-p398-in-its-catch) | ring-p398-in-its-catch | moves `18947.dat` (in `42083 - gearbox.ldr`) to 190 -70 40 | Signed off by orchestrator (decision 424), 2026-12-02 |
 | [42083-1](#42083-1-twelve-tooth-gear-beside-the-blue-gear) | twelve-tooth-gear-beside-the-blue-gear | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-18 |
@@ -771,6 +776,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42100-1](#42100-1-bucket-actuator-right-drawn-out) | bucket-actuator-right-drawn-out | removes `92693c01-f2.dat` (in `42100 - arm1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42100-1](#42100-1-bucket-actuator-right) | bucket-actuator-right | adds 3 lines to `42100 - arm1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42100-1](#42100-1-bucket-actuator-right-gear) | bucket-actuator-right-gear | moves `32270.dat` (in `42100 - arm1.ldr`) to 120 477.663 -539.863, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42100-1](#42100-1-bucket-actuator-right-gear-on-its-axle) | bucket-actuator-right-gear-on-its-axle | moves `6589.dat` (in `42100 - linac2a.ldr`) to 0 -27 -50, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
 | [42109-1](#42109-1-no-pin-p381) | no-pin-p381 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-pin-p382) | no-pin-p382 | removes `2780.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
 | [42109-1](#42109-1-no-beam-p383) | no-beam-p383 | removes `32526.dat` (in `42109 - car.ldr`) | Signed off by Erik, 2026-11-14 |
@@ -807,6 +813,14 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42131-1](#42131-1-red-bush-onto-the-catch-shaft) | red-bush-onto-the-catch-shaft | moves `3713.dat` (in `42131 - gearbox.ldr`) to 80 0 -200 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42131-1](#42131-1-blade-lift-shaft-in-one-line) | blade-lift-shaft-in-one-line | moves `32073.dat` (in `42131 - bull.ldr`) to 80 -260 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [42131-1](#42131-1-blade-lift-shaft-gear-in-line) | blade-lift-shaft-gear-in-line | moves `32270.dat` (in `42131 - bull.ldr`) to 80 -300 640 | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [42131-1](#42131-1-blade-lift-cross-block-right) | blade-lift-cross-block-right | moves `42003.dat` (in `42131 - bull.ldr`) to 180 -304.036 603.333, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-lift-cross-block-left) | blade-lift-cross-block-left | moves `42003.dat` (in `42131 - bull.ldr`) to -180 -304.037 603.332, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-end-piece-left) | blade-tilt-end-piece-left | moves `42131 - 69819.dat` (in `42131 - blade.ldr`) to -380 -42.245 93.592, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-end-piece-axle-left) | blade-tilt-end-piece-axle-left | moves `87083.dat` (in `42131 - blade.ldr`) to -380 -44.042 94.469, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-end-piece-bush-left) | blade-tilt-end-piece-bush-left | moves `3713.dat` (in `42131 - blade.ldr`) to -380 -69.208 106.743, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-blade-tilt-rod-left) | blade-tilt-rod-left | moves `62274c01.dat` (in `42131 - bladesupport1.ldr`) to 2.635 -193.373 -30.11, turned | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-push-arm-right-along-its-length) | push-arm-right-along-its-length | moves `42131 - bladesupport2.ldr` (in `42131 - bull.ldr`) to -373.128 -20 777.3 | Signed off by orchestrator (decision 424), 2026-12-24 |
+| [42131-1](#42131-1-push-arm-right-ball-shaft) | push-arm-right-ball-shaft | moves `42131 - 77590.dat` (in `42131 - bladesupport2.ldr`) to 21.259 -20.15 555.301 | Signed off by orchestrator (decision 424), 2026-12-24 |
 
 ### 850-1: handwheel-down
 
@@ -2399,6 +2413,20 @@ Added to the main model:
 1 71 -60 60.88 279.04 0 0 -1 -0.996 0.087 0 0.087 0.996 0 62520.dat
 1 71 -60 60.88 279.04 0 0 1 -0.087 0.996 0 -0.996 -0.087 0 62519.dat
 ```
+
+### 8110-1: winch-rope-through-the-hook
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The winch's rope ends at nothing in the file. Its path runs from the reel p4030 32012 through the top hole of the block p4005 42003 and down to a knot at y -5, and its last point turns back up to y -19, the knot's loose end. The hook p4038 30395 stands below it, its ball from y 0 to 16, 5 LDU under the knot, so it is on nothing and the reading has it loose. Step 16 of the winch (omr/instructions/8110-1-4.pdf, page 34, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=34) ties the hook to the string: the string goes through the ball, with the knot above it. Step 11 (page 33) winds the string on the reel. The path's last point is moved into the ball, to 10 5 612, straight below the knot, and faces down. Nothing else of the rope changes.
+
+In `8110 - ropeLQ-1.ldr`, the line
+
+```
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-0.425376 61.128068 2 1 0 0 0 1 0 0 0 1] [prevCPDist=2] [nextCPDist=25] [cirR=20] [cirDir=xyCW] [prevYRoll=0] [nextYRoll=0]
+```
+
+is read with its part at -0.425376 85.128068 5, turned to -1 0 0 0 -1 0 0 0 1.
 
 ### 8258-1: front-drive-gear-4-high
 
@@ -4985,6 +5013,78 @@ In the main model, the line
 
 is read with its part at 0 -980.803 -961.352, turned to 1 0 0 0 0.885648 0.464357 0 -0.464357 0.885648.
 
+### 42082-1: outrigger-2-left-gear-by-the-beam
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The file places one sub-model, 42082 - outrigger.ldr, at both ends of the chassis, with its two bevel gears on the forks' far side from the cross beam. Book 1 builds the two units differently. The first has its bevel gear on the fork's far side from the beam: step 280, page 139 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=139). The second has its two on the near side, next to the beam: steps 330 and 342, page 170 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=170) and page 176 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=176). The first unit goes on the end with the orange beams (steps 321 and 322, page 163 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=163) and page 165 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=165)), which is the file's z -540 end; the second goes on the end with the green beams (step 371, page 192 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=192), with both units from above on page 193), the file's z 540 end. So only the placement at z 540 is changed. As filed, both units turn their screws the same way about the chassis, and the end at z 540 raises its legs while the other end lowers its own; with the gears on the near side all four legs move together. The gear moves along its axle from one side of the fork to the other (y 57 to 23 in the sub-model, 17 LDU either side of the screw's gear at y 40) and is turned over.
+
+Only where the main model places `42082 - outrigger.ldr` by the line
+
+```
+1 1 0 -119 540 -1 0 0 0 0 -1 0 -1 0 42082 - outrigger.ldr
+```
+
+which is pointed at a copy of the submodel with the change; its other uses are as the file has them.
+
+In `42082 - outrigger.ldr`, the line
+
+```
+1 19 -40 57 20 -0.178 0.984 0 0 0 -1 -0.984 -0.178 0 6589.dat
+```
+
+is read with its part at -40 23 20, turned to -0.178 -0.984 0 0 0 1 -0.984 0.178 0.
+
+### 42082-1: outrigger-2-right-gear-by-the-beam
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Goes with outrigger-2-left-gear-by-the-beam: the other leg's bevel gear of the same unit, step 342.
+
+Only where the main model places `42082 - outrigger.ldr` by the line
+
+```
+1 1 0 -119 540 -1 0 0 0 0 -1 0 -1 0 42082 - outrigger.ldr
+```
+
+which is pointed at a copy of the submodel with the change; its other uses are as the file has them.
+
+In `42082 - outrigger.ldr`, the line
+
+```
+1 19 40 57 20 -0.178 -0.984 0 0 0 -1 0.984 -0.178 0 6589.dat
+```
+
+is read with its part at 40 23 20, turned to -0.178 0.984 0 0 0 1 0.984 0.178 0.
+
+### 42082-1: tail-light-1-one-hole-in
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The file has both tail lights one hole (20 LDU) too far out. The picture beside step 651, page 341 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=341), shows the chassis beam with a blue pin in its end hole and the light plugged into holes 2, 3 and 6; step 659, page 344 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=344), adds the other side the same way. In the file that blue pin (6558.dat of 42082 - rear.ldr) stands in the hole at z 560, and the light's end axle is put into the same hole, so that the two overlap by 20 LDU. The head lights at the other end go into holes 2, 3 and 6 as well (step 633, page 334 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=334)), and the file has them at z -520; so the tail lights belong at z 520. As filed the light's corner beam also stands in the way of the outrigger leg beside it: the legs rise for 7.6 rad of their shaft and no further, where with the lights at z 520 they rise for 106 rad, till they are folded in.
+
+In the main model, the line
+
+```
+1 36 -180 -219 540 -1 0 0 0 1 0 0 0 -1 42082 - taillight1.ldr
+```
+
+is read with its part at -180 -219 520, turned to -1 0 0 0 1 0 0 0 -1.
+
+### 42082-1: tail-light-2-one-hole-in
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The file has both tail lights one hole (20 LDU) too far out. The picture beside step 651, page 341 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=341), shows the chassis beam with a blue pin in its end hole and the light plugged into holes 2, 3 and 6; step 659, page 344 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=344), adds the other side the same way. In the file that blue pin (6558.dat of 42082 - rear.ldr) stands in the hole at z 560, and the light's end axle is put into the same hole, so that the two overlap by 20 LDU. The head lights at the other end go into holes 2, 3 and 6 as well (step 633, page 334 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245504.pdf#page=334)), and the file has them at z -520; so the tail lights belong at z 520. As filed the light's corner beam also stands in the way of the outrigger leg beside it: the legs rise for 7.6 rad of their shaft and no further, where with the lights at z 520 they rise for 106 rad, till they are folded in.
+
+In the main model, the line
+
+```
+1 36 180 -219 540 -1 0 0 0 1 0 0 0 -1 42082 - taillight2.ldr
+```
+
+is read with its part at 180 -219 520, turned to -1 0 0 0 1 0 0 0 -1.
+
 ### 42083-1: speed-key-in-its-hole
 
 Signed off by orchestrator (decision 424), 2026-12-04.
@@ -5218,6 +5318,20 @@ In `42100 - arm1.ldr` (p3703 32270), the line
 ```
 
 is read with its part at 120 477.663 -539.863, turned to 1 0 0 0 -0.99315 -0.11684 0 0.11684 -0.99315.
+
+### 42100-1: bucket-actuator-right-gear-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Book 2, step 663, sub-step 2, page 139 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=139), and step 664, sub-step 2, page 142 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=142): the tan 12 tooth bevel gear goes onto the axle 3 in the end of each of the two actuators that tilt the bucket. In the file it is there on one of them (42100 - linac2b.ldr, at 0 -27 -50), and on the other (42100 - linac2a.ldr) it lies a quarter turn round the 20 tooth gear, at 0 0 -23, on no axle: that actuator's input is driven by nothing. Moved to its twin's place it is on the axle 4519 (0 -40 -50) and meshes with the 20 tooth gear 87407 (-20 0 -50), as its twin does.
+
+In `42100 - linac2a.ldr` (p3787 6589), the line
+
+```
+1 19 0 0 -23 -1 0 0 0 1 0 0 0 -1 6589.dat
+```
+
+is read with its part at 0 -27 -50, turned to -1 0 0 0 0 1 0 1 0.
 
 ### 42109-1: no-pin-p381
 
@@ -5718,5 +5832,117 @@ In `42131 - bull.ldr`, the line
 ```
 
 is read with its part at 80 -300 640.
+
+### 42131-1: blade-lift-cross-block-right
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Book 1, step 417, page 311 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=311): the cross block goes on with its axle pin, and step 418, page 312 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=312): the axle 3 with stop goes through the beam 7 into it. In the file the cross block is turned 5 degrees about the shaft it sits on, as that shaft's own parts are, so the axle (p4223 24316, which stands straight) misses its hole and is read as passing by, and the block hangs on the shaft by one pin and turns with it. Turned straight about that shaft its hole stands on the axle to 0.02 LDU.
+
+In `42131 - bull.ldr` (p4221 42003), the line
+
+```
+1 0 180.076 -302.456 604.013 -0.087 0.996 0 -0.914 -0.079 -0.399 -0.397 -0.034 0.917 42003.dat
+```
+
+is read with its part at 180 -304.036 603.333, turned to 0 1 0 -0.917 0 -0.399 -0.399 0 0.917.
+
+### 42131-1: blade-lift-cross-block-left
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Book 1, step 388, page 293 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=293): the cross block goes on with its axle pin, and step 389, page 294 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403271.pdf#page=294): the axle 3 with stop goes through the beam 7 into it. In the file the cross block is turned 5 degrees about the shaft it sits on, as that shaft's own parts are, so the axle (p4148 24316, which stands straight) misses its hole and is read as passing by, and the block hangs on the shaft by one pin and turns with it. Turned straight about that shaft its hole stands on the axle to 0.02 LDU.
+
+In `42131 - bull.ldr` (p4146 42003), the line
+
+```
+1 0 -180.076 -302.457 604.012 -0.087 -0.996 0 0.914 -0.079 -0.399 0.397 -0.034 0.917 42003.dat
+```
+
+is read with its part at -180 -304.037 603.332, turned to 0 -1 0 0.917 0 -0.399 0.399 0 0.917.
+
+### 42131-1: blade-tilt-end-piece-left
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other. In the file the left end piece stands 1.5 LDU further from the blade's axle (p6595) than the right one from its own (p6591), so it has no hinge there and the actuator is not joined to the blade. Set as the mirror of the right one, it has.
+
+In `42131 - blade.ldr` (p6596 42131 - 69819), the line
+
+```
+1 0 -380.605 -40.767 93.269 0.037 0.999 -0.009 -0.899 0.037 0.437 0.437 -0.009 0.899 42131 - 69819.dat
+```
+
+is read with its part at -380 -42.245 93.592, turned to 0 1 0 -0.899 0 0.438 0.438 0 0.899.
+
+### 42131-1: blade-tilt-end-piece-axle-left
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The axle in the end piece (p6596), moved with it by the same 1.5 LDU: the mirror of the right one (p6593). Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other.
+
+In `42131 - blade.ldr` (p6597 87083), the line
+
+```
+1 72 -380.53 -42.566 94.143 0.037 0.999 -0.009 -0.899 0.037 0.437 0.437 -0.009 0.899 87083.dat
+```
+
+is read with its part at -380 -44.042 94.469, turned to 0 1 0 0.899 0 -0.438 -0.438 0 -0.899.
+
+### 42131-1: blade-tilt-end-piece-bush-left
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The red bush on the end piece's axle (p6597), moved with it by the same 1.5 LDU: the mirror of the right one (p6594). Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other.
+
+In `42131 - blade.ldr` (p6598 3713), the line
+
+```
+1 4 -379.485 -67.745 106.391 -0.009 0.999 -0.037 0.437 0.037 0.899 0.899 -0.009 -0.437 3713.dat
+```
+
+is read with its part at -380 -69.208 106.743, turned to 0 1 0 0.438 0 0.899 0.899 0 -0.438.
+
+### 42131-1: blade-tilt-rod-left
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+The rod, aimed from its barrel at the end piece where that now stands: its eye moves 1.5 LDU and sits on the axle (p6597). Book 2, step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the eye of each tilt actuator is held to its end piece on the blade by an axle with a red bush, the one side the mirror of the other.
+
+In `42131 - bladesupport1.ldr` (p6010 62274c01), the line
+
+```
+1 72 2.57 -191.997 -30.431 0 0.999 0 0.899 0 -0.438 -0.439 0 -0.898 62274c01.dat
+```
+
+is read with its part at 2.635 -193.373 -30.11, turned to -0.037 -1 0.011 -0.896 0.029 -0.444 0.443 -0.026 -0.896.
+
+### 42131-1: push-arm-right-along-its-length
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Book 2, step 975, page 237 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=237): an axle with stop and a red bush hold the rear of a push arm to the track frame; step 1137, page 342 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=342) and step 1138, page 343 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=343): the same hold the front of each arm to the blade. In the file the right arm's rear hole stands 2.3 LDU in front of its axle and its front hole 3.5 LDU in front of its own, so the arm is held at neither end; the left arm's two stand on theirs to 0.01 LDU. The arm goes 2.9 LDU back along its length and is not turned. The file's two axles are 1.0 LDU nearer to each other than the arm is long, so no place fits both to better than about 0.6; this one shares that between them.
+
+In `42131 - bull.ldr`, the line
+
+```
+1 14 -372.721 -20 780.22 -0.998 0 0.061 0 1 0 -0.061 0 -0.998 42131 - bladesupport2.ldr
+```
+
+is read with its part at -373.128 -20 777.3.
+
+### 42131-1: push-arm-right-ball-shaft
+
+Signed off by orchestrator (decision 424), 2026-12-24.
+
+Book 2, step 974, page 236 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=236): the axle with the ball goes onto the arm's shaft, step 975, page 237 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6403276.pdf#page=237): the ball stands in its cup as the arm goes on. Set as the mirror of its twin on the left arm, it stands 1.8 LDU from its cup's own place, as the twin does.
+
+In `42131 - bladesupport2.ldr`, the line
+
+```
+1 71 21.642 -19.309 560.015 -0.996 -0.014 -0.067 -0.008 0.992 -0.125 0.066 -0.124 -0.987 42131 - 77590.dat
+```
+
+is read with its part at 21.259 -20.15 555.301.
 
 <!-- errata: end -->

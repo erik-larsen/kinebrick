@@ -4,14 +4,14 @@ A loose item that comes with the model. (Not mechanisms.)
 
 First appears in 2000, in [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid): The blaster is stored on the backpack; the magnet on the right wrist picks it up when the arm swings back (function 5).
 
-Used in 12 of the 186 surveyed sets, by 12 functions. Kinebrick: 1 works, 1 partly, 2 skipped, 8 not checked.
+Used in 11 of the 186 surveyed sets, by 11 functions. Kinebrick: 1 partly, 2 skipped, 8 not checked.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 0 of 9 | 0 of 18 | 0 of 32 | 2 of 23 | 8 of 83 | 2 of 21 |
-| Functions | 0 | 0 | 0 | 2 | 8 | 2 |
+| Sets | 0 of 9 | 0 of 18 | 0 of 32 | 2 of 23 | 7 of 83 | 2 of 21 |
+| Functions | 0 | 0 | 0 | 2 | 7 | 2 |
 
 ## Details
 
@@ -25,7 +25,6 @@ Each detail by the set it first appears in.
 | suitcase | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 1 |
 | ramp | 2017, [42058 Stunt Bike](https://erik-larsen.github.io/kinebrick/?model=42058-1%20Stunt%20Bike) | 1 |
 | stunt ramp | 2017, [42059 Stunt Truck](https://erik-larsen.github.io/kinebrick/?model=42059-1%20Stunt%20Truck) | 1 |
-| drone | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 | wall frames | 2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1) | 1 |
 | overnight bag | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
 | container | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
@@ -57,10 +56,6 @@ Each detail by the set it first appears in.
 **2017, [42059 Stunt Truck](https://erik-larsen.github.io/kinebrick/?model=42059-1%20Stunt%20Truck)**
 
 - *stunt ramp:* The stunt ramp, a printed cardboard sheet folded over two 9 long beams, stands on the ground for the truck to jump off. (not checked)
-
-**2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
-
-- *drone:* The drone's four three-bladed propellers spin, and the drone lifts off its pad on top of the rear body to be played with on its own. (works)
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 

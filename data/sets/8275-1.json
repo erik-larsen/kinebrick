@@ -172,8 +172,7 @@
           "p2970 6629",
           "p2969 6629"
         ],
-        "slips": true,
-        "skip": "waits for function 6: there the ripper's arms do not follow the ripper's 24 tooth gear in an exact motion (the cause is control-jammed, and it goes only on play), so the slip rule finds its end at once and nothing to drive back from; by name on 21 December 2026 it slipped both ways and did not drive again"
+        "slips": true
       }
     ],
     "questions": [
@@ -183,13 +182,12 @@
     ]
   },
   "generated": {
-    "commit": "12a52e5f5",
+    "commit": "96121221e",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 79,
+    "date": "2026-12-24",
+    "seconds": 111,
     "counts": {
-      "works": 7,
-      "skipped": 1
+      "works": 8
     },
     "loose": [
       "p855 8275 - ls70",
@@ -287,7 +285,7 @@
             ]
           ]
         ],
-        "seconds": 7.7
+        "seconds": 6.6
       },
       {
         "result": "works",
@@ -353,7 +351,7 @@
             ]
           ]
         ],
-        "seconds": 3.9
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -449,7 +447,7 @@
             "p2613 57519"
           ]
         ],
-        "seconds": 10.5
+        "seconds": 9.2
       },
       {
         "result": "works",
@@ -514,7 +512,7 @@
             ]
           ]
         ],
-        "seconds": 6.5
+        "seconds": 4.5
       },
       {
         "result": "works",
@@ -607,7 +605,7 @@
             "for": "p125 3647"
           }
         ],
-        "seconds": 22.7
+        "seconds": 18.4
       },
       {
         "result": "works",
@@ -677,7 +675,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -705,21 +703,45 @@
             ]
           }
         ],
-        "seconds": 19.5,
+        "seconds": 16.3,
         "onPlay": 3.62
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "works",
+        "slipped": [
+          {
+            "way": 1,
+            "end": true,
+            "to": 18.54,
+            "on": 1,
+            "stood": 0,
+            "again": true,
+            "clutch": [
+              "p1261 76019"
+            ]
+          },
+          {
+            "way": -1,
+            "end": true,
+            "to": -35.3,
+            "on": 1,
+            "stood": 0,
+            "again": true,
+            "clutch": [
+              "p1261 76019"
+            ]
+          }
+        ],
+        "seconds": 45.3
       }
     ],
-    "peak": 1014,
+    "peak": 1287,
     "replay": {
-      "code": "4c884d00def0a2e8393b3bdd3bea80f513282577dea13ee0ae36696416c264cc",
+      "code": "d97f09a67dead1f1c7b9a22ea3bebf00c2179d63fae0205117cd3c7ac7331e48",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "c43753692418fb428e803068ba21e6daf776b9f8851cde81b6629ea678337a3f"
+      "readings": "ed153b7170a3041a2b7889fb6057dd6070d2479ad28c45678dc6e6096aad2cb1"
     }
   }
 }

@@ -14,6 +14,7 @@
     "instructions": "omr/instructions/42113-1/ (scans of the four books' pages; the functions are shown on pages 333-335: the finished model in both modes, the four motor functions and the four red selector buttons with their stickers)",
     "functions": [
       {
+        "name": "Function selector: four levers",
         "does": "The motor in the fuselage, run from the hub, drives whichever function is selected by four red levers on the fuselage sides (two each side, behind the wing): each lever, turned, slides a driving ring in a gearbox under the wing, connecting that function's shaft to the motor.",
         "mechanisms": [
           "electric-motor",
@@ -106,7 +107,7 @@
           "p120 41677",
           "p343 41677"
         ],
-        "note": "which actuator works the gear and which the ramp is inferred from where they sit: p882 alongside the motor, p974 at the tail. The lever is p594: it slides ring p932, whose shaft turns the actuator's gear p883; the actuator's rod p884 is listed, not its housing p882, which only tips a little on its pins, and each leg by its arm (p95 and p120 the main legs, p343 the nose leg), not its wheel. The check sees only the start of the fold: driven on by the actuator's own gear, with no collision test, the main legs fold 84 degrees one way, and 8 the other. lifted: on the ground the legs carry the model"
+        "note": "which actuator works the gear and which the ramp is inferred from where they sit: p882 alongside the motor, p974 at the tail. The lever is p594: it slides ring p932, whose shaft turns the actuator's gear p883; the actuator's rod p884 is listed, not its housing p882, which only tips a little on its pins, and each leg by its arm (p95 and p120 the main legs, p343 the nose leg), not its wheel. The check sees only the start of the fold: driven on by the actuator's own gear, with no collision test, the main legs fold 84 degrees one way, and 8 the other. The legs fold about half way, till the nose leg’s beam p337 meets the dashboard tile p572 (step 141, page 121). lifted: on the ground the legs carry the model"
       },
       {
         "does": "With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door.",
@@ -179,10 +180,10 @@
     ]
   },
   "generated": {
-    "commit": "dfa6d025f",
+    "commit": "f07d02665",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 171,
+    "date": "2026-12-25",
+    "seconds": 153,
     "counts": {
       "works": 6,
       "not back": 1,
@@ -509,7 +510,7 @@
             0.51
           ]
         ],
-        "seconds": 4.1
+        "seconds": 3.8
       },
       {
         "result": "works",
@@ -555,7 +556,7 @@
             ]
           ]
         ],
-        "seconds": 5.3
+        "seconds": 4.3
       },
       {
         "result": "works",
@@ -600,8 +601,8 @@
               0.59
             ],
             [
-              0.33,
-              0.73
+              0.18,
+              0.39
             ]
           ]
         ],
@@ -612,13 +613,13 @@
               0.59
             ],
             [
-              0.33,
-              0.73
+              0.18,
+              0.39
             ]
           ]
         ],
         "strayed": [
-          "p1789 32054"
+          "p1795 42113 - 65422"
         ],
         "stop": [
           [
@@ -637,7 +638,7 @@
           ]
         ],
         "onPlay": 0.31,
-        "seconds": 48.9
+        "seconds": 46.4
       },
       {
         "result": "works",
@@ -655,15 +656,15 @@
             ],
             "p95 41677": [
               0.000995,
-              7.23e-15
+              1.2e-14
             ],
             "p120 41677": [
               0.000995,
-              6.42e-15
+              1.12e-14
             ],
             "p343 41677": [
               0.00277,
-              4.38e-14
+              2.17e-14
             ]
           }
         ],
@@ -707,7 +708,7 @@
             11.55
           ]
         ],
-        "seconds": 60.3
+        "seconds": 51.8
       },
       {
         "result": "works",
@@ -721,7 +722,7 @@
           {
             "p976 92696": [
               0.000417,
-              0.297
+              0.296
             ],
             "p223 64782": [
               0.00743,
@@ -736,11 +737,11 @@
         "back": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ]
@@ -748,11 +749,11 @@
         "torn": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ]
@@ -773,7 +774,7 @@
             5.22
           ]
         ],
-        "seconds": 34
+        "seconds": 29
       },
       {
         "result": "works",
@@ -943,20 +944,20 @@
           [],
           []
         ],
-        "seconds": 16.1
+        "seconds": 15.8
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1231,
+    "peak": 1087,
     "replay": {
-      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
+      "code": "e7742ff4233d48acd5da4dd1fdef6be3fc0b4bcb7a04d35cc9a359d45166d6ea",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "4378f0d0471afe5109384eb8d53515d9cec5c5d6e9a09b2d17ecf5d4a01ad133"
+      "readings": "9083ad4099362637b7c1ccfdca20565ea3d4e4496035b605bb6e178658a7d2da"
     }
   }
 }

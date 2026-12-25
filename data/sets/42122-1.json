@@ -72,7 +72,7 @@
         "skip": "only matters under force; the axle's swing is modelled without it"
       },
       {
-        "does": "The 16 tooth gear on the front bumper winds the winch drum, reeling the string in or out to raise or lower the tow hook.",
+        "does": "The 16 tooth gear on the front bumper winds the winch drum, which reels in the tow hook's string; the string is pulled out by hand.",
         "mechanisms": [
           "winch: tow hook"
         ],
@@ -81,7 +81,7 @@
         "moves": [
           "p235 61510"
         ],
-        "note": "The hook (p242 30395) hangs on the string, which the file draws as a fixed rope."
+        "note": "The hook (p242 30395) is drawn wound fully in, lying at the bumper; page 118 shows it pulled out level by hand. A string only pulls, so the gear moves no hook outwards, and the row asks for the drum."
       },
       {
         "does": "The bonnet lifts open, hinged at its back edge by the windscreen, showing the engine.",
@@ -107,6 +107,10 @@
         "control": [
           "p378 32524",
           "p421 32524"
+        ],
+        "moves": [
+          "p391 32013",
+          "p434 32013"
         ]
       },
       {
@@ -141,10 +145,10 @@
     ]
   },
   "generated": {
-    "commit": "faadc3f00",
+    "commit": "1ed09f290",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 7,
+    "seconds": 12,
     "counts": {
       "partly": 2,
       "works": 5,
@@ -267,7 +271,7 @@
             ]
           ],
           "onPlay": 1.13,
-          "seconds": 1.1
+          "seconds": 1.8
         }
       },
       {
@@ -338,7 +342,7 @@
             0.16
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "no",
@@ -426,7 +430,7 @@
             0
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -472,7 +476,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -563,7 +567,7 @@
               "for": "p457 32524"
             }
           ],
-          "seconds": 0.6
+          "seconds": 0.9
         }
       },
       {
@@ -579,8 +583,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p391 32013": [
+              1,
+              122
+            ],
+            "p434 32013": [
+              0,
+              0
+            ]
+          },
+          {
+            "p391 32013": [
+              0,
+              0
+            ],
+            "p434 32013": [
+              1,
+              122
+            ]
+          }
         ],
         "back": [
           [
@@ -636,10 +658,14 @@
             null
           ]
         ],
-        "freed": 2,
+        "freed": 4,
         "movedBy": [
-          [],
-          []
+          [
+            "p391 32013"
+          ],
+          [
+            "p434 32013"
+          ]
         ],
         "collisionStops": [
           [
@@ -666,18 +692,18 @@
           },
           {
             "pin": "p430 2780",
-            "for": "p421 32524"
+            "for": "p434 32013"
           },
           {
             "pin": "p592 6558",
-            "for": "p421 32524"
+            "for": "p434 32013"
           },
           {
             "pin": "p594 6558",
             "for": "p378 32524"
           }
         ],
-        "seconds": 0.6
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -738,7 +764,7 @@
             0.12
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -856,16 +882,16 @@
           [],
           []
         ],
-        "seconds": 2.7
+        "seconds": 4
       }
     ],
-    "peak": 916,
+    "peak": 1168,
     "replay": {
-      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
+      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "082ff6f93cef8424225077d58bc69fa8c384a353d8ff2dbc32d34c34f1ee0e5e",
       "plan": "one",
-      "readings": "5268adf1428e749b9ceb0edb61bd795792aa5c2be84718b508fdf60eed3f257c"
+      "readings": "2fa341b199c1e8d079b742d953459b39cd3f5848ea4b75e9596e059ab12de571"
     }
   }
 }

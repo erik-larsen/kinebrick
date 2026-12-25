@@ -4,12 +4,27 @@ import { Vector3 } from 'three';
 import { PathPoint, PlacedPart, PlacedPath } from '../ldr.ts';
 import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
-import { type Drum, drumAt, guidesOf, hangsFrom, leavesDrum, type PartShapes, rimsOf, type Rope } from './ropes.ts';
+import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope, wayRound } from './ropes.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
 // findStrings): LSynth runs a crane's rope round the edge of a cross block 12 LDU from its middle.
 const GUIDE_REACH = 15;
+
+// The most bodies a hook block by itself is of: its pulley, its hook, and one more.
+const HOOK_BLOCK = 3;
+
+// How thick a string is taken to be, its radius in LDU, where its file doesn't say (LDCad's strings are 1.5).
+const STRING_THICK = 1.5;
+
+// How far a point lies from the line through two others.
+function offLine(p: Vector3, from: Vector3, to: Vector3): number {
+  const d = new Vector3().subVectors(to, from).normalize();
+  const o = new Vector3().subVectors(p, from);
+  return o.addScaledVector(d, -o.dot(d)).length();
+}
+
+const sameLine = (a: Joint, b: Joint) => offLine(a.from, b.from, b.to) < ALIGN_TOLERANCE && offLine(a.to, b.from, b.to) < ALIGN_TOLERANCE;
 
 // A string (a path that isn't looped, as LDCad draws a crane's rope): wound on a drum at its
 // start, if its first point is a circle on a wheel; over the pulleys after that (its other
@@ -33,6 +48,15 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   const hungBodies = new Set([...hanging].map((i) => bodyOf[i]));
   // The bodies a joint joins: a body with none is a hook block's at most (see blockAt).
   const jointed = new Set(joints.flatMap((j) => [j.bodyA, j.bodyB]));
+  // Whether a body and what it is joined to are a hook block by themselves: a pulley that turns in its
+  // hook, the two joined to nothing else (the 8074's). Not where the string's own end is tied to it (`end`,
+  // the body there): the 8258's ends in a small loop round its hook's eye, and taken for a pulley's circle,
+  // that loop hung the hook on two lengths, and the reel raised it half as fast.
+  const blockAlone = (body: number, drum: LoopWheel | null, end: number): boolean => {
+    const group = new Set([body]);
+    for (const b of group) for (const j of joints) if (j.bodyA === b || j.bodyB === b) group.add(j.bodyA).add(j.bodyB);
+    return group.size <= HOOK_BLOCK && !group.has(0) && !group.has(end) && !(drum && group.has(drum.body));
+  };
   const wound = shapes
     ? ropes.flatMap((rope): StringLine[] => {
         const pts = rope.path.points;
@@ -49,10 +73,14 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const guides = guidesOf(rope, cyls, (part) => looseSet.has(part) || hungBodies.has(bodyOf[part]) || bodyOf[part] === drum.body, drum.circle);
         if (!guides) return [];
         const index = (k: number) => (ends[0] ? k : pts.length - 1 - k);
-        const points = ends[0] ? [...pts] : [...pts].reverse();
-        points[0] = drum.circle;
+        const ordered = ends[0] ? pts : [...pts].reverse();
+        // It leaves the drum from its last turn, not from the knot at its end: that says which side of
+        // the drum it hangs from, so which way the hook goes, and how far out (the 42038's, the
+        // 42052's and the 8285's hooks went the wrong way until 24 December 2026).
+        const { turns, circle } = leavesDrum(ordered, drum);
+        const points = [circle, ...ordered.slice(turns)];
         // Each guide a point the string runs through, on its part's body (joint -1).
-        const pulleys = [...guides].map(([k, part]) => ({ body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index(k) })).sort((a, b) => a.point - b.point);
+        const pulleys = [...guides].map(([k, part]) => ({ body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index(k) - turns + 1 })).filter((w) => w.point > 0).sort((a, b) => a.point - b.point);
         for (const w of pulleys) points[w.point] = { ...points[w.point], circle: true, radius: 0, turn: 1 };
         const last = points[points.length - 1].center;
         const tied = nearestTo(last);
@@ -64,8 +92,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   return [...paths
     .filter((path) => !path.looped && path.points.some((p) => p.circle))
     .flatMap((drawn) => {
-      // Read with its drum looked for at its far end too (`farDrum`, see below), or as before.
-      const read = (farDrum: boolean): StringLine[] => {
+      const read = (): StringLine[] => {
         let path = drawn;
         const nearest = (p: Vector3, hung = false) =>
           parts.reduce((best, _, i) => (roles[i] !== 'path' && (hung || !hanging.has(i)) && (best < 0 || at[i].distanceTo(p) < at[best].distanceTo(p)) ? i : best), -1);
@@ -94,7 +121,7 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         // the rope leaves the drum for its first pulley (see leavesDrum). The drawn path is kept as
         // the string's piece, for whoever draws it.
         let pieces: PlacedPath[] | undefined;
-        if (farDrum && !drum && shapes && drawn.radius) {
+        if (!drum && shapes && drawn.radius) {
           const rope: Rope = { path: drawn, pieces: [drawn], radius: drawn.radius, joins: [] };
           const pts = drawn.points;
           const ends = [
@@ -106,9 +133,14 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
             // Taken from its other end, the rope goes round each of its circles the other way.
             const ordered = ends[0] ? [...pts] : [...pts].reverse().map((q) => (q.circle ? { ...q, turn: -q.turn } : q));
             const { turns, circle } = leavesDrum(ordered, end);
-            path = { ...drawn, points: [circle, ...ordered.slice(turns)] };
-            drum = { body: end.body, joint: end.joint, mount: end.mount, point: 0 };
-            pieces = [drawn];
+            // A rope wound on its drum is drawn at least once round it. The 42079 Forklift's rope only ends
+            // at such a part: two points where it is tied to the mast's beam, which turns on a pin 14 LDU
+            // off. Taken as a drum, that beam held the mast (functions 1 and 2, works, then did not).
+            if (wayRound(ordered.slice(0, turns), circle) >= 2 * Math.PI) {
+              path = { ...drawn, points: [circle, ...ordered.slice(turns)] };
+              drum = { body: end.body, joint: end.joint, mount: end.mount, point: 0 };
+              pieces = [drawn];
+            }
           }
         }
         // A circle on no wheel, round something attached near its middle (not the drum: LSynth
@@ -118,7 +150,41 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           if (!point.circle) return null;
           const i = nearest(point.center);
           if (i < 0 || at[i].distanceTo(point.center) >= point.radius + GUIDE_REACH || bodyOf[i] === drum?.body) return null;
+          // Not a guide but a wheel, if it turns on one joint and nothing else, round an axis through the
+          // circle, though the circle is drawn farther off that axis than findWheel allows (the 42042's two
+          // pulleys on its A-frame, 2.1 LDU). Taken as its own mount, its circle rode round on the wheel, and
+          // the wheels' turning took up the rope the boom's drum wound in.
+          const own = jointsOf(bodyOf[i]);
+          if (own.length === 1 && turnsRound(joints[own[0]], point)) return { body: bodyOf[i], joint: own[0], mount: other(joints[own[0]], bodyOf[i]), point: index };
           return { body: bodyOf[i], joint: -1, mount: bodyOf[i], point: index };
+        };
+        const jointsOf = (body: number) => joints.flatMap((j, n) => (j.bodyA === body || j.bodyB === body ? [n] : []));
+        // Whether a joint's axis runs along the circle's, within the circle's radius of its middle.
+        const turnsRound = (j: Joint, point: PathPoint): boolean => {
+          const d = new Vector3().subVectors(j.to, j.from).normalize();
+          const o = new Vector3().subVectors(point.center, j.from);
+          return j.kind === 'revolute' && Math.abs(d.dot(point.axis)) > 0.99 && o.addScaledVector(d, -o.dot(d)).length() <= point.radius;
+        };
+        const other = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
+        // A pulley found the wrong way round is put right: what was found as the wheel is joined to other
+        // bodies too, and what it was found to turn in turns on it alone. So the first is a block, and the
+        // wheel is the one, of those that turn on it alone, nearest the circle along the axis (the 42042's
+        // block at the end of its boom's links, with two pulleys side by side).
+        const rightWay = (found: LoopWheel | null, point: PathPoint): LoopWheel | null => {
+          if (!found || found.joint < 0 || jointsOf(found.body).length === 1 || jointsOf(found.mount).length > 1) return found;
+          let best = found;
+          let nearestSo = Infinity;
+          for (const n of jointsOf(found.body)) {
+            const wheel = other(joints[n], found.body);
+            if (!turnsRound(joints[n], point) || jointsOf(wheel).length > 1) continue;
+            parts.forEach((_, i) => {
+              const along = Math.abs(at[i].clone().sub(point.center).dot(point.axis));
+              if (bodyOf[i] !== wheel || along >= nearestSo) return;
+              nearestSo = along;
+              best = { body: wheel, joint: n, mount: found.body, point: found.point };
+            });
+          }
+          return best;
         };
         // A circle a body with no joint goes round (decision 618): a hook block the string is reeved
         // through, which hangs in a loop of it (the 7817 Crane Wagon's, its rope down round the
@@ -129,19 +195,52 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         const blockAt = (point: PathPoint, index: number): LoopWheel | null => {
           if (!point.circle) return null;
           let best: { body: number; off: number } | null = null;
+          const endBody = bodyOf[nearest(path.points[path.points.length - 1].center, true)];
           for (const c of cyls) {
             const body = bodyOf[c.part];
-            if (body === 0 || jointed.has(body) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
+            if (body === 0 || (jointed.has(body) && !blockAlone(body, drum, endBody)) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
             const o = point.center.clone().sub(c.start);
             const off = o.addScaledVector(c.dir, -o.dot(c.dir)).length();
             if (off <= point.radius + GUIDE_REACH && (!best || off < best.off)) best = { body, off };
           }
           if (!best) return null;
           hookBlocks.add(index);
-          return { body: best.body, joint: -1, mount: best.body, point: index };
+          // A pulley that turns in its hook: the hook is what hangs.
+          const { body } = best;
+          const joint = joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body) && Math.abs(new Vector3().subVectors(j.to, j.from).normalize().dot(point.axis)) > 0.95);
+          if (joint < 0) return { body, joint, mount: body, point: index };
+          return { body, joint, mount: joints[joint].bodyA === body ? joints[joint].bodyB : joints[joint].bodyA, point: index };
         };
-        const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
+        // The plain points of a string wound on a drum that lie in a hole of a part (see guidesOf): the
+        // string runs through there. Where it runs along the hole, it is taken through the hole's
+        // middle: the 8074's is drawn 4 LDU beside its turntable's axis, and there it would slew the crane.
+        const holes = shapes && drum ? guidesOf({ path, pieces: [path], radius: path.radius ?? STRING_THICK, joins: [] }, cyls, (part) => loose.includes(part) || hanging.has(part) || bodyOf[part] === drum!.body, path.points[from]) : null;
+        const hole = (index: number): LoopWheel | null => {
+          const part = path.points[index].circle ? undefined : holes?.get(index);
+          if (part === undefined) return null;
+          if (!pieces) {
+            pieces = [drawn];
+            path = { ...path, points: [...path.points] };
+          }
+          const { center } = path.points[index];
+          const way = path.points[index + 1].center.clone().sub(path.points[index - 1].center).normalize();
+          const beside = (c: WorldCylinder) => {
+            const o = center.clone().sub(c.start);
+            return o.addScaledVector(c.dir, -o.dot(c.dir));
+          };
+          const along = cyls.find((c) => c.part === part && Math.abs(c.dir.dot(way)) > 0.7 && beside(c).length() <= Math.max(...c.secs.map((x) => x.radius)));
+          path.points[index] = { ...path.points[index], center: along ? center.clone().sub(beside(along)) : center, circle: true, radius: 0, turn: 1 };
+          return { body: bodyOf[part], joint: -1, mount: bodyOf[part], point: index };
+        };
+        const pulleys = path.points.slice(from + 1, -1).flatMap((point, k) => hole(from + k + 1) ?? rightWay(findWheel(point, from + k + 1, parts, roles, bodyOf, joints, undefined, undefined, true), point) ?? guide(point, from + k + 1) ?? blockAt(point, from + k + 1) ?? []);
         if (!drum && !pulleys.some((w) => w.joint >= 0)) return [];
+        // An axle that holds more than its pulley (joined to another body than the one it turns in) is not
+        // turned by the string, which slides over it: the 8074's runs over the pivot axle of its jib.
+        // Not what hangs on the string.
+        for (const w of pulleys) {
+          if (w.joint < 0 || hookBlocks.has(w.point) || hungBodies.has(w.body) || hungBodies.has(w.mount)) continue;
+          if (joints.some((j) => (j.bodyA === w.body && j.bodyB !== w.mount) || (j.bodyB === w.body && j.bodyA !== w.mount))) w.joint = -1;
+        }
         const last = path.points[path.points.length - 1].center;
         const start = drum ? null : { body: bodyOf[nearest(path.points[0].center)], at: path.points[0].center.clone() };
         const hungLoose = pulleys.findIndex((w) => parts.some((_, i) => hanging.has(i) && (bodyOf[i] === w.body || bodyOf[i] === w.mount)));
@@ -154,14 +253,23 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
         if (loose.includes(tied) && !hanging.has(tied)) return [];
         const end = { body: bodyOf[tied], at: last.clone() };
         const hook = hung >= 0 ? { body: pulleys[hung].mount, pulley: hung } : hanging.has(tied) ? { body: end.body, pulley: pulleys.length } : null;
+        // Wound on a drum and going nowhere but to what the drum turns in, with no hook, it can move
+        // nothing, and it would hold the drum still (the 41999's front winch, its cable tied to its bumper).
+        // Nor does a roller there that it runs over (that winch's too): it turns about its own middle, and
+        // so takes the cable's point nowhere. `line` is the axis all that carries the roller turns about.
+        const standsOn = (body: number, line: Joint, from: number[] = []): boolean =>
+          body === drum!.mount || jointsOf(body).some((n) => joints[n].kind === 'revolute' && sameLine(joints[n], line) && !from.includes(other(joints[n], body)) && standsOn(other(joints[n], body), line, [...from, body]));
+        const stands = (w: LoopWheel): boolean =>
+          w.mount === drum!.mount ||
+          jointsOf(w.mount).some((n) => {
+            const { from, to } = joints[n];
+            const rim = Math.max(0, ...cyls.filter((c) => bodyOf[c.part] === w.mount && offLine(c.start, from, to) < ALIGN_TOLERANCE && Math.abs(c.dir.dot(new Vector3().subVectors(to, from).normalize())) > 0.99).flatMap((c) => c.secs.map((x) => x.radius)));
+            return rim > 0 && offLine(path.points[w.point].center, from, to) <= rim + STRING_THICK + ALIGN_TOLERANCE && standsOn(w.mount, joints[n]);
+          });
+        if (drum && !hook && end.body === drum.mount && pulleys.every(stands)) return [];
         return [{ path, drum, start, pulleys, end, hook, ...(pieces ? { pieces } : {}) }];
       };
-      // A drum found at the far end counts only where something hangs on the string. A rope with
-      // nothing hanging on it (the 42042's boom rope, a tackle that pulls the boom up through a
-      // block on links) moves nothing as the solver takes strings today, and with a drum the
-      // 42042's function 4 only tore (8.8 LDU where 0.3): it is read as before.
-      const found = read(true);
-      return found.some((line) => line.pieces && !line.hook) ? read(false) : found;
+      return read();
     }), ...wound];
 }
 
@@ -299,7 +407,13 @@ export function hangingParts(parts: PlacedPart[], connections: Connection[], loo
   const ends = strings.map((p) => {
     const last = p.points[p.points.length - 1].center;
     const before = [...p.points].reverse().find((q) => q.center.distanceTo(last) >= 20);
-    if (!before || last.clone().sub(before.center).normalize().y < Math.cos(Math.PI / 6)) return -1;
+    if (!before) return -1;
+    // Plumb from the point before, or, where that is a circle, from where the rope leaves it: the 9390's
+    // boom tip bends its string round 27 LDU, so its hook hangs plumb below the circle's side and 45
+    // degrees off plumb from its middle.
+    const plumb = (from: Vector3) => hangsFrom(from, last);
+    const leaves = leavesCircle(before, last);
+    if (!plumb(before.center) && !(leaves && plumb(leaves))) return -1;
     return parts.reduce((best, part, i) => (!part.path && (best < 0 || at[i].distanceTo(last) < at[best].distanceTo(last)) ? i : best), -1);
   });
   const isLoose = new Set(loose);

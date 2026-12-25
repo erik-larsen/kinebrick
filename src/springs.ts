@@ -40,6 +40,13 @@ const asClass = (c: string | undefined): SpringClass | null => (c === 'hard' || 
 export function isSpringPart(name: string): boolean {
   return asClass(springParts[name]?.class) !== null;
 }
+// Whether data/springs.json says that a cylinder has no spring (a pneumatic pump's base). One that
+// isn't listed is not known to have none.
+export function hasNoSpring(cylinder: string): boolean {
+  let entry = shocks[cylinder];
+  if (entry?.same) entry = { ...shocks[entry.same], ...entry };
+  return entry?.spring === false;
+}
 export function springOf(cylinder: string, beside: string[], submodels: string[]): Spring | null {
   let entry = shocks[cylinder];
   if (entry?.same) entry = { ...shocks[entry.same], ...entry };

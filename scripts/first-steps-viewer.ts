@@ -10,7 +10,7 @@ import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism, jointLeftOpen, meshesChanged, neverStops } from '../src/mechanism.ts';
 import { NextSlide } from '../src/next-slide.ts';
-import { turnInPieces } from '../src/pieces.ts';
+import { turnFar } from '../src/pieces.ts';
 import { placements } from '../src/placed.ts';
 import { pointDirections, pushStep } from '../src/push.ts';
 import { catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
@@ -214,7 +214,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       const body = kin.whole(mech.bodyOf[part]);
       const { joint } = kin.parentLink(body)!;
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
-      yield* turnInPieces(kin, joint, by, () => setup.blockedBy() === null, slice);
+      yield* turnFar(kin, joint, by, () => setup.blockedBy() === null, slice, matrices);
       kin.letGoAfterDrag();
     },
   };

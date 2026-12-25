@@ -442,7 +442,8 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
 export const FRAME_HOOK = `(() => {
   const w = window;
   if (w.kbFrames) return;
-  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0 };
+  // onFrame: called once for each frame drawn (see each-frame.ts), or null.
+  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null };
   w.kbFrames = fw;
   fw.openWindow = (press) => {
     if (fw.open) fw.closeWindow();
@@ -490,6 +491,8 @@ export const FRAME_HOOK = `(() => {
           fw.pressAt = null;
         }
       }
+      // An error in it must not stop the page's own frames.
+      try { if (fw.onFrame) fw.onFrame(); } catch (e) { fw.onFrame = null; console.error(e); }
     }
     cb(t);
   });
