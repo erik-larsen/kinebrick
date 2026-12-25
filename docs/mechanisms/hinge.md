@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 91 works, 18 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 90 works, 19 partly, 8 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -26,8 +26,8 @@ Each detail by the set it first appears in.
 | parking stand | 1991, [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer) | 1 |
 | number board | 1991, [8815 Speedway Bandit](https://erik-larsen.github.io/kinebrick/?model=8815-1%20Speedway%20Bandit) | 1 |
 | centre stand | 1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) | 1 |
-| torso | 1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1) | 1 |
-| stick | 1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1) | 2 |
+| torso | 1994, [8062 Universal Set with Storage Case](https://erik-larsen.github.io/kinebrick/?model=8062-1%20Universal%20Set%20with%20Storage%20Case) | 1 |
+| stick | 1994, [8062 Universal Set with Storage Case](https://erik-larsen.github.io/kinebrick/?model=8062-1%20Universal%20Set%20with%20Storage%20Case) | 2 |
 | rear body | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 2 |
 | prop rod | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 1 |
 | seat backs | 1994, [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) | 2 |
@@ -63,7 +63,7 @@ Each detail by the set it first appears in.
 | backhoe swing | 2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe) | 1 |
 | castor | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
 | track unit | 2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1) | 1 |
-| canopy | 2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1) | 3 |
+| canopy | 2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker) | 3 |
 | kickstand | 2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle) | 1 |
 | cab top | 2015, [42038 Arctic Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42038-1) | 1 |
 | hatch | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 2 |
@@ -132,9 +132,9 @@ Each detail by the set it first appears in.
 
 **1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1)**
 
-- *centre stand:* The centre stand under the engine swings down onto its two legs to hold the bike up, and folds back up to ride; its two light grey levers turn on a 4-long axle in the frame and carry the legs on a 6-long axle. (works)
+- *centre stand:* The centre stand under the engine swings down onto its two legs to hold the bike up, and folds back up to ride; its two light grey levers turn on a 4-long axle in the frame and carry the legs on a 6-long axle. (partly)
 
-**1994, [8062 Universal Set with Storage Case](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8062-1)**
+**1994, [8062 Universal Set with Storage Case](https://erik-larsen.github.io/kinebrick/?model=8062-1%20Universal%20Set%20with%20Storage%20Case)**
 
 - *torso:* Swinging the player's upper body sweeps the hockey stick across the ice at the puck (a crown gear): the torso sits on an axle that a universal joint links to an upright shaft in the hips, so the torso turns on the hips and carries the arm and stick with it. (works)
 - *stick:* The stick turns on an axle in the hand, between its two yellow liftarms. (works)
@@ -202,7 +202,7 @@ Each detail by the set it first appears in.
 
 **2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
 
-- *outrigger legs:* The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle. (partly)
+- *outrigger legs:* The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle. (works)
 
 **2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
 
@@ -222,7 +222,7 @@ Each detail by the set it first appears in.
 
 - *drawbar:* The trailer's drawbar is hitched behind the tractor and swivels on its pin, so the trailer follows round bends. (not checked)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
 - *hitch:* The trailer hangs on the tractor's hitch by a single pin, so the tractor swings on it to steer the trailer round corners. (works)
 
@@ -264,7 +264,7 @@ Each detail by the set it first appears in.
 
 - *bonnet:* The bonnet hinges up at its back edge to show the engine. (works)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - *canopy:* The clear canopy over the cockpit swings up to open. (works)
 
@@ -438,7 +438,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (works)
+- *scissor doors:* The two scissor doors swing up and forward on hinges at their front edges. (partly)
 - *hood:* The front hood lifts, showing the luggage space and the set's bag. (works)
 
 **2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1)**

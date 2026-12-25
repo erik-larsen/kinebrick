@@ -1,11 +1,11 @@
 {
   "set": "8859-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:04:37.429Z",
-  "load": 10.4,
+  "commit": "0c7189653",
+  "date": "2026-12-25T03:47:37.163Z",
+  "load": 9.6,
   "model": "8859-Tractor",
   "opened": "model",
-  "loadSeconds": 1,
+  "loadSeconds": 0.7,
   "ground": {
     "wheels": [
       594,
@@ -23,7 +23,7 @@
     "way": 1,
     "strokeLdu": 1290.8,
     "caughtUp": true,
-    "travel": 938.7,
+    "travel": 933.5,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -48,9 +48,9 @@
   },
   "wheel": {
     "part": 594,
-    "wheelTurned": 36.1,
+    "wheelTurned": 35.3,
     "caughtUp": true,
-    "travel": 3710.1,
+    "travel": 3625.8,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -65,11 +65,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 595,
-    "rolled": 691.6,
+    "tread": 594,
+    "rolled": 689.1,
     "turn": 645.4,
-    "travel": 691.6,
-    "least": 518.7,
+    "travel": 689.1,
+    "least": 516.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -86,11 +86,11 @@
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 596,
-      "rolled": 347.6,
+      "tread": 594,
+      "rolled": 375.2,
       "halfTurn": 322.7,
-      "travel": 347.6,
-      "least": 260.7,
+      "travel": 375.2,
+      "least": 281.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -103,12 +103,13 @@
     },
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Three-point hitch",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
@@ -116,10 +117,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 594,
-      "rolled": 377.5,
+      "rolled": 375.2,
       "halfTurn": 322.7,
-      "travel": 377.5,
-      "least": 283.2,
+      "travel": 375.2,
+      "least": 281.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -129,9 +130,13 @@
         "p28 3703.dat / p51 3023.dat ×2"
       ],
       "passes": true
+    },
+    {
+      "name": "Hinge: bonnet",
+      "drives": false
     }
   ],
-  "seconds": 36.3,
+  "seconds": 37,
   "passes": false,
   "fails": [
     "push"

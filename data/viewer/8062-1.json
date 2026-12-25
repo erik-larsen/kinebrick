@@ -1,0 +1,343 @@
+{
+  "set": "8062-1",
+  "commit": "4626ffa45",
+  "date": "2026-12-24T12:26:29.947Z",
+  "load": 26.6,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": 107,
+  "seconds": 24,
+  "functions": [
+    {
+      "function": 1,
+      "does": "Swinging the player's upper body sweeps the hockey stick across the ice at the puck (a crown gear): the torso sits on an axle that a universal joint links to an upright shaft in the hips, so the torso turns on the hips and carries the arm and stick with it.",
+      "verdict": "shown",
+      "fps": {
+        "median": 60,
+        "worst": 59.6,
+        "longestMs": 17,
+        "pressMs": 15,
+        "steps": 185,
+        "frames": 248,
+        "seconds": 4.1,
+        "calib": 1.02,
+        "load": 27.1,
+        "cores": 12,
+        "pages": 2,
+        "loaded": true
+      },
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 1,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 9
+      },
+      "stop": {
+        "control": "p109 3700",
+        "way": 1,
+        "went": 0.85,
+        "asked": 0.885,
+        "by": [
+          "43/53"
+        ]
+      },
+      "stops": [
+        "43/53",
+        "42/53"
+      ],
+      "A": [
+        {
+          "control": "p109 3700",
+          "way": 1,
+          "asked": 0.885,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": 0.85,
+          "ms": 22,
+          "msOneCall": 7,
+          "msNextCall": 1,
+          "stops": [
+            "43/53"
+          ],
+          "moved": {
+            "p55 3705": [
+              0,
+              48.7
+            ],
+            "p115 4442": [
+              144.75,
+              48.7
+            ],
+            "p77 4262": [
+              0,
+              0
+            ],
+            "p83 4262": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p109 3700",
+          "way": -1,
+          "asked": 0.885,
+          "past": {
+            "asked": 0.035,
+            "went": 0
+          },
+          "went": -0.85,
+          "ms": 9,
+          "msOneCall": 1,
+          "msNextCall": 0,
+          "stops": [
+            "42/53"
+          ],
+          "moved": {
+            "p55 3705": [
+              0,
+              48.7
+            ],
+            "p115 4442": [
+              144.75,
+              48.7
+            ],
+            "p77 4262": [
+              0,
+              0
+            ],
+            "p83 4262": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p109 3700",
+          "seen": true,
+          "cameraTurns": 1,
+          "motor": false,
+          "fps": {
+            "median": 60,
+            "worst": 59.6,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 185,
+            "frames": 248,
+            "seconds": 4.1,
+            "calib": 1.02,
+            "load": 27.1,
+            "cores": 12,
+            "pages": 2,
+            "loaded": true
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 2.314
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 2.314
+            }
+          ],
+          "controlWent": [
+            24.87,
+            48.99
+          ],
+          "moved": [
+            "p55 3705",
+            "p115 4442"
+          ],
+          "went": {
+            "p55 3705": [
+              0,
+              48.99
+            ],
+            "p115 4442": [
+              141.24,
+              48.99
+            ]
+          },
+          "staysWent": {
+            "p77 4262": [
+              0,
+              0
+            ],
+            "p83 4262": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": [
+            "43/53",
+            "42/53"
+          ]
+        }
+      ],
+      "stopsJudged": [
+        {
+          "control": "p109 3700",
+          "judged": "stands",
+          "why": "stopped at +0.85 rad (43/53); -0.85 rad (42/53); kinds hinge: torso"
+        }
+      ],
+      "stopVerdict": "shown",
+      "moved": {
+        "verdict": "shown"
+      },
+      "seconds": 12
+    },
+    {
+      "function": 2,
+      "does": "The stick turns on an axle in the hand, between its two yellow liftarms.",
+      "verdict": "shown",
+      "fps": {
+        "median": 59.9,
+        "worst": 56,
+        "longestMs": 67,
+        "pressMs": 15,
+        "steps": 220,
+        "frames": 248,
+        "seconds": 4.2,
+        "calib": 1.18,
+        "load": 26.3,
+        "cores": 12,
+        "pages": 2,
+        "loaded": true
+      },
+      "msOneCall": 7,
+      "msNextCall": 1,
+      "msPerStep": 0,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p115 4442",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 18,
+          "msOneCall": 7,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p109 3700": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p115 4442",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 8,
+          "msOneCall": 0,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p109 3700": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p115 4442",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 59.9,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 15,
+            "steps": 220,
+            "frames": 248,
+            "seconds": 4.2,
+            "calib": 1.18,
+            "load": 26.3,
+            "cores": 12,
+            "pages": 2,
+            "loaded": true
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 0.608
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 0.608
+            }
+          ],
+          "controlWent": [
+            97.6,
+            88.32
+          ],
+          "moved": [],
+          "went": {},
+          "staysWent": {
+            "p109 3700": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 11
+    }
+  ],
+  "roll": null
+}

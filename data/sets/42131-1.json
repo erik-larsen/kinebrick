@@ -250,13 +250,13 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "faadc3f00",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 959,
+    "date": "2026-12-25",
+    "seconds": 907,
     "counts": {
-      "works": 8,
-      "partly": 1,
+      "works": 6,
+      "partly": 3,
       "skipped": 3,
       "not checked": 1
     },
@@ -360,8 +360,8 @@
             ]
           ]
         ],
-        "seconds": 35.4,
-        "peak": 2363
+        "seconds": 50.7,
+        "peak": 1424
       },
       {
         "result": "works",
@@ -416,8 +416,8 @@
             ]
           ]
         ],
-        "seconds": 63.5,
-        "peak": 1384
+        "seconds": 70.1,
+        "peak": 1413
       },
       {
         "result": "works",
@@ -513,8 +513,8 @@
             "p3613 42529"
           ]
         ],
-        "seconds": 169.9,
-        "peak": 1313
+        "seconds": 128.8,
+        "peak": 1422
       },
       {
         "result": "works",
@@ -634,150 +634,164 @@
             "p3670 2851"
           ]
         ],
-        "seconds": 107,
-        "peak": 1565
+        "seconds": 116,
+        "peak": 1626
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p3297 18947": [
-              0,
-              0
-            ],
-            "p3326 18947": [
-              0,
-              0
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer the sweep could not see the control, so the gearbox's shift is not shown (gate 759's sweep). Held until the row is shown.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p3297 18947": [
+                0,
+                0
+              ],
+              "p3326 18947": [
+                0,
+                0
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "seconds": 12.5,
-        "peak": 1414
+          ],
+          "seconds": 9.1,
+          "peak": 1473
+        }
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            3.6,
-            -3.6
-          ]
-        ],
-        "rates": [
-          {
-            "p3399 62274c01 against p3398 42131 - u9559c01": [
-              0.0000907,
-              0.279
-            ],
-            "p3408 62274c01 against p3407 42131 - u9559c01": [
-              0.000081,
-              0.279
-            ],
-            "p5917 32524": [
-              0.000288,
-              0.71
-            ],
-            "p3618 41239": [
-              0.00298,
-              0.357
-            ],
-            "p3619 41239": [
-              0.00298,
-              0.357
-            ],
-            "p6010 62274c01 against p6009 42131 - u9559c01": [
-              4.68e-8,
-              2.69e-9
-            ],
-            "p4122 62274c01 against p4121 42131 - u9559c01": [
-              4.36e-7,
-              0.0000427
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer the ripper's parts do not move by hand (p3399 and p3408 62274c01 in their housings, p5917 32524, p3618 and p3619 41239) (gate 759's sweep). Held until the ripper is shown to move.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              3.6,
+              -3.6
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p3399 62274c01 against p3398 42131 - u9559c01": [
+                0.0000907,
+                0.279
+              ],
+              "p3408 62274c01 against p3407 42131 - u9559c01": [
+                0.000081,
+                0.279
+              ],
+              "p5917 32524": [
+                0.000288,
+                0.71
+              ],
+              "p3618 41239": [
+                0.00298,
+                0.357
+              ],
+              "p3619 41239": [
+                0.00298,
+                0.357
+              ],
+              "p6010 62274c01 against p6009 42131 - u9559c01": [
+                4.68e-8,
+                2.69e-9
+              ],
+              "p4122 62274c01 against p4121 42131 - u9559c01": [
+                4.36e-7,
+                0.0000427
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "ownBack": [
-          [
+          ],
+          "ownBack": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "freed": 3,
-        "freedFor": [
-          {
-            "pin": "p3616 42131 - 42924",
-            "for": "p3618 41239"
-          },
-          {
-            "pin": "p5919 42131 - 42924",
-            "for": "p5917 32524"
-          },
-          {
-            "pin": "p5920 42131 - 42924",
-            "for": "p5917 32524"
-          }
-        ],
-        "onPlay": 20.4,
-        "seconds": 395.4,
-        "peak": 1767
+          ],
+          "freed": 3,
+          "freedFor": [
+            {
+              "pin": "p3616 42131 - 42924",
+              "for": "p3618 41239"
+            },
+            {
+              "pin": "p5919 42131 - 42924",
+              "for": "p5917 32524"
+            },
+            {
+              "pin": "p5920 42131 - 42924",
+              "for": "p5917 32524"
+            }
+          ],
+          "onPlay": 20.4,
+          "seconds": 323.5,
+          "peak": 2470
+        }
       },
       {
         "result": "works",
@@ -835,8 +849,8 @@
             ]
           ]
         ],
-        "seconds": 116.2,
-        "peak": 1775
+        "seconds": 139.1,
+        "peak": 1782
       },
       {
         "result": "partly",
@@ -904,8 +918,8 @@
         ],
         "cause": "not-driven",
         "detail": "p6010 62274c01 against p6009 42131 - u9559c01",
-        "seconds": 9.8,
-        "peak": 1511
+        "seconds": 11.3,
+        "peak": 1489
       },
       {
         "result": "works",
@@ -959,8 +973,8 @@
             ]
           ]
         ],
-        "seconds": 17.8,
-        "peak": 1729
+        "seconds": 20.8,
+        "peak": 1725
       },
       {
         "result": "skipped"
@@ -976,11 +990,11 @@
       }
     ],
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "aa67f06f55746ff20a32cafacbcd3c2cbfe5c31395c8767754f27c7ce303caa5",
       "plan": "functions",
-      "readings": "49727f119c16b80d6f21b2ec5c6932ef6555250718fae690f0ac25e6ddfe6ce8"
+      "readings": "5666f24091cb736a4ddea8e683971ed8218175d795b318c0b18aaf3db6016e4e"
     }
   }
 }

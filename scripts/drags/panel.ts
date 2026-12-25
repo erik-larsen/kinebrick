@@ -116,14 +116,35 @@ const state = (v: Viewer) =>
     return { on: all.flatMap((b, i) => (b.classList.contains('on') ? [i] : [])), notes: [...document.querySelectorAll('ul.mechanisms .note')].filter((n) => !(n as HTMLElement).hidden).map((n) => n.textContent) };
   }, buttons));
 // A part's move against `against` (-1: the frame) since `before`, the larger of LDU and degrees.
-const watch = async (v: Viewer, part: number, against: number) => {
+// With `atStart`, since the row's motor started (see keepStart).
+const watch = async (v: Viewer, part: number, against: number, atStart = false) => {
   const parts = against >= 0 ? [part, against] : [part];
-  const before = await timed(v.where(parts));
+  const before = await timed(v.where(parts, atStart));
   return async () => {
     const [m] = await timed(v.moved(parts, before, against));
     return Math.max(m.ldu, m.degrees);
   };
 };
+
+// Has the page keep where every part is as the next row's motor starts: a row's note clears in the same
+// moment, so a reading made after it finds the motor running. The 956's gear lever swings with the shaft
+// it hangs on for the first three frames, 1 degree in the first, and then stands upright again: read in
+// that frame, it was "a part listed to stay moved (p559 by 1)" (gate 759).
+const keepStart = (v: Viewer) =>
+  timed(v.page.evaluate(() => {
+    const w = window as any;
+    w.placesAtStart = null;
+    if (w.keepsStart) return;
+    w.keepsStart = true;
+    const { interaction } = w.kinebrick;
+    for (const name of ['startMotor', 'startAir', 'startSpring']) {
+      const start = interaction[name];
+      interaction[name] = (...args: unknown[]) => {
+        w.placesAtStart ??= w.kinebrick.matrices();
+        return start(...args);
+      };
+    }
+  }));
 
 type AirAccount = { reached: string[]; strokes: number[]; timedOut: boolean };
 // The controls a row of several played, each with how far it moved and what it shows did, and whether
@@ -193,6 +214,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   let turned = null as { played: number[]; rounds: number } | null;
   await v.takeFrames();
   await v.framesOpen(true);
+  if (before !== undefined) await keepStart(v);
   await click(v, i);
   // What the earlier row had set goes back before this row's motor starts: the click itself may set a
   // lifted model down as it stood (the 851's hitch lever goes back with its harrow), and first steps are
@@ -205,7 +227,8 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     for (const [k, f] of stays.entries()) putBack.push([row.stays[k][0], Math.round((await f()) * 10) / 10]);
     if (measured >= 0) control = await watch(v, row.control, own ? own[1] : -1);
     moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
-    stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a)));
+    // What stays, from where it was as the motor started, not a frame or more after.
+    stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a, true)));
     turns = await watchTurns();
   }
   let controlMoved = 0;

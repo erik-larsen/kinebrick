@@ -3089,12 +3089,14 @@ async function replay(set: { curated: { model: string; functions: Fn[] }; genera
 // compared one by one instead (see readings.ts). Bundling keeps only the code the check can
 // reach, without comments: a change to the reading's rules, or to a comment, leaves it the same; a
 // change to the solver, the collision test, the shifts, the pin search's own logic or a library
-// the check uses (three.js) changes it. Node's version goes with it (its arithmetic).
+// the check uses (three.js) changes it. Node's version goes with it (its arithmetic). The machine's
+// pool (check-pool.ts) is left out too: it says when a process starts, and nothing of what it finds.
 async function codeDigest(): Promise<string> {
   const { build } = await import('esbuild');
   const withoutReading = {
     name: 'without-reading',
-    setup(b: { onLoad: (o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: 'ts' }) => void }) {
+    setup(b: { onLoad: (o: { filter: RegExp }, f: (a: { path: string }) => { contents: string; loader: 'ts' }) => void; onResolve: (o: { filter: RegExp }, f: (a: { path: string }) => { path: string; external: true }) => void }) {
+      b.onResolve({ filter: /check-pool\.ts$/ }, (a) => ({ path: a.path, external: true }));
       b.onLoad({ filter: /scripts[\\/]load-model\.ts$/ }, (a) => {
         const text = readFileSync(a.path, 'utf-8');
         const without = text.replace("import { inferMechanism } from '../src/mechanism.ts';", 'declare const inferMechanism: never;');

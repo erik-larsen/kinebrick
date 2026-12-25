@@ -211,6 +211,7 @@ describe('the Mechanisms panel rows', () => {
       [1, 'Rack and pinion steering', 354],
       [2, 'Piston engine: 4 cylinders', expect.any(Number)],
       [3, 'Free wheels', 340],
+      [4, 'Sliding-gear gearbox: 2 speeds', 450],
       [5, 'Rack and pinion: right seat', 168],
       [6, 'Rack and pinion: left seat', 173],
       [7, 'Hinge: armrest', 425],
@@ -226,10 +227,10 @@ describe('the Mechanisms panel rows', () => {
     const panel = (played: ReturnType<typeof tried> | null) => panelsOf('956-1', record, viewerOf('956-1'), holds, kinds, played).get('models/956-Auto Chassis.mpd')!;
     // No record: nothing listed to play; every function it could play is a trial row (for the test).
     expect(panel(null).rows).toEqual([]);
-    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 5, 6, 7]);
+    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
     expect(some.rows.map((r) => r.n)).toEqual([1]);
-    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
+    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 4, 5, 6, 7]);
     // Greyed with the reason, marked as worked by hand; one with no record too (the orchestrator's
     // ruling of 2026-12-12: every function of the list not skipped is on the card).
     expect(some.cannot.find((g) => g.n === 3)).toMatchObject({ why: 'it does not play in the viewer yet: the control did not move', hand: true });

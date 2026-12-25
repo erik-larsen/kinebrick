@@ -52,6 +52,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
+import { pinOf } from './inference/pins.ts';
 import { ropesOf } from './inference/ropes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
@@ -772,6 +773,10 @@ async function start() {
   // mechanism is still read with them free, and their joints are then held fast (see holdAgain in
   // mechanism.ts). `rowPins`: the pins rows freed that can still turn (see RowSet.pins).
   const holding = new Set<number>();
+  // The friction pins the model as loaded leaves to turn, stiffly (see onePinLinks), turn in every later
+  // reading too. The rule looks for triangles of hinges, and a pin freed elsewhere can open one: with p105
+  // freed for the 42032's fork, the pins of its bucket's lever held, and the bucket's row jammed.
+  const turnsAsLoaded = mech.connections.filter((c) => c.freed && !freed.has(pinOf(c))).map(pinOf);
   const rowPins = new Map<number, number>();
   let handRpm = () => {}; // the box's speed for a part set turning by hand (set below)
   let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
@@ -908,7 +913,7 @@ async function start() {
     startPinWorker();
     if (!pinWorker) return;
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptFor(free) : null), key });
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null), key });
   };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
@@ -1171,7 +1176,9 @@ async function start() {
   // partObjects already there.
   const isLoaded = (placed: PlacedPart[]) => !slid.size && placed.every((p, i) => p === startParts[i]);
   // The pins a reading has free: those freed, and those that hold again (see read).
-  const readFree = () => (holding.size ? new Set([...freed, ...holding]) : freed);
+  const readFree = () => (freed.size || holding.size ? new Set([...freed, ...holding, ...turnsAsLoaded]) : freed);
+  // The kept pins of such a reading are kept by the pins freed alone.
+  const keptForFree = (more: number[] = []) => keptFor(new Set([...freed, ...holding, ...more]));
   // The key a reading of the parts so placed is kept by, with the pins `free` freed.
   const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
   function read(placed: PlacedPart[], known?: Mechanism) {
@@ -1181,7 +1188,7 @@ async function start() {
     const asLoaded = isLoaded(placed);
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptFor(free) : null, slid, touching));
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching));
     if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
@@ -2181,10 +2188,6 @@ async function start() {
   // alone moves a front wheel by up to 2.1 (the 42037), which the car settles by as it goes; a hitch or a
   // pivoting track unit by 7 to 98 (the 42069, 42038 and 851), which would tip the whole model at once.
   const TYRES_AT_GROUND = 4;
-  // How near its place as loaded a control put back must stand: a ring on its click-in place, a
-  // turned control within a degree or so (radians).
-  const BACK_RING = 1e-6;
-  const { BACK_TURN } = firstSteps;
   // The parts a row holds while its control is worked, frozen; those it held for the control before, let go.
   const holdForRow = (parts: number[]) => {
     const bodies = new Set(parts.map((part) => bodyAt(part)));
@@ -2328,7 +2331,7 @@ async function start() {
         if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
-        if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
+        if (!firstSteps.isBack(viewerApi, done.control)) return cannot();
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
@@ -2352,7 +2355,11 @@ async function start() {
         if (cardSet.undone !== undone) return false;
         if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
       }
+      // The row's own control, which its motor turned on since: what the step did still stands (see toPutBack).
+      const own = !f.slide && !setup.slideOf(f.control) && controls.includes(f.control);
+      if (own && before?.own) return step(i + 1);
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
+      done.own = own;
       if (!before) cardSet.steps.push(done);
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
       const turned = before !== undefined && before.by === undefined;
