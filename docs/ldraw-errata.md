@@ -471,6 +471,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [850-1](#850-1-handwheel-pin-down) | handwheel-pin-down | moves `3673.dat` to -100 -198 -130 | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-lower-axle-and-gear) | lower-axle-and-gear | adds 2 lines to the main model | Signed off by Erik, 2026-11-14 |
 | [850-1](#850-1-upper-axle-to-the-gear-side) | upper-axle-to-the-gear-side | moves `3737.dat` to 20 -238 -100 | Signed off by orchestrator (decision 424), 2026-12-18 |
+| [4533-1](#4533-1-band-from-wheels-to-blower) | band-from-wheels-to-blower | adds 26 lines to `4533 - snow remover.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [4543-1](#4543-1-loader-arm-on-its-hinge) | loader-arm-on-its-hinge | moves `4543 - tractor - loader.ldr` (in `4543 - tractor.ldr`) to 76.584 -77 0.09 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [4544-1](#4544-1-first-ramp-plate-on-its-base) | first-ramp-plate-on-its-base | moves `4315.DAT` (in `4544 - train car.ldr`) to -150 -79 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
 | [4544-1](#4544-1-first-ramp-tile-on-its-plate) | first-ramp-tile-on-its-plate | moves `2873.DAT` (in `4544 - train car.ldr`) to -160 -99 -0.05 | Signed off by orchestrator (decision 424), 2026-12-21 |
@@ -1010,6 +1011,45 @@ In the main model (p184 3737), the line
 ```
 
 is read with its part at 20 -238 -100.
+
+### 4533-1: band-from-wheels-to-blower
+
+Signed off by orchestrator (decision 424), 2026-12-23.
+
+The file leaves out the white rubber band that turns the blower from the wheels. Booklet page 3, step 5, slips it on the wheels' axle; page 8, steps 13 and 14, draws it up between the two blue plates and loops it over the blower's axle, which lies across the wheels' axle, so the band is turned a quarter on the way. Its place is worked out, not measured on a page: in the snow remover the blower's axle is at height -93 and the wheels' axle 56 LDU below it, crossing it at -5.875 -93 0; the band's middle line runs 7 LDU from each axle's middle (an axle is 6 in radius, the band 1).
+
+Added to `4533 - snow remover.ldr`:
+
+```
+1 15 -5.875 -93 0 1 0 0 0 1 0 0 0 1 4533 - band.ldr
+0 FILE 4533 - band.ldr
+0 Rubber band
+0 Name: 4533 - band.ldr
+0 !LDCAD CONTENT [type=path] [looped=true]
+0 !LDCAD PATH_POINT [type=circle] [posOri=0 0 0 0 0 1 0 1 0 -1 0 0] [cirR=7] [cirDir=xyCW]
+0 !LDCAD PATH_POINT [type=circle] [posOri=0 56 0 1 0 0 0 1 0 0 0 1] [cirR=7] [cirDir=xyCW]
+0 !LDCAD PATH_SKIN [donPart=ldcRubberBandRndSeg.dat]
+1 16 0 -0 7 0 0 1 0.1951 -2.6788 0 -0.9808 -0.5328 0 4-4cyli.dat
+1 16 0 -2.6788 6.4672 0 0 1 0.5556 -2.271 0 -0.8315 -1.5174 0 4-4cyli.dat
+1 16 0 -4.9497 4.9497 0 0 1 0.8315 -1.5174 0 -0.5556 -2.271 0 4-4cyli.dat
+1 16 0 -6.4672 2.6788 0 0 1 0.9808 -0.5328 0 -0.1951 -2.6788 0 4-4cyli.dat
+1 16 0 -7 0 -0 0 1 0.9808 0.5328 0 0.1951 -2.6788 0 4-4cyli.dat
+1 16 0 -6.4672 -2.6788 -0 0 1 0.8315 1.5174 0 0.5556 -2.271 0 4-4cyli.dat
+1 16 0 -4.9497 -4.9497 -0 0 1 0.5556 2.271 0 0.8315 -1.5174 0 4-4cyli.dat
+1 16 0 -2.6788 -6.4672 -0 0 1 0.1951 2.6788 0 0.9808 -0.5328 0 4-4cyli.dat
+1 16 0 -0 -7 0 -7 0.9924 -0.124 56 0.1221 0.9923 7 0.0153 4-4cyli.dat
+1 16 -7 56 0 0 0.5328 0.9808 0 2.6788 -0.1951 1 0 0 4-4cyli.dat
+1 16 -6.4672 58.6788 0 0 1.5174 0.8315 0 2.271 -0.5556 1 0 0 4-4cyli.dat
+1 16 -4.9497 60.9497 0 0 2.271 0.5556 0 1.5174 -0.8315 1 0 0 4-4cyli.dat
+1 16 -2.6788 62.4672 0 -0.1951 2.6788 0 0.9808 0.5328 -0 0 0 1 4-4cyli.dat
+1 16 -0 63 0 0.1951 2.6788 0 0.9808 -0.5328 0 -0 0 1 4-4cyli.dat
+1 16 2.6788 62.4672 0 0 2.271 0.5556 0 -1.5174 0.8315 -1 0 0 4-4cyli.dat
+1 16 4.9497 60.9497 0 0 1.5174 0.8315 0 -2.271 0.5556 -1 0 0 4-4cyli.dat
+1 16 6.4672 58.6788 0 0 0.5328 0.9808 0 -2.6788 0.1951 -1 0 0 4-4cyli.dat
+1 16 7 56 0 0 -7 0.9924 -0.124 -56 -0.1221 -0.9923 7 0.0153 4-4cyli.dat
+```
+
+The band is drawn as 18 straight pieces of its path, so that a drawing program shows it too.
 
 ### 4543-1: loader-arm-on-its-hinge
 
