@@ -51,6 +51,7 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
+import { pinOf } from './inference/pins.ts';
 import { ropesOf } from './inference/ropes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
@@ -770,6 +771,10 @@ async function start() {
   // mechanism is still read with them free, and their joints are then held fast (see holdAgain in
   // mechanism.ts). `rowPins`: the pins rows freed that can still turn (see RowSet.pins).
   const holding = new Set<number>();
+  // The friction pins the model as loaded leaves to turn, stiffly (see onePinLinks), turn in every later
+  // reading too. The rule looks for triangles of hinges, and a pin freed elsewhere can open one: with p105
+  // freed for the 42032's fork, the pins of its bucket's lever held, and the bucket's row jammed.
+  const turnsAsLoaded = mech.connections.filter((c) => c.freed && !freed.has(pinOf(c))).map(pinOf);
   const rowPins = new Map<number, number>();
   let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
   // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
@@ -905,7 +910,7 @@ async function start() {
     startPinWorker();
     if (!pinWorker) return;
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptFor(free) : null), key });
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null), key });
   };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
@@ -1168,7 +1173,9 @@ async function start() {
   // partObjects already there.
   const isLoaded = (placed: PlacedPart[]) => !slid.size && placed.every((p, i) => p === startParts[i]);
   // The pins a reading has free: those freed, and those that hold again (see read).
-  const readFree = () => (holding.size ? new Set([...freed, ...holding]) : freed);
+  const readFree = () => (freed.size || holding.size ? new Set([...freed, ...holding, ...turnsAsLoaded]) : freed);
+  // The kept pins of such a reading are kept by the pins freed alone.
+  const keptForFree = (more: number[] = []) => keptFor(new Set([...freed, ...holding, ...more]));
   // The key a reading of the parts so placed is kept by, with the pins `free` freed.
   const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
   function read(placed: PlacedPart[], known?: Mechanism) {
@@ -1178,7 +1185,7 @@ async function start() {
     const asLoaded = isLoaded(placed);
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptFor(free) : null, slid, touching));
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching));
     if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
