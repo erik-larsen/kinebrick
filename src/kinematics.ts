@@ -10589,7 +10589,8 @@ export class Kinematics {
   // Settles one model on its own tyres (see settle and frames), moving only the roots in it.
   private settleFrame(f: number) {
     const contacts = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f && this.bearsNow(i));
-    if (contacts.length < 3 || this.fixedBody === f || this.stillFrames.has(f) || this.frozen.has(f) || this.drag.held.has(f)) return;
+    if (contacts.length < 2 || this.fixedBody === f || this.stillFrames.has(f) || this.frozen.has(f) || this.drag.held.has(f)) return;
+    if (contacts.length === 2) return this.settleOnTwo(f, contacts);
     for (let round = 0; round < 3; round++) {
       // For each tyre, how its contact point would rise or sink (LDraw y) for each of: the
       // model moving down, turning about x, turning about z (about the origin); and how far it
@@ -10610,6 +10611,27 @@ export class Kinematics {
       this.updatePoses();
     }
     this.settleRocking(f, contacts);
+  }
+
+  // A model on two tyres (a bike): up or down and pitched along the line between where they touch, never
+  // leaned, which its tyres don't say. The 8838 Shock Cycle, its bars turned 68.7 degrees while lifted, was
+  // set down with its front tyre 3.58 LDU in the ground, its fork being raked, and rolled on so, leaning over
+  // until its stand touched.
+  private settleOnTwo(f: number, contacts: number[]) {
+    for (let round = 0; round < 3; round++) {
+      const [a, b] = contacts.map((i) => this.contactPoint(i));
+      if (!a || !b) return;
+      const [downA, downB] = contacts.map((i, k) => this.contactHeights[i] - [a, b][k].y);
+      if (Math.max(Math.abs(downA), Math.abs(downB)) < LOOP_TOLERANCE) return;
+      const along = b.clone().sub(a).setY(0);
+      const apart = along.length();
+      if (apart < 1) return;
+      // About the level line through a, square to the way to b, the way that takes b down.
+      const across = new Vector3().crossVectors(along.divideScalar(apart), new Vector3(0, 1, 0));
+      const settled = new Matrix4().makeTranslation(0, downA, 0).multiply(rotationAbout(a, across, Math.atan2(downB - downA, apart)));
+      for (const [root, at] of this.rootPoses) if (this.frameOf[root] === f) at.premultiply(settled);
+      this.updatePoses();
+    }
   }
 
   // What setting a model down whole leaves (see settleFrame): four tyres on a frame that twists, one pair
