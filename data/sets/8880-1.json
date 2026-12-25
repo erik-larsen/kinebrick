@@ -272,10 +272,11 @@
     ]
   },
   "generated": {
-    "commit": "96121221e",
+    "commit": "e74e9fa48",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 181,
+    "date": "2026-12-25",
+    "seconds": 121,
     "counts": {
       "works": 8,
       "no": 2,
@@ -516,7 +517,7 @@
             "p320 6573"
           ]
         ],
-        "seconds": 41.6
+        "seconds": 32.2
       },
       {
         "result": "works",
@@ -740,7 +741,7 @@
             "p771 2851"
           ]
         ],
-        "seconds": 61.6
+        "seconds": 35.9
       },
       {
         "result": "no",
@@ -796,7 +797,7 @@
         ],
         "cause": "not-driven",
         "detail": "p240 6539",
-        "seconds": 2.3
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -862,7 +863,7 @@
             ]
           ]
         ],
-        "seconds": 10.6
+        "seconds": 8
       },
       {
         "result": "works",
@@ -921,7 +922,7 @@
             ]
           ]
         ],
-        "seconds": 11
+        "seconds": 7.3
       },
       {
         "result": "works",
@@ -1000,7 +1001,7 @@
             1.2
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -1025,20 +1026,20 @@
               55.2
             ],
             "p659 2909 against p660 2910": [
-              1.71e-7,
+              0,
               55.2
             ],
             "p1402 2997": [
-              0.0000326,
+              0.0000118,
               0.000484
             ],
             "p645 2909 against p646 2910": [
               0,
-              7.8e-12
+              3.79e-11
             ],
             "p647 2909 against p648 2910": [
               0,
-              7.8e-12
+              3.79e-11
             ]
           },
           {
@@ -1210,7 +1211,7 @@
             0.25
           ]
         ],
-        "seconds": 9.2
+        "seconds": 4.9
       },
       {
         "result": "works",
@@ -1227,7 +1228,7 @@
         "rates": [
           {
             "p1406 2997": [
-              0.0582,
+              0.0579,
               110
             ],
             "p653 2909 against p654 2910": [
@@ -1239,16 +1240,16 @@
               55.2
             ],
             "p1404 2997": [
-              0.00399,
-              0.00131
+              0.00000352,
+              0.000144
             ],
             "p649 2909 against p650 2910": [
               0,
-              1.79e-11
+              3.78e-11
             ],
             "p651 2909 against p652 2910": [
               0,
-              1.79e-11
+              3.78e-11
             ]
           },
           {
@@ -1308,7 +1309,7 @@
             ],
             [
               0,
-              0.02
+              0.01
             ]
           ],
           [
@@ -1404,7 +1405,7 @@
             0.25
           ]
         ],
-        "seconds": 10.3
+        "seconds": 5.3
       },
       {
         "result": "partly",
@@ -1443,7 +1444,7 @@
           "p652 2910 against p651 2909": 0.32
         },
         "settled": 7,
-        "returnOpens": 0.000068,
+        "returnOpens": 0.000064,
         "back": [
           [
             [
@@ -1484,7 +1485,7 @@
         ],
         "cause": "stopped-early",
         "detail": "p658 2910 against p657 2909",
-        "seconds": 6.6
+        "seconds": 3.5
       },
       {
         "result": "no",
@@ -1559,7 +1560,7 @@
             "for": "p1238 3702"
           }
         ],
-        "seconds": 15.3
+        "seconds": 10.4
       },
       {
         "result": "skipped",
@@ -1584,8 +1585,26 @@
             ]
           ],
           "rates": [
-            {},
-            {}
+            {
+              "p1094 3043": [
+                1,
+                153
+              ],
+              "p1128 3043": [
+                0,
+                0
+              ]
+            },
+            {
+              "p1094 3043": [
+                0,
+                0
+              ],
+              "p1128 3043": [
+                1,
+                153
+              ]
+            }
           ],
           "back": [
             [
@@ -1641,10 +1660,14 @@
               "limit"
             ]
           ],
-          "freed": 4,
+          "freed": 8,
           "movedBy": [
-            [],
-            []
+            [
+              "p1094 3043"
+            ],
+            [
+              "p1128 3043"
+            ]
           ],
           "collisionStops": [
             [
@@ -1699,22 +1722,22 @@
             },
             {
               "pin": "p1120 4276b",
-              "for": "p1126 3031"
+              "for": "p1128 3043"
             },
             {
               "pin": "p1121 4276b",
-              "for": "p1126 3031"
+              "for": "p1128 3043"
             },
             {
               "pin": "p1122 4275b",
-              "for": "p1126 3031"
+              "for": "p1128 3043"
             },
             {
               "pin": "p1123 4275b",
-              "for": "p1126 3031"
+              "for": "p1128 3043"
             }
           ],
-          "seconds": 4
+          "seconds": 6
         }
       },
       {
@@ -1775,16 +1798,16 @@
             ]
           ]
         ],
-        "seconds": 4.8
+        "seconds": 3.7
       }
     ],
-    "peak": 937,
+    "peak": 961,
     "replay": {
-      "code": "d97f09a67dead1f1c7b9a22ea3bebf00c2179d63fae0205117cd3c7ac7331e48",
+      "code": "a569ab313b05ec99f8fcbd23c6d5a86197f3f55b8bae6bb1385b032c7d59f5f0",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "593e88161686636481d0d96d66674e79853a40521cb49a318cd593179dc3d962",
       "plan": "one",
-      "readings": "27e089e2e9b3484befac1218156ea06f933ef26feff77b27a0e318bfe30e9cd6"
+      "readings": "2282ae05f9fdc921c7afdd1f5d27ddc2ae81fb06e2794eb085c74b64f104c94a"
     }
   }
 }
