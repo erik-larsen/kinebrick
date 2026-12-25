@@ -44,7 +44,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
-import { sameCodeAs } from './same-code.ts';
+import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
 import { MESSAGE } from '../../src/mechanisms-panel.ts';
@@ -678,18 +678,18 @@ async function rows(page: Page, info: Info, set: string) {
   const out: Record<string, unknown>[] = [];
   const heldTo = rowKinds(set);
   const stepped = rowsWithSteps(set);
-  const last = (recordBefore(set)?.rows ?? []) as Record<string, unknown>[];
+  const last = (recordBefore(set)?.rows ?? []) as RowRecord[];
   for (const [i, name] of names.entries()) {
-    // Played again but where it turned no ground wheel on this same code. `playedAt`: the commit it was played at.
-    const was = last[i]?.name === name ? last[i] : undefined;
-    if (!process.env.KB_LOCOMOTE_ALLROWS && was && !was.drives && !was.turnsWheel && !was.error && sameCodeAs(was.playedAt as string | undefined)) {
-      out.push({ ...was, notPlayed: `turned no ground wheel at ${was.playedAt}` });
-      continue;
-    }
     // Steering turns the wheels on the ground round their kingpins, which rolls them a little; it is
     // not a drive (Erik's (d): Free wheels, tracks, or an engine where it turns the wheels).
     if (/steering/i.test(name)) {
       out.push({ name, steering: true });
+      continue;
+    }
+    // Played again but where it turned no ground wheel on this same code. `playedAt`: the commit it was played at.
+    const was = last[i]?.name === name ? last[i] : undefined;
+    if (!process.env.KB_LOCOMOTE_ALLROWS && rowStands(was, sameCodeAs)) {
+      out.push({ ...was, notPlayed: `turned no ground wheel at ${was!.playedAt}` });
       continue;
     }
     await reset(page);
@@ -796,7 +796,7 @@ async function rows(page: Page, info: Info, set: string) {
       passes,
     });
   }
-  return out.map((row) => ('notPlayed' in row || !sameCodeAs(commit) ? row : { ...row, playedAt: commit }));
+  return out.map((row) => ('notPlayed' in row || 'steering' in row || !sameCodeAs(commit) ? row : { ...row, playedAt: commit }));
 }
 
 async function testSet(set: string) {
@@ -871,8 +871,10 @@ const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).tri
 mkdirSync(OUT, { recursive: true });
 const t0 = Date.now();
 let failed = 0;
+const allRows: Parameters<typeof rowsTold>[0] = [];
 for (const set of sets) {
   const r = await testSet(set);
+  allRows.push(...((r.rows as typeof allRows) ?? []));
   const v = verdictOf(r);
   const excepted = !v.passes && exceptions[set] !== undefined;
   if (v.passes === false && !excepted) failed++;
@@ -887,3 +889,4 @@ for (const set of sets) {
   console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
+console.log(rowsTold(allRows));
