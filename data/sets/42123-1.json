@@ -55,6 +55,10 @@
         "control": [
           "p896 32524",
           "p918 32524"
+        ],
+        "moves": [
+          "p901 11947",
+          "p923 11946"
         ]
       },
       {
@@ -77,7 +81,7 @@
     ]
   },
   "generated": {
-    "commit": "06df686",
+    "commit": "95af531",
     "freeParts": "wheels",
     "date": "2026-12-25",
     "seconds": 46,
@@ -187,7 +191,7 @@
           "rise": 0.32,
           "tyre": "p1074 30699"
         },
-        "seconds": 3.4
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -250,7 +254,7 @@
             ]
           ]
         ],
-        "seconds": 16.3
+        "seconds": 16.4
       },
       {
         "result": "works",
@@ -265,8 +269,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p901 11947": [
+              1,
+              108
+            ],
+            "p923 11946": [
+              0,
+              0
+            ]
+          },
+          {
+            "p901 11947": [
+              0,
+              0
+            ],
+            "p923 11946": [
+              1,
+              108
+            ]
+          }
         ],
         "back": [
           [
@@ -322,10 +344,14 @@
             null
           ]
         ],
-        "freed": 1,
+        "freed": 2,
         "movedBy": [
-          [],
-          []
+          [
+            "p901 11947"
+          ],
+          [
+            "p923 11946"
+          ]
         ],
         "collisionStops": [
           [
@@ -352,10 +378,10 @@
           },
           {
             "pin": "p925 2780",
-            "for": "p918 32524"
+            "for": "p923 11946"
           }
         ],
-        "seconds": 3.9
+        "seconds": 6.2
       },
       {
         "result": "works",
@@ -447,16 +473,16 @@
           [],
           []
         ],
-        "seconds": 18.5
+        "seconds": 16.7
       }
     ],
-    "peak": 899,
+    "peak": 635,
     "replay": {
-      "code": "70aec39c3d2c708fba19de3eb2917ad5adfdf792672353099acaea5f843df9d2",
+      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2e17c8bfd77bbb2c882a504b1ca04987078576f3bb488ef2b1a8bd18f34fd4e3"
+      "readings": "b7f8e7c0f1a6242ae747a7758a31e5e6f05ae65ec28f18126e8041cbcae96c75"
     }
   }
 }

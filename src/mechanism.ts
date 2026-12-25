@@ -6,7 +6,7 @@
 import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
-import { ConnectionTable } from './connections.ts';
+import { ConnectionTable, currentName } from './connections.ts';
 import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
@@ -684,7 +684,7 @@ export function motorOutput(mech: Mechanism, motor: number): number {
 // the library's, if Kinebrick knows nothing of its own name.
 export function libraryName(name: string, table: ConnectionTable): string {
   // "42078 - 209b.dat", and the one-space form "42057 -32523p01.dat" (decision 461).
-  const part = /(?: - | -)([^ /][^/]*)$/.exec(name)?.[1];
+  const part = currentName(/(?: - | -)([^ /][^/]*)$/.exec(name)?.[1] ?? '');
   return !table.parts[name] && part && table.parts[part] ? part : name;
 }
 
@@ -906,7 +906,7 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   const loose = (rails.length ? smallGroups(parts.length, connections, riding) : riding).filter((i) => !figures.has(parts[i].submodel ?? ''));
   const scenery = new Set(riding.filter((i) => !loose.includes(i)));
   // What the loose parts touch as built (decision 259): asked here, where they are known.
-  const touches = touching && loose.length ? touching(parts.map((p) => p.matrix), loose) : null;
+  const touches = touching && loose.length ? touching(parts.map((p) => p.matrix), loose, true) : null;
   // The bodies so far, to tell whether what a loose group touches is all of one body, and which body
   // of a loose group is its largest.
   const bodiesSoFar = loose.length ? groupIntoBodies(parts.length, frameRoles, connections) : null;

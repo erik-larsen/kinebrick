@@ -72,6 +72,26 @@ describe('the Working sets menu', () => {
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
   });
 
+  it('holds a set back for a function that works in the check and was never shown in the viewer, or has no frame figure', () => {
+    // Function 1 is shown at 58 frames; function 2 is what each line below says of it.
+    const fn = (second: object) => ({ set: 'x-1', curated: { model: 'x', functions: [{ control: 'p1 3705' }, { control: 'p2 3705', ...second }] }, generated: { functions: [{ result: 'works' }, { result: 'works' }] } });
+    const sweep = (second: object | null) => ({ functions: [{ function: 1, verdict: 'shown', fps: frames(58) }, ...(second ? [{ function: 2, ...second }] : [])], date: '', commit: '' });
+    const says = (s: ReturnType<typeof statusOf>) => [s.bucket, s.notProven];
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown', fps: frames(58) }), null))).toEqual([4, []]);
+    expect(says(statusOf(fn({}), sweep(null), null))).toEqual([3, ['never shown: function 2']]);
+    expect(says(statusOf(fn({}), sweep({ verdict: 'not shown', fps: frames(58) }), null))).toEqual([3, ['never shown: function 2']]);
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown' }), null))).toEqual([3, ['no frame figure: function 2']]);
+    // The card's figure counts where its row plays, and does not stand in for the sweep's "shown".
+    const card = (verdict: string) => ({ functions: [{ function: 2, verdict, fps: frames(58) }] });
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown' }), card('plays')))).toEqual([4, []]);
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown' }), card('does not play')))).toEqual([3, ['no frame figure: function 2']]);
+    expect(says(statusOf(fn({}), sweep(null), card('plays')))).toEqual([3, ['never shown: function 2']]);
+    // Not asked: a row with no control (parts that stay rigid), nor a spring row while springs don't count.
+    expect(says(statusOf(fn({ control: undefined }), sweep(null), null))).toEqual([4, []]);
+    expect(says(statusOf(fn({ springBack: true }), sweep(null), null))).toEqual([4, []]);
+    expect(statusOf(fn({ springBack: true }), sweep(null), null, undefined, undefined, true).notProven).toEqual(['never shown: function 2']);
+  });
+
   it('does not count spring functions towards green until the springs stage is finished (Erik, 21 December 2026)', () => {
     expect(SPRINGS_COUNT_TOWARDS_GREEN).toBe(false);
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };

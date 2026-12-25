@@ -4,8 +4,8 @@
 
 import { Vector3 } from 'three';
 import type { Kinematics } from './kinematics.ts';
-import type { Mechanism } from './mechanism.ts';
-import { pointDirections, pushStep } from './push.ts';
+import type { Joint, Mechanism } from './mechanism.ts';
+import { leastSquares, pointDirections, pushStep } from './push.ts';
 
 // The model as it now is, read with the part asked to slide.
 export interface SlideState {
@@ -17,6 +17,9 @@ export interface SlideState {
 // The steps a push is made of, and the smaller ones it goes on with where a step is refused, to
 // come as close as it can to where it stops.
 const STEPS = [1, 0.5, 0.25, 0.1];
+// How much of a step a pull must come out of the body it slides in for it to go on, where that body can't
+// be held still (see pullOf).
+export const LEAST_GAIN = 0.1;
 
 // Lets go, for a push of a part asked to slide on its axle, its body's own asked slides and those
 // of what turns with it (the 42078's tan pin, on its lock bar): held where they are, as friction
@@ -48,7 +51,44 @@ export function staysWhereSlid(mech: Mechanism, part: number, controls: number[]
   return controls.some((c) => mech.bodyOf[c] === body) || mech.bodies[body].parts.some((p) => mech.roles[p] === 'changeover catch');
 }
 
-// How far `part` went along its slide (LDU), and what stopped it short, if anything: 'met' (two
+// A pull of the point `grab` of a body along its slide `joint`, the way `way` points, against the body it
+// slides in: that body is held still where the pull can go so, as a hand holds what it pulls a pin out of,
+// and how far it has come is measured in it. Over the ground, the second of the 42095's two pins went the
+// 40 LDU asked, but the pull rolled the whole car along and it came only 20 out: the car rocking on its
+// tyres moves the pin a little too, which counted as a way of the pin's, so the car was not held (see
+// Kinematics.holdWhatTheDragDoesntNeed). A model lifted off the ground stays held as it is besides.
+export interface Pull {
+  dir: () => Vector3; // along the slide, the way pulled, as the body it slides in now stands
+  out: () => number; // how far it has come out of that body since the pull began, in LDU
+  letGo: () => void; // lets go of that body, for the pull's end
+}
+
+export function pullOf(kin: Kinematics, joint: Joint, body: number, grab: Vector3, way: Vector3): Pull {
+  const other = joint.bodyA === body ? joint.bodyB : joint.bodyA;
+  const axis = joint.to.clone().sub(joint.from).normalize();
+  if (axis.clone().transformDirection(kin.poses[other]).dot(way) < 0) axis.negate();
+  const dir = () => axis.clone().transformDirection(kin.poses[other]);
+  const at = () => grab.clone().applyMatrix4(kin.poses[body]);
+  const along = () => at().applyMatrix4(kin.poses[other].clone().invert()).dot(axis);
+  const start = along();
+  const was = kin.fixedBody;
+  const frame = was >= 0 && was !== other && !kin.stillFrames.has(was);
+  kin.fixedBody = other;
+  if (frame) kin.stillFrames.add(was);
+  const letGo = () => {
+    kin.fixedBody = was;
+    if (frame) kin.stillFrames.delete(was);
+  };
+  // Whether the point can still go along the slide so.
+  const speeds = kin.freeMotions().map((m) => kin.pointVelocity(m, body, at()));
+  const move = new Vector3();
+  leastSquares(speeds, dir())?.forEach((a, i) => move.addScaledVector(speeds[i], a));
+  const goes = move.length() > 1e-3 && move.normalize().dot(dir()) > 0.99;
+  if (!goes) letGo();
+  return { dir, out: () => along() - start, letGo: goes ? letGo : () => {} };
+}
+
+// How far `part` went along its slide, out of the body it slides in (LDU), and what stopped it short, if anything: 'met' (two
 // parts' shapes met: `allowed` said no where the slide itself would have gone on), 'stuck', or
 // 'no slide' (the part has no slide asked for). The way is along the part's own axis that runs
 // along the slide, `by`'s sign saying which. A slide ends where an axle leaves a hole (see
@@ -70,31 +110,39 @@ export function slidePart(state: () => SlideState, reread: () => void, part: num
       const k = own.reduce((best, v, i) => (Math.abs(v.dot(axis)) > Math.abs(own[best].dot(axis)) ? i : best), 0);
       way = axis.clone().multiplyScalar(Math.sign(own[k].dot(axis)) * Math.sign(by));
     }
-    const dir = axis.clone().multiplyScalar(Math.sign(axis.dot(way)));
     const putBack = letGoOwnSlides(mech, body);
     // The part's middle, on its body as built.
     const grab = place(part).position.clone().applyMatrix4(kin.poses[body].clone().invert());
     const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+    const pull = pullOf(kin, joint, body, grab, way);
+    const before = went;
     const directions = pointDirections(kin, body, now());
     if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
     // Pushes in steps, smaller ones where a step is refused; why the last was refused, if one was.
     let refused: 'stuck' | 'blocked' | null = null;
     for (const size of STEPS) {
       refused = null;
-      while (went < Math.abs(by) - 1e-9) {
-        const before = now();
-        const how = pushStep(kin, body, grab, dir.clone(), Math.min(size, Math.abs(by) - went), allowed);
+      while (went < Math.abs(by) - 1e-6) {
+        const step = Math.min(size, Math.abs(by) - went);
+        const how = pushStep(kin, body, grab, pull.dir(), step, allowed);
         if (how !== 'moved') {
           refused = how;
           break;
         }
-        went += now().sub(before).dot(dir);
+        const gained = before + pull.out() - went;
+        went += gained;
+        // The body it slides in goes along with it, and it comes no further out.
+        if (gained < LEAST_GAIN * step) {
+          refused = 'stuck';
+          break;
+        }
       }
       if (!refused || refused === 'stuck') break;
     }
     // Refused for the end of the slide, or for parts meeting: tried again with only the slide's
     // end to say no.
-    const atEnd = refused === 'blocked' && endOfSlide(kin, body, grab, dir);
+    const atEnd = refused === 'blocked' && endOfSlide(kin, body, grab, pull.dir());
+    pull.letGo();
     kin.letGoAfterDrag();
     putBack();
     if (!refused) return { went, halt: '' };

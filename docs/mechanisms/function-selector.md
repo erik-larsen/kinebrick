@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 84 works, 11 partly, 4 not checked.
+Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 86 works, 9 partly, 4 not checked.
 
 ## By decade
 
@@ -51,8 +51,8 @@ Each detail by the set it first appears in.
 - *4 functions:* The Power Functions motor under the bed drives a gearbox with two driving rings; the yellow and red levers behind the cab set them so the motor works one of three outputs: the front winch, the crane’s slewing, or the compressor. (works)
 - With the yellow lever up and the red lever down, the motor winds the winch at the front: a shaft runs forward to a worm that turns the 24-tooth gear on the winch drum, raising or lowering the hook. (works)
 - With both levers up, the motor slews the crane: a shaft runs back to the crane base, where a worm turns the gear under the turntable, turning the crane round. (works)
-- With the yellow lever down and the red knob on the side pushed out, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. (works)
-- With the yellow lever down and the red knob pushed in, the motor runs the compressor as in function 9; the knob, pushed in, is the valve’s other setting. (works)
+- With the yellow lever down, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. The red knob on the side, pushed out, sends the air to the rear mount, where the crane is built. The next function has the same drive and the same motion; only the knob, which switches the air, differs. (works)
+- With the yellow lever down, the motor runs the compressor. The drive and the motion are the same as in the function before; only the red knob on the side, which switches the air, differs: pushed in, it sends the air to the front mount, for a crane moved there. (works)
 
 **2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
 
@@ -73,7 +73,7 @@ Each detail by the set it first appears in.
 - With one lever to one side, the motor tips the container frame up and down with the big linear actuator under it. (works)
 - With the other lever to one side, the motor raises and lowers the plough at the front with the small linear actuator. (works)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - *2 functions:* The black knob on the side behind the cockpit, with the yellow selector lever above it pushed toward the rear, tilts the rear wing's upper flap: a small linear actuator behind the engine pushes it. (works)
 - *2 functions:* The same knob, with the yellow selector lever pushed toward the front, lifts the whole engine cover: two small linear actuators beside the engine raise it. (works)
@@ -116,7 +116,7 @@ Each detail by the set it first appears in.
 - *4 functions:* The Power Functions L motor at the back of the superstructure runs the gearbox: a 24 tooth clutch gear on its shaft drives a 24 tooth gear, and rows of 16 tooth clutch gears carry the turn across the gearbox, one pair (one turning each way) beside each of the four driving rings. (works)
 - Lever B: with its driving ring pushed one way or the other, the motor drives both tracks together, forward or back: the shaft runs forward through two universal joints to a 12 tooth bevel gear on a vertical shaft down through the turntable's centre, then back under the crawler to an 8 tooth gear on a cross axle that turns the 24 tooth gears on both rear sprockets. (works)
 - Lever C: the motor slews the superstructure round on the crawler: the driving ring's shaft turns an 8 tooth gear, a 24 tooth clutch gear and a shaft forward to an 8 tooth gear, a 24 tooth gear and a 20 tooth bevel gear, and a 12 tooth gear at the front meshes the turntable's teeth. (works)
-- Lever A: the motor raises and lowers the boom: the driving ring's shaft turns a 20 tooth bevel gear that drives a 12 tooth bevel gear on the worm's shaft, the worm turns the boom winch's drum, and its cables pull the boom up through the pulleys on the A-frame. (partly)
+- Lever A: the motor raises and lowers the boom: the driving ring's shaft turns a 20 tooth bevel gear that drives a 12 tooth bevel gear on the worm's shaft, the worm turns the boom winch's drum, and its cables pull the boom up through the pulleys on the A-frame. (works)
 - Lever D: the motor raises and lowers the grab: the driving ring's shaft turns a 20 tooth bevel gear, a 12 tooth bevel gear and a worm, which winds the hoist winch's drum; the string runs up the boom over the pulley at its tip and down to the grab. (works)
 - *boom and slewing, two H gates:* The two sticks on the superstructure, each in an H gate, slid left: the left stick then works lever A (the boom) and the right stick lever C (the slewing). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
 - *tracks and hoist, two H gates:* The two sticks on the superstructure, each in an H gate, slid right: the left stick then works lever B (the crawler tracks) and the right stick lever D (the grab's hoist). Pushed forward or back along its slot, a stick slides that function's driving ring between its two clutch gears, for one way or the other; upright, it is in neutral. (works)
@@ -124,7 +124,7 @@ Each detail by the set it first appears in.
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
 - *4 functions:* One Power Functions L-motor in the chassis behind the cab, switched on and reversed at the battery box behind the cab, drives four functions through a gearbox with two driving rings: its shaft's 16-tooth gear turns, through two idler clutch gears, the right ring's shaft, and its 8-tooth gear turns, through a 24-tooth clutch gear and a pair of bevel gears, the left ring's shaft, so both ring shafts always turn while the motor runs. (works)
-- Function A: with the red lever on the right of the chassis pushed forward, to A, the motor tips the dump body backwards: the right driving ring locks its front clutch gear, which turns through a 16-tooth gear and bevel gears a shaft running back to the large linear actuator under the body, which pushes the body up on its hinge at the back. (partly)
+- Function A: with the red lever on the right of the chassis pushed forward, to A, the motor tips the dump body backwards: the right driving ring locks its front clutch gear, which turns through a 16-tooth gear and bevel gears a shaft running back to the large linear actuator under the body, which pushes the body up on its hinge at the back. (works)
 - Function D: with the same right lever pulled back, to PUMP, the motor works the pneumatic pump: the right driving ring locks its rear clutch gear, which turns a 20-tooth gear on a short crank that pumps the pump's piston, filling the crane's pneumatic system with air. (works)
 - Function C: with the red lever on the left of the chassis pushed forward, to C, the motor slews the crane on its turntable, through 180 degrees: the left driving ring locks its front clutch gear, which turns through two idler clutch gears a 16-tooth gear on a shaft running forward, then bevel gears up to a 12-tooth gear on the turntable's 60 teeth. (works)
 - Function B: with the left lever pulled back, to B, the motor slides the two outriggers out sideways from under the chassis, one to each side: the left driving ring locks its rear clutch gear, which turns a row of gears whose two 12-tooth gears drive the outriggers' two racks. (works)

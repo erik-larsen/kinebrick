@@ -148,6 +148,13 @@ export function cylinderLength(cyl: Cylinder): number {
   return total;
 }
 
+// Older names of parts that model files carry copies of, and the library's names for them now: the
+// 42053's and the 42043's pneumatic valve and small cylinder, copied before the library had them.
+// Each is the library's part line by line but for its subpart's name (the figures differ by rounding
+// only; 47223-v2-p1 places 47222-v2, 4713 and 4695 where 47223d-f1 places 47222b, 4713 and 4695).
+const OLDER_NAMES: Record<string, string> = { '47222-v2.dat': '47222b.dat', '47223-v2-p1.dat': '47223d-f1.dat', '2947-v2.dat': '2947b.dat' };
+export const currentName = (name: string): string => OLDER_NAMES[name] ?? name;
+
 // LDraw file references are case-insensitive and may use backslashes.
 export function normalizePartName(name: string): string {
   return name.trim().toLowerCase().replace(/\\/g, '/');

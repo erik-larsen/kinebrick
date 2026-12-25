@@ -5,8 +5,8 @@
 // read in a child process of its own, one at a time, so memory doesn't build up.
 //
 // Run through the machine's pool (decision 229):
-//   npx tsx scripts/check-pool.ts run --mb 2000 --what "part shapes scan" -- npx tsx scripts/scan-part-shapes.ts
-// It prints one line for each model that doesn't match, and a count at the end; it exits with 1 if
+//   npx tsx scripts/check-pool.ts run --mb 1300 --what "part shapes scan" -- npx tsx scripts/scan-part-shapes.ts
+// (it peaks at about 1,100 MB). It prints one line for each model that doesn't match, and a count at the end; it exits with 1 if
 // any doesn't. With --model <file> it reads that one model only (what each child does).
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';

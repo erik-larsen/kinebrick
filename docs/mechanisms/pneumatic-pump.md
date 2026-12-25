@@ -4,7 +4,7 @@ A pump, worked by hand or by a motor, fills the pneumatic system with air. (Powe
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): The hand pump: pushing the red plunger down blows air through the valves, and its spring pushes it back up.
 
-Used in 12 of the 186 surveyed sets, by 13 functions. Kinebrick: 5 works, 1 partly, 7 skipped.
+Used in 12 of the 186 surveyed sets, by 13 functions. Kinebrick: 6 works, 7 skipped.
 
 ## By decade
 
@@ -52,14 +52,14 @@ Each detail by the set it first appears in.
 
 - *hand:* Pumping the yellow hand pump on the deck fills the pneumatic system with air. (skipped)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
 - The hand pump on the trailer, with the left valve set, works the cylinder in the crane's red post, raising or lowering the boom on its pivot at the top of the post. (works)
 - The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up. (works)
 
 **2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1)**
 
-- *compressor:* With the yellow lever down and the red knob on the side pushed out, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. (works)
+- *compressor:* With the yellow lever down, the motor runs the compressor, a crank pumping the pneumatic pump that fills the crane's air system. The red knob on the side, pushed out, sends the air to the rear mount, where the crane is built. The next function has the same drive and the same motion; only the knob, which switches the air, differs. (works)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 
@@ -69,9 +69,9 @@ Each detail by the set it first appears in.
 
 - *hand:* Pumping the hand pump on the upper body's right side, pushing its black top down, fills the pneumatic system with air for the three valves. (skipped)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
-- The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (partly)
+- The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (works)
 
 ---
 

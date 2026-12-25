@@ -18,7 +18,8 @@
 //   npm run pins -- --check        worked out again, and each told where it differs from its kept
 //                                  file, nothing written: for a change the key doesn't see
 //
-// A heavy run: through the pool (npx tsx scripts/check-pool.ts run --mb 4000 --what … -- npm run pins).
+// A heavy run: through the pool (npx tsx scripts/check-pool.ts run --mb 5000 --what … -- npm run pins):
+// every model peaks at 3,400 to 4,900 MB, eight to fourteen by name at 2,800 to 3,500.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { Vector3 } from 'three';

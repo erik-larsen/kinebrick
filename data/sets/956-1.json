@@ -122,7 +122,10 @@
           "hinge: armrest"
         ],
         "source": "inferred: seats page, rear seat steps 2-4 (the armrest is pinned on, and the seat back is built with a gap above it); unsure it is meant to move",
-        "control": "p425 3701"
+        "control": "p425 3701",
+        "moves": [
+          "p428 3701"
+        ]
       }
     ],
     "questions": [
@@ -138,9 +141,9 @@
     }
   },
   "generated": {
-    "commit": "85a542f0d",
+    "commit": "01ef69a5c",
     "freeParts": "wheels",
-    "date": "2026-12-23",
+    "date": "2026-12-25",
     "seconds": 8,
     "counts": {
       "works": 7,
@@ -245,19 +248,19 @@
         "rates": [
           {
             "p571 3652": [
-              8.43e-8,
+              5.62e-8,
               82.8
             ],
             "p577 3652": [
-              5.62e-8,
+              1.12e-7,
               83.7
             ],
             "p583 3652": [
-              1.12e-7,
+              5.62e-8,
               82.8
             ],
             "p589 3652": [
-              5.62e-8,
+              8.43e-8,
               83.7
             ],
             "p600 3648a": [
@@ -269,16 +272,16 @@
               0
             ],
             "p559 3705": [
-              5.62e-8,
-              4.75e-13
+              8.43e-8,
+              6.14e-13
             ],
             "p143 3031": [
               0,
-              4.5e-13
+              4.23e-13
             ],
             "p148 3031": [
               0,
-              4.58e-13
+              5.2e-13
             ]
           },
           {
@@ -287,7 +290,7 @@
               82.8
             ],
             "p577 3652": [
-              5.62e-8,
+              1.12e-7,
               83.7
             ],
             "p583 3652": [
@@ -307,16 +310,16 @@
               0
             ],
             "p559 3705": [
-              5.62e-8,
-              4.96e-13
+              8.43e-8,
+              5.16e-13
             ],
             "p143 3031": [
               0,
-              3.92e-13
+              4.4e-13
             ],
             "p148 3031": [
               0,
-              4e-13
+              4.26e-13
             ]
           }
         ],
@@ -396,7 +399,7 @@
             "p600 3648a"
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2
       },
       {
         "result": "works",
@@ -462,7 +465,7 @@
           [],
           []
         ],
-        "seconds": 2.5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -475,11 +478,11 @@
         "rates": [
           {
             "p571 3652": [
-              1.12e-7,
+              8.43e-8,
               32.2
             ],
             "p577 3652": [
-              5.62e-8,
+              2.81e-8,
               35.5
             ],
             "p600 3648a": [
@@ -519,7 +522,7 @@
             ]
           ]
         ],
-        "seconds": 1.3
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -622,7 +625,12 @@
           ]
         ],
         "rates": [
-          {}
+          {
+            "p428 3701": [
+              1,
+              22.4
+            ]
+          }
         ],
         "back": [
           [
@@ -667,13 +675,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 501,
+    "peak": 525,
     "replay": {
-      "code": "d318f0fa442b30ffb3e7dccc9b53c33130463c59e16f0fcc4cf2eb6af82e1505",
+      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2ccdfb1ec75c349e1dc45d1d8229eb87c803b2080e864a837793c4ec1892f26d"
+      "readings": "0a967138fad041bd8a6f050256d34ce3c08305cf0ef0217eafecff7ac964f689"
     }
   }
 }

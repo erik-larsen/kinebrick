@@ -13,6 +13,8 @@ import { holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.
 // it ends in full. That wheel was a lone joint (decision 632); since the hanging tyre rule (see
 // bearHangingTyres) its tyre, drawn 4.7 LDU above the ground, bears on it, so it is no lone joint any
 // more, and with the lone set on it still ends where it ends in full (lone joints: lone-joint.test.ts).
+// To 2e-9: 1.2e-9 since its first step lets go 13 joints that kept its loops open (see Kinematics.closeLoops),
+// 0.65e-9 before.
 describe('the working set where the frame moves', () => {
   const truck = 'omr/9397-1 Logging Truck.mpd';
   const turned = async (part: number, options: Partial<Options>) => {
@@ -40,11 +42,11 @@ describe('the working set where the frame moves', () => {
     const full = await turned(1448, { workingSet: false });
     expect(set.went).toBeCloseTo(full.went, 12);
     expect(set.small).toBeGreaterThan(5);
-    expect(apart(set.poses, full.poses)).toBeLessThan(1e-9);
+    expect(apart(set.poses, full.poses)).toBeLessThan(2e-9);
     const lone = await turned(1448, { wsFrame: 'none' });
     expect(lone.lone).toBe(false);
     expect(lone.went).toBeCloseTo(full.went, 12);
-    expect(apart(lone.poses, full.poses)).toBeLessThan(1e-9);
+    expect(apart(lone.poses, full.poses)).toBeLessThan(2e-9);
   }, 300_000);
 });
 

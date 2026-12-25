@@ -32,8 +32,18 @@ describe('a hook block a string is reeved through', () => {
     expect(s.pulleys.map((p) => [p.body, p.joint, p.point])).toEqual([[2, -1, 2]]);
     expect(s.hook).toEqual({ body: 2, pulley: 0 });
   });
+  // The body on a joint of its own: a wheel the string goes round.
+  const wheel: Joint = { kind: 'revolute', bodyA: 0, bodyB: 2, from: new Vector3(40, 112, -10), to: new Vector3(40, 112, 10), stiff: false };
+
   it('is not taken where the body turns on a joint (a pulley or a wheel is read so)', () => {
-    const [s] = read([drum, { kind: 'revolute', bodyA: 0, bodyB: 2, from: new Vector3(40, 112, -10), to: new Vector3(40, 112, 10), stiff: false }]);
+    // Tied to a boom, a body of its own: tied to the frame it would be no string at all (below).
+    const tied = [...parts, { name: 'boom.dat', color: 0, matrix: at(80, -40) }];
+    const [s] = findStrings(tied, [...roles, 'structure'], [...bodyOf, 3], [drum, wheel], [path], new Set(), [], [], [hole]);
+    expect(s.end.body).toBe(3);
     expect(s.hook).toBeNull();
+  });
+
+  it('is no string where nothing hangs on it and it goes only to what its drum turns in (the 41999)', () => {
+    expect(read([drum, wheel])).toEqual([]);
   });
 });

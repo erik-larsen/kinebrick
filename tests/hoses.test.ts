@@ -136,6 +136,22 @@ describe('a hose drawn in pieces bends between the parts that hold its ends (hos
   }, 60000);
 });
 
+// A cable's end that no hole holds rode on whatever stands beside it. The file has a cable in one submodel
+// with its motor (or its receiver) and its plug: those hold it (24 December 2026).
+describe('an electric cable', () => {
+  const racer = 'omr/42065-1 RC Tracked Racer.mpd';
+  it.skipIf(!existsSync(racer))("is held by its own motor and plug: the 42065's three", async () => {
+    const model: any = await loadModel(racer, true);
+    const { parts } = model.read(model.parts, new Set<number>());
+    const cables = findHoses(parts, carrierCylinders(parts, model.table), new Set()).filter((h) => parts[h.pieces[0]].name === 'u9190.dat');
+    expect(cables.map((h) => h.ends.map((i) => `p${i} ${parts[i].name}`))).toEqual([
+      ['p133 58120.dat', 'p134 58124c01.dat'],
+      ['p290 58120.dat', 'p291 58124c01.dat'],
+      ['p414 58123.dat', 'p415 58124c01.dat'],
+    ]);
+  }, 60000);
+});
+
 describe('a hose bent too tightly', () => {
   it('is drawn in to the tightest bend its kind is drawn with, and shorter', () => {
     const parts = tube();

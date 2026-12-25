@@ -113,26 +113,30 @@
         "first": [
           {
             "control": "p88 32556",
-            "by": -20,
+            "by": -40,
             "slide": true
           },
           {
             "control": "p89 32556",
-            "by": -20,
+            "by": -40,
             "slide": true
           },
           {
             "control": "p90 32556",
-            "by": -20,
+            "by": -40,
             "slide": true
           },
           {
             "control": "p91 32556",
-            "by": -20,
+            "by": -40,
             "slide": true
           }
         ],
-        "note": "the four long pins p88 to p91 are pulled first: book 1 chassis step 13 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4533046.pdf#page=13) puts them in after the legs are folded, so they lock the legs, and a hand pulls them to fold the legs down"
+        "note": "the four long pins p88 to p91 are pulled first: book 1 chassis step 13 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4533046.pdf#page=13) puts them in after the legs are folded, so they lock the legs, and a hand pulls them to fold the legs down; pulled by 40, since at 20 they still stand in the legs’ way. Without them a leg hangs on an arm (p64, p65) that swings on the chassis too, so the arms are held and the legs turn on their own axles",
+        "held": [
+          "p64 32523",
+          "p65 32523"
+        ]
       },
       {
         "does": "The four wheels roll freely on their pins; there's no steering.",
@@ -176,10 +180,10 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "01ef69a5c",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 6,
+    "date": "2026-12-25",
+    "seconds": 5,
     "counts": {
       "works": 4,
       "partly": 3,
@@ -252,7 +256,7 @@
         "pushed": [
           true
         ],
-        "seconds": 1.1
+        "seconds": 0.9
       },
       {
         "result": "partly",
@@ -378,6 +382,11 @@
             ]
           }
         ],
+        "hookUp": [
+          {
+            "p57 30395 against p30 57779": -10
+          }
+        ],
         "back": [
           [
             [
@@ -402,7 +411,7 @@
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -476,7 +485,7 @@
             {
               "p77 32140 against p61 32184": [
                 1,
-                5.95e-14
+                3.97e-14
               ],
               "p76 32140 against p61 32184": [
                 0,
@@ -498,7 +507,7 @@
               ],
               "p76 32140 against p61 32184": [
                 1,
-                2.15e-13
+                2.37e-14
               ],
               "p64 32523 against p61 32184": [
                 0,
@@ -598,7 +607,7 @@
               0.54
             ]
           ],
-          "seconds": 1.6
+          "seconds": 1.3
         }
       },
       {
@@ -717,7 +726,7 @@
           [],
           []
         ],
-        "seconds": 1.3
+        "seconds": 1.1
       },
       {
         "result": "skipped",
@@ -740,6 +749,11 @@
               0,
               0
             ]
+          }
+        ],
+        "hookUp": [
+          {
+            "p57 30395 against p0 2905": 0
           }
         ],
         "back": [
@@ -795,16 +809,16 @@
             1.22
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       }
     ],
-    "peak": 381,
+    "peak": 487,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "250d550c3c012d39bca93f652a96605ff46f25a9a88badf8370a06145fae82a1",
       "plan": "one",
-      "readings": "dd1c97dba8d68fa92dec40e9ce5cf26ae1a86111bda5334165bbd97016cffd12"
+      "readings": "ea137bf1bf23521f13c0646fbfd5eddb6897f2b3b9327dad92758bcccd65a1cd"
     }
   }
 }

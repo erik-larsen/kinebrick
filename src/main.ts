@@ -51,7 +51,9 @@ import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
+import { pinOf } from './inference/pins.ts';
 import { ropesOf } from './inference/ropes.ts';
+import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -63,7 +65,7 @@ import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
-import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
+import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
@@ -736,7 +738,9 @@ async function start() {
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
-  const strung = mech.strings.filter((s) => !s.pieces).map((s) => s.path.points[0].center.toArray().join());
+  // So is one whose holes are found with the shapes (the 8074's), which the loader may have been told of.
+  const startOf = (s: (typeof mech.strings)[number]) => s.path.points[0].center.toArray().join();
+  const strung = mech.strings.filter((s) => !s.pieces || stringPaths.includes(startOf(s))).map(startOf);
   if (strung.length !== stringPaths.length || strung.some((k) => !stringPaths.includes(k))) console.warn('The strings found before loading are not the mechanism\'s: a rope may be drawn wrong.');
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
@@ -747,9 +751,6 @@ async function start() {
   // mechanism's string goes) nor a band's (carried by its first wheel, below).
   const stringPathsNow = new Set(mech.strings.map((st) => st.path.points[0].center.toArray().join()));
   const cylinders = paths.some((path) => !path.looped) ? carrierCylinders(startParts, table) : [];
-  // The hoses drawn in pieces, which bend between the parts that hold their ends (see hoses.ts): with each
-  // part where it is drawn as loaded, which may differ from the file's place in the last digits.
-  const hoses = new Hoses(startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })), cylinders, new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])));
   shapeObjects.forEach((obj, i) => {
     const shape = drawnShapes[i];
     const band = mech.loops.find((loop) => !loop.links.length && loop.path === shape.path);
@@ -758,6 +759,16 @@ async function start() {
     const ends = shape.path && !shape.path.looped && !stringPathsNow.has(shape.path.points[0].center.toArray().join()) && !placesParts ? pathCarrier(shape.path, cylinders, (p) => startParts[p].within?.includes(shape.submodel) ?? false) : -1;
     obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : ends >= 0 ? ends : shape.nearPart;
   });
+  // The hoses, which bend between the parts that hold their ends (see hoses.ts): with each part where it is
+  // drawn as loaded, which may differ from the file's place in the last digits.
+  const hoses = new Hoses(
+    startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })),
+    cylinders,
+    new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])),
+    drawnShapes.map((shape, i) => ({ ...shape, nearPart: shapeObjects[i].userData.nearPart })),
+  );
+  // The copies drawn of the shapes that have been bent (see bentShapes.ts), by the shape's number.
+  const bentShapes = new Map<number, BentShape>();
 
   // The friction pins freed so far, so that a part they held can move (see pinsToFree), until
   // Reset. The helper beside the page (pinWorker.ts) finds them, from the model built with every
@@ -770,6 +781,10 @@ async function start() {
   // mechanism is still read with them free, and their joints are then held fast (see holdAgain in
   // mechanism.ts). `rowPins`: the pins rows freed that can still turn (see RowSet.pins).
   const holding = new Set<number>();
+  // The friction pins the model as loaded leaves to turn, stiffly (see onePinLinks), turn in every later
+  // reading too. The rule looks for triangles of hinges, and a pin freed elsewhere can open one: with p105
+  // freed for the 42032's fork, the pins of its bucket's lever held, and the bucket's row jammed.
+  const turnsAsLoaded = mech.connections.filter((c) => c.freed && !freed.has(pinOf(c))).map(pinOf);
   const rowPins = new Map<number, number>();
   let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
   // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
@@ -832,9 +847,10 @@ async function start() {
   // the helper's own answer, found by npm run pins, at once, and an empty one too: the helper asks
   // at a press's points beside the one given (see canMove), so its answer is a press's wherever
   // on the part it presses (decision 666; the guard of decision 663, which asked the helper again
-  // for an empty answer, is taken out).
+  // for an empty answer, is taken out). With parts frozen (a row's held ones, or by hand), the helper is
+  // asked, and told which: the kept answers were found with nothing held (see pinsForDrag).
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
-    const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
+    const kept = search && !exact && !kin.frozenBodies().length && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
     return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
@@ -843,7 +859,7 @@ async function start() {
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
@@ -905,7 +921,7 @@ async function start() {
     startPinWorker();
     if (!pinWorker) return;
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptFor(free) : null), key });
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null), key });
   };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
@@ -1168,7 +1184,9 @@ async function start() {
   // partObjects already there.
   const isLoaded = (placed: PlacedPart[]) => !slid.size && placed.every((p, i) => p === startParts[i]);
   // The pins a reading has free: those freed, and those that hold again (see read).
-  const readFree = () => (holding.size ? new Set([...freed, ...holding]) : freed);
+  const readFree = () => (freed.size || holding.size ? new Set([...freed, ...holding, ...turnsAsLoaded]) : freed);
+  // The kept pins of such a reading are kept by the pins freed alone.
+  const keptForFree = (more: number[] = []) => keptFor(new Set([...freed, ...holding, ...more]));
   // The key a reading of the parts so placed is kept by, with the pins `free` freed.
   const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
   function read(placed: PlacedPart[], known?: Mechanism) {
@@ -1178,7 +1196,7 @@ async function start() {
     const asLoaded = isLoaded(placed);
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptFor(free) : null, slid, touching));
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching));
     if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
@@ -1418,10 +1436,27 @@ async function start() {
   // Moves every part and joint axis to where the kinematics says its body is.
   function showPoses() {
     // A hose whose ends have moved against each other, bent between them; its pieces are left out below.
-    hoses.show(placeByBody, (piece, place) => {
-      const obj = partObjects[piece];
-      obj.matrix.copy(place);
-      obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+    hoses.show(
+      placeByBody,
+      (piece, place) => {
+        const obj = partObjects[piece];
+        obj.matrix.copy(place);
+        obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+      },
+      (shape, place, frames, hose) => {
+        let bent = bentShapes.get(shape);
+        if (!bent) {
+          bentShapes.set(shape, (bent = new BentShape(shapeObjects[shape], loadedShapeMatrices[shape], hose.line)));
+          ldrawSpace.add(bent.object);
+        }
+        if (frames) bent.bend(frames);
+        bent.place(place);
+      },
+    );
+    // A bent shape's copy is drawn, and the shape itself, which follows its body, is not.
+    bentShapes.forEach((bent, shape) => {
+      bent.object.visible = hoses.bentShapes.has(shape);
+      shapeObjects[shape].visible = !bent.object.visible;
     });
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       if (hoses.bent.has(obj.userData.partIndex)) continue;
@@ -2162,10 +2197,6 @@ async function start() {
   // alone moves a front wheel by up to 2.1 (the 42037), which the car settles by as it goes; a hitch or a
   // pivoting track unit by 7 to 98 (the 42069, 42038 and 851), which would tip the whole model at once.
   const TYRES_AT_GROUND = 4;
-  // How near its place as loaded a control put back must stand: a ring on its click-in place, a
-  // turned control within a degree or so (radians).
-  const BACK_RING = 1e-6;
-  const { BACK_TURN } = firstSteps;
   // The parts a row holds while its control is worked, frozen; those it held for the control before, let go.
   const holdForRow = (parts: number[]) => {
     const bodies = new Set(parts.map((part) => bodyAt(part)));
@@ -2309,7 +2340,7 @@ async function start() {
         if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
-        if (Math.abs(firstSteps.stepOffset(viewerApi, done.control)) > (setup.slideOf(done.control) ? BACK_RING : BACK_TURN)) return cannot();
+        if (!firstSteps.isBack(viewerApi, done.control)) return cannot();
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
@@ -2333,7 +2364,11 @@ async function start() {
         if (cardSet.undone !== undone) return false;
         if (!went) return cannotSlide(f.control, 'cannot go back to its place first');
       }
+      // The row's own control, which its motor turned on since: what the step did still stands (see toPutBack).
+      const own = !f.slide && !setup.slideOf(f.control) && controls.includes(f.control);
+      if (own && before?.own) return step(i + 1);
       const done: StepDone = before ?? { control: f.control, slide: !!f.slide };
+      done.own = own;
       if (!before) cardSet.steps.push(done);
       // Turned by a first step, and not by a row's motor: it is turned back whatever its way.
       const turned = before !== undefined && before.by === undefined;

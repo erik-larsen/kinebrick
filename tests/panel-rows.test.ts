@@ -125,8 +125,12 @@ describe('the Mechanisms panel rows', () => {
   it("keeps the check's push only where no collision met the control at once (2026-12-11, quiet machine)", () => {
     const rowOf = (set: string, n: number) => [...panelsOf(set, read(`data/sets/${set}.json`), viewerOf(set), holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === n);
     // The nine rows played both ways. Pushed, no stop at the start: the 8832 fn2, 42096 fn4 and
-    // 9392 fn4 played only so; the 8820 fn2 played both ways; the 8862 fn7 neither.
-    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4], ['8820-1', 2], ['8862-1', 7]] as const) expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBe(true);
+    // 9392 fn4 played only so; the 8820 fn2 played both ways. (The ninth, the 8862 fn7, was pushed by
+    // its boom and played neither way; it is worked by its valve's lever p660 now, by air.)
+    for (const [set, n] of [['8832-1', 2], ['42096-1', 4], ['9392-1', 4], ['8820-1', 2]] as const) expect(rowOf(set, n)?.pushed, `${set} fn${n}`).toBe(true);
+    expect(rowOf('8862-1', 7)?.control).toBe(660);
+    expect(rowOf('8862-1', 7)?.pushed).toBeUndefined();
+    expect(rowOf('8862-1', 7)?.air).toBeTruthy();
     // Turned, the check's push met a part at once one way: the 42055 fn9, 42062 fn7 and 42106 fn4
     // played only so; the 8110 fn14 was too slow both ways, its freeze 4 s turned against 39 s pushed.
     for (const [set, n] of [['42055-1', 9], ['42062-1', 7], ['42106-1', 4], ['8110-1', 14]] as const) {
@@ -189,6 +193,7 @@ describe('the Mechanisms panel rows', () => {
       [1, 'Rack and pinion steering', 354],
       [2, 'Piston engine: 4 cylinders', expect.any(Number)],
       [3, 'Free wheels', 340],
+      [4, 'Sliding-gear gearbox: 2 speeds', 450],
       [5, 'Rack and pinion: right seat', 168],
       [6, 'Rack and pinion: left seat', 173],
       [7, 'Hinge: armrest', 425],
@@ -204,10 +209,10 @@ describe('the Mechanisms panel rows', () => {
     const panel = (played: ReturnType<typeof tried> | null) => panelsOf('956-1', record, viewerOf('956-1'), holds, kinds, played).get('models/956-Auto Chassis.mpd')!;
     // No record: nothing listed to play; every function it could play is a trial row (for the test).
     expect(panel(null).rows).toEqual([]);
-    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 5, 6, 7]);
+    expect(panel(null).trial.map((r) => r.n)).toEqual([1, 2, 3, 4, 5, 6, 7]);
     const some = panel(tried([[1, 'plays'], [3, 'does not play', 'the control did not move']]));
     expect(some.rows.map((r) => r.n)).toEqual([1]);
-    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 5, 6, 7]);
+    expect(some.trial.map((r) => r.n)).toEqual([2, 3, 4, 5, 6, 7]);
     // Greyed with the reason, marked as worked by hand; one with no record too (the orchestrator's
     // ruling of 2026-12-12: every function of the list not skipped is on the card).
     expect(some.cannot.find((g) => g.n === 3)).toMatchObject({ why: 'it does not play in the viewer yet: the control did not move', hand: true });

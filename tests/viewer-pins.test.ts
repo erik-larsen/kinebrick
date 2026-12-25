@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
@@ -42,12 +42,19 @@ describe("the viewer's friction pins for a drag", () => {
   // the pin free too, and got none). The 8865 Test Car's front suspension arm, which moves only on
   // play with every pin free (its two arms are tied twice, by a brick and by the hub), gets none,
   // and keeps what it turned.
-  const exactly = async (model: string, part: number) => {
+  const exactly = async (model: string, part: number, held: number[] = []) => {
     const loaded = await loadModel(model, true);
     const build = (freed: Set<number>) => loaded.read(loaded.parts, freed).mech;
     const at = new Vector3().setFromMatrixPosition(loaded.parts[part].matrix);
-    return pinsForDrag(build, loaded.allFree(loaded.parts), part, at, new Set(), true, false, true);
+    return pinsForDrag(build, loaded.allFree(loaded.parts), part, at, new Set(), true, false, true, undefined, held);
   };
+  // Its rear knob held, as the row holds it: without that the front knob slews the crane exactly as read,
+  // and the first pin tried passed for the one that held it (24 December 2026).
+  const crane: string = JSON.parse(readFileSync('data/sets/8273-1.json', 'utf-8')).curated.model;
+  it.skipIf(!existsSync(crane))("frees the pins of the 8273's crane arm for its front knob, the rear knob held, and names another where it isn't told of that", async () => {
+    expect(await exactly(crane, 184, [187])).toEqual([473, 474]);
+    expect(await exactly(crane, 184)).not.toContain(473);
+  });
   const backhoe = 'omr/42004-1 Mini Backhoe.mpd';
   it.skipIf(!existsSync(backhoe))("frees the boom's pin for the 42004 Mini Backhoe's knob stopped on play, as it then turns exactly", async () => {
     expect(await exactly(backhoe, 147)).toEqual([153]);

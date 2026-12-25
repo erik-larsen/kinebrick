@@ -1,5 +1,5 @@
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
+import { Matrix4, Vector3 } from 'three';
 import { expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -55,13 +55,48 @@ it.skipIf(!ready || deadPoints.some(([name]) => !existsSync(name))).each(deadPoi
   expect(calm.mock.results.every((r) => r.value === null)).toBe(true);
 }, 120_000);
 
-// Nor is one taken where the 42042 Crawler Crane's boom cables come taut, 0.3 radians on from lever A's
-// gear p539 as built: its boom and pulley block turn wildly there, together. Taken, the gear went 0.03
-// further and the parts came back 4.29 LDU off (GitHub's run of 22 December 2026).
-const crane = JSON.parse(readFileSync('data/sets/42042-1.json', 'utf-8')).curated.model;
-it.skipIf(!existsSync(crane) || !existsSync('ldraw/parts'))("the 42042's lever A stops where its boom's cables come taut", () => {
-  const r = spawnSync(process.execPath, ['--max-old-space-size=8000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', 'data/sets/42042-1.json', '--only', '3'], { encoding: 'utf-8', maxBuffer: 1 << 28 });
-  const f = JSON.parse(r.stdout).functions[3];
-  expect(f.turned).toEqual([[1.5, -0.3]]);
-  expect(Math.max(...f.back[0].map((b: [number, number]) => b[1]))).toBeLessThan(0.5);
+// Nor is one taken where more than one part turns wildly (see spinsAlone). The 42042 Crawler Crane with its
+// boom rope tied to the drum's parts, as it was read until December 2026 (it is wound on the drum now): the
+// rope comes taut 0.3 radians on from lever A's gear p539 as built, and the boom and its pulley block turn
+// wildly there, together. Taken, the gear went on and the parts came back 4.29 LDU off (GitHub's run of 22
+// December 2026).
+const crane = 'omr/42042-1 Crawler Crane.mpd';
+it.skipIf(!existsSync(crane) || !existsSync('ldraw/parts'))('a crane whose boom rope, tied and not wound, comes taut stops there', async () => {
+  const model = await loadModel(crane, true);
+  // Lever A's driving ring p575 slid 10 LDU, as the function's first control slides it.
+  const { mech } = model.read(model.parts.map((p, i) => (i === 575 ? { ...p, matrix: p.matrix.clone().multiply(new Matrix4().makeTranslation(0, 0, -10)) } : p)));
+  const body = (part: number) => mech.bodyOf[part];
+  const turning = (a: number, b: number) => mech.joints.findIndex((j) => j.kind === 'revolute' && [j.bodyA, j.bodyB].includes(a) && [j.bodyA, j.bodyB].includes(b));
+  const run = (part: number, mount: number, point: number) => ({ body: body(part), mount: body(mount), joint: part === mount ? -1 : turning(body(part), body(mount)), point });
+  const at = (circle: boolean, center: [number, number, number], axis: [number, number, number], radius: number, turn: number) => ({ circle, center: new Vector3(...center), axis: new Vector3(...axis), radius, turn });
+  const [start, end] = [new Vector3(-43.237, -490.63, 128), new Vector3(31, -347.662, 174.668)];
+  mech.strings[0] = {
+    path: {
+      looped: false,
+      skin: 'ldclqropeseg.dat',
+      points: [
+        at(false, [-43.237, -490.63, 128], [0.981, 0.185, 0.057], 25, 1),
+        at(true, [-19.583, -586.965, 199.583], [-1, 0, 0], 11.5, 1),
+        at(true, [-0.335, -639.064, 10.858], [0.99, -0.138, 0.019], 11.5, -1),
+        at(true, [0.417, -586.965, 199.583], [-1, 0, 0], 11.5, 1),
+        at(true, [14.665, -639.064, 10.858], [0.99, -0.138, 0.019], 11.5, -1),
+        at(true, [20.417, -586.965, 199.583], [-1, 0, 0], 11.5, 1),
+        at(false, [31, -347.662, 174.668], [0, 0.139, 0.99], 25, 1),
+      ],
+    },
+    drum: null,
+    start: { body: body(295), at: start },
+    pulleys: [run(900, 900, 1), run(1300, 1303, 2), run(295, 295, 3), run(1303, 1300, 4), run(898, 898, 5)],
+    end: { body: body(746), at: end },
+    hook: null,
+  };
+  const kin = new Kinematics(mech, { lifted: false });
+  const gear = body(539);
+  const joint = kin.parentLink(gear)!.joint;
+  kin.drag.turning = { grabbed: gear, joint };
+  kin.holdWhatTheDragDoesntNeed(gear, () => kin.jointMotion(joint) !== null, joint);
+  let turned = 0;
+  for (let i = 0; i < 30; i++) turned += kin.turnJoint(joint, 0.05, () => true);
+  expect(turned).toBeCloseTo(0.3, 1);
+  expect(kin.atDeadPoint(joint)).toBe(true);
 }, 120_000);

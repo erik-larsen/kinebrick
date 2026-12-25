@@ -103,7 +103,10 @@
         ],
         "source": "book: steps 248-252 (tray built and slid in)",
         "control": "p1083 64782",
-        "note": "The tray isn't fastened: it only slides in."
+        "moves": [
+          "p1128 92585"
+        ],
+        "note": "The tray isn't fastened: it only slides in. The drill p1131 lies loose on the tray and isn't joined to it, so it isn't named; the crowbar p1128 is fastened to the tray and goes with it."
       },
       {
         "does": "The six wheels roll freely.",
@@ -155,10 +158,10 @@
     ]
   },
   "generated": {
-    "commit": "3460d4b3c",
+    "commit": "01ef69a5c",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 63,
+    "date": "2026-12-25",
+    "seconds": 46,
     "counts": {
       "works": 7,
       "not checked": 1
@@ -272,7 +275,7 @@
             0.39
           ]
         ],
-        "seconds": 2.3
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -390,7 +393,7 @@
             "p496 2851"
           ]
         ],
-        "seconds": 10.7
+        "seconds": 8.4
       },
       {
         "result": "works",
@@ -452,7 +455,7 @@
             0.37
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -526,7 +529,7 @@
             0.08
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1
       },
       {
         "result": "not checked",
@@ -541,7 +544,12 @@
           ]
         ],
         "rates": [
-          {}
+          {
+            "p1128 92585": [
+              0,
+              1
+            ]
+          }
         ],
         "back": [
           [
@@ -567,7 +575,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -737,7 +745,7 @@
           [],
           []
         ],
-        "seconds": 35.8
+        "seconds": 26.2
       },
       {
         "result": "works",
@@ -784,16 +792,16 @@
             ]
           ]
         ],
-        "seconds": 6.1
+        "seconds": 4.3
       }
     ],
-    "peak": 1022,
+    "peak": 999,
     "replay": {
-      "code": "6c746efab7ce9f4954d648f19a2162ab208c5982b2b00bb61ae683783fcdc29c",
+      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "b6f469821ab36209ba4d529922d38d722724d53cd4c2b8fb570635a97993afa3"
+      "readings": "0c6b0826b84ccd0d538620f8b29169f093e366e90b73d4584eae2c140ade595d"
     }
   }
 }

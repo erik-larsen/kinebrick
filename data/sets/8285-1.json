@@ -140,7 +140,7 @@
           "p1733 32278",
           "p1853 3743 against p1733 32278"
         ],
-        "note": "The hook block (p1876, p1877) hangs on the string under the boom tip, which is at p1867 42610."
+        "note": "The hook block (p1876, p1877) hangs on the string under the boom tip, which is at p1867 42610. Which way the hook goes: the string runs up the drum's front side and through the front hole of the cross block above it, as book 2 pages 54 and 55 draw it (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4499318.pdf#page=54) and as the file does."
       },
       {
         "does": "A ratchet holds the hook up: the yellow lever over the winch drum carries a pawl, held down by a rubber axle joiner, on the drum's gear; lifting the lever lets the hook be lowered.",
@@ -264,6 +264,10 @@
           "p2169 6178",
           "p2252 6178"
         ],
+        "moves": [
+          "p2172 30031",
+          "p2255 30031"
+        ],
         "note": "The beams p2158 and p2241 32278, which the list named before, are fixed to the body."
       }
     ],
@@ -274,10 +278,10 @@
     ]
   },
   "generated": {
-    "commit": "06df686",
+    "commit": "95af531",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 277,
+    "seconds": 193,
     "counts": {
       "works": 12,
       "partly": 1,
@@ -452,7 +456,7 @@
             "p732 2851"
           ]
         ],
-        "seconds": 51.7
+        "seconds": 36.7
       },
       {
         "result": "works",
@@ -544,7 +548,7 @@
           [],
           []
         ],
-        "seconds": 74.3
+        "seconds": 54.2
       },
       {
         "result": "works",
@@ -602,7 +606,7 @@
             ]
           ]
         ],
-        "seconds": 11.8
+        "seconds": 8.2
       },
       {
         "result": "works",
@@ -644,7 +648,7 @@
             ]
           ]
         ],
-        "seconds": 2.7
+        "seconds": 1.8
       },
       {
         "result": "partly",
@@ -723,7 +727,7 @@
               0
             ]
           ],
-          "seconds": 5.9
+          "seconds": 4.2
         }
       },
       {
@@ -788,7 +792,7 @@
             ]
           ]
         ],
-        "seconds": 7.9
+        "seconds": 6
       },
       {
         "result": "works",
@@ -802,11 +806,11 @@
           {
             "p1703 32012": [
               0.6,
-              7.87e-35
+              4.26e-34
             ],
             "p1877 70496 against p1733 32278": [
               0,
-              6
+              10.2
             ],
             "p1733 32278": [
               0,
@@ -814,8 +818,13 @@
             ],
             "p1853 3743 against p1733 32278": [
               0,
-              5.51e-21
+              1.02e-20
             ]
+          }
+        ],
+        "hookUp": [
+          {
+            "p1877 70496 against p1733 32278": 10.2
           }
         ],
         "back": [
@@ -842,7 +851,7 @@
             ]
           ]
         ],
-        "seconds": 10.4
+        "seconds": 7.4
       },
       {
         "result": "skipped",
@@ -864,7 +873,7 @@
             ],
             "p1648 3648b": [
               0.0417,
-              1.22e-13
+              9.15e-14
             ],
             "p1740 32278": [
               0.0026,
@@ -876,7 +885,7 @@
             ],
             "p1703 32012": [
               0,
-              7.18e-37
+              1.28e-37
             ]
           }
         ],
@@ -911,7 +920,7 @@
             "for": "p1719 2654"
           }
         ],
-        "seconds": 22.7
+        "seconds": 15.1
       },
       {
         "result": "works",
@@ -933,7 +942,7 @@
             ],
             "p1733 32278": [
               0,
-              9.95e-13
+              1e-12
             ]
           }
         ],
@@ -961,7 +970,7 @@
             ]
           ]
         ],
-        "seconds": 11.9
+        "seconds": 9
       },
       {
         "result": "skipped",
@@ -1003,7 +1012,7 @@
             ]
           }
         ],
-        "seconds": 6.3
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -1041,7 +1050,7 @@
             ]
           }
         ],
-        "seconds": 5.7
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -1108,7 +1117,7 @@
             0.1
           ]
         ],
-        "seconds": 47
+        "seconds": 31.1
       },
       {
         "result": "works",
@@ -1123,8 +1132,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p2172 30031": [
+              1,
+              98.4
+            ],
+            "p2255 30031": [
+              0,
+              0
+            ]
+          },
+          {
+            "p2172 30031": [
+              0,
+              0
+            ],
+            "p2255 30031": [
+              1,
+              98.4
+            ]
+          }
         ],
         "back": [
           [
@@ -1182,8 +1209,12 @@
         ],
         "freed": 2,
         "movedBy": [
-          [],
-          []
+          [
+            "p2172 30031"
+          ],
+          [
+            "p2255 30031"
+          ]
         ],
         "collisionStops": [
           [
@@ -1221,16 +1252,16 @@
             "for": "p2252 6178"
           }
         ],
-        "seconds": 11.2
+        "seconds": 8.6
       }
     ],
-    "peak": 2216,
+    "peak": 2141,
     "replay": {
-      "code": "70aec39c3d2c708fba19de3eb2917ad5adfdf792672353099acaea5f843df9d2",
+      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d2ac68d1301a69a5b61f9e1e83fa81de9eb9b52fbd8650a27d7bfd58bb4f18b6",
       "plan": "one",
-      "readings": "62221efb4cec395c9084bceacad2b197ea2786ef8c49db5316c808fb20f87849"
+      "readings": "508791b534ec9eed24c1c12462f44edcee57d69fe6ae86e02b9904155c5363b6"
     }
   }
 }

@@ -50,4 +50,27 @@ describe('a loose part rides with what it touches as built', () => {
   it('touching only a part with no connection point, with that part', () => {
     expect(rideAlong([...parts, placed(80)], cyls, [], [0], undefined, [], new Map([[0, [3]]]))[0].female).toBe(3);
   });
+  // Two loose parts that touch each other (24 December 2026): at x 0 and x 48, each nearest another
+  // connection point (x 5, x 50). One thing where one submodel holds both, else each by itself.
+  const pair = (a?: string, b?: string, name = '3001.dat') => {
+    const two = [{ ...placed(0), submodel: a, name }, placed(5), placed(50), { ...placed(48), submodel: b, name }];
+    return rideAlong(two, cyls, [], [0, 3], undefined, [], new Map([[0, [3]], [3, [0]]])).map((c) => [c.male, c.female]);
+  };
+  it('two loose parts of one submodel that touch, as one', () => {
+    expect(pair('drone.ldr', 'drone.ldr')).toEqual([[0, 3], [3, 2]]);
+  });
+  it('two loose parts that touch, of two submodels or of none, each by itself', () => {
+    expect(pair('drone.ldr', 'crate.ldr')).toEqual([[0, 1], [3, 2]]);
+    expect(pair()).toEqual([[0, 1], [3, 2]]);
+  });
+  it("a hose's segments, which bend between what holds them, each by itself", () => {
+    expect(pair('m-1.ldr', 'm-1.ldr', '9394 - ls51.dat')).toEqual([[0, 1], [3, 2]]);
+  });
+  // The 42081's loose drone: three white pieces (28220) beside its body rode on a propeller (p1160).
+  const loader = 'omr/42081-1 Volvo Concept Wheel Loader ZEUX.mpd';
+  it.skipIf(!existsSync(loader))("the 42081's drone keeps its own pieces, whichever propeller turns", async () => {
+    const { mech } = await loadModel(loader, true);
+    expect([1054, 1055, 1056].map((p) => mech.bodyOf[p])).toEqual([1051, 1051, 1051].map((p) => mech.bodyOf[p]));
+    expect(mech.bodyOf[1160]).not.toBe(mech.bodyOf[1051]);
+  });
 });

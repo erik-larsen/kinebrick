@@ -10,20 +10,27 @@
 // counted and one is added. An entry belongs to a child process once it has started, and before
 // that to the check that reserved it; an entry whose process is gone is dropped.
 //
-// The oldest waiter goes first (the orchestrator's order of 2026-11-20). A request that must wait
-// writes a waiting entry (wait-….json) with its time and size, and no request, of a check or of
-// the wrapper, takes room while an older one still waits; a waiter whose process is gone is
-// dropped. Before, a check started its next child the moment one ended, so a larger request (a
-// gate's tests, 4,600 MB) never found room until the whole check had ended.
+// The oldest waiter that fits goes first. A request that must wait writes a waiting entry
+// (wait-….json) with its time and size; a waiter whose process is gone is dropped. A younger request
+// that fits may pass an older one that doesn't (the orchestrator's order of 2026-12-24): twice in two
+// days one booked at 8,000 MB or more held back everything behind it, once a gate's sweep for half an
+// hour on a Mac with nothing to do. But only while the older one has waited less than PATIENCE: from
+// then on nothing younger starts before it, so the room it needs comes free as the live ones end. Without
+// that end a large request never finds room: a check starts its next child the moment one ends, and a
+// gate's tests (4,600 MB) once waited until the whole check had ended. And where there is room for an
+// older request, no younger one takes it first.
 //
 // Any other heavy command (reading all the models, `npm run collisions`, `npm run pivots`, a probe
 // that loads a large model) goes through the pool too, by this file's wrapper (decision 231):
 //
-//   npx tsx scripts/check-pool.ts run --mb <expected MB> --what <words> -- <command …>
+//   npx tsx scripts/check-pool.ts run --mb <expected MB> [--meant] --what <words> -- <command …>
 //
 // It waits for room as a check's child does, runs the command, passes on its exit code, drops its
 // entry when the command ends (also when it fails or is stopped), and prints the most memory the
-// command and every process it made took, so that the next caller can give a better figure. Those
+// command and every process it made took. That peak is kept (see Peaks), by the words of the command,
+// and the next time the same command is booked both figures are printed. A booking of more than twice
+// that peak is taken for a stale figure: the peak and a quarter are booked instead, unless the caller
+// says --meant (before the --), as one that wants the pool to itself does. Those
 // processes are found by parent process, whatever their group, so a browser counts (decision 255);
 // they are stopped with the command, and any left when it ends are stopped then.
 //
@@ -36,7 +43,7 @@
 // wrapper, and one that is wrapped all the same no longer blocks the pool.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -93,6 +100,9 @@ const WAITING = 'wait-';
 // Set by the wrapper for its command: the file of the wrapper's entry (see the top of this file).
 const WRAPPER_ENTRY = 'KINEBRICK_POOL_ENTRY';
 
+// How long a waiting request lets younger ones that fit go before it (ms): see the top of this file.
+export const PATIENCE = 15 * 60_000;
+
 const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
 export class Pool {
@@ -101,12 +111,13 @@ export class Pool {
     readonly dir: string,
     readonly budget = BUDGET_MB,
     readonly most = MAX_PROCESSES,
+    readonly patience = PATIENCE,
   ) {
     mkdirSync(dir, { recursive: true });
   }
 
   // Runs `f` with the pool's lock held, so that no other check counts or adds at the same time.
-  private locked<T>(f: () => T): T {
+  locked<T>(f: () => T): T {
     const lock = join(this.dir, 'lock');
     for (;;) {
       try {
@@ -189,19 +200,21 @@ export class Pool {
 
   // Enters `mb` for this check if it fits in the budget with everything live, or if nothing is
   // live (a child expected to take more than the whole budget runs alone), and fewer than `most`
-  // entries are live, and no older request waits: the entry's name, or null if there is no room
-  // yet. With `ticket` (its waiting entry, from enqueue), only the waiters older than it count, and
-  // the waiting entry is dropped once there is room; without, it is younger than every waiter.
+  // entries are live, and it may go before every older request that waits (none of them fits, and none
+  // has waited longer than `patience`): the entry's name, or null if there is no room yet. With
+  // `ticket` (its waiting entry, from enqueue), only the waiters older than it count, and the waiting
+  // entry is dropped once there is room; without, it is younger than every waiter.
   tryReserve(mb: number, what: string, ticket?: string): string | null {
     this.giveBackWrapper();
     return this.locked(() => {
       const waiters = this.waiters();
       const mine = ticket === undefined ? -1 : waiters.findIndex(([name]) => name === ticket);
-      if (mine < 0 ? waiters.length > 0 : mine > 0) return null;
       const live = [...this.entries().values()];
       const used = live.reduce((sum, e) => sum + e.mb, 0);
-      if (live.length >= this.most) return null;
-      if (used > 0 && used + mb > this.budget) return null;
+      const fits = (size: number) => live.length < this.most && (used === 0 || used + size <= this.budget);
+      if (!fits(mb)) return null;
+      const older = (mine < 0 ? waiters : waiters.slice(0, mine)).map(([, w]) => w);
+      if (older.some((w) => fits(w.mb) || Date.now() - w.since >= this.patience)) return null;
       const name = `${process.pid}-${this.n++}.json`;
       this.write(name, { owner: process.pid, child: null, mb, what });
       if (ticket !== undefined) rmSync(join(this.dir, ticket), { force: true });
@@ -217,7 +230,7 @@ export class Pool {
     if (file && resolve(dirname(file)) === resolve(this.dir)) rmSync(file, { force: true });
   }
 
-  // As tryReserve, waiting until there is room, in turn: oldest first.
+  // As tryReserve, waiting until there is room, in turn (see the top of this file).
   async reserve(mb: number, what: string): Promise<string> {
     const name = this.tryReserve(mb, what);
     if (name) return name;
@@ -268,6 +281,63 @@ export class Pool {
   }
 }
 
+// What each command run by the wrapper took at most, by its words: a small file beside the pool's
+// folder, so that every worktree shares it. The folder a command runs in is left out of its words, and
+// so is a local server's port: the same command from another worktree is the same command. The last
+// PEAKS_EACH peaks are kept and the highest of them counts, as the same words may find less to do
+// another time (npm run collisions, where every kept file still stands). At most PEAKS_MOST commands,
+// the longest unused dropped first.
+const PEAKS_EACH = 5;
+const PEAKS_MOST = 2000;
+// A booking is never lowered under this, in MB: the next run of the same words may have work to do.
+export const LEAST_MB = 500;
+
+export function commandKey(command: string[], folder = process.cwd()): string {
+  return command.join(' ').replaceAll(`${folder}/`, '').replaceAll(folder, '.').replace(/(localhost|127\.0\.0\.1):\d+/g, '$1');
+}
+
+export class Peaks {
+  readonly file: string;
+  constructor(readonly pool: Pool) {
+    this.file = `${resolve(pool.dir)}-peaks.json`;
+  }
+
+  private read(): Record<string, { mb: number[]; at: number }> {
+    try {
+      return JSON.parse(readFileSync(this.file, 'utf-8'));
+    } catch {
+      return {}; // none yet
+    }
+  }
+
+  // The highest of the command's last peaks, in MB; undefined where none is kept.
+  of(key: string): number | undefined {
+    const kept = this.read()[key]?.mb;
+    return kept?.length ? Math.max(...kept) : undefined;
+  }
+
+  keep(key: string, mb: number) {
+    this.pool.locked(() => {
+      const all = this.read();
+      all[key] = { mb: [...(all[key]?.mb ?? []), mb].slice(-PEAKS_EACH), at: Date.now() };
+      const newest = Object.entries(all).sort(([, a], [, b]) => b.at - a.at);
+      writeFileSync(`${this.file}.tmp`, JSON.stringify(Object.fromEntries(newest.slice(0, PEAKS_MOST)), null, 1) + '\n');
+      renameSync(`${this.file}.tmp`, this.file);
+    });
+  }
+}
+
+// What to book for a command its caller expects to take `asked` MB and whose last runs took `peak` at
+// most, and what to say of it (nothing where no peak is kept).
+export function booking(asked: number, peak: number | undefined, meant: boolean): { mb: number; say: string | null } {
+  if (peak === undefined) return { mb: asked, say: null };
+  const both = `${asked} MB asked; the last runs of this command peaked at ${peak}`;
+  const lower = Math.max(LEAST_MB, Math.ceil(peak * 1.25));
+  if (asked <= 2 * peak || asked <= lower) return { mb: asked, say: both };
+  if (meant) return { mb: asked, say: `${both}. More than twice that, and booked as asked (--meant)` };
+  return { mb: lower, say: `${both}. More than twice that: booked at ${lower} MB instead. If the larger figure is meant, say --meant before the --` };
+}
+
 // The memory a child is expected to take where no peak of its own is stored, from the model's
 // part count: 1000 MB and 0.75 MB for each part. Chosen above what was seen since the shapes are
 // shared per part type (decision 235), so as to wait rather than run out: one function of the
@@ -304,6 +374,12 @@ export function partCounts(file = 'models/technic-sets.csv'): Map<string, number
 export function peakMb(): number {
   return Math.round(process.resourceUsage().maxRSS / 1024);
 }
+
+// How often the wrapper looks at what its command takes (ms): one look costs about 15 ms of processor
+// time. Often for the first YOUNG ms, so that a short command is measured too.
+const SAMPLE = 500;
+const SAMPLE_YOUNG = 50;
+const YOUNG = 3000;
 
 // The processes a command has made, by parent process, whatever their process group: a browser
 // Playwright starts makes a group of its own (decision 255 of 2026-11-20), so a measure of the
@@ -364,15 +440,19 @@ async function run(args: string[]) {
     const i = args.indexOf(name);
     return i >= 0 && (dash < 0 || i < dash) ? args[i + 1] : undefined;
   };
-  const mb = Number(opt('--mb'));
+  const asked = Number(opt('--mb'));
   const command = dash >= 0 ? args.slice(dash + 1) : [];
-  if (!(mb > 0) || command.length === 0) {
-    console.error('usage: npx tsx scripts/check-pool.ts run --mb <expected MB> --what <words> -- <command …>');
+  if (!(asked > 0) || command.length === 0) {
+    console.error('usage: npx tsx scripts/check-pool.ts run --mb <expected MB> [--meant] --what <words> -- <command …>');
     process.exit(2);
   }
   const what = opt('--what') ?? command.join(' ');
   const dir = poolDir();
   const pool = new Pool(dir);
+  const peaks = new Peaks(pool);
+  const key = commandKey(command);
+  const { mb, say } = booking(asked, peaks.of(key), args.slice(0, dash).includes('--meant'));
+  if (say) console.error(`check-pool: ${what}: ${say}`);
   let entry: string | null = null;
   let child: ReturnType<typeof spawn> | null = null;
   // The command's processes seen so far (see processTree).
@@ -410,7 +490,14 @@ async function run(args: string[]) {
     const kb = [...processTree(root, known).values()].reduce((sum, rss) => sum + rss, 0);
     peak = Math.max(peak, Math.round(kb / 1024));
   };
-  const timer = setInterval(sample, 1000);
+  // Often while it is young: the type check is over in 0.9 s, and looked at once a second it read 0 MB.
+  const from = Date.now();
+  let timer: ReturnType<typeof setTimeout>;
+  const watch = () => {
+    sample();
+    timer = setTimeout(watch, Date.now() - from < YOUNG ? SAMPLE_YOUNG : SAMPLE);
+  };
+  watch();
   const code = await new Promise<number>((resolve) => {
     child!.on('error', (err) => {
       console.error(`check-pool: ${err.message}`);
@@ -418,8 +505,8 @@ async function run(args: string[]) {
     });
     child!.on('exit', (c, signal) => resolve(c ?? (signal ? 128 + (({ SIGINT: 2, SIGKILL: 9, SIGTERM: 15 } as Record<string, number>)[signal] ?? 1) : 1)));
   });
+  clearTimeout(timer!);
   sample();
-  clearInterval(timer);
   // Stopped: the signal's handler stops the rest, drops the entry and ends the process.
   if (stopping) return;
   // A process the command made that outlives it (a browser not closed) holds memory the pool no
@@ -429,8 +516,13 @@ async function run(args: string[]) {
     await stopTree(root, known, 'SIGTERM');
     console.error(`check-pool: ${what}: ${left.length} of its processes outlived it and were stopped (${left.join(', ')})`);
   }
+  // A command that gave the wrapper's entry back booked its own children, so its peak says nothing of
+  // what the wrapper should book. One that failed may have stopped before its peak: its peak counts only
+  // where it is higher than those kept.
+  const own = existsSync(join(dir, entry));
   pool.release(entry);
-  console.error(`check-pool: ${what}: exit ${code}, peak ${peak} MB (expected ${mb})`);
+  if (own && peak > 0 && (code === 0 || peak > (peaks.of(key) ?? Infinity))) peaks.keep(key, peak);
+  console.error(`check-pool: ${what}: exit ${code}, ${peak > 0 ? `peak ${peak} MB` : 'over before it could be measured'} (expected ${mb})`);
   process.exit(code);
 }
 

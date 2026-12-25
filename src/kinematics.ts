@@ -113,6 +113,9 @@ export const WEIGHT_REST = 0.01;
 // How many times as much a drag may turn things with its holds as with nothing held before its
 // holds are chosen again (see chooseDragHolds).
 const HOLDS_DETOUR = 10;
+// How far, as a share of how far the body pushed goes, a drawer may slide out of what carries it before
+// the push takes it along (see holdDrawersCarried).
+const LEFT_BEHIND = 0.01;
 // A push's loop holds that leave it turning the joints more than this many times as much (see
 // holdLoops) are let go. Not HOLDS_DETOUR's 10: there a joint drag's holds choose which way round
 // its part's gears drive (the 855's boom extension knob, 80 times as far one way as the other); a
@@ -188,6 +191,10 @@ const DRIVE_STILL_TRIED = 24;
 // How far apart a driven cylinder's step on its working set may leave the loops, in LDU, where a step
 // in full leaves them closer (see driveSets): far under a joint's play, over what rounding leaves.
 const DRIVE_GAP = 1e-6;
+// How many times that limit a step on the working set may leave: a good one leaves the same gap again to
+// the last digits, and rounding says which side they fall on (2.021502830e-6 LDU against the
+// 2.021502801e-6 of the full step before it, on the 8110's boom cylinder).
+const DRIVE_GAP_SHARE = 1.001;
 // How many times as fast as the joint being turned another joint may turn, if gears don't tie it
 // to that joint, before the motion counts as a dead point (see turnJoint). Linkages turn their
 // joints a few times as fast at most; past this, the mechanism is near singular as read (the
@@ -213,6 +220,8 @@ const STEERING_DRIFT = 1e-3;
 // stalled: the steering the drag turned goes home with them (see settleStep), as fast as a spring of
 // STEERING_TAU seconds, each radian counted as STEERING_REACH LDU of a spring's slide.
 const SETTLE_STALL = 0.005;
+// And one that moves no spring even this far (LDU) has come to a balance no further step betters.
+const SETTLE_STILL = 1e-4;
 const STEERING_TAU = 0.1;
 const STEERING_REACH = STUD;
 const STEERING_FAST = 3; // radians a second: the most the steering turns on its way home
@@ -226,6 +235,8 @@ const STEERING_HOME = 2e-3; // radians: steering this near where it stood is hom
 // came to rest up to 1.3 LDU out, one wheel locked. What is so chosen counts only where the loops close as
 // a drag's do.
 const LOCKED_CUTS = [1e-5, 1e-4];
+// How many steps running must have been exact for one that would go on play to be tried with those (see motionPastLock).
+const EXACT_BEFORE = 3;
 // Below what a tier's motions count as costing nothing (in place of TIER_TOLERANCE in linalg.ts, which
 // allows for rounding only) where a turn would stop as at a dead point (see calmMotion): a step may leave
 // its loops a little open, and a part free to spin then seems to turn others by a hair.
@@ -311,6 +322,7 @@ const QUIET_STIRRED = 1e-8;
 // How many times running closing again may be put back before it is tried less, and then how often.
 const QUIET_IDLE = 3;
 const QUIET_AGAIN = 8;
+const QUIET_FURTHER = 1.1;
 // How many poses of a drag on play are kept to go back by (see Kinematics.trail): a motor may run for hours.
 const TRAIL_MOST = 1000;
 const TRAIL_REST = 1e-6; // radians
@@ -720,6 +732,7 @@ class Drag {
   // The free-parts rule's classification (see Kinematics.classifyDrag), made at the drag's first step.
   free: Set<number> | null = null; // the joints free and not driven
   candidates: number[] = []; // the joints the rule may hold: all but the driven, the wheels on the ground and the control's
+  wormJoints = new Set<number>(); // the joints on which worms are held against what carries their gears, in place of held (see Kinematics.wormJoint)
   heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
   firstHeld = new Set<number>(); // those joints as first chosen, before any gave way (KINEBRICK_FREE_COUNT's count of them, see countFreeDrag)
   // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
@@ -731,10 +744,12 @@ class Drag {
   // The loops' joints that stood a hair open before the drag's first step (see standingGap): how far apart, how
   // far out of line, and where the joint's axis was (see axisOnFrame), all against the frame. Null until then.
   standing: Map<number, { gap: Vector3; twist: Vector3; at: Vector3[] }> | null = null;
+  quietBack = 0; // the furthest closing as usual had turned a joint where closing the loops again was put back (see closeQuietly)
   quietIdle = 0; // how many times running closing the loops again was put back (see closeQuietly)
   steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
+  pastLock = false; // whether a turn went on with that coarser cut where it had just lost its exact motion (see motionPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
   springsFrom: number[] | null = null; // where the springs' slides stood before its first step (see playPastJump)
@@ -880,7 +895,7 @@ export class Kinematics {
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
   private levelGrouped: Set<number> | null = null; // the bodies of groups bridging a level line as built (see levelGroups, leastTiers)
   private built = false; // the constructor done: reset() may then set a layout's cars on the rails (see setOnRails)
-  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean } | null = null; // the last step a turn took (see turnJoint)
+  private lastStep: { joint: number; way: number; angles: number[]; ratio: number; played: boolean; rates: number[]; exact: number } | null = null; // the last step a turn took (see turnJoint), how fast each joint went in it, and how many before it running were exact too
   private loopJoints: Set<number> | null = null;
   private turningRows: Int32Array | null = null; // each body's three turning rows of the tree basis, in order (see turningIn) // the joints in closed loops of joints (see inLoop), once worked out
   private pins: Set<number> | null = null; // bodies free to spin on their one axis (see findPins), once worked out
@@ -1038,8 +1053,13 @@ export class Kinematics {
   // A string where it is now: the circles it goes round (its drum, or where it's tied at its
   // start; its pulleys; where it's tied at its end), each with the body carrying its middle,
   // and its layout (see stringLayout). `moved` gives the bodies' poses to use instead (to see
-  // how the layout changes as a body moves).
-  stringNow(s: StringLine, poseOf = (body: number) => this.poses[body]): { circles: StringCircle[]; bodies: number[]; axis: Vector3; layout: ReturnType<typeof stringLayout> } {
+  // how the layout changes as a body moves). `axis`: what its plane is square to, and `plane` the body
+  // that carries it.
+  // A string is laid out in one plane, square to its drum's axle. One that leaves what its drum turns in
+  // through a hole there (the 8074's, up through its turntable, its drum in the tower below) is laid out
+  // from that hole on, in the plane of the first pulley after it: the stretch before never changes its
+  // length, and as the crane slews, the drum's plane turns against the crane's.
+  stringNow(s: StringLine, poseOf = (body: number) => this.poses[body]): { circles: StringCircle[]; bodies: number[]; axis: Vector3; plane: number; layout: ReturnType<typeof stringLayout> } {
     const circles: StringCircle[] = [];
     const bodies: number[] = [];
     const point = (index: number) => s.path.points[index];
@@ -1058,9 +1078,30 @@ export class Kinematics {
     }
     circles.push({ center: s.end.at.clone().applyMatrix4(poseOf(s.end.body)), radius: 0, turn: 1 });
     bodies.push(s.end.body);
-    const first = s.drum ?? s.pulleys[0];
+    const through = this.lastHole(s);
+    for (let i = 0; i < through; i++) circles[i].inside = true;
+    const next = through ? s.pulleys.slice(through).find((w) => point(w.point).radius > 0) : undefined;
+    const first = next ?? s.drum ?? s.pulleys[0];
     const axis = point(first.point).axis.clone().transformDirection(poseOf(first.mount));
-    return { circles, bodies, axis, layout: stringLayout(circles, axis) };
+    const built = this.builtSweeps.get(s);
+    if (built) circles.forEach((c, i) => (c.near = built[i]));
+    const layout = stringLayout(circles, axis);
+    if (!built) this.builtSweeps.set(s, layout.sweeps);
+    return { circles, bodies, axis, plane: first.mount, layout };
+  }
+
+  // How far each string goes round each of its circles as built: from its first layout, and never changed.
+  private builtSweeps = new Map<StringLine, number[]>();
+
+  // The last hole a string goes through in what its drum turns in before it leaves that body, counted
+  // among its circles (the drum is 0); 0 if there is none, or if no pulley or hole comes after it.
+  private lastHole(s: StringLine): number {
+    if (!s.drum) return 0;
+    let last = 0;
+    for (let i = 0; i < s.pulleys.length - 1 && s.pulleys[i].mount === s.drum.mount; i++) {
+      if (s.pulleys[i].joint < 0 && s.path.points[s.pulleys[i].point].radius === 0) last = i + 1;
+    }
+    return last;
   }
 
   // How much string its drum has paid out since the start, in LDU (0 if it isn't wound on one):
@@ -1084,13 +1125,21 @@ export class Kinematics {
 
   // Rows saying how fast a length worked out from a string's layout (by `measure`) changes as
   // the bodies carrying its circles move: for each circle, the change of the length with its
-  // middle (by finite differences), times how fast that middle moves.
+  // middle (by finite differences), times how fast that middle moves against the body whose axis the string's
+  // plane is square to (`plane`). That plane turns with it, and a move of the whole model changes no string's
+  // length, so what that body does alone counts for nothing in itself. Counted in the model's coordinates with
+  // the plane held still, a turn of the whole model about the upright lengthened the 42082's string by 24 LDU a
+  // radian by its row, as its circles lie a little off one plane. With the plane's turning counted beside it, the
+  // finite differences left a hair of each whole move (9e-5 LDU for each LDU along the 42042 Crawler Crane's
+  // tracks), and closing its strings by such a hair slid the crane: pushed 37 LDU straight ahead, it went 459,
+  // and 257 to the side.
   stringRate(s: StringLine, measure: (layout: ReturnType<typeof stringLayout>) => number, n: number): BodyRow {
-    const { circles, axis, bodies } = this.stringNow(s);
+    const { circles, axis, bodies, plane } = this.stringNow(s);
     const row = new BodyRow(n);
     const base = measure(stringLayout(circles, axis));
     const h = 1e-3;
     circles.forEach((circle, i) => {
+      if (bodies[i] === plane) return;
       const g = new Vector3();
       for (let k = 0; k < 3; k++) {
         const moved = circles.map((c, m) => (m === i ? { ...c, center: c.center.clone().setComponent(k, c.center.getComponent(k) + h) } : c));
@@ -1099,8 +1148,10 @@ export class Kinematics {
       // The middle moves at v + ω × c, so the length changes at g · v + (c × g) · ω.
       const turn = new Vector3().crossVectors(circle.center, g);
       for (let k = 0; k < 3; k++) {
-        row.add(6 * bodies[i] + k, turn.getComponent(k));
-        row.add(6 * bodies[i] + 3 + k, g.getComponent(k));
+        for (const [body, sign] of [[bodies[i], 1], [plane, -1]]) {
+          row.add(6 * body + k, sign * turn.getComponent(k));
+          row.add(6 * body + 3 + k, sign * g.getComponent(k));
+        }
       }
     });
     return row;
@@ -1141,6 +1192,7 @@ export class Kinematics {
     this.lastFreeChoice = null;
     this.pushTurns.clear();
     this.steeringHome.clear();
+    this.driveStill.clear();
   }
 
   // Moves the whole model as one by `pose`, opening no joint: a model worked out afresh where its
@@ -1722,10 +1774,11 @@ export class Kinematics {
 
   // Each body's pose with its model's settling (see settleFooting) taken back: where it would be
   // had its model stood as built, moved as it has since. A model worked out afresh is read from
-  // these (the check, after a function's first steps shift a ring): the reading takes a string's
-  // path where the model file draws it, so the parts must stand as they were drawn. Read from
-  // where they stood settled, the 9396 Helicopter, tipped 3.52 degrees onto its nose wheels, lost
-  // its winch's string, and the hook hung fixed.
+  // these (the check, after a function's first steps shift a ring), so that it stands as the model
+  // file draws it. While the check still took a string's path where the file draws it (until
+  // load-model.ts's read moved the paths too, December 2026), read from where they stood settled, the
+  // 9396 Helicopter, tipped 3.52 degrees onto its nose wheels, lost its winch's string, and the hook
+  // hung fixed.
   unsettledPoses(): Matrix4[] {
     const undo = new Map<number, Matrix4>();
     return this.poses.map((pose, b) => {
@@ -2441,10 +2494,11 @@ export class Kinematics {
   private fixedToFrame(): Set<number> {
     if (this.framed) return this.framed;
     const holds = { frozen: this.frozen, fixedBody: this.fixedBody };
-    const drag = { held: this.drag.held, heldToFrame: this.drag.heldToFrame };
+    const drag = { held: this.drag.held, heldToFrame: this.drag.heldToFrame, wormJoints: this.drag.wormJoints };
     this.frozen = new Set();
     this.drag.held = new Set();
     this.drag.heldToFrame = new Set();
+    this.drag.wormJoints = new Set();
     this.fixedBody = -1;
     const basis = this.treeBasis();
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] }; // tyre rows go here, not into the equations
@@ -2837,6 +2891,43 @@ export class Kinematics {
     return this.frameOf[root];
   }
 
+  // What a drawer slides on: the one body that a root and all that turns on it touch from outside, by
+  // slides or balls alone. Null for any other root, and for a mount (see findMounts, which asks it of the
+  // root's own joints, so one with a part turning on it is none).
+  private drawerOn(root: number): number | null {
+    if (this.frames.includes(root) || this.mounts.has(root)) return null;
+    const outside = this.mech.joints.filter((j) => (this.rootOf(j.bodyA) === root) !== (this.rootOf(j.bodyB) === root));
+    const on = new Set(outside.map((j) => (this.rootOf(j.bodyA) === root ? j.bodyB : j.bodyA)));
+    if (on.size !== 1 || !outside.some((j) => j.kind === 'slide') || !outside.every((j) => (j.kind === 'slide' && !j.turns) || j.kind === 'ball')) return null;
+    return [...on][0];
+  }
+
+  // And each drawer (see drawerOn) that the push, with all that is held by now, would leave behind, carried
+  // with what it slides on, where the push can still go so. The 42069's tray, which slides out of its boot
+  // with an air tee turning on it, stayed on the ground as the car was pushed, and met a panel of the boot
+  // 16 LDU on; so did the 42043's crane arm's extension, 41 LDU out of the arm in 60, its pinion turning.
+  // Only one that would slide by LEFT_BEHIND of what the body pushed goes: held where it goes along anyway,
+  // the 8416 Forklift's fork, which its strings lift by 0.000007 LDU for each LDU the truck rolls, turned the
+  // truck by that hair, and it was 0.4 radians off its line in 60 LDU.
+  private holdDrawersCarried(grabbed: number, stillPossible: () => boolean) {
+    const drawers = [...this.rootPoses.keys()].flatMap((root) => {
+      const on = this.frozen.has(root) || this.drag.held.has(root) ? null : this.drawerOn(root);
+      return on === null ? [] : [{ root, on, slides: this.mech.joints.flatMap((j, i) => (j.kind === 'slide' && (this.rootOf(j.bodyA) === root) !== (this.rootOf(j.bodyB) === root) ? [i] : [])) }];
+    });
+    if (!drawers.length) return;
+    const middle = new Vector3().setFromMatrixPosition(this.poses[grabbed]);
+    const left = (d: (typeof drawers)[number], motions: number[][]) =>
+      motions.some((m) => d.slides.some((i) => Math.abs(this.anyJointRate(m, i)) > Math.max(1e-9, LEFT_BEHIND * this.pointVelocity(m, grabbed, middle).length())));
+    for (const d of drawers) {
+      if (!left(d, this.freeMotions())) continue;
+      this.drag.held.add(d.root);
+      this.drag.carried.set(d.root, d.on);
+      if (stillPossible()) continue;
+      this.drag.held.delete(d.root);
+      this.drag.carried.delete(d.root);
+    }
+  }
+
   // The holds for a drag as chosen before decision 632 (see holdWhatTheDragDoesntNeed).
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
@@ -2873,10 +2964,27 @@ export class Kinematics {
 
   private chooseDragHolds(grabbed: number, asked: () => boolean, joint: number): boolean {
     const stillPossible = Kinematics.keptAnswers ? this.keptAsking(asked) : asked;
-    const worms = this.wormsAgainst(grabbed);
+    let worms = this.wormsAgainst(grabbed);
     for (const worm of worms) this.drag.held.add(worm);
     const wormLocked = worms.length > 0;
     this.drag.turning = joint >= 0 ? { grabbed, joint } : null;
+    // Held on what they hang on, the worms may leave the joint no exact motion, where held against what
+    // carries their gears they leave it one (see wormJoint): then they're held so. The 8273's crane, slewed
+    // by hand: its worm stands up through the turntable and hangs on the chassis, its gear is on the crane.
+    // Not asked of a wheel: rolling or spinning it moves no crane against its chassis, and the question costs
+    // a search (the 8110's drive has such a worm, and its wheel's first step asked it in vain).
+    const apart = joint >= 0 && !this.wheelTurned(joint) ? worms.filter((w) => this.wormJoint(w) !== undefined) : [];
+    if (apart.length && this.jointMotion(joint, false) === null) {
+      for (const w of apart) {
+        this.drag.held.delete(w);
+        this.drag.wormJoints.add(this.wormJoint(w)!);
+      }
+      if (this.jointMotion(joint, false) !== null) worms = worms.filter((w) => !apart.includes(w));
+      else {
+        this.drag.wormJoints.clear();
+        for (const w of apart) this.drag.held.add(w);
+      }
+    }
     // A drag that can go with the slides that springs hold at rest held still (see
     // Joint.springHeld) keeps them so for its whole length, its loops closed with them held too:
     // the car stays at its height while a motor steers it or drives it. Free, the 42124's
@@ -3012,6 +3120,7 @@ export class Kinematics {
       this.holdTrackFrames(stillPossible);
       this.holdStandingOnFrame(grabbed, stillPossible);
       this.holdRootsCarried(stillPossible);
+      this.holdDrawersCarried(grabbed, stillPossible);
     }
     return wormLocked;
   }
@@ -3171,7 +3280,7 @@ export class Kinematics {
     const answers = new Map<string, boolean>();
     const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
     return () => {
-      const key = `${this.scrub}|${this.drag.springs}|${this.drag.plainOnly}|${order(this.drag.held)}|${order(this.drag.heldToFrame)}`;
+      const key = `${this.scrub}|${this.drag.springs}|${this.drag.plainOnly}|${order(this.drag.held)}|${order(this.drag.heldToFrame)}|${order(this.drag.wormJoints)}`;
       const kept = answers.get(key);
       if (kept !== undefined) return kept;
       const answer = asked();
@@ -3509,12 +3618,13 @@ export class Kinematics {
   private headingMotions(): { treads: number[]; motions: Float64Array[]; headings: number[][] } {
     const standing = this.options.lifted ? this.mech.treads.map((_, i) => i) : this.contactTreads;
     const treads = [...new Set(standing.map((i) => this.mech.treads[i].body))];
-    const [contact, held, toFrame] = [this.contactTreads, this.drag.held, this.drag.heldToFrame];
+    const [contact, held, toFrame, wormJoints] = [this.contactTreads, this.drag.held, this.drag.heldToFrame, this.drag.wormJoints];
     // What working out the free motions sets, as it was (this works them out for a car that isn't there).
     const [scrubNeeded, leastScrub, slipRows] = [this.scrubNeeded, this.leastScrub, this.slipRows];
     this.contactTreads = [];
     this.drag.held = new Set(treads);
     this.drag.heldToFrame = new Set();
+    this.drag.wormJoints = new Set();
     // And the car on its springs (see Joint.springHeld): free, each suspension arm's swing turns
     // its tyre a little about the upright too, which the steering doesn't, so nothing counted as
     // steering (the 8880 Super Car, on sliding shock absorbers), and its steering crept.
@@ -3525,7 +3635,7 @@ export class Kinematics {
       const basis = this.treeBasis();
       motions = this.freeMotionsInBasis().map((z) => this.turningIn(z, basis));
     } finally {
-      [this.contactTreads, this.drag.held, this.drag.heldToFrame] = [contact, held, toFrame];
+      [this.contactTreads, this.drag.held, this.drag.heldToFrame, this.drag.wormJoints] = [contact, held, toFrame, wormJoints];
       [this.scrubNeeded, this.leastScrub, this.slipRows] = [scrubNeeded, leastScrub, slipRows];
       this.springsHeld = false;
     }
@@ -4279,13 +4389,49 @@ export class Kinematics {
     if (this.jointMotion(joint) !== null) return false;
     const worms = this.wormsAgainst(grabbed);
     if (worms.length === 0) return false;
-    const held = this.drag.held;
+    const { held, wormJoints } = this.drag;
     this.drag.held = new Set([...held].filter((b) => !worms.includes(b)));
+    this.drag.wormJoints = new Set();
     try {
       return this.jointMotion(joint) !== null;
     } finally {
       this.drag.held = held;
+      this.drag.wormJoints = wormJoints;
     }
+  }
+
+  // The joint a worm turns on in what carries its gear, where it hangs on something else (else undefined).
+  // A worm locks its gear against what carries both. Where its shaft turns in two bodies, one above the
+  // other (up through a turntable, the 8273's), it may hang on the one that doesn't carry the gear. Only
+  // where all its worm meshes agree on the joint. Worked out once, from the joints and meshes alone.
+  private wormJoints: Map<number, number> | null = null;
+  wormJoint(worm: number): number | undefined {
+    if (!this.wormJoints) {
+      this.wormJoints = new Map();
+      const { joints, meshes, gears } = this.mech;
+      // The bodies a body turns in, or that turn on it, each with the joint.
+      const turnsIn = (b: number) => {
+        const found = new Map<number, number>();
+        joints.forEach((j, i) => {
+          if (j.kind === 'revolute' && (j.bodyA === b || j.bodyB === b)) found.set(j.bodyA === b ? j.bodyB : j.bodyA, i);
+        });
+        return found;
+      };
+      const joint = (body: number, gear: number): number => {
+        const parent = this.parentLink(body)?.parent;
+        const carriers = turnsIn(gear);
+        if (parent === undefined || parent === gear || carriers.has(parent)) return -1;
+        for (const [other, j] of turnsIn(body)) if (carriers.has(other)) return j;
+        return -1;
+      };
+      const worms = meshes.filter((m) => m.kind === 'worm').map((m) => ({ body: gears[m.gearA].body, gear: gears[m.gearB].body }));
+      for (const body of new Set(worms.map((w) => w.body))) {
+        const found = new Set(worms.filter((w) => w.body === body).map((w) => joint(body, w.gear)));
+        const [only] = found;
+        if (found.size === 1 && only >= 0) this.wormJoints.set(body, only);
+      }
+    }
+    return this.wormJoints.get(worm);
   }
 
   // The worms that a drag of `grabbed` would drive from the gear side. The worm's side is
@@ -5012,6 +5158,10 @@ export class Kinematics {
     const still = frameRows.length ? mixes(all, nullSpace(frameRows, all.length)) : all;
     const key = `${drives.map((d) => `${d.joint}:${d.way}`).join(',')}|${[...this.airHeld.keys()].join(',')}`;
     const driven = new Set(drives.map((d) => d.joint));
+    // Not the wheels a string runs over: they turn as it runs, though each only hangs on its axle. Held,
+    // the 8854's boom couldn't go up with its hook on its rope, and its crane was slewed 0.9 radians for
+    // each LDU of the cylinders instead.
+    const runs = new Set((this.mech.strings ?? []).flatMap((s) => s.pulleys.map((w) => w.joint).filter((j) => j >= 0)));
     for (const space of [still.length ? orthonormalize(still) : [], all]) {
       if (!space.length) continue;
       // Each joint's rate in each motion of the space, worked out once for the step.
@@ -5030,7 +5180,7 @@ export class Kinematics {
       const movingIn = (m: number[], skip: number[]) => {
         const rates = this.mech.joints.map((J, j) => (J.kind === 'ball' || driven.has(j) ? 0 : rate(m, j)));
         const fastest = Math.max(...rates);
-        return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) ? [j] : []));
+        return rates.flatMap((r, j) => (r > 1e-3 * fastest && !skip.includes(j) && !runs.has(j) ? [j] : []));
       };
       // The joints held at the last step of the same drive first, where they still let it go and
       // nothing new starts to move; else those and the joints the motion now moves, from the
@@ -5043,7 +5193,7 @@ export class Kinematics {
       // lifts it) moves again. Asked that nothing at all move but what is held, no step of a cylinder
       // that moves anything was taken so, and every step searched afresh: 122 solves of up to 117 holds a
       // step on the 8110 Unimog's crane, 1.3 s for each LDU of its stroke.
-      const last = this.driveStill?.key === key ? this.driveStill : null;
+      const last = this.driveStill.get(key) ?? null;
       const kept = last?.joints ?? [];
       if (last) {
         const found = kept.length ? solve(kept) : motion;
@@ -5067,15 +5217,18 @@ export class Kinematics {
       const { chosen, mix } = this.holdable(drives.map((d) => row(d.joint).map((x) => d.way * x)), tried, row);
       const best = chosen.length ? combine(space, mix) : motion;
       // What moves all the same is the next step's `movers`.
-      this.driveStill = { key, joints: chosen, movers: new Set(movingIn(best, chosen)) };
+      if (this.driveStill.size >= 8 && !last) this.driveStill.clear();
+      this.driveStill.set(key, { joints: chosen, movers: new Set(movingIn(best, chosen)) });
       return best;
     }
     return null;
   }
 
-  // The joints a drive holds still (see slideDriveMotion), for the drives and air-held slides of
-  // `key`.
-  private driveStill: { key: string; joints: number[]; movers: Set<number> } | null = null;
+  // The joints a drive holds still (see slideDriveMotion), by its slides, their ways and the slides the air
+  // holds: kept from stroke to stroke, as the drives' working sets are (see driveSets). Kept for the last one
+  // only, a valve's lever put over to and fro had each stroke of the 8110 Unimog's crane search the whole
+  // truck twice again, 5 to 6 s, though it had gone that way two strokes before.
+  private driveStill = new Map<string, { joints: number[]; movers: Set<number> }>();
 
   // Which of the joints `tried`, taken in turn, can be held still while the drive goes on, each beside
   // those before it: `drives` the driven slides' rows (each to go at rate 1), `row` a joint's rate in each
@@ -5215,7 +5368,7 @@ export class Kinematics {
         // other way, or hardly at all, is off its way: a dead point, or a motion the loops refuse.
         const share = (i: number, k: number) => (drives[i].way * (this.slideOffset(drives[i].joint) - from[k])) / amount;
         const onWay = active.every((i, k) => share(i, k) >= 0.5 && share(i, k) <= 1.5);
-        const back = !set ? null : !onWay ? 'way' : gap > set.gap ? 'gap' : null;
+        const back = !set ? null : !onWay ? 'way' : gap > DRIVE_GAP_SHARE * set.gap ? 'gap' : null;
         if (back) {
           this.wsStats.airBack[back] = (this.wsStats.airBack[back] ?? 0) + 1;
           this.restore(before);
@@ -5390,7 +5543,14 @@ export class Kinematics {
 
   // A string's layout where it is now, for drawing it (see stringLayout).
   stringPoints(string: number): Vector3[] {
-    return this.stringNow(this.mech.strings[string]).layout.points;
+    const s = this.mech.strings[string];
+    const { circles, layout } = this.stringNow(s);
+    const through = circles.findIndex((c) => !c.inside);
+    if (through <= 0) return layout.points;
+    // The stretch from the drum to the hole the layout begins at, in the drum's own plane.
+    const axis = s.path.points[s.drum!.point].axis.clone().transformDirection(this.poses[s.drum!.mount]);
+    const before = circles.slice(0, through + 1).map((c) => ({ ...c, inside: false, near: undefined }));
+    return [...stringLayout(before, axis).points, ...layout.points];
   }
 
   // How far a loop (a chain or track, an index into Mechanism.loops) has moved round since the
@@ -5427,12 +5587,20 @@ export class Kinematics {
   // closingLoops). Held in every closing, the 42093's front wheel had every step refused, its loops
   // 0.0022 LDU apart with no column left to close them; let go in every closing, held joints crept by
   // the second order each step and the wheel came back with parts 1.5 LDU out.
+  // And where an exact step leaves them open past DEAD_POINT_GAP, though within their play, if they close
+  // with the holds let go. The rule holds what doesn't move as the drag starts, and as built the 42063 BMW's
+  // two pistons stand at dead centre: held for the drag, they stayed behind the crank as its rear wheel turned,
+  // their rods up to 1.1 LDU open, no exact motion went on from there, and with its fork turned the
+  // motorbike leaned 1 radian for each of the wheel on that play, 8 degrees in five steps, and stood up in the next.
   private closeLoops(keep: number): number {
     this.seatShafts();
     const held = this.drag.heldJoints.size > 0 && !this.closingLoops;
     const before = held ? this.snapshot() : null;
     const last = this.closeLoopsHeld(keep);
-    if (!before || !(this.options.loopPlay ? !this.withinPlay() : last > DEAD_POINT_GAP)) return last;
+    if (!before) return last;
+    const far = this.options.loopPlay ? !this.withinPlay() : last > DEAD_POINT_GAP;
+    if (!far && (this.played || last <= DEAD_POINT_GAP)) return last;
+    const heldOpen = far ? null : this.snapshot();
     this.restore(before);
     const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
     const was = rel();
@@ -5442,6 +5610,10 @@ export class Kinematics {
       closed = this.closeLoopsHeld(keep);
     } finally {
       this.closingLoops = false;
+    }
+    if (heldOpen && closed > DEAD_POINT_GAP) {
+      this.restore(heldOpen);
+      return last;
     }
     // The held joints that closing had to move block the loops, as decision 319's holds that block the
     // motion do: they give way for the rest of the drag, so that the steps' motions take them in, and
@@ -5469,7 +5641,10 @@ export class Kinematics {
   // left it. Where it stirred none but turned some, closing again may still leave them nearer: the 42060
   // Roadwork Crew's first control went 0.23 radian each way with it and 0.14 without. Where it stirred none
   // and closing again was put back QUIET_IDLE times running in this drag, it is tried only each QUIET_AGAIN'th
-  // time: turning the 42100 Excavator's bucket motor on play it is nearly always put back, and took a quarter
+  // time, unless closing as usual turned a joint further (QUIET_FURTHER) than wherever it was put back: that
+  // is where it helps. In the 42113 Osprey's tilt it was put back wherever that had turned a joint by 0.6
+  // radian or less and taken where by 0.93 to 0.98; those left out, the flaps came back 0.73 degrees out, not 0.39.
+  // Turning the 42100 Excavator's bucket motor on play it is nearly always put back, and took a quarter
   // of each step's time.
   private closeQuietly(keep: number, moved: KinematicsState, gap: number): number {
     const calm = !this.stirred(moved);
@@ -5478,7 +5653,7 @@ export class Kinematics {
     const strayed = () => this.jointAngles.reduce((most, a, k) => Math.max(most, Math.abs(a - moved.jointAngles[k])), 0);
     const most = strayed();
     if (calm && most < 1e-9) return gap;
-    if (calm && this.drag.quietIdle >= QUIET_IDLE && ++this.drag.quietIdle % QUIET_AGAIN !== 0) return gap;
+    if (calm && this.drag.quietIdle >= QUIET_IDLE && most <= QUIET_FURTHER * this.drag.quietBack && ++this.drag.quietIdle % QUIET_AGAIN !== 0) return gap;
     this.restore(moved);
     this.closingQuietly = true;
     try {
@@ -5487,6 +5662,7 @@ export class Kinematics {
       const taken = quiet <= gap * QUIET_GAP && strayed() <= most + 1e-6 && this.withinPlay();
       if (calm) this.drag.quietIdle = taken ? 0 : this.drag.quietIdle + (this.drag.quietIdle < QUIET_IDLE ? 1 : 0);
       if (taken) return quiet;
+      if (calm) this.drag.quietBack = Math.max(this.drag.quietBack, most);
     } finally {
       this.closingQuietly = false;
     }
@@ -5775,6 +5951,12 @@ export class Kinematics {
           const touched = coordinates.filter((_, r) => moved.some((v) => Math.abs(v[r]) > 1e-9 * most));
           if (touched.length) corrections.unshift({ cost: (z: number[]) => still(touched, z) });
         }
+        // Or before even that, the model rolled and slid on its tyres no further than closing the loops needs,
+        // where a step closed the usual way was refused (see turnJointNearOrigin).
+        if (this.closingRollsLeast && slip.travel.length) {
+          const rolled = [...slid, ...inBasis(slip.travel, basis)];
+          corrections.unshift({ cost: (z: number[]) => rolled.map((row) => dot(row, z)) });
+        }
         const rate = (z: number[]) => rateOf(z, keep);
         correction = !motions.length ? () => null : (preparedTurning(motions, rate, corrections) ?? ((offset) => leastTurning(motions, rate, corrections, offset, 0)));
       }
@@ -5944,7 +6126,7 @@ export class Kinematics {
   // worked out afresh. The arrays are shared: not to be changed by the caller.
   freeMotionsKept(): number[][] {
     const d = this.drag;
-    const key = [[...this.frozen].join(), this.fixedBody, this.scrub, [...d.held].join(), [...d.heldToFrame].join(), [...d.heldJoints].join(), d.springs, this.wsActive].join('|');
+    const key = [[...this.frozen].join(), this.fixedBody, this.scrub, [...d.held].join(), [...d.heldToFrame].join(), [...d.heldJoints].join(), [...d.wormJoints].join(), d.springs, this.wsActive].join('|');
     const state = this.snapshot();
     const k = this.freeKept;
     if (k && k.drag === d && k.key === key && Kinematics.sameState(k.state, state)) {
@@ -6050,6 +6232,8 @@ export class Kinematics {
     // it as freely as roll (the 42021 Snowmobile, on one track wheel, sank 23.6 LDU as it rolled).
     const grounded = lift.length > 0;
     if (grounded) this.slipRows = [...sideways, ...lift];
+    this.travelRows = travel;
+    this.falseRolls = false;
     // Parked: the frame kept where it is, or where the model stands on a ground body (see
     // groundBody), that body, since a motion that leaves it where it is moves no tyre: a slew is
     // parked, and the 8837's superstructure slews (judged as rolling, it found no way to go).
@@ -6134,7 +6318,7 @@ export class Kinematics {
       this.nullDrag = d;
       this.nullKept = [];
     }
-    return [list(this.frozen), this.fixedBody, list(this.stillFrames), list(this.stepHeld), this.springsHeld, d.springs, list(d.outOfReach), d.together.join(','), list(d.heldJoints), list(this.airHeld.keys()), list(this.endHeld), list(this.pushHeld), this.contactTreads.join(','), this.bodyCount].join('|');
+    return [list(this.frozen), this.fixedBody, list(this.stillFrames), list(this.stepHeld), this.springsHeld, d.springs, list(d.outOfReach), d.together.join(','), list(d.heldJoints), list(d.wormJoints), list(this.airHeld.keys()), list(this.endHeld), list(this.pushHeld), this.contactTreads.join(','), this.bodyCount].join('|');
   }
   private nullDrag: Drag | null = null;
 
@@ -6297,7 +6481,16 @@ export class Kinematics {
     const left = orthonormalize(unparked.map((m) => without(m, rolling)), 1e-6);
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
-    const sprung = grounded.length ? leastScrub(grounded, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : [];
+    const judge = (list: number[][]) => (list.length ? leastScrub(list, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : []);
+    let sprung = judge(grounded);
+    // Asked for the model's suspension alone (see rocksInstead), where some mix of them is the model rolling
+    // rather than moving on its suspension (see notRolling), only the motions that aren't rolling are judged,
+    // if any of those passes.
+    this.falseRolls = notRolling(sprung, travel, rise).length < sprung.length;
+    if (this.rockingOnly && this.falseRolls) {
+      const moves = judge(notRolling(grounded, travel, rise));
+      if (moves.length) sprung = moves;
+    }
     // The motions a spring's slide makes that leave the car and every tyre where they are (a door on
     // a shock absorber used as a gas spring) are kept whole. Judged with the rest they lost a sliver
     // of what they share with the steering and the rolling, so the door alone was no longer quite
@@ -6633,20 +6826,23 @@ export class Kinematics {
   // The springs' targets for a settling step of `dt` seconds (decision 755, stage 1): each slide with
   // a spring (see Joint.spring) that stands off its rest by more than SPRING_REST asks to close
   // 1 - e^(-dt/tau) of that offset in the step, counted by its class's weight (see SPRING_CLASSES).
-  // Empty where every spring is at rest.
+  // Empty where every spring is at rest. While one isn't, those almost at rest are asked too, from a tenth of
+  // SPRING_REST: not asked, they were pushed out as the others came home, in turns and without end (the 8110
+  // Unimog's four, its axle arm p1096 let go, 0.012 to 0.02 LDU out after 300 steps, a second each).
   springTargets(dt: number): Target[] {
     const out: Target[] = [];
+    const least = this.springsOut() > SPRING_REST ? SPRING_REST / 10 : SPRING_REST;
     this.mech.joints.forEach((j, i) => {
       if (!j.spring || j.kind !== 'slide') return;
       const off = this.slideOffset(i) - j.spring.rest;
-      if (Math.abs(off) <= SPRING_REST) return;
+      if (Math.abs(off) <= least) return;
       const { weight, tau } = SPRING_CLASSES[j.spring.cls];
       out.push({ row: this.slideRow(j), rate: -(1 - Math.exp(-dt / tau)) * off, weight, key: `j${i}` });
     });
     // And each rubber band stretched past its rest (see Band): tension only.
     (this.mech.bands ?? []).forEach((band, i) => {
       const off = this.bandLength(band) - band.rest;
-      if (off <= SPRING_REST) return;
+      if (off <= least) return;
       const { weight, tau } = SPRING_CLASSES[band.cls];
       out.push({ row: this.bandRow(band), rate: -(1 - Math.exp(-dt / tau)) * off, weight, key: `band${i}` });
     });
@@ -6703,6 +6899,7 @@ export class Kinematics {
     for (const b of steering) this.drag.held.add(b);
     const { trail } = this;
     const fromTrail = trail && (this.atTrailEnd(this.snapshot()) || this.settledFromTrail());
+    const [stood, out] = fromTrail ? [this.stepState(), this.springsOut()] : [null, 0];
     let went: boolean;
     try {
       went = this.targetStep(targets, allowed);
@@ -6744,8 +6941,21 @@ export class Kinematics {
     }
     if (!went && steering.length) went = this.targetStep(targets, allowed);
     if (!went) return this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+    // Nor their own way where it takes them further out and the kept poses lead home: the 42124 Off-Road Buggy's,
+    // its arm p983 dragged back 0.02 radian, went from 0.69 LDU out to 0.91, and came home by turns of its front
+    // and its rear, its front link 0.11 radian off.
+    if (stood && this.springsOut() > out + SPRING_REST) {
+      const own = this.stepState();
+      this.restoreStepState(stood);
+      const back = this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed);
+      if (back > 0) return back;
+      this.restoreStepState(own);
+    }
     if (fromTrail && this.trail === trail) this.trail.settled = this.snapshot();
-    return moved();
+    // Balanced short of rest (the 8110 Unimog's four springs, crosswise, 0.008 to 0.019 LDU out): the kept
+    // poses lead home, or else this is where they rest.
+    const far = moved();
+    return far < SETTLE_STILL ? this.springsBackOnTrail(Math.min(dt, SETTLE_DT), allowed) : far;
   }
 
   // How far the springs stand from rest, the most of any one, in LDU.
@@ -6804,12 +7014,22 @@ export class Kinematics {
         // Part of the way between the two.
         const before = poses.at(-1)!;
         const part = (aim - next) / (now - next);
+        const firm = Math.max(DEAD_POINT_GAP, ...[last, before].map(({ state }) => (this.restore(state), this.firmOpening())));
         this.restore(between(before.state, last.state, part));
         now = this.springsOut();
         // Not where that opens the loops: what turned far between the two, by a gear or a crank, doesn't go straight
         // from one to the other. The 42124 Off-Road Buggy's loops stood up to 9 LDU open on the way home of its p983,
-        // and 0.49 for good, as the springs were at rest there. The pose itself then.
-        if (this.loopOpening().most > BLEND_GAP) {
+        // and 0.49 for good, as the springs were at rest there. Nor where it leaves a gear, a coupling
+        // or a string further off than a step may, and than the two poses have it, which the loops' joints don't
+        // show: the 42096 Porsche 911 RSR's couplings stood 0.049 LDU off on the way home of its p59. The pose itself then.
+        const apart = () => this.loopOpening().most > BLEND_GAP || this.firmOpening() > firm;
+        // Closed first, where the loops stand as they may: straight to the pose, 36 of 521 arms came home in 1 to 8
+        // steps, not the 20 to 37 their springs take.
+        if (this.loopOpening().most <= BLEND_GAP && apart()) {
+          this.closeLoops(-1);
+          now = this.springsOut();
+        }
+        if (apart() || now >= out) {
           now = next;
           break;
         }
@@ -7189,7 +7409,7 @@ export class Kinematics {
     const way = Math.sign(turned);
     const on = this.trail && this.trail.joint === joint && this.trail.way === way && this.atTrailEnd(from);
     if (!on) this.trail = { joint, way, frozen: [...this.frozen].join(), onPlay: false, poses: [{ at: 0, state: from, played: 0 }] };
-    if (played > 0) this.trail!.onPlay = true;
+    if (played > 0 || this.drag.pastLock) this.trail!.onPlay = true;
     this.trail!.poses.push({ at: this.trail!.poses.at(-1)!.at + turned, state: this.snapshot(), played });
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
@@ -7226,15 +7446,17 @@ export class Kinematics {
     let part = Math.abs(last.at - before.at) < 1e-12 ? 0 : (to - before.at) / (last.at - before.at);
     if (part === 0 || part === 1) this.restore(part ? last.state : before.state);
     else {
-      const open = Math.max(...[last, before].map(({ state }) => (this.restore(state), this.loopOpening().most)));
+      const ends = [last, before].map(({ state }) => (this.restore(state), [this.loopOpening().most, this.firmOpening()]));
+      const [open, firm] = [0, 1].map((i) => Math.max(...ends.map((end) => end[i])));
+      const apart = () => this.loopOpening().most > open + BLEND_GAP || this.firmOpening() > Math.max(firm, DEAD_POINT_GAP);
       this.restore(between(before.state, last.state, part));
       // Part of the way between two poses the loops may stand open (see springsBackOnTrail): closed again as after
       // any step, with the control where it was asked. The 8865 Test Car's arm p37, turned back, had them 1.8 LDU
       // open. Where they don't close, or closed stand where they may not (the 42037 Formula Off-Roader's p0, a hair
       // past a slide's end), the pose before, a step's length further back at most.
-      if (this.loopOpening().most > open + BLEND_GAP) {
+      if (apart()) {
         this.closeLoops(joint);
-        if (this.loopOpening().most > open + BLEND_GAP || (allowed && !allowed())) {
+        if (apart() || (allowed && !allowed())) {
           this.restore(before.state);
           [part, to] = [0, before.at];
         }
@@ -7763,7 +7985,7 @@ export class Kinematics {
   private keptSetKey(joint: number): string {
     const d = this.drag;
     const list = (s: Iterable<number>) => [...s].sort((a, b) => a - b).join(',');
-    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, this.scrub, JSON.stringify(this.options)].join('|');
+    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), list(d.wormJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, this.scrub, JSON.stringify(this.options)].join('|');
   }
 
   // A confirmed set just made: kept for the next drag of its joint.
@@ -7879,7 +8101,7 @@ export class Kinematics {
       endReached: this.endReached,
       moving: this.moving,
       scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as const,
-      drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
+      drag: { held: new Set(d.held), heldToFrame: new Set(d.heldToFrame), wormJoints: new Set(d.wormJoints), grip: d.grip, suspension: d.suspension, steering: d.steering, outOfReach: d.outOfReach, springs: d.springs, plainOnly: d.plainOnly, drivenLast: d.drivenLast, turning: d.turning },
       piece: this.piece ? { most: this.piece.most, turnHeld: new Set(this.piece.turnHeld) } : null,
     };
   }
@@ -7891,13 +8113,13 @@ export class Kinematics {
     // in on a contact within its first step.
     this.moving = s.moving;
     [this.scrubNeeded, this.leastScrub, this.slipRows] = s.scrub;
-    Object.assign(this.drag, { ...s.drag, held: new Set(s.drag.held), heldToFrame: new Set(s.drag.heldToFrame) });
+    Object.assign(this.drag, { ...s.drag, held: new Set(s.drag.held), heldToFrame: new Set(s.drag.heldToFrame), wormJoints: new Set(s.drag.wormJoints) });
     if (this.piece && s.piece) this.piece = { most: s.piece.most, turnHeld: new Set(s.piece.turnHeld) };
   }
 
-  private sameHolds(d: { held: Set<number>; heldToFrame: Set<number> }): boolean {
+  private sameHolds(d: { held: Set<number>; heldToFrame: Set<number>; wormJoints: Set<number> }): boolean {
     const same = (a: Set<number>, b: Set<number>) => a.size === b.size && [...a].every((x) => b.has(x));
-    return same(d.held, this.drag.held) && same(d.heldToFrame, this.drag.heldToFrame);
+    return same(d.held, this.drag.held) && same(d.heldToFrame, this.drag.heldToFrame) && same(d.wormJoints, this.drag.wormJoints);
   }
 
   // Each body's columns from its root down: a root's six and the column of every joint on the way.
@@ -8387,6 +8609,12 @@ export class Kinematics {
       const onPlay = this.options.loopPlay && (this.played || last?.played === true);
       const compared = last && !onPlay && last.joint === joint && last.way === Math.sign(angle) && last.ratio * Math.abs(step) <= DEAD_POINT_SAMPLE && this.jointAngles.every((a, k) => a === last.angles[k]);
       const deadBy = (m: number[]) => (wild(m) ? 'wild' : compared && ratioOf(m) > DEAD_POINT_RATE * last.ratio ? 'rate' : null);
+      // On play only since this step, the last having been exact: doubled links may have just come to tie it (see
+      // LOCKED_CUTS), and the exact motion be there with a coarser cut, going on as the last step went.
+      // Not where it was exact only as built, lost a step on: the 42115 Sián's pushrods, so turned, stood 10 LDU out
+      // after a turn there and back, and on play 0.
+      if (this.played && last && !last.played && last.exact >= EXACT_BEFORE && last.joint === joint && last.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === last.angles[k]))
+        motion = this.motionPastLock(joint, (m) => !wild(m) && [...loops].every((k) => Math.abs(this.jointRate(m, k) - last.rates[k]) <= DEAD_POINT * last.ratio)) ?? motion;
       const why = deadBy(motion);
       // An exact motion that jumped once in this drag is there still a step on: play again, if it goes on.
       const jump = this.drag.jump;
@@ -8411,27 +8639,56 @@ export class Kinematics {
       // How far each joint should turn in the step, and how far it has. Not a resting body's.
       const predicted = this.mech.joints.map((j, k) => (j.kind === 'revolute' && !resting.has(j.bodyA) && !resting.has(j.bodyB) ? this.jointRate(motion, k) * step : 0));
       const largest = Math.max(...predicted.map(Math.abs));
-      const gap = this.advance(motion, step, joint);
-      if (this.options.loopPlay && played) this.closeFirmRows(joint);
-      const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
-      // With loopPlay, a step taken on play is judged by the budgets, and other joints may stray:
-      // its motion keeps the loops only to first order by design, so closing them always turns
-      // some joints off where it had them going, and a linkage that flips opens its loops far past
-      // any budget. But the dragged joint itself must turn at least half the step the way it's
-      // turned: closing the loops may undo its turn, and then nothing turned (the 8272
-      // Snowmobile's ski, whose joint turned 1e-14 radians a step while the loops closed exactly
-      // and six other joints moved). Turned further than asked, it went, as near a dead point (a
-      // parallelogram with a link too long, coming back from as far as its play took it).
-      // So too a step from where the last step on play left the loops open: closing them turns
-      // joints off where it had them going too (the 956 Auto Chassis's steering, taken a step
-      // past its dead point on play, couldn't come back).
-      const ownTurnLost = checked(this.mech.joints[joint]) && (this.jointAngles[joint] - before.jointAngles[joint]) * Math.sign(step) < Math.abs(step) / 2;
-      // The last step counts only where it ended where this one starts: a drag before this one,
-      // ended on play, says nothing of the loops here.
-      const fromPlay = this.options.loopPlay && (played || (last?.played === true && last.angles.every((x, k) => x === before.jointAngles[k])));
-      // But not a joint left more than PLAY_STRAY off its way: a linkage flipped, not play.
-      const flipped = strayed.some((k) => Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > PLAY_STRAY);
-      if ((this.options.loopPlay ? !this.withinPlay() : gap > (played ? PLAY : DEAD_POINT_GAP)) || (strayed.length && !(fromPlay && !ownTurnLost && !flipped))) {
+      const taken = motion;
+      const take = () => {
+        const gap = this.advance(taken, step, joint);
+        // So too after an exact motion whose loops, within their play, leave those rows further off than they may
+        // be: the 8258 Crane Truck's upper boom hangs on two beams whose pins lie half an LDU apart, and what the
+        // two couldn't close, 0.008 LDU, was shared out into the hook's string, until it stopped the boom at a fifth
+        // of the way.
+        if (this.options.loopPlay && (played || this.firmOpening() > DEAD_POINT_GAP)) this.closeFirmRows(joint);
+        const strayed = this.mech.joints.flatMap((j, k) => (checked(j) && Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > DEAD_POINT * largest ? [k] : []));
+        // With loopPlay, a step taken on play is judged by the budgets, and other joints may stray:
+        // its motion keeps the loops only to first order by design, so closing them always turns
+        // some joints off where it had them going, and a linkage that flips opens its loops far past
+        // any budget. But the dragged joint itself must turn at least half the step the way it's
+        // turned: closing the loops may undo its turn, and then nothing turned (the 8272
+        // Snowmobile's ski, whose joint turned 1e-14 radians a step while the loops closed exactly
+        // and six other joints moved). Turned further than asked, it went, as near a dead point (a
+        // parallelogram with a link too long, coming back from as far as its play took it).
+        // So too a step from where the last step on play left the loops open: closing them turns
+        // joints off where it had them going too (the 956 Auto Chassis's steering, taken a step
+        // past its dead point on play, couldn't come back).
+        const ownTurnLost = checked(this.mech.joints[joint]) && (this.jointAngles[joint] - before.jointAngles[joint]) * Math.sign(step) < Math.abs(step) / 2;
+        // The last step counts only where it ended where this one starts: a drag before this one,
+        // ended on play, says nothing of the loops here.
+        const fromPlay = this.options.loopPlay && (played || (last?.played === true && last.angles.every((x, k) => x === before.jointAngles[k])));
+        // But not a joint left more than PLAY_STRAY off its way: a linkage flipped, not play.
+        const flipped = strayed.some((k) => Math.abs(this.jointAngles[k] - before.jointAngles[k] - predicted[k]) > PLAY_STRAY);
+        const refused = (this.options.loopPlay ? !this.withinPlay() : gap > (played ? PLAY : DEAD_POINT_GAP)) || (strayed.length > 0 && !(fromPlay && !ownTurnLost && !flipped));
+        return { gap, strayed, ownTurnLost, refused };
+      };
+      let took = take();
+      // Closing the loops may roll the model for a hair, to keep two springs a hair stiller: the 42115
+      // Lamborghini Sián by 1 LDU to mend a gap of 3e-4 LDU as its rear arm p860 turned by 0.0075 radian, and its
+      // drive shafts, 0.036 radian off their way, had the step refused. So a step refused is closed again with
+      // the model rolled and slid as little as it can be, unless it turns a wheel on the ground. Not closed so
+      // at once: it turned the 42069 Extreme Adventure's sprockets as its knob steered them where it stands,
+      // and stopped the 8880 Super Car's arm p113 at 0.14 of 0.2 radian.
+      const onWheel = this.contactTreads.some((i) => [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB].includes(this.mech.treads[i].body));
+      if (took.refused && !played && !onWheel && this.contactTreads.length && Math.abs(step) <= MAX_TURN_STEP + 1e-12) {
+        this.restore(before);
+        this.closingRollsLeast = true;
+        try {
+          const again = take();
+          if (TRACE) trace({ event: 'closed again', joint, turned, refused: again.refused });
+          if (!again.refused) took = again;
+        } finally {
+          this.closingRollsLeast = false;
+        }
+      }
+      const { gap, strayed, ownTurnLost } = took;
+      if (took.refused) {
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
         // A bigger step than usual (a motor's) may just be too big to follow: taken in the usual
@@ -8574,7 +8831,8 @@ export class Kinematics {
       turned += step;
       this.endSlack = END_CLOSE;
       const lastStep = this.lastStep;
-      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played };
+      const ran = lastStep && !lastStep.played && lastStep.joint === joint && lastStep.way === Math.sign(angle) && before.jointAngles.every((a, k) => a === lastStep.angles[k]) ? lastStep.exact + 1 : 1;
+      this.lastStep = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), ratio, played, exact: played ? 0 : ran, rates: this.mech.joints.map((_, k) => this.jointRate(motion!, k)) };
       // A step after which the joint has no motion, or another joint would turn wild, has gone
       // into a jam that no step can leave, back the way it came or on: those stops are the same
       // both ways. It is undone, and the drag stops before it, as a hand on the real model never
@@ -8667,6 +8925,30 @@ export class Kinematics {
       this.lastSearch = search;
     }
   }
+  // An exact motion that turns the joint with a coarser cut for the free motions (LOCKED_CUTS), or null; one
+  // found, the cut stays for the rest of the drag. For a step that would go on play where the last was exact:
+  // the 8258 Crane Truck's upper boom hangs on two L-beams side by side, read half an LDU apart, and past a
+  // fifth of its way up they tied it. On play the boom went down as the motor drove it up, and two shafts in
+  // the truck came 1 LDU apart.
+  private motionPastLock(joint: number, goesOn: (motion: number[]) => boolean): number[] | null {
+    if (this.drag.turning?.joint !== joint || this.drag.choosingHolds) return null;
+    const flags = [this.played, this.stepByTiers, this.gripped, this.lastSearch] as const;
+    const was = this.drag.cut;
+    for (const cut of LOCKED_CUTS) {
+      if (cut <= (was ?? RANK_TOLERANCE)) continue;
+      this.drag.cut = cut;
+      this.lastSearch = null;
+      this.gripped = false;
+      const motion = this.jointMotion(joint, false);
+      if (motion && goesOn(motion)) {
+        this.drag.pastLock = true;
+        return motion;
+      }
+    }
+    this.drag.cut = was;
+    [this.played, this.stepByTiers, this.gripped, this.lastSearch] = flags;
+    return null;
+  }
   // Where the exact motion found to turn a joint jumps to other joints (a jump in the rates, see deadBy in
   // turnJointNearOrigin), one on play that goes on as the last step went, or null. The 42122 Jeep Wrangler's
   // steering linkage fits exactly only as built: a step of 0.02 radian or less left its own motion just
@@ -8696,6 +8978,10 @@ export class Kinematics {
   }
   private playFirst = false; // a motion on play is looked for though there is an exact one (see playPastJump)
   private openLoopCut = false;
+  private closingRollsLeast = false; // closing the loops rolls the model as little as it can, first of all (see turnJointNearOrigin)
+  private rockingOnly = false; // the suspension's motions are asked for without those that are the model rolling (see rocksInstead)
+  private falseRolls = false; // whether the suspension's motions freeMotionsApart last found hold such a one
+  private travelRows: number[][] = []; // the tyres' travel, in the tree basis, as freeMotionsApart last found it
   private spinHeld = -1; // the joint a part that spun wildly turns on, held still as a motion is chosen again (see calmMotion)
 
   // Whether the last turn of `joint` stopped at a dead point (see turnJoint), and nothing has
@@ -9148,7 +9434,7 @@ export class Kinematics {
   turnExactly(joints: number[]): boolean[] {
     const inFull = () => joints.map((j) => this.jointMotion(j, false) !== null);
     const d = this.drag;
-    if (!joints.length || d.turning || d.held.size || d.heldToFrame.size || d.heldJoints.size || d.choosingHolds || this.contactTreads.length || this.turnWay !== 0 || this.spinHeld >= 0) return inFull();
+    if (!joints.length || d.turning || d.held.size || d.heldToFrame.size || d.heldJoints.size || d.wormJoints.size || d.choosingHolds || this.contactTreads.length || this.turnWay !== 0 || this.spinHeld >= 0) return inFull();
     try {
       return this.nearOrigin(() => {
         const basis = this.treeBasis();
@@ -9552,7 +9838,7 @@ export class Kinematics {
     return {
       angles: Float64Array.from([...this.jointAngles, ...this.treadTravel, ...this.treadScrub]),
       poses,
-      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, this.rankCut ?? d.cut, JSON.stringify(this.options)].join('|'),
+      rest: [joint, this.scrub, list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), list(d.wormJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, list(this.frozen), list(this.endHeld), list(this.turnHeld), list(this.pushHeld), list(this.airHeld.keys()), this.contactTreads.join(','), this.springsHeld, this.wsActive, this.openLoopCut, this.spinHeld, this.rankCut ?? d.cut, JSON.stringify(this.options)].join('|'),
       drag: d,
       ws: this.ws,
       searched: this.wsActive && this.ws ? this.ws.search : null,
@@ -9595,6 +9881,46 @@ export class Kinematics {
       }
     }
     return out;
+  }
+
+  // The least motion for a drag, `choices.any`, or where that rolls the model much further than it moves it on
+  // its springs, one found without the motions that are the model rolling with a hair of rocking on its
+  // suspension (see notRolling), if that rolls it less than half as far. The least motion looks at the springs
+  // before it looks at the roll, so to slide the springs a hair less it took any amount of such a roll. The
+  // 42115 Lamborghini Sián's rear arm p860, turned back 0.01 radian on the ground, was then to go on by rolling the car 1.2 million LDU for
+  // each radian, two of its springs sliding less, and it stopped as at a dead point, at once or after 0.3 radian
+  // by the size of its steps. Not left out of every search: the 8110 Unimog's axle arm p1094 turns with one of
+  // them, rolling the truck 280 LDU for each radian as its springs slide 1,000, and without it hardly turned.
+  // Nor where the drag turns a wheel on the ground, or something that rolls the model as far without its suspension.
+  private rocksInstead(joint: number, basis: number[][], turning: (z: number[]) => Float64Array, choices: { plain: { motion: number[] | null; parked: number[] | null }; any: { motion: number[] | null; parked: number[] | null } }, choose: (motions: number[][]) => { motion: number[] | null; parked: number[] | null }): { motion: number[] | null; parked: number[] | null } {
+    const { any, plain } = choices;
+    const z = this.chosen(any);
+    const { bodyA, bodyB } = this.mech.joints[joint];
+    if (!this.falseRolls || this.contactTreads.some((i) => [bodyA, bodyB].includes(this.mech.treads[i].body))) return any;
+    const length = (rows: number[][], m: number[]) => Math.hypot(...rows.map((row) => row.reduce((sum, x, i) => sum + x * m[i], 0)));
+    const travel = this.travelRows;
+    // With none found, the roll the motion would need was too far for one.
+    const rolls = z ? length(travel, z) : Infinity;
+    if (z && rolls <= ROLLS_FAR * length(inBasis(this.springRows(true), basis), z)) return any;
+    const without = this.chosen(plain);
+    if (without && (!z || length(travel, without) <= rolls)) return any;
+    const found = [this.scrubNeeded, this.leastScrub, this.slipRows, this.falseRolls] as const;
+    this.rockingOnly = true;
+    try {
+      const [usual, suspension] = this.freeMotionsApart();
+      const rocking = suspension.length ? choose(orthonormalize([...usual, ...suspension])) : any;
+      const y = this.chosen(rocking);
+      if (TRACE) trace({ event: 'rocks instead', joint, rolls, instead: y && length(travel, y) });
+      if (!y || !(length(travel, y) < rolls / 2)) return any;
+      // Nor one that spins a body wildly, a joint or not: the 8466 Off-Roader's steering rack p696 on its
+      // rods' ball ends, 200 times as fast as its arm p1146, opened the loops 119 LDU in one step.
+      const w = turning(y);
+      for (let b = 1; b < this.bodyCount; b++) if (Math.hypot(w[3 * b] - w[0], w[3 * b + 1] - w[1], w[3 * b + 2] - w[2]) > WILD_RATE) return any;
+      return rocking;
+    } finally {
+      this.rockingOnly = false;
+      [this.scrubNeeded, this.leastScrub, this.slipRows, this.falseRolls] = found;
+    }
   }
 
   private jointMotionNearOrigin(joint: number, play: boolean): number[] | null {
@@ -9663,6 +9989,7 @@ export class Kinematics {
       this.gripped = false;
       const plainChoices = this.motionChoices(joint, usual, rate, size, tiers);
       choices = { plain: plainChoices, any: suspension.length ? this.motionChoices(joint, orthonormalize([...usual, ...suspension]), rate, size, tiers) : plainChoices };
+      if (tiers && suspension.length && !heldHere && this.spinHeld < 0) choices.any = this.rocksInstead(joint, basis, turning, choices, (motions) => this.motionChoices(joint, motions, rate, size, tiers));
       const found = { scrub: [this.scrubNeeded, this.leastScrub, this.slipRows] as [number | null, number, number[][]], gripped: this.gripped };
       this.gripped = gripped || found.gripped;
       // Compared only where a reuse would have taken the search (see above): one that chose the
@@ -9916,13 +10243,18 @@ export class Kinematics {
     }
   }
 
-  private withinPlay(): boolean {
-    const budgets = this.loopBudgets();
+  // How far off the most of the rules that take no play stands, in LDU: gears, couplings, strings, tyres and
+  // holds. (The joints that close loops take play, see loopOpening.)
+  firmOpening(): number {
     const gaps: number[] = [];
     const play: number[] = [];
     this.buildEquations(gaps, null, true, null, play);
-    if (gaps.some((g, i) => !play[i] && Math.abs(g) > DEAD_POINT_GAP)) return false;
-    for (const [j, budget] of budgets) {
+    return gaps.reduce((most, g, i) => (play[i] ? most : Math.max(most, Math.abs(g))), 0);
+  }
+
+  private withinPlay(): boolean {
+    if (this.firmOpening() > DEAD_POINT_GAP) return false;
+    for (const [j, budget] of this.loopBudgets()) {
       const joint = this.mech.joints[j];
       const pA = joint.from.clone().applyMatrix4(this.poses[joint.bodyA]);
       const apart = pointOnB(joint).clone().applyMatrix4(this.poses[joint.bodyB]).sub(pA);
@@ -10846,6 +11178,31 @@ const ASIDE_SLIVER = 1e-3;
 // What counts as no travel, scrub or lift of a tyre, squared, for a motion of size 1 (see leastScrub):
 // 3.2e-5 LDU.
 const NO_SLIP = 1e-9;
+
+// How many times as far as its springs slide a drag's motion must roll the model to be looked for again
+// without rolling (see Kinematics.rocksInstead).
+const ROLLS_FAR = 2;
+
+// How far the tyres must rise or sink, for how far they travel, for a motion to count as the model moving
+// on its suspension (see notRolling).
+const RISES = 1;
+
+// Of orthonormal motions of the model, the mixes in which its tyres rise or sink by at least RISES of how far
+// they travel (or do neither). The others are the model rolling, with a hair of rocking on its suspension in
+// some: a hair is all their scrub allows, as a tyre may scrub a share of what it travels, so with such a one
+// among the free motions any rocking could be had for enough rolling (see Kinematics.rocksInstead). The false
+// roll of the 42115 Lamborghini Sián rises 0.05 to 0.31 of its travel, its suspension's own motion 3.7 to 7.7 times its travel.
+// Told apart by rise and travel before their scrub is judged, not after: the false roll's share of rocking
+// grows as the suspension comes to scrub less, over any limit.
+function notRolling(motions: number[][], travel: number[][], rise: number[][]): number[][] {
+  const k = motions.length;
+  if (!k) return motions;
+  const [t, r] = [dotsWith(travel, motions), dotsWith(rise, motions)];
+  const form = Array.from({ length: k }, (_, i) => Array.from({ length: k }, (_, j) => r.reduce((sum, row) => sum + row[i] * row[j], 0) - RISES * RISES * t.reduce((sum, row) => sum + row[i] * row[j], 0)));
+  const { values, vectors } = symmetricEigen(form);
+  if (values.every((x) => x >= -NO_SLIP)) return motions;
+  return vectors.filter((_, e) => values[e] >= -NO_SLIP).map((y) => combine(motions, y));
+}
 
 // The mixes of `k` orthonormal motions that these rows (each its product with every motion) leave
 // still, to within NO_SLIP.
