@@ -7356,7 +7356,11 @@ export class Kinematics {
       }
       if (stopped) this.stopsGivenWay++;
     }
-    this.takeAgainLoosened(joint, asked, maxStep);
+    // Taken again so, with nothing refusing the turn, the rest of it is tried from there. A turn that ended
+    // short on play, its loops standing open, may have found no step without the holds where the drag taken
+    // again finds one: the 10194 Emerald Night coupled again, whose end truck's pivot, held all along a
+    // curve, must turn where the truck's wheels come off it.
+    if (this.takeAgainLoosened(joint, asked, maxStep) && !refused && Math.sign(angle) * (angle - turned) > 1e-12) turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
     if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
       const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
@@ -7372,11 +7376,15 @@ export class Kinematics {
   // leaves it (see lastFreeChoice), takes them the same way back. Taken from where they were let go, the
   // way there and the way back differed: the 42049 Mining Loader's rear wheel came back with a part a
   // step (0.1 rad) round, held still for the drag's first three steps and turned with the wheel after.
-  // If the drag can't be taken again as far (a collision on the way), it stays as it was.
-  private takeAgainLoosened(joint: number, allowed: (() => boolean) | undefined, maxStep: number) {
+  // If the drag can't be taken again as far (a collision on the way), it stays as it was. True if it was
+  // taken again, and stands where that took it.
+  private takeAgainLoosened(joint: number, allowed: (() => boolean) | undefined, maxStep: number): boolean {
+    let taken = false;
     for (let tries = 0; this.drag.loosened && this.drag.begun && tries < 4; tries++) {
-      if (!this.takeAgainOnce(joint, allowed, maxStep)) return;
+      if (!this.takeAgainOnce(joint, allowed, maxStep)) return false;
+      taken = true;
     }
+    return taken;
   }
 
   // The drag so far taken again from where it began, with the holds as they now are; true if it got as
