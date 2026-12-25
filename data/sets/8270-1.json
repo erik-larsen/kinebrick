@@ -180,13 +180,13 @@
     ]
   },
   "generated": {
-    "commit": "01ef69a5c",
+    "commit": "566488243",
     "freeParts": "wheels",
     "date": "2026-12-25",
     "seconds": 5,
     "counts": {
-      "works": 4,
-      "partly": 3,
+      "works": 5,
+      "partly": 2,
       "skipped": 1
     },
     "loose": [],
@@ -224,8 +224,8 @@
               1
             ],
             "p30 57779 against p0 2905": [
-              1.68e-7,
-              5.64e-13
+              3.35e-7,
+              7.62e-13
             ]
           }
         ],
@@ -256,7 +256,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -378,7 +378,7 @@
             ],
             "p30 57779 against p0 2905": [
               0,
-              1.86e-47
+              2.31e-47
             ]
           }
         ],
@@ -432,8 +432,8 @@
               1
             ],
             "p30 57779 against p0 2905": [
-              8.43e-9,
-              1.28e-14
+              1.48e-8,
+              2.33e-14
             ]
           }
         ],
@@ -461,154 +461,147 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The outrigger legs fold in the check, but by hand in the viewer the parts listed to stay move with them (p64 and p65 32523 against p61 32184; gate 758's sweep). Held until the legs fold by hand with the chassis still.",
-          "date": "2026-12-23"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.39,
-              -0.54
+        "result": "works",
+        "turned": [
+          [
+            0.39,
+            -0.54
+          ],
+          [
+            0.54,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p77 32140 against p61 32184": [
+              1,
+              3.97e-14
             ],
-            [
-              0.54,
-              -1.5
-            ]
-          ],
-          "rates": [
-            {
-              "p77 32140 against p61 32184": [
-                1,
-                3.97e-14
-              ],
-              "p76 32140 against p61 32184": [
-                0,
-                0
-              ],
-              "p64 32523 against p61 32184": [
-                0,
-                0
-              ],
-              "p65 32523 against p61 32184": [
-                0,
-                0
-              ]
-            },
-            {
-              "p77 32140 against p61 32184": [
-                0,
-                0
-              ],
-              "p76 32140 against p61 32184": [
-                1,
-                2.37e-14
-              ],
-              "p64 32523 against p61 32184": [
-                0,
-                0
-              ],
-              "p65 32523 against p61 32184": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+            "p76 32140 against p61 32184": [
+              0,
+              0
             ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+            "p64 32523 against p61 32184": [
+              0,
+              0
             ],
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+            "p65 32523 against p61 32184": [
+              0,
+              0
             ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
+          },
+          {
+            "p77 32140 against p61 32184": [
+              0,
+              0
             ],
-            [
-              "limit",
-              null
-            ]
-          ],
-          "movedBy": [
-            [
-              "p77 32140 against p61 32184"
+            "p76 32140 against p61 32184": [
+              1,
+              2.37e-14
             ],
-            [
-              "p76 32140 against p61 32184"
+            "p64 32523 against p61 32184": [
+              0,
+              0
+            ],
+            "p65 32523 against p61 32184": [
+              0,
+              0
             ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              6,
-              73,
-              0.39,
-              0.39
+              0
             ],
             [
               0,
-              -1,
-              73,
-              73,
-              0.54,
-              0.54
-            ],
-            [
-              1,
-              1,
-              75,
-              75,
-              0.54,
-              0.54
+              0
             ]
           ],
-          "seconds": 1.3
-        }
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            null
+          ]
+        ],
+        "movedBy": [
+          [
+            "p77 32140 against p61 32184"
+          ],
+          [
+            "p76 32140 against p61 32184"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            6,
+            73,
+            0.39,
+            0.39
+          ],
+          [
+            0,
+            -1,
+            73,
+            73,
+            0.54,
+            0.54
+          ],
+          [
+            1,
+            1,
+            75,
+            75,
+            0.54,
+            0.54
+          ]
+        ],
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -726,7 +719,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 1
       },
       {
         "result": "skipped",
@@ -812,13 +805,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 487,
+    "peak": 486,
     "replay": {
-      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
+      "code": "a1829bcf9b03ba2cdb0787613cdd9f8d71c4ee49ce7a355e6650fabd88091e0d",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "250d550c3c012d39bca93f652a96605ff46f25a9a88badf8370a06145fae82a1",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ea137bf1bf23521f13c0646fbfd5eddb6897f2b3b9327dad92758bcccd65a1cd"
+      "readings": "ea462ee3ffd18482fe5c3e59b58ddd30d47195e8c5b3cfb29249fbb8dc12ccd8"
     }
   }
 }
