@@ -74,17 +74,17 @@
           },
           {
             "control": "p3250 6641",
-            "by": -1
+            "by": -0.5
           },
           {
             "control": "p3241 6641",
-            "by": 1
+            "by": 0.5
           }
         ],
         "moves": [
           "p418 64178 against p1175 18939"
         ],
-        "note": "the motor p3153 drives it, once the middle knob is back and the right one up or down. It is slow: 875 turns of the motor for one of the upper works, so it will look still in the viewer. The slew is drawn as the base turning against the upper works, which the model makes the frame. The first step turns the tip of the arm beside the chute in by 0.2: the booklet builds it straight (page 287), and as built it stands 5 LDU into the way of the buckets' pins, so the first bucket to pass pushes it in on its friction pin p2251"
+        "note": "the motor p3153 drives it, once the middle knob is back and the right one up or down. It is slow: 875 turns of the motor for one of the upper works, so it will look still in the viewer. The slew is drawn as the base turning against the upper works, which the model makes the frame. The first step turns the tip of the arm beside the chute in by 0.2: the booklet builds it straight (page 287), and as built it stands 5 LDU into the way of the buckets' pins, so the first bucket to pass pushes it in on its friction pin p2251. The levers p3250 and p3241 go half a radian, where p3250 meets p3252 and p3241 meets p3242"
       },
       {
         "does": "With the middle knob pushed forward, the left knob, pushed forward or back, drives the excavator forward or back on its two crawler tracks; the wheel and belts stop. The drive goes down a shaft through the middle of the slewing turntable to an axle carrying both tracks' sprockets, so the two tracks always run together.",
@@ -218,10 +218,10 @@
     ]
   },
   "generated": {
-    "commit": "ef94b6816",
+    "commit": "4ec881b58",
     "freeParts": "wheels",
     "date": "2026-12-24",
-    "seconds": 464,
+    "seconds": 347,
     "counts": {
       "skipped": 1,
       "works": 8,
@@ -498,8 +498,8 @@
         "why": [
           "p3250 6641, worked first, went -0.5 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat"
         ],
-        "seconds": 23.7,
-        "peak": 2177
+        "seconds": 15.9,
+        "peak": 2693
       },
       {
         "result": "partly",
@@ -519,7 +519,7 @@
             {
               "p418 64178 against p1175 18939": [
                 0.00114,
-                3.09e-68
+                0
               ]
             }
           ],
@@ -547,12 +547,8 @@
               ]
             ]
           ],
-          "why": [
-            "p3250 6641, worked first, went -0.5 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat",
-            "p3241 6641, worked first, went 0.52 of 1, stopped by p3241 6641.dat against p3242 32316.dat; its catch shifted p3126 18947.dat"
-          ],
-          "seconds": 239.3,
-          "peak": 1635
+          "seconds": 173.6,
+          "peak": 2226
         }
       },
       {
@@ -615,8 +611,8 @@
           "p3250 6641, worked first, went 0.52 of 1, stopped by p3250 6641.dat against p3251 32316.dat; its catch shifted p3151 18947.dat",
           "p3259 6641, worked first, went 0.52 of 1, stopped by p3259 6641.dat against p3260 32316.dat; its catch shifted p3127 18947.dat"
         ],
-        "seconds": 45.5,
-        "peak": 1545
+        "seconds": 28.5,
+        "peak": 2487
       },
       {
         "result": "works",
@@ -670,8 +666,8 @@
             ]
           ]
         ],
-        "seconds": 15.3,
-        "peak": 1569
+        "seconds": 13.2,
+        "peak": 1625
       },
       {
         "result": "works",
@@ -737,8 +733,8 @@
             0.51
           ]
         ],
-        "seconds": 4.1,
-        "peak": 1091
+        "seconds": 4.6,
+        "peak": 1102
       },
       {
         "result": "works",
@@ -802,8 +798,8 @@
             "limit"
           ]
         ],
-        "seconds": 25.6,
-        "peak": 1445
+        "seconds": 23.2,
+        "peak": 1422
       },
       {
         "result": "works",
@@ -893,8 +889,8 @@
             0.95
           ]
         ],
-        "seconds": 7.8,
-        "peak": 1121
+        "seconds": 7,
+        "peak": 1185
       },
       {
         "result": "works",
@@ -971,8 +967,8 @@
             1.2
           ]
         ],
-        "seconds": 6.4,
-        "peak": 1085
+        "seconds": 6.3,
+        "peak": 1135
       },
       {
         "result": "works",
@@ -1090,16 +1086,16 @@
           [],
           []
         ],
-        "seconds": 43.2,
-        "peak": 1247
+        "seconds": 31.6,
+        "peak": 1366
       }
     ],
     "replay": {
-      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
+      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d3f4b60c4a29affb01e0328ceaf408a89215a64859bebc7a0206de6d02fb551e",
       "plan": "functions",
-      "readings": "b5ba79c445556e49d9208d9fd807d2d01abea12b761f9039c4d5c2ccd0a023e7"
+      "readings": "db1147b55393b4265dbe4f747ff2022287ef7dbdce39d1643d9d03aeb8c0a97b"
     }
   }
 }
