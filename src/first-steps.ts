@@ -2,7 +2,7 @@
 // sweep (scripts/drags/sweep.ts, through window.kinebrick.firstSteps) and the Mechanisms card's Play
 // (decision 699's stage 2) both use these, so that the two do them alike. Moved here from the sweep
 // unchanged. `k` is the viewer as window.kinebrick gives it (mech, kin, setup, interaction,
-// matrices, pushStep, pointDirections, placeToward, catchOf, catchShiftsNow).
+// matrices, pushStep, pointDirections, pushDirections, placeToward, catchOf, catchShiftsNow).
 // Each is written as steps (a generator, see src/pieces.ts) that pause between pieces of a turn or
 // a slide: the sweep runs them straight through and whole (`slice` Infinity, the functions below
 // without "Steps"), the card a frame apart in pieces of `slice` radians (see runInFrames in main.ts).
@@ -56,7 +56,7 @@ export function* slideFirstSteps(k: any, part: number, by: number, controls: num
   // what else can go goes first (the 42082's superstructure slewed 4 degrees, its gate's knob stayed).
   const putBack = letGoOwnSlides(k.mech, body);
   const pull = pullOf(k.kin, joint, body, grab, dir);
-  const directions = k.pointDirections(k.kin, body, start);
+  const directions = k.pushDirections(k.kin, body, start);
   if (directions > 0) k.kin.holdWhatTheDragDoesntNeed(body, () => k.pointDirections(k.kin, body, grab.clone().applyMatrix4(k.kin.poses[body])) === directions);
   let moved = 0;
   let atEnd = false;

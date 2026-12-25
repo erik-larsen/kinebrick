@@ -8,7 +8,7 @@ import { Matrix4, Vector3 } from 'three';
 import type { Kinematics, KinematicsState, Options } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
 import type { PanelRow } from './panel-rows.ts';
-import { pointDirections } from './push.ts';
+import { pointDirections, pushDirections } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { holdPawls, stepsWorked } from './steps.ts';
 
@@ -56,7 +56,7 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<num
     if (kin.turnsLikeAKnob(body)) kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
     else {
       if (kin.hingeStuck(body, [grab])) return new Set();
-      const directions = pointDirections(kin, body, now());
+      const directions = pushDirections(kin, body, now());
       if (!directions) return new Set();
       kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
     }

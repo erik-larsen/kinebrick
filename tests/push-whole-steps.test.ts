@@ -37,7 +37,9 @@ describe("a push step's length", () => {
   });
 
   // A slide on a crank of 40 LDU: x = 40 cos(angle), so little of the crank's turn moves it near angle 0.
-  const slide = (angle: number) => {
+  // `open`: a whole step leaves the loops of a push by a coarser cut open.
+  const slide = (angle: number, open = false) => {
+    let whole = true;
     const size = 0.02; // the crank's turn in one unit of the motion
     const kin = {
       angle,
@@ -46,10 +48,10 @@ describe("a push step's length", () => {
       advance: (m: number[]) => (kin.angle += m[2]),
       snapshot: () => kin.angle,
       restore: (was: number) => (kin.angle = was),
+      openPastLock: () => open && whole,
     };
     const grab = () => new Vector3(40 * Math.cos(kin.angle), 0, 0);
     const from = grab().x;
-    let whole = true;
     const taken = takePushStep(kin as any, 0, grab, (w) => {
       whole = w;
       return freePushStep(kin as any, 0, grab(), [[0, 0, size, 0, 0, 0]], new Vector3(-10, 0, 0), (v) => v, [], 'try', undefined, false, w);
@@ -68,5 +70,12 @@ describe("a push step's length", () => {
     const far = slide(1.2);
     expect(far.whole).toBe(true);
     expect(far.went).toBeCloseTo(1, 1);
+  });
+
+  it('is short where a whole one leaves the loops of a push by a coarser cut open', () => {
+    const past = slide(1.2, true);
+    expect(past.whole).toBe(false);
+    expect(past.taken).not.toBeNull();
+    expect(past.went).toBeGreaterThan(0);
   });
 });

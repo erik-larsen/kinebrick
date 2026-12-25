@@ -749,6 +749,7 @@ class Drag {
   steeredFrom: number[] | null = null; // every joint's angle before the drag's first step (see steeringHome)
   driven: Set<number> | null = null; // the joints whose turning the drag fixes
   cut: number | undefined = undefined; // the free motions' coarser cut, once a turn needed it (see turnJointPastLock)
+  pushCut = false; // whether a push's first question set that cut (see passLock): its holds keep it, and its steps close as tightly as ever (see openPastLock)
   pastLock = false; // whether a turn went on with that coarser cut where it had just lost its exact motion (see motionPastLock)
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
@@ -2932,9 +2933,7 @@ export class Kinematics {
   private holdsToday(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     return this.nearOrigin(() => {
       const scrub = this.scrub;
-      // A drag starts (or starts again, its holds chosen afresh): what it held and found before is
-      // dropped, but for what turns with its part (see turnTogether).
-      this.drag = new Drag(this.drag.together);
+      this.dragAgain();
       this.drag.choosingHolds = true;
       try {
         return this.chooseDragHolds(grabbed, stillPossible, joint);
@@ -7423,6 +7422,29 @@ export class Kinematics {
     if (this.trail!.poses.length > TRAIL_MOST) this.trail!.poses.shift();
   }
 
+  // A push's step past a lock (see passLock), from `from` to here, kept as a turn's is: the springs go home by
+  // these poses (see springsBackOnTrail). Of their own way, the 8865 Test Car's front arm, let go 11 LDU of its
+  // shock absorbers out, took no step: its loops, a hair off true, closed on none.
+  notePush(from: KinematicsState) {
+    const { pushCut, turning } = this.drag;
+    if (!pushCut || !turning) return;
+    const turned = this.jointAngles[turning.joint] - from.jointAngles[turning.joint];
+    const trail = this.keepsPoses && this.trail?.joint === turning.joint ? this.trail : null;
+    // Where the step began: at the trail's end, or at a pose before it, where a step tried since was taken back
+    // (a first step too long, see src/first-steps.ts).
+    const began = trail ? trail.poses.map(({ state }) => this.standsAt(state, from)).lastIndexOf(true) : -1;
+    if (began < 0) return this.noteTrail(turning.joint, turned, from, 0);
+    // Pushed back, the poses it came back past are dropped, and those that lead home kept; past the first of
+    // them, that one starts the way on the other side.
+    const poses = trail!.poses.slice(0, began + 1);
+    const at = poses.at(-1)!.at + turned;
+    if (turned * trail!.way < 0) while (poses.length > 1 && trail!.way * (poses.at(-1)!.at - at) >= 0) poses.pop();
+    const way = Math.sign(at - poses[0].at) || trail!.way;
+    poses.push({ at, state: this.snapshot(), played: 0 });
+    if (poses.length > TRAIL_MOST) poses.shift();
+    this.trail = { ...trail!, way, poses };
+  }
+
   // Whether everything stands where the springs, on their own way from the trail's end, last brought it.
   private settledFromTrail(): boolean {
     return this.standsAt(this.trail?.settled, this.snapshot());
@@ -7608,6 +7630,52 @@ export class Kinematics {
     }
     if (!refused && way * (angle - turned) > 1e-12) drag.locked.add(way);
     return turned;
+  }
+
+  // A push of a point that no motion moves, asked again with a coarser cut, as a turn that ends short is
+  // (see turnJointPastLock): `goes` says whether the point can go. The first of LOCKED_CUTS with which it
+  // can is kept for the push, its holds and its steps, till the drag ends (see letGoAfterDrag); where none
+  // helps, all is left as it was. The 8865 Test Car's front wheels each hang on two arms joined twice, by
+  // the hub and by a brick between them, with one pin drawn 0.002 LDU off: read to the usual cut, the
+  // arms can't move. The cut only finds the way: see openPastLock. Asked by pushDirections (src/push.ts).
+  passLock(goes: () => boolean): boolean {
+    if (goes()) return true;
+    const drag = this.drag;
+    const was = { cut: drag.cut, ws: this.ws, lastSearch: this.lastSearch, state: this.stepState() };
+    const recut = (to: number | undefined) => {
+      drag.cut = to;
+      this.ws = null;
+      this.lastSearch = null;
+      this.aheadKept = null;
+      this.deadPoint = null;
+    };
+    for (const cut of LOCKED_CUTS) {
+      if (cut <= (was.cut ?? RANK_TOLERANCE)) continue;
+      recut(cut);
+      if (!goes()) continue;
+      drag.pushCut = true;
+      return true;
+    }
+    // The cut first: it clears what was found, which is put back after it.
+    recut(was.cut);
+    this.restoreStepState(was.state);
+    this.ws = was.ws;
+    this.lastSearch = was.lastSearch;
+    return false;
+  }
+
+  // Whether a push that goes by a coarser cut (see passLock) stands with its loops open by more than any
+  // exact step may leave them: such a step is not taken, also where it goes on play or began open.
+  openPastLock(): boolean {
+    return this.drag.pushCut && this.loopOpening().most > DEAD_POINT_GAP;
+  }
+
+  // The drag begun again, its holds to be chosen afresh: what it held and found before is dropped, but for
+  // what turns with its part (see turnTogether) and the cut its push goes by (see passLock).
+  private dragAgain() {
+    const was = this.drag;
+    this.drag = new Drag(was.together);
+    if (was.pushCut) [this.drag.cut, this.drag.pushCut] = [was.cut, true];
   }
 
   // The free-parts rule's holds give way where they block (decision 319): a free part stays where it is
@@ -7994,7 +8062,7 @@ export class Kinematics {
   private keptSetKey(joint: number): string {
     const d = this.drag;
     const list = (s: Iterable<number>) => [...s].sort((a, b) => a - b).join(',');
-    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), list(d.wormJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, this.scrub, JSON.stringify(this.options)].join('|');
+    return [joint, list(this.frozen), this.fixedBody, this.contactTreads.join(','), list(this.airHeld.keys()), list(d.held), list(d.heldToFrame), list(d.outOfReach), list(d.heldJoints), list(d.wormJoints), d.together.join(','), d.turning ? `${d.turning.grabbed},${d.turning.joint}` : '', d.springs, d.grip, d.cut, this.scrub, JSON.stringify(this.options)].join('|');
   }
 
   // A confirmed set just made: kept for the next drag of its joint.
@@ -8296,7 +8364,7 @@ export class Kinematics {
     const compare = this.options.workingSetCompare;
     if (compare) wormLocked = this.holdsToday(grabbed, stillPossible, joint);
     else {
-      this.drag = new Drag(this.drag.together);
+      this.dragAgain();
       const worms = this.wormsAgainst(grabbed);
       for (const worm of worms) this.drag.held.add(worm);
       wormLocked = worms.length > 0;

@@ -12,7 +12,7 @@ import { inferMechanism, jointLeftOpen, meshesChanged, neverStops } from '../src
 import { NextSlide } from '../src/next-slide.ts';
 import { turnFar } from '../src/pieces.ts';
 import { placements } from '../src/placed.ts';
-import { pointDirections, pushStep } from '../src/push.ts';
+import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { turnedBefore } from '../src/turned-before.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -235,7 +235,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   const k = {
     get mech() { return mech; },
     get kin() { return kin; },
-    matrices, setup, interaction, pushStep, pointDirections,
+    matrices, setup, interaction, pushStep, pointDirections, pushDirections,
     turnsBefore: (joint: number) => before[joint] ?? 0,
     steps, controls, kept, spent, count, slid, nextSlide, run,
   };

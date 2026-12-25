@@ -5,7 +5,7 @@
 import { Vector3 } from 'three';
 import type { Kinematics } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
-import { leastSquares, pointDirections, pushStep } from './push.ts';
+import { leastSquares, pointDirections, pushDirections, pushStep } from './push.ts';
 
 // The model as it now is, read with the part asked to slide.
 export interface SlideState {
@@ -116,7 +116,7 @@ export function slidePart(state: () => SlideState, reread: () => void, part: num
     const now = () => grab.clone().applyMatrix4(kin.poses[body]);
     const pull = pullOf(kin, joint, body, grab, way);
     const before = went;
-    const directions = pointDirections(kin, body, now());
+    const directions = pushDirections(kin, body, now());
     if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
     // Pushes in steps, smaller ones where a step is refused; why the last was refused, if one was.
     let refused: 'stuck' | 'blocked' | null = null;

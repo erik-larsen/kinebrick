@@ -6,7 +6,7 @@ import { slideFirst } from '../src/first-steps.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
-import { pointDirections, pushStep } from '../src/push.ts';
+import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 
 const table = libraryConnections(JSON.parse(readFileSync('data/library-connections.json', 'utf-8')));
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -32,7 +32,7 @@ const viewer = () => {
   const mech = inferMechanism(parts, table, roles, [], new Set(), false, null, new Set([KNOB]));
   const kin = new Kinematics(mech);
   const matrices = () => parts.map((p, i) => kin.poses[mech.bodyOf[i]].clone().multiply(p.matrix));
-  return { mech, kin, matrices, pushStep, pointDirections, setup: { slideOnAxle: (p: number) => mech.slid!.includes(p), camera: new PerspectiveCamera(), blockedBy: () => null, onDragEnded: () => {} } };
+  return { mech, kin, matrices, pushStep, pointDirections, pushDirections, setup: { slideOnAxle: (p: number) => mech.slid!.includes(p), camera: new PerspectiveCamera(), blockedBy: () => null, onDragEnded: () => {} } };
 };
 const place = (m: Matrix4) => new Vector3().setFromMatrixPosition(m);
 
