@@ -39,6 +39,11 @@
 // keeps the most each such part goes in any one frame, from the motor's start (each-frame.ts): printed with
 // each run and in a list at the end, and no part of the verdict yet.
 //
+// Each control of a row that works several, there and back, should end where it began. The page says how far
+// from there each one ended (cardTurn's `home`): printed in a list at the end where it is HOME_MOST or more, and
+// no part of the verdict yet. A row whose first control shows all there is, as a row of one control, goes on
+// till it is paused, wherever it then is: it has no home to come to.
+//
 //   npx tsx scripts/drags/panel.ts <viewer> [--site | --all | <set or model file>...] [--out <file.jsonl>]
 //
 // --site: the models packed for the site (models/); --all: every model with a panel. The record of a
@@ -56,6 +61,7 @@ import { EACH_FRAME } from './each-frame.ts';
 import { progress } from '../progress.ts';
 
 const MOVED = 1; // LDU or degrees, as the check's MOVED
+const HOME_MOST = 0.5; // LDU or degrees: a control that ended further from where it began did not come home
 // The most an air row plays: its two waits for the air at their limit, and 30 s for the lever's turns.
 const AIR_PLAY_MS = 2 * AIR_WAIT_MS + 30_000;
 // The most a row of several controls plays: the 8012's twelve leg joints turn 55 radians, 35 s at TURNS_RPM.
@@ -143,8 +149,8 @@ const keepStart = async (v: Viewer, stays: [number, number][]) => {
 
 type AirAccount = { reached: string[]; strokes: number[]; timedOut: boolean };
 // The controls a row of several played, each with how far it moved and what it shows did, and whether
-// each had gone there and back by the end.
-type Controls = { played: { part: number; moved: number; shows: [number, number][] }[]; all: boolean };
+// each had gone there and back by the end; `offHome`: how far from where it began it then stood (LDU or degrees).
+type Controls = { played: { part: number; moved: number; offHome?: number; shows: [number, number][] }[]; all: boolean };
 // `putBack` (the run after another row): how far what the row lists to stay went while what the earlier row
 // had set was put back, before this row's motor started. No fault of this row's, so it decides nothing.
 // `eachFrame`: for each part the row lists to stay, the most it went in any one frame from the motor's start,
@@ -209,7 +215,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   const watchTurns = () => Promise.all((row.controls ?? []).map(async (c) => ({ part: c.part, own: (await isMotor(c.part)) ? null : await watch(v, c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1), shows: await Promise.all(c.shows.map(([p, a]) => watch(v, p, a))), refs: c.shows, moved: 0, showed: c.shows.map(() => 0) })));
   let turns = await watchTurns();
   await timed(v.page.evaluate(`window.kinebrick.interaction.setMotorRpm(${row.controls ? TURNS_RPM : Math.max(RPM, row.rpm ?? 0)})`));
-  let turned = null as { played: number[]; rounds: number } | null;
+  let turned = null as { played: number[]; rounds: number; home: [number, number][] } | null;
   await v.takeFrames();
   await v.framesOpen(true);
   await keepStart(v, row.stays);
@@ -250,7 +256,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     }
     if (turns.length) {
       // Null: its first control shows all there is, and plays on as a row of one does; or the row stopped.
-      turned = (await timed(v.page.evaluate(`window.kinebrick.cardTurn()`))) as { played: number[]; rounds: number } | null;
+      turned = (await timed(v.page.evaluate(`window.kinebrick.cardTurn()`))) as { played: number[]; rounds: number; home: [number, number][] } | null;
       const more = turned !== null && turned.rounds < 1 && (await state(v)).on.includes(i);
       if (more && Date.now() - started < TURNS_MS) continue;
     }
@@ -289,6 +295,11 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     const theirs = panel.rows.flatMap((r, k) => (k === j || (panel.rows[j].group?.includes(r.n) ?? false) ? [k] : []));
     alone = s.on.length === 0 || only(s.on, theirs);
   }
+  // As it ended its first round.
+  const offHome = (part: number) => {
+    const end = turned?.home.find(([p]) => p === part);
+    return end ? { offHome: Math.round(end[1] * 100) / 100 } : {};
+  };
   const r = {
     controlMoved: Math.round(controlMoved * 10) / 10,
     moves: row.moves.map(([p], k) => [p, Math.round(moved[k] * 10) / 10] as [number, number]),
@@ -297,7 +308,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     kept,
     alone,
     notes: playing.notes.filter((n): n is string => !!n),
-    ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
+    ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, ...offHome(c.part), shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
     ...(putBack.length ? { putBack } : {}),
     ...(each?.length ? { eachFrame: each.map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
@@ -414,6 +425,14 @@ for (const r of results) if (r.reason) {
   reasons.set(kind, (reasons.get(kind) ?? 0) + 1);
 }
 for (const [reason, n] of [...reasons].sort((a, b) => b[1] - a[1])) console.log(`  ${reason}: ${n}`);
+// The rows that play, but where a control did not end where it began (see HOME_MOST).
+const ends = results.flatMap((r) => r.runs.flatMap((x) => x.controls?.played ?? []).filter((c) => c.offHome !== undefined));
+const away = results.flatMap((r) => {
+  const parts = r.runs.flatMap((x) => (x.controls?.played ?? []).filter((c) => (c.offHome ?? 0) >= HOME_MOST).map((c) => `p${c.part} by ${c.offHome}`));
+  return r.plays && parts.length ? [`  ${r.set} function ${r.n}: ${parts.join(', ')}`] : [];
+});
+console.log(`rows that play, with a control that ended ${HOME_MOST} or more from where it began (a report only): ${away.length}, of ${ends.length} controls played there and back`);
+for (const line of away) console.log(line);
 // The rows that play, but where a part listed to stay went MOVED or more in some frame (see eachFrame).
 const swung = results.flatMap((r) => {
   const parts = r.runs.flatMap((x) => (x.eachFrame ?? []).filter(([, most]) => most >= MOVED).map(([p, most, frames]) => `p${p} by ${most} in ${frames} frames`));

@@ -71,6 +71,7 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
   const played = [0]; // the controls that play, by their place in the list
   let now = 0; // the one playing, by its place in `played`
   let rounds = 0; // how many times they have all been played
+  const home: [number, number][] = []; // each control played, and how far from where it began it ended
   return {
     // As the parts move: notes what has moved.
     look() {
@@ -79,6 +80,8 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
     },
     // Whether the first control shows all there is: it then plays on as a row of one control does.
     firstShowsAll: () => rounds === 0 && played.length === 1 && controls.slice(1).every(allSeen),
+    // The one playing is done, `off` from where it began (LDU or degrees): it should be home.
+    ended: (off: number) => home.push([controls[played[now]].part, off]),
     // The control to play once the one playing is done.
     next(): RowControl {
       if (rounds === 0) {
@@ -93,7 +96,7 @@ export function controlsInTurn<Place>(controls: RowControl[], placeOf: (part: nu
       return controls[played[now]];
     },
     // For the card's note and for tests: the controls played so far, the one playing and the rounds.
-    account: () => ({ played: played.map((k) => controls[k].part), now: controls[played[now]].part, rounds }),
+    account: () => ({ played: played.map((k) => controls[k].part), now: controls[played[now]].part, rounds, home }),
     place: () => played[now] + 1,
   };
 }

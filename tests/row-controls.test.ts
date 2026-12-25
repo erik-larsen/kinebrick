@@ -6,7 +6,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { type PanelRow, panelsOf } from '../src/panel-rows.ts';
+import { type PanelRow, panelsOf, type RowControl } from '../src/panel-rows.ts';
 import { areWheels, controlsInTurn, legOver, newRound, room, toEnd } from '../src/row-controls.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
@@ -72,6 +72,19 @@ describe('one control there and back', () => {
       expect(legOver(round, way * -0.01, false)).toBe(true);
       expect([round.leg, Math.abs(round.at) < 1e-9]).toEqual([3, true]);
     }
+  });
+});
+
+describe('the account of a row played in turn', () => {
+  it('keeps how far from where it began each control ended', () => {
+    const control = (part: number): RowControl => ({ part, ref: `p${part}`, reach: [0, 1], shows: [[part, -1]] });
+    const inTurn = controlsInTurn([control(7), control(9)], () => 0, () => 0);
+    inTurn.ended(0);
+    inTurn.next();
+    inTurn.ended(58.5);
+    inTurn.next();
+    inTurn.ended(0.2);
+    expect(inTurn.account()).toEqual({ played: [7, 9], now: 7, rounds: 1, home: [[7, 0], [9, 58.5], [7, 0.2]] });
   });
 });
 

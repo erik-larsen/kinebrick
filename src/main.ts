@@ -2516,12 +2516,15 @@ async function start() {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
     const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
     const tip = () => controls[inTurn.place() - 1].ref;
+    let began = placeSeen(controls[0].part, -1);
     const work = (c: RowControl): string | null => {
       rowRpm(c.part, c.way, c.rpm);
+      began = placeSeen(c.part, -1);
       return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
     };
     const done = () => {
       if (playing !== inTurn) return;
+      inTurn.ended(apart(began, placeSeen(controls[inTurn.place() - 1].part, -1)));
       const c = inTurn.next();
       holdForRow(c.held ?? []);
       const why = (text: string | null) => {
