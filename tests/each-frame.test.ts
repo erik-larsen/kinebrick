@@ -1,0 +1,78 @@
+import { Matrix4 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { motionOf } from '../scripts/drags/drag.ts';
+import { EACH_FRAME } from '../scripts/drags/each-frame.ts';
+
+// The script the Play test puts in the page, run here on a page of three parts: 0 the model's frame, 1 on
+// body 1 and 2 on body 2, each part placed away from its body's middle.
+const placed = [new Matrix4().setPosition(5, 0, 0), new Matrix4().makeRotationX(0.4).setPosition(0, 40, 0), new Matrix4().setPosition(0, 0, 60)];
+const turned = (degrees: number) => new Matrix4().makeRotationZ((degrees * Math.PI) / 180);
+
+function page() {
+  const read = (bodyOf: number[], built: Matrix4[]) => ({ mech: { bodyOf }, kin: { poses: bodyOf.map(() => new Matrix4()) }, built });
+  let now = read([0, 1, 2], placed);
+  const w: any = {
+    kbFrames: { onFrame: null },
+    kinebrick: {
+      get mech() { return now.mech; },
+      get kin() { return now.kin; },
+      matrices: () => now.built.map((m, part) => now.kin.poses[now.mech.bodyOf[part]].clone().multiply(m)),
+      interaction: { startMotor: (part: number) => `started ${part}`, startAir: () => null, startSpring: () => null },
+    },
+  };
+  new Function('window', `return ${EACH_FRAME}`)(w);
+  return {
+    w,
+    pose: (body: number, m: Matrix4) => (now.kin.poses[body] = m),
+    // The mechanism read afresh where the parts now stand, with its bodies numbered otherwise.
+    readAgain: (bodyOf: number[]) => (now = read(bodyOf, w.kinebrick.matrices())),
+    frame: () => w.kbFrames.onFrame?.(),
+  };
+}
+
+describe('how far the parts that should stay go in any one frame', () => {
+  it('keeps a swing of three frames, as motionOf measures it, from the start of the motor on', () => {
+    const { w, pose, frame } = page();
+    w.kbEach.watch([[1, -1], [2, -1]]);
+    pose(1, turned(30)); // before the motor starts: where it stands then is what counts
+    frame();
+    expect(w.kinebrick.interaction.startMotor(7)).toBe('started 7');
+    const before = w.placesAtStart.map((m: Matrix4) => m.toArray());
+    for (const degrees of [31.5, 32.5, 35.5, 30, 30]) {
+      pose(1, turned(degrees));
+      frame();
+      if (degrees !== 35.5) continue;
+      const now = w.kinebrick.matrices().map((m: Matrix4) => m.toArray());
+      const { ldu, degrees: angle } = motionOf(before[0], before[1], now[0], now[1]);
+      expect(angle).toBeCloseTo(5.5, 6);
+      expect(ldu).toBeGreaterThan(3);
+    }
+    const [[most, frames], still] = w.kbEach.stop();
+    expect(most).toBeCloseTo(5.5, 6);
+    expect(frames).toBe(3);
+    expect(still[0]).toBeCloseTo(0, 6);
+    expect(still[1]).toBe(0);
+    expect(w.kbFrames.onFrame).toBe(null);
+  });
+
+  it('measures against the part named, and on through a new reading of the mechanism', () => {
+    const { w, pose, readAgain, frame } = page();
+    w.kbEach.watch([[1, 2], [1, -1]]);
+    w.kinebrick.interaction.startAir(3);
+    for (const body of [1, 2]) pose(body, new Matrix4().setPosition(0, 0, 9)); // both go together
+    frame();
+    readAgain([0, 2, 1]);
+    frame();
+    const [together, alone] = w.kbEach.stop();
+    expect(together[0]).toBeCloseTo(0, 6);
+    expect(alone[0]).toBeCloseTo(9, 6);
+    expect(alone[1]).toBe(3); // the two frames, and the look as it stops
+  });
+
+  it('gives nothing where no motor started', () => {
+    const { w, frame } = page();
+    w.kbEach.watch([[1, -1]]);
+    frame();
+    expect(w.kbEach.stop()).toBe(null);
+  });
+});
