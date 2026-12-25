@@ -7362,7 +7362,9 @@ export class Kinematics {
     // curve, must turn where the truck's wheels come off it. The rest may let holds go too, and then the
     // drag is taken again once more, so that no turn ends with parts let go and the way there not taken
     // with them free. (`refused` may stand from a step tried and put back, or from one that a shorter step
-    // got past: the rest is not tried then either.)
+    // got past: the rest is not tried then either.) No Technic set's functions or tests come here with a
+    // rest to turn (counted on 25 December 2026: 47 retakes in 13 sets' functions, each whole), so the
+    // 10194's own test, among the trains, is the one that holds this.
     for (let tries = 0; this.takeAgainLoosened(joint, asked, maxStep) && !refused && Math.sign(angle) * (angle - turned) > 1e-12 && tries < 4; tries++) {
       turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
     }
