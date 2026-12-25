@@ -332,6 +332,7 @@ interface Drag {
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
   straight: boolean; // whether it pushes the body the model stands on, which can roll straight (push only; see rollsStraight)
+  tow: Vector2 | null; // the point the pointer tows, on screen, from the push's first step (push only; see towedBy)
   stillMode: boolean | null; // whether this push keeps them still, decided at its first step (push only; see freePushStep)
   // With the feel on (see src/feel.ts): where the drag has been, for its speed at release: the
   // joint's angle (turn) or the grabbed point on screen (push), each with its time in seconds.
@@ -406,11 +407,15 @@ const turnOf = (motions: number[][], amounts: number[]) => {
 // of 9 pushes on the 8273, 8849 and 8862 found no still mix that moves the point from the filtered ones).
 // `straight`: the body the model stands on, pushed where it can roll straight (see rollsStraight), goes
 // without turning about the upright where that takes the point within 60 degrees of the gap too: a
-// tracked machine pushed along goes straight, and pushed to the side turns.
+// tracked machine pushed along goes straight, and pushed to the side turns. Where the pointer is going
+// (`heading`, on screen as `gap` is; see towedBy) within ALONG_MOST of the way it rolls, it only rolls, and
+// what the pointer went aside is left: with the way along closed, that rest lies square to the way, and
+// turning to reach it swung a model whose grabbed point trails right round, on wheels as on tracks (a
+// pointer 2 LDU in 100 aside turned the 8204 by 168 degrees in 300 LDU). On a floor its grip holds it.
 // Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
 // the still mixes gave it; or null if none moves the point. `sized`: whether the step is taken whole where
 // its motion moves the point little for its size, which `whole` = false forbids (see takePushStep).
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, straight = false, whole = true): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, straight = false, whole = true, heading: Vector2 | Vector3 = gap): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
@@ -450,7 +455,14 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const byStill = chosen !== null;
   if (straight && !chosen && all.length > 1) {
     const held = choose(mixes(all, nullSpace([all.map((m) => m[6 * body + 1])], all.length)));
-    if (held && nearTarget(held)) chosen = held;
+    // Its way, whatever is left to go along it.
+    const way = held?.moving.map((m) => kin.pointVelocity(m, body, g)).reduce((a, b) => (b.length() > a.length() ? b : a));
+    if (held && way && goesAlong(way, heading, screenSpeed)) {
+      // Nothing left to close along the way, on screen: the push goes no further, and doesn't turn.
+      const seen = screenSpeed(way).toArray();
+      if (Math.abs(seen.reduce((sum, x, k) => sum + x * target[k], 0)) < 0.5 * Math.hypot(...seen)) return null;
+      chosen = held;
+    } else if (held && nearTarget(held)) chosen = held;
   }
   chosen ??= choose(all);
   if (!chosen || chosen.move.length() < 1e-6) return null;
@@ -459,6 +471,37 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
   return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized };
+}
+
+// How far off the way a model rolls the pointer may be going for a push of it to roll it only: 30 degrees.
+const ALONG_MOST = Math.cos(Math.PI / 6);
+
+// Whether `heading` (on screen) goes along `way` (a velocity over the ground), one way or the other, within
+// ALONG_MOST as the ground lies, not as the screen shows it: it is taken apart into the way and the level
+// way square to it, each as the screen shows it. Seen so flat that the two are one line on screen: no.
+function goesAlong(way: Vector3, heading: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3): boolean {
+  const along = way.clone().setY(0);
+  if (along.length() < 1e-9) return false;
+  along.normalize();
+  const dot = (u: number[], v: number[]) => u.reduce((sum, x, k) => sum + x * v[k], 0);
+  const a = screenSpeed(along).toArray();
+  const b = screenSpeed(new Vector3(-along.z, 0, along.x)).toArray();
+  const h = heading.toArray();
+  const [aa, ab, bb, ah, bh] = [dot(a, a), dot(a, b), dot(b, b), dot(a, h), dot(b, h)];
+  const det = aa * bb - ab * ab;
+  if (det < 1e-4 * aa * bb || det <= 0) return false;
+  const x = (bb * ah - ab * bh) / det;
+  const y = (aa * bh - ab * ah) / det;
+  return Math.abs(x) >= ALONG_MOST * Math.hypot(x, y) && Math.hypot(x, y) > 0;
+}
+
+// Where the pointer has been going: `tow` is a point it draws behind it on a line of TOW_LENGTH pixels, so
+// the way from there to the pointer is that of its last stretch, whatever its last move was.
+const TOW_LENGTH = 40;
+export function towedBy(tow: Vector2, pointer: Vector2): Vector2 {
+  const line = pointer.clone().sub(tow);
+  if (line.length() > TOW_LENGTH) tow.copy(pointer).addScaledVector(line, -TOW_LENGTH / line.length());
+  return pointer.clone().sub(tow);
 }
 
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
@@ -966,6 +1009,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // (least squares). Returns false if it ran out of time (`deadline`, from performance.now())
   // before getting there, else true (there, or as near as it can get).
   function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false): boolean {
+    d.tow ??= toScreen(grabPoint(d));
+    const heading = towedBy(d.tow, target);
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
       if (performance.now() > deadline) return false;
       const g = grabPoint(d);
@@ -1000,7 +1045,7 @@ export function setUpInteraction(s: InteractionSetup) {
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
-        const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight, whole);
+        const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight, whole, heading);
         const before = s.kin.snapshot();
         let step: ReturnType<typeof freePushStep>;
         let want: Vector3 | null = null;
@@ -2482,7 +2527,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, straight: false, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).

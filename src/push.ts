@@ -7,7 +7,7 @@ import { Vector2, Vector3 } from 'three';
 import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
 import { Kinematics } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
-import { combine, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
+import { combine, mixes, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
 // In how many independent directions a point on a body can move. For the frame of a model that
 // stands on a ground body (decision 717), by the motions that leave that body where it is, if any
@@ -280,13 +280,24 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   // tracks run when pushed back.
   const free = kin.freeMotions();
   const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(free, body, g) : [];
-  const motions = kin.freeStill(own.length ? own : free);
-  const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
-  const amounts = motions.length ? leastSquares(speeds, dir) : null;
-  const move = new Vector3();
-  if (amounts) amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
+  const mixed = (motions: number[][]) => {
+    const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
+    const amounts = motions.length ? leastSquares(speeds, dir) : null;
+    const move = new Vector3();
+    if (amounts) amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
+    return { motions, amounts, move };
+  };
+  // Well off the way it is to go: more than 60 degrees.
+  const off = ({ amounts, move }: ReturnType<typeof mixed>) => !amounts || move.length() < 1e-6 || move.clone().normalize().dot(dir) < 0.5;
+  const all = kin.freeStill(own.length ? own : free);
+  // The body the model stands on rolls without turning about the upright where that goes the push's way,
+  // as the viewer's drag has it (see freePushStep in interaction.ts): the 42121, pushed 300 LDU along its
+  // tracks, turned by 73 to 77 degrees.
+  const rolls = all.length > 1 && kin.contactTreads.length > 0 && body === kin.standingBody(0);
+  const straight = rolls ? mixed(mixes(all, nullSpace([all.map((m) => m[6 * body + 1])], all.length))) : null;
+  const { motions, amounts, move } = straight && !off(straight) ? straight : mixed(all);
   // Nowhere to go, or only well off the way it was going.
-  if (!amounts || move.length() < 1e-6 || move.clone().normalize().dot(dir) < 0.5) {
+  if (!amounts || off({ motions, amounts, move })) {
     if (TRACE) tracePushStuck(kin, body, g, dir, motions);
     return 'stuck';
   }
