@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 
 - *hand:* Pumping the yellow hand pump on the deck fills the pneumatic system with air. (skipped)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
 - The hand pump on the trailer, with the left valve set, works the cylinder in the crane's red post, raising or lowering the boom on its pivot at the top of the post. (works)
 - The hand pump, with the right valve set one way or the other, works the cylinder on top of the boom, swinging the outer arm with the grab down or up. (works)
