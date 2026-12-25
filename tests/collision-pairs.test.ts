@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Box3, Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { collisionKey, Collisions, connectedPairs, libraryRelease, NEAR, shapesNear } from '../src/collisions.ts';
+import { markFlexible } from '../src/connections.ts';
 import { DIR, keptModels, keptName, modelParts, modelText, RELEASE_FILE } from '../scripts/collision-pairs.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
@@ -36,16 +37,27 @@ describe('the kept collision pass', () => {
       expect((kept.near as [number, number][]).filter(([a, b]) => noShape(a) || noShape(b))).toEqual([]);
     });
   }
-  // The 42131's cable bits, read as a path from 24 December 2026 on, kept the file made before.
-  it('has another key where a part comes to lie on a path, or to be flexible, and nothing else changed', async () => {
-    const parts = () => ['3001.dat', '80.dat'].map((name) => ({ name, matrix: new Matrix4() }) as { name: string; matrix: Matrix4; path?: unknown; flexible?: boolean });
-    const plain = await collisionKey(parts(), release);
-    const [onPath, flexible] = [parts(), parts()];
-    onPath[1].path = {};
-    flexible[1].flexible = true;
-    expect(await collisionKey(onPath, release)).not.toBe(plain);
-    expect(await collisionKey(flexible, release)).not.toBe(plain);
-    expect(await collisionKey(parts(), release)).toBe(plain);
+});
+
+// A flexible part, or one on a path, has no collision shape, so what is near depends on which parts
+// those are: a change to the connection table's list of flexible parts makes the kept files of the
+// models that use them stale, and no others.
+describe('the key of a kept collision file', () => {
+  const place = new Matrix4();
+  const parts = (...names: string[]) => names.map((name) => ({ name, matrix: place }) as { name: string; matrix: Matrix4; path?: unknown; flexible?: boolean });
+  const keyWith = (flexible: string[], ...names: string[]) => collisionKey(markFlexible(parts(...names), { flexible } as never), 'release');
+
+  it('changes with the list of flexible parts, for a model that uses the part', async () => {
+    const before = await keyWith([], '80.dat', '3705.dat');
+    expect(await keyWith(['80.dat'], '80.dat', '3705.dat')).not.toBe(before);
+    expect(await keyWith(['3705.dat'], '80.dat', '3705.dat')).not.toBe(await keyWith(['80.dat'], '80.dat', '3705.dat'));
+    expect(await keyWith(['72504.dat'], '80.dat', '3705.dat')).toBe(before);
+  });
+
+  it('changes with which parts are on a path', async () => {
+    const on = parts('3711.dat', '3705.dat');
+    on[0].path = {};
+    expect(await collisionKey(on, 'release')).not.toBe(await collisionKey(parts('3711.dat', '3705.dat'), 'release'));
   });
 });
 
