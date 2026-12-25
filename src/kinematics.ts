@@ -991,6 +991,7 @@ export class Kinematics {
       return Math.abs(y - this.frameGrounds.get(this.frameOf[s.body])!) < GROUND_TOLERANCE ? [{ ...s, height: y }] : [];
     });
     this.bearHangingTyres();
+    this.findBalances();
     // With centres (see onAxis), where each tyre touches the ground at the start is where it
     // touches with its centre on its axle's axis, so that settling doesn't move the car at once.
     if (this.options.centres) {
@@ -1493,6 +1494,26 @@ export class Kinematics {
       const height = s.center.y + s.radius;
       const stands = this.contactTreads.some((i) => this.frameOf[this.mech.treads[i].body] === f);
       return stands && Math.abs(height - lowest.get(f)!) < GROUND_TOLERANCE ? [{ ...s, height }] : [];
+    });
+  }
+
+  // For each model that stands on one axle alone (its tyres on the ground all on one line, across the way they
+  // roll, and no slider): one of those tyres. What holds such a model up fore and aft isn't on the ground as it
+  // is built, so nothing says how it would rest, and it is kept as it stands: on the two wheels alone, a push
+  // tipped it about the axle until something met the ground, the 8217 Wasp's tail rotor after 14 LDU.
+  balances: number[] = [];
+  private findBalances() {
+    this.balances = this.frames.flatMap((f) => {
+      const on = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
+      if (on.length < 2 || this.slidersDown.some((s) => this.frameOf[s.body] === f)) return [];
+      const { axis, center, body } = this.mech.treads[on[0]];
+      const [from, along] = [center.clone().applyMatrix4(this.poses[body]), axis.clone().transformDirection(this.poses[body])];
+      const onLine = on.every((i) => {
+        const t = this.mech.treads[i];
+        const off = t.center.clone().applyMatrix4(this.poses[t.body]).sub(from);
+        return off.addScaledVector(along, -off.dot(along)).length() < GROUND_TOLERANCE;
+      });
+      return onLine ? [on[0]] : [];
     });
   }
 

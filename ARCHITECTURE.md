@@ -535,6 +535,8 @@ Real steering only gets close to every wheel rolling round one centre, and real 
 
 **Sliders.** A round slider plate (the 2 x 2 dish, LEGO part 2654) that faces the ground and reaches it as the model is built is part of what the model stands on (`src/inference/sliders.ts`, `Kinematics.slidersDown`). It keeps its height as a tyre does and slides any way without cost. It doesn't count where a car on fewer than three tyres is kept from turning (`tipping` in `leastTiers`): the dishes hold nothing sideways. The 42045 Hydroplane Racer stands on two tyres on one axle and two such dishes; without them a push tipped it about the axle until its hull met the ground.
 
+**On one axle.** A model whose tyres on the ground are all on one axle, with no slider and no hanging tyre that bears, keeps its balance: it doesn't tip about that axle (`Kinematics.balances`, a row in `src/constraints/tyres.ts`). What would hold it up fore and aft isn't on the ground as it is built, so nothing says how it would rest, and it is kept as it stands. Four sets are built so: the 8022, the 8204 Sky Flyer (its tail 49 LDU clear), the 8217 Wasp (16 LDU clear) and the 9396 Helicopter. Without the rule a push tipped them about the axle until something met the ground.
+
 How the test cars scrub:
 
 | Car | Scrub |
