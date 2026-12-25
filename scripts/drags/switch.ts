@@ -11,7 +11,8 @@
 // steps, shift or pin search; for a motor, the part it keeps turning), and the card marks the new row as the one playing from the
 // click on. Pairs where the earlier row's control is one the new row lists to move (or the other way)
 // are passed over: there it moves by right. A switch that fails is played once more, after the model's
-// others, and counts where it fails twice. Prints a line a switch and a sum; writes no record.
+// others, and counts where it fails twice. Prints a line a switch and a sum; with --pairs it also writes
+// each set's record, which the green rule reads (see below).
 // And, since Play on another row puts back only what the earlier row set (src/row-settings.ts; Erik's
 // report of 18 December 2026 on the 8258, whose turntable went back as loaded when the boom was
 // played): the parts the earlier row lists to move, other than its first-step controls and what the
@@ -34,16 +35,20 @@
 // The pairs the rule above passes over (one row's control moved by the other by right) are played too, and
 // only asked whether the new row starts and is marked.
 // 568 pairs over the 76 packed models take 16 to 18 minutes with --jobs 5 (22 December 2026).
+// The record of a set, once every packed model of it was tested, goes to KB_PAIRS_OUT (a folder) or
+// data/pairs (never written by hand): the rows its card listed, how many pairs were played, and those
+// that failed twice (see pairFaults in scripts/green.ts). None with KB_SWITCH_PAIRS, which plays some only.
 // Rows that turn one control in one way are left out (PanelRow.group): one motor plays them all, and Play on
 // another of them pauses it.
 // --jobs: how many models at once (1 unless given), each in its own browser.
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { execSync } from 'node:child_process';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { panelsOf, type PanelRow } from '../../src/panel-rows.ts';
 import { LAUNCH } from './drag.ts';
-import { modelName } from '../green.ts';
+import { modelName, type Pairs } from '../green.ts';
 
 const PLAY_MS = 1500;
 const WATCH_MS = 2500;
@@ -68,7 +73,9 @@ const holds = read('data/holds.json');
 const kinds = read('data/mechanisms.json').kinds;
 
 // Each packed model with the rows its card lists, as the site lists them.
-const models: { name: string; address: string; rows: PanelRow[]; steers: Set<number> }[] = [];
+const models: { set: string; name: string; address: string; rows: PanelRow[]; steers: Set<number> }[] = [];
+// What --pairs found of each model, by set; a card of one row or none has no pair to play.
+const found = new Map<string, Pairs['models']>();
 for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) {
   const set = f.replace(/\.json$/, '');
   if (named.length && !named.includes(set) && !files.length) continue;
@@ -83,7 +90,9 @@ for (const f of readdirSync('data/sets').filter((x) => /^\d.*\.json$/.test(x))) 
     const address = byFile ? `file=${encodeURIComponent(file)}&library=/ldraw/` : `model=${encodeURIComponent(name)}`;
     // Which of its rows steer, by what the set's list says of them.
     const steers = new Set(panel.rows.map((row) => row.n).filter((n) => /steer/i.test(JSON.stringify([record.curated.functions[n - 1]?.does, record.curated.functions[n - 1]?.mechanisms]))));
-    if ((byFile || packed.has(name)) && panel.rows.length >= 2) models.push({ name, address, rows: panel.rows, steers });
+    if (!byFile && !packed.has(name)) continue;
+    if (panel.rows.length >= 2) models.push({ set, name, address, rows: panel.rows, steers });
+    else found.set(set, [...(found.get(set) ?? []), { model: modelName(file), rows: panel.rows.map((row) => row.n), pairs: 0, fails: [] }]);
   }
 }
 console.log(`${models.length} models with two rows or more`);
@@ -153,6 +162,9 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   const sets = (row: PanelRow, part: number) => (row.first ?? []).some((f) => f.control === part);
   // Nor a row's own control that a step turned: its motor turned it on, and it stays (see toPutBack).
   const own = (f: { control: number; slide?: boolean }) => !f.slide && f.control === rows[from].control;
+  // One that a step slid goes back along its slide, and keeps the turn that its motor gave it: its turn is
+  // asked to stay, and its place to be back (the 8837's knob, pulled up 16 LDU and then turned).
+  const slidOwn = (rows[from].first ?? []).some((f) => f.slide && f.control === rows[from].control);
   const selectors = [...new Set((rows[from].first ?? []).filter((f) => !own(f)).map((f) => f.control))].filter((p) => !sets(rows[to], p) && !lists(rows[to], p));
   // Not an air row's: its valve stays where it was left, and the air goes on working its cylinder
   // while the next row pumps (the 8851's stick after its valve's row, 19 December 2026).
@@ -211,7 +223,8 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   let toPart = toIsMotor ? -1 : rows[to].control;
   let toFrom = toAt;
   for (;;) {
-    fromMoved = Math.max(fromMoved, moved(fromAt, await poseOf(page, rows[from].control)));
+    const fromNow = await poseOf(page, rows[from].control);
+    fromMoved = Math.max(fromMoved, moved(fromAt, slidOwn ? [...fromNow.slice(0, 12), ...fromAt.slice(12)] : fromNow));
     for (const [k, [p, against]] of left.entries()) leftMoved[k] = Math.max(leftMoved[k], moved(leftAt[k], await poseOf(page, p, against)));
     if (toPart < 0) {
       const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
@@ -234,6 +247,12 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
   // read 132 off while it stood in neutral, 19 December 2026).
   const notBack: string[] = [];
   for (const p of selectors) {
+    if (slidOwn && p === rows[from].control) {
+      const was = setAt.get(p)!;
+      const by = moved(was, [...was.slice(0, 12), ...(await poseOf(page, p)).slice(12)]);
+      if (by >= MOVED) notBack.push(`p${p}'s place by ${by.toFixed(1)}`);
+      continue;
+    }
     const off = (await page.evaluate(`Math.abs(window.kinebrick.firstSteps.stepOffset(window.kinebrick, ${p}))`)) as number;
     if (off > BACK) notBack.push(`p${p} off ${off.toFixed(2)}`);
     // And where it is, for a turned one: the viewer counts its joint from 0 again where the step brought
@@ -254,6 +273,8 @@ const started = Date.now();
 let pairs = 0;
 let failed = 0;
 async function playModel(m: (typeof models)[number]) {
+  const of: Pairs['models'][number] = { model: modelName(m.name), rows: m.rows.map((r) => r.n), pairs: 0, fails: [] };
+  found.set(m.set, [...(found.get(m.set) ?? []), of]);
   const browser = await chromium.launch(LAUNCH);
   try {
     const page = await browser.newPage({ viewport: { width: 1000, height: 700 } });
@@ -287,17 +308,20 @@ async function playModel(m: (typeof models)[number]) {
     const play = async ([from, to, pause]: Pair, again: boolean) => {
       const why = await switchTo(page, rows, from, to, pause, alones, allPairs && m.steers.has(rows[from].n));
       console.log(`${m.name}: ${again ? 'again, ' : ''}${pause ? 'paused' : 'playing'} fn${rows[from].n} then fn${rows[to].n}${rows[to].first?.length || rows[to].shift?.length ? ' (first steps or shift)' : ''}: ${why ? `fails${again ? ' twice' : ''}: ${why}` : 'passes'}; load ${loadavg()[0].toFixed(1)}`);
+      if (why && again) of.fails.push({ from: rows[from].n, to: rows[to].n, why, load: Math.round(loadavg()[0] * 10) / 10 });
       return why === null;
     };
     const once: Pair[] = [];
     for (const pair of named ?? (allPairs ? pairsOf() : null) ?? (withSettings ? settings : ([[a, b, false], ...(c >= 0 ? [[b, c, true]] : [])] as Pair[]))) {
       pairs++;
+      of.pairs++;
       if (!(await play(pair, false))) once.push(pair);
     }
     for (const pair of once) if (!(await play(pair, true))) failed++;
   } catch (e) {
     failed++;
-    console.log(`${m.name}: error: ${String(e).split('\n')[0]}`);
+    of.error = String(e).split('\n')[0];
+    console.log(`${m.name}: error: ${of.error}`);
   } finally {
     await browser.close().catch(() => {});
   }
@@ -306,5 +330,15 @@ const waiting = [...models];
 await Promise.all(Array.from({ length: Math.max(1, jobs) }, async () => {
   for (let m = waiting.shift(); m; m = waiting.shift()) await playModel(m);
 }));
+if (allPairs && !process.env.KB_SWITCH_PAIRS) {
+  const out = process.env.KB_PAIRS_OUT ?? join('data', 'pairs');
+  const commit = execSync('git rev-parse --short HEAD', { encoding: 'utf-8' }).trim();
+  mkdirSync(out, { recursive: true });
+  for (const [set, all] of found) {
+    const whole = [...panelsOf(set, read(join('data/sets', `${set}.json`)), existsSync(`data/viewer/${set}.json`) ? read(`data/viewer/${set}.json`) : null, holds, kinds, existsSync(`data/panel/${set}.json`) ? read(`data/panel/${set}.json`) : null).keys()].map(modelName).filter((name) => packed.has(name));
+    if (!whole.every((name) => all.some((m) => m.model === name))) continue;
+    writeFileSync(join(out, `${set}.json`), JSON.stringify({ set, commit, date: new Date().toISOString(), models: all.sort((a, b) => a.model.localeCompare(b.model)) }, null, 2) + '\n');
+  }
+}
 console.log(`${pairs} switches on ${models.length} models, ${failed} failing twice; ${Math.round((Date.now() - started) / 1000)} s`);
 process.exit(failed ? 1 : 0);

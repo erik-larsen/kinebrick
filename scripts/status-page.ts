@@ -15,7 +15,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Played, type Swept } from './green.ts';
+import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -27,6 +27,8 @@ const VIEWER_DIR = join('data', 'viewer');
 const PANEL_DIR = join('data', 'panel');
 const played = (set: string): Played | null => (existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null);
 const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'menu', `${set}.json`), 'utf-8')) : null);
+// The record of the pairs of rows (scripts/drags/switch.ts), or null where the set has none.
+const paired = (set: string): Pairs | null => (existsSync(join('data', 'pairs', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'pairs', `${set}.json`), 'utf-8')) : null);
 // The locomotion gate's record (scripts/drags/locomote.ts), or null where the set has none.
 const locomoted = (set: string): Locomotion | null => (existsSync(join('data', 'locomotion', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'locomotion', `${set}.json`), 'utf-8')) : null);
 const swept = (set: string): Swept | null => (existsSync(join(VIEWER_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(VIEWER_DIR, `${set}.json`), 'utf-8')) : null);
@@ -77,7 +79,7 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
-  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set));
+  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set));
   sets.push({
     set: set.set,
     bucket: status.bucket,
@@ -86,6 +88,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
     menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
+    // Why it fails the test of the pairs of rows, likewise.
+    pairs: statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
     name: row.name ?? '',
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,
