@@ -7345,7 +7345,22 @@ export class Kinematics {
   // shock absorbers out, took no step: its loops, a hair off true, closed on none.
   notePush(from: KinematicsState) {
     const { pushCut, turning } = this.drag;
-    if (pushCut && turning) this.noteTrail(turning.joint, this.jointAngles[turning.joint] - from.jointAngles[turning.joint], from, 0);
+    if (!pushCut || !turning) return;
+    const turned = this.jointAngles[turning.joint] - from.jointAngles[turning.joint];
+    const trail = this.keepsPoses && this.trail?.joint === turning.joint ? this.trail : null;
+    // Where the step began: at the trail's end, or at a pose before it, where a step tried since was taken back
+    // (a first step too long, see src/first-steps.ts).
+    const began = trail ? trail.poses.map(({ state }) => this.standsAt(state, from)).lastIndexOf(true) : -1;
+    if (began < 0) return this.noteTrail(turning.joint, turned, from, 0);
+    // Pushed back, the poses it came back past are dropped, and those that lead home kept; past the first of
+    // them, that one starts the way on the other side.
+    const poses = trail!.poses.slice(0, began + 1);
+    const at = poses.at(-1)!.at + turned;
+    if (turned * trail!.way < 0) while (poses.length > 1 && trail!.way * (poses.at(-1)!.at - at) >= 0) poses.pop();
+    const way = Math.sign(at - poses[0].at) || trail!.way;
+    poses.push({ at, state: this.snapshot(), played: 0 });
+    if (poses.length > TRAIL_MOST) poses.shift();
+    this.trail = { ...trail!, way, poses };
   }
 
   // Whether everything stands where the springs, on their own way from the trail's end, last brought it.

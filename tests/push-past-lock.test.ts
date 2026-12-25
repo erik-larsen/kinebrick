@@ -114,4 +114,37 @@ describe('a push past a lock', () => {
       expect(kin.loopOpening().most).toBeLessThanOrEqual(0.001);
     }
   }, 120_000);
+
+  // Let go, the springs bring the arm home by the poses it went through (see Kinematics.notePush), also
+  // where the hand turned round, or passed home to the other side, or took a step back it had tried.
+  it.skipIf(!existsSync('ldraw') || !existsSync(TEST_CAR)).each([
+    ['12 LDU out', [12]],
+    ['12 out and 3 back', [12, -3]],
+    ['12 out and 14 back', [12, -14]],
+    ['8 out, one tried and taken back, and one more', [8, 0, 1]],
+  ] as [string, number[]][])("the 8865's springs bring its front arm home from %s", async (_, pushes) => {
+    const { mech, parts } = await loadModel(TEST_CAR, true);
+    const kin = new Kinematics(mech, { lifted: true });
+    const body = mech.bodyOf[37];
+    const point = new Vector3().setFromMatrixPosition(parts[37].matrix);
+    pushDirections(kin, body, point);
+    const dir = wayOnJoint(kin, body, point, aimJoint(kin, body, point))!;
+    holdForPush(kin, body, point);
+    for (const push of pushes) {
+      if (push === 0) {
+        const [before, way] = [kin.snapshot(), dir.clone()];
+        expect(pushStep(kin, body, point, dir, 1)).toBe('moved');
+        kin.restore(before);
+        dir.copy(way);
+      }
+      if (push < 0) dir.negate();
+      for (let i = 0; i < Math.abs(push); i++) expect(pushStep(kin, body, point, dir, 1)).toBe('moved');
+      if (push < 0) dir.negate();
+    }
+    expect(kin.springsOut()).toBeGreaterThan(0.5);
+    kin.letGoAfterDrag();
+    let steps = 0;
+    while (steps < 300 && kin.springTargets(1 / 30).length && kin.settleStep(1 / 30) > 0) steps++;
+    expect(kin.springsOut()).toBeLessThan(0.02);
+  }, 120_000);
 });
