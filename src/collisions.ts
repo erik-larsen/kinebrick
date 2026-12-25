@@ -107,17 +107,32 @@ export function connectedPairs(mech: Mechanism): Set<string> {
 // The lists of meshes shrunk already (see shrink): a list several parts share (every copy of one
 // part, see part-shapes.ts), or one a second Collisions is given, is shrunk once only.
 const shrunk = new WeakSet<PartMesh[]>();
+// The box round each such list as it was read, before it was shrunk (see boxAsRead).
+const asRead = new WeakMap<PartMesh[], Box3>();
+
+// The box round a part's meshes as they were read, in its own coordinates, the same whether or not a
+// collision test has shrunk them since (see shrink, which moves them where they lie): what a part
+// weighs is measured from it (see weigh in weigh.ts). Measured from the shapes as they lay, the 8273
+// Off-Road Truck's fork weighed 9 % less once any collision test had been made, and the check's
+// function 7 came back 0.22 LDU out after the set's other functions, and 0.06 alone.
+export function boxAsRead(list: PartMesh[]): Box3 {
+  let box = asRead.get(list);
+  if (box) return box;
+  box = new Box3();
+  for (const m of list) {
+    m.geometry.computeBoundingBox();
+    box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
+  }
+  asRead.set(list, box);
+  return box;
+}
 
 // Pulls a part's meshes in towards the middle of their box, by INSET at each face. It depends on
 // the part's own meshes alone, not on where the part is, so copies of a part may share one list.
 function shrink(list: PartMesh[]) {
   if (shrunk.has(list)) return;
+  const box = boxAsRead(list);
   shrunk.add(list);
-  const box = new Box3();
-  for (const m of list) {
-    m.geometry.computeBoundingBox();
-    box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
-  }
   const middle = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3());
   const scale = new Vector3(1, 1, 1);
