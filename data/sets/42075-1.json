@@ -143,10 +143,10 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "01ef69a5c",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 12,
+    "date": "2026-12-25",
+    "seconds": 8,
     "counts": {
       "works": 6,
       "pivoted": 1,
@@ -250,7 +250,7 @@
           "rise": 1.67,
           "tyre": "p505 15413"
         },
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -317,7 +317,7 @@
             ]
           ]
         ],
-        "seconds": 4.7
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -393,14 +393,14 @@
           [],
           []
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "works",
         "turned": [
           [
-            0.43,
-            -0.97
+            0.23,
+            -0.54
           ]
         ],
         "rates": [
@@ -411,8 +411,13 @@
             ],
             "p331 30395": [
               0,
-              9.23
+              16.6
             ]
+          }
+        ],
+        "hookUp": [
+          {
+            "p331 30395": -16.6
           }
         ],
         "back": [
@@ -451,11 +456,11 @@
             -1,
             331,
             331,
-            0.97,
-            0.97
+            0.54,
+            0.54
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "no",
@@ -524,7 +529,7 @@
         ],
         "cause": "part-fixed",
         "detail": "p163 4254",
-        "seconds": 1.2
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -596,7 +601,7 @@
               0.17
             ]
           ],
-          "seconds": 0.2
+          "seconds": 0.1
         }
       },
       {
@@ -674,7 +679,7 @@
             1.2
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.3
       },
       {
         "result": "works",
@@ -689,8 +694,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p239 24116": [
+              1,
+              0.0207
+            ],
+            "p240 24116": [
+              0,
+              0
+            ]
+          },
+          {
+            "p239 24116": [
+              0,
+              0
+            ],
+            "p240 24116": [
+              1,
+              0.0207
+            ]
+          }
         ],
         "back": [
           [
@@ -747,8 +770,12 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p239 24116"
+          ],
+          [
+            "p240 24116"
+          ]
         ],
         "collisionStops": [
           [
@@ -784,16 +811,16 @@
             1.48
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       }
     ],
-    "peak": 928,
+    "peak": 879,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "53aa81bf3678f5e3b0b87b58cf1d44fb016069ae5f23b046e5f3db08be06b0e8",
       "plan": "one",
-      "readings": "3c9f0f67531168262e142dfecdf24cd9f8c93f8d184aa62b79bd0fd32bf04b35"
+      "readings": "87b07b854981d72b937926ac87d71e60565a9918c8feffa76ad87e317bfab297"
     }
   }
 }
