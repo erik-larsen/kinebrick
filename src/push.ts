@@ -280,27 +280,25 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   // tracks run when pushed back.
   const free = kin.freeMotions();
   const own = body === 0 && kin.groundBody() > 0 ? kin.ownMotions(free, body, g) : [];
-  const mixed = (motions: number[][]) => {
-    const speeds = motions.map((m) => kin.pointVelocity(m, body, g));
-    const amounts = motions.length ? leastSquares(speeds, dir) : null;
-    const move = new Vector3();
-    if (amounts) amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
-    return { motions, amounts, move };
-  };
-  // Well off the way it is to go: more than 60 degrees.
-  const off = ({ amounts, move }: ReturnType<typeof mixed>) => !amounts || move.length() < 1e-6 || move.clone().normalize().dot(dir) < 0.5;
   const all = kin.freeStill(own.length ? own : free);
-  // The body the model stands on rolls without turning about the upright where that goes the push's way,
-  // as the viewer's drag has it (see freePushStep in interaction.ts): the 42121, pushed 300 LDU along its
-  // tracks, turned by 73 to 77 degrees.
-  const rolls = all.length > 1 && kin.contactTreads.length > 0 && body === kin.standingBody(0);
-  const straight = rolls ? mixed(mixes(all, nullSpace([all.map((m) => m[6 * body + 1])], all.length))) : null;
-  const { motions, amounts, move } = straight && !off(straight) ? straight : mixed(all);
+  const choose = (moving: number[][]) => {
+    const speeds = moving.map((m) => kin.pointVelocity(m, body, g));
+    const amounts = moving.length ? leastSquares(speeds, dir) : null;
+    if (!amounts) return null;
+    const move = new Vector3();
+    amounts.forEach((a, i) => move.addScaledVector(speeds[i], a));
+    return { moving, amounts, move, shown: move.toArray() };
+  };
+  const way = dir.toArray();
+  const rolled = rollStraight(kin, body, g, all, choose, way, way, (v) => v.toArray());
+  if (rolled === 'there') return 'stuck'; // not met: `way` is all of the push's way
+  const chosen = rolled ?? choose(all);
   // Nowhere to go, or only well off the way it was going.
-  if (!amounts || off({ motions, amounts, move })) {
-    if (TRACE) tracePushStuck(kin, body, g, dir, motions);
+  if (!chosen || chosen.move.length() < 1e-6 || !goesNear(chosen.shown, way)) {
+    if (TRACE) tracePushStuck(kin, body, g, dir, all);
     return 'stuck';
   }
+  const { moving: motions, amounts, move } = chosen;
   const scale = step / move.length();
   const combined = new Array(motions[0].length).fill(0);
   motions.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * amounts[i] * scale)));
@@ -314,6 +312,63 @@ function pushStepWhole(kin: Kinematics, body: number, grab: Vector3, dir: Vector
   const now = grab.clone().applyMatrix4(kin.poses[body]).sub(g);
   if (now.length() > 1e-9) dir.copy(now.normalize());
   return 'moved';
+}
+
+// THE ROLL RULE, for every push of the body a model stands on: the check's and a part kept moving
+// (pushStep), and the viewer's drag (freePushStep in interaction.ts). It rolls without turning about the
+// upright where that goes the push's way, and turns only where it is pushed well aside.
+//
+// `all`: the motions; `choose`: how the push mixes a list of them, with what the point then goes, as the
+// push sees it (`shown`: on screen for a drag, `seen` of a velocity); `target`: what is left to go;
+// `heading`: where the push is going. Returns
+// - the mix of the ways that don't turn the body, where the push is heading within ALONG_MOST of the way it
+//   rolls, or where they bring the point within 60 degrees of `target`;
+// - 'there' where it is heading so and nothing is left to go along that way: what is left lies aside, and
+//   turning to reach it swung a model whose grabbed point trails right round, on wheels as on tracks (a
+//   pointer 2 LDU in 100 aside turned the 8204 by 168 degrees in 300 LDU, and the 856 by 178). On a floor
+//   its grip holds it: a solid axle that turns drags one wheel on and the other back, a track twists;
+// - null, else: the push takes any motion. The 42100's two tracks run free of each other, and pushed to the
+//   side it turns.
+export function rollStraight<T extends { moving: number[][]; shown: number[] }>(kin: Kinematics, body: number, g: Vector3, all: number[][], choose: (motions: number[][]) => T | null, target: number[], heading: number[], seen: (v: Vector3) => number[]): T | 'there' | null {
+  if (all.length < 2 || body !== kin.standingBody(0) || kin.contactTreads.length === 0) return null;
+  const straight = choose(mixes(all, nullSpace([all.map((m) => m[6 * body + 1])], all.length)));
+  if (!straight) return null;
+  // The way it rolls, whatever is left to go along it.
+  const way = straight.moving.map((m) => kin.pointVelocity(m, body, g)).reduce((a, b) => (b.length() > a.length() ? b : a));
+  if (goesAlong(way, heading, seen)) {
+    const s = seen(way);
+    return Math.abs(dot(s, target)) < 0.5 * Math.hypot(...s) ? 'there' : straight;
+  }
+  return Math.hypot(...straight.shown) > 1e-6 && goesNear(straight.shown, target) ? straight : null;
+}
+
+// Whether `shown` goes within 60 degrees of `target`.
+export function goesNear(shown: number[], target: number[]): boolean {
+  const along = dot(shown, target);
+  return along > 0 && along >= 0.5 * Math.hypot(...shown) * Math.hypot(...target);
+}
+
+const dot = (u: number[], v: number[]) => u.reduce((sum, x, k) => sum + x * v[k], 0);
+
+// How far off the way a model rolls the pointer may be going for a push of it to roll it only: 30 degrees.
+const ALONG_MOST = Math.cos(Math.PI / 6);
+
+// Whether `h`, a push's heading as it is seen (on screen for a drag), goes along `way` (a velocity over the
+// ground), one way or the other, within ALONG_MOST as the ground lies, not as the screen shows it: it is taken
+// apart into the way and the level way square to it, each as it is seen. Seen so flat that the two are one
+// line on screen: no.
+function goesAlong(way: Vector3, h: number[], seen: (v: Vector3) => number[]): boolean {
+  const along = way.clone().setY(0);
+  if (along.length() < 1e-9) return false;
+  along.normalize();
+  const a = seen(along);
+  const b = seen(new Vector3(-along.z, 0, along.x));
+  const [aa, ab, bb, ah, bh] = [dot(a, a), dot(a, b), dot(b, b), dot(a, h), dot(b, h)];
+  const det = aa * bb - ab * ab;
+  if (det < 1e-4 * aa * bb || det <= 0) return false;
+  const x = (bb * ah - ab * bh) / det;
+  const y = (aa * bh - ab * ah) / det;
+  return Math.abs(x) >= ALONG_MOST * Math.hypot(x, y) && Math.hypot(x, y) > 0;
 }
 
 // The amounts a_i that make  Σ a_i · columns_i  as close as possible to `target`, slightly

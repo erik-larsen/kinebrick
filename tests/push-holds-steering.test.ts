@@ -65,7 +65,7 @@ describe('a model on two free tracks', () => {
       expect(rollsStraight(kin, body, grab(), forward)).toBe(true);
       kin.holdWhatTheDragDoesntNeed(body, () => rollsStraight(kin, body, grab(), forward));
       for (let n = 0; n < 60; n++) {
-        const step = freePushStep(kin, body, grab(), kin.freeMotions(), target.clone().sub(grab()), (v) => v, [], 'try', undefined, true);
+        const step = freePushStep(kin, body, grab(), kin.freeMotions(), target.clone().sub(grab()), (v) => v);
         if (!step) break;
         kin.advance(step.motion, 1);
       }
@@ -103,10 +103,14 @@ describe('a model rolled by a wheel keeps its gear selector', () => {
 // A pointer never goes dead straight. With the way along closed, what it went aside was all that was left of
 // the push, and closing it turned the model: the 8204 on its fixed wheels by 168 degrees over 300 LDU, dragged
 // back by a point near its front with the pointer 2 LDU in 100 aside, till the point grabbed led.
-const flyer = 'omr/8204-1 Sky Flyer 1.mpd';
-const tracked = 'omr/42121-1 Heavy Duty Excavator.mpd';
+// Pushed straight across, a model that can turn does: the 42042, whose one motion on the ground rolls it, cannot.
+const rolled: [string, boolean][] = [
+  ['omr/8204-1 Sky Flyer 1.mpd', true], // on one solid axle
+  ['models/856-Bulldozer.mpd', true], // on two free tracks
+  ['omr/42042-1 Crawler Crane.mpd', false],
+];
 describe('a model dragged by a point that trails', () => {
-  for (const file of [flyer, tracked]) {
+  for (const [file, turns] of rolled) {
     const load = async () => {
       const { mech, parts, kin } = await loadModel(file, true);
       const body = kin.standingBody(0);
@@ -119,28 +123,28 @@ describe('a model dragged by a point that trails', () => {
       };
       return { kin, body, forward, ends: [places[0], places[places.length - 1]], turned };
     };
-    it.skipIf(!ready || !existsSync(file))(`${file.slice(4)}: rolls back straight, the pointer a little aside, and turns where it is pulled aside`, async () => {
+    it.skipIf(!ready || !existsSync(file))(`${file.split('/')[1]}: rolls back straight, the pointer a little aside, and ${turns ? 'turns' : 'stands'} where it is pulled straight across`, async () => {
       const { kin, body, forward, ends, turned } = await load();
       // Dragged as the viewer drags it, the ground seen from above as the screen.
-      const drag = (end: Vector3, way: number, aside: number) => {
+      const drag = (end: Vector3, way: number, degrees: number) => {
         kin.reset();
         kin.letGoAfterDrag();
         const at = end.clone();
         const grab = () => at.clone().applyMatrix4(kin.poses[body]);
         const along = forward.clone().multiplyScalar(way);
-        const side = new Vector3(-along.z, 0, along.x).multiplyScalar(aside);
+        const pull = along.clone().applyAxisAngle(new Vector3(0, 1, 0), (degrees * Math.PI) / 180);
         const seen = (v: Vector3) => new Vector2(v.x, v.z);
         const from = grab();
         expect(rollsStraight(kin, body, grab(), along)).toBe(true);
         kin.holdWhatTheDragDoesntNeed(body, () => rollsStraight(kin, body, grab(), along));
         const tow = seen(from);
         for (let n = 1; n <= 20; n++) {
-          const pointer = seen(from.clone().addScaledVector(along, 10 * n).addScaledVector(side, 10 * n));
+          const pointer = seen(from.clone().addScaledVector(pull, 10 * n));
           const heading = towedBy(tow, pointer);
           for (let i = 0; i < 60; i++) {
             const gap = pointer.clone().sub(seen(grab()));
             if (gap.length() < 0.5) break;
-            const step = freePushStep(kin, body, grab(), kin.freeMotions(), gap, seen, [], 'try', undefined, true, true, heading);
+            const step = freePushStep(kin, body, grab(), kin.freeMotions(), gap, seen, [], 'try', undefined, true, heading);
             if (!step) break;
             kin.advance(step.motion, 1);
           }
@@ -149,14 +153,16 @@ describe('a model dragged by a point that trails', () => {
       };
       for (const end of ends) {
         for (const way of [1, -1]) {
-          const went = drag(end, way, 0.1);
+          const went = drag(end, way, 6);
           expect(went.turned).toBeLessThan(0.01);
           expect(went.along).toBeGreaterThan(198);
         }
-        expect(drag(end, 1, 1).turned).toBeGreaterThan(5);
+        const across = drag(end, 1, 90).turned;
+        if (turns) expect(across).toBeGreaterThan(30);
+        else expect(across).toBeLessThan(0.01);
       }
     }, 120_000);
-    it.skipIf(!ready || !existsSync(file))(`${file.slice(4)}: a kept push rolls it straight too`, async () => {
+    it.skipIf(!ready || !existsSync(file))(`${file.split('/')[1]}: a kept push rolls it straight too`, async () => {
       const { kin, body, forward, ends, turned } = await load();
       for (const end of ends) {
         for (const way of [1, -1]) {

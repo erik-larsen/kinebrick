@@ -8,7 +8,7 @@ describe("a push step's length", () => {
   // One motion of two bodies, which moves the grabbed point `speed` LDU a unit, and turns the second body
   // `turn` radians.
   const step = (speed: number, turn: number, gap: number) => {
-    const kin = { pointVelocity: (m: number[]) => new Vector3(m[3], 0, 0), standingBody: () => 0 }; // stands in for the solver
+    const kin = { pointVelocity: (m: number[]) => new Vector3(m[3], 0, 0), standingBody: () => 0, contactTreads: [] }; // stands in for the solver
     const roll = [0, 0, 0, speed, 0, 0, 0, 0, turn, 0, 0, 0];
     return freePushStep(kin as any, 0, new Vector3(), [roll], new Vector3(gap, 0, 0), (v) => v)?.motion[3] ?? 0;
   };
@@ -24,16 +24,16 @@ describe("a push step's length", () => {
   it('is next to nothing where the motion is another part turning', () => {
     expect(step(0.001, 1, 10)).toBeLessThan(0.02);
     // About a slanting axis too: 0.35 radians about each of the three, 0.6 in all.
-    const kin = { pointVelocity: (m: number[]) => new Vector3(m[3], 0, 0), standingBody: () => 0 };
+    const kin = { pointVelocity: (m: number[]) => new Vector3(m[3], 0, 0), standingBody: () => 0, contactTreads: [] };
     const slanting = [0, 0, 0, 0.001, 0, 0, 0.00035, 0.00035, 0.00035, 0, 0, 0];
     expect(freePushStep(kin as any, 0, new Vector3(), [slanting], new Vector3(10, 0, 0), (v) => v)!.motion[3]).toBeLessThan(0.02);
   });
 
   it('is as it was for another body that several motions move', () => {
-    const kin = { pointVelocity: (m: number[]) => new Vector3(m[3], m[4], 0), standingBody: () => 1 };
+    const kin = { pointVelocity: (m: number[]) => new Vector3(m[3], m[4], 0), standingBody: () => 1, contactTreads: [] };
     const ways = [[0, 0, 0, 0.001, 0, 0], [0, 0, 0, 0, 0.001, 0]];
     expect(freePushStep(kin as any, 0, new Vector3(), ways, new Vector3(10, 0, 0), (v) => v)!.motion[3]).toBeLessThan(0.02);
-    expect(freePushStep({ ...kin, standingBody: () => 0 } as any, 0, new Vector3(), ways, new Vector3(10, 0, 0), (v) => v)!.motion[3]).toBeCloseTo(1, 6);
+    expect(freePushStep({ ...kin, standingBody: () => 0, contactTreads: [] } as any, 0, new Vector3(), ways, new Vector3(10, 0, 0), (v) => v)!.motion[3]).toBeCloseTo(1, 6);
   });
 
   // A slide on a crank of 40 LDU: x = 40 cos(angle), so little of the crank's turn moves it near angle 0.
@@ -52,7 +52,7 @@ describe("a push step's length", () => {
     let whole = true;
     const taken = takePushStep(kin as any, 0, grab, (w) => {
       whole = w;
-      return freePushStep(kin as any, 0, grab(), [[0, 0, size, 0, 0, 0]], new Vector3(-10, 0, 0), (v) => v, [], 'try', undefined, false, w);
+      return freePushStep(kin as any, 0, grab(), [[0, 0, size, 0, 0, 0]], new Vector3(-10, 0, 0), (v) => v, [], 'try', undefined, w);
     });
     return { went: from - grab().x, whole, taken };
   };
