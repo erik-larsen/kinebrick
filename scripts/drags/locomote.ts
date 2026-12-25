@@ -141,8 +141,12 @@ const INFO_FOR = (stand: string) => `((standOf) => {
     const t = mech.treads[i];
     if (t.fixed) continue;
     radius = Math.max(radius, t.rollRadius ?? t.radius);
-    if (!kin.parentLink(t.body) || wheels.some((w) => mech.bodyOf[w.part] === t.body)) continue;
-    const part = mech.bodyOf[t.part] === t.body ? t.part : mech.bodies[t.body].parts[0];
+    // The wheel to turn: a track that lies on rollers fixed to its frame (the 42069's four, whose frames
+    // no pointer turns) is turned by the wheel that drives it.
+    const drives = t.track === undefined || kin.turnsLikeAKnob(t.body) ? undefined : mech.loops[t.track].wheels.find((w) => kin.turnsLikeAKnob(w.body));
+    const body = drives ? drives.body : t.body;
+    if (!kin.parentLink(body) || wheels.some((w) => mech.bodyOf[w.part] === body)) continue;
+    const part = mech.bodyOf[t.part] === body ? t.part : mech.bodies[body].parts[0];
     wheels.push({ part, radius: t.rollRadius ?? t.radius, track: t.track ?? null });
   }
   const standing = standOf === null ? kin.standingBody(0) : mech.bodyOf[standOf];
