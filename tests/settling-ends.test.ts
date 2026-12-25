@@ -22,4 +22,4 @@ it.skipIf(!unimog || !existsSync('ldraw/parts'))("the 8110's axle arm p1096, dra
   for (; steps < 80 && kin.settleStep(1 / 30, allowed) > 0; steps++);
   expect(steps).toBeLessThan(80);
   expect(kin.springsOut()).toBeLessThan(0.02);
-}, 240_000);
+}, 600_000); // 100 s on the Mac, past 240 on GitHub
