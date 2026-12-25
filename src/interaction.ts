@@ -795,6 +795,14 @@ export function setUpInteraction(s: InteractionSetup) {
     }
   }
 
+  // The part last refused as locked by a worm or screw, no step on play turning it, and what that hung on:
+  // pressed again with nothing changed since, it is refused at once.
+  let refusedAsLocked: { kin: Kinematics; body: number; state: KinematicsState; frozen: string; scrub: number } | null = null;
+  function refusedBefore(body: number): boolean {
+    const r = refusedAsLocked;
+    return r !== null && r.kin === s.kin && r.body === body && r.frozen === [...s.kin.frozen].join() && r.scrub === s.kin.scrub && Kinematics.sameState(r.state, s.kin.snapshot());
+  }
+
   // Whether a worm the drag's holds keep still (see Kinematics.holdWhatTheDragDoesntNeed) is what
   // stops a part that can't move: it could move by `moves` without the drag's holds. A worm held is
   // not always the cause: the 42038 Arctic Truck's steering gear, which friction pins hold, has its
@@ -1784,12 +1792,15 @@ export function setUpInteraction(s: InteractionSetup) {
   // of the model's size that way per second. Returns why it can't, if it can't.
   // `row`: a Mechanisms card row whose check pushed its control: where the part's middle is no place
   // to push it from (a wheel's, on its own axle), it is grabbed off its middle and pushed the way
-  // its joint carries that point, as the check does (see grabOffAxle).
+  // its joint carries that point, as the check does (see grabOffAxle). So too a part whose own joint
+  // is a motor's, set going by hand: the 42080's motor output, pushed at its middle 1 LDU off its
+  // axle, rolled the whole machine and stood still itself (function 1, gate 760).
   function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; done: () => void }): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
-    if (row) {
+    const link = s.kin.parentLink(body);
+    if (row || (link && s.mech.joints[link.joint].motor)) {
       const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
       const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
       if (off) {
@@ -2567,6 +2578,15 @@ export function setUpInteraction(s: InteractionSetup) {
     // Held still by a worm only where, without the drag's holds, it would move: else it may be
     // friction pins that hold it, asked for below.
     if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
+    // Nor where a turning drag can take a step on play, as the check's does: the 42100's bucket hangs on
+    // two linear actuators, a loop with no exact motion, and its parts were called locked by one of them
+    // (functions 6 and 7, gate 760). Only one step is tried (see Kinematics.stepsOnPlay), and a no is
+    // kept for the next press on the part (see refusedAsLocked). Where it goes, the holds it goes on with
+    // are chosen below, as any drag's on play (see movesOnPlay).
+    if (!canMove && wormLocked && d.joint >= 0 && !refusedBefore(body)) {
+      if (s.kin.stepsOnPlay(d.joint)) wormLocked = false;
+      else refusedAsLocked = { kin: s.kin, body, state: s.kin.snapshot(), frozen: [...s.kin.frozen].join(), scrub: s.kin.scrub };
+    }
     // Held still by a worm or screw it would drive the wrong way: a release means nothing more.
     // A worm elsewhere that the holds lock (most models with one) is not this drag's.
     d.wormLocked = !canMove && wormLocked;

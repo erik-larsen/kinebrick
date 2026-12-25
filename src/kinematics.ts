@@ -762,6 +762,17 @@ export class Drag {
   constructor(together: number[] = []) {
     this.together = together;
   }
+
+  // The same drag, its sets, maps and lists its own.
+  copy(): Drag {
+    const copy: any = Object.assign(new Drag(), this);
+    for (const [name, value] of Object.entries(copy)) {
+      if (value instanceof Set) copy[name] = new Set(value);
+      else if (value instanceof Map) copy[name] = new Map(value);
+      else if (Array.isArray(value)) copy[name] = [...value];
+    }
+    return copy;
+  }
 }
 
 // A working set's narrow search (see searchNarrow): the columns it takes, and for a push's motion and
@@ -2573,15 +2584,7 @@ export class Kinematics {
     // Snowmobile's ski, lifted, had one, and a drag of it went nowhere). The step is undone, and
     // with it what a turn leaves behind (where it last stopped at a dead point, its last step).
     if (!moves && play && this.jointMotion(link.joint, true) !== null) {
-      const before = this.snapshot();
-      const [deadPoint, lastStep, onPlay] = [this.deadPoint, this.lastStep, this.onPlay];
-      for (const way of [1, -1]) {
-        const went = this.turnJointPlain(link.joint, way * MAX_TURN_STEP);
-        this.restore(before);
-        if (Math.abs(went) > 1e-9) moves = true;
-        if (moves) break;
-      }
-      [this.deadPoint, this.lastStep, this.onPlay] = [deadPoint, lastStep, onPlay];
+      moves = this.stepGoes(link.joint, 1) || this.stepGoes(link.joint, -1);
       // The step may have chosen the holds afresh: chosen again as at the start, for a drag that
       // goes on with them.
       this.letGoAfterDrag();
@@ -2589,6 +2592,37 @@ export class Kinematics {
     }
     if (!keep) this.letGoAfterDrag();
     return moves;
+  }
+
+  // Whether one step of a turn of the joint the way `way` (1 or -1) goes at all, with the drag's holds as
+  // they are. The step is undone, and with it what a turn leaves behind.
+  private stepGoes(joint: number, way: number): boolean {
+    const before = this.snapshot();
+    const [deadPoint, lastStep, onPlay] = [this.deadPoint, this.lastStep, this.onPlay];
+    const went = this.turnJointPlain(joint, way * MAX_TURN_STEP);
+    this.restore(before);
+    [this.deadPoint, this.lastStep, this.onPlay] = [deadPoint, lastStep, onPlay];
+    return Math.abs(went) > 1e-9;
+  }
+
+  // Whether the joint takes a step on play, asked by a press that is about to refuse its part as locked. Less
+  // than dragMoves asks, to bound the time a refused press takes (dragMoves takes 2.5 s on the 9397's p463):
+  // with the holds the drag has, and one way only, the other way only where the first met an end of travel (the
+  // 8258's p1221 and p1260 stand at one). So it says no to a part at a dead point that goes the other way,
+  // where dragMoves says yes: the 42024's p708, the 42066's p498 and the 42068's p1001.
+  // Asked on a copy of the drag, for a step may change what the drag holds and has found, or begin it again.
+  stepsOnPlay(joint: number): boolean {
+    const { drag, ws } = this;
+    const found = this.stepState();
+    this.drag = drag.copy();
+    if (ws?.drag === drag) this.ws = { ...ws, drag: this.drag };
+    try {
+      return this.jointMotion(joint, true) !== null && (this.stepGoes(joint, 1) || (this.endReached && this.stepGoes(joint, -1)));
+    } finally {
+      [this.drag, this.ws, this.lastSearch] = [drag, ws, null];
+      this.syncHeldColumns();
+      this.restoreStepState(found);
+    }
   }
 
   turnsLikeAKnob(body: number): boolean {
