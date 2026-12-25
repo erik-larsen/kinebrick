@@ -1498,9 +1498,11 @@ export class Kinematics {
   }
 
   // For each model that stands on one axle alone (its tyres on the ground all on one line, across the way they
-  // roll, and no slider): one of those tyres. What holds such a model up fore and aft isn't on the ground as it
-  // is built, so nothing says how it would rest, and it is kept as it stands: on the two wheels alone, a push
-  // tipped it about the axle until something met the ground, the 8217 Wasp's tail rotor after 14 LDU.
+  // roll, and no slider or hanging tyre that bears): one of those tyres. It is kept level as it is drawn, though
+  // it would tip onto its tail or its nose, as a bike is kept upright as drawn though it would fall sideways: in
+  // both, the hand that holds the real toy is left out. With weight the model would rest on a third point; which
+  // way it tips is a matter for the dynamics, not for this. Without the rule a push tipped it about the axle
+  // until something met the ground, the 8217 Wasp's tail rotor after 14 LDU.
   balances: number[] = [];
   private findBalances() {
     this.balances = this.frames.flatMap((f) => {
