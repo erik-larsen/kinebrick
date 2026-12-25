@@ -734,6 +734,24 @@ export function setUpInteraction(s: InteractionSetup) {
     }
   }
 
+  // Whether what stops a motion while a worm is held still is the tyres' scrub, and not the worm: with as
+  // much scrub as can be allowed it goes, the worm still held. `goes` tries it, its holds chosen afresh.
+  // Most models with a worm have it held in every drag. The 8049's worm works its log loader: once its
+  // tractor was steered or swung on the hitch, a wheel needed 11 to 14% scrub to turn, and was said to be
+  // driving that worm from the wrong end.
+  function scrubIsWhy(goes: () => boolean): boolean {
+    const { drag, scrub, scrubNeeded } = s.kin;
+    if (scrubNeeded === null || scrubNeeded * 100 > s.scrubLimit) return false;
+    s.kin.letGoAfterDrag();
+    s.kin.scrub = s.scrubLimit / 100;
+    try {
+      return goes();
+    } finally {
+      s.kin.letGoAfterDrag();
+      [s.kin.drag, s.kin.scrub, s.kin.scrubNeeded] = [drag, scrub, scrubNeeded];
+    }
+  }
+
   // Where a part is on the screen, in client coordinates.
   function onScreen(part: number): { x: number; y: number } {
     const p = new Vector3().setFromMatrixPosition(s.model.children[part].matrixWorld).project(s.camera);
@@ -1443,13 +1461,17 @@ export function setUpInteraction(s: InteractionSetup) {
     let wormLocked = false;
     let canTurn = false;
     const togetherBodies = together.map((p) => bodyAt(p)).filter((b) => b !== body);
-    // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
+    const turns = () => {
+      if (togetherBodies.length) s.kin.turnTogether(body, togetherBodies);
+      wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
+      return s.kin.jointMotion(link.joint) !== null;
+    };
+    // A worm held stops raising the scrub, where that wouldn't free it (see scrubIsWhy), but isn't a motion.
     possibleWithScrub(
       () => {
-        if (togetherBodies.length) s.kin.turnTogether(body, togetherBodies);
-        wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
-        canTurn = s.kin.jointMotion(link.joint) !== null;
+        canTurn = turns();
         s.kin.letGoAfterDrag();
+        if (!canTurn && wormLocked) wormLocked = !scrubIsWhy(turns);
         // Held still by a worm only where it would move without the holds, turned with the same others:
         // else it may be the tyres' scrub, raised below. Asked after the scrub was given up, and without
         // the others, the 8258's V8 row said "a worm gear can only be turned from the worm" of its four
@@ -1682,13 +1704,18 @@ export function setUpInteraction(s: InteractionSetup) {
     let directions = 0;
     let wormLocked = false;
     let speeds: Vector3[] = [];
+    const goes = () => {
+      directions = sparingDirections(s.kin, body, g);
+      wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
+      speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
+      return directions > 0 && speeds.some((v) => v.length() >= 1e-9);
+    };
     const canMove = possibleWithScrub(
       () => {
-        directions = sparingDirections(s.kin, body, g);
-        wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
-        speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
+        const can = goes();
         s.kin.letGoAfterDrag();
-        return wormLocked || (directions > 0 && speeds.some((v) => v.length() >= 1e-9));
+        if (!can && wormLocked) wormLocked = !scrubIsWhy(goes);
+        return can || wormLocked;
       },
       at.x,
       at.y,
@@ -2391,25 +2418,29 @@ export function setUpInteraction(s: InteractionSetup) {
     // An exact motion only: play is the last resort, after friction pins (see below).
     const moves = () => (d.joint >= 0 ? s.kin.jointMotion(d.joint, false) !== null : grabDirections(d) > 0);
     let canMove = false;
-    // A worm held stops raising the scrub, which wouldn't free it, but isn't a motion.
+    const goes = () => {
+      if (d.joint >= 0) {
+        wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
+      } else {
+        const directions = grabDirections(d);
+        // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
+        // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
+        // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
+        // point stayed, they were free, a share of each step's mix of free motions turned them, and
+        // over a stroke they drifted till two parts met (the locomotion gate of 2026-12-14: the
+        // 42050's steering knuckle 0.41 rad, the 42029's and 42000's suspension, 36 sets).
+        const forward = rollingWay(body);
+        const g = grabPoint(d);
+        if (directions > 0 && forward && rollsAlong(s.kin, body, g, forward)) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => rollsAlong(s.kin, body, grabPoint(d), forward));
+        else if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
+      }
+      return moves();
+    };
+    // A worm held stops raising the scrub, where that wouldn't free it (see scrubIsWhy), but isn't a motion.
     if (!hingeStuck) possibleWithScrub(
       () => {
-        if (d.joint >= 0) {
-          wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
-        } else {
-          const directions = grabDirections(d);
-          // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
-          // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
-          // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
-          // point stayed, they were free, a share of each step's mix of free motions turned them, and
-          // over a stroke they drifted till two parts met (the locomotion gate of 2026-12-14: the
-          // 42050's steering knuckle 0.41 rad, the 42029's and 42000's suspension, 36 sets).
-          const forward = rollingWay(body);
-          const g = grabPoint(d);
-          if (directions > 0 && forward && rollsAlong(s.kin, body, g, forward)) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => rollsAlong(s.kin, body, grabPoint(d), forward));
-          else if (directions > 0) wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => grabDirections(d) === directions);
-        }
-        canMove = moves();
+        canMove = goes();
+        if (!canMove && wormLocked) wormLocked = !scrubIsWhy(goes);
         return canMove || wormLocked;
       },
       x,
