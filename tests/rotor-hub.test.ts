@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
@@ -34,5 +34,27 @@ describe.skipIf(!existsSync(file))("the 8856's main rotor", () => {
     const collisions = new Collisions(parts.map((_, i) => meshes[i].shape), mech.bodyOf, new Set(), matrices, true);
     const pairs = collisions.faceToFace(mech, matrices);
     for (const blade of [501, 509, 513]) expect(pairs.has(`${ROD},${blade}`)).toBe(true);
+  });
+
+  it('is stopped by a part that none of its blades was near as built', async () => {
+    const { mech, parts } = await loadModel(file, true);
+    const meshes = await partShapes(file, readFileSync(file, 'utf-8'), parts);
+    const matrices = parts.map((p) => p.matrix);
+    const collisions = new Collisions(parts.map((_, i) => meshes[i].shape), mech.bodyOf, new Set(), matrices, false);
+    const pairs = collisions.faceToFace(mech, matrices);
+    collisions.watch(mech.bodyOf, new Set(pairs.keys()), matrices);
+    const rotor = mech.bodyOf[ROTOR];
+    const blades = [505, 501, 509, 513];
+    expect(blades.map((p) => [parts[p].name, mech.bodyOf[p]])).toEqual(blades.map(() => [parts[505].name, rotor]));
+    // Of the rotor only its blades are tested here.
+    collisions.ignored = new Set(parts.map((_, i) => i).filter((i) => mech.bodyOf[i] === rotor && !blades.includes(i)));
+    expect(collisions.check(matrices)).toBeNull();
+    // The whole rotor let down on the model: a blade meets a part under it.
+    const down = matrices.map((m, i) => (mech.bodyOf[i] === rotor ? new Matrix4().makeTranslation(0, 100, 0).multiply(m) : m));
+    const hit = collisions.check(down)!;
+    expect(hit).not.toBeNull();
+    const [blade, met] = blades.includes(hit[0]) ? hit : [hit[1], hit[0]];
+    expect(blades).toContain(blade);
+    for (const b of blades) expect(collisions.nearNow(b, met, matrices)).toBe(false);
   });
 });

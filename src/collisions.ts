@@ -1048,10 +1048,14 @@ export class Collisions {
   // mechanism was worked out from (its joints' axes are given there). Only pairs whose boxes come
   // within NEAR of each other are listed: others can't meet. Each with its overlap along the axis.
   //
-  // And what a turning part is near as built, with the parts like it round the same axis (see
-  // alikeRound): each of them comes to stand where the first stood, no nearer than that did, and that pair isn't
-  // tested. The 8856 Whirlwind Rescue's rotor has four blades alike; as built one is over the rod
-  // that tilts the rotor, 0.3 LDU into it once shrunk, and each of the others stopped the rotor there.
+  // And a turning part with what one of its twins is near where the mechanism was worked out (as
+  // built, unless it is worked out afresh later; its twins: see alikeRound). The twin's own pair with
+  // that other part isn't tested, as no pair that close is (see watch); the turn brings this part to
+  // where the twin stood, no nearer to the other part than the twin was, so its pair with that same part
+  // isn't tested either. The 8856 Whirlwind Rescue's rotor has four blades alike; as built one is over
+  // the rod that tilts the rotor, 0.3 LDU into it once shrunk, and each of the others stopped the rotor
+  // there. Only that is excused: a part that no twin is near then still stops each of them. But, as for
+  // the twin's own pair, it is the pair that isn't tested, wherever the two meet, not one place alone.
   // These with an overlap of 0.
   faceToFace(mech: { joints: Joint[]; bodyOf: number[] }, matrices: Matrix4[]): Map<string, number> {
     const bodyKey = (x: number, y: number) => (x < y ? `${x},${y}` : `${y},${x}`);
