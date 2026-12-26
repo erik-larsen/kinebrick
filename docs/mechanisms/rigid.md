@@ -4,7 +4,7 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 14 works, 1 partly, 1 no, 1 skipped, 1 not checked.
+Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 15 works, 1 partly, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -55,7 +55,7 @@ Each detail by the set it first appears in.
 
 **1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
 
-- The chute stands fixed beside the baseplate: its two grey pillars and the sloping ramp on top of them don't move. (no)
+- The chute stands fixed beside the baseplate: its two grey pillars and the sloping ramp on top of them don't move. (works)
 
 **1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
 
