@@ -81,6 +81,11 @@ const PUSH_END_REST = 0.01;
 // would make it meaningless.
 const MIN_ROLL = 0.01;
 
+// How far a drag stopped where a part meets another is taken again from where it began, to find which of the
+// parts the free-parts rule holds would have moved (see turnJointGivingWay), in radians: as far as the function
+// check turns most controls. The 8840 Rally Shock n' Roll Racer's p104 shows within 0.07.
+const FREER_REACH = 1.5;
+
 // How far a tyre may scrub sideways, as a fraction of how far it rolls, unless a model says
 // otherwise (see Kinematics.scrub and freeMotions): real steering only approximates every
 // wheel turning round one centre, and real tyres scrub. Enough for a car whose front wheels
@@ -740,6 +745,9 @@ export class Drag {
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
+  // of the joints they hold (see turnJointGivingWay): not asked again at an end it comes to again.
+  noneFreer = new Map<number, number>();
   gripsOnPlay = false; // whether its friction pins have been held for a motion on play (see jointMotionNearOrigin)
   // The loops' joints that stood a hair open before the drag's first step (see standingGap): how far apart, how
   // far out of line, and where the joint's axis was (see axisOnFrame), all against the frame. Null until then.
@@ -7838,6 +7846,7 @@ export class Kinematics {
         // bodies, or the slide).
         const rel = () => this.mech.joints.map((j) => this.poses[j.bodyA].clone().invert().multiply(this.poses[j.bodyB]));
         let was = rel();
+        let tookAgain = 0; // how far the drag was taken again from where it began
         const step = Math.sign(angle - turned) * Math.min(Math.abs(angle - turned), maxStep);
         this.drag.heldJoints = new Set();
         this.drag.gripsOnPlay = true;
@@ -7850,8 +7859,13 @@ export class Kinematics {
         // Stopped, and no step without the holds either: the holds may have brought a part where it meets
         // on the way here (the 8840 Safari's p104, at 0.033 rad where free it meets at 0.07). The drag so
         // far without the holds, from where it began, says which held joints the motion turns.
-        const far = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
-        if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12) {
+        // No further than FREER_REACH, and once each way: a motor at 200 turns a minute brings the 856 Bulldozer's
+        // loader arms to their end 51.7 rad on, and taking all of that again, up to three times, froze the page for 4 seconds.
+        const whole = this.drag.begun ? this.jointAngles[joint] - this.drag.begun.state.jointAngles[joint] : 0;
+        const far = Math.sign(whole) * Math.min(Math.abs(whole), FREER_REACH);
+        const asBefore = Math.abs(far) <= (this.drag.noneFreer.get(Math.sign(far)) ?? 0) + 1e-12;
+        if (Math.abs(went) < 1e-12 && stopped && this.drag.begun && Math.abs(far) > 1e-12 && !asBefore) {
+          tookAgain = far;
           this.restoreStepState(this.drag.begun);
           this.drag.gripsOnPlay = true;
           this.drag.heldJoints = new Set();
@@ -7877,6 +7891,7 @@ export class Kinematics {
         };
         blocking = held.filter((j) => moved(j) > 1e-6 * Math.abs(went));
         if (!blocking.length) {
+          if (tookAgain) this.drag.noneFreer.set(Math.sign(tookAgain), Math.abs(tookAgain));
           if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: no give-way at ${turned.toFixed(4)}${stopped ? ' (stopped)' : ''}: the step without the holds moves no held joint (went ${went.toFixed(4)})`);
           holdAgain();
           break;
