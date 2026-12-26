@@ -1,11 +1,11 @@
 {
   "set": "8466-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:38:16.074Z",
-  "load": 14.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:22:07.533Z",
+  "load": 6.9,
   "model": "8466-1 4 X 4 Off-Roader",
   "opened": "file",
-  "loadSeconds": 3.4,
+  "loadSeconds": 3,
   "ground": {
     "wheels": [
       656,
@@ -22,6 +22,14 @@
     "part": 449,
     "way": 1,
     "strokeLdu": 1486.6,
+    "straight": {
+      "asked": 2908.2,
+      "went": 2868.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 2868.6,
     "least": 743.3,
@@ -34,6 +42,14 @@
       "part": 449,
       "way": -1,
       "strokeLdu": 1486.6,
+      "straight": {
+        "asked": 1011.6,
+        "went": 32.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 32.5,
       "least": 743.3,
@@ -48,9 +64,9 @@
   },
   "wheel": {
     "part": 656,
-    "wheelTurned": 20.9,
+    "wheelTurned": 21.2,
     "caughtUp": true,
-    "travel": 2731.9,
+    "travel": 2780,
     "least": 823.1,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +77,13 @@
   "motor": {
     "part": 656,
     "started": true,
-    "seconds": 4.3,
+    "seconds": 4.8,
     "verdict": "passes",
-    "tread": 1068,
-    "rolled": 835.4,
+    "tread": 1050,
+    "rolled": 923.8,
     "turn": 823.1,
-    "travel": 835.4,
-    "least": 626.6,
+    "travel": 923.8,
+    "least": 692.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -79,24 +95,22 @@
   "rows": [
     {
       "name": "Rack and pinion steering: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "steering": true
     },
     {
       "name": "Rack and pinion steering: roof knob",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "steering": true
     },
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 1068,
-      "rolled": 474.7,
+      "tread": 1050,
+      "rolled": 444.1,
       "halfTurn": 411.5,
-      "travel": 474.7,
-      "least": 356,
+      "travel": 444.1,
+      "least": 333,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -107,27 +121,22 @@
     },
     {
       "name": "Differential: front",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "lifted": true
     },
     {
       "name": "Differential: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "lifted": true
     },
     {
       "name": "Differential: centre",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "lifted": true
     },
     {
       "name": "Hinge: gull-wing doors",
-      "drives": false,
-      "said": "Control 1 of 2: p134 32009",
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     }
   ],
-  "seconds": 51.6,
+  "seconds": 53.5,
   "passes": false,
   "fails": [
     "push"

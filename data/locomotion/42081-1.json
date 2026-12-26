@@ -1,11 +1,11 @@
 {
   "set": "42081-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:21:44.531Z",
-  "load": 12.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:01:26.994Z",
+  "load": 9.6,
   "model": "42081-1 Volvo Concept Wheel Loader ZEUX",
   "opened": "model",
-  "loadSeconds": 1.7,
+  "loadSeconds": 1.6,
   "ground": {
     "wheels": [
       1065,
@@ -22,6 +22,14 @@
     "part": 432,
     "way": 1,
     "strokeLdu": 1682.5,
+    "straight": {
+      "asked": 2706.3,
+      "went": 2665.7,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 2665.7,
     "least": 841.3,
@@ -34,6 +42,14 @@
       "part": 432,
       "way": -1,
       "strokeLdu": 1682.5,
+      "straight": {
+        "asked": 1182.9,
+        "went": 1165,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1165,
       "least": 841.3,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 1065,
-    "wheelTurned": 20.2,
+    "wheelTurned": 20,
     "caughtUp": true,
-    "travel": 2708.5,
+    "travel": 2683.8,
     "least": 841.3,
     "standingBody": 1,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.7,
     "verdict": "passes",
     "tread": 1065,
-    "rolled": 935.8,
+    "rolled": 919.9,
     "turn": 841.3,
-    "travel": 935.8,
-    "least": 701.8,
+    "travel": 919.9,
+    "least": 690,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -77,39 +93,34 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Linear actuator: arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: rear end",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
       "tread": 1065,
-      "rolled": 459,
+      "rolled": 422.9,
       "halfTurn": 420.6,
-      "travel": 459,
-      "least": 344.2,
+      "travel": 422.9,
+      "least": 317.1,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -120,11 +131,10 @@
     },
     {
       "name": "Free wheels: propellers",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 47.4,
+  "seconds": 93.1,
   "passes": true,
   "fails": []
 }

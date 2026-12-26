@@ -1,11 +1,11 @@
 {
   "set": "42024-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:06:36.872Z",
-  "load": 12,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:42:54.421Z",
+  "load": 4.5,
   "model": "42024-1 Container Truck",
   "opened": "file",
-  "loadSeconds": 1.5,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       237,
@@ -24,6 +24,14 @@
     "part": 528,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 603.7,
+      "went": 603.3,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 603.3,
     "least": 389,
@@ -36,6 +44,14 @@
       "part": 528,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 1123.5,
+        "went": 1122.8,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1122.8,
       "least": 389,
@@ -48,9 +64,9 @@
   },
   "wheel": {
     "part": 236,
-    "wheelTurned": 31,
+    "wheelTurned": 30,
     "caughtUp": true,
-    "travel": 1921.1,
+    "travel": 1855,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +77,13 @@
   "motor": {
     "part": 236,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 241,
-    "rolled": 415.4,
+    "tread": 240,
+    "rolled": 411.9,
     "turn": 389,
-    "travel": 415.4,
-    "least": 311.6,
+    "travel": 411.9,
+    "least": 308.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -79,29 +95,26 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Linear actuator: container arms",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: stabiliser legs",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 239,
-      "rolled": 206.3,
+      "tread": 238,
+      "rolled": 201.5,
       "halfTurn": 194.5,
-      "travel": 206.3,
-      "least": 154.7,
+      "travel": 201.5,
+      "least": 151.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -111,7 +124,7 @@
       "passes": true
     }
   ],
-  "seconds": 34.2,
+  "seconds": 39.1,
   "passes": true,
   "fails": []
 }

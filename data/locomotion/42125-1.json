@@ -1,11 +1,11 @@
 {
   "set": "42125-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:28:24.751Z",
-  "load": 13.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:10:44.376Z",
+  "load": 5.8,
   "model": "42125-1 Ferrari 488 GTE AF CORSE #51",
   "opened": "file",
-  "loadSeconds": 2.4,
+  "loadSeconds": 2,
   "ground": {
     "wheels": [
       3020,
@@ -22,8 +22,16 @@
     "part": 237,
     "way": 1,
     "strokeLdu": 1082.2,
+    "straight": {
+      "asked": 1705.1,
+      "went": 1704.3,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1696.3,
+    "travel": 1704.3,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
@@ -34,6 +42,14 @@
       "part": 237,
       "way": -1,
       "strokeLdu": 1082.2,
+      "straight": {
+        "asked": 813.5,
+        "went": 829,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 829,
       "least": 541.1,
@@ -48,7 +64,7 @@
     "part": 3020,
     "wheelTurned": 13.2,
     "caughtUp": true,
-    "travel": 1135.5,
+    "travel": 1135,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 3020,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 3024,
-    "rolled": 578.4,
+    "tread": 3025,
+    "rolled": 565.9,
     "turn": 541.1,
-    "travel": 578.4,
-    "least": 433.8,
+    "travel": 565.9,
+    "least": 424.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 3024,
-      "rolled": 310,
+      "tread": 3020,
+      "rolled": 288.5,
       "halfTurn": 270.5,
-      "travel": 310,
-      "least": 232.5,
+      "travel": 288.5,
+      "least": 216.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -100,29 +115,26 @@
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Double wishbone suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Hinge: butterfly doors",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 3024,
-      "rolled": 310.9,
+      "rolled": 278.4,
       "halfTurn": 270.5,
-      "travel": 310.9,
-      "least": 233.2,
+      "travel": 278.4,
+      "least": 208.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -132,7 +144,7 @@
       "passes": true
     }
   ],
-  "seconds": 76.7,
+  "seconds": 77.1,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "42064-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:15:29.171Z",
-  "load": 11.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:54:51.858Z",
+  "load": 7.6,
   "model": "42064-1 Ocean Explorer",
   "opened": "model",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       203,
@@ -23,6 +23,14 @@
     "part": 833,
     "way": 1,
     "strokeLdu": 238.8,
+    "straight": {
+      "asked": 251,
+      "went": 247.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 247.6,
     "least": 119.4,
@@ -35,6 +43,14 @@
       "part": 833,
       "way": -1,
       "strokeLdu": 238.8,
+      "straight": {
+        "asked": 218.5,
+        "went": 215.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 215.6,
       "least": 119.4,
@@ -46,10 +62,11 @@
     }
   },
   "wheel": {
-    "part": 204,
-    "wheelTurned": 12.8,
+    "part": 201,
+    "looked": "0 degrees round from its axle, 5 above level",
+    "wheelTurned": 12.9,
     "caughtUp": true,
-    "travel": 243.4,
+    "travel": 244.6,
     "least": 119.4,
     "standingBody": 0,
     "behind": [],
@@ -58,15 +75,16 @@
     "stops": []
   },
   "motor": {
-    "part": 204,
+    "part": 201,
+    "looked": "0 degrees round from its axle, 5 above level",
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 644,
-    "rolled": 129.2,
+    "tread": 204,
+    "rolled": 126.9,
     "turn": 119.4,
-    "travel": 129.2,
-    "least": 96.9,
+    "travel": 126.9,
+    "least": 95.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,13 +96,11 @@
   "rows": [
     {
       "name": "Worm drive: crane boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Turntable: crane",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Rudder",
@@ -95,13 +111,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 632,
-      "rolled": 63.5,
+      "tread": 203,
+      "rolled": 61,
       "halfTurn": 59.7,
-      "travel": 63.5,
-      "least": 47.6,
+      "travel": 61,
+      "least": 45.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -116,21 +132,18 @@
     },
     {
       "name": "Driven rotor: propellers",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Worm drive: submarine arms",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Hangs free: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 37.8,
+  "seconds": 77.7,
   "passes": true,
   "fails": []
 }

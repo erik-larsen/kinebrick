@@ -1,8 +1,8 @@
 {
   "set": "8281-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:36:52.678Z",
-  "load": 13,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:20:06.811Z",
+  "load": 7,
   "model": "8281-1 Mini Tractor",
   "opened": "model",
   "loadSeconds": 0.5,
@@ -20,8 +20,16 @@
     "part": 34,
     "way": 1,
     "strokeLdu": 499.7,
+    "straight": {
+      "asked": 983.7,
+      "went": 1074.2,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1075.3,
+    "travel": 1072.3,
     "least": 249.8,
     "standingBody": 0,
     "behind": [],
@@ -32,8 +40,16 @@
       "part": 34,
       "way": -1,
       "strokeLdu": 499.7,
+      "straight": {
+        "asked": 339.3,
+        "went": 355.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 347.2,
+      "travel": 354.8,
       "least": 249.8,
       "standingBody": 0,
       "behind": [],
@@ -44,9 +60,9 @@
   },
   "wheel": {
     "part": 84,
-    "wheelTurned": 29.6,
+    "wheelTurned": 29.7,
     "caughtUp": true,
-    "travel": 1600.1,
+    "travel": 1602.1,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -57,13 +73,13 @@
   "motor": {
     "part": 84,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 84,
-    "rolled": 358.5,
+    "rolled": 358.7,
     "turn": 339.3,
-    "travel": 358.5,
-    "least": 268.9,
+    "travel": 358.7,
+    "least": 269,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -75,8 +91,7 @@
   "rows": [
     {
       "name": "Hinge: hitch lever",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Power take-off: tedder",
@@ -87,13 +102,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 2.9,
       "verdict": "passes",
-      "tread": 84,
-      "rolled": 180.3,
+      "tread": 89,
+      "rolled": 173.4,
       "halfTurn": 169.7,
-      "travel": 180.3,
-      "least": 135.2,
+      "travel": 173.4,
+      "least": 130,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,11 +119,10 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     }
   ],
-  "seconds": 25.7,
+  "seconds": 28.7,
   "passes": true,
   "fails": []
 }

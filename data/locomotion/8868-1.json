@@ -1,11 +1,11 @@
 {
   "set": "8868-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:57:26.614Z",
-  "load": 9.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:45:55.503Z",
+  "load": 3.5,
   "model": "8868-1 Air Tech Claw Rig",
   "opened": "model",
-  "loadSeconds": 1.1,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       3339,
@@ -24,8 +24,16 @@
     "part": 152,
     "way": 1,
     "strokeLdu": 1005.3,
+    "straight": {
+      "asked": 1360.6,
+      "went": 1332.7,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1286.8,
+    "travel": 1332.7,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -36,6 +44,14 @@
       "part": 152,
       "way": -1,
       "strokeLdu": 1005.3,
+      "straight": {
+        "asked": 792.7,
+        "went": 792.9,
+        "sideways": 0.1,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 792.9,
       "least": 502.7,
@@ -48,9 +64,9 @@
   },
   "wheel": {
     "part": 3338,
-    "wheelTurned": 18.6,
+    "wheelTurned": 18.9,
     "caughtUp": true,
-    "travel": 1489.9,
+    "travel": 1509.3,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +77,13 @@
   "motor": {
     "part": 3338,
     "started": true,
-    "seconds": 4.3,
+    "seconds": 4.7,
     "verdict": "passes",
-    "tread": 3345,
-    "rolled": 507,
+    "tread": 3343,
+    "rolled": 562.6,
     "turn": 502.7,
-    "travel": 507,
-    "least": 380.3,
+    "travel": 562.6,
+    "least": 421.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -79,24 +95,22 @@
   "rows": [
     {
       "name": "Belt drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 3343,
-      "rolled": 280,
+      "tread": 3345,
+      "rolled": 252.9,
       "halfTurn": 251.3,
-      "travel": 280,
-      "least": 210,
+      "travel": 252.9,
+      "least": 189.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -108,13 +122,13 @@
     {
       "name": "Piston engine: 6 cylinders",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 3341,
-      "rolled": 285.7,
+      "tread": 3343,
+      "rolled": 253.8,
       "halfTurn": 251.3,
-      "travel": 285.7,
-      "least": 214.3,
+      "travel": 253.8,
+      "least": 190.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -125,26 +139,22 @@
     },
     {
       "name": "Pneumatic cylinder: slewing",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: big arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: front arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: claw",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 57.1,
+  "seconds": 70.6,
   "passes": true,
   "fails": []
 }

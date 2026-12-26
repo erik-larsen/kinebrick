@@ -1,11 +1,11 @@
 {
   "set": "42075-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:19:33.682Z",
-  "load": 12.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:58:09.603Z",
+  "load": 5.9,
   "model": "42075-1 First Responder",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       507,
@@ -22,8 +22,16 @@
     "part": 0,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 563.1,
+      "went": 587.9,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 584.3,
+    "travel": 587.9,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -34,6 +42,14 @@
       "part": 0,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 1367,
+        "went": 1419.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1419.9,
       "least": 389,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 507,
-    "wheelTurned": 20.7,
+    "wheelTurned": 20.8,
     "caughtUp": true,
-    "travel": 1282.7,
+    "travel": 1287.1,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 507,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
-    "tread": 511,
-    "rolled": 424.5,
+    "tread": 505,
+    "rolled": 413.3,
     "turn": 389,
-    "travel": 424.5,
-    "least": 318.4,
+    "travel": 413.3,
+    "least": 310,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,8 +93,7 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: 2 cylinders",
@@ -86,10 +101,10 @@
       "seconds": 2.6,
       "verdict": "passes",
       "tread": 509,
-      "rolled": 202.2,
+      "rolled": 203.7,
       "halfTurn": 194.5,
-      "travel": 202.2,
-      "least": 151.7,
+      "travel": 203.7,
+      "least": 152.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -100,21 +115,22 @@
     },
     {
       "name": "Free wheels",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
+    },
+    {
+      "name": "Swing arm suspension: rear axle",
+      "lifted": true
     },
     {
       "name": "Hinge: seats",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 41.9,
+  "seconds": 71.2,
   "passes": true,
   "fails": []
 }

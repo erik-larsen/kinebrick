@@ -1,11 +1,11 @@
 {
   "set": "42070-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:17:11.362Z",
-  "load": 11.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:56:46.098Z",
+  "load": 6.8,
   "model": "42070-1 6x6 All Terrain Tow Truck",
   "opened": "file",
-  "loadSeconds": 2.6,
+  "loadSeconds": 2.5,
   "ground": {
     "wheels": [
       2368,
@@ -24,6 +24,14 @@
     "part": 2238,
     "way": 1,
     "strokeLdu": 1682.5,
+    "straight": {
+      "asked": 2450.9,
+      "went": 2456.9,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 2456.9,
     "least": 841.3,
@@ -36,6 +44,14 @@
       "part": 2238,
       "way": -1,
       "strokeLdu": 1682.5,
+      "straight": {
+        "asked": 1271.5,
+        "went": 1273.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1273.9,
       "least": 841.3,
@@ -50,7 +66,7 @@
     "part": 2367,
     "wheelTurned": 13.9,
     "caughtUp": true,
-    "travel": 1855.5,
+    "travel": 1855.6,
     "least": 841.3,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +77,13 @@
   "motor": {
     "part": 2367,
     "started": true,
-    "seconds": 4.8,
+    "seconds": 4.9,
     "verdict": "passes",
-    "tread": 2368,
-    "rolled": 902.1,
+    "tread": 2370,
+    "rolled": 895.4,
     "turn": 841.3,
-    "travel": 902.1,
-    "least": 676.5,
+    "travel": 895.4,
+    "least": 671.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -79,46 +95,55 @@
   "rows": [
     {
       "name": "Differential: centre",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": true,
+      "seconds": 8.3,
+      "verdict": "passes",
+      "tread": 2374,
+      "rolled": 426.9,
+      "halfTurn": 420.6,
+      "travel": 426.9,
+      "least": 320.2,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [
+        "p969 32278.dat / p1055 6641.dat ×6",
+        "p1012 3713.dat / p1056 6641.dat ×2"
+      ],
+      "passes": true
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Function selector: drive or crane",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Function selector: crane functions",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Pendular axle suspension: rear axles",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     }
   ],
-  "seconds": 94.1,
+  "seconds": 143.2,
   "passes": true,
   "fails": []
 }

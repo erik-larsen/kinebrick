@@ -1,17 +1,17 @@
 {
   "set": "42069-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:18:24.603Z",
-  "load": 12.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:56:31.971Z",
+  "load": 7.5,
   "model": "42069-1 Extreme Adventure",
   "opened": "file",
-  "loadSeconds": 2.8,
+  "loadSeconds": 2.7,
   "ground": {
     "wheels": [
-      1394,
-      1414,
-      1799,
-      1834
+      1563,
+      1601,
+      1979,
+      2017
     ],
     "radius": 14,
     "least": 88,
@@ -22,6 +22,14 @@
     "part": 992,
     "way": 1,
     "strokeLdu": 175.9,
+    "straight": {
+      "asked": 168.4,
+      "went": 167.7,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
     "travel": 167.6,
     "least": 88,
@@ -34,6 +42,14 @@
       "part": 992,
       "way": -1,
       "strokeLdu": 175.9,
+      "straight": {
+        "asked": 186.4,
+        "went": 185.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
       "travel": 185.6,
       "least": 88,
@@ -45,20 +61,27 @@
     }
   },
   "wheel": {
-    "part": 1585,
-    "error": "the viewer turns no axle there",
+    "part": 1563,
+    "wheelTurned": 13.1,
+    "caughtUp": true,
+    "travel": 735.5,
+    "least": 88,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
-    "part": 1585,
+    "part": 1563,
     "started": true,
-    "seconds": 1.4,
+    "seconds": 1.3,
     "verdict": "passes",
     "tread": 1799,
-    "rolled": 99.8,
+    "rolled": 101.8,
     "turn": 88,
-    "travel": 99.5,
-    "least": 74.8,
+    "travel": 101.6,
+    "least": 76.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -70,29 +93,26 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "steering": true
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Linear actuator: roof rack",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 0.6,
+      "seconds": 0.4,
       "verdict": "passes",
       "tread": 1394,
-      "rolled": 56.8,
+      "rolled": 46.6,
       "halfTurn": 44,
-      "travel": 56.8,
-      "least": 42.6,
+      "travel": 46.6,
+      "least": 35,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -102,14 +122,15 @@
       "passes": true
     },
     {
+      "name": "Crawler tracks",
+      "lifted": true
+    },
+    {
       "name": "Hinge: side panels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     }
   ],
-  "seconds": 40.1,
-  "passes": false,
-  "fails": [
-    "wheel"
-  ]
+  "seconds": 96.9,
+  "passes": true,
+  "fails": []
 }

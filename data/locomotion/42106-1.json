@@ -1,11 +1,11 @@
 {
   "set": "42106-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:26:43.261Z",
-  "load": 14.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:09:59.934Z",
+  "load": 6.1,
   "model": "42106-1 Stunt Show Truck & Bike",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       323,
@@ -22,6 +22,14 @@
     "part": 2046,
     "way": 1,
     "strokeLdu": 684.9,
+    "straight": {
+      "asked": 891.9,
+      "went": 304.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 304.6,
     "least": 342.5,
@@ -36,6 +44,14 @@
       "part": 2046,
       "way": -1,
       "strokeLdu": 684.9,
+      "straight": {
+        "asked": 563.2,
+        "went": 553.8,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 553.8,
       "least": 342.5,
@@ -50,26 +66,26 @@
     "part": 323,
     "wheelTurned": 5.6,
     "caughtUp": true,
-    "travel": 303.7,
+    "travel": 303.8,
     "least": 342.5,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p342 98138.dat / p2057 18945.dat ×11"
+      "p342 98138.dat / p2057 18945.dat ×10"
     ]
   },
   "motor": {
     "part": 323,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 323,
-    "rolled": 369.9,
+    "rolled": 364.7,
     "turn": 342.5,
-    "travel": 369.9,
-    "least": 277.4,
+    "travel": 364.7,
+    "least": 273.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -81,8 +97,7 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "steering": true
     },
     {
       "name": "Free wheels: truck",
@@ -90,10 +105,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 327,
-      "rolled": 187.2,
+      "rolled": 179.8,
       "halfTurn": 171.2,
-      "travel": 187.2,
-      "least": 140.4,
+      "travel": 179.8,
+      "least": 134.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -102,8 +117,8 @@
       "slips": [
         {
           "part": 2139,
-          "rolled": 144.2,
-          "travel": 187.2
+          "rolled": 138,
+          "travel": 179.8
         }
       ],
       "stops": [],
@@ -112,23 +127,23 @@
     {
       "name": "Hinge: trailer hitch",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
     },
     {
       "name": "Crank and link: legs",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Free wheels: trailer",
       "drives": true,
-      "seconds": 2.5,
+      "seconds": 2.3,
       "verdict": "passes",
-      "tread": 323,
-      "rolled": 188,
+      "tread": 325,
+      "rolled": 174.5,
       "halfTurn": 171.2,
-      "travel": 188,
-      "least": 141,
+      "travel": 174.5,
+      "least": 130.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -137,8 +152,8 @@
       "slips": [
         {
           "part": 2139,
-          "rolled": 144.9,
-          "travel": 188
+          "rolled": 133.6,
+          "travel": 174.5
         }
       ],
       "stops": [],
@@ -146,21 +161,18 @@
     },
     {
       "name": "Pull-back motor",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Free wheels: bike",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Hinge: doors",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     }
   ],
-  "seconds": 33.1,
+  "seconds": 101.2,
   "passes": false,
   "fails": [
     "push",

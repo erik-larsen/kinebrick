@@ -1,8 +1,8 @@
 {
   "set": "8848-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:42:03.713Z",
-  "load": 14,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:25:52.075Z",
+  "load": 7.1,
   "model": "8848-Power Truck",
   "opened": "model",
   "loadSeconds": 0.8,
@@ -22,6 +22,14 @@
     "part": 292,
     "way": 1,
     "strokeLdu": 933.9,
+    "straight": {
+      "asked": 1789.4,
+      "went": 1720,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1720,
     "least": 467,
@@ -34,8 +42,16 @@
       "part": 292,
       "way": -1,
       "strokeLdu": 933.9,
+      "straight": {
+        "asked": 639.3,
+        "went": 626.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 612.4,
+      "travel": 625.6,
       "least": 467,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 388,
-    "wheelTurned": 31.3,
+    "wheelTurned": 28.6,
     "caughtUp": true,
-    "travel": 2501.2,
+    "travel": 2285,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 388,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 391,
-    "rolled": 532.1,
+    "rolled": 532,
     "turn": 502.7,
-    "travel": 532.1,
-    "least": 399.1,
+    "travel": 532,
+    "least": 399,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Differential: rear wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 388,
-      "rolled": 264.1,
+      "tread": 389,
+      "rolled": 251.5,
       "halfTurn": 251.3,
-      "travel": 264.1,
-      "least": 198.1,
+      "travel": 251.5,
+      "least": 188.6,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,13 +116,13 @@
     {
       "name": "Differential: drive shaft",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 392,
-      "rolled": 294.3,
+      "tread": 388,
+      "rolled": 251.8,
       "halfTurn": 251.3,
-      "travel": 294.3,
-      "least": 220.7,
+      "travel": 251.8,
+      "least": 188.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -118,19 +133,18 @@
     },
     {
       "name": "Rack and pinion: tipping body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 392,
-      "rolled": 291.9,
+      "rolled": 253.7,
       "halfTurn": 251.3,
-      "travel": 291.9,
-      "least": 218.9,
+      "travel": 253.7,
+      "least": 190.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -140,7 +154,7 @@
       "passes": true
     }
   ],
-  "seconds": 33.3,
+  "seconds": 33.9,
   "passes": true,
   "fails": []
 }

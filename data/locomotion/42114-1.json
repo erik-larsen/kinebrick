@@ -1,11 +1,11 @@
 {
   "set": "42114-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:28:35.132Z",
-  "load": 12.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:09:15.052Z",
+  "load": 6.2,
   "model": "42114-1 6x6 Volvo Articulated Hauler",
   "opened": "file",
-  "loadSeconds": 2.8,
+  "loadSeconds": 2.5,
   "ground": {
     "wheels": [
       4620,
@@ -23,6 +23,14 @@
     "part": 3302,
     "way": 1,
     "strokeLdu": 1484.9,
+    "straight": {
+      "asked": 2566.6,
+      "went": 36.8,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 36.8,
     "least": 742.4,
@@ -38,6 +46,14 @@
       "part": 3302,
       "way": -1,
       "strokeLdu": 1484.9,
+      "straight": {
+        "asked": 1038.3,
+        "went": 10,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 10,
       "least": 742.4,
@@ -67,59 +83,72 @@
   "motor": {
     "part": 4620,
     "started": true,
-    "seconds": 120.3,
+    "seconds": 120,
     "verdict": "not judged",
     "tread": 4618,
-    "rolled": 33.1,
+    "rolled": 33.9,
     "turn": 742.4,
-    "travel": 33.1,
-    "least": 24.8,
+    "travel": 33.9,
+    "least": 25.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 33.1 of a turn, 742.4 LDU, in 120.3 s",
+    "why": "rolled 33.9 of a turn, 742.4 LDU, in 120 s",
     "passes": false,
     "stops": [
-      "p2151 60483.dat / p2562 32523.dat ×2359",
-      "p2154 60483.dat / p2553 32523.dat ×1892",
-      "p2153 60483.dat / p2553 32523.dat ×648"
+      "p2151 60483.dat / p2562 32523.dat ×3036",
+      "p2154 60483.dat / p2553 32523.dat ×2497",
+      "p2153 60483.dat / p2553 32523.dat ×900"
     ]
   },
   "rows": [
     {
       "name": "Differential: centre",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": true,
+      "seconds": 9.9,
+      "verdict": "passes",
+      "tread": 4619,
+      "rolled": 29.3,
+      "halfTurn": 371.2,
+      "thereAndBack": 37.2,
+      "travel": 29.2,
+      "least": 22,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [
+        "p2151 60483.dat / p2562 32523.dat ×45",
+        "p2154 60483.dat / p2553 32523.dat ×37",
+        "p2153 60483.dat / p2553 32523.dat ×12"
+      ],
+      "passes": true
     },
     {
       "name": "Sequential gearbox: 3 speeds and reverse",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Linear actuator: dump body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Oscillating chassis suspension",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "lifted": true
     },
     {
       "name": "Crank and link: hub switch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Hinge: hood",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     }
   ],
-  "seconds": 164.3,
+  "seconds": 192.3,
   "passes": false,
   "fails": [
     "push",

@@ -1,8 +1,8 @@
 {
   "set": "8856-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:43:00.554Z",
-  "load": 13.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:27:07.310Z",
+  "load": 7.3,
   "model": "8856-1 Whirlwind Rescue",
   "opened": "file",
   "loadSeconds": 1.1,
@@ -21,6 +21,14 @@
     "part": 406,
     "way": 1,
     "strokeLdu": 389.6,
+    "straight": {
+      "asked": 354.6,
+      "went": 358.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 358.6,
     "least": 194.8,
@@ -33,6 +41,14 @@
       "part": 406,
       "way": -1,
       "strokeLdu": 389.6,
+      "straight": {
+        "asked": 442.9,
+        "went": 447.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 447.9,
       "least": 194.8,
@@ -47,7 +63,7 @@
     "part": 87,
     "wheelTurned": 13.2,
     "caughtUp": true,
-    "travel": 410.1,
+    "travel": 410,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -60,11 +76,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 132,
-    "rolled": 206.8,
+    "tread": 88,
+    "rolled": 205,
     "turn": 194.8,
-    "travel": 206.8,
-    "least": 155.1,
+    "travel": 205,
+    "least": 153.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,12 +93,12 @@
     {
       "name": "Retractable landing gear",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Worm drive",
@@ -90,19 +106,18 @@
     },
     {
       "name": "Rotor blade pitch: cyclic",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 130,
-      "rolled": 113.2,
+      "tread": 132,
+      "rolled": 98.6,
       "halfTurn": 97.4,
-      "travel": 113.2,
-      "least": 84.9,
+      "travel": 98.6,
+      "least": 74,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -112,7 +127,7 @@
       "passes": true
     }
   ],
-  "seconds": 28.8,
+  "seconds": 36.4,
   "passes": true,
   "fails": []
 }

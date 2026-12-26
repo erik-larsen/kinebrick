@@ -1,11 +1,11 @@
 {
   "set": "42080-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:18:44.125Z",
-  "load": 11.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:59:14.696Z",
+  "load": 6.3,
   "model": "42080-1 Forest Machine",
   "opened": "model",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       1074,
@@ -26,6 +26,14 @@
     "part": 295,
     "way": 1,
     "strokeLdu": 892.2,
+    "straight": {
+      "asked": 732.6,
+      "went": 725,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 725,
     "least": 446.1,
@@ -38,6 +46,14 @@
       "part": 295,
       "way": -1,
       "strokeLdu": 892.2,
+      "straight": {
+        "asked": 1182.8,
+        "went": 1170.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1170.5,
       "least": 446.1,
@@ -52,7 +68,7 @@
     "part": 1074,
     "wheelTurned": 15.5,
     "caughtUp": true,
-    "travel": 1098,
+    "travel": 1097.7,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -66,10 +82,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 1078,
-    "rolled": 481.8,
+    "rolled": 477.4,
     "turn": 446.1,
-    "travel": 481.8,
-    "least": 361.3,
+    "travel": 477.4,
+    "least": 358.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -80,40 +96,41 @@
   },
   "rows": [
     {
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
+    },
+    {
       "name": "Pneumatic cylinder: gripper arms",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Turntable: cab and boom",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
     },
     {
       "name": "Articulated steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Turntable: harvester head",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels: saw blade",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 1084,
-      "rolled": 242.3,
+      "tread": 1082,
+      "rolled": 225.5,
       "halfTurn": 223.1,
-      "travel": 242.3,
-      "least": 181.7,
+      "travel": 225.5,
+      "least": 169.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -123,7 +140,7 @@
       "passes": true
     }
   ],
-  "seconds": 36.6,
+  "seconds": 76.8,
   "passes": true,
   "fails": []
 }

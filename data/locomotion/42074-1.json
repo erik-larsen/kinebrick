@@ -1,8 +1,8 @@
 {
   "set": "42074-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:17:14.289Z",
-  "load": 11.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:57:00.974Z",
+  "load": 6.2,
   "model": "42074-1 Racing Yacht",
   "opened": "model",
   "loadSeconds": 0.7,
@@ -20,6 +20,14 @@
     "part": 316,
     "way": 1,
     "strokeLdu": 373,
+    "straight": {
+      "asked": 329,
+      "went": 327.9,
+      "sideways": 0.4,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 327.8,
     "least": 186.5,
@@ -32,6 +40,14 @@
       "part": 316,
       "way": -1,
       "strokeLdu": 373,
+      "straight": {
+        "asked": 439.5,
+        "went": 434.8,
+        "sideways": 0.5,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 434.8,
       "least": 186.5,
@@ -57,13 +73,13 @@
   "motor": {
     "part": 46,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 46,
     "rolled": 197.4,
     "turn": 186.5,
     "travel": 197.4,
-    "least": 148.1,
+    "least": 148,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -75,21 +91,33 @@
   "rows": [
     {
       "name": "Rudder",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Belt drive: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": true,
+      "seconds": 2.6,
+      "verdict": "passes",
+      "tread": 48,
+      "rolled": 30.3,
+      "halfTurn": 93.3,
+      "thereAndBack": 43,
+      "travel": 30.3,
+      "least": 22.8,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 21.2,
+  "seconds": 35.1,
   "passes": true,
   "fails": []
 }

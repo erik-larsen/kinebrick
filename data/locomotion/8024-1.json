@@ -1,11 +1,11 @@
 {
   "set": "8024-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:36:08.341Z",
-  "load": 15.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:21:04.855Z",
+  "load": 7.1,
   "model": "8024-Universal Set",
   "opened": "model",
-  "loadSeconds": 0.5,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       227,
@@ -22,8 +22,16 @@
     "part": 106,
     "way": 1,
     "strokeLdu": 439.8,
+    "straight": {
+      "asked": 571.7,
+      "went": 596.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 597,
+    "travel": 596.1,
     "least": 219.9,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 106,
       "way": -1,
       "strokeLdu": 439.8,
+      "straight": {
+        "asked": 338.9,
+        "went": 348.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 349.6,
+      "travel": 348.9,
       "least": 219.9,
       "standingBody": 0,
       "behind": [],
@@ -48,7 +64,7 @@
     "part": 252,
     "wheelTurned": 16.4,
     "caughtUp": true,
-    "travel": 575.3,
+    "travel": 573.5,
     "least": 219.9,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 252,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 227,
-    "rolled": 233.8,
+    "tread": 252,
+    "rolled": 232.2,
     "turn": 219.9,
-    "travel": 233.8,
-    "least": 175.3,
+    "travel": 232.2,
+    "least": 174.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: 1 cylinder",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.9,
       "verdict": "passes",
       "tread": 227,
-      "rolled": 127,
+      "rolled": 117.3,
       "halfTurn": 110,
-      "travel": 127,
-      "least": 95.3,
+      "travel": 117.3,
+      "least": 88,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,13 +116,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 252,
-      "rolled": 125.9,
+      "rolled": 117.6,
       "halfTurn": 110,
-      "travel": 125.9,
-      "least": 94.4,
+      "travel": 117.6,
+      "least": 88.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -117,7 +132,7 @@
       "passes": true
     }
   ],
-  "seconds": 27.2,
+  "seconds": 26.6,
   "passes": true,
   "fails": []
 }

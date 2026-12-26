@@ -1,11 +1,11 @@
 {
   "set": "42083-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:21:03.141Z",
-  "load": 12.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:01:37.967Z",
+  "load": 9.2,
   "model": "42083-1 Bugatti Chiron",
   "opened": "file",
-  "loadSeconds": 3.1,
+  "loadSeconds": 3.3,
   "ground": {
     "wheels": [
       3517,
@@ -22,6 +22,14 @@
     "part": 1552,
     "way": 1,
     "strokeLdu": 1281.8,
+    "straight": {
+      "asked": 992.4,
+      "went": 985.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 985.1,
     "least": 640.9,
@@ -34,6 +42,14 @@
       "part": 1552,
       "way": -1,
       "strokeLdu": 1281.8,
+      "straight": {
+        "asked": 1854.8,
+        "went": 1841.2,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1841.2,
       "least": 640.9,
@@ -48,7 +64,7 @@
     "part": 3517,
     "wheelTurned": 13.7,
     "caughtUp": true,
-    "travel": 1394.3,
+    "travel": 1393.6,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 3517,
     "started": true,
-    "seconds": 5.6,
+    "seconds": 5,
     "verdict": "passes",
     "tread": 3523,
-    "rolled": 734,
+    "rolled": 723.9,
     "turn": 640.9,
-    "travel": 734,
-    "least": 550.5,
+    "travel": 723.9,
+    "least": 542.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,13 +93,12 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: W16",
       "drives": true,
-      "seconds": 3.4,
+      "seconds": 3.1,
       "verdict": "passes",
       "tread": 3526,
       "rolled": 326.2,
@@ -100,21 +115,18 @@
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Hinge: doors",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Function selector: drive, neutral, reverse",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 138.9,
+  "seconds": 143.2,
   "passes": true,
   "fails": []
 }

@@ -1,8 +1,8 @@
 {
   "set": "8880-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:40:34.293Z",
-  "load": 12,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:26:10.329Z",
+  "load": 6.9,
   "model": "8880-Super Car",
   "opened": "model",
   "loadSeconds": 1.3,
@@ -22,6 +22,14 @@
     "part": 1137,
     "way": 1,
     "strokeLdu": 1274.1,
+    "straight": {
+      "asked": 2032.2,
+      "went": 2034.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 2034.8,
     "least": 637,
@@ -34,6 +42,14 @@
       "part": 1137,
       "way": -1,
       "strokeLdu": 1274.1,
+      "straight": {
+        "asked": 916.2,
+        "went": 917.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 917.3,
       "least": 637,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 1401,
-    "wheelTurned": 14.5,
+    "wheelTurned": 14.3,
     "caughtUp": true,
-    "travel": 1465.7,
+    "travel": 1452.1,
     "least": 637,
     "standingBody": 0,
     "behind": [],
@@ -61,11 +77,11 @@
     "started": true,
     "seconds": 4.5,
     "verdict": "passes",
-    "tread": 1408,
-    "rolled": 664.9,
+    "tread": 1402,
+    "rolled": 659.8,
     "turn": 637,
-    "travel": 664.9,
-    "least": 498.7,
+    "travel": 659.8,
+    "least": 494.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,13 +94,13 @@
     {
       "name": "Differential: centre and both axles",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
       "tread": 1408,
-      "rolled": 356.7,
+      "rolled": 329,
       "halfTurn": 318.5,
-      "travel": 356.7,
-      "least": 267.5,
+      "travel": 329,
+      "least": 246.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,42 +111,48 @@
     },
     {
       "name": "Piston engine: V8, by the wheels",
-      "drives": false,
-      "said": "Control 1 of 4: p1401 2998",
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": true,
+      "seconds": 1.9,
+      "verdict": "passes",
+      "tread": 1402,
+      "rolled": 338.2,
+      "halfTurn": 318.5,
+      "travel": 338.2,
+      "least": 253.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Rack and pinion steering: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Rack and pinion steering: knob on top",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Pop-up headlights",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Double wishbone suspension: front",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Double wishbone suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Piston engine: V8, by the fan",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 58.5,
+  "seconds": 72.1,
   "passes": true,
   "fails": []
 }

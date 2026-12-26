@@ -1,11 +1,11 @@
 {
   "set": "8270-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:47:20.236Z",
-  "load": 9.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:34:54.588Z",
+  "load": 5,
   "model": "8270-1 Rough Terrain Crane",
   "opened": "file",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       97,
@@ -22,8 +22,16 @@
     "part": 80,
     "way": 1,
     "strokeLdu": 477.5,
+    "straight": {
+      "asked": 369.5,
+      "went": 368.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 368.5,
+    "travel": 368.8,
     "least": 238.8,
     "standingBody": 8,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 80,
       "way": -1,
       "strokeLdu": 477.5,
+      "straight": {
+        "asked": 653.1,
+        "went": 660.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 660.7,
+      "travel": 660.3,
       "least": 238.8,
       "standingBody": 8,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 97,
-    "wheelTurned": 18.5,
+    "wheelTurned": 17.9,
     "caughtUp": true,
-    "travel": 702.8,
+    "travel": 679,
     "least": 238.8,
     "standingBody": 8,
     "behind": [],
@@ -61,11 +77,11 @@
     "started": true,
     "seconds": 4.5,
     "verdict": "passes",
-    "tread": 97,
-    "rolled": 252.6,
+    "tread": 98,
+    "rolled": 250.8,
     "turn": 238.8,
-    "travel": 252.6,
-    "least": 189.4,
+    "travel": 250.8,
+    "least": 188.1,
     "share": 1,
     "seen": true,
     "standingBody": 8,
@@ -77,8 +93,7 @@
   "rows": [
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Slide: inner boom",
@@ -87,13 +102,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 98,
-      "rolled": 136.8,
+      "tread": 97,
+      "rolled": 125.6,
       "halfTurn": 119.4,
-      "travel": 136.8,
-      "least": 102.6,
+      "travel": 125.6,
+      "least": 94.2,
       "share": 1,
       "seen": true,
       "standingBody": 8,
@@ -103,7 +118,7 @@
       "passes": true
     }
   ],
-  "seconds": 27.4,
+  "seconds": 29.7,
   "passes": true,
   "fails": []
 }

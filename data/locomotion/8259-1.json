@@ -1,8 +1,8 @@
 {
   "set": "8259-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:46:52.807Z",
-  "load": 9.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:34:24.757Z",
+  "load": 6,
   "model": "8259-1 Mini Bulldozer",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -23,8 +23,16 @@
     "part": 161,
     "way": 1,
     "strokeLdu": 272.7,
+    "straight": {
+      "asked": 462.4,
+      "went": 479.6,
+      "sideways": 2.9,
+      "turned": 38,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 549.4,
+    "travel": 549.5,
     "least": 136.3,
     "standingBody": 0,
     "behind": [],
@@ -35,6 +43,14 @@
       "part": 161,
       "way": -1,
       "strokeLdu": 241.6,
+      "straight": {
+        "asked": 186,
+        "went": 182.5,
+        "sideways": 0,
+        "turned": 1.3,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
       "travel": 185.3,
       "least": 120.8,
@@ -47,9 +63,9 @@
   },
   "wheel": {
     "part": 46,
-    "wheelTurned": 19.2,
+    "wheelTurned": 18.4,
     "caughtUp": true,
-    "travel": 416.4,
+    "travel": 400.1,
     "least": 136.3,
     "standingBody": 0,
     "behind": [],
@@ -60,13 +76,13 @@
   "motor": {
     "part": 46,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 76,
-    "rolled": 145.5,
+    "tread": 102,
+    "rolled": 143.7,
     "turn": 136.3,
-    "travel": 145.5,
-    "least": 109.1,
+    "travel": 143.7,
+    "least": 107.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,15 +93,21 @@
   },
   "rows": [
     {
+      "name": "Worm drive",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 102,
-      "rolled": 78.8,
+      "tread": 76,
+      "rolled": 72.3,
       "halfTurn": 68.2,
-      "travel": 78.8,
-      "least": 59.1,
+      "travel": 72.3,
+      "least": 54.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,7 +117,7 @@
       "passes": true
     }
   ],
-  "seconds": 24.2,
+  "seconds": 25.7,
   "passes": true,
   "fails": []
 }

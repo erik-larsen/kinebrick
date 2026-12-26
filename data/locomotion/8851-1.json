@@ -1,8 +1,8 @@
 {
   "set": "8851-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:42:31.627Z",
-  "load": 13.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:26:30.816Z",
+  "load": 6.9,
   "model": "8851-Excavator",
   "opened": "model",
   "loadSeconds": 0.8,
@@ -23,6 +23,14 @@
     "part": 867,
     "way": 1,
     "strokeLdu": 643.4,
+    "straight": {
+      "asked": 815.7,
+      "went": 818.1,
+      "sideways": 9.5,
+      "turned": 179.3,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
     "travel": 744,
     "least": 321.7,
@@ -35,8 +43,16 @@
       "part": 867,
       "way": -1,
       "strokeLdu": 643.4,
+      "straight": {
+        "asked": 527.9,
+        "went": 538.5,
+        "sideways": 0.1,
+        "turned": 0.9,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 528.8,
+      "travel": 537.2,
       "least": 321.7,
       "standingBody": 9,
       "behind": [],
@@ -49,7 +65,7 @@
     "part": 920,
     "wheelTurned": 15.4,
     "caughtUp": true,
-    "travel": 788.3,
+    "travel": 790.2,
     "least": 321.7,
     "standingBody": 9,
     "behind": [],
@@ -63,10 +79,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 919,
-    "rolled": 342.3,
+    "rolled": 341.7,
     "turn": 321.7,
-    "travel": 342.3,
-    "least": 256.7,
+    "travel": 341.7,
+    "least": 256.3,
     "share": 1,
     "seen": true,
     "standingBody": 9,
@@ -78,35 +94,30 @@
   "rows": [
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: stick",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Turntable: cab",
-      "drives": false,
-      "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "drives": false
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 919,
-      "rolled": 189.7,
+      "tread": 974,
+      "rolled": 163.6,
       "halfTurn": 160.8,
-      "travel": 189.7,
-      "least": 142.3,
+      "travel": 163.6,
+      "least": 122.7,
       "share": 1,
       "seen": true,
       "standingBody": 9,
@@ -116,7 +127,7 @@
       "passes": true
     }
   ],
-  "seconds": 27.8,
+  "seconds": 38.6,
   "passes": true,
   "fails": []
 }

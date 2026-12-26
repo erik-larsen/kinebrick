@@ -1,11 +1,11 @@
 {
   "set": "8841-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:41:30.340Z",
-  "load": 11.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:25:18.100Z",
+  "load": 7.6,
   "model": "8841-Dune Buggy",
   "opened": "model",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       702,
@@ -22,8 +22,16 @@
     "part": 670,
     "way": 1,
     "strokeLdu": 620.5,
+    "straight": {
+      "asked": 457.4,
+      "went": 492.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 491.4,
+    "travel": 492,
     "least": 310.2,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 670,
       "way": -1,
       "strokeLdu": 613.3,
+      "straight": {
+        "asked": 1333.8,
+        "went": 1501.4,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1503.3,
+      "travel": 1501.4,
       "least": 306.7,
       "standingBody": 0,
       "behind": [],
@@ -48,7 +64,7 @@
     "part": 701,
     "wheelTurned": 36.3,
     "caughtUp": true,
-    "travel": 1971.6,
+    "travel": 1967.7,
     "least": 340.8,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 701,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 705,
-    "rolled": 365.4,
+    "rolled": 360.4,
     "turn": 340.8,
-    "travel": 365.4,
-    "least": 274,
+    "travel": 360.4,
+    "least": 270.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: 1 cylinder",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 705,
-      "rolled": 178.7,
+      "rolled": 171.9,
       "halfTurn": 170.4,
-      "travel": 178.7,
-      "least": 134,
+      "travel": 171.9,
+      "least": 128.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,13 +116,13 @@
     {
       "name": "Free wheels: front",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 705,
-      "rolled": 180.3,
+      "rolled": 170.5,
       "halfTurn": 170.4,
-      "travel": 180.3,
-      "least": 135.2,
+      "travel": 170.5,
+      "least": 127.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -118,11 +133,10 @@
     },
     {
       "name": "Free wheels: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     }
   ],
-  "seconds": 29.1,
+  "seconds": 27.9,
   "passes": true,
   "fails": []
 }

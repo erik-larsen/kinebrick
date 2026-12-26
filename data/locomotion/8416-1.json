@@ -1,8 +1,8 @@
 {
   "set": "8416-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:49:08.544Z",
-  "load": 10.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:36:45.359Z",
+  "load": 3.5,
   "model": "8416-1 Forklift",
   "opened": "file",
   "loadSeconds": 1,
@@ -22,6 +22,14 @@
     "part": 630,
     "way": 1,
     "strokeLdu": 1082.9,
+    "straight": {
+      "asked": 1813,
+      "went": 1808.3,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1808.2,
     "least": 541.5,
@@ -34,6 +42,14 @@
       "part": 630,
       "way": -1,
       "strokeLdu": 1082.9,
+      "straight": {
+        "asked": 765.9,
+        "went": 763.7,
+        "sideways": 0.1,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 763.7,
       "least": 541.5,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 710,
-    "wheelTurned": 26.3,
+    "wheelTurned": 28,
     "caughtUp": true,
-    "travel": 2268.6,
+    "travel": 2410,
     "least": 541.5,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 711,
-    "rolled": 577.6,
+    "rolled": 576.9,
     "turn": 541.5,
-    "travel": 577.5,
-    "least": 433.2,
+    "travel": 576.8,
+    "least": 432.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,22 @@
   "rows": [
     {
       "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Rack and pinion steering: rear wheels",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 713,
-      "rolled": 314.5,
+      "rolled": 273.6,
       "halfTurn": 270.7,
-      "travel": 314.5,
-      "least": 235.9,
+      "travel": 273.5,
+      "least": 205.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -105,11 +119,10 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     }
   ],
-  "seconds": 32.8,
+  "seconds": 34.9,
   "passes": true,
   "fails": []
 }

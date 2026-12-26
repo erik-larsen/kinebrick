@@ -1,11 +1,11 @@
 {
   "set": "42077-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:18:07.401Z",
-  "load": 11.7,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:57:57.788Z",
+  "load": 6.2,
   "model": "42077-1 Rally Car",
   "opened": "file",
-  "loadSeconds": 1.6,
+  "loadSeconds": 1.5,
   "ground": {
     "wheels": [
       1079,
@@ -22,6 +22,14 @@
     "part": 422,
     "way": 1,
     "strokeLdu": 1082.2,
+    "straight": {
+      "asked": 810.4,
+      "went": 807.4,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 807.5,
     "least": 541.1,
@@ -34,6 +42,14 @@
       "part": 422,
       "way": -1,
       "strokeLdu": 1082.2,
+      "straight": {
+        "asked": 1660.5,
+        "went": 1654.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1654.1,
       "least": 541.1,
@@ -48,7 +64,7 @@
     "part": 1079,
     "wheelTurned": 21.4,
     "caughtUp": true,
-    "travel": 1839.8,
+    "travel": 1846.6,
     "least": 541.1,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 1079,
     "started": true,
-    "seconds": 4.3,
+    "seconds": 4.8,
     "verdict": "passes",
-    "tread": 1079,
-    "rolled": 548.3,
+    "tread": 1078,
+    "rolled": 607.2,
     "turn": 541.1,
-    "travel": 548.3,
-    "least": 411.2,
+    "travel": 607.2,
+    "least": 455.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: V6",
       "drives": true,
-      "seconds": 3.1,
+      "seconds": 2.8,
       "verdict": "passes",
-      "tread": 1078,
-      "rolled": 308.4,
+      "tread": 1083,
+      "rolled": 277.9,
       "halfTurn": 270.5,
-      "travel": 308.4,
-      "least": 231.3,
+      "travel": 277.9,
+      "least": 208.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -100,16 +115,18 @@
     },
     {
       "name": "Free wheels",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
+    },
+    {
+      "name": "Double wishbone suspension",
+      "lifted": true
     },
     {
       "name": "Hinge: rear body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 53,
+  "seconds": 56.7,
   "passes": true,
   "fails": []
 }

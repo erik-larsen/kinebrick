@@ -1,11 +1,11 @@
 {
   "set": "8283-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:48:35.668Z",
-  "load": 9.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:36:10.423Z",
+  "load": 3.2,
   "model": "8283-1 Telehandler (Front End Loader)",
   "opened": "model",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       312,
@@ -22,8 +22,16 @@
     "part": 36,
     "way": 1,
     "strokeLdu": 879.7,
+    "straight": {
+      "asked": 1403.2,
+      "went": 1453.5,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1386.7,
+    "travel": 1453.5,
     "least": 439.9,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 36,
       "way": -1,
       "strokeLdu": 879.7,
+      "straight": {
+        "asked": 620.2,
+        "went": 625.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 625.8,
+      "travel": 625.9,
       "least": 439.9,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 312,
-    "wheelTurned": 32.9,
+    "wheelTurned": 29.3,
     "caughtUp": true,
-    "travel": 2301.1,
+    "travel": 2051.3,
     "least": 439.9,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.5,
     "verdict": "passes",
     "tread": 312,
-    "rolled": 462.8,
+    "rolled": 464.1,
     "turn": 439.9,
-    "travel": 462.8,
-    "least": 347.1,
+    "travel": 464.1,
+    "least": 348,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -89,19 +105,18 @@
     },
     {
       "name": "Worm drive: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 312,
-      "rolled": 257.4,
+      "rolled": 233.3,
       "halfTurn": 219.9,
-      "travel": 257.4,
-      "least": 193.1,
+      "travel": 233.3,
+      "least": 175,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -112,11 +127,10 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     }
   ],
-  "seconds": 31.3,
+  "seconds": 34.1,
   "passes": true,
   "fails": []
 }

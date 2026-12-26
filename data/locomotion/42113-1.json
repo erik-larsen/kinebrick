@@ -1,11 +1,11 @@
 {
   "set": "42113-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:26:08.910Z",
-  "load": 14,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:07:48.995Z",
+  "load": 6.7,
   "model": "42113-1 Bell-Boeing V-22 Osprey",
   "opened": "model",
-  "loadSeconds": 1.7,
+  "loadSeconds": 1.6,
   "ground": {
     "wheels": [
       107,
@@ -24,6 +24,14 @@
     "part": 1690,
     "way": 1,
     "strokeLdu": 276.5,
+    "straight": {
+      "asked": 291.3,
+      "went": 289.5,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 289.5,
     "least": 138.2,
@@ -36,6 +44,14 @@
       "part": 1690,
       "way": -1,
       "strokeLdu": 276.5,
+      "straight": {
+        "asked": 263.7,
+        "went": 262.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 262.3,
       "least": 138.2,
@@ -47,10 +63,11 @@
     }
   },
   "wheel": {
-    "part": 105,
+    "part": 107,
+    "looked": "30 degrees round from its axle, 5 above level",
     "wheelTurned": 12.7,
     "caughtUp": true,
-    "travel": 278.6,
+    "travel": 280.5,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
@@ -59,15 +76,16 @@
     "stops": []
   },
   "motor": {
-    "part": 105,
+    "part": 107,
+    "looked": "30 degrees round from its axle, 5 above level",
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
-    "tread": 356,
-    "rolled": 152.5,
+    "tread": 355,
+    "rolled": 149.6,
     "turn": 138.2,
-    "travel": 152.5,
-    "least": 114.4,
+    "travel": 149.6,
+    "least": 112.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -83,8 +101,7 @@
     },
     {
       "name": "Driven rotor: rotors",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Turntable: nacelles",
@@ -92,24 +109,22 @@
     },
     {
       "name": "Linear actuator: landing gear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "lifted": true
     },
     {
       "name": "Linear actuator: ramp",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 132,
-      "rolled": 75.5,
+      "tread": 107,
+      "rolled": 70.4,
       "halfTurn": 69.1,
-      "travel": 75.5,
-      "least": 56.6,
+      "travel": 70.4,
+      "least": 52.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -119,7 +134,7 @@
       "passes": true
     }
   ],
-  "seconds": 52.7,
+  "seconds": 57.4,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "8859-1",
-  "commit": "42b00e5e8",
-  "date": "2026-12-25T10:56:29.391Z",
-  "load": 9.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:44:44.862Z",
+  "load": 3.3,
   "model": "8859-Tractor",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       594,
@@ -22,8 +22,16 @@
     "part": 289,
     "way": 1,
     "strokeLdu": 1290.8,
+    "straight": {
+      "asked": 922.8,
+      "went": 951.5,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 940.3,
+    "travel": 951.5,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -34,6 +42,14 @@
       "part": 289,
       "way": -1,
       "strokeLdu": 1290.8,
+      "straight": {
+        "asked": 2189.3,
+        "went": 337.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 337.3,
       "least": 645.4,
@@ -50,7 +66,7 @@
     "part": 594,
     "wheelTurned": 35.3,
     "caughtUp": true,
-    "travel": 3626.6,
+    "travel": 3630.4,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -61,12 +77,12 @@
   "motor": {
     "part": 594,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 597,
-    "rolled": 685,
+    "tread": 595,
+    "rolled": 685.1,
     "turn": 645.4,
-    "travel": 685,
+    "travel": 685.1,
     "least": 513.8,
     "share": 1,
     "seen": true,
@@ -80,13 +96,13 @@
     {
       "name": "Piston engine: 2 cylinders",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 596,
-      "rolled": 374.9,
+      "tread": 594,
+      "rolled": 322.8,
       "halfTurn": 322.7,
-      "travel": 374.9,
-      "least": 281.2,
+      "travel": 322.8,
+      "least": 242.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -97,24 +113,22 @@
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "lifted": true
     },
     {
       "name": "Three-point hitch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 594,
-      "rolled": 372.6,
+      "rolled": 344.5,
       "halfTurn": 322.7,
-      "travel": 372.6,
-      "least": 279.4,
+      "travel": 344.5,
+      "least": 258.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -125,11 +139,10 @@
     },
     {
       "name": "Hinge: bonnet",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 0c7189653"
+      "drives": false
     }
   ],
-  "seconds": 33,
+  "seconds": 38.2,
   "passes": false,
   "fails": [
     "push"
