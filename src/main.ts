@@ -75,7 +75,7 @@ import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable, rowText } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
-import { areWheels, controlsInTurn, type InTurn } from './row-controls.ts';
+import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf } from './row-controls.ts';
 import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
@@ -2522,9 +2522,10 @@ async function start() {
     const at = (i: number) => kin.poses[mech.bodyOf[i]].clone().multiply(partObjects[i].userData.startMatrix);
     return at(against < 0 ? mech.bodies[0].parts[0] : against).invert().multiply(at(part));
   };
+  const movedOn = (a: Matrix4, b: Matrix4) => new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b));
   const apart = (a: Matrix4, b: Matrix4) => {
     const turn = new Quaternion().setFromRotationMatrix(a.clone().invert().multiply(b));
-    return Math.max(new Vector3().setFromMatrixPosition(a).distanceTo(new Vector3().setFromMatrixPosition(b)), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
+    return Math.max(movedOn(a, b), (2 * Math.acos(Math.min(1, Math.abs(turn.w))) * 180) / Math.PI);
   };
   // The rows whose controls are wheels, by their parts' titles: their note says "Wheel 1 of 4", another's "1 of 2".
   const wheelRows = new Set<number>();
@@ -2538,10 +2539,15 @@ async function start() {
     // Where a control stands: a motor's, the part it turns, as its housing stands still.
     const standsAt = (c: RowControl) => placeSeen(motorRunPart(mech, c.part), -1);
     let began = standsAt(controls[0]);
+    let shown = homeAgain(controls[0].shows, placeSeen, apart, movedOn);
     const work = (c: RowControl): string | null => {
       rowRpm(c.part, c.way, c.rpm);
       began = standsAt(c);
-      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
+      const seen = (shown = homeAgain(c.shows, placeSeen, apart, movedOn));
+      const link = kin.parentLink(bodyAt(motorRunPart(mech, c.part)));
+      const slides = !link || mech.joints[link.joint].kind === 'slide';
+      const home = c.open && !slides ? () => seen.home() : undefined;
+      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: reachOf(c, slides), home, done });
     };
     const done = () => {
       if (playing !== inTurn) return;
@@ -2568,6 +2574,7 @@ async function start() {
     cardMoved = () => {
       if (playing !== inTurn || !interaction.turningOnce()) return;
       inTurn.look();
+      shown.look();
       // The first control shows all there is: it plays on, as a row of one control does.
       if (inTurn.firstShowsAll()) {
         playing = null;
