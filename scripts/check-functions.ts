@@ -77,7 +77,7 @@ import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, r
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Line3, Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
 import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
@@ -144,8 +144,11 @@ const PUSH_LEAST = 1e-3;
 const GRAB = 10;
 // How slow a part's middle may go, against the point GRAB off it, and count as on its hinge (see offHinge).
 const ON_HINGE = 0.01;
-// And pushed this many LDU at most, each way: more than a turn of REACH takes on any Technic lever.
+// And pushed this many LDU at most, each way, or as far as its turn asks (see pushLength).
 const PUSH_FAR = 200;
+// How many times the way the pushed point goes round its axis a push may take at most: where what the
+// control turns in moves along, the point goes further than its own turn takes.
+const PUSH_SPARE = 2;
 // A part counts as moving by the wrong amount if its rate is more than this share off what its
 // gears say.
 const RATE_OFF = 0.03;
@@ -240,8 +243,9 @@ type Stop = 'meets' | 'limit' | 'stuck' | 'free';
 // What stopped a drag short of its reach: the end of a slide's or rack's travel, a dead point,
 // no motion left that turns the joint, or a step that couldn't be taken. Or the end of a
 // linkage's travel: a dead point reached once a part the function lists to move has turned far
-// enough (see farEnough).
-type Halt = 'limit' | 'dead point' | 'end of travel' | 'no motion' | 'stuck';
+// enough (see farEnough). Or a push that has gone as far as a push goes (see pushLength), nothing having
+// stopped it: it carries the control along, hardly turning it.
+type Halt = 'limit' | 'dead point' | 'end of travel' | 'no motion' | 'stuck' | 'push ran out';
 // With --causes, nothing is dragged: each failing function's cause is worked out afresh.
 const causesOnly = process.env.KINEBRICK_CAUSES === '1';
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
@@ -1098,7 +1102,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
     let length = 0;
-    while (Math.abs(turnedNow()) < Math.abs(amount) - 1e-9 && length < PUSH_FAR - 1e-9) {
+    const far = pushLength(amount, grab.distanceTo(j.from));
+    while (Math.abs(turnedNow()) < Math.abs(amount) - 1e-9 && length < far - 1e-9) {
       const dir = axis.clone().transformDirection(kin.poses[other]).cross(grabNow().sub(middle()));
       if (dir.length() < 1e-6) {
         halt = 'no motion';
@@ -1119,9 +1124,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       });
       was = is;
     }
+    if (!halt && Math.abs(turnedNow()) < Math.abs(amount) - 1e-9) halt = 'push ran out';
     kin.letGoAfterDrag();
     return { turned: turnedNow(), went, halt, pushed: null };
   };
+  // How far a push goes at most (LDU) that turns a control by `reach` (radians) about an axis `radius`
+  // from the pushed point. Signed by the orchestrator (decision 424, 2026-12-26): "a push's length limit
+  // follows the pushed point's distance from its axis; the old 200 LDU ended long levers and upper bodies early
+  // and called it stuck". The 8419's upper body, pushed 206 LDU from its turntable's middle, ended at 0.93
+  // radian, and goes right round.
+  const pushLength = (reach: number, radius: number) => Math.max(PUSH_FAR, PUSH_SPARE * Math.abs(reach) * radius);
   const pushMeasuring = (body: number, control: number, to: { reach: number; aim: number } | { back: Pushed }, parts: { part: number; body: number }[], each = () => {}) => {
     // The joint the push works on: the control's own, or its aim joint (see aimFor).
     const aim = 'back' in to ? to.back.aim : to.aim;
@@ -1155,7 +1167,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const left = () => ('back' in to ? to.back.from - kin.jointAngles[joint] : 0);
     const backWay = Math.sign(left());
     let rate = 'back' in to && to.back.length > 0 ? Math.abs(left()) / to.back.length : 0;
-    const far = 'back' in to ? to.back.length : PUSH_FAR;
+    // The pushed point's distance from the joint's axis, as built: the joint keeps it.
+    const { from: axisFrom, to: axisTo } = mech.joints[joint];
+    const radius = new Line3(axisFrom, axisTo).closestPointToPoint(grab, false, new Vector3()).distanceTo(grab);
+    const far = 'back' in to ? to.back.length : pushLength(to.reach, radius);
     let mending = false;
     let mendWay = 0;
     let mended = 0;
@@ -1207,7 +1222,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       ownWas = ownIs;
     }
     // The whole length was pushed, and the control didn't turn as far as it should.
-    if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'stuck';
+    if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'push ran out';
     kin.letGoAfterDrag();
     return { turned: kin.jointAngles[joint] - from, went, halt, pushed: { grab, dir: dir.clone(), length, from, aim } };
   };
