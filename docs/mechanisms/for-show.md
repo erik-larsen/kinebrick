@@ -4,7 +4,7 @@ A control or part that looks as if it works something but isn't linked to anythi
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift): The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing.
 
-Used in 37 of the 186 surveyed sets, by 37 functions. Kinebrick: 27 works, 2 no, 1 skipped, 7 not checked.
+Used in 37 of the 186 surveyed sets, by 37 functions. Kinebrick: 27 works, 1 skipped, 9 not checked.
 
 ## By decade
 
@@ -42,7 +42,7 @@ Each detail by the set it first appears in.
 
 **1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
 
-- *steering wheel:* The small grey steering wheel the driver holds in front of the seat is for show: it isn't connected to the steering. (no)
+- *steering wheel:* The small grey steering wheel the driver holds in front of the seat is for show: it is fixed on its axle and isn't connected to the steering. (not checked)
 
 **1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1)**
 
@@ -138,7 +138,7 @@ Each detail by the set it first appears in.
 
 **2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
 
-- *steering wheel:* The steering wheel in the cab turns freely; it isn't linked to the steering. (no)
+- *steering wheel:* The steering wheel in the cab is fixed on its axle; it isn't linked to the steering. (not checked)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 

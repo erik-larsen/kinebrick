@@ -113,13 +113,13 @@
     ]
   },
   "generated": {
-    "commit": "526a3befe",
+    "commit": "d83b1c9e6",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-26",
-    "seconds": 37,
+    "seconds": 41,
     "counts": {
-      "works": 4,
-      "partly": 1
+      "works": 5
     },
     "loose": [
       "p485 3068b",
@@ -227,7 +227,7 @@
             ]
           ]
         ],
-        "seconds": 11.4
+        "seconds": 12.9
       },
       {
         "result": "works",
@@ -319,7 +319,7 @@
             1.48
           ]
         ],
-        "seconds": 5.1
+        "seconds": 5.9
       },
       {
         "result": "works",
@@ -459,7 +459,7 @@
             1.18
           ]
         ],
-        "seconds": 1.2
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -607,144 +607,137 @@
             0.1
           ]
         ],
-        "seconds": 0.8
+        "seconds": 1
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet's arrow shows the suspension swinging plainly (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6314566.pdf#page=291), but in the viewer a collision stops p22 and p26 at 0.035 to 0.07 rad (parts 242/243 and 239/240). Viewer sweep on today's code, decision 298.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
+        "result": "works",
+        "turned": [
+          [
+            0.19,
+            -0.07
+          ],
+          [
+            0.19,
+            -0.07
+          ]
+        ],
+        "rates": [
+          {},
+          {}
+        ],
+        "back": [
+          [
             [
-              0.19,
-              -0.07
+              0.25,
+              0.04
             ],
             [
-              0.19,
-              -0.07
+              0.09,
+              0.02
             ]
           ],
-          "rates": [
-            {},
-            {}
-          ],
-          "back": [
+          [
             [
-              [
-                0.25,
-                0.04
-              ],
-              [
-                0.09,
-                0.02
-              ]
+              0.26,
+              0.04
             ],
             [
-              [
-                0.26,
-                0.04
-              ],
-              [
-                0.09,
-                0.02
-              ]
+              0.09,
+              0.02
             ]
-          ],
-          "springsHome": [
-            [
-              [
-                0,
-                0.02
-              ],
-              [
-                0,
-                0.01
-              ]
-            ],
-            [
-              [
-                0,
-                0.01
-              ],
-              null
-            ]
-          ],
-          "homeOpen": [
+          ]
+        ],
+        "springsHome": [
+          [
             [
               0,
-              0
+              0.02
             ],
             [
               0,
-              0
+              0.01
             ]
           ],
-          "torn": [
-            [
-              [
-                0.05,
-                0.03
-              ],
-              [
-                0.02,
-                0.01
-              ]
-            ],
-            [
-              [
-                0.05,
-                0.03
-              ],
-              [
-                0.02,
-                0.01
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ],
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "movedBy": [
-            [],
-            []
-          ],
-          "collisionStops": [
+          [
             [
               0,
-              1,
-              1673,
-              1673,
-              0.19,
-              0.19
+              0.01
+            ],
+            null
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.05,
+              0.03
             ],
             [
-              1,
-              1,
-              1678,
-              1678,
-              0.19,
-              0.19
+              0.02,
+              0.01
             ]
           ],
-          "seconds": 16.3
-        }
+          [
+            [
+              0.05,
+              0.03
+            ],
+            [
+              0.02,
+              0.01
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "movedBy": [
+          [],
+          []
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1673,
+            1673,
+            0.19,
+            0.19
+          ],
+          [
+            1,
+            1,
+            1678,
+            1678,
+            0.19,
+            0.19
+          ]
+        ],
+        "seconds": 17.5
       }
     ],
-    "peak": 1030,
+    "peak": 1023,
     "replay": {
-      "code": "902f73408312bb7b04671d7482384448c8e62def32e647425423e72baa85402e",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "48417378f31dab9937963409925190f47889d19e473dba5357c2fc8c2c82639c",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
       "readings": "a5672a88894c23cc560dec21d8afb52fa428d3339a7d5eb435562563ca536bcd"
     }
