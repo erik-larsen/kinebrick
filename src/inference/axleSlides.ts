@@ -203,6 +203,10 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
 // still, and says nothing of a slide. And it must have ROOM on its line, or it is a brace.
 // The rod may end in a ball too (the 42105's sails, whose push rod works the jib's boom through a
 // ball joint at its front end): a ball lets the rod slide and turn, and says nothing against it.
+// Or the pin is in a part that turns on the rod's own line, a swivel, so that the rod turns freely in
+// the linkage as it is slid: the 9396 Helicopter's rotor mast, which a lever in the cockpit lifts by a
+// bell crank and a link, to tilt the blades. What else the rod carries on its line (the rotor's hub,
+// which stays up as the mast slides in it) says nothing against it.
 // Its hinges in the holes become slides that turn, for as far as the axle stays in each hole; what
 // it carries stops against the holes as any parts that meet do (see collisions.ts).
 // Returns the bodies made to slide.
@@ -210,19 +214,40 @@ const ROOM = 10; // LDU, half a hole: less is only play
 export function slidersOnRods(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): number[] {
   const byBody = betweenBodies(connections, bodyOf);
   const found: number[] = [];
+  // Whether a linkage works the rod `body` along its hinge `first`, back to the body that holds it there.
+  const worked = (body: number, own: Connection[], first: Connection): boolean => {
+    const line = wayOf(first);
+    const holder = bodyOf[first.female];
+    const onRod = (c: Connection) => oneWay(wayOf(c), line) && oneLine(c.from, first.from, line);
+    const bearings = own.filter((c) => otherBody(c, body, bodyOf) === holder);
+    if (!bearings.every((c) => c.kind === 'revolute' && bodyOf[c.male] === body && roles[c.male] === 'axle' && onRod(c))) return false;
+    const others = own.filter((c) => !bearings.includes(c));
+    // Whether the hinges `pins` of the body `at` are one across the rod, that leads back to the holder.
+    const leadsBack = (at: number, pins: Connection[]) => {
+      if (!pins.length || pins.some((c) => c.kind !== 'revolute')) return false;
+      const way = wayOf(pins[0]);
+      return across(way, line) && pins.every((c) => oneWay(wayOf(c), way) && oneLine(c.from, pins[0].from, way)) && closesTriangle(byBody, bodyOf, at, pins, holder);
+    };
+    if (others.every((c) => c.kind === 'revolute' || c.kind === 'ball') && leadsBack(body, others.filter((c) => c.kind === 'revolute'))) return true;
+    // Or by a swivel on the line of a rod in the frame's holes, where all the rod carries is on that line, or
+    // a ball, and none of it is joined to the frame itself: that would be one more bearing of a shaft, or a
+    // universal joint in it.
+    if (holder !== 0 || !others.every((c) => c.kind === 'ball' || ((c.kind === 'revolute' || c.kind === 'slide') && onRod(c)))) return false;
+    if (others.some((c) => byBody.get(otherBody(c, body, bodyOf))!.some((k) => bodyOf[k.male] === 0 || bodyOf[k.female] === 0))) return false;
+    return others.some((c) => {
+      const swivel = otherBody(c, body, bodyOf);
+      return c.kind === 'revolute' && leadsBack(swivel, byBody.get(swivel)!.filter((k) => otherBody(k, swivel, bodyOf) !== body));
+    });
+  };
   for (const [body, own] of byBody) {
-    if (body === 0 || own.some((c) => c.kind !== 'revolute' && c.kind !== 'ball')) continue;
-    const first = own.find((c) => bodyOf[c.male] === body && roles[c.male] === 'axle');
+    if (body === 0) continue;
+    // The axle's hinge that is its bearing: the first whose holder the linkage leads back to.
+    const inHoles = own.filter((c) => c.kind === 'revolute' && bodyOf[c.male] === body && roles[c.male] === 'axle');
+    const first = inHoles.find((c, i) => inHoles.findIndex((k) => bodyOf[k.female] === bodyOf[c.female]) === i && worked(body, own, c));
     if (!first) continue;
     const line = wayOf(first);
     const holder = bodyOf[first.female];
     const bearings = own.filter((c) => otherBody(c, body, bodyOf) === holder);
-    if (!bearings.every((c) => bodyOf[c.male] === body && roles[c.male] === 'axle' && oneWay(wayOf(c), line) && oneLine(c.from, first.from, line))) continue;
-    const pins = own.filter((c) => c.kind === 'revolute' && !bearings.includes(c));
-    if (!pins.length) continue;
-    const way = wayOf(pins[0]);
-    if (!across(way, line) || !pins.every((c) => oneWay(wayOf(c), way) && oneLine(c.from, pins[0].from, way))) continue;
-    if (!closesTriangle(byBody, bodyOf, body, pins, holder)) continue;
 
     // Where a part's cylinders of one gender lie on the axle's line, from the first bearing's start.
     const spans = (part: number, gender: 'M' | 'F'): [number, number][] =>

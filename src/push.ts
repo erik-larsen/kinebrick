@@ -45,6 +45,18 @@ export function pushDirections(kin: Kinematics, body: number, g: Vector3): numbe
   return kin.passLock(goes) ? pointDirections(kin, body, g) : 0;
 }
 
+// Whether a push of `body` by the point `g` goes only past a lock (see pushDirections): its hinge has no
+// exact motion, but a push gets it going all the same. Asked where friction pins are looked for (see
+// pinSearch.ts): the 9392 Quad Bike's swinging arm goes past a lock once its hinge pin turns.
+export function goesOnlyPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
+  const link = kin.parentLink(body);
+  if (!link || kin.frames.includes(body) || kin.turnsLikeAKnob(body) || kin.mech.joints[link.joint].kind !== 'revolute') return false;
+  if (kin.jointMotion(link.joint, false) !== null) return false;
+  const goes = pushDirections(kin, body, g) > 0;
+  kin.letGoAfterDrag();
+  return goes;
+}
+
 // Whether a push of 1 LDU, the way a coarser cut lets the point `g` on `body` go fastest, takes it at least
 // half as far, by a step that a push past a lock may take (see Kinematics.openPastLock). A coarser cut also
 // finds ways that are none: a push by one goes nowhere (the 8464 Pneumatic Front End Loader's arms) or tears

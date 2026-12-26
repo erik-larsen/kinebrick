@@ -90,7 +90,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { aimJoint, goesOnlyPastLock, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -2081,9 +2081,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // A push with no point to push can't start, on play or not (see grabOf). No pins are
           // tried for a control that sits in the frame even with every pin free (see
           // freeWithEveryPin), as the viewer tries none.
-          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !asHeld(() => dragGoes(c, true)))) for (const pin of byTrial(c, controlGoes)) {
-            freed.add(pin);
-            noteFreed([pin], ref);
+          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !asHeld(() => dragGoes(c, true)))) {
+            // The last resort, as in the viewer (see pinsForDrag): pins with which a push goes past a lock,
+            // where it goes nowhere as read.
+            const pushGoes = () => asHeld(() => !fn.together && goesOnlyPastLock(kin, worked(c), at[c].clone()));
+            const asRead = pushGoes();
+            let pastLock = false;
+            let pins = byTrial(c, () => controlGoes() || ((pastLock ||= pushGoes()), false));
+            if (!pins.length && pastLock && !asRead) pins = byTrial(c, pushGoes);
+            for (const pin of pins) freed.add(pin);
+            noteFreed(pins, ref);
           }
         }
         // So too a part the function lists to move that friction pins hold fast to what it's

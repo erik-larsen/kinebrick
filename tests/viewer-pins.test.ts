@@ -34,6 +34,13 @@ describe("the viewer's friction pins for a drag", () => {
     expect(pins).toEqual([20]);
     expect(after).toBe(true);
   });
+  // Its hinge pin freed, the arm has no exact motion and none on play, but a push takes it past a lock.
+  const quad = 'omr/9392-1 Quad Bike.mpd';
+  it.skipIf(!existsSync(quad))("frees the hinge pin of the 9392 Quad Bike's swinging arm, lifted, which a push then takes past a lock", async () => {
+    const { before, pins } = await ask(quad, 22, true);
+    expect(before).toBe(false);
+    expect(pins).toEqual([1]);
+  });
   // A drag that went on play and stopped short asks only for pins that give it an exact motion
   // (the viewer's turnOwed, decision 331). The 42004 Mini Backhoe's knob, which a pin in the boom
   // holds to play, gets that pin, and so does the 8272 Snowmobile's ski arm on the ground: with its

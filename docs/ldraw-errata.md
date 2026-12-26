@@ -451,6 +451,26 @@ Kinebrick's copy moves the handwheel and its pin down 40 LDU onto the lower axle
 
 The handwheel then turns the top axle a third as fast, through the 8 and 24 tooth gears. The 850 Fork Lift's model has the same lines and the same omission.
 
+## Pins drawn as the wrong kind, told by their colour
+
+Eleven of the OMR's files draw pins with friction as the ones without, all or nearly all of them: a black `3673.dat` where the set has a `2780.dat`, and a blue `32556.dat` where it has a `6558.dat`. LEGO makes the pins without friction in other colours: of our sets' booklets, 104 have a parts list that can be read as text, and none of them lists a black 3673 or a blue 32556. Kinebrick doesn't correct these files line by line: it reads such a pin, in any file, as having the friction of the pin it stands for (data/pins-by-colour.json), and the part keeps the number the file gives it. Without that the 8110 comes apart into 669 bodies on pins that turn; with it, 244.
+
+| Set | Black `3673.dat` | Blue `32556.dat` | The booklet's parts list | Where |
+| --- | --- | --- | --- | --- |
+| 8110-1 | 315 | 167 | 317 black 2780, 166 blue 6558 | [booklet 4, page 37](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=37) |
+| 8464-1 | 44 | none | no parts list; its steps add up to 48 short black pins with friction, the file's 44 and its 4 `4459.dat` | [pages 4 to 48](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=4) |
+| 9390-1 | 15 | 1 | 15 black 2780, 1 blue 6558 | [booklet 3, page 24](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6008153.pdf#page=24) |
+| 9391-1 | 5 | 9 | 5 black 2780, 9 blue 6558 | [booklet 2, page 30](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6004568.pdf#page=30) |
+| 9392-1 | 3 | 10 | 3 black 2780, 10 blue 6558 | [booklet 1, page 58](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6002926.pdf#page=58) |
+| 9394-1 | 99 | 28 | 99 black 2780, 28 blue 6558 | [booklet 1, page 56](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6004005.pdf#page=56) |
+| 9395-1 | 113 | 53 | 114 black 2780, 53 blue 6558 | [booklet 3, page 35](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6030672.pdf#page=35) |
+| 9396-1 | 174 | 84 | 174 black 2780, 84 blue 6558 | [booklet 2, page 58](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=58) and [59](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=59) |
+| 9397-1 | 191 | 91 | 191 black 2780, 91 blue 6558 | [booklet 3, page 56](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6010324.pdf#page=56) |
+| 42034-1 | none | 1 | 24 black 2780, 10 blue 6558 (the file's 24 and 9 right ones among them) | [booklet 1, page 51](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6124828.pdf#page=51) |
+| 42079-1 | none | 9 | 79 black 2780, 49 blue 6558 (the file's 77 and 40 right ones among them) | [booklet 1, page 123](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245451.pdf#page=123) |
+
+The same files draw blue axle pins with friction (`43093.dat`) as `3749.dat`, and so do the 42022, 42023, 42060, 8272 and 8273. Kinebrick reads both kinds as turning freely, so it changes nothing there. The black `3749.dat` of the 8464 are something else: the booklet draws them light grey, without friction ([page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27)).
+
 <!-- errata: from data/errata/*.json by npm run errata, not by hand -->
 
 ## Corrections Kinebrick applies to the OMR files
