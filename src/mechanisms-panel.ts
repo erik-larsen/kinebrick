@@ -46,6 +46,15 @@ const PAUSE = '⏸';
 // (option=paneltest, for the test itself) every one it could play in this stage, in the list's order.
 export const playable = (panel: Panel, trial: boolean) => (trial ? [...panel.rows, ...panel.trial].sort((a, b) => a.n - b.n) : panel.rows);
 
+// What the card says of a row: its name, and its sentence (the name's tooltip there), with Tech Hints on
+// followed by the parts that work it, by number. The label at the pointer shows the same (Play Hints; Erik's
+// words of 25 December 2026: "exact same text in card and at cursor"), so both take it from here.
+export type RowText = { name: string; does: string };
+export const rowText = (row: PanelRow, techHints: boolean): RowText => ({
+  name: row.name,
+  does: techHints && row.others.length ? `${row.does}\n\nWorked by p${row.control} or ${row.others.join(', ')}: ▶ works each in turn that has something more to show.` : row.does,
+});
+
 // Fills `element` with the panel's rows; returns what to call when the motor, Warnings or Tech Hints change.
 export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: PanelHooks, trial = false): (reset?: boolean) => void {
   const rows = playable(panel, trial);
@@ -64,9 +73,6 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
 
   const tips = new Map<PanelRow, string>(); // the notes' tooltips
   const names = new Map<PanelRow, HTMLElement>();
-  // A name's tooltip: what the mechanism does, and with Tech Hints on, the parts that work it, by number.
-  const about = (row: PanelRow) =>
-    hooks.techHints() && row.others.length ? `${row.does}\n\nWorked by p${row.control} or ${row.others.join(', ')}: ▶ works each in turn that has something more to show.` : row.does;
   const tell = (row: PanelRow, text: string, progress = text.endsWith('…'), tip = '') => {
     const note = notes.get(row)!;
     tips.set(row, tip);
@@ -129,7 +135,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
     };
     const name = document.createElement('span');
     name.className = 'name';
-    name.textContent = row.name;
+    name.textContent = rowText(row, hooks.techHints()).name;
     name.onclick = () => hooks.aim([row.control, ...row.moves.map(([part]) => part)]);
     const note = document.createElement('div');
     note.className = 'note';
@@ -192,7 +198,7 @@ export function mechanismsPanel(element: HTMLElement, panel: Panel, hooks: Panel
       button.classList.toggle('on', shared);
       button.title = button.ariaLabel = `${on ? 'Pause' : 'Play'}: ${row.name}`;
     }
-    for (const [row, name] of names) name.title = about(row);
+    for (const [row, name] of names) name.title = rowText(row, hooks.techHints()).does;
     for (const [row, note] of notes) note.title = hooks.techHints() ? (tips.get(row) ?? '') : '';
     // Every function the card can't play is listed, marked (the orchestrator's ruling of 2026-12-12).
     for (const item of greyed) item.hidden = false;

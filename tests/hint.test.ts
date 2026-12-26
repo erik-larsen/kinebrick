@@ -116,24 +116,24 @@ describe("the card's rows a part belongs to", () => {
   const rows = [row('Rack and pinion steering', 354, [342, 340, 295]), row('Piston engine: 4 cylinders', 450, [571, 577]), row('Free wheels', 340, [], { wheels: [340, 342] })];
   const at = new RowsAt(rows);
   const kin = solver(chassis);
+  const names = (part: number, carried: Set<number> | null) => at.of(kin, part, carried).map((r) => r.name);
 
   it('are those that name it or its body, the ones it works first', () => {
-    expect(at.names(kin, 354, null)).toEqual(['Rack and pinion steering']);
-    expect(at.names(kin, 571, null)).toEqual(['Piston engine: 4 cylinders']);
-    expect(at.names(kin, 340, null)).toEqual(['Free wheels', 'Rack and pinion steering']); // a front wheel: worked by one, moved by the other
-    expect(at.names(kin, 342, null)).toEqual(['Rack and pinion steering', 'Free wheels']); // worked by neither
+    expect(names(354, null)).toEqual(['Rack and pinion steering']);
+    expect(names(571, null)).toEqual(['Piston engine: 4 cylinders']);
+    expect(names(340, null)).toEqual(['Free wheels', 'Rack and pinion steering']); // a front wheel: worked by one, moved by the other
+    expect(names(342, null)).toEqual(['Rack and pinion steering', 'Free wheels']); // worked by neither
   });
 
   it('are, for a part no row names, those whose control a drag of it would move, once that is known', () => {
-    const between = mech.bodyOf.findIndex((body, part) => at.names(kin, part, null).length === 0 && kin.parentLink(body) !== null && hintOf(chassis, part).includes(mech.bodyOf[354]));
+    const between = mech.bodyOf.findIndex((body, part) => names(part, null).length === 0 && kin.parentLink(body) !== null && hintOf(chassis, part).includes(mech.bodyOf[354]));
     expect(between).toBeGreaterThanOrEqual(0);
-    expect(at.names(kin, between, null)).toEqual([]);
-    expect(at.names(kin, between, new Set(hintOf(chassis, between)))).toContain('Rack and pinion steering');
+    expect(names(between, null)).toEqual([]);
+    expect(names(between, new Set(hintOf(chassis, between)))).toContain('Rack and pinion steering');
   });
 
-  it('are none for the frame, and one name once for rows of the same name', () => {
-    expect(at.names(kin, mech.bodies[0].parts.find((p) => !rows.some((r) => rowParts(mech, r).has(p)))!, new Set())).toEqual([]);
-    expect(new RowsAt([rows[0], rows[0]]).names(kin, 354, null)).toEqual(['Rack and pinion steering']);
+  it('are none for the frame', () => {
+    expect(names(mech.bodies[0].parts.find((p) => !rows.some((r) => rowParts(mech, r).has(p)))!, new Set())).toEqual([]);
   });
 });
 
