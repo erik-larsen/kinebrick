@@ -9126,8 +9126,11 @@ export class Kinematics {
   // the 8258 Crane Truck's upper boom hangs on two L-beams side by side, read half an LDU apart, and past a
   // fifth of its way up they tied it. On play the boom went down as the motor drove it up, and two shafts in
   // the truck came 1 LDU apart.
+  // Not on a train layout. A train takes a curve on play as a rule, now and then for a step or two, and the
+  // coarser cut then let the track turn under it for the rest of the drag: the 7740's lap of 6,947 LDU went
+  // 10,095, and the 10194's of 9,507 went 21,818.
   private motionPastLock(joint: number, goesOn: (motion: number[]) => boolean): number[] | null {
-    if (this.drag.turning?.joint !== joint || this.drag.choosingHolds) return null;
+    if (this.mech.track || this.drag.turning?.joint !== joint || this.drag.choosingHolds) return null;
     const flags = [this.played, this.stepByTiers, this.gripped, this.lastSearch] as const;
     const was = this.drag.cut;
     for (const cut of LOCKED_CUTS) {
