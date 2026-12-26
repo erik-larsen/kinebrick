@@ -562,6 +562,7 @@ export const NEAR_FPS = 15;
 export const AGAIN_FPS = 12;
 
 export type FrameFigures = {
+  window?: 2; // a stroke's figures, its window open to its end (see endStroke) and its last second counted; without it, from before gate 761, closed at the last move, or a motor's run or a Play
   median: number; // frames a second: the median of the whole seconds of all the windows
   // The fewest frames in any whole second, counted from a window's opening (a window under a second:
   // its own rate), and in a stroke's last second, counted back from its closing. The seconds from the
@@ -612,6 +613,7 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
   const cores = cpus().length;
   const calib = Math.round((calibMs / CALIB_IDLE_MS) * 100) / 100;
   return {
+    ...(windows.some((w) => w.stroke) ? { window: 2 as const } : {}),
     median: round1(sorted[Math.floor(sorted.length / 2)] ?? 0),
     worst: round1(Math.min(sorted[0] ?? 0, ...last)),
     longestMs: Math.round(longest),

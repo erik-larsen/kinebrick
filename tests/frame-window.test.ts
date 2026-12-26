@@ -129,6 +129,9 @@ describe('the frame window round a stroke', () => {
     const t = Array.from({ length: 120 }, (_, i) => (i + 1) * FRAME);
     const window: FrameWindow = { at: 0, end: 2900, t, press: [], steps: 0 };
     expect(frameFigures([window], 22)!.worst).toBeGreaterThan(50);
+    // And a record says which way its figures were measured.
+    expect(frameFigures([window], 22)!.window).toBeUndefined();
+    expect(frameFigures([{ ...window, stroke: true }], 22)!.window).toBe(2);
     expect(frameFigures([{ ...window, stroke: true }], 22)!.worst).toBeLessThan(10);
   });
   it('starts its count again where a move is owed in between', async () => {
