@@ -53,6 +53,7 @@ import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
+import type { RowText } from './mechanisms-panel.ts';
 import { Carried, HintAsker, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
@@ -80,6 +81,23 @@ const TURN_STEP = 0.035;
 // movements are gathered up and worked through a frame at a time, so a big model on a slow
 // computer still redraws; what's left is done in the next frame.
 const FRAME_BUDGET = 25;
+// The label at the pointer: how wide it gets, unless it would then be taller than the window; how far it stays
+// from the window's edges, and from the pointer.
+const LABEL_WIDTH = 420;
+const LABEL_EDGE = 4;
+const LABEL_GAP = 14;
+
+// Where the label goes: below the pointer and to its right; on the other side where it would leave the window
+// there; and where it fits on neither side, against the window's edge.
+export function labelPlace(x: number, y: number, width: number, height: number, windowWidth: number, windowHeight: number): { left: number; top: number } {
+  const along = (at: number, long: number, end: number) => {
+    if (at + LABEL_GAP + long <= end - LABEL_EDGE) return at + LABEL_GAP;
+    if (at - LABEL_GAP - long >= LABEL_EDGE) return at - LABEL_GAP - long;
+    return Math.max(LABEL_EDGE, end - LABEL_EDGE - long);
+  };
+  return { left: along(x, width, windowWidth), top: along(y, height, windowHeight) };
+}
+
 // A message in the label (such as "Froze gear 1") stays up this long, in milliseconds, unless
 // the pointer moves this far away, in pixels. (A click nearly always moves the pointer a
 // little, so a message that went at the first move would hardly be seen.)
@@ -253,9 +271,9 @@ export interface InteractionSetup {
   kin: Kinematics;
   appearance: Appearance;
   partTitle: (name: string) => Promise<string>;
-  // The names of the Mechanisms card's rows a part belongs to (see RowsAt in src/hint.ts); `carried`: the
-  // bodies a drag of it would move, where known. None where the model has no card.
-  rowsAt?: (part: number, carried: Set<number> | null) => string[];
+  // What the Mechanisms card says of the rows a part belongs to (see RowsAt in src/hint.ts, and rowText);
+  // `carried`: the bodies a drag of it would move, where known. None where the model has no card.
+  rowsAt?: (part: number, carried: Set<number> | null) => RowText[];
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
@@ -738,22 +756,39 @@ export function setUpInteraction(s: InteractionSetup) {
   // ---------------------------------------------------------------------------
   // Label
 
-  function placeLabel(clientX: number, clientY: number) {
-    const gap = 14;
-    const fitsRight = clientX + gap + label.offsetWidth < window.innerWidth;
-    const fitsBelow = clientY + gap + label.offsetHeight < window.innerHeight;
-    label.style.left = (fitsRight ? clientX + gap : clientX - gap - label.offsetWidth) + 'px';
-    label.style.top = (fitsBelow ? clientY + gap : clientY - gap - label.offsetHeight) + 'px';
-  }
+  // What the label holds, and its size: written and measured only when that changes, not at each move of the
+  // pointer, as a measure makes the page lay itself out.
+  let written = '';
+  let size = { width: 0, height: 0 };
 
-  function showLabel(text: string, clientX: number, clientY: number) {
+  // Shows the label by the pointer: the card's rows, each its name and under it its sentence, then a line of text.
+  function showLabel(text: string, clientX: number, clientY: number, rows: RowText[] = []) {
     label.style.display = 'block';
-    label.textContent = text;
-    placeLabel(clientX, clientY);
+    const now = JSON.stringify([rows, text, window.innerWidth, window.innerHeight]);
+    if (now !== written) {
+      written = now;
+      const line = (className: string, words: string) => Object.assign(document.createElement('div'), { className, textContent: words });
+      if (rows.length) label.replaceChildren(...rows.flatMap((row) => [line('name', row.name), line('does', row.does)]), ...(text ? [line('own', text)] : []));
+      else label.textContent = text;
+      // Wider where it would be taller than the window: the text is never cut. A line of its own text alone
+      // wraps only where it is wider than the window.
+      const [mostWide, mostHigh] = [window.innerWidth - 2 * LABEL_EDGE, window.innerHeight - 2 * LABEL_EDGE];
+      let width = rows.length ? Math.min(LABEL_WIDTH, mostWide) : mostWide;
+      for (;;) {
+        label.style.maxWidth = `${width}px`;
+        size = { width: label.offsetWidth, height: label.offsetHeight };
+        if (size.height <= mostHigh || width >= mostWide) break;
+        width = Math.min(1.25 * width, mostWide);
+      }
+    }
+    const { left, top } = labelPlace(clientX, clientY, size.width, size.height, window.innerWidth, window.innerHeight);
+    label.style.left = `${left}px`;
+    label.style.top = `${top}px`;
   }
 
   // A message in the label, kept for MESSAGE_TIME or until the pointer moves MESSAGE_MOVE away.
   function showMessage(text: string, clientX: number, clientY: number) {
+    written = ''; // (a message is written afresh each time it is said)
     showLabel(text, clientX, clientY);
     showingMessage = true;
     messageTime = performance.now();
@@ -928,16 +963,17 @@ export function setUpInteraction(s: InteractionSetup) {
     nameHovered();
   }
 
-  // The label at the pointer: with Play Hints on, the names of the card's rows the part belongs to, a line
-  // each, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
+  // The label at the pointer: with Play Hints on, what the card says of the rows the part belongs to, name
+  // and sentence, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
   // part's own number, name, role and body. With both, one label holds them, the rows above and the
   // part's own line below, so that neither covers the other. With neither, none.
   let hoverAt = { x: 0, y: 0 };
+  const titles = new Map<string, string>(); // the parts' titles known, by name: such a part's line is written once
   function nameHovered() {
     const part = s.appearance.hoveredPart;
     const showing = s.appearance.playHints && s.appearance.hovering && !s.appearance.playing;
     const rows = part >= 0 && showing ? (s.rowsAt?.(part, s.appearance.carried) ?? []) : [];
-    const show = (own: string[]) => (rows.length + own.length ? showLabel([...rows, ...own].join('\n'), hoverAt.x, hoverAt.y) : hideLabel());
+    const show = (own: string[]) => (rows.length + own.length ? showLabel(own.join('\n'), hoverAt.x, hoverAt.y, rows) : hideLabel());
     if (part < 0 || !s.appearance.hints) return show([]);
     const name = s.partNames[part];
     const number = name.replace(/\.dat$/, '');
@@ -945,9 +981,12 @@ export function setUpInteraction(s: InteractionSetup) {
     // A link of a track or chain is named by its loop, not by the body it is filed under.
     const loop = s.mech.loops[loopOfLink(part)];
     const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
-    show([`${number} · ${role} · ${body}`]);
+    const line = () => [`${[number, titles.get(name)].filter(Boolean).join(' ')} · ${role} · ${body}`];
+    show(line());
+    if (titles.has(name)) return;
     s.partTitle(name).then((title) => {
-      if (s.appearance.hoveredPart === part && s.appearance.hints && !drag && !showingMessage) show([`${number} ${title} · ${role} · ${body}`]);
+      titles.set(name, title);
+      if (s.appearance.hoveredPart === part && s.appearance.hints && !drag && !showingMessage) show(line());
     });
   }
 
