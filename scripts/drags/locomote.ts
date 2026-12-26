@@ -649,7 +649,7 @@ async function motor(page: Page, info: Info) {
 
 // What the viewer says on the screen now (a stop, a jam), if anything.
 const notes = (page: Page) =>
-  page.evaluate(() => [...document.querySelectorAll('div, li .note')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name, #label .does')).map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /^Stopped|can't|jammed|won't/i.test(t)).join(' | ')) as Promise<string>;
+  page.evaluate(() => [...document.querySelectorAll('div, li .note')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name')).map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /^Stopped|can't|jammed|won't/i.test(t)).join(' | ')) as Promise<string>;
 
 // (d): each row of the card, played; those that turn a ground wheel judged.
 async function rows(page: Page, info: Info, set: string) {

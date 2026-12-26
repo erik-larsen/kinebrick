@@ -72,7 +72,7 @@ import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
 import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { partsOf, RowsAt, rowParts, wentAlong } from './hint.ts';
-import { mechanismsPanel, playable, rowText } from './mechanisms-panel.ts';
+import { mechanismsPanel, playable } from './mechanisms-panel.ts';
 import { HANG_RELEASE, hangOn, restingPairs, restingStop, weightStop } from './weigh.ts';
 import { type Panel, type PanelRow, panelName, type RowControl } from './panel-rows.ts';
 import { areWheels, controlsInTurn, homeAgain, type InTurn, reachOf } from './row-controls.ts';
@@ -177,8 +177,8 @@ const LIBRARY = params.get('library') ?? LDRAW_LIBRARY;
 //                An address written before the options were joined still works: `symbols`
 //                and `status` both mean `warnings`
 //   hints        Tech Hints (named Hints until 23 December 2026; an address made before then works as it did)
-//   noplayhints  Play Hints off. On, the pointer on a part, with no button pressed, shows what the
-//                Mechanisms card says of its rows that move it, name and sentence, and on a row of the card lights what the row works
+//   noplayhints  Play Hints off. On, the pointer on a part, with no button pressed, shows the names
+//                of the Mechanisms card's rows that move it, and on a row of the card lights what the row works
 //                (see hint.ts)
 //   debug        the mechanism, its kinematics and the interaction's setup on window.kinebrick,
 //                to drive from the browser's console
@@ -1714,9 +1714,6 @@ async function start() {
   // (Only where it has a row to play: with option=paneltest, any it could play, for the panel's test.)
   const cardRows = mechanisms ? playable(mechanisms, OPTIONS.includes('paneltest')) : [];
   const rowsAt = cardRows.length ? new RowsAt(cardRows) : undefined;
-  // What the label at the pointer says of each row, as the card says it, ready before the pointer moves:
-  // with Tech Hints off and on.
-  const [rowTexts, rowTextsTech] = [false, true].map((techHints) => new Map(cardRows.map((row) => [row, rowText(row, techHints)])));
   const mechanismsCard = cardRows.length ? new GUI({ title: 'Mechanisms', container: cards }) : null;
   mechanismsCard?.domElement.classList.add('mechanisms-card');
   let showMechanisms = (_reset?: boolean) => {}; // `reset`: a row that waits to start is let go (see mechanismsPanel)
@@ -1839,7 +1836,6 @@ async function start() {
     appearance,
     partTitle,
     rowsAt,
-    rowText: (row) => (appearance.hints ? rowTextsTech : rowTexts).get(row)!,
     onMoved: () => {
       showPoses();
       cardMoved();

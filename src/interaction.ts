@@ -54,7 +54,6 @@ import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
 import type { PanelRow } from './panel-rows.ts';
-import type { RowText } from './mechanisms-panel.ts';
 import { Carried, RowAsker, type RowsAt, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
@@ -82,9 +81,7 @@ const TURN_STEP = 0.035;
 // movements are gathered up and worked through a frame at a time, so a big model on a slow
 // computer still redraws; what's left is done in the next frame.
 const FRAME_BUDGET = 25;
-// The label at the pointer: how wide it gets, unless it would then be taller than the window; how far it stays
-// from the window's edges, and from the pointer.
-const LABEL_WIDTH = 420;
+// The label at the pointer: how far it stays from the window's edges, and from the pointer.
 const LABEL_EDGE = 4;
 const LABEL_GAP = 14;
 
@@ -273,7 +270,6 @@ export interface InteractionSetup {
   appearance: Appearance;
   partTitle: (name: string) => Promise<string>;
   rowsAt?: RowsAt; // which of the Mechanisms card's rows move a part (see src/hint.ts); none where the model has no card
-  rowText?: (row: PanelRow) => RowText; // what the card says of a row (see rowText in src/mechanisms-panel.ts)
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
@@ -763,25 +759,18 @@ export function setUpInteraction(s: InteractionSetup) {
   let written = '';
   let size = { width: 0, height: 0 };
 
-  // Shows the label by the pointer: the card's rows, each its name and under it its sentence, then a line of text.
-  function showLabel(text: string, clientX: number, clientY: number, rows: RowText[] = []) {
+  // Shows the label by the pointer: the names of the card's rows, a line each, then a line of text.
+  function showLabel(text: string, clientX: number, clientY: number, rows: string[] = []) {
     label.style.display = 'block';
     const now = JSON.stringify([rows, text, window.innerWidth, window.innerHeight]);
     if (now !== written) {
       written = now;
       const line = (className: string, words: string) => Object.assign(document.createElement('div'), { className, textContent: words });
-      if (rows.length) label.replaceChildren(...rows.flatMap((row) => [line('name', row.name), line('does', row.does)]), ...(text ? [line('own', text)] : []));
+      if (rows.length) label.replaceChildren(...rows.map((name) => line('name', name)), ...(text ? [line('own', text)] : []));
       else label.textContent = text;
-      // Wider where it would be taller than the window: the text is never cut. A line of its own text alone
-      // wraps only where it is wider than the window.
-      const [mostWide, mostHigh] = [window.innerWidth - 2 * LABEL_EDGE, window.innerHeight - 2 * LABEL_EDGE];
-      let width = rows.length ? Math.min(LABEL_WIDTH, mostWide) : mostWide;
-      for (;;) {
-        label.style.maxWidth = `${width}px`;
-        size = { width: label.offsetWidth, height: label.offsetHeight };
-        if (size.height <= mostHigh || width >= mostWide) break;
-        width = Math.min(1.25 * width, mostWide);
-      }
+      // A line wraps only where it is wider than the window.
+      label.style.maxWidth = `${window.innerWidth - 2 * LABEL_EDGE}px`;
+      size = { width: label.offsetWidth, height: label.offsetHeight };
     }
     const { left, top } = labelPlace(clientX, clientY, size.width, size.height, window.innerWidth, window.innerHeight);
     label.style.left = `${left}px`;
@@ -953,8 +942,8 @@ export function setUpInteraction(s: InteractionSetup) {
     nameHovered();
   }
 
-  // The label at the pointer: with Play Hints on, what the card says of its rows that move the part, name
-  // and sentence, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
+  // The label at the pointer: with Play Hints on, the names of the card's rows that move the part, as the
+  // card shows them, but never cut (Erik, 26 December 2026: "the same brief line", no sentence), while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
   // part's own number, name, role and body. With both, one label holds them, the rows above and the
   // part's own line below, so that neither covers the other. With neither, none.
   let hoverAt = { x: 0, y: 0 };
@@ -962,7 +951,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function nameHovered() {
     const part = s.appearance.hoveredPart;
     const showing = s.appearance.playHints && s.appearance.hovering && !s.appearance.playing;
-    const rows = part >= 0 && showing && rowsAt && s.rowText ? rowsAt.of(s.kin, part).map(s.rowText) : [];
+    const rows = part >= 0 && showing && rowsAt ? rowsAt.of(s.kin, part).map((row) => row.name) : [];
     const show = (own: string[]) => (rows.length + own.length ? showLabel(own.join('\n'), hoverAt.x, hoverAt.y, rows) : hideLabel());
     if (part < 0 || !s.appearance.hints) return show([]);
     const name = s.partNames[part];
