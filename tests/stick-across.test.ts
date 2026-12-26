@@ -24,9 +24,9 @@ const TILT = 0.3;
 const NEAR = 150; // LDU from the stick's knob, to a part's middle
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
 const cases = [
-  { name: "the 42082's gate knob, from the winch column to the boom's", file: 'omr/42082-1 Rough Terrain Crane.mpd', stick: 2738, knob: 2738, group: [2737, 2738, 2739], stands: -40, by: 40, stops: 2 },
-  { name: "the 42042's left stick, from its left slot to its right", file: 'omr/42042-1 Crawler Crane.mpd', stick: 829, knob: 831, group: [830, 831], stands: 20, by: -40, stops: 8 },
-  { name: "the 42042's right stick, from its left slot to its right", file: 'omr/42042-1 Crawler Crane.mpd', stick: 840, knob: 859, group: [858, 859], stands: 20, by: -40, stops: 8 },
+  { name: "the 42082's gate knob, from the winch column to the boom's", file: 'omr/42082-1 Rough Terrain Crane.mpd', stick: 2738, knob: 2738, group: [2737, 2738, 2739], stands: -40, by: 40, stops: 2.25 },
+  { name: "the 42042's left stick, from its left slot to its right", file: 'omr/42042-1 Crawler Crane.mpd', stick: 829, knob: 831, group: [830, 831], stands: 20, by: -40, stops: 8.25 },
+  { name: "the 42042's right stick, from its left slot to its right", file: 'omr/42042-1 Crawler Crane.mpd', stick: 840, knob: 859, group: [858, 859], stands: 20, by: -40, stops: 8.25 },
 ];
 
 // The viewer as far as sliding and tilting a stick needs it, of the parts near it: `group`, the stick's

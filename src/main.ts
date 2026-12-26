@@ -62,7 +62,7 @@ import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
 import { LoopPath, loopLinks } from './paths.ts';
-import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
+import { Catch, catchesOff, catchShiftDue, catchShifts, findCatches, findSliders, findSticks, Slider, sliderMovedTo, sliderPosition, slideDirection, Stick, stickEnd, leverAt, stickPositionNow, stickPositions, positionToward } from './shift.ts';
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
@@ -1899,6 +1899,7 @@ async function start() {
     readAhead,
     readingAhead: () => aside.size > 0,
     slideOnAxle,
+    slidOut: () => afterSlide(),
     unslideOnAxle,
   };
   summary.textContent = 'Setting up… Look round it meanwhile: it can be played with once this goes';
@@ -1933,7 +1934,7 @@ async function start() {
   setTimeout(() => summary.textContent === PLAY_NOW && (summary.textContent = ''), 3000);
   // The viewer as scripts and the Mechanisms card's first steps (src/first-steps.ts) work it; on
   // the page as window.kinebrick with option=debug.
-  const viewerApi = { hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
+  const viewerApi = { hoses, get mech() { return mech; }, get kin() { return kin; }, get parts() { return startParts; }, instancing: () => instancing?.counts() ?? null, syncDrawing: () => instancing?.sync(outlines.outlined()), matrices: partMatrices, drawn: () => partObjects.map((obj) => obj.matrix.clone()), noChild: () => partObjects.flatMap((obj, i) => (obj.userData.noChild ? [{ part: i, name: obj.name, why: obj.userData.noChild }] : [])), setup, interaction, collisions: () => collisions, catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || (c.ring.riders ?? []).includes(ring))?.part ?? null, catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)], catchesOff: () => catchesOff(partsNow(), startParts, table, catches), pushStep, pointDirections, pushDirections, get airPlay() { return airPlay; }, turnsBefore: (joint: number) => before[joint] ?? 0, placeToward: (ring: number, target: number) => { const slider = sliders.find((x) => x.part === ring); return slider ? positionToward(partsNow(), table, slider, target) : null; }, freeDrivePins: () => freeDrivePins(), firstSteps, cardTurn: () => playing?.account() ?? null };
   if (OPTIONS.includes('debug')) (window as unknown as { kinebrick: unknown }).kinebrick = viewerApi;
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
@@ -2386,12 +2387,15 @@ async function start() {
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
     };
-    // A slide this row needs that did not come about: the row says so and does not start (it would
-    // work another function than its own), and the next Play, of any row, tries again.
-    const cannotSlide = (part: number, how: string) => {
+    // A first step of this row that stopped short, or did not come about: the row says which step and
+    // where, and does not start (it would work another function than its own), and the next Play, of any
+    // row, tries again.
+    const cannotStep = (part: number, does: string, how: string) => {
       cardSet.row = -1;
-      return `p${part}, which this row slides first, ${how}: Reset puts the model back`;
+      return `p${part}, which this row ${does} first, ${how}: Reset puts the model back`;
     };
+    const cannotSlide = (part: number, how: string) => cannotStep(part, 'slides', how);
+    const stoppedWhere = ({ met }: firstSteps.StepWent) => (!met ? '' : met[0] === met[1] ? `, stopped where p${met[0]} meets the ground` : `, stopped where p${met[0]} meets p${met[1]}`);
     const step = async (i: number): Promise<boolean | string> => {
       await nextFrame();
       if (cardSet.undone !== undone) return false;
@@ -2421,14 +2425,14 @@ async function start() {
       if (f.slide) {
         // Tilted by a row's motor or by hand, and never slid: upright first, all the same, where it must be.
         if (!(await runInFrames(firstSteps.uprightSteps(viewerApi, f.control, FIRST_STEP_SLICE, turned ? undefined : f.by)))) return false;
-        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, controls, true);
-        let gone: { went: number; atEnd: boolean } | null = null;
+        const slid = firstSteps.slideFirstSteps(viewerApi, f.control, f.by ?? 0, controls);
+        let gone: firstSteps.StepWent | null = null;
         const all = (function* () { gone = yield* slid; })();
         if (!(await runInFrames(all))) return false;
-        const slide = gone as { went: number; atEnd: boolean } | null;
+        const slide = gone as firstSteps.StepWent | null;
         if (slide) done.by = Math.sign(f.by ?? 0) * slide.went;
-        const far = Math.abs(f.by ?? 0);
-        if (!slide || (!slide.atEnd && slide.went < far - firstSteps.SLIDE_SHORT)) return cannotSlide(f.control, slide ? `went ${Math.round(slide.went)} of ${far} LDU` : 'cannot slide from here');
+        if (!slide) return cannotSlide(f.control, 'cannot slide from here');
+        if (slide.went < slide.asked - firstSteps.SLIDE_SHORT) return cannotSlide(f.control, `went ${Math.round(slide.went)} of ${slide.asked} LDU${stoppedWhere(slide)}`);
       } else {
         // A control friction pins hold, with no joint of its own: a user presses Shift on it first.
         if (firstSteps.heldByPins(viewerApi, f.control)) {
@@ -2436,7 +2440,16 @@ async function start() {
           if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins, row.n);
         }
-        if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE)))) return false;
+        const worked = firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE);
+        let gone: firstSteps.StepWent | null = null;
+        const all = (function* () { gone = yield* worked; })();
+        if (!(await runInFrames(all))) return false;
+        const turn = gone as firstSteps.StepWent | null;
+        if (turn && firstSteps.stoppedShort(turn)) {
+          const degrees = (radians: number) => Math.round((Math.max(0, radians) * 180) / Math.PI);
+          const ring = !!setup.slideOf(f.control);
+          return cannotStep(f.control, ring ? 'sets' : 'turns', ring ? 'did not go to its place' : `went ${degrees(turn.went)} of ${degrees(turn.asked)} degrees${stoppedWhere(turn)}`);
+        }
       }
       nextSlide.wants(-1);
       return step(i + 1);
