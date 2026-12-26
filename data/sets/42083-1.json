@@ -215,16 +215,16 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "d31e1ee53",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 463,
+    "date": "2026-12-26",
+    "seconds": 287,
     "counts": {
-      "works": 6,
+      "works": 7,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
-      "partly": 2,
+      "partly": 1,
       "no": 1,
       "not checked": 1
     },
@@ -362,7 +362,8 @@
             1.5
           ]
         ],
-        "seconds": 101.3
+        "seconds": 55.9,
+        "peak": 1765
       },
       {
         "result": "works",
@@ -528,11 +529,11 @@
             0.06
           ]
         ],
-        "seconds": 65.3
+        "seconds": 41.8,
+        "peak": 1813
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
         "result": "works",
@@ -610,7 +611,8 @@
             ]
           ]
         ],
-        "seconds": 89.6
+        "seconds": 49.1,
+        "peak": 1593
       },
       {
         "result": "works",
@@ -714,7 +716,8 @@
             "p3516 42083 - 37383p01"
           ]
         ],
-        "seconds": 30.1
+        "seconds": 15.2,
+        "peak": 2013
       },
       {
         "result": "partly",
@@ -790,7 +793,8 @@
               0.05
             ]
           ],
-          "seconds": 3.9
+          "seconds": 3.3,
+          "peak": 1425
         }
       },
       {
@@ -907,10 +911,11 @@
             0.08
           ]
         ],
-        "seconds": 11.2
+        "seconds": 7.3,
+        "peak": 1812
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.08,
@@ -926,12 +931,20 @@
             "p1046 42083 - 23801": [
               0.0241,
               80
+            ],
+            "p1039 42083 - 23801": [
+              0,
+              3.55e-12
             ]
           },
           {
             "p1046 42083 - 23801": [
               0,
               3.55e-12
+            ],
+            "p1039 42083 - 23801": [
+              0.0241,
+              80
             ]
           }
         ],
@@ -1004,14 +1017,10 @@
           [
             "p1046 42083 - 23801"
           ],
-          []
+          [
+            "p1039 42083 - 23801"
+          ]
         ],
-        "judged": [
-          1,
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p1046 42083 - 23801",
         "collisionStops": [
           [
             0,
@@ -1072,7 +1081,8 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 60.5
+        "seconds": 27.2,
+        "peak": 3713
       },
       {
         "result": "no",
@@ -1171,15 +1181,14 @@
         ],
         "cause": "not-driven",
         "detail": "p3525 42083 - 37383p01",
-        "seconds": 83
+        "seconds": 41.5,
+        "peak": 2586
       },
       {
-        "result": "skipped",
-        "seconds": 0
+        "result": "skipped"
       },
       {
-        "result": "not checked",
-        "seconds": 0
+        "result": "not checked"
       },
       {
         "result": "works",
@@ -1245,16 +1254,16 @@
             0.51
           ]
         ],
-        "seconds": 8.7
+        "seconds": 4.4,
+        "peak": 1531
       }
     ],
-    "peak": 3908,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
-      "plan": "one",
-      "readings": "6ed95b665f2a4bbf163b2bc9fa1d1957253d48bb4fdffbb8812db9ca43498da9"
+      "plan": "functions",
+      "readings": "8e29f665822a90638f78e936d049f78e5ced9b87ddfff0a4201cd89d88f77164"
     }
   }
 }

@@ -119,16 +119,16 @@
     ]
   },
   "generated": {
-    "commit": "01ef69a5c",
+    "commit": "d31e1ee53",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 2,
+    "date": "2026-12-26",
+    "seconds": 3,
     "counts": {
       "no": 1,
-      "partly": 2,
+      "works": 4,
+      "partly": 1,
       "not back": 2,
       "torn": 1,
-      "works": 3,
       "free-turned": 1
     },
     "loose": [],
@@ -241,7 +241,7 @@
         "seconds": 0.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.3,
@@ -252,9 +252,6 @@
             -0.3
           ]
         ],
-        "moved": [
-          "p13 15460"
-        ],
         "rates": [
           {
             "p11 15459 against p8 15459": [
@@ -264,6 +261,10 @@
             "p12 15460": [
               0.0719,
               80
+            ],
+            "p10 15459 against p9 15459": [
+              0,
+              0
             ],
             "p13 15460": [
               0.0509,
@@ -278,6 +279,10 @@
             "p12 15460": [
               0.0509,
               1.01e-13
+            ],
+            "p10 15459 against p9 15459": [
+              1.4e-7,
+              40
             ],
             "p13 15460": [
               0.0719,
@@ -358,21 +363,12 @@
             "p11 15459 against p8 15459",
             "p12 15460"
           ],
-          []
-        ],
-        "wrongBy": [
-          [],
           [
+            "p10 15459 against p9 15459",
             "p13 15460"
           ]
         ],
-        "judged": [
-          0,
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p11 15459 against p8 15459",
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "partly",
@@ -419,7 +415,7 @@
         ],
         "cause": "not-back-sprung",
         "detail": "p182 32062",
-        "seconds": 0.2
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -739,16 +735,16 @@
             1.31
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       }
     ],
-    "peak": 379,
+    "peak": 401,
     "replay": {
-      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e29ca11ca9757acb4285fe9cf4a93a2c929c8ea5cac33726f96c1e6fedd5b339"
+      "readings": "c0e7ea10683392f07a160efe80323bd131ea82357b14a87075b9dc9b4fca0add"
     }
   }
 }
