@@ -32,7 +32,7 @@ export function freeWay(model: Corners[], obstacle: Corners[], dir: [number, num
 }
 
 // How far short of that a model may stop, in LDU. A stop is found by the parts' own shapes, inside their
-// boxes, so the 42082 Rough Terrain Crane goes 75 to 79 LDU further than its free way of 269 (its wall frames
+// boxes, so the 42082 Rough Terrain Crane goes 48 to 52 LDU further than its free way of 295 (its wall frames
 // stand askew; in Node, 25 December 2026). Only two flat faces square to the way would stop it at
 // the boxes, and then short of them by what is left of the last step.
 export const FREE_WAY_SHORT = 1;
