@@ -238,14 +238,16 @@ const snap = (page: Page, wheels: number[]) =>
 const treadSnap = (page: Page) =>
   page.evaluate(`(() => {
     const k = window.kinebrick, kin = k.kin, mech = k.mech, m = k.matrices();
+    const partOf = (t) => (mech.bodyOf[t.part] === t.body ? t.part : mech.bodies[t.body].parts[0]);
     return kin.contactTreads.flatMap((i) => {
       const t = mech.treads[i];
       if (t.fixed) return [];
-      const part = mech.bodyOf[t.part] === t.body ? t.part : mech.bodies[t.body].parts[0];
+      const part = partOf(t);
+      const nth = mech.treads.slice(0, i).filter((x) => partOf(x) === part).length;
       const stand = kin.standingBody(t.body);
       const link = t.track !== undefined ? mech.loops[t.track]?.links?.[0] : undefined;
       const shown = link !== undefined ? m[link] : m[part];
-      return [{ part, rolled: kin.treadTravel[i] ?? 0, center: t.center.clone().applyMatrix4(kin.poses[t.body]).toArray(), standPart: mech.bodies[stand].parts[0], stand: Array.from(kin.poses[stand].elements), radius: t.rollRadius ?? t.radius, shown: Array.from(shown.elements), track: t.track !== undefined }];
+      return [{ part, nth, rolled: kin.treadTravel[i] ?? 0, center: t.center.clone().applyMatrix4(kin.poses[t.body]).toArray(), standPart: mech.bodies[stand].parts[0], stand: Array.from(kin.poses[stand].elements), radius: t.rollRadius ?? t.radius, shown: Array.from(shown.elements), track: t.track !== undefined }];
     });
   })()`) as Promise<Tread[]>;
 
@@ -767,7 +769,7 @@ async function rows(page: Page, info: Info, set: string) {
     if (!measure) {
       // Its ground wheels were carried about, or left the ground: named, not judged. (The 42066's roll a little
       // before they are carried far, so that such a row may have begun as one that rolls.)
-      const each = [...kept].map(([p, w]) => `p${p} carried ${round(w.carried)}, rolled ${round(w.rolled)}`).join('; ');
+      const each = [...kept.values()].map((w) => `p${w.part} carried ${round(w.carried)}, rolled ${round(w.rolled)}`).join('; ');
       if (wasCarried(treadsBefore, kept)) out.push({ name, drives: false, turnsWheel: true, note: `carries a ground wheel, not held to rolling: ${each}` });
       else out.push({ name, drives: true, seconds, passes: false, why: `a ground wheel turned and no ground tread rolled: ${each}` });
       continue;
