@@ -18,7 +18,8 @@
 // the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
 // least half as far as that body). For (b) that is the body the turned wheel stands on, where a file holds
 // two vehicles (the 8245's robot and buggy); and a way that such a second vehicle cuts short passes at it, as
-// at an obstacle the list names (see lookAhead). A row (d) is judged by whether the model goes with its wheel (the
+// at an obstacle the list names (see lookAhead); and so does one ended by the model's own trailer, folded
+// against it round its hitch (see foldedAt). A row (d) is judged by whether the model goes with its wheel (the
 // orchestrator's rulings of 2026-12-15 and 2026-12-16): the largest ground tread it rolls, by the
 // solver's own figure, must roll at least half a turn (run on up to ROW_LONG_MS, else "not judged",
 // which doesn't pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that
@@ -48,7 +49,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
-import { atObstacle, type Corners, FREE_WAY_SHORT, freeWay } from './free-way.ts';
+import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { type Kept, ROW_SHARE, rowMeasure, type Tread, wasCarried } from './treads.ts';
 import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
@@ -183,23 +184,25 @@ const INFO_FOR = (stand: string) => `((standOf) => {
     }
     if (body === standing && hitch >= 0) beneath.set(hitch, { joint, treads: [...(beneath.get(hitch)?.treads ?? []), i] });
   }
-  const hitches = new Set();
+  const hitches = new Map();
   for (const [hitch, h] of beneath) {
     if (h.treads.length >= treads) continue;
     const j = mech.joints[h.joint], pose = kin.poses[kin.parentLink(hitch).parent];
     const from = j.from.clone().applyMatrix4(pose), axis = j.to.clone().sub(j.from).transformDirection(pose);
     const centers = h.treads.map((i) => mech.treads[i].center.clone().applyMatrix4(kin.poses[mech.treads[i].body]));
-    const middle = centers.reduce((a, c) => a.add(c), centers[0].clone().multiplyScalar(0)).multiplyScalar(1 / centers.length).sub(from);
+    const middle = centers.reduce((a, c) => a.add(c), centers[0].clone().multiplyScalar(0)).multiplyScalar(1 / centers.length);
+    const place = { at: from.toArray(), wheels: middle.toArray() };
+    middle.sub(from);
     const off = middle.sub(axis.clone().multiplyScalar(middle.dot(axis))).length();
-    if (off > HITCH_RADII * Math.max(...h.treads.map((i) => mech.treads[i].rollRadius ?? mech.treads[i].radius))) hitches.add(hitch);
+    if (off > HITCH_RADII * Math.max(...h.treads.map((i) => mech.treads[i].rollRadius ?? mech.treads[i].radius))) hitches.set(hitch, place);
   }
   const under = (b) => { for (let x = b, link = kin.parentLink(x); ; x = link.parent, link = kin.parentLink(x)) { if (hitches.has(x)) return true; if (!link || x === standing) return false; } };
   const towed = mech.bodyOf.flatMap((b, i) => (!skip.has(i) && under(b) ? [i] : []));
-  return { wheels, radius, least: 2 * Math.PI * radius, standingPart: mech.bodies[standing].parts[0], skip: [...skip], towed };
+  return { wheels, radius, least: 2 * Math.PI * radius, standingPart: mech.bodies[standing].parts[0], skip: [...skip], towed, hitches: [...hitches.values()] };
 })(${stand})`;
 const INFO = INFO_FOR('null');
 
-type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[] };
+type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[]; hitches: Hitch[] };
 type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; wheels: number[][]; bodyOf: number[]; names: string[]; frame: number[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 // The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
@@ -317,6 +320,7 @@ const lookAhead = async (page: Page, stand: number): Promise<Ahead> => {
   const ahead = (await page.evaluate(`(() => {
     const k = window.kinebrick, kin = k.kin, mech = k.mech, c = k.collisions(), boxes = c.shapeBoxes(), now = k.matrices(), drawn = k.drawn(), named = new Set(${JSON.stringify([...inTheWay])});
     window.kbLast = null;
+    window.kbBefore = now.map((m) => m.clone());
     const corners = (i, m) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const { min, max } = boxes[i]; return min.clone().set(n & 1 ? max.x : min.x, n & 2 ? max.y : min.y, n & 4 ? max.z : min.z).applyMatrix4(m).toArray(); });
     const has = (i) => !boxes[i].isEmpty();
     const solid = now.flatMap((m, i) => (named.has(i) || c.ignored.has(i) || !has(i) ? [] : [i]));
@@ -329,12 +333,39 @@ const lookAhead = async (page: Page, stand: number): Promise<Ahead> => {
   })()`)) as NonNullable<Ahead>;
   return ahead.parts.length ? ahead : null;
 };
+// A way's verdict where it ended at the model's own trailer, folded against it round its hitch (see foldWay), in
+// place of its own: the free way is the one to where those two parts meet, by their boxes as they stood
+// before it. It goes by the last refusal, not by a mechanism's name: one of its two parts is towed and the other
+// is the model's own. Null: anything else ended it. The 42106 went 304 LDU of the 343 asked, pushed
+// backwards; the 42062's trailer meets a part of another model in its file, and the 42078's stops are its truck's own.
+async function foldedAt(page: Page, info: Info, before: Snap, after: Snap, least: number) {
+  const { travel } = judge(info, before, after, least);
+  const stopped = (await page.evaluate('window.kbLast')) as [number, number] | null;
+  const towed = new Set(info.towed);
+  if (info.hitches.length !== 1 || travel < 1 || travel >= least || !stopped || towed.has(stopped[0]) === towed.has(stopped[1])) return null;
+  const [own, trailers] = towed.has(stopped[1]) ? stopped : [stopped[1], stopped[0]];
+  const boxes = (await page.evaluate(`(() => {
+    const k = window.kinebrick, frame = (i) => k.kin.frameOf[k.mech.bodyOf[i]], boxes = k.collisions().shapeBoxes();
+    if (frame(${own}) !== frame(${info.standingPart})) return null;
+    return [${own}, ${trailers}].map((i) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const { min, max } = boxes[i]; return min.clone().set(n & 1 ? max.x : min.x, n & 2 ? max.y : min.y, n & 4 ? max.z : min.z).applyMatrix4(window.kbBefore[i]).toArray(); }));
+  })()`)) as [Corners, Corners] | null;
+  if (!boxes) return null;
+  const [a, b] = [before.at[info.standingPart], after.at[info.standingPart]];
+  const free = foldWay(boxes[0], boxes[1], info.hitches[0], [b[0] - a[0], 0, b[2] - a[2]]);
+  if (free === null) return null;
+  const upTo = judge(info, before, after, Math.min(least, Math.max(0, free - FREE_WAY_SHORT)));
+  const at = atObstacle({ free, least, travel, stopped, leftBehind: upTo.behindCount > 0 }, (p) => towed.has(p));
+  return at && { ...upTo, freeWay: round(free), folded: true, stoppedBy: stopped, ...(at.why ? { why: at.why } : {}), passes: at.passes };
+}
+
 // A way's verdict where something stands in it within what it asks (see atObstacle), in place of its own. A way
 // that passes on its own is asked nothing about another vehicle: the collision test stops the two, as it
 // did not the 42082 at its wall, so none can have gone through the other, and their boxes may meet where
 // their shapes pass.
 async function judgedAt(page: Page, ahead: Ahead, info: Info, before: Snap, after: Snap, least: number) {
   const judged = judge(info, before, after, least);
+  const folded = judged.passes ? null : await foldedAt(page, info, before, after, least);
+  if (folded) return folded;
   if (!ahead || (judged.passes && !ahead.named)) return judged;
   const [a, b] = [before.at[info.standingPart], after.at[info.standingPart]];
   // A model that went nowhere has no way to measure along: asked for the whole, it fails.

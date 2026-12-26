@@ -31,6 +31,51 @@ export function freeWay(model: Corners[], obstacle: Corners[], dir: [number, num
   return least;
 }
 
+// A trailer on its hitch: the hitch's point and the middle of the trailer's ground wheels, in LDU.
+export type Hitch = { at: [number, number, number]; wheels: [number, number, number] };
+
+// How finely the fold is looked through, in radians (half a degree).
+const FOLD_STEP = Math.PI / 360;
+
+// How far a model goes along `dir` (level) until the trailer it pushes before it has folded against it, at the
+// box `trailer` of one of the trailer's parts and the box `model` of one of its own. A trailer that stands askew
+// to the way turns further round its hitch, as a real one does: the 42106 Stunt Show Truck's, drawn at 30
+// degrees, meets its truck at 64. Its wheels don't slip sideways, so at an angle a to the way it turns by
+// sin(a) / length for each LDU, and from a to b takes length * ln(tan(b / 2) / tan(a / 2)): 303 LDU for the
+// 42106, which the solver stops at 304. b is where the two boxes meet as the trailer turns. Null if it is pulled, or stands
+// straight before the way (nothing folds it then), or the two meet from the start or never.
+export function foldWay(model: Corners, trailer: Corners, hitch: Hitch, dir: [number, number, number]): number | null {
+  const [ux, uz] = [hitch.wheels[0] - hitch.at[0], hitch.wheels[2] - hitch.at[2]];
+  // The trailer's angle to the way, within half a turn either side.
+  const off = Math.atan2(uz, ux) - Math.atan2(dir[2], dir[0]);
+  const askew = Math.atan2(Math.sin(off), Math.cos(off));
+  const a = Math.abs(askew);
+  if (a < FOLD_STEP || a >= Math.PI / 2) return null;
+  // A box as seen from above, turned round the hitch by an angle: its corners, and the directions square to its edges.
+  const seen = (box: Corners, by: number) => {
+    const at = box.map((c) => {
+      const [x, z] = [c[0] - hitch.at[0], c[2] - hitch.at[2]];
+      return [x * Math.cos(by) - z * Math.sin(by), x * Math.sin(by) + z * Math.cos(by)];
+    });
+    return { at, across: [1, 2, 4].map((n) => [at[0][1] - at[n][1], at[n][0] - at[0][0]]).filter((v) => Math.hypot(v[0], v[1]) > 1e-6) };
+  };
+  const span = (xs: number[]) => [Math.min(...xs), Math.max(...xs)];
+  const overlap = (p: number[], q: number[]) => p[0] < q[1] && q[0] < p[1];
+  const heights = (box: Corners) => span(box.map((c) => c[1]));
+  if (!overlap(heights(model), heights(trailer))) return null;
+  // Two boxes meet unless they lie apart along a direction square to one of their edges.
+  const still = seen(model, 0);
+  const meet = (by: number) => {
+    const turned = seen(trailer, by);
+    return [...still.across, ...turned.across].every((v) => overlap(span(still.at.map((c) => c[0] * v[0] + c[1] * v[1])), span(turned.at.map((c) => c[0] * v[0] + c[1] * v[1]))));
+  };
+  if (meet(0)) return null;
+  for (let b = a + FOLD_STEP; b < Math.PI; b += FOLD_STEP) {
+    if (meet(Math.sign(askew) * (b - a))) return Math.hypot(ux, uz) * Math.log(Math.tan((b - FOLD_STEP) / 2) / Math.tan(a / 2));
+  }
+  return null;
+}
+
 // How far short of that a model may stop, in LDU. A stop is found by the parts' own shapes, inside their
 // boxes, so the 42082 Rough Terrain Crane goes 48 to 52 LDU further than its free way of 295 (its wall frames
 // stand askew; in Node, 25 December 2026). Only two flat faces square to the way would stop it at
@@ -38,7 +83,7 @@ export function freeWay(model: Corners[], obstacle: Corners[], dir: [number, num
 export const FREE_WAY_SHORT = 1;
 
 // The verdict on a way (a push or a wheel's turn) that asks for `least` LDU, where a list names obstacles.
-// `free`: see freeWay. `stopped`: the last two parts that refused a step, or null. `isObstacle`: whether a part
+// `free`: see freeWay, or foldWay. `stopped`: the last two parts that refused a step, or null. `isObstacle`: whether a part
 // is named. `leftBehind`: whether a part was. Null: no obstacle within `least`, judged as every other model.
 export function atObstacle(w: { free: number | null; least: number; travel: number; stopped: [number, number] | null; leftBehind: boolean }, isObstacle: (part: number) => boolean): { passes: boolean; why?: string } | null {
   if (w.free === null || w.free >= w.least) return null;

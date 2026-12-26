@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { atObstacle, type Corners, freeWay } from '../scripts/drags/free-way.ts';
+import { atObstacle, type Corners, foldWay, freeWay, type Hitch } from '../scripts/drags/free-way.ts';
 
 // The way free before what stands in the model's way (scripts/drags/free-way.ts), for the locomotion test.
 
@@ -24,6 +24,36 @@ describe('the free way', () => {
 
   it('is not above nothing where the boxes overlap from the start', () => {
     expect(freeWay(model, [box([-20, 20], [-80, 0], [90, 260])], [0, 0, 1])).toBeCloseTo(-10);
+  });
+});
+
+describe('the way to a trailer folded against its model', () => {
+  // A truck's side 40 to the right of the hitch, and a trailer 100 long before it, askew to its left or right.
+  const at = (degrees: number, far: number): [number, number, number] => [far * Math.sin((degrees * Math.PI) / 180), 0, far * Math.cos((degrees * Math.PI) / 180)];
+  const askew = (degrees: number): Hitch => ({ at: [0, 0, 0], wheels: at(degrees, 100) });
+  const post = (degrees: number): Corners => {
+    const [x, , z] = at(degrees, 60);
+    return box([x - 1, x + 1], [-50, 0], [z - 1, z + 1]);
+  };
+  const side = box([55, 80], [-50, 0], [-100, 40]);
+  const back: [number, number, number] = [0, 0, 1];
+
+  it('is as long as its wheels take to turn the trailer from its angle to the one where the two meet', () => {
+    // The post at 60 from the hitch reaches the side, at 55 across, at about 64 degrees.
+    const ideal = (to: number) => 100 * Math.log(Math.tan((to * Math.PI) / 360) / Math.tan((30 * Math.PI) / 360));
+    const way = foldWay(side, post(30), askew(30), back)!;
+    expect(way).toBeGreaterThan(ideal(60));
+    expect(way).toBeLessThan(ideal(68));
+    // The same on the other side.
+    expect(foldWay(box([-80, -55], [-50, 0], [-100, 40]), post(-30), askew(-30), back)).toBeCloseTo(way);
+  });
+
+  it('is none where the trailer is pulled, stands straight, or cannot meet the part', () => {
+    expect(foldWay(side, post(30), askew(30), [0, 0, -1])).toBeNull();
+    expect(foldWay(side, post(0), askew(0), back)).toBeNull();
+    expect(foldWay(box([55, 80], [-300, -200], [-100, 40]), post(30), askew(30), back)).toBeNull();
+    expect(foldWay(box([200, 220], [-50, 0], [-100, 40]), post(30), askew(30), back)).toBeNull();
+    expect(foldWay(box([10, 80], [-50, 0], [0, 100]), post(30), askew(30), back)).toBeNull();
   });
 });
 
