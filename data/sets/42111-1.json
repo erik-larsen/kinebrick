@@ -206,13 +206,13 @@
     ]
   },
   "generated": {
-    "commit": "16c4dd773",
+    "commit": "d3e3f463d",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 33,
+    "date": "2026-12-26",
+    "seconds": 27,
     "counts": {
-      "works": 7,
-      "partly": 3
+      "works": 8,
+      "partly": 2
     },
     "loose": [
       "p54 90370",
@@ -341,7 +341,7 @@
             0.66
           ]
         ],
-        "seconds": 3.6
+        "seconds": 3
       },
       {
         "result": "works",
@@ -515,7 +515,7 @@
             "p443 18946"
           ]
         ],
-        "seconds": 13.8
+        "seconds": 11.9
       },
       {
         "result": "works",
@@ -557,7 +557,7 @@
             ]
           ]
         ],
-        "seconds": 1.5
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -583,25 +583,25 @@
             ],
             "p298 15460": [
               0,
-              3.17e-13
+              1.63e-13
             ],
             "p319 15461": [
               0,
-              9.33e-14
+              4e-14
             ],
             "p471 56908": [
               0,
-              8.5e-30
+              3.72e-16
             ]
           },
           {
             "p297 15460": [
               0,
-              3.68e-13
+              7.54e-14
             ],
             "p318 15461": [
               0,
-              1.07e-13
+              2.66e-14
             ],
             "p298 15460": [
               0.109,
@@ -613,7 +613,7 @@
             ],
             "p471 56908": [
               0,
-              1.18e-29
+              5.03e-16
             ]
           }
         ],
@@ -709,7 +709,7 @@
             0.05
           ]
         ],
-        "seconds": 3.1
+        "seconds": 2.3
       },
       {
         "result": "partly",
@@ -761,94 +761,87 @@
         ],
         "cause": "stopped-early",
         "detail": "p431 4254 against p430 4255",
-        "seconds": 1
+        "seconds": 0.8
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check since the rule for a joint's middle held by its mounts; not yet seen in the viewer.",
-          "date": "2026-12-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.05,
-              -0.05
-            ]
-          ],
-          "rates": [
-            {
-              "p471 56908": [
-                2.05,
-                353
-              ],
-              "p473 56908": [
-                2.05,
-                35.7
-              ],
-              "p8 62821": [
-                2.05,
-                158
-              ],
-              "p136 18575": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0.02,
-                0.02
-              ],
-              [
-                0,
-                0.02
-              ]
-            ]
-          ],
-          "homeOpen": [
-            [
+        "result": "works",
+        "turned": [
+          [
+            0.05,
+            -0.05
+          ]
+        ],
+        "rates": [
+          {
+            "p471 56908": [
+              2.05,
+              353
+            ],
+            "p473 56908": [
+              2.05,
+              35.7
+            ],
+            "p8 62821": [
+              2.05,
+              158
+            ],
+            "p136 18575": [
               0,
               0
             ]
-          ],
-          "torn": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0.02,
-                0.02
-              ],
-              [
-                0,
-                0.02
-              ]
-            ]
-          ],
-          "stop": [
+              0.02,
+              0.02
+            ],
             [
-              "limit",
-              "limit"
+              0,
+              0.02
             ]
-          ],
-          "pushed": [
-            true
-          ],
-          "freed": 2,
-          "freedFor": [
-            {
-              "pin": "p93 6558",
-              "for": "p0 92910"
-            },
-            {
-              "pin": "p96 6558",
-              "for": "p0 92910"
-            }
-          ],
-          "seconds": 2.7
-        }
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0.02,
+              0.02
+            ],
+            [
+              0,
+              0.02
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p93 6558",
+            "for": "p0 92910"
+          },
+          {
+            "pin": "p96 6558",
+            "for": "p0 92910"
+          }
+        ],
+        "seconds": 2.3
       },
       {
         "result": "partly",
@@ -905,7 +898,7 @@
         ],
         "cause": "shock-on-play",
         "detail": "p102 4254 against p101 4255",
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -967,7 +960,7 @@
             0.06
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -1040,7 +1033,7 @@
             0
           ]
         ],
-        "seconds": 2.2
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -1133,16 +1126,16 @@
             "for": "p328 2825"
           }
         ],
-        "seconds": 2.4
+        "seconds": 1.7
       }
     ],
-    "peak": 1054,
+    "peak": 1060,
     "replay": {
-      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "f652a251d4b26c2869840bfb59c240af5365995524817fc2c9d9a612f5751a62",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "a0acf475e166c24d9e93d73b4d9c23d2620cb6829d6656899d137324b4a46d59"
+      "readings": "b92c3d17662c540011f3378634bc47c587e1d0ba37f2ec43951ccb0800070375"
     }
   }
 }

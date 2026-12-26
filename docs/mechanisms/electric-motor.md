@@ -4,7 +4,7 @@ An electric motor drives the function. (Power.)
 
 First appears in 1989, in [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set): The motor at the back drives the four rear wheels through two rubber-band stages: a band from a half bush on the motor's shaft runs to the big wedge-belt wheel on the left, whose axle carries two half bushes, and two more bands run from those to the two wedge-belt wheels on the rear axle.
 
-Used in 31 of the 186 surveyed sets, by 88 functions. Kinebrick: 73 works, 8 partly, 1 no, 1 skipped, 5 not checked.
+Used in 31 of the 186 surveyed sets, by 88 functions. Kinebrick: 71 works, 10 partly, 1 no, 1 skipped, 5 not checked.
 
 ## By decade
 
@@ -144,7 +144,7 @@ Each detail by the set it first appears in.
 
 **2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
-- *PF L:* The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (works)
+- *PF L:* The Power Functions L motor on the rear unit, run from the battery box behind it, works the pneumatic pump through a crank, filling the system with air. (partly)
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
@@ -172,7 +172,7 @@ Each detail by the set it first appears in.
 - *Control+ XL:* The XL motor on the left drives the left track the same way. (works)
 - *Control+ L:* The L motor in the undercarriage slews the whole superstructure on the big turntable: a 12 tooth bevel gear on its axle turns a vertical shaft, and spur gears and a slipping clutch take the drive to a 20 tooth gear that runs round the turntable's teeth. (works)
 - *Control+ XL:* The XL motor in the superstructure raises and lowers the boom: a 12 tooth gear on its axle drives two 20 tooth gears, one each side, and through 16 tooth gears and 12 tooth bevel gears the two big linear actuators under the boom, which push it up about its pivot. (works)
-- *Control+ L:* An L motor on the boom swings the stick in and out: its 12 tooth gear drives a 20 tooth gear and a row of 16 tooth gears across the boom, whose two outer axles each drive, through a universal joint, one of the two big linear actuators between the boom and the stick. (works)
+- *Control+ L:* An L motor on the boom swings the stick in and out: its 12 tooth gear drives a 20 tooth gear and a row of 16 tooth gears across the boom, whose two outer axles each drive, through a universal joint, one of the two big linear actuators between the boom and the stick. (partly)
 - *Control+ L:* An L motor on top of the boom tilts the bucket: a 12 tooth gear on its axle drives a 20 tooth gear and a 16 tooth gear, a row of five 16 tooth gears across the boom, and 12 tooth bevel gears into the two big linear actuators that run from the boom's tip down to the bucket's mount at the end of the stick. (partly)
 - *Control+ L:* An L motor on top of the boom opens and closes the bucket: a shaft with universal joints runs down the stick, and 12 tooth gears at its foot turn two small linear actuators, whose rods swing the bucket's shell on its back. (works)
 

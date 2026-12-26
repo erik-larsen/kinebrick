@@ -4,7 +4,7 @@ Air let in by a valve pushes a cylinder out or in. (Moving and lifting.)
 
 First appears in 1984, in [8851 Excavator](https://erik-larsen.github.io/kinebrick/?model=8851-Excavator): Pump with the red hand pump and push the valve at the left of the cab's back to the side, and the yellow cylinder at the front of the cab raises or lowers the boom, carrying the stick and bucket with it.
 
-Used in 12 of the 186 surveyed sets, by 32 functions. Kinebrick: 28 works, 2 partly, 2 skipped.
+Used in 12 of the 186 surveyed sets, by 32 functions. Kinebrick: 30 works, 2 skipped.
 
 ## By decade
 
@@ -51,8 +51,8 @@ Each detail by the set it first appears in.
 **1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe)**
 
 - *boom:* The bottom valve at the back of the cab's left side works the cylinder on the turntable, which raises and lowers the backhoe's boom. (works)
-- *dipper arm:* The middle valve works the cylinder along the top of the boom, which swings the dipper arm in and out. (partly)
-- *bucket:* The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage. (partly)
+- *dipper arm:* The middle valve works the cylinder along the top of the boom, which swings the dipper arm in and out. (works)
+- *bucket:* The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage. (works)
 
 **1992, [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator)**
 

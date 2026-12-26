@@ -231,14 +231,14 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "d3e3f463d",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 56,
+    "date": "2026-12-26",
+    "seconds": 28,
     "counts": {
-      "works": 6,
+      "works": 9,
       "no": 1,
-      "partly": 4,
+      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -348,7 +348,7 @@
             ]
           ]
         ],
-        "seconds": 4.1
+        "seconds": 1.8
       },
       {
         "result": "no",
@@ -378,7 +378,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 1.3
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -435,152 +435,138 @@
             null
           ]
         ],
-        "seconds": 3.6
+        "seconds": 1.9
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "With the erratum of decision 684 the check turns the rear knob and the crane slews at its 7:1 (works). In the viewer the same turn made by the viewer itself slews the crane, but a drag of the knob by the pointer does not move it at all (the sweep at the gate of decision 689: control went 0 under two round and two along strokes, no stop named). Held until the pointer drag is traced.",
-          "date": "2026-12-08"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              -1.5
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p136 32270": [
+              1,
+              0
+            ],
+            "p212 48168": [
+              0.143,
+              0
+            ],
+            "p455 32525": [
+              0.143,
+              3.05
+            ],
+            "p489 32524": [
+              0.143,
+              27.8
+            ],
+            "p4000 56145": [
+              0,
+              1e-30
             ]
-          ],
-          "rates": [
-            {
-              "p136 32270": [
-                1,
-                0
-              ],
-              "p212 48168": [
-                0.143,
-                0
-              ],
-              "p455 32525": [
-                0.143,
-                3.05
-              ],
-              "p489 32524": [
-                0.143,
-                27.8
-              ],
-              "p4000 56145": [
-                0,
-                1e-30
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "seconds": 2.1
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 1
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The check raises the crane's arm, but by hand in the viewer p455 32525 does not move and no listed part moves (gate 758's sweep). Held until a drag of the knob is shown to raise the arm.",
-          "date": "2026-12-23"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              -1.5
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p130 32270": [
+              1,
+              7.58e-14
+            ],
+            "p199 32270": [
+              1,
+              0
+            ],
+            "p451 4716": [
+              1,
+              0
+            ],
+            "p446 3650c": [
+              0.0417,
+              4.56e-13
+            ],
+            "p455 32525": [
+              0.0521,
+              3.13
+            ],
+            "p212 48168": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p130 32270": [
-                1,
-                7.58e-14
-              ],
-              "p199 32270": [
-                1,
-                0
-              ],
-              "p451 4716": [
-                1,
-                0
-              ],
-              "p446 3650c": [
-                0.0417,
-                4.56e-13
-              ],
-              "p455 32525": [
-                0.0521,
-                3.13
-              ],
-              "p212 48168": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "freed": 2,
-          "freedFor": [
-            {
-              "pin": "p473 2780",
-              "for": "p184 32270"
-            },
-            {
-              "pin": "p474 2780",
-              "for": "p184 32270"
-            }
-          ],
-          "seconds": 4.5
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p473 2780",
+            "for": "p184 32270"
+          },
+          {
+            "pin": "p474 2780",
+            "for": "p184 32270"
+          }
+        ],
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -634,7 +620,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -666,7 +652,7 @@
               ]
             ]
           ],
-          "seconds": 15.9
+          "seconds": 7.8
         }
       },
       {
@@ -741,79 +727,72 @@
             0
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.8
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the tailgate swings 142 degrees, but the beam p370, listed to stay, moves 45 LDU and turns 32 degrees with it. The viewer's own turn does not take the control p345. Full viewer sweep at ac22e339, decision 363.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0,
-              -1.5
-            ]
-          ],
-          "rates": [
-            {
-              "p357 32316": [
-                1,
-                40
-              ],
-              "p370 40490": [
-                0,
-                2.84e-63
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              null
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
-            [
-              0,
+        "result": "works",
+        "turned": [
+          [
+            0,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p357 32316": [
               1,
-              331,
-              348,
+              40
+            ],
+            "p370 40490": [
+              0,
+              2.84e-63
+            ]
+          }
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
               0,
               0
             ]
-          ],
-          "seconds": 1
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            331,
+            348,
+            0,
+            0
+          ]
+        ],
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -887,7 +866,7 @@
             0.22
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -1057,18 +1036,18 @@
           [],
           []
         ],
-        "seconds": 16.3
+        "seconds": 8.2
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 886,
+    "peak": 955,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "59d8c0c3fdf129f0d2f33f2a486771bd35615f94b79a2fc195c44f6d4042c6fb",
+      "holds": "54cbc09af84e925b096d1801e6d3c334ed9e0359899b73b34d2720a97f9c6fbb",
       "plan": "one",
       "readings": "c6c4f510909be9b348a68329d5b2fbc98c84077f5c230ed5d3dc2f407dcee4d4"
     }

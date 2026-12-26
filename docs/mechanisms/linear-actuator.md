@@ -4,7 +4,7 @@ A screw drives a piston out and in. (Moving and lifting.)
 
 First appears in 2009, in [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) and [8258 Crane Truck](https://erik-larsen.github.io/kinebrick/?model=8258-1%20Crane%20Truck): Either of the two gears at the front of the trailer, one on each side, tips the trailer's bed: a cross axle with a 20 tooth bevel gear turns a 12 tooth bevel gear on the linear actuator, whose piston pushes the front of the bed up while it pivots at the back.
 
-Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 44 works, 5 partly.
+Used in 29 of the 186 surveyed sets, by 49 functions. Kinebrick: 43 works, 6 partly.
 
 ## By decade
 
@@ -158,7 +158,7 @@ Each detail by the set it first appears in.
 **2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1)**
 
 - *boom:* The XL motor in the superstructure raises and lowers the boom: a 12 tooth gear on its axle drives two 20 tooth gears, one each side, and through 16 tooth gears and 12 tooth bevel gears the two big linear actuators under the boom, which push it up about its pivot. (works)
-- *stick:* An L motor on the boom swings the stick in and out: its 12 tooth gear drives a 20 tooth gear and a row of 16 tooth gears across the boom, whose two outer axles each drive, through a universal joint, one of the two big linear actuators between the boom and the stick. (works)
+- *stick:* An L motor on the boom swings the stick in and out: its 12 tooth gear drives a 20 tooth gear and a row of 16 tooth gears across the boom, whose two outer axles each drive, through a universal joint, one of the two big linear actuators between the boom and the stick. (partly)
 - *bucket:* An L motor on top of the boom tilts the bucket: a 12 tooth gear on its axle drives a 20 tooth gear and a 16 tooth gear, a row of five 16 tooth gears across the boom, and 12 tooth bevel gears into the two big linear actuators that run from the boom's tip down to the bucket's mount at the end of the stick. (partly)
 - *bucket shell:* An L motor on top of the boom opens and closes the bucket: a shaft with universal joints runs down the stick, and 12 tooth gears at its foot turn two small linear actuators, whose rods swing the bucket's shell on its back. (works)
 
