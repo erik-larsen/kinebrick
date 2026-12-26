@@ -1,11 +1,11 @@
 {
   "set": "42100-1",
-  "commit": "0c7189653",
-  "date": "2026-12-25T03:32:16.987Z",
-  "load": 9.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:08:18.652Z",
+  "load": 6.8,
   "model": "42100-1 Liebherr R 9800",
   "opened": "file",
-  "loadSeconds": 2.9,
+  "loadSeconds": 3.4,
   "ground": {
     "wheels": [
       47,
@@ -17,14 +17,22 @@
     "radius": 25,
     "least": 157.1,
     "standingPart": 0,
-    "notMeasured": 226
+    "notMeasured": 225
   },
   "push": {
     "part": 1310,
     "way": 1,
     "strokeLdu": 314.2,
+    "straight": {
+      "asked": 291.3,
+      "went": 295.8,
+      "sideways": 0,
+      "turned": 1.3,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 250.5,
+    "travel": 296.7,
     "least": 157.1,
     "standingBody": 1,
     "behind": [],
@@ -35,8 +43,16 @@
       "part": 1310,
       "way": -1,
       "strokeLdu": 314.2,
+      "straight": {
+        "asked": 322.6,
+        "went": 324.3,
+        "sideways": 0,
+        "turned": 1.5,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 270.8,
+      "travel": 325.3,
       "least": 157.1,
       "standingBody": 1,
       "behind": [],
@@ -46,11 +62,12 @@
     }
   },
   "wheel": {
-    "part": 1346,
-    "wheelTurned": 0,
+    "part": 47,
+    "looked": "0 degrees round from its axle, 5 above level",
+    "wheelTurned": 12.7,
     "caughtUp": true,
-    "travel": 853.6,
-    "least": 88,
+    "travel": 265.1,
+    "least": 157.1,
     "standingBody": 1,
     "behind": [],
     "behindCount": 0,
@@ -58,15 +75,16 @@
     "stops": []
   },
   "motor": {
-    "part": 1346,
+    "part": 47,
+    "looked": "0 degrees round from its axle, 5 above level",
     "started": true,
-    "seconds": 1.7,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 47,
-    "rolled": 184.5,
+    "rolled": 168,
     "turn": 157.1,
-    "travel": 192,
-    "least": 138.4,
+    "travel": 174.9,
+    "least": 126,
     "share": 1.04,
     "seen": true,
     "standingBody": 1,
@@ -79,14 +97,14 @@
     {
       "name": "Crawler track: right",
       "drives": true,
-      "seconds": 7.4,
+      "seconds": 0.9,
       "verdict": "passes",
       "tread": 47,
-      "rolled": 80.8,
+      "rolled": 79.5,
       "halfTurn": 78.5,
-      "travel": 84.5,
-      "least": 60.6,
-      "share": 1.04,
+      "travel": 83.1,
+      "least": 59.6,
+      "share": 1.05,
       "seen": true,
       "standingBody": 1,
       "behind": [],
@@ -97,14 +115,14 @@
     {
       "name": "Crawler track: left",
       "drives": true,
-      "seconds": 7.3,
+      "seconds": 0.9,
       "verdict": "passes",
       "tread": 859,
-      "rolled": 80.1,
+      "rolled": 80,
       "halfTurn": 78.5,
-      "travel": 83.7,
-      "least": 60.1,
-      "share": 1.04,
+      "travel": 83.6,
+      "least": 60,
+      "share": 1.05,
       "seen": true,
       "standingBody": 1,
       "behind": [],
@@ -112,12 +130,12 @@
       "slips": [
         {
           "part": 0,
-          "rolled": 80.1,
+          "rolled": 80,
           "travel": 23
         },
         {
           "part": 0,
-          "rolled": 80.1,
+          "rolled": 80,
           "travel": 23
         }
       ],
@@ -126,23 +144,15 @@
     },
     {
       "name": "Skid steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Turntable: superstructure",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
-    },
-    {
-      "name": "Linear actuator: stick",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: bucket shell",
@@ -153,7 +163,7 @@
       "drives": false
     }
   ],
-  "seconds": 156.9,
+  "seconds": 150.8,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "8208-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:53:34.390Z",
-  "load": 12.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:13:00.528Z",
+  "load": 6.2,
   "model": "8208-1 Custom Cruiser",
   "opened": "model",
-  "loadSeconds": 0.4,
+  "loadSeconds": 0.3,
   "ground": {
     "wheels": [
       27,
@@ -20,8 +20,16 @@
     "part": 44,
     "way": 1,
     "strokeLdu": 411.8,
+    "straight": {
+      "asked": 799.8,
+      "went": 797.6,
+      "sideways": 3.9,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 794,
+    "travel": 796.1,
     "least": 205.9,
     "standingBody": 0,
     "behind": [],
@@ -32,8 +40,16 @@
       "part": 44,
       "way": -1,
       "strokeLdu": 411.8,
+      "straight": {
+        "asked": 281.2,
+        "went": 279.5,
+        "sideways": 1,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 279.3,
+      "travel": 279.2,
       "least": 205.9,
       "standingBody": 0,
       "behind": [],
@@ -46,7 +62,7 @@
     "part": 27,
     "wheelTurned": 30.6,
     "caughtUp": true,
-    "travel": 1163.9,
+    "travel": 1162.6,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -57,13 +73,13 @@
   "motor": {
     "part": 27,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 50,
-    "rolled": 254.6,
+    "rolled": 251.9,
     "turn": 238.8,
-    "travel": 254.3,
-    "least": 190.9,
+    "travel": 251.6,
+    "least": 188.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -74,15 +90,19 @@
   },
   "rows": [
     {
+      "name": "Fork steering",
+      "steering": true
+    },
+    {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 27,
-      "rolled": 137.5,
+      "tread": 50,
+      "rolled": 126.3,
       "halfTurn": 119.4,
-      "travel": 138.8,
-      "least": 103.1,
+      "travel": 127.5,
+      "least": 94.7,
       "share": 1.01,
       "seen": true,
       "standingBody": 0,
@@ -92,7 +112,7 @@
       "passes": true
     }
   ],
-  "seconds": 23.7,
+  "seconds": 23,
   "passes": true,
   "fails": []
 }

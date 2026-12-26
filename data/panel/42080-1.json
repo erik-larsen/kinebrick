@@ -1,46 +1,45 @@
 {
   "set": "42080-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T21:15:02.621Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T18:39:01.624Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/42080-1 Forest Machine.mpd",
-      "verdict": "does not play",
-      "reason": "unsteady: one of two runs failed (the valve did not reach a place (up))",
-      "freezeMs": 516,
-      "load": 5.5,
+      "verdict": "plays",
+      "freezeMs": 440,
+      "load": 1.1,
       "fps": {
-        "median": 15,
-        "worst": 14,
-        "longestMs": 200,
-        "pressMs": 13,
-        "steps": 9,
-        "frames": 154,
-        "seconds": 10.1,
-        "calib": 1,
-        "load": 5.1,
+        "median": 42,
+        "worst": 38,
+        "longestMs": 67,
+        "pressMs": 0,
+        "steps": 26,
+        "frames": 420,
+        "seconds": 10.2,
+        "calib": 0.97,
+        "load": 1.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 21,
+      "seconds": 25,
       "runs": [
         {
           "controlMoved": 30,
           "moves": [
             [
               1946,
-              125.8
+              126.4
             ],
             [
               1949,
-              128.6
+              127.3
             ],
             [
               1317,
-              176.9
+              172.6
             ]
           ],
           "stays": [],
@@ -54,23 +53,23 @@
               "up"
             ],
             "strokes": [
-              3432,
-              5990
+              3386,
+              5899
             ],
             "timedOut": false
           },
-          "freezeMs": 359,
-          "load": 5.1,
+          "freezeMs": 284,
+          "load": 1.1,
           "fps": {
-            "median": 15,
-            "worst": 14,
-            "longestMs": 200,
-            "pressMs": 13,
-            "steps": 9,
-            "frames": 154,
-            "seconds": 10.1,
-            "calib": 1,
-            "load": 5.1,
+            "median": 42,
+            "worst": 38,
+            "longestMs": 67,
+            "pressMs": 0,
+            "steps": 26,
+            "frames": 420,
+            "seconds": 10.2,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -82,15 +81,15 @@
           "moves": [
             [
               1946,
-              132.9
+              125.1
             ],
             [
               1949,
-              132.9
+              125.4
             ],
             [
               1317,
-              178.9
+              170
             ]
           ],
           "stays": [],
@@ -100,35 +99,32 @@
           "notes": [],
           "air": {
             "reached": [
-              "down"
+              "down",
+              "up"
             ],
             "strokes": [
-              3418,
-              6,
-              4,
-              5,
-              5,
-              16
+              3441,
+              5897
             ],
             "timedOut": false
           },
-          "freezeMs": 516,
-          "load": 5.5,
+          "freezeMs": 440,
+          "load": 1.1,
           "fps": {
-            "median": 15,
-            "worst": 9,
-            "longestMs": 317,
-            "pressMs": 13,
-            "steps": 12,
-            "frames": 73,
-            "seconds": 5.6,
-            "calib": 1,
-            "load": 5.5,
+            "median": 42,
+            "worst": 38,
+            "longestMs": 50,
+            "pressMs": 10,
+            "steps": 26,
+            "frames": 419,
+            "seconds": 10.2,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "the valve did not reach a place (up)"
+          "reason": null
         }
       ]
     },
@@ -136,18 +132,18 @@
       "function": 3,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 211,
-      "load": 5.7,
+      "freezeMs": 413,
+      "load": 1.1,
       "fps": {
-        "median": 56,
-        "worst": 49,
-        "longestMs": 33,
-        "pressMs": 8,
-        "steps": 36,
-        "frames": 279,
-        "seconds": 5.1,
-        "calib": 1,
-        "load": 5.3,
+        "median": 60,
+        "worst": 54,
+        "longestMs": 50,
+        "pressMs": 10,
+        "steps": 37,
+        "frames": 311,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -159,15 +155,15 @@
           "moves": [
             [
               1421,
-              8.1
+              8.7
             ],
             [
               1522,
-              67.9
+              71.1
             ],
             [
               1529,
-              66.8
+              70.2
             ]
           ],
           "stays": [],
@@ -181,24 +177,24 @@
               "up"
             ],
             "strokes": [
-              325,
-              1813,
-              1825
+              348,
+              1830,
+              1841
             ],
             "timedOut": false
           },
-          "freezeMs": 93,
-          "load": 5.3,
+          "freezeMs": 413,
+          "load": 1.1,
           "fps": {
-            "median": 56,
-            "worst": 49,
-            "longestMs": 33,
-            "pressMs": 8,
-            "steps": 36,
-            "frames": 279,
-            "seconds": 5.1,
-            "calib": 1,
-            "load": 5.3,
+            "median": 60,
+            "worst": 54,
+            "longestMs": 50,
+            "pressMs": 10,
+            "steps": 37,
+            "frames": 311,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -210,15 +206,15 @@
           "moves": [
             [
               1421,
-              8.2
+              8.4
             ],
             [
               1522,
-              68.2
+              71.8
             ],
             [
               1529,
-              67.2
+              73.1
             ]
           ],
           "stays": [],
@@ -232,24 +228,24 @@
               "up"
             ],
             "strokes": [
-              323,
-              1828,
-              1830
+              351,
+              1830,
+              1845
             ],
             "timedOut": false
           },
-          "freezeMs": 211,
-          "load": 5.7,
+          "freezeMs": 166,
+          "load": 1.1,
           "fps": {
-            "median": 56,
-            "worst": 48,
+            "median": 60,
+            "worst": 54,
             "longestMs": 50,
-            "pressMs": 7,
+            "pressMs": 9,
             "steps": 36,
-            "frames": 278,
-            "seconds": 5.1,
-            "calib": 1,
-            "load": 5.7,
+            "frames": 310,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -262,30 +258,30 @@
       "function": 4,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 459,
-      "load": 5.2,
+      "freezeMs": 501,
+      "load": 1.1,
       "fps": {
-        "median": 31,
-        "worst": 30,
-        "longestMs": 91,
-        "pressMs": 23,
-        "steps": 428,
-        "frames": 187,
-        "seconds": 5.9,
-        "calib": 1,
-        "load": 5.2,
+        "median": 43,
+        "worst": 42,
+        "longestMs": 50,
+        "pressMs": 28,
+        "steps": 487,
+        "frames": 251,
+        "seconds": 5.7,
+        "calib": 0.97,
+        "load": 1.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 17,
+      "seconds": 16,
       "runs": [
         {
           "controlMoved": 145.8,
           "moves": [
             [
               385,
-              134.3
+              134.8
             ]
           ],
           "stays": [],
@@ -293,18 +289,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 236,
-          "load": 5.4,
+          "freezeMs": 166,
+          "load": 1.1,
           "fps": {
-            "median": 31,
-            "worst": 29,
+            "median": 43,
+            "worst": 41,
             "longestMs": 67,
-            "pressMs": 23,
-            "steps": 437,
-            "frames": 185,
-            "seconds": 6,
-            "calib": 1,
-            "load": 5.6,
+            "pressMs": 26,
+            "steps": 485,
+            "frames": 247,
+            "seconds": 5.7,
+            "calib": 0.97,
+            "load": 1.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -312,11 +308,11 @@
           "reason": null
         },
         {
-          "controlMoved": 135.6,
+          "controlMoved": 145.9,
           "moves": [
             [
               385,
-              142.1
+              135.8
             ]
           ],
           "stays": [],
@@ -324,18 +320,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 459,
-          "load": 5.2,
+          "freezeMs": 501,
+          "load": 1.1,
           "fps": {
-            "median": 31,
-            "worst": 30,
-            "longestMs": 91,
-            "pressMs": 23,
-            "steps": 428,
-            "frames": 187,
-            "seconds": 5.9,
-            "calib": 1,
-            "load": 5.2,
+            "median": 43,
+            "worst": 42,
+            "longestMs": 50,
+            "pressMs": 28,
+            "steps": 487,
+            "frames": 251,
+            "seconds": 5.7,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -348,26 +344,26 @@
       "function": 5,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 450,
-      "load": 5.1,
+      "freezeMs": 753,
+      "load": 1,
       "fps": {
         "median": 20,
-        "worst": 17,
-        "longestMs": 283,
-        "pressMs": 24,
-        "steps": 252,
-        "frames": 152,
-        "seconds": 7.7,
-        "calib": 1,
-        "load": 5.1,
+        "worst": 18,
+        "longestMs": 300,
+        "pressMs": 27,
+        "steps": 300,
+        "frames": 166,
+        "seconds": 8.1,
+        "calib": 0.97,
+        "load": 1.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 21,
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 109.6,
+          "controlMoved": 110.1,
           "moves": [
             [
               586,
@@ -375,11 +371,11 @@
             ],
             [
               1073,
-              63.5
+              65.7
             ],
             [
               1081,
-              58
+              60.5
             ]
           ],
           "stays": [],
@@ -387,18 +383,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 450,
-          "load": 5.1,
+          "freezeMs": 638,
+          "load": 1.1,
           "fps": {
-            "median": 20,
+            "median": 21,
             "worst": 17,
             "longestMs": 283,
-            "pressMs": 24,
-            "steps": 252,
-            "frames": 152,
-            "seconds": 7.7,
-            "calib": 1,
-            "load": 5.1,
+            "pressMs": 28,
+            "steps": 295,
+            "frames": 163,
+            "seconds": 7.8,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -406,7 +402,7 @@
           "reason": null
         },
         {
-          "controlMoved": 111.6,
+          "controlMoved": 111.5,
           "moves": [
             [
               586,
@@ -414,11 +410,11 @@
             ],
             [
               1073,
-              64.7
+              65.5
             ],
             [
               1081,
-              59.8
+              58.4
             ]
           ],
           "stays": [],
@@ -426,18 +422,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 434,
-          "load": 5.3,
+          "freezeMs": 753,
+          "load": 1,
           "fps": {
             "median": 20,
-            "worst": 17,
+            "worst": 18,
             "longestMs": 300,
-            "pressMs": 24,
-            "steps": 265,
-            "frames": 156,
-            "seconds": 8,
-            "calib": 1,
-            "load": 5.3,
+            "pressMs": 27,
+            "steps": 300,
+            "frames": 166,
+            "seconds": 8.1,
+            "calib": 0.97,
+            "load": 1.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -450,34 +446,34 @@
       "function": 6,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 714,
-      "load": 5.4,
+      "freezeMs": 709,
+      "load": 1.6,
       "fps": {
-        "median": 41,
-        "worst": 36,
-        "longestMs": 217,
-        "pressMs": 22,
-        "steps": 483,
-        "frames": 274,
-        "seconds": 6.7,
-        "calib": 1,
-        "load": 5.4,
+        "median": 44,
+        "worst": 41,
+        "longestMs": 183,
+        "pressMs": 1,
+        "steps": 463,
+        "frames": 272,
+        "seconds": 6.1,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 18,
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 91.5,
           "moves": [
             [
               1485,
-              93
+              89.7
             ],
             [
               1509,
-              131
+              137.7
             ]
           ],
           "stays": [],
@@ -485,18 +481,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 714,
-          "load": 5.4,
+          "freezeMs": 709,
+          "load": 1.6,
           "fps": {
-            "median": 40,
-            "worst": 35,
-            "longestMs": 217,
-            "pressMs": 21,
+            "median": 42,
+            "worst": 40,
+            "longestMs": 183,
+            "pressMs": 25,
             "steps": 467,
-            "frames": 264,
-            "seconds": 6.7,
-            "calib": 1,
-            "load": 5.4,
+            "frames": 268,
+            "seconds": 6.1,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -504,15 +500,15 @@
           "reason": null
         },
         {
-          "controlMoved": 90.9,
+          "controlMoved": 90.7,
           "moves": [
             [
               1485,
-              84.6
+              80.9
             ],
             [
               1509,
-              124.9
+              120
             ]
           ],
           "stays": [],
@@ -520,18 +516,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 208,
-          "load": 5.4,
+          "freezeMs": 155,
+          "load": 1.8,
           "fps": {
-            "median": 41,
-            "worst": 36,
-            "longestMs": 217,
-            "pressMs": 22,
-            "steps": 483,
-            "frames": 274,
-            "seconds": 6.7,
-            "calib": 1,
-            "load": 5.4,
+            "median": 44,
+            "worst": 41,
+            "longestMs": 183,
+            "pressMs": 1,
+            "steps": 463,
+            "frames": 272,
+            "seconds": 6.1,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -544,18 +540,18 @@
       "function": 7,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 100,
-      "load": 5,
+      "freezeMs": 102,
+      "load": 1.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 7,
+        "pressMs": 0,
         "steps": 312,
-        "frames": 312,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 5.2,
+        "calib": 0.97,
+        "load": 2.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -563,25 +559,25 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 168.6,
+          "controlMoved": 175.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 100,
-          "load": 5,
+          "freezeMs": 102,
+          "load": 1.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
+            "pressMs": 0,
             "steps": 312,
-            "frames": 312,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.2,
+            "calib": 0.97,
+            "load": 2.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -589,25 +585,25 @@
           "reason": null
         },
         {
-          "controlMoved": 173.1,
+          "controlMoved": 169,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 91,
-          "load": 4.8,
+          "freezeMs": 89,
+          "load": 1.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 311,
-            "frames": 311,
+            "pressMs": 8,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 4.8,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -620,26 +616,26 @@
       "function": 8,
       "model": "omr/42080-1 Forest Machine.mpd",
       "verdict": "plays",
-      "freezeMs": 732,
-      "load": 4.8,
+      "freezeMs": 450,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 22,
-        "steps": 324,
-        "frames": 324,
-        "seconds": 5.4,
-        "calib": 1,
-        "load": 4.8,
+        "pressMs": 20,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 16,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.5,
+          "controlMoved": 164.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -650,29 +646,29 @@
             "played": [
               {
                 "part": 1073,
-                "moved": 165.5,
+                "moved": 164.2,
                 "shows": [
                   [
                     1073,
-                    165.5
+                    164.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 85,
-          "load": 4.7,
+          "freezeMs": 81,
+          "load": 1.7,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 22,
-            "steps": 323,
-            "frames": 323,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 4.7,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -680,7 +676,7 @@
           "reason": null
         },
         {
-          "controlMoved": 165.8,
+          "controlMoved": 165.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -691,29 +687,29 @@
             "played": [
               {
                 "part": 1073,
-                "moved": 165.8,
+                "moved": 165.1,
                 "shows": [
                   [
                     1073,
-                    165.8
+                    165.1
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 732,
-          "load": 4.8,
+          "freezeMs": 450,
+          "load": 1.6,
           "fps": {
             "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 22,
-            "steps": 324,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 4.8,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 21,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

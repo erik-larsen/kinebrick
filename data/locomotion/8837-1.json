@@ -1,11 +1,11 @@
 {
   "set": "8837-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:04:54.377Z",
-  "load": 22.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:24:50.136Z",
+  "load": 7.7,
   "model": "8837-1 Pneumatic Excavator",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       22,
@@ -22,8 +22,16 @@
     "part": 1,
     "way": 1,
     "strokeLdu": 678.6,
+    "straight": {
+      "asked": 1014,
+      "went": 1102.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1104.3,
+    "travel": 1102.8,
     "least": 339.3,
     "standingBody": 1,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 1,
       "way": -1,
       "strokeLdu": 624,
+      "straight": {
+        "asked": 499,
+        "went": 530.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 530.8,
+      "travel": 530.9,
       "least": 312,
       "standingBody": 1,
       "behind": [],
@@ -48,7 +64,7 @@
     "part": 22,
     "wheelTurned": 26.8,
     "caughtUp": true,
-    "travel": 1446.9,
+    "travel": 1445.1,
     "least": 339.3,
     "standingBody": 1,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 22,
     "started": true,
-    "seconds": 4.5,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 22,
-    "rolled": 359.1,
+    "rolled": 358.8,
     "turn": 339.3,
-    "travel": 359.1,
-    "least": 269.3,
+    "travel": 358.8,
+    "least": 269.1,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -76,25 +92,31 @@
   },
   "rows": [
     {
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: bucket",
+      "drives": false
+    },
+    {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Turntable",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 28,
-      "rolled": 179.7,
+      "rolled": 181.4,
       "halfTurn": 169.7,
-      "travel": 179.7,
-      "least": 134.8,
+      "travel": 181.4,
+      "least": 136,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -104,7 +126,7 @@
       "passes": true
     }
   ],
-  "seconds": 24.8,
+  "seconds": 35.6,
   "passes": true,
   "fails": []
 }

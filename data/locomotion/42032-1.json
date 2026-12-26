@@ -1,11 +1,11 @@
 {
   "set": "42032-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:31:09.853Z",
-  "load": 21.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:44:53.707Z",
+  "load": 3.5,
   "model": "42032-1 Compact Tracked Loader",
   "opened": "model",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       157,
@@ -22,8 +22,16 @@
     "part": 47,
     "way": 1,
     "strokeLdu": 304.1,
+    "straight": {
+      "asked": 239.3,
+      "went": 242.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 242.2,
+    "travel": 242.8,
     "least": 152.1,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 47,
       "way": -1,
       "strokeLdu": 304.1,
+      "straight": {
+        "asked": 362.7,
+        "went": 371.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 363.3,
+      "travel": 371.5,
       "least": 152.1,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 157,
-    "wheelTurned": 14.5,
+    "wheelTurned": 14.3,
     "caughtUp": true,
-    "travel": 349.8,
+    "travel": 346.6,
     "least": 152.1,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 157,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 157,
-    "rolled": 166.2,
+    "rolled": 160.1,
     "turn": 152.1,
-    "travel": 166.2,
-    "least": 124.6,
+    "travel": 160.1,
+    "least": 120.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -76,9 +92,8 @@
   },
   "rows": [
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Worm drive: loader arms",
+      "drives": false
     },
     {
       "name": "Crank and link: bucket",
@@ -86,19 +101,18 @@
     },
     {
       "name": "Crank and link: fork",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 157,
-      "rolled": 88.3,
+      "tread": 206,
+      "rolled": 79.9,
       "halfTurn": 76,
-      "travel": 88.3,
-      "least": 66.2,
+      "travel": 79.9,
+      "least": 59.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -108,7 +122,7 @@
       "passes": true
     }
   ],
-  "seconds": 30.4,
+  "seconds": 33.3,
   "passes": true,
   "fails": []
 }

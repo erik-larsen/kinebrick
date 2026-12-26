@@ -1,66 +1,93 @@
 {
   "set": "8259-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T23:36:31.658Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T20:50:49.421Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 2,
+      "function": 1,
       "model": "omr/8259-1 Mini Bulldozer.mpd",
       "verdict": "plays",
-      "freezeMs": 65,
-      "load": 2.4,
+      "freezeMs": 66,
+      "load": 3.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
-        "steps": 319,
-        "frames": 319,
+        "pressMs": 17,
+        "steps": 483,
+        "frames": 317,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 2.3,
+        "calib": 1,
+        "load": 3.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 164.2,
-          "moves": [],
-          "stays": [],
+          "controlMoved": 161.8,
+          "moves": [
+            [
+              56,
+              161.7
+            ],
+            [
+              39,
+              76.9
+            ],
+            [
+              57,
+              76.9
+            ],
+            [
+              58,
+              76.9
+            ],
+            [
+              157,
+              94
+            ]
+          ],
+          "stays": [
+            [
+              75,
+              0
+            ],
+            [
+              74,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 75,
-                "moved": 164.2,
-                "shows": [
-                  [
-                    75,
-                    164.2
-                  ]
-                ]
-              }
+          "eachFrame": [
+            [
+              75,
+              0,
+              0
             ],
-            "all": true
-          },
-          "freezeMs": 65,
-          "load": 2.4,
+            [
+              74,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 66,
+          "load": 3.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
-            "steps": 319,
-            "frames": 319,
+            "pressMs": 17,
+            "steps": 483,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.3,
+            "calib": 1,
+            "load": 3.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -68,7 +95,99 @@
           "reason": null
         },
         {
-          "controlMoved": 164.5,
+          "controlMoved": 167,
+          "moves": [
+            [
+              56,
+              166.9
+            ],
+            [
+              39,
+              78.3
+            ],
+            [
+              57,
+              78.3
+            ],
+            [
+              58,
+              78.3
+            ],
+            [
+              157,
+              95.4
+            ]
+          ],
+          "stays": [
+            [
+              75,
+              0
+            ],
+            [
+              74,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              75,
+              0,
+              0
+            ],
+            [
+              74,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 55,
+          "load": 3,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 10,
+            "steps": 480,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 1,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/8259-1 Mini Bulldozer.mpd",
+      "verdict": "plays",
+      "freezeMs": 57,
+      "load": 2.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 1,
+        "load": 2.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 163.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -79,29 +198,70 @@
             "played": [
               {
                 "part": 75,
-                "moved": 164.5,
+                "moved": 163.7,
                 "shows": [
                   [
                     75,
-                    164.5
+                    163.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 61,
-          "load": 2.4,
+          "freezeMs": 57,
+          "load": 2.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
-            "steps": 319,
-            "frames": 319,
+            "pressMs": 8,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.4,
+            "calib": 1,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 163.4,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 75,
+                "moved": 163.4,
+                "shows": [
+                  [
+                    75,
+                    163.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 49,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false

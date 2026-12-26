@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 91 works, 18 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 93 works, 16 partly, 8 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -90,8 +90,8 @@ Each detail by the set it first appears in.
 | ladder | 2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1) | 1 |
 | lid | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
 | rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
-| boot lid | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
-| wheelie bar | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
+| boot lid | 2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger) | 1 |
+| wheelie bar | 2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger) | 1 |
 | chute | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
 | flaps | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
 | rotor blades | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
@@ -175,7 +175,7 @@ Each detail by the set it first appears in.
 
 - *shell:* The droid changes from its standing attack shape into a wheel: the curved brown shell, hinged to the top of the back, swings forward and down round the body, while the arms, head and legs fold in, until it is a ball that can be rolled along the floor. (partly)
 - *head:* The head on the front end of the shell, with its red-tipped sensors, folds down against the body. (works)
-- *arms:* Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim. (partly)
+- *arms:* Each arm swings in at the shoulder, folding its twin blasters against the body for rolling, and out again to aim. (works)
 - *elbows:* Each twin blaster bends at the elbow of its arm. (works)
 - *front legs:* The two front legs fold back under the body for rolling and swing down to stand on. (partly)
 - *back leg:* The single back leg swings up over the back to close the wheel, and down again to stand on. (partly)
@@ -211,7 +211,7 @@ Each detail by the set it first appears in.
 **2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1)**
 
 - *cab:* The cab tilts forward on its pivot at the front of the chassis, taking the roof gear's shaft out of mesh with the steering. (no)
-- *tailgate:* The tailgate at the back of the bed swings open. (partly)
+- *tailgate:* The tailgate at the back of the bed swings open. (works)
 
 **2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
 
@@ -417,7 +417,7 @@ Each detail by the set it first appears in.
 
 - *bonnet:* The bonnet lifts by hand. (works)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
 - *bonnet:* The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger. (works)
 - *boot lid:* The boot lid opens on its hinges at the back of the car. (works)

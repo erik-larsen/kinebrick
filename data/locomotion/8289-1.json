@@ -1,8 +1,8 @@
 {
   "set": "8289-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:01:33.777Z",
-  "load": 19.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:21:13.151Z",
+  "load": 6.7,
   "model": "8289-1 Fire Truck",
   "opened": "file",
   "loadSeconds": 1.2,
@@ -22,8 +22,16 @@
     "part": 145,
     "way": 1,
     "strokeLdu": 892.2,
+    "straight": {
+      "asked": 672.8,
+      "went": 655.5,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 659.8,
+    "travel": 655.5,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -34,6 +42,14 @@
       "part": 145,
       "way": -1,
       "strokeLdu": 892.2,
+      "straight": {
+        "asked": 1278.4,
+        "went": 1245.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1245.5,
       "least": 446.1,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 534,
-    "wheelTurned": 26.7,
+    "wheelTurned": 28,
     "caughtUp": true,
-    "travel": 1896.3,
+    "travel": 1989.9,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 534,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 534,
-    "rolled": 485.3,
+    "tread": 535,
+    "rolled": 474.4,
     "turn": 446.1,
-    "travel": 485.3,
-    "least": 364,
+    "travel": 474.4,
+    "least": 355.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,22 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 537,
-      "rolled": 241.8,
+      "tread": 534,
+      "rolled": 231.1,
       "halfTurn": 223.1,
-      "travel": 241.8,
-      "least": 181.4,
+      "travel": 231.1,
+      "least": 173.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -109,15 +123,14 @@
     },
     {
       "name": "Free wheels: hose reels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Crank and link: right outrigger",
       "drives": false
     }
   ],
-  "seconds": 38.1,
+  "seconds": 66.2,
   "passes": true,
   "fails": []
 }

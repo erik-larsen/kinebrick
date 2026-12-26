@@ -1,11 +1,11 @@
 {
   "set": "42115-1",
-  "commit": "0c7189653",
-  "date": "2026-12-25T03:38:19.603Z",
-  "load": 8.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:15:48.648Z",
+  "load": 8.3,
   "model": "42115-1 Lamborghini Sián (Sian) FKP 37",
   "opened": "file",
-  "loadSeconds": 3.4,
+  "loadSeconds": 3.2,
   "ground": {
     "wheels": [
       3665,
@@ -22,6 +22,14 @@
     "part": 1659,
     "way": 1,
     "strokeLdu": 1281.8,
+    "straight": {
+      "asked": 1845.6,
+      "went": 1875.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1875.1,
     "least": 640.9,
@@ -34,6 +42,14 @@
       "part": 1659,
       "way": -1,
       "strokeLdu": 1281.8,
+      "straight": {
+        "asked": 1011.9,
+        "went": 1028.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1028.1,
       "least": 640.9,
@@ -45,27 +61,29 @@
     }
   },
   "wheel": {
-    "part": 3666,
-    "wheelTurned": 2.5,
+    "part": 3665,
+    "looked": "0 degrees round from its axle, 5 above level",
+    "wheelTurned": 15.5,
     "caughtUp": true,
-    "travel": 256.8,
+    "travel": 1579.7,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "motor": {
-    "part": 3666,
+    "part": 3665,
+    "looked": "0 degrees round from its axle, 5 above level",
     "started": true,
-    "seconds": 6.7,
+    "seconds": 7.5,
     "verdict": "passes",
-    "tread": 3668,
-    "rolled": 684.6,
+    "tread": 3665,
+    "rolled": 654.3,
     "turn": 640.9,
-    "travel": 684.6,
-    "least": 513.5,
+    "travel": 654.3,
+    "least": 490.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -81,10 +99,10 @@
       "seconds": 3.6,
       "verdict": "passes",
       "tread": 3666,
-      "rolled": 349.1,
+      "rolled": 325.5,
       "halfTurn": 320.5,
-      "travel": 349.1,
-      "least": 261.8,
+      "travel": 325.5,
+      "least": 244.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,23 +113,22 @@
     },
     {
       "name": "Driving-ring gearbox: drive and neutral (or reverse)",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
+    },
+    {
+      "name": "Pushrod suspension",
+      "lifted": true
     },
     {
       "name": "Hinge: hood",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 172.2,
-  "passes": false,
-  "fails": [
-    "wheel"
-  ]
+  "seconds": 198.7,
+  "passes": true,
+  "fails": []
 }

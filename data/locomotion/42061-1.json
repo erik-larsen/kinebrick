@@ -1,11 +1,11 @@
 {
   "set": "42061-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:37:38.780Z",
-  "load": 21.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:53:34.042Z",
+  "load": 6.5,
   "model": "42061-1 Telehandler",
   "opened": "model",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.7,
   "ground": {
     "wheels": [
       254,
@@ -22,8 +22,16 @@
     "part": 115,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 544.2,
+      "went": 534.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 529.5,
+    "travel": 534.5,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 115,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 1327.5,
+        "went": 1364.2,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1359.1,
+      "travel": 1364.2,
       "least": 389,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 254,
-    "wheelTurned": 29.6,
+    "wheelTurned": 29.7,
     "caughtUp": true,
-    "travel": 1834.9,
+    "travel": 1837.1,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 254,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 260,
-    "rolled": 413.3,
+    "rolled": 409.9,
     "turn": 389,
-    "travel": 413.3,
-    "least": 309.9,
+    "travel": 409.9,
+    "least": 307.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,34 +93,30 @@
   "rows": [
     {
       "name": "Multi-axle steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: boom extension",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: bucket tilt",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 260,
-      "rolled": 225,
+      "rolled": 205.2,
       "halfTurn": 194.5,
-      "travel": 225,
-      "least": 168.8,
+      "travel": 205.2,
+      "least": 153.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -115,11 +127,10 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     }
   ],
-  "seconds": 26.5,
+  "seconds": 34.1,
   "passes": true,
   "fails": []
 }

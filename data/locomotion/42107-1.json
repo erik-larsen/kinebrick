@@ -1,11 +1,11 @@
 {
   "set": "42107-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:46:36.311Z",
-  "load": 23.7,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:04:15.107Z",
+  "load": 6.2,
   "model": "42107-1 Ducati Panigale V4 R",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       379,
@@ -20,22 +20,36 @@
     "part": 196,
     "way": 1,
     "strokeLdu": 1149.5,
+    "straight": {
+      "asked": 2241.5,
+      "went": 2256.7,
+      "sideways": 0.7,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1476.3,
+    "travel": 2256.7,
     "least": 574.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
-    "stops": [
-      "ground p18 ×25"
-    ],
+    "stops": [],
     "back": {
       "part": 196,
       "way": -1,
       "strokeLdu": 1060.2,
+      "straight": {
+        "asked": 718.2,
+        "went": 737.4,
+        "sideways": 0.3,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 722.2,
+      "travel": 737.4,
       "least": 530.1,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +60,9 @@
   },
   "wheel": {
     "part": 375,
-    "wheelTurned": 33.7,
+    "wheelTurned": 31.4,
     "caughtUp": true,
-    "travel": 4011.8,
+    "travel": 3731.4,
     "least": 746.9,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +73,13 @@
   "motor": {
     "part": 375,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 522,
-    "rolled": 803.7,
+    "rolled": 788.9,
     "turn": 747.7,
-    "travel": 803.7,
-    "least": 602.8,
+    "travel": 788.9,
+    "least": 591.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,39 +91,52 @@
   "rows": [
     {
       "name": "Sequential gearbox: 2 speeds",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "drives": false
+    },
+    {
+      "name": "Piston engine: V4",
+      "drives": true,
+      "seconds": 1.9,
+      "verdict": "passes",
+      "tread": 522,
+      "rolled": 385.5,
+      "halfTurn": 373.9,
+      "travel": 385.5,
+      "least": 289.1,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "lifted": true
     },
     {
       "name": "Spring: suspension",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "lifted": true
     },
     {
       "name": "Fork steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "steering": true
     },
     {
       "name": "Telescopic fork suspension",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "lifted": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 522,
-      "rolled": 395,
+      "rolled": 401.3,
       "halfTurn": 373.9,
-      "travel": 395,
-      "least": 296.3,
+      "travel": 401.3,
+      "least": 301,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -119,7 +146,7 @@
       "passes": true
     }
   ],
-  "seconds": 37.2,
+  "seconds": 36.8,
   "passes": true,
   "fails": []
 }

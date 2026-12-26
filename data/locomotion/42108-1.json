@@ -1,11 +1,11 @@
 {
   "set": "42108-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:48:26.889Z",
-  "load": 25.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:05:03.971Z",
+  "load": 6.3,
   "model": "42108-1 Mobile Crane",
   "opened": "file",
-  "loadSeconds": 2.2,
+  "loadSeconds": 1.6,
   "ground": {
     "wheels": [
       1258,
@@ -26,6 +26,14 @@
     "part": 398,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 999.4,
+      "went": 996.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 996.1,
     "least": 389,
@@ -38,6 +46,14 @@
       "part": 398,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 631.9,
+        "went": 629.8,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 629.8,
       "least": 389,
@@ -52,7 +68,7 @@
     "part": 1257,
     "wheelTurned": 15.6,
     "caughtUp": true,
-    "travel": 964.1,
+    "travel": 964.8,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -65,11 +81,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 1258,
-    "rolled": 427.2,
+    "tread": 1260,
+    "rolled": 419,
     "turn": 389,
-    "travel": 427.2,
-    "least": 320.4,
+    "travel": 419,
+    "least": 314.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -81,19 +97,18 @@
   "rows": [
     {
       "name": "Multi-axle steering: all four axles",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 1268,
-      "rolled": 218.1,
+      "tread": 1258,
+      "rolled": 198.7,
       "halfTurn": 194.5,
-      "travel": 218.1,
-      "least": 163.6,
+      "travel": 198.7,
+      "least": 149,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,26 +119,22 @@
     },
     {
       "name": "Hinge: outriggers",
-      "drives": false,
-      "said": "Control 1 of 4: p354 32270",
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Rack and pinion: boom extension",
       "drives": false
     }
   ],
-  "seconds": 42.9,
+  "seconds": 49.6,
   "passes": true,
   "fails": []
 }

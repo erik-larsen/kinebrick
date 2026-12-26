@@ -1,11 +1,11 @@
 {
   "set": "42041-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:33:19.088Z",
-  "load": 21.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:46:55.445Z",
+  "load": 4.6,
   "model": "42041-1 Race Truck {Reissue}",
   "opened": "file",
-  "loadSeconds": 1.5,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       646,
@@ -22,6 +22,14 @@
     "part": 371,
     "way": 1,
     "strokeLdu": 879.7,
+    "straight": {
+      "asked": 618.2,
+      "went": 613.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 613.7,
     "least": 439.8,
@@ -34,8 +42,16 @@
       "part": 371,
       "way": -1,
       "strokeLdu": 879.7,
+      "straight": {
+        "asked": 1724.9,
+        "went": 1714.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1714.2,
+      "travel": 1714.4,
       "least": 439.8,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 646,
-    "wheelTurned": 20.2,
+    "wheelTurned": 20.9,
     "caughtUp": true,
-    "travel": 1411.1,
+    "travel": 1465.7,
     "least": 439.8,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 646,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 646,
-    "rolled": 485.6,
+    "rolled": 471.5,
     "turn": 439.8,
-    "travel": 485.6,
-    "least": 364.2,
+    "travel": 471.5,
+    "least": 353.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,13 +94,13 @@
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 652,
-      "rolled": 240.9,
+      "rolled": 225.9,
       "halfTurn": 219.9,
-      "travel": 240.9,
-      "least": 180.7,
+      "travel": 225.9,
+      "least": 169.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,24 +111,22 @@
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 646,
-      "rolled": 264,
+      "rolled": 221.8,
       "halfTurn": 219.9,
-      "travel": 264,
-      "least": 198,
+      "travel": 221.8,
+      "least": 166.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -122,7 +136,7 @@
       "passes": true
     }
   ],
-  "seconds": 44.2,
+  "seconds": 38.3,
   "passes": true,
   "fails": []
 }

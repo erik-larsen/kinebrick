@@ -146,9 +146,10 @@ describe('the Working sets menu', () => {
     const card = { functions: [1, 2].map((n) => ({ function: n, verdict: 'plays', fps: frames(58) })) };
     const tested = (rows: number[], fails: Pairs['models'][number]['fails'] = [], error?: string): Pairs => ({ models: [{ model: 'x', rows, pairs: 2, fails, error }] });
     const says = (pairs?: Pairs | null) => { const s = statusOf(two, sweep, card, undefined, undefined, pairs); return [s.bucket, s.pairs]; };
-    // Not asked; and not tested, which counts until the first run over all sets is stored.
+    // Not asked; and not tested, which holds a set back since the first run over all sets was stored (gate 760).
     expect(says()).toEqual([4, null]);
-    expect(says(null)).toEqual([4, null]);
+    expect(says(null)).toEqual([3, ['pairs of rows not tested']]);
+    expect(pairFaults(two, card, null, true)).toBeNull();
     expect(pairFaults(two, card, null, false)).toEqual(['pairs of rows not tested']);
     expect(pairFaults(two, { functions: card.functions.slice(0, 1) }, null, false)).toBeNull();
     expect(says(tested([1, 2]))).toEqual([4, null]);

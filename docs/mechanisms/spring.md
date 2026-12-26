@@ -233,7 +233,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The rear shock absorber's spring pushes the rear wheel back down. (works)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
 - *suspension:* The front shock absorbers' springs push the front wheels back down. (partly)
 - *suspension:* The rear shock absorbers' springs push the rear axle back down. (partly)

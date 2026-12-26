@@ -1,8 +1,8 @@
 {
   "set": "8854-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:21:36.598Z",
-  "load": 25.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:44:06.632Z",
+  "load": 3,
   "model": "8854-Power Crane",
   "opened": "model",
   "loadSeconds": 0.8,
@@ -16,12 +16,20 @@
     "radius": 80,
     "least": 502.7,
     "standingPart": 0,
-    "notMeasured": 3
+    "notMeasured": 0
   },
   "push": {
     "part": 132,
     "way": 1,
     "strokeLdu": 1005.3,
+    "straight": {
+      "asked": 1636.5,
+      "went": 1590.3,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1590.3,
     "least": 502.7,
@@ -34,6 +42,14 @@
       "part": 132,
       "way": -1,
       "strokeLdu": 1005.3,
+      "straight": {
+        "asked": 693.6,
+        "went": 674,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 674,
       "least": 502.7,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 960,
-    "wheelTurned": 34.2,
+    "wheelTurned": 35,
     "caughtUp": true,
-    "travel": 2733.1,
+    "travel": 2796.7,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 960,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 959,
-    "rolled": 531.9,
+    "rolled": 528.9,
     "turn": 502.7,
-    "travel": 531.9,
-    "least": 399,
+    "travel": 528.9,
+    "least": 396.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,13 +93,11 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Turntable: superstructure",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: stabiliser legs",
@@ -91,24 +105,30 @@
     },
     {
       "name": "Posable joint: stabiliser feet",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
+    },
+    {
+      "name": "Winch: hook",
+      "drives": false
+    },
+    {
+      "name": "Worm drive: boom extension",
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 959,
-      "rolled": 294.2,
+      "tread": 961,
+      "rolled": 254.6,
       "halfTurn": 251.3,
-      "travel": 294.2,
-      "least": 220.7,
+      "travel": 254.6,
+      "least": 190.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -118,7 +138,7 @@
       "passes": true
     }
   ],
-  "seconds": 29.1,
+  "seconds": 45.9,
   "passes": true,
   "fails": []
 }

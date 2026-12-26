@@ -163,12 +163,13 @@
     ]
   },
   "generated": {
-    "commit": "a390e4a6a",
+    "commit": "d3e3f463d",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 19,
+    "date": "2026-12-26",
+    "seconds": 26,
     "counts": {
-      "works": 8,
+      "partly": 1,
+      "works": 7,
       "not back": 1,
       "free-turned": 1
     },
@@ -317,61 +318,68 @@
     ],
     "functions": [
       {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {
-            "p650 98585": [
-              1,
-              9.47e-15
-            ],
-            "p653 u9413": [
-              0.112,
-              4.74e-15
-            ],
-            "p2059 2944c02 against p653 u9413": [
-              8.43e-8,
-              13.5
-            ],
-            "p821 6632": [
-              0,
-              4.74e-15
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check (the pump), but in the viewer a press on the motor pushes its output 1 LDU off its axle, which rolls the whole machine and turns the crank by nothing; the card's row grabs it 10 LDU off and turns it (gate 760's sweep; the second worker's cause, mended on claude/press-as-the-row for the next gate). Held until that mend is in.",
+          "date": "2026-12-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              -1.5
             ]
-          }
-        ],
-        "back": [
-          [
+          ],
+          "rates": [
+            {
+              "p650 98585": [
+                1,
+                9.47e-15
+              ],
+              "p653 u9413": [
+                0.112,
+                4.74e-15
+              ],
+              "p2059 2944c02 against p653 u9413": [
+                8.43e-8,
+                13.5
+              ],
+              "p821 6632": [
+                0,
+                4.74e-15
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "torn": [
-          [
+          ],
+          "torn": [
             [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "seconds": 0.9
+          ],
+          "pushed": [
+            true
+          ],
+          "seconds": 1.3
+        }
       },
       {
         "result": "works",
@@ -415,7 +423,7 @@
             ]
           }
         ],
-        "seconds": 1.4
+        "seconds": 2.2
       },
       {
         "result": "works",
@@ -454,7 +462,7 @@
             ]
           }
         ],
-        "seconds": 0.6
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -496,7 +504,7 @@
             ]
           ]
         ],
-        "seconds": 2.2
+        "seconds": 3.5
       },
       {
         "result": "works",
@@ -510,7 +518,7 @@
           {
             "p586 18938 against p554 40490": [
               0.2,
-              2.84e-14
+              3.15e-14
             ],
             "p1073 56145 against p0 64179": [
               0.626,
@@ -550,7 +558,7 @@
         "strayed": [
           "p2056 6117"
         ],
-        "seconds": 3.7
+        "seconds": 7.6
       },
       {
         "result": "works",
@@ -612,7 +620,7 @@
             1.12
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -871,14 +879,14 @@
           [],
           []
         ],
-        "seconds": 7.4
+        "seconds": 7.3
       }
     ],
-    "peak": 1020,
+    "peak": 1040,
     "replay": {
-      "code": "4f1a953ae99b39d61591afce0a7833747904468ea5d3015e4e4eb13033542110",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "holds": "55e7d4d405a4e0824aa462fd1d58a7b3d8b848e9a511112b45a4ebd9c2252d39",
       "plan": "one",
       "readings": "13478c6b43bc3ccfafc4d573c8d0436620c118fee04c0183f4d7fe482eb96d36"
     }

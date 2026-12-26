@@ -1,25 +1,25 @@
 {
   "set": "42006-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T19:21:40.245Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T16:41:55.299Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 380,
-      "load": 4.1,
+      "freezeMs": 559,
+      "load": 3,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 13,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 28,
         "steps": 317,
         "frames": 317,
         "seconds": 5.3,
-        "calib": 1.06,
-        "load": 4.1,
+        "calib": 1.02,
+        "load": 3.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,19 +27,19 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 166,
+          "controlMoved": 166.2,
           "moves": [
             [
               237,
-              166
+              164.7
             ],
             [
               244,
-              176.2
+              177
             ],
             [
               278,
-              176.2
+              177
             ]
           ],
           "stays": [],
@@ -51,37 +51,37 @@
             "played": [
               {
                 "part": 295,
-                "moved": 164.3,
+                "moved": 164.7,
                 "shows": [
                   [
                     237,
-                    164.3
+                    164.7
                   ],
                   [
                     244,
-                    176.2
+                    177
                   ],
                   [
                     278,
-                    176.2
+                    177
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 201,
-          "load": 4.1,
+          "freezeMs": 196,
+          "load": 3.3,
           "fps": {
             "median": 60,
             "worst": 58,
             "longestMs": 50,
-            "pressMs": 29,
-            "steps": 316,
-            "frames": 316,
+            "pressMs": 28,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.1,
+            "calib": 1.02,
+            "load": 3.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -89,19 +89,81 @@
           "reason": null
         },
         {
-          "controlMoved": 165.5,
+          "controlMoved": 163.7,
           "moves": [
             [
               237,
-              165.5
+              163.7
             ],
             [
               244,
-              175.8
+              175.5
             ],
             [
               278,
-              175.8
+              175.5
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 295,
+                "moved": 163.7,
+                "shows": [
+                  [
+                    237,
+                    163.7
+                  ],
+                  [
+                    244,
+                    175.5
+                  ],
+                  [
+                    278,
+                    175.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 84,
+          "load": 3.2,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 34,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 1.02,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 163.5,
+          "moves": [
+            [
+              237,
+              163.5
+            ],
+            [
+              244,
+              174.4
+            ],
+            [
+              278,
+              174.4
             ]
           ],
           "stays": [],
@@ -121,91 +183,29 @@
                   ],
                   [
                     244,
-                    175.8
+                    176.4
                   ],
                   [
                     278,
-                    175.8
+                    176.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 182,
-          "load": 4.1,
+          "freezeMs": 559,
+          "load": 3,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 13,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.2,
-          "moves": [
-            [
-              237,
-              163.9
-            ],
-            [
-              244,
-              173.7
-            ],
-            [
-              278,
-              173.7
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 295,
-                "moved": 163.9,
-                "shows": [
-                  [
-                    237,
-                    163.9
-                  ],
-                  [
-                    244,
-                    173.7
-                  ],
-                  [
-                    278,
-                    173.7
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 380,
-          "load": 4.1,
-          "fps": {
-            "median": 60,
-            "worst": 42,
-            "longestMs": 283,
-            "pressMs": 14,
+            "worst": 45,
+            "longestMs": 233,
+            "pressMs": 9,
             "steps": 339,
-            "frames": 322,
-            "seconds": 5.7,
-            "calib": 1.06,
-            "load": 4.1,
+            "frames": 336,
+            "seconds": 5.8,
+            "calib": 1.02,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -218,18 +218,18 @@
       "function": 2,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 157,
-      "load": 4.5,
+      "freezeMs": 85,
+      "load": 2.8,
       "fps": {
         "median": 60,
-        "worst": 50,
+        "worst": 52,
         "longestMs": 83,
-        "pressMs": 13,
-        "steps": 515,
+        "pressMs": 6,
+        "steps": 507,
         "frames": 315,
         "seconds": 5.4,
-        "calib": 1.06,
-        "load": 4,
+        "calib": 1.02,
+        "load": 3.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -237,19 +237,19 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 177.9,
+          "controlMoved": 166.2,
           "moves": [
             [
               206,
-              150.6
+              178.6
             ],
             [
               361,
-              21.6
+              20.8
             ],
             [
               389,
-              50.9
+              48.9
             ]
           ],
           "stays": [
@@ -262,18 +262,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 90,
-          "load": 4.1,
+          "eachFrame": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 85,
+          "load": 2.8,
           "fps": {
             "median": 60,
-            "worst": 50,
+            "worst": 52,
             "longestMs": 83,
-            "pressMs": 13,
-            "steps": 515,
+            "pressMs": 6,
+            "steps": 507,
             "frames": 315,
             "seconds": 5.4,
-            "calib": 1.06,
-            "load": 4,
+            "calib": 1.02,
+            "load": 3.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -281,19 +288,19 @@
           "reason": null
         },
         {
-          "controlMoved": 178.3,
+          "controlMoved": 175.7,
           "moves": [
             [
               206,
-              127.3
+              168.4
             ],
             [
               361,
-              21.3
+              20.5
             ],
             [
               389,
-              50.2
+              48.3
             ]
           ],
           "stays": [
@@ -306,18 +313,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 157,
-          "load": 4.5,
+          "eachFrame": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 80,
+          "load": 2.7,
           "fps": {
             "median": 60,
-            "worst": 49,
-            "longestMs": 100,
-            "pressMs": 14,
-            "steps": 516,
-            "frames": 310,
-            "seconds": 5.4,
-            "calib": 1.06,
-            "load": 4.5,
+            "worst": 50,
+            "longestMs": 83,
+            "pressMs": 11,
+            "steps": 509,
+            "frames": 317,
+            "seconds": 5.5,
+            "calib": 1.02,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -330,38 +344,38 @@
       "function": 3,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 103,
-      "load": 4.3,
+      "freezeMs": 133,
+      "load": 2.8,
       "fps": {
-        "median": 60,
-        "worst": 56,
-        "longestMs": 67,
-        "pressMs": 15,
-        "steps": 345,
-        "frames": 312,
-        "seconds": 5.3,
-        "calib": 1.06,
-        "load": 4.7,
+        "median": 43,
+        "worst": 26,
+        "longestMs": 167,
+        "pressMs": 6,
+        "steps": 432,
+        "frames": 265,
+        "seconds": 6.7,
+        "calib": 1.02,
+        "load": 2.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 18,
       "runs": [
         {
-          "controlMoved": 169.6,
+          "controlMoved": 178.8,
           "moves": [
             [
               250,
-              160.4
+              165.9
             ],
             [
               458,
-              30.2
+              91.1
             ],
             [
               486,
-              19.9
+              63.1
             ]
           ],
           "stays": [
@@ -374,18 +388,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 87,
-          "load": 4.5,
+          "eachFrame": [
+            [
+              389,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 102,
+          "load": 2.8,
           "fps": {
-            "median": 60,
-            "worst": 56,
-            "longestMs": 67,
-            "pressMs": 15,
-            "steps": 345,
-            "frames": 312,
-            "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.7,
+            "median": 43,
+            "worst": 26,
+            "longestMs": 167,
+            "pressMs": 6,
+            "steps": 432,
+            "frames": 265,
+            "seconds": 6.7,
+            "calib": 1.02,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -393,19 +414,19 @@
           "reason": null
         },
         {
-          "controlMoved": 176.3,
+          "controlMoved": 170.4,
           "moves": [
             [
               250,
-              163.4
+              176.6
             ],
             [
               458,
-              30.2
+              91.9
             ],
             [
               486,
-              19.9
+              63.8
             ]
           ],
           "stays": [
@@ -418,18 +439,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 103,
-          "load": 4.3,
+          "eachFrame": [
+            [
+              389,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 133,
+          "load": 2.8,
           "fps": {
-            "median": 60,
-            "worst": 56,
-            "longestMs": 67,
-            "pressMs": 14,
-            "steps": 345,
-            "frames": 312,
-            "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.3,
+            "median": 45,
+            "worst": 26,
+            "longestMs": 150,
+            "pressMs": 6,
+            "steps": 467,
+            "frames": 264,
+            "seconds": 6.8,
+            "calib": 1.02,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -442,18 +470,18 @@
       "function": 5,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 233,
-      "load": 4.6,
+      "freezeMs": 460,
+      "load": 2.3,
       "fps": {
         "median": 60,
         "worst": 56,
-        "longestMs": 67,
-        "pressMs": 53,
-        "steps": 802,
-        "frames": 310,
+        "longestMs": 83,
+        "pressMs": 66,
+        "steps": 790,
+        "frames": 309,
         "seconds": 5.2,
-        "calib": 1.06,
-        "load": 4.5,
+        "calib": 1.02,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -461,11 +489,11 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 232.1,
+          "controlMoved": 231.3,
           "moves": [
             [
               316,
-              232.1
+              231.3
             ]
           ],
           "stays": [],
@@ -473,18 +501,49 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 83,
-          "load": 4.7,
+          "freezeMs": 100,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 56,
-            "longestMs": 67,
-            "pressMs": 53,
-            "steps": 802,
-            "frames": 310,
+            "longestMs": 83,
+            "pressMs": 66,
+            "steps": 790,
+            "frames": 309,
             "seconds": 5.2,
-            "calib": 1.06,
-            "load": 4.5,
+            "calib": 1.02,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 231.4,
+          "moves": [
+            [
+              316,
+              231.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 79,
+          "load": 2.5,
+          "fps": {
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 63,
+            "steps": 798,
+            "frames": 309,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -504,49 +563,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 80,
-          "load": 4.6,
+          "freezeMs": 460,
+          "load": 2.3,
           "fps": {
             "median": 60,
-            "worst": 56,
-            "longestMs": 67,
-            "pressMs": 39,
-            "steps": 801,
-            "frames": 311,
-            "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 231.6,
-          "moves": [
-            [
-              316,
-              232
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 233,
-          "load": 4.6,
-          "fps": {
-            "median": 60,
-            "worst": 50,
-            "longestMs": 100,
-            "pressMs": 8,
-            "steps": 835,
-            "frames": 322,
-            "seconds": 5.5,
-            "calib": 1.06,
-            "load": 4.6,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 14,
+            "steps": 836,
+            "frames": 333,
+            "seconds": 5.7,
+            "calib": 1.02,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -559,18 +587,18 @@
       "function": 6,
       "model": "omr/42006-1 Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 161,
-      "load": 4.3,
+      "freezeMs": 392,
+      "load": 2.5,
       "fps": {
         "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 11,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 24,
         "steps": 317,
         "frames": 317,
         "seconds": 5.3,
-        "calib": 1.06,
-        "load": 4.6,
+        "calib": 1.02,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -578,7 +606,7 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 163.4,
+          "controlMoved": 166,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -589,29 +617,29 @@
             "played": [
               {
                 "part": 74,
-                "moved": 163.4,
+                "moved": 166,
                 "shows": [
                   [
                     74,
-                    163.4
+                    166
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 86,
-          "load": 4.6,
+          "freezeMs": 70,
+          "load": 2.2,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 11,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 24,
             "steps": 317,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.6,
+            "calib": 1.02,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -619,7 +647,7 @@
           "reason": null
         },
         {
-          "controlMoved": 164.1,
+          "controlMoved": 165.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -630,29 +658,29 @@
             "played": [
               {
                 "part": 74,
-                "moved": 164.1,
+                "moved": 165.1,
                 "shows": [
                   [
                     74,
-                    164.1
+                    165.1
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 76,
-          "load": 4.8,
+          "freezeMs": 69,
+          "load": 2.6,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 11,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
             "steps": 317,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 1.06,
-            "load": 4.7,
+            "calib": 1.02,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -660,7 +688,7 @@
           "reason": null
         },
         {
-          "controlMoved": 164.8,
+          "controlMoved": 164.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -671,29 +699,29 @@
             "played": [
               {
                 "part": 74,
-                "moved": 165.3,
+                "moved": 163.7,
                 "shows": [
                   [
                     74,
-                    165.3
+                    164.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 161,
-          "load": 4.3,
+          "freezeMs": 392,
+          "load": 2.5,
           "fps": {
             "median": 60,
             "worst": 55,
-            "longestMs": 67,
-            "pressMs": 1,
-            "steps": 338,
-            "frames": 321,
-            "seconds": 5.4,
-            "calib": 1.06,
-            "load": 4.5,
+            "longestMs": 50,
+            "pressMs": 9,
+            "steps": 339,
+            "frames": 336,
+            "seconds": 5.7,
+            "calib": 1.02,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false

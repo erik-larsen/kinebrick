@@ -1,11 +1,11 @@
 {
   "set": "42082-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:48:37.255Z",
-  "load": 26.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:04:11.410Z",
+  "load": 6.2,
   "model": "42082-1 Rough Terrain Crane",
   "opened": "file",
-  "loadSeconds": 5.3,
+  "loadSeconds": 4.9,
   "ground": {
     "wheels": [
       2284,
@@ -22,8 +22,16 @@
     "part": 2007,
     "way": 1,
     "strokeLdu": 1484.9,
+    "straight": {
+      "asked": 1868.2,
+      "went": 1194.1,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1201.3,
+    "travel": 1194.1,
     "least": 742.4,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 2007,
       "way": -1,
       "strokeLdu": 1484.9,
+      "straight": {
+        "asked": 1223,
+        "went": 1198.1,
+        "sideways": 0.1,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1201.3,
+      "travel": 1198.1,
       "least": 742.4,
       "standingBody": 0,
       "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 2284,
     "started": true,
-    "seconds": 6.6,
+    "seconds": 5.3,
     "verdict": "passes",
-    "tread": 2288,
-    "rolled": 835.8,
+    "tread": 2284,
+    "rolled": 801.2,
     "turn": 742.4,
-    "travel": 835.8,
-    "least": 626.8,
+    "travel": 801.2,
+    "least": 600.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -76,37 +92,41 @@
   },
   "rows": [
     {
+      "name": "Rack and pinion steering",
+      "steering": true
+    },
+    {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 1.7,
+      "seconds": 1.6,
       "verdict": "passes",
-      "tread": 2284,
-      "rolled": 396.9,
+      "tread": 2290,
+      "rolled": 402.9,
       "halfTurn": 371.2,
-      "travel": 396.9,
-      "least": 297.7,
+      "travel": 402.9,
+      "least": 302.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "stops": [],
+      "stops": [
+        "p856 92696.dat / p854 92693c01.dat ×4",
+        "p824 92696.dat / p822 92693c01.dat ×2"
+      ],
       "passes": true
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Linear actuator: outriggers",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Turntable: superstructure",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Rack and pinion: boom extension",
@@ -117,7 +137,7 @@
       "drives": false
     }
   ],
-  "seconds": 266.5,
+  "seconds": 267.9,
   "passes": true,
   "fails": []
 }

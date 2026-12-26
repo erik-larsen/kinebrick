@@ -218,14 +218,13 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "d3e3f463d",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 776,
+    "date": "2026-12-26",
+    "seconds": 301,
     "counts": {
       "skipped": 1,
-      "works": 8,
-      "partly": 1
+      "works": 9
     },
     "loose": [
       "p306 30367c",
@@ -498,58 +497,51 @@
         "why": [
           "p3250 6641, worked first, went -0.5 of -1, stopped by p3250 6641.dat against p3252 32316.dat; its catch shifted p3151 18947.dat"
         ],
-        "seconds": 42.2,
-        "peak": 2456
+        "seconds": 15.9,
+        "peak": 2552
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The check slews the upper works, but in the viewer the row's first steps stop short (p3250 6641 turned 0.5 of 1 and p3241 6641 0.52 of 1, each stopped against its 32316), and no listed part then moves by hand (gate 758's sweep). Held until the knobs reach their places in the viewer.",
-          "date": "2026-12-23"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              15.3,
-              -15.3
+        "result": "works",
+        "turned": [
+          [
+            15.3,
+            -15.3
+          ]
+        ],
+        "rates": [
+          {
+            "p418 64178 against p1175 18939": [
+              0.00114,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p418 64178 against p1175 18939": [
-                0.00114,
-                0
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "seconds": 351.5,
-          "peak": 1537
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 137.5,
+        "peak": 1679
       },
       {
         "result": "works",
@@ -611,8 +603,8 @@
           "p3250 6641, worked first, went 0.52 of 1, stopped by p3250 6641.dat against p3251 32316.dat; its catch shifted p3151 18947.dat",
           "p3259 6641, worked first, went 0.52 of 1, stopped by p3259 6641.dat against p3260 32316.dat; its catch shifted p3127 18947.dat"
         ],
-        "seconds": 61.4,
-        "peak": 2719
+        "seconds": 25.7,
+        "peak": 2034
       },
       {
         "result": "works",
@@ -666,8 +658,8 @@
             ]
           ]
         ],
-        "seconds": 34.1,
-        "peak": 1592
+        "seconds": 14.3,
+        "peak": 1688
       },
       {
         "result": "works",
@@ -733,8 +725,8 @@
             0.51
           ]
         ],
-        "seconds": 9.2,
-        "peak": 962
+        "seconds": 3.3,
+        "peak": 934
       },
       {
         "result": "works",
@@ -798,8 +790,8 @@
             "limit"
           ]
         ],
-        "seconds": 51.5,
-        "peak": 1880
+        "seconds": 20.9,
+        "peak": 1957
       },
       {
         "result": "works",
@@ -889,8 +881,8 @@
             0.95
           ]
         ],
-        "seconds": 29.5,
-        "peak": 1163
+        "seconds": 12.2,
+        "peak": 1180
       },
       {
         "result": "works",
@@ -967,8 +959,8 @@
             1.2
           ]
         ],
-        "seconds": 14.5,
-        "peak": 958
+        "seconds": 5.6,
+        "peak": 1125
       },
       {
         "result": "works",
@@ -1086,14 +1078,14 @@
           [],
           []
         ],
-        "seconds": 71.8,
-        "peak": 1317
+        "seconds": 28.7,
+        "peak": 2179
       }
     ],
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d3f4b60c4a29affb01e0328ceaf408a89215a64859bebc7a0206de6d02fb551e",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
       "readings": "e93543a54dd0e46c5794350a5b62ab50eceb0d80b26db75c3dc3597a18054531"
     }
