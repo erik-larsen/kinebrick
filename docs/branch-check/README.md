@@ -1,8 +1,8 @@
 # The branch check on GitHub: how to take it in and use it
 
-The branch `claude/branch-checks` adds a workflow that checks every pushed branch on GitHub's machines. It runs the type check, all the tests and the function check of all the sets. It does not use the Mac mini or its memory pool.
+A workflow checks every pushed branch on GitHub's machines. It was made on the branch `claude/branch-checks`. It runs the type check, all the tests and the function check of all the sets. It does not use the Mac mini or its memory pool.
 
-State on 22 December 2026: it is not yet in `preview` or `main`. One full run has passed, and one run that left sets out.
+State on 25 December 2026: it is in `preview` (decision 757 in [the plan](../plan.md)), so every branch made from `preview` has it. `main` has the first version, without the workflow for documents alone.
 
 ## What is on the branch
 
@@ -48,7 +48,7 @@ Run `npm run readings` before the commit, on the machine that made the records, 
 
 ## What `main` still needs
 
-`main` needs the two workflows, the helper and the test too. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. Until `main` has the workflow, each new branch downloads the 183 set files from the LDraw site on its first run. Only the owner commits to `main`: stage the files there and offer a commit message.
+`main` has the first version of the workflow and its helper, and needs the newer ones and the workflow for documents. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. Until `main` has them, each new branch downloads the 183 set files from the LDraw site on its first run. Only the owner commits to `main`: stage the files there and offer a commit message.
 
 ## What is proved
 

@@ -4,9 +4,9 @@ Kinebrick looks up each part's connection points (where its holes, axles, pins a
 
 This is how it does that, for anyone changing the code. What Kinebrick does, and how to use it, is in the [README](README.md); how to build and run it, and where the project stands, is in [DEVELOPER.md](DEVELOPER.md).
 
-Everything here is kinematics: how a mechanism can move, worked out from its geometry, with no masses or forces. That's version 1.0.
+Nearly everything here is kinematics: how a mechanism can move, worked out from its geometry, with no masses. That's version 1.0.
 
-Forces come in steps: shock absorbers spring back, and a few named parts hang by their weight (see Springs and weight); momentum is for version 2.0. It will hand the same bodies and joints to the [MuJoCo](https://mujoco.org) physics engine, rather than add physics of Kinebrick's own.
+Forces come in steps, inside the same solver (decision 755 in [the plan](docs/plan.md)). A force is a motion asked for, and the solver takes the nearest one that the joints allow. Shock absorbers spring back and a few named parts hang by their weight (see Springs and weight), and clutches slip at a stop (see Slip clutches). Ratchets, pull-back motors, air under pressure and momentum come after. The [MuJoCo](https://mujoco.org) physics engine is the candidate for what this can't do, such as free flight and impacts; it is to be measured in the browser before anything is built on it.
 
 ## Overview in three drawings
 
@@ -73,7 +73,7 @@ flowchart TD
 - **Input:** a drag in the viewer, the motor a Ctrl-click starts, or the [function check](#the-function-check) working a control.
 - **Push or turn:** a part that turns like a knob is turned on its joint; a door or an arm is pushed at a point. See [Drags](#drags).
 - **Free motions:** every joint and gear mesh is an equation, and the solver finds every motion the equations allow. See [The solver](#the-solver).
-- **Least motion and holds:** of those motions the solver takes the one that moves least, tier by tier, and holds still what the drag does not need. These rules stand in for friction and weight, which Kinebrick does not compute.
+- **Least motion and holds:** of those motions the solver takes the one that moves least, tier by tier, and holds still what the drag does not need. These rules stand in for friction and weight, which Kinebrick does not compute (but for the few parts of Springs and weight).
 - **Small step, stop checks, show:** the bodies are placed and the loops closed; a step that makes parts collide or passes an end of travel is undone. This repeats for each step of the drag.
 - **Read again:** a gear shift changes what is connected to what, so the reading runs again from where every part now is.
 
@@ -289,6 +289,16 @@ Where the reading marks a slide as one that a spring holds at rest (`springHeld`
 - **A weight** (`src/weigh.ts`, `Kinematics.weightStep`): only the parts a set's list names (`hangs`: a bucket, a fork, a basket) weigh, each as the box round its shape. Every other body held, they step the way their centre of weight goes down fastest, until it goes no lower. Friction pins hold against it, and so do worms, actuators and valve levers. What they touch as built stops them too.
 - **In the viewer** the hanging parts settle at once as the model loads and at Reset, then a step or more each frame while what carries them moves, whatever moves it. A drag's own holds are put aside for that step and put back (`Kinematics.aside`). At rest it costs nothing. The hand or motor on a hanging part has it alone. It is the Weight option, `option=weight`, off by default; Play on a row that hangs turns it on for that row.
 
+**Slip clutches** (decision 755, stage 4; `src/slip.ts`). A clutch gear (76019, 76244) or a slip clutch (46834 with 46835) turns on while what it drives stands at a stop. It is a rule, with no force in it. The clutch is rigid until its drive meets a stop, the end of a travel or a collision. Then the model is read again with the clutches on the drive's path freed, what they drive is held where it stands, and the drive turns on. A freed clutch turns stiffly, only where nothing else can, so turned back it drives again. In the viewer a part kept turning by hand slips so, and a row of the Mechanisms card turns back instead.
+
+**Pneumatics** (`src/inference/air.ts`, `src/inference/airCylinders.ts`, `src/valves.ts`, `src/airDrive.ts`, `src/airPlay.ts`). The air says which way a cylinder goes. Pressure is not modelled.
+
+- **A cylinder and its piston** are a slide, with the stroke as its ends.
+- **The air lines** are read from the hoses: which valve's outlet leads to which cylinder's port. A port at the cylinder's base extends it, and one at the rod's end retracts it. Where a file draws no hoses, `data/air-pairings.json` can pair the set's valves and cylinders.
+- **A valve's lever** turns between three places. In the middle, its cylinders are held where they stand. Down or up, they slide out or in at 20 LDU a second, until each is at its end or blocked.
+- **The pump** need not be worked: the lever's place alone sets the drive.
+- **A cylinder that no valve feeds** is left free, to be worked by hand.
+
 **Linear actuators.** A linear actuator is three parts: its body, an input at its back end, and a piston that a screw inside drives in and out of its front end as the input turns. Built separately or as one of the LDraw library's shortcuts (read as its pieces: see `split`), each is found by its body, with the input and piston on the body's axis. Whatever their shapes connect them by (the piston's rod sits in the body's bore like a stud in a hole) gives way to:
 
 - **the input turning in the body;**
@@ -414,9 +424,7 @@ Each shape is pulled in a quarter of an LDU at each face of its box, so parts th
 
 ### Bodies and the frame
 
-Treating every `structure` part as one frame only works while no group of structure parts moves against the rest. That stops being true with a steering front axle (M4), linkages (M6) and suspension arms.
-
-From M4, structure parts form bodies by how they're attached, through stud and rigid connections (already found for the check in step 5), and the frame is the largest of those bodies.
+Not every `structure` part is on the frame: a steering front axle, a linkage and a suspension arm are groups of structure parts that move against the rest. So structure parts form bodies by how they're attached, through stud and rigid connections (already found for the check in step 5), and the frame is the largest of those bodies.
 
 ## The solver
 
@@ -615,7 +623,7 @@ Positions aren't stored per body. The solver stores the frame's position and one
 - **A body reached only through sliding and ball joints**, such as a piston, has a position of its own.
 - **Which body of such a group has the position of its own** (the root of its tree) is chosen by what holds the group, not by the bodies' numbers: first a body that slides on a body already placed, then one that hangs by a ball on one, then, for a group held by nothing, any of its bodies; of several, the one with the most parts. The rest of the group hangs from it by its turning joints. A drag, and the function check, work a body by the joint it hangs on, so the root matters: the 8258 Crane Truck's outrigger beam, which slides in the chassis, is pushed along its slide with the beam that hangs from it, where rooted at the lower-numbered hanging beam it spun on the hinge between them. The function check works a control that is such a root, sliding on another body, by a push along its slide (`slideMeasuring`). A control that is such a root hanging by a ball is turned about the ball's middle (`ballMeasuring`), about the line the free motions turn it most against the body it hangs on, by pushes of its middle the way that line carries it: the 42038 Arctic Truck's front axle on its ball pivot.
 
-**The tree also keeps the solving small.** Rather than 6 numbers per body, steps 4 and 9 solve for 6 per body with a position of its own, plus 1 per joint in the tree (for the Auto Chassis, 58 numbers instead of 228). Every motion that keeps the tree's joints together is just the bodies with positions of their own moving and the tree's joints turning, so the tree's joints drop out of the equations: they always hold.
+**The tree also keeps the solving small.** Rather than 6 numbers per body, steps 4 and 9 solve for 6 per body with a position of its own, plus 1 per joint in the tree (for the 956 Auto Chassis, 62 numbers instead of 222, measured on main on 2026-12-25). Every motion that keeps the tree's joints together is just the bodies with positions of their own moving and the tree's joints turning, so the tree's joints drop out of the equations: they always hold.
 
 - **Orthonormal first.** Those numbers are first mixed into an orthonormal set (by Gram-Schmidt), so that the smallest motion in them is the smallest motion of the bodies too.
 - **Faster.** Elimination costs grow with the cube of the numbers solved for, so this makes a step 4 to 9 times faster: a Go-Kart step went from 12 ms to under 2.
@@ -783,6 +791,14 @@ A role is a short label for what a part does in a mechanism. It tells Kinebrick 
 | `coupling` | 2920 Train Coupling Type 2 | The holder a magnet casing clicks onto, which swivels on a pin in its car's buffer beam (4022). The casing's hinge is held, as a friction pin is, and of a coupling's two holders one is fixed ([below](#trains)). |
 | `steering wheel` | 2819 Technic Steering Wheel Small | Locks onto an axle through its axle hole. Like `structure`, but the body it's on is named after it. |
 | `differential` | 6573 Technic Differential with Gear 16 Tooth and 24 Tooth; 62821 Technic Differential with One Gear 28 Tooth Bevel | Turns on the two output axles that pass into it. Carries gear rings outside, and a post inside for the middle (planet) bevel gear, which meshes with a bevel gear on each output ([below](#gears-and-racks)). |
+| `slip clutch` | 46834, 46835, the two halves of a slip clutch | Held on each other, until a drive that meets its stop makes them slip ([above](#rules-for-real-models)). |
+| `changeover catch` | 6641 Technic Changeover Catch; 51149, the same shape with an axle hole along its arm | The fork on its arm sits in a driving ring's groove, so turning it slides the ring to a click-in position. |
+| `air valve`, `valve lever` | 4694c04, 47222b valves; 4695, u9419 their levers | The lever turns in its valve between three places: down, middle and up ([above](#rules-for-real-models)). |
+| `valve pieces` | 4694c01-f1, 47223a-f1, complete valves | Read as the parts its file is made of, a valve and its lever, numbered last. |
+| `air cylinder`, `air piston` | 2793, 47224 and others; 2796, 19467 and others | The piston slides in its cylinder as far as its stroke. |
+| `air pump`, `air junction`, `air hose` | 26280, 2797 pumps; 4697a a T-piece, 99021; 71533k01 a tube end | Say which valve feeds which cylinder. They move nothing themselves. |
+| `rope` | LS60, LSynth's string segment; LDCad's rope segment | A path of them is read as a winch's string. |
+| `pieces` | 3712c01, 2742c01 and other files made of several parts | Read as the parts its file is made of, as `split` is, but numbered after the model's other parts. |
 
 ### Gears and racks
 
@@ -824,7 +840,7 @@ A shift lever clicks between its gate's five places:
 
 ### Roles still to come, and parts that need none
 
-- **More roles arrive with each milestone**, as real models need them: pulleys and strings.
+- **More roles arrive as real models need them.**
 - **Shock absorbers need none:** a square rod fixed in a square cylinder (see [Rules for real models](#rules-for-real-models)). Their springs are read by part (see Springs and weight).
 - **A steering arm needs no role of its own:** it's plates and a towball on the part a wheel turns on.
 
@@ -834,8 +850,8 @@ Parts Kinebrick knows it can't move yet are listed in `data/not-moving-yet.json`
 
 - a gear without teeth data, which doesn't mesh;
 - a tyre without a tread, which doesn't roll;
-- shock absorbers, which don't compress;
-- pneumatics;
+- some shock absorbers and older springs, which don't compress (most do: see Springs and weight);
+- a few pneumatic parts, whose air line is read but which don't move (see Pneumatics);
 - the pull-back motor, whose output holds its axle still.
 
 They connect as plain parts. The viewer lists any in a model, so a part that silently doesn't move is said to.
@@ -880,6 +896,11 @@ A drag that turns a joint, and a motor, chooses how the rest of the model follow
 4. every part's turning against the frame: a gear freewheeling on a shaft turns on it rather than turning the shaft, and an assembly hanging on a turning axle stays level. A balanced part, whose middle is on the axis it turns on (an axle, a gear, a propeller), counts its turning against what it turns on instead: nothing keeps it level, and friction carries it round. A clutch gear on a gearbox's driving ring shaft (the body carrying the ring) counts nothing at all, with the `freeClutch` option (off by default; `KINEBRICK_FREE_CLUTCH=1` turns it on for the tests and scripts): it's made to spin free there. Counted, two clutch gears driven round at their own rates carried the free shaft round with them, two joints against one: the gearbox model's output turned 0.44 radian for each radian of its input in neutral;
 5. every joint's turning;
 6. every part's moving against the frame, for what no joint's turning settles.
+
+Five more tiers are for special cases, and cost nothing elsewhere (`leastTiers` in `src/kinematics.ts` has them all, in order). The numbers above leave them out:
+
+- before tier 1, every other model in the file, which stays where it stands;
+- after tier 3, in this order: the car's own turning, where it stands on fewer than three tyres; the turning of the body the model stands on, where that isn't its frame; a track's twist on the ground, in a drag of a ground wheel; and what parts two meshing gears.
 
 Before these the car's frame stays where it is, if it can. Worms and linear actuators still lock, and frozen parts stay frozen. It's solved afresh at each step, from where the model is, so nothing has to be chosen again as the model moves.
 
@@ -1314,7 +1335,7 @@ Every function that comes out `partly` or `no` gets one cause from a fixed list 
 
 A process (a set, or one function of a slow set) that takes longer than 60 minutes (`--limit`) is stopped, and its set written down as timed out. (The slowest function of the daily check, the 42082's second, takes 23 minutes alone and over 30 beside nine other processes.) `npm run functions -- 855 8880` checks only those sets. Once a minute it says how far it's got: how many sets are done and left, their functions' results so far (works, partly, no, and skipped or not checked, each with its share), and which sets it's checking, with how long each has taken so far.
 
-**What it can't do yet.** It doesn't click a slide between positions set by a `SLIDE` line, as the viewer does (the 956's gear lever), shift a gearbox's rings, or run a motor, so those functions come out `partly` or `no` here even where the viewer works them.
+**Shifts and motors.** The check shifts a gearbox's rings, clicks a slide set by a `SLIDE` line (the 956's gear lever) and turns a motor's output, as the viewer does. A shift that a function needs before its control is worked stands in its list as `first`.
 
 ### What the tests don't cover
 

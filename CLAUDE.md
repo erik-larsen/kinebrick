@@ -13,7 +13,7 @@ Load a Technic model (e.g. car with gearbox, differential, rack & pinion steerin
 
 ## Design split
 1. Kinematics: gears, differentials, rack & pinion, worm, clutches, gearbox selectors. Linear velocity constraints over joint graph; differential = extra DOF. Linkages (steering, suspension, pistons) add nonlinear position solve.
-2. Dynamics: springs/shocks, real force/torque input. Use MuJoCo built for WASM rather than writing a solver.
+2. Dynamics: springs/shocks, weight, real force/torque input. In our own solver: a force is a wanted velocity, and the solver takes the nearest motion the joints allow (decision 755 in docs/plan.md). MuJoCo built for WASM stays the candidate for what that can't do (free flight, impacts).
 
 ## Hardest part
 Connection inference from LDraw transforms: axle-in-hole, friction vs frictionless pin, which gears mesh (centre distance + clocking), tolerances. Source connectivity from LDCad shadow library (or Studio connectivity data) instead of hand-authoring.
@@ -24,7 +24,7 @@ Connection inference from LDraw transforms: axle-in-hole, friction vs frictionle
 3. Gear-graph kinematic solver; drag input axle to spin a gearbox model. (≈ TechnicBrickPower scope, but live.)
 4. Differentials, rack & pinion, worm, clutches, selectors.
 5. Linkages (position solve).
-6. Dynamics backend (MuJoCo WASM) for springs/shocks/force inputs.
+6. Dynamics in our own solver, stage by stage (decision 755): springs, weight, ratchets, slip clutches, pull-back motors and air pressure, momentum and force inputs. Measure MuJoCo WASM in the browser before building anything on it.
 7. Walk the parts catalog, tagging mechanical roles.
 
 ## Working rules
