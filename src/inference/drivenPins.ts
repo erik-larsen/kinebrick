@@ -1,7 +1,7 @@
 // Parts that a driven shaft carries round on a pin with friction.
 
 import { Vector3 } from 'three';
-import type { Connection } from '../mechanism.ts';
+import type { Connection, Gear, Joint, Mesh } from '../mechanism.ts';
 import { coaxial } from './bodies.ts';
 import { turnsStiffly } from './fits.ts';
 import { findGears, findMeshes } from './gears.ts';
@@ -53,4 +53,40 @@ export function heldOnShafts(names: string[], cyls: WorldCylinder[], connections
     pins.add(pin);
   }
   return [...pins];
+}
+
+// The same pins, holding a bearing a shaft with a bevel gear runs in. Where the bearing swings on them
+// about a line that runs as the other gear's axle does, the gear could roll round the other instead of
+// turning it, and nothing in the reading would say which. On the real set the pins' friction holds the
+// bearing, and the other gear turns: the 42078's two crane arms, each with such a gear to its actuator,
+// in a connector (32034) on two 43093s. (Not where it swings about that very axle, as a steered hub does
+// about the gears in its middle: there it is meant to roll.) So the bearing turns stiffly on them: it gives only where
+// nothing else can, as it must when the arm rises. Marks the joints, and returns them.
+export function stiffBearings(names: string[], connections: Connection[], joints: Joint[], gears: Gear[], meshes: Mesh[], bodyOf: number[]): Joint[] {
+  const unread = (part: number) => UNREAD_FRICTION.includes(names[part].replace(/^.* - /, '').replace(/\.dat$/, ''));
+  const along = (dir: Vector3, j: Joint) => Math.abs(new Vector3().subVectors(j.to, j.from).normalize().dot(dir)) > 0.999;
+  const other = (j: Joint, body: number) => (j.bodyA === body ? j.bodyB : j.bodyA);
+  const of = (body: number) => joints.filter((j) => j.bodyA === body || j.bodyB === body);
+  const found: Joint[] = [];
+  for (const m of meshes) {
+    if (m.kind !== 'bevel') continue;
+    for (const [gear, turned] of [[gears[m.gearA], gears[m.gearB]], [gears[m.gearB], gears[m.gearA]]]) {
+      const line = { from: gear.center, to: gear.center.clone().add(gear.axis) };
+      for (const bearing of of(gear.body).filter((j) => j.kind === 'revolute' && coaxial(j, line)).map((j) => other(j, gear.body))) {
+        const pivots = of(bearing).filter((j) => other(j, bearing) !== gear.body);
+        const axle = { from: turned.center, to: turned.center.clone().add(turned.axis) };
+        if (bearing === 0 || !pivots.length || !pivots.every((j) => j.kind === 'revolute' && along(turned.axis, j) && !coaxial(j, axle))) continue;
+        // Only a bearing that does nothing else: on one part, for one shaft.
+        if (new Set(pivots.map((j) => other(j, bearing))).size > 1 || of(bearing).length !== pivots.length + 1) continue;
+        for (const j of pivots) {
+          const [a, b] = [j.bodyA, j.bodyB];
+          const fits = connections.filter((c) => (bodyOf[c.male] === a && bodyOf[c.female] === b) || (bodyOf[c.male] === b && bodyOf[c.female] === a));
+          if (j.stiff || !fits.length || !fits.every((c) => unread(c.male))) continue;
+          j.stiff = true;
+          found.push(j);
+        }
+      }
+    }
+  }
+  return found;
 }

@@ -240,14 +240,16 @@
     ]
   },
   "generated": {
-    "commit": "01ef69a5c",
+    "commit": "14c526ca4",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 315,
+    "date": "2026-12-26",
+    "seconds": 385,
     "counts": {
-      "works": 10,
-      "partly": 2,
-      "no": 1
+      "works": 11,
+      "partly": 1,
+      "no": 1,
+      "not back": 1,
+      "moved whole": 1
     },
     "loose": [
       "p1258 3710",
@@ -380,8 +382,8 @@
             "for": "p1146 18575"
           }
         ],
-        "seconds": 13.5,
-        "peak": 1092
+        "seconds": 15.1,
+        "peak": 1102
       },
       {
         "result": "works",
@@ -450,8 +452,8 @@
             ]
           ]
         ],
-        "seconds": 7.1,
-        "peak": 993
+        "seconds": 10.8,
+        "peak": 1000
       },
       {
         "result": "works",
@@ -517,8 +519,8 @@
           [],
           []
         ],
-        "seconds": 17.5,
-        "peak": 941
+        "seconds": 19.7,
+        "peak": 996
       },
       {
         "result": "partly",
@@ -601,8 +603,8 @@
               0.03
             ]
           ],
-          "seconds": 1.6,
-          "peak": 842
+          "seconds": 2.7,
+          "peak": 949
         }
       },
       {
@@ -762,8 +764,8 @@
             "for": "p922 88930"
           }
         ],
-        "seconds": 22.7,
-        "peak": 1298
+        "seconds": 30.9,
+        "peak": 1460
       },
       {
         "result": "no",
@@ -838,8 +840,8 @@
             "for": "p136 4519"
           }
         ],
-        "seconds": 59.4,
-        "peak": 873
+        "seconds": 72.6,
+        "peak": 954
       },
       {
         "result": "works",
@@ -909,8 +911,8 @@
             0.63
           ]
         ],
-        "seconds": 3.8,
-        "peak": 979
+        "seconds": 4.9,
+        "peak": 1053
       },
       {
         "result": "works",
@@ -980,8 +982,8 @@
             0.63
           ]
         ],
-        "seconds": 3.6,
-        "peak": 1031
+        "seconds": 4.8,
+        "peak": 1037
       },
       {
         "result": "works",
@@ -1010,8 +1012,8 @@
               0.599
             ],
             "p2083 18575": [
-              0.00000913,
-              0
+              0,
+              3.76e-14
             ]
           }
         ],
@@ -1045,86 +1047,80 @@
             "limit"
           ]
         ],
-        "plungedPast": {
-          "p1933 62520": 0.44,
-          "p2161 62520": 0.44
-        },
-        "seconds": 6,
-        "peak": 1082
+        "seconds": 8.2,
+        "peak": 1061
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            1.8,
+            0
           ]
-        ],
-        "still": [
-          "p1980 92696",
-          "p2144 92696",
-          "p2087 32271",
-          "p2299 32271"
         ],
         "rates": [
           {
             "p1640 94925": [
               1,
-              7.58e-14
+              6.69e-14
             ],
             "p1980 92696": [
-              0,
-              0
+              0.00251,
+              0.569
             ],
             "p2144 92696": [
-              0,
-              0
+              0.00248,
+              0.562
             ],
             "p2087 32271": [
-              0,
-              0
+              0.00722,
+              1.06
             ],
             "p2299 32271": [
-              0,
-              0
+              0.00712,
+              1.05
             ],
             "p2084 18575": [
               0,
-              0
+              6.32e-14
             ]
           }
         ],
         "back": [
           [
             [
-              0,
-              0.01
+              0.06,
+              1.99
             ],
             [
               0,
-              0.02
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0,
-              0.01
+              0.06,
+              1.99
             ],
             [
               0,
-              0.02
+              0
             ]
           ]
         ],
-        "judged": [
-          0
+        "strayed": [
+          "p1979 92695"
         ],
-        "cause": "not-driven",
-        "detail": "p1980 92696",
-        "seconds": 4.4,
-        "peak": 1042
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "seconds": 15.9,
+        "peak": 1103
       },
       {
         "result": "works",
@@ -1271,8 +1267,8 @@
             "for": "p2051 18942"
           }
         ],
-        "seconds": 19.1,
-        "peak": 1648
+        "seconds": 27.1,
+        "peak": 1613
       },
       {
         "result": "works",
@@ -1294,7 +1290,7 @@
             ],
             "p2665 64782 against p2620 32184": [
               0,
-              5.77e-15
+              5.37e-15
             ]
           },
           {
@@ -1433,8 +1429,8 @@
             "for": "p2665 64782"
           }
         ],
-        "seconds": 94.2,
-        "peak": 2014
+        "seconds": 92.8,
+        "peak": 1710
       },
       {
         "result": "works",
@@ -1552,16 +1548,16 @@
           [],
           []
         ],
-        "seconds": 32.9,
-        "peak": 995
+        "seconds": 42.1,
+        "peak": 929
       }
     ],
     "replay": {
-      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
+      "code": "26c5db4505be01aaae697c5bdfa1bd50777769c03ab095c445e83c14a4277d08",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "5fac441c3864d51f87591317e375651fdaa9bfa4d9729f2f481d38c819118f73",
       "plan": "functions",
-      "readings": "44c5c67e9dba8bf003209f21da0fdde5f0f03bd510dfeabc886831ca8a5ba140"
+      "readings": "e874fa7aaae763b9fa75099029ebdf8245a7ee64998bc814cd7f162ea9f672c7"
     }
   }
 }

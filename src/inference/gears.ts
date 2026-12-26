@@ -21,9 +21,11 @@ const RACK_TILT = 0.55;
 // official model sets one of a pair 20 LDU from where the axles cross, the other at 17.
 const BEVEL_TOLERANCE = 3.5;
 // How far apart the axes of two bevel gears may pass each other, in LDU, where square ones cross:
-// a quarter of the 4 LDU their teeth are deep. The 42114's two 12 tooth gears on its actuators'
-// cross shafts pass 0.67 LDU beside the 20 tooth gears they turn.
-const BEVEL_APART = 1;
+// a little over half the 4 LDU their teeth are deep. The 42114's two 12 tooth gears on its actuators'
+// cross shafts pass 0.67 LDU beside the 20 tooth gears they turn; the 42078's two pass 2.05 beside
+// theirs, each on a shaft drawn 3 degrees off the arm whose bearing it swings in. No other pair in the
+// sets passes between 1 and 6.
+const BEVEL_APART = 2.5;
 // How far a spur gear meshing with a crown gear may be from over its pitch circle, in LDU: the
 // crown teeth stand in a band across its face (from 26 to 33 LDU out on the 24 tooth crown gear,
 // round its 30 LDU pitch radius), and a spur gear over any of it engages (an official crane's
