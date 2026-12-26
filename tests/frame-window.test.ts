@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest';
+import { endStroke, FRAME_HOOK, frameFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
+
+// The sweep's frame window round a stroke (see endStroke): open until the page has drawn two frames
+// with nothing left to do, and for a valve's lever until its cylinders have stopped. On a made page
+// that works each pointer move off in the next frame, and does further work `late`: the pins of a
+// cylinder that a valve's lever drives are searched for only in a frame that finds no move owed. The
+// window closed at the last move, and the 8464's boom read 17 ms for its longest gap (gate 760).
+
+const FRAME = 1000 / 60;
+
+// The page: `late`, ms of work in the first frame that finds no move owed after `moves` moves;
+// `air`, the work of each frame, in ms, in which the cylinders go once the pointer is let go.
+function madePage({ moves, late, air = [] }: { moves: number; late: number; air?: number[] }) {
+  let now = 0;
+  let drawn = 0; // the last frame's number: frames begin at whole steps of FRAME
+  let owed = false;
+  let made = 0;
+  let didLate = false;
+  let letGo = false;
+  let drives = [...air];
+  let callbacks: ((t: number) => void)[] = [];
+  const window: any = {
+    addEventListener: () => {},
+    requestAnimationFrame: (cb: (t: number) => void) => callbacks.push(cb),
+    kinebrick: {
+      kin: {},
+      interaction: { dragBusy: () => owed },
+      setup: { pinSearches: 0 },
+      airPlay: { set: () => (letGo ? drives : []) },
+    },
+  };
+  const performance = { now: () => now };
+  // As the browser runs a script: the hook puts its own requestAnimationFrame on the window, and a
+  // script that calls it bare gets that one.
+  const run = (script: string) =>
+    new Function('window', 'performance', 'addEventListener', 'console', `const requestAnimationFrame = (cb) => window.requestAnimationFrame(cb); return (${script.trim().replace(/;$/, '')});`)(window, performance, () => {}, console);
+  run(FRAME_HOOK);
+  // The page's own loop: a move owed is worked off after it, as interaction.ts does.
+  const loop = () => {
+    window.requestAnimationFrame(loop);
+    if (owed) return void (owed = false);
+    if (made >= moves && !didLate) {
+      didLate = true;
+      now += late;
+    } else if (letGo && drives.length) now += drives.shift()!;
+  };
+  window.requestAnimationFrame(loop);
+  const frame = () => {
+    drawn = Math.max(drawn + 1, Math.ceil(now / FRAME));
+    now = Math.max(now, drawn * FRAME);
+    const due = callbacks;
+    callbacks = [];
+    const t = now;
+    for (const cb of due) cb(t);
+  };
+  // A script's answer, the page drawing frames till it comes.
+  const evaluate = async (script: string | (() => unknown)): Promise<any> => {
+    if (typeof script === 'function') {
+      (globalThis as any).window = window;
+      try {
+        return script();
+      } finally {
+        delete (globalThis as any).window;
+      }
+    }
+    let answer: { value: unknown } | null = null;
+    Promise.resolve(run(script)).then((value) => (answer = { value }));
+    for (let k = 0; k < 2000; k++) {
+      await Promise.resolve();
+      await Promise.resolve();
+      if (answer) return (answer as { value: unknown }).value;
+      frame();
+    }
+    throw new Error('no answer');
+  };
+  const waitForTimeout = async (ms: number) => {
+    for (const until = now + ms; now < until; ) frame();
+  };
+  return {
+    evaluate,
+    waitForTimeout,
+    move: () => {
+      made++;
+      owed = true;
+    },
+    letGo: async () => void (letGo = true),
+    frame,
+    now: () => now,
+  };
+}
+
+// A stroke of `moves` moves on the made page, as push and turn make it, and its windows.
+async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0): Promise<FrameWindow[]> {
+  const page = madePage(asked);
+  const caughtUp = (frames = 0) => page.evaluate(workedOff(10_000, frames)) as Promise<boolean>;
+  await page.evaluate('window.kbFrames.openWindow(false)');
+  let caught = true;
+  for (let i = 0; i < asked.moves; i++) {
+    page.move();
+    caught = await caughtUp();
+  }
+  const v = { moveSettle: 10_000, airWait, framesClose: (toEnd?: boolean) => page.evaluate(`window.kbFrames.closeWindow(${!!toEnd})`) };
+  await endStroke(v, { evaluate: page.evaluate, waitForTimeout: page.waitForTimeout }, { caughtUp, settle: () => page.waitForTimeout(1000), letGo: page.letGo }, caught);
+  return page.evaluate('window.kbFrames.take()');
+}
+
+describe('the frame window round a stroke', () => {
+  it('counts work the page does a frame after the last move', async () => {
+    const windows = await stroke({ moves: 40, late: 900 });
+    expect(windows).toHaveLength(1);
+    expect(frameFigures(windows, 22)!.longestMs).toBeGreaterThanOrEqual(900);
+  });
+  it('closes two frames after the last move where nothing is left, without the settle’s still second', async () => {
+    const windows = await stroke({ moves: 40, late: 0 });
+    const figures = frameFigures(windows, 22)!;
+    expect(figures.longestMs).toBeLessThan(2 * FRAME);
+    expect((windows[0].end - windows[0].at) / FRAME).toBeLessThan(45);
+  });
+  it('stays open for a valve’s lever until its cylinders have stopped, after the let-go too', async () => {
+    const windows = await stroke({ moves: 40, late: 0, air: [5, 5, 700, 5] }, 54_000);
+    expect(windows).toHaveLength(1);
+    expect(frameFigures(windows, 22)!.longestMs).toBeGreaterThanOrEqual(700);
+    // Not so for a part that is no valve's lever.
+    expect(frameFigures(await stroke({ moves: 40, late: 0, air: [5, 5, 700, 5] }), 22)!.longestMs).toBeLessThan(2 * FRAME);
+  });
+  it('starts its count again where a move is owed in between', async () => {
+    const page = madePage({ moves: 99, late: 0 });
+    page.move();
+    const answer = page.evaluate(workedOff(10_000, 2));
+    await answer;
+    expect(page.now() / FRAME).toBeCloseTo(3, 6);
+  });
+});

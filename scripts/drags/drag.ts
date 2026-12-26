@@ -36,8 +36,11 @@ export type Viewer = {
   // that met the limit since it was last read and reset.
   moveSettle: number | null;
   movesLimited: number;
+  // How long, in ms, push and turn wait once they let go for the air a valve's lever sets going to
+  // stop (see waitAirDrive); 0 (the default) where the part pressed is no valve's lever.
+  airWait: number;
   // The frame measure (see FRAME_HOOK): a press without `release` opens a window, and push or turn
-  // closes it once the viewer has worked off the stroke; framesOpen and framesClose do so by hand (a
+  // closes it once the viewer has worked off the stroke (see endStroke); framesOpen and framesClose do so by hand (a
   // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them.
   framesOpen(press?: boolean): Promise<void>;
   framesClose(): Promise<void>;
@@ -97,6 +100,60 @@ export async function waitAirDrive(page: { evaluate: (f: () => boolean) => Promi
 // press() waits for one (600 polls of 100 ms). Searches beside other runs took over the 10 s a move
 // is given (the 42083's steering, once in each of three runs side by side).
 const PIN_SEARCH_MS = 60_000;
+
+// A script for the page: answers once the viewer has worked off what the pointer asked of it, no
+// search for pins running, and has then drawn `frames` more frames with nothing left to do. True;
+// or false after `most` ms with a move still not worked off (PIN_SEARCH_MS for a search). As a
+// string: a function would be given esbuild's __name, which the page lacks.
+export const workedOff = (most: number, frames = 0) => `new Promise((resolve) => {
+      const k = window.kinebrick;
+      const until = performance.now() + ${most};
+      const pinsUntil = performance.now() + ${PIN_SEARCH_MS};
+      let still = 0;
+      const look = () => {
+        const busy = k.interaction.dragBusy();
+        const searching = k.setup.pinSearches > 0;
+        if (!busy && !searching) {
+          if (still >= ${frames}) return resolve(true);
+          still++;
+        } else {
+          still = 0;
+          if ((busy && performance.now() > until) || (searching && performance.now() > pinsUntil)) return resolve(false);
+        }
+        requestAnimationFrame(look);
+      };
+      look();
+    })`;
+
+// How many frames the page draws after a stroke's last move is worked off before the frame window
+// closes: some of the page's work waits for a frame in which no move is owed (the pins of a cylinder
+// that a valve's lever drives), and the frame after it shows that work done. The window closed at the
+// last move, and the 8464's boom (function 7) read 17 ms for its longest gap, though its pins were
+// searched for and its mechanism read afresh, over a second's work (gate 760).
+export const STILL_FRAMES = 2;
+
+// Ends a stroke whose moves are made (push, turn): the frame window closed, and the pointer let go
+// once nothing moves. The window stays open until the page has drawn STILL_FRAMES frames with
+// nothing left to do; for a valve's lever (`airWait`) until its cylinders have stopped, after the
+// let-go too, as a Play's does. Not the settle's still second, where the lever is no valve's.
+// `caught`: whether the last move was worked off; where it was not, no frames are waited for.
+export async function endStroke(
+  v: { moveSettle: number | null; airWait: number; framesClose: () => Promise<void> },
+  page: Parameters<typeof waitAirDrive>[0],
+  does: { caughtUp: (frames?: number) => Promise<boolean>; settle: () => Promise<void>; letGo: () => Promise<void> },
+  caught: boolean,
+): Promise<void> {
+  if (caught) await does.caughtUp(STILL_FRAMES);
+  if (v.moveSettle !== null && !v.airWait) await v.framesClose();
+  await does.settle();
+  await does.caughtUp();
+  if (!v.airWait) await v.framesClose();
+  await does.letGo();
+  if (!v.airWait) return;
+  await waitAirDrive(page, v.airWait);
+  await does.caughtUp(STILL_FRAMES);
+  await v.framesClose();
+}
 
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
 // needs before the next look (where fixed waits of 300 and 1,000 ms stood; decision 389's step 9).
@@ -222,23 +279,16 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
 
   // After a pointer move of a stroke, and after its last before letting go: waits until the viewer
   // has worked it off, and any search for pins it began has answered (see moveSettle).
-  const caughtUp = async () => {
-    if (viewer.moveSettle === null) return;
-    // As a string: a function here would be given esbuild's __name, which the page lacks.
-    const done = await page.evaluate(`new Promise((resolve) => {
-      const k = window.kinebrick;
-      const until = performance.now() + ${viewer.moveSettle};
-      const pinsUntil = performance.now() + ${PIN_SEARCH_MS};
-      const look = () => {
-        const busy = k.interaction.dragBusy();
-        const searching = k.setup.pinSearches > 0;
-        if (!busy && !searching) resolve(true);
-        else if ((busy && performance.now() > until) || (searching && performance.now() > pinsUntil)) resolve(false);
-        else requestAnimationFrame(look);
-      };
-      look();
-    })`);
+  // `frames`: how many more frames it then waits for (see workedOff). False where it gave up.
+  const caughtUp = async (frames = 0): Promise<boolean> => {
+    if (viewer.moveSettle === null) return true;
+    const done = (await page.evaluate(workedOff(viewer.moveSettle, frames))) as boolean;
     if (!done) viewer.movesLimited++;
+    return done;
+  };
+  const letGo = async () => {
+    if (down) await page.mouse.up();
+    down = false;
   };
 
   const viewer: Viewer = {
@@ -246,6 +296,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     browser,
     moveSettle: null,
     movesLimited: 0,
+    airWait: 0,
     calibMs,
     async framesOpen(press = false) {
       await page.evaluate(`window.kbFrames.openWindow(${press})`);
@@ -322,18 +373,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       return [at[0], at[1]];
     },
     async push(dx, dy) {
+      let caught = true;
       for (let i = 1; i <= 20; i++) {
         await page.mouse.move(at[0] + (dx * i) / 20, at[1] + (dy * i) / 20);
-        await caughtUp();
+        caught = await caughtUp();
       }
-      // The window ends where the viewer has worked the stroke off: with moveSettle, at once; else
-      // after the settle. Not the settle's still second after it.
-      if (viewer.moveSettle !== null) await viewer.framesClose();
-      await settle();
-      await caughtUp();
-      await viewer.framesClose();
-      if (down) await page.mouse.up();
-      down = false;
+      await endStroke(viewer, page, { caughtUp, settle, letGo }, caught);
     },
     async turn(part, turn) {
       // Round where the viewer turns the part about (turnCentre: its axle level with the point
@@ -343,17 +388,13 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       const [cx, cy] = centre ?? (await middle(part));
       const a0 = Math.atan2(at[1] - cy, at[0] - cx);
       const r = Math.max(40, Math.hypot(at[0] - cx, at[1] - cy));
+      let caught = true;
       for (let i = 1; i <= 40; i++) {
         const a = a0 + (turn * i) / 40;
         await page.mouse.move(cx + r * Math.cos(a), cy + r * Math.sin(a));
-        await caughtUp();
+        caught = await caughtUp();
       }
-      if (viewer.moveSettle !== null) await viewer.framesClose();
-      await settle();
-      await caughtUp();
-      await viewer.framesClose();
-      if (down) await page.mouse.up();
-      down = false;
+      await endStroke(viewer, page, { caughtUp, settle, letGo }, caught);
     },
     async where(parts, atStart = false) {
       const all = [...parts, framePart];
