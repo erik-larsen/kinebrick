@@ -25,7 +25,7 @@ describe('a part on two axles that cross', () => {
   const cyls = [cylinder(0, 'M', X, O, -100, 100), cylinder(1, 'M', Y, beside, -100, 100), cylinder(2, 'F', X, O, -10, 10), cylinder(2, 'F', Y, beside, -10, 10), cylinder(3, 'F', X, O, 60, 80), cylinder(4, 'F', Y, beside, 60, 80)];
   const read = (order: WorldCylinder[]) => {
     const connections = [hinge(0, 2, X, O, -8, 8), hinge(1, 2, Y, beside, -8, 8), hinge(0, 3, X, O, 62, 78), hinge(1, 4, Y, beside, 62, 78)];
-    slidingOnAxles(roles, order, connections, bodyOf);
+    slidingOnAxles([], roles, order, connections, bodyOf);
     return connections;
   };
 
@@ -44,6 +44,34 @@ describe('a part on two axles that cross', () => {
     expect([parts[165].name, parts[26].name]).toEqual(['3706.dat', '3651.dat']);
     const between = mech.joints.filter((j) => [j.bodyA, j.bodyB].includes(mech.bodyOf[165]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[26]));
     expect(between.map((j) => [j.kind, j.turns])).toEqual([['slide', true]]);
+  }, 240000);
+});
+
+describe("a link's hub on a crank's stub", () => {
+  // The 42093's steering: a crank (6553 p192) turns on the shaft along z and holds the hub (22961 p194) on its stub;
+  // the hub's own stub goes into the steering link (32524 p189), which the steering arms carry back a little as they
+  // swing. The hub's erratum (steering-link-hub-on-its-crank) puts it on the crank.
+  const file = 'omr/42093-1 Chevrolet Corvette ZR1.mpd';
+  const has = existsSync('ldraw/parts') && existsSync(file);
+  it.skipIf(!has)('slides out along the crank, and the link along the hub, and the wheels steer', async () => {
+    const { parts, mech, kin } = await loadModel(file, true);
+    expect([192, 194, 189].map((p) => parts[p].name)).toEqual(['6553.dat', '22961.dat', '32524.dat']);
+    const between = (p: number, q: number) => mech.joints.filter((j) => [j.bodyA, j.bodyB].includes(mech.bodyOf[p]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[q]));
+    expect(between(192, 194).map((j) => [j.kind, j.turns])).toEqual([['slide', true]]);
+    expect(between(194, 189).map((j) => [j.kind, j.turns])).toEqual([['slide', true]]);
+    // The crank's shaft turned 0.3 radians turns both steering arms as far, to a few per cent.
+    const [shaft, arm, other] = [192, 179, 180].map((p) => kin.parentLink(mech.bodyOf[p])!.joint);
+    expect(kin.turnJoint(shaft, 0.3)).toBeCloseTo(0.3, 6);
+    for (const j of [arm, other]) expect(Math.abs(kin.jointAngles[j])).toBeGreaterThan(0.25);
+    expect(kin.onPlay).toBe(0);
+  }, 240000);
+  it.skipIf(!has)('leaves the steering as it is where a front wheel rolls the car', async () => {
+    const { mech, kin } = await loadModel(file, true);
+    const [wheel, arm] = [567, 179].map((p) => mech.bodyOf[p]);
+    const joint = kin.parentLink(wheel)!.joint;
+    kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
+    expect(kin.turnJoint(joint, 0.5)).toBeCloseTo(0.5, 6);
+    expect(Math.abs(kin.jointAngles[kin.parentLink(arm)!.joint])).toBeLessThan(0.001);
   }, 240000);
 });
 

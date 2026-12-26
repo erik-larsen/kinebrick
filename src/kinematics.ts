@@ -3234,8 +3234,22 @@ export class Kinematics {
   }
 
   // What turns with a wheel on the ground, through gears: what a roll must turn, so nothing to hold in one.
+  // A differential with both its sides so turned turns its casing too, and what is geared to that: the 42093
+  // Corvette's drive shaft, on which its steering's idler gear turns loose, was taken for the steering's input,
+  // and rolled by a front wheel with it held the car could only steer.
   private rolledBodies(): Set<number> {
-    return new Set(this.contactTreads.flatMap((i) => [...this.gearedTo(this.mech.treads[i].body, true)]));
+    const rolled = new Set(this.contactTreads.flatMap((i) => [...this.gearedTo(this.mech.treads[i].body, true)]));
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const d of this.mech.differentials ?? []) {
+        if (rolled.has(d.casing) || !d.sides.every((s) => rolled.has(s))) continue;
+        for (const b of [...d.satellites, ...this.gearedTo(d.casing, true)]) rolled.add(b);
+        rolled.add(d.casing);
+        grew = true;
+      }
+    }
+    return rolled;
   }
 
   // And the steering bodies, where the input held does not hold them: the roll found with it held still

@@ -86,14 +86,13 @@
     ]
   },
   "generated": {
-    "commit": "bc1b19fea",
+    "commit": "3b11f69aa",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 12,
+    "date": "2026-12-26",
+    "seconds": 7,
     "counts": {
       "skipped": 1,
-      "partly": 1,
-      "works": 2
+      "works": 3
     },
     "loose": [],
     "standing": [
@@ -113,7 +112,8 @@
     "errata": {
       "applied": [
         "no-12-tooth-on-the-engine-shaft",
-        "8-tooth-on-the-engine-shaft"
+        "8-tooth-on-the-engine-shaft",
+        "steering-link-hub-on-its-crank"
       ],
       "refused": []
     },
@@ -123,44 +123,38 @@
         "seconds": 0
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            0.36,
+            -0.36
           ]
-        ],
-        "still": [
-          "p194 22961",
-          "p189 32524",
-          "p179 48989",
-          "p180 48989"
         ],
         "rates": [
           {
             "p80 24316": [
               1,
-              9.47e-15
+              0
             ],
             "p128 60485": [
               1,
               0
             ],
             "p194 22961": [
-              0,
-              0
+              1,
+              41.8
             ],
             "p189 32524": [
               0,
-              0
+              42.9
             ],
             "p179 48989": [
-              0,
-              0
+              1.07,
+              21.5
             ],
             "p180 48989": [
-              0,
-              0
+              1.07,
+              21.5
             ],
             "p114 55013": [
               0,
@@ -201,12 +195,31 @@
             ]
           ]
         ],
-        "judged": [
-          0
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p194 22961",
-        "seconds": 2.3
+        "collisionStops": [
+          [
+            0,
+            1,
+            176,
+            179,
+            0.36,
+            0.36
+          ],
+          [
+            0,
+            -1,
+            176,
+            179,
+            0.36,
+            0.36
+          ]
+        ],
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -272,7 +285,7 @@
           [],
           []
         ],
-        "seconds": 6.2
+        "seconds": 4.4
       },
       {
         "result": "works",
@@ -309,16 +322,16 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       }
     ],
-    "peak": 730,
+    "peak": 589,
     "replay": {
-      "code": "40f279ceab0c2cd0c46d55ab13f9c4417fd7be0b143926e1e0fc86f4e6a8a520",
-      "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
+      "code": "165524fdc8ba948f55c2a9d9e7f4a462ad925e909ce062e87c1255e34b52d150",
+      "options": "c47018b162a915fd045899bfd79aee91e3c8c2ddcf964d03b9d01a02a300a411",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "66dd9f9b14135b9ec5f20c560af17575b7eae357d70bb4b8215e15fafd7ffa94"
+      "readings": "13bedf3b7157b3242d7d7a8210a2883ea1a1a5267e2e30cce5f316924d489c7e"
     }
   }
 }

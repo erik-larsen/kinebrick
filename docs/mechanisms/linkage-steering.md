@@ -4,7 +4,7 @@ An arm, crank or gear at the foot of the steering column pushes the tie rods or 
 
 First appears in 2006, in [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
 
-Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 19 works, 8 partly, 2 no.
+Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 20 works, 7 partly, 2 no.
 
 ## By decade
 
@@ -112,7 +112,7 @@ Each detail by the set it first appears in.
 
 **2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
 
-- The black 12 tooth gear at the back, just above the exhausts, steers the front wheels: its long shaft runs forward over the differential to a 20 tooth idler gear, which turns a second shaft running under the engine to the nose, where a crank pushes the steering link sideways. (partly)
+- The black 12 tooth gear at the back, just above the exhausts, steers the front wheels: its long shaft runs forward over the differential to a 20 tooth idler gear, which turns a second shaft running under the engine to the nose, where a crank pushes the steering link sideways. (works)
 
 **2020, [42101 Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42101-1)**
 

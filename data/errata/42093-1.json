@@ -26,6 +26,19 @@
         "date": "2026-11-15",
         "words": "Sign 42093"
       }
+    },
+    {
+      "id": "steering-link-hub-on-its-crank",
+      "what": "move",
+      "file": "42093 - corvette.ldr",
+      "line": "1 71 -2 -20 -458 0 0 1 0 -1 0 1 0 0 22961.dat",
+      "part": "p194 22961",
+      "position": [
+        -2,
+        -20,
+        -460
+      ],
+      "evidence": "Step 68 on page 46 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6270469.pdf#page=46) puts the grey hub (22961) with its axle hole on the crank's upright axle end (p192 6553) and its own axle end in the middle hole of the steering link (p189 32524). The file draws the hub 2 LDU too far back: its hole at z -298, the crank's axle at z -300, so nothing joins the crank to the link. By the shapes the hub's collar reaches 10 LDU from its hole and the link's face is at z -290: as drawn the collar stands 2 LDU inside the link, moved it touches the link's face, and the hole is on the crank's axle."
     }
   ]
 }

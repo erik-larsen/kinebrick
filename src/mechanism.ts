@@ -1035,7 +1035,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const bodyOf = groupIntoBodies(parts.length, frameRoles, connections, new Set(models.flat()), parts.map((p) => p.matrix.elements[13]), framePart);
   // slidingOnAxles, racksOnAxles and restingParts read the bodies, and turn connections into slides, so they
   // come before the joints are found.
-  connections.push(...slidingOnAxles(roles, cyls, connections, bodyOf));
+  connections.push(...slidingOnAxles(parts, roles, cyls, connections, bodyOf));
   racksOnAxles(roles, cyls, connections, bodyOf);
   slidersOnRods(roles, cyls, connections, bodyOf);
   // Named as before the pneumatic parts had roles: a model with no air line keeps its labels.
