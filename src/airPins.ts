@@ -59,7 +59,9 @@ export class DrivePins {
     const pins = new Set<number>();
     const take = (cylinder: number, some: number[]) => {
       this.tried.add(cylinder);
-      if (some.length) this.found.set(cylinder, { pins: some, way: wayOf(cylinder) });
+      // With those freed for it before: its kept pins, where they were not enough.
+      const already = this.found.get(cylinder)?.pins.filter((pin) => freed.has(pin)) ?? [];
+      if (some.length) this.found.set(cylinder, { pins: [...already, ...some], way: wayOf(cylinder) });
       for (const pin of some) pins.add(pin);
     };
     const unknown: number[] = [];

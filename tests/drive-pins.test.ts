@@ -24,7 +24,7 @@ describe('the pins freed as a drive starts', () => {
     const searched: number[] = [];
     const stuck = (d: AirDrive) => held[d.cylinder].some((pin) => !freed.has(pin));
     const toFree = (way = 1) => {
-      const found = pins.toFree(Object.keys(held).map((c) => drive(Number(c))), () => way, stuck, freed, holding, (c) => (searched.push(c), held[c]));
+      const found = pins.toFree(Object.keys(held).map((c) => drive(Number(c))), () => way, stuck, freed, holding, (c) => (searched.push(c), held[c].filter((pin) => !freed.has(pin))));
       for (const pin of found) {
         freed.add(pin);
         holding.delete(pin);
@@ -67,6 +67,17 @@ describe('the pins freed as a drive starts', () => {
     expect(a.toFree()).toEqual([]);
     expect(a.toFree(-1)).toEqual([10]);
     expect(a.searched).toEqual([]);
+  });
+  it('frees again the kept pins and those searched for besides, where it needed both', () => {
+    const a = asked({ 1: [10] }, { 1: [10, 11] });
+    expect(a.toFree()).toEqual([10]);
+    expect(a.toFree()).toEqual([11]);
+    expect(a.toFree()).toEqual([]);
+    a.freed.clear();
+    a.holding.add(10).add(11);
+    expect(a.toFree(-1)).toEqual([10, 11]);
+    expect(a.toFree(-1)).toEqual([]);
+    expect(a.searched).toEqual([1]);
   });
   it('starts afresh after Reset', () => {
     const a = asked({ 1: [10] }, { 1: [10] });
