@@ -1,5 +1,5 @@
 // Writes the decisions page: everything that waits for Erik (sign-offs, moves of main, sets to
-// look at), what is coming, and what was decided in the last week. The orchestrator keeps
+// look at), what is to do, and what was decided in the last week. The orchestrator keeps
 // data/decisions.json current and publishes the page after each change (see docs/plan.md,
 // "What Erik sees"). The page is scripts/decisions-page.html with the data put in.
 // Everything decided, of any age, is on the decision log, the second page written here.
@@ -118,4 +118,4 @@ for (const d of LOG) {
 </script>
 `;
 writeFileSync(join(dirname(out), 'decision-log.html'), logPage);
-console.log(`${data.waiting.length} waiting, ${data.coming.length} coming, ${decided.length} decided (${data.done.length} of the last week on the page): written to ${out}`);
+console.log(`${data.waiting.length} waiting, ${data.coming.length} to do, ${decided.length} decided (${data.done.length} of the last week on the page): written to ${out}`);

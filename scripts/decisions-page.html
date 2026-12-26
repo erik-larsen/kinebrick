@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: one narrow column to sit beside the chat. A count of what waits for Erik, then one block for each thing (what it is, its effect, its links, the words to reply with), then what is coming, then what was decided. The status page's colours and type. */
+/* Layout: one narrow column to sit beside the chat. A count of what waits for Erik, then one block for each thing (what it is, its effect, its links, the words to reply with), then what is to do, then what was decided in the last week. The status page's colours and type. */
 :root {
   --bg: #f6f5f0; --panel: #ffffff; --fg: #17202e; --muted: #5a6474; --line: #d9d6cc;
   --wait: #c2410c; --wait-bg: #fdebdc; --look: #3d6fb4; --look-bg: #e3ecf8; --done: #2f9e5b;
@@ -48,6 +48,7 @@ button.copy:hover { border-color: var(--fg); }
 .plain li { display: flex; flex-direction: column; gap: 2px; }
 .plain .t { font-weight: 600; }
 .log li { flex-direction: row; gap: 12px; align-items: baseline; }
+.when { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--look); }
 .log time { flex: none; width: 6.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .log .n { flex: none; width: 5.4em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 </style>
@@ -61,7 +62,7 @@ button.copy:hover { border-color: var(--fg); }
     <p class="muted small" id="viewer"></p>
   </header>
   <section id="waiting" aria-label="Waiting for you"></section>
-  <section id="coming"><h2>Coming, nothing to do yet</h2><ul class="plain" id="coming-list"></ul></section>
+  <section id="coming"><h2>To do</h2><p class="muted small">What Claude and the sessions are doing and will do, nearest first. Nothing here needs you.</p><ul class="plain" id="coming-list"></ul></section>
   <section id="done"><h2>Decided in the last week</h2><p class="muted small" id="older"></p><ul class="plain log" id="done-list"></ul></section>
 </div>
 <script>
@@ -142,7 +143,8 @@ for (const w of DATA.waiting) {
 }
 
 const coming = document.getElementById('coming-list');
-for (const c of DATA.coming) { const li = el('li', '', undefined, coming); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
+// Each thing to do: when it comes (Now, Next gate, After that, Later), its title, and where it stands.
+for (const c of DATA.coming) { const li = el('li', '', undefined, coming); if (c.when) el('span', 'when', c.when, li); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
 document.getElementById('coming').hidden = !DATA.coming.length;
 const done = document.getElementById('done-list');
 // The older entries are on the decision log, the page beside this one; this line says how many.
