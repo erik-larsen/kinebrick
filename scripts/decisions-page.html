@@ -62,7 +62,7 @@ button.copy:hover { border-color: var(--fg); }
   </header>
   <section id="waiting" aria-label="Waiting for you"></section>
   <section id="coming"><h2>Coming, nothing to do yet</h2><ul class="plain" id="coming-list"></ul></section>
-  <section id="done"><h2>Decided</h2><ul class="plain log" id="done-list"></ul></section>
+  <section id="done"><h2>Decided in the last week</h2><p class="muted small" id="older"></p><ul class="plain log" id="done-list"></ul></section>
 </div>
 <script>
 const DATA = /*DATA*/null;
@@ -145,6 +145,8 @@ const coming = document.getElementById('coming-list');
 for (const c of DATA.coming) { const li = el('li', '', undefined, coming); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
 document.getElementById('coming').hidden = !DATA.coming.length;
 const done = document.getElementById('done-list');
+// The older entries are on the decision log, the page beside this one; this line says how many.
+document.getElementById('older').textContent = DATA.older ? 'Newest first. ' + DATA.older + ' older entries are in the Kinebrick Decision Log, under "What you were asked, and what you answered".' : '';
 // Each decided entry: its date, its decision number in docs/plan.md where it has one (the number Claude names it by in the chat), and what was decided.
 for (const d of DATA.done) { const li = el('li', '', undefined, done); el('time', '', d.date, li); el('span', 'n', d.n ? 'No. ' + d.n : '', li); el('span', '', d.what, li); }
 </script>
