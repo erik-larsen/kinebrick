@@ -45,15 +45,17 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushStep, wayOnJoint } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
-import { legOver, newRound, room, type Round } from './row-controls.ts';
+import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
-import { Carried, HintAsker, wentAlong } from './hint.ts';
+import type { PanelRow } from './panel-rows.ts';
+import type { RowText } from './mechanisms-panel.ts';
+import { Carried, RowAsker, type RowsAt, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
 const HANDLE_COLOUR = 0x1d6fe0;
@@ -62,6 +64,8 @@ const ARC_ANGLE = 1.8; // radians covered by the turning arc (about 100 degrees)
 const MIN_ARC_RADIUS = 10; // LDU, so an arc grabbed near the axle is still visible
 // Largest distance the grabbed point moves in one push step, in LDU. Smaller is more exact.
 const MAX_STEP = 1;
+// The shortest step of a push that ends where a control's round turns back or is home (LDU).
+const ROUND_END_STEP = 0.01;
 // A push that goes with nothing in its way takes longer steps, up to this (LDU), so the model keeps up
 // with the pointer (the orchestrator's mend (3) of 2026-12-10: the 42129, pushed along the ground at
 // one step of MAX_STEP a frame, rolled 16 LDU a second and trailed a 2 s stroke by 24 s). A plate's
@@ -78,6 +82,23 @@ const TURN_STEP = 0.035;
 // movements are gathered up and worked through a frame at a time, so a big model on a slow
 // computer still redraws; what's left is done in the next frame.
 const FRAME_BUDGET = 25;
+// The label at the pointer: how wide it gets, unless it would then be taller than the window; how far it stays
+// from the window's edges, and from the pointer.
+const LABEL_WIDTH = 420;
+const LABEL_EDGE = 4;
+const LABEL_GAP = 14;
+
+// Where the label goes: below the pointer and to its right; on the other side where it would leave the window
+// there; and where it fits on neither side, against the window's edge.
+export function labelPlace(x: number, y: number, width: number, height: number, windowWidth: number, windowHeight: number): { left: number; top: number } {
+  const along = (at: number, long: number, end: number) => {
+    if (at + LABEL_GAP + long <= end - LABEL_EDGE) return at + LABEL_GAP;
+    if (at - LABEL_GAP - long >= LABEL_EDGE) return at - LABEL_GAP - long;
+    return Math.max(LABEL_EDGE, end - LABEL_EDGE - long);
+  };
+  return { left: along(x, width, windowWidth), top: along(y, height, windowHeight) };
+}
+
 // A message in the label (such as "Froze gear 1") stays up this long, in milliseconds, unless
 // the pointer moves this far away, in pixels. (A click nearly always moves the pointer a
 // little, so a message that went at the first move would hardly be seen.)
@@ -251,9 +272,8 @@ export interface InteractionSetup {
   kin: Kinematics;
   appearance: Appearance;
   partTitle: (name: string) => Promise<string>;
-  // The names of the Mechanisms card's rows a part belongs to (see RowsAt in src/hint.ts); `carried`: the
-  // bodies a drag of it would move, where known. None where the model has no card.
-  rowsAt?: (part: number, carried: Set<number> | null) => string[];
+  rowsAt?: RowsAt; // which of the Mechanisms card's rows move a part (see src/hint.ts); none where the model has no card
+  rowText?: (row: PanelRow) => RowText; // what the card says of a row (see rowText in src/mechanisms-panel.ts)
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
@@ -277,12 +297,14 @@ export interface InteractionSetup {
   readAhead?: (clutches: number[]) => void; // has the model read beside the page with those clutches freed too, for a slip to come (see HandSlip)
   readingAhead?: () => boolean; // whether such a reading is still to come
   slideOnAxle?: (part: number, pull?: boolean) => boolean; // asks for a part to slide on its axle (decision 206 of 2026-11-18, see slidesAsked), or with `pull` for a pin to be pulled: whether it can
+  slidOut?: () => void; // reads the model afresh with the parts asked to slide where they now stand (a first step's slide at a hole's end, see slideFirstSteps)
   unslideOnAxle?: (part: number) => boolean; // takes back a slide asked for, so the part turns again (decision 305): whether it was asked
   springs?: () => boolean; // whether a drag let go has the springs bring the shock absorbers back (decision 755; option=springs or the Springs tick, see settleOn)
   weight?: () => (() => boolean) | null; // with the Weight option on and parts that hang by their weight (Kinematics.weights), what lets a weight step stand (see weighFrame); else null
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
-  startHintHelper?: () => Worker; // starts the helper that finds what a drag would move (see src/hint.ts); without it, only a drag shows what it carries
+  startHintHelper?: () => Worker; // starts the helper that finds what the card's rows move (see src/hint.ts); without it, a row is known by its list and by what it has moved
+  builtAt?: (part: number) => Vector3; // where a part is as built, for the helper
   steeringGiven?: () => number[] | null; // the steering bodies' parts the solver was given, for the helper's (see HintQuestion)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
@@ -332,6 +354,7 @@ interface Drag {
   startState: ReturnType<Kinematics['snapshot']>; // where everything was as the drag began
   still: number[] | null; // the joints the push-still rule keeps still, once worked out (push only; see stillCandidates)
   straight: boolean; // whether it pushes the body the model stands on, which can roll straight (push only; see rollsStraight)
+  tow: Vector2 | null; // the point the pointer tows, on screen, from the push's first step (push only; see towedBy)
   stillMode: boolean | null; // whether this push keeps them still, decided at its first step (push only; see freePushStep)
   // With the feel on (see src/feel.ts): where the drag has been, for its speed at release: the
   // joint's angle (turn) or the grabbed point on screen (push), each with its time in seconds.
@@ -404,13 +427,12 @@ const turnOf = (motions: number[][], amounts: number[]) => {
 // stroke, where what is left of the gap lies across the part's arc. The mixes are taken from `all`,
 // before those that don't move the point are dropped: a joint's own turn is often partly in those (6
 // of 9 pushes on the 8273, 8849 and 8862 found no still mix that moves the point from the filtered ones).
-// `straight`: the body the model stands on, pushed where it can roll straight (see rollsStraight), goes
-// without turning about the upright where that takes the point within 60 degrees of the gap too: a
-// tracked machine pushed along goes straight, and pushed to the side turns.
+// The body the model stands on rolls straight where that goes the pointer's way (see rollStraight in
+// push.ts): `heading` is where the pointer is going, on screen as `gap` is (see towedBy).
 // Returns the motion vector, the point moved at most `most` LDU (MAX_STEP unless given), and whether
 // the still mixes gave it; or null if none moves the point. `sized`: whether the step is taken whole where
 // its motion moves the point little for its size, which `whole` = false forbids (see takePushStep).
-export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, straight = false, whole = true): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
+export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: number[][], gap: Vector2 | Vector3, screenSpeed: (v: Vector3) => Vector2 | Vector3, still: number[] = [], mode: 'try' | 'still' | 'all' = 'try', most = MAX_STEP, whole = true, heading: Vector2 | Vector3 = gap): { motion: number[]; still: boolean; ways: number; sized: boolean } | null {
   const target = gap.toArray();
   const choose = (motions: number[][]) => {
     const moving = motions.filter((m) => kin.pointVelocity(m, body, g).length() > 1e-9);
@@ -434,23 +456,19 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
     const shown = target.map((_, k) => amounts.reduce((sum, a, i) => sum + a * onScreen[i][k], 0));
     return { moving, amounts, move, shown, sized };
   };
-  // Whether it takes the point within 60 degrees of the pointer's way.
-  const nearTarget = ({ shown }: { shown: number[] }) => {
-    const along = shown.reduce((sum, x, k) => sum + x * target[k], 0);
-    return along > 0 && along >= 0.5 * Math.hypot(...shown) * Math.hypot(...target);
-  };
   let chosen: ReturnType<typeof choose> = null;
   const useStill = still.length > 0 && all.length > 0 && mode !== 'all';
   if (useStill) {
     const rows = still.map((j) => all.map((m) => kin.jointRate(m, j)));
     const held = choose(mixes(all, nullSpace(rows, all.length)));
-    if (held && (mode === 'still' || nearTarget(held))) chosen = held;
+    if (held && (mode === 'still' || goesNear(held.shown, target))) chosen = held;
     else if (mode === 'still') return null;
   }
   const byStill = chosen !== null;
-  if (straight && !chosen && all.length > 1) {
-    const held = choose(mixes(all, nullSpace([all.map((m) => m[6 * body + 1])], all.length)));
-    if (held && nearTarget(held)) chosen = held;
+  if (!chosen) {
+    const rolled = rollStraight(kin, body, g, all, choose, target, heading.toArray(), (v) => screenSpeed(v).toArray());
+    if (rolled === 'there') return null;
+    chosen = rolled;
   }
   chosen ??= choose(all);
   if (!chosen || chosen.move.length() < 1e-6) return null;
@@ -461,16 +479,26 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized };
 }
 
+// Where the pointer has been going: `tow` is a point it draws behind it on a line of TOW_LENGTH pixels, so
+// the way from there to the pointer is that of its last stretch, whatever its last move was.
+const TOW_LENGTH = 40;
+export function towedBy(tow: Vector2, pointer: Vector2): Vector2 {
+  const line = pointer.clone().sub(tow);
+  if (line.length() > TOW_LENGTH) tow.copy(pointer).addScaledVector(line, -TOW_LENGTH / line.length());
+  return pointer.clone().sub(tow);
+}
+
 // Takes the step that `stepOf` works out for the point `grab`. One taken whole where its motion moves the
 // point little (`sized`, see freePushStep) goes straight, and near a linkage's dead point the point's way
-// curves within it: where the point lands off, the step is taken again as short as the damping makes it.
+// curves within it: where the point lands off, or the push goes by a coarser cut and may not take the step
+// (see Kinematics.openPastLock), the step is taken again as short as the damping makes it.
 export function takePushStep(kin: Kinematics, body: number, grab: () => Vector3, stepOf: (whole: boolean) => ReturnType<typeof freePushStep>): ReturnType<typeof freePushStep> {
   const step = stepOf(true);
   if (!step) return null;
   const before = step.sized ? kin.snapshot() : null;
   const want = grab().add(kin.pointVelocity(step.motion, body, grab()));
   kin.advance(step.motion, 1);
-  if (!before || grab().distanceTo(want) <= LONG_STEP_OFF) return step;
+  if (!before || (grab().distanceTo(want) <= LONG_STEP_OFF && !kin.openPastLock())) return step;
   kin.restore(before);
   const short = stepOf(false);
   if (short) kin.advance(short.motion, 1);
@@ -528,15 +556,16 @@ export function setUpInteraction(s: InteractionSetup) {
   // again, the one it moves with (see Kinematics.whole).
   const bodyAt = (part: number) => s.kin.whole(s.mech.bodyOf[part]);
   // What a drag of each body carries (decision 632, the glow), kept so that a second hover shows it
-  // at once: with the feel on, the bodies a drag's first step moved; with Play Hints on, found beside
-  // the page before any drag (see src/hint.ts), as on a large model that takes a second.
+  // at once: with the feel on, the bodies a drag's first step moved.
   const carried = new Carried();
-  const asker = s.startHintHelper
-    ? new HintAsker(s.startHintHelper, () => ({ kin: s.kin, steering: s.steeringGiven?.() ?? null }), carried, () => {
-        const now = carriedOf(s.appearance.hoveredPart);
-        if (!now || now === s.appearance.carried) return;
-        s.appearance.carried = now;
-        if (s.appearance.hints) s.appearance.update();
+  // Finds what the card's rows move, for the names at the pointer.
+  const rowsAt = s.rowsAt;
+  const asker = rowsAt && s.startHintHelper
+    ? new RowAsker(rowsAt.rows, s.startHintHelper, () => {
+        const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
+        return moving ? null : { kin: s.kin, steering: s.steeringGiven?.() ?? null, at: s.builtAt! };
+      }, (row, parts) => {
+        rowsAt.add(row, parts);
         if (!drag && !showingMessage) nameHovered();
       })
     : null;
@@ -581,8 +610,9 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
-  // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second.
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number } | null = null;
+  // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second; in a
+  // round, how far its joint went for each LDU of its last step.
+  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number; jointEach?: number } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -728,22 +758,39 @@ export function setUpInteraction(s: InteractionSetup) {
   // ---------------------------------------------------------------------------
   // Label
 
-  function placeLabel(clientX: number, clientY: number) {
-    const gap = 14;
-    const fitsRight = clientX + gap + label.offsetWidth < window.innerWidth;
-    const fitsBelow = clientY + gap + label.offsetHeight < window.innerHeight;
-    label.style.left = (fitsRight ? clientX + gap : clientX - gap - label.offsetWidth) + 'px';
-    label.style.top = (fitsBelow ? clientY + gap : clientY - gap - label.offsetHeight) + 'px';
-  }
+  // What the label holds, and its size: written and measured only when that changes, not at each move of the
+  // pointer, as a measure makes the page lay itself out.
+  let written = '';
+  let size = { width: 0, height: 0 };
 
-  function showLabel(text: string, clientX: number, clientY: number) {
+  // Shows the label by the pointer: the card's rows, each its name and under it its sentence, then a line of text.
+  function showLabel(text: string, clientX: number, clientY: number, rows: RowText[] = []) {
     label.style.display = 'block';
-    label.textContent = text;
-    placeLabel(clientX, clientY);
+    const now = JSON.stringify([rows, text, window.innerWidth, window.innerHeight]);
+    if (now !== written) {
+      written = now;
+      const line = (className: string, words: string) => Object.assign(document.createElement('div'), { className, textContent: words });
+      if (rows.length) label.replaceChildren(...rows.flatMap((row) => [line('name', row.name), line('does', row.does)]), ...(text ? [line('own', text)] : []));
+      else label.textContent = text;
+      // Wider where it would be taller than the window: the text is never cut. A line of its own text alone
+      // wraps only where it is wider than the window.
+      const [mostWide, mostHigh] = [window.innerWidth - 2 * LABEL_EDGE, window.innerHeight - 2 * LABEL_EDGE];
+      let width = rows.length ? Math.min(LABEL_WIDTH, mostWide) : mostWide;
+      for (;;) {
+        label.style.maxWidth = `${width}px`;
+        size = { width: label.offsetWidth, height: label.offsetHeight };
+        if (size.height <= mostHigh || width >= mostWide) break;
+        width = Math.min(1.25 * width, mostWide);
+      }
+    }
+    const { left, top } = labelPlace(clientX, clientY, size.width, size.height, window.innerWidth, window.innerHeight);
+    label.style.left = `${left}px`;
+    label.style.top = `${top}px`;
   }
 
   // A message in the label, kept for MESSAGE_TIME or until the pointer moves MESSAGE_MOVE away.
   function showMessage(text: string, clientX: number, clientY: number) {
+    written = ''; // (a message is written afresh each time it is said)
     showLabel(text, clientX, clientY);
     showingMessage = true;
     messageTime = performance.now();
@@ -784,6 +831,14 @@ export function setUpInteraction(s: InteractionSetup) {
       if (step()) return true;
       if (!raiseScrub(clientX, clientY)) return false;
     }
+  }
+
+  // The part last refused as locked by a worm or screw, no step on play turning it, and what that hung on:
+  // pressed again with nothing changed since, it is refused at once.
+  let refusedAsLocked: { kin: Kinematics; body: number; state: KinematicsState; frozen: string; scrub: number } | null = null;
+  function refusedBefore(body: number): boolean {
+    const r = refusedAsLocked;
+    return r !== null && r.kin === s.kin && r.body === body && r.frozen === [...s.kin.frozen].join() && r.scrub === s.kin.scrub && Kinematics.sameState(r.state, s.kin.snapshot());
   }
 
   // Whether a worm the drag's holds keep still (see Kinematics.holdWhatTheDragDoesntNeed) is what
@@ -859,30 +914,18 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
-  // How long the pointer rests on a body before what a drag of it would move is asked for, in ms.
+  // How long the pointer rests on a part before what the card's rows move is asked for, in ms.
   const REST_MS = 120;
-  let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  let resting: { part: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
-  // With Play Hints on: asks what a drag of the part under the pointer would move, once the pointer
-  // has rested on its body. Not while something moves, nor for a part that jumps from place to place
-  // (a gearbox's ring, a lever), which isn't dragged.
-  function askSoon(hit: { part: number; point: Vector3 } | null) {
-    const onWheel = hit && linkOnWheel(hit.part, hit.point);
-    const body = hit ? bodyAt(onWheel ? onWheel.part : hit.part) : -1;
-    // (A press ends the rest: after it, the mechanism may have been read afresh.)
-    if (resting?.body === body && s.appearance.hovering) return;
+  // With Play Hints on: finds, beside the page, what the card's rows move, from the first time the pointer
+  // rests on a part (see RowAsker). A question waits for the next rest while something moves.
+  function askSoon(part: number) {
+    if (resting?.part === part && s.appearance.hovering) return;
     clearTimeout(resting?.timer);
-    asker?.forget();
     resting = null;
-    if (!hit || !s.appearance.playHints || !s.appearance.hovering) return;
-    // Only for the names of the card's rows, where the part is in no row's own parts.
-    if (!s.rowsAt || s.rowsAt(hit.part, null).length) return;
-    const timer = setTimeout(() => {
-      const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
-      if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
-      asker?.ask(body, (onWheel ? onWheel.grab : hit.point).clone().applyMatrix4(s.kin.poses[body].clone().invert()));
-    }, REST_MS);
-    resting = { body, timer };
+    if (part < 0 || !s.appearance.playHints || !s.appearance.hovering) return;
+    resting = { part, timer: setTimeout(() => asker?.ask(), REST_MS) };
   }
 
   function hover(e: PointerEvent) {
@@ -896,11 +939,11 @@ export function setUpInteraction(s: InteractionSetup) {
     s.appearance.hovering = hovering;
     if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
-      if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
+      if (s.feel) s.appearance.carried = carriedOf(part);
       if (s.appearance.hints) s.appearance.update();
     }
     hoverAt = { x: clientX, y: clientY };
-    askSoon(hit);
+    askSoon(part);
     if (showingMessage) {
       const recent = performance.now() - messageTime < MESSAGE_TIME;
       const near = Math.hypot(clientX - messageX, clientY - messageY) < MESSAGE_MOVE;
@@ -910,16 +953,17 @@ export function setUpInteraction(s: InteractionSetup) {
     nameHovered();
   }
 
-  // The label at the pointer: with Play Hints on, the names of the card's rows the part belongs to, a line
-  // each, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
+  // The label at the pointer: with Play Hints on, what the card says of its rows that move the part, name
+  // and sentence, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
   // part's own number, name, role and body. With both, one label holds them, the rows above and the
   // part's own line below, so that neither covers the other. With neither, none.
   let hoverAt = { x: 0, y: 0 };
+  const titles = new Map<string, string>(); // the parts' titles known, by name: such a part's line is written once
   function nameHovered() {
     const part = s.appearance.hoveredPart;
     const showing = s.appearance.playHints && s.appearance.hovering && !s.appearance.playing;
-    const rows = part >= 0 && showing ? (s.rowsAt?.(part, s.appearance.carried) ?? []) : [];
-    const show = (own: string[]) => (rows.length + own.length ? showLabel([...rows, ...own].join('\n'), hoverAt.x, hoverAt.y) : hideLabel());
+    const rows = part >= 0 && showing && rowsAt && s.rowText ? rowsAt.of(s.kin, part).map(s.rowText) : [];
+    const show = (own: string[]) => (rows.length + own.length ? showLabel(own.join('\n'), hoverAt.x, hoverAt.y, rows) : hideLabel());
     if (part < 0 || !s.appearance.hints) return show([]);
     const name = s.partNames[part];
     const number = name.replace(/\.dat$/, '');
@@ -927,9 +971,12 @@ export function setUpInteraction(s: InteractionSetup) {
     // A link of a track or chain is named by its loop, not by the body it is filed under.
     const loop = s.mech.loops[loopOfLink(part)];
     const body = loop ? `${loop.depth !== null ? 'track' : 'chain'} of ${loop.links.length} links` : s.mech.bodies[s.mech.bodyOf[part]].name;
-    show([`${number} · ${role} · ${body}`]);
+    const line = () => [`${[number, titles.get(name)].filter(Boolean).join(' ')} · ${role} · ${body}`];
+    show(line());
+    if (titles.has(name)) return;
     s.partTitle(name).then((title) => {
-      if (s.appearance.hoveredPart === part && s.appearance.hints && !drag && !showingMessage) show([`${number} ${title} · ${role} · ${body}`]);
+      titles.set(name, title);
+      if (s.appearance.hoveredPart === part && s.appearance.hints && !drag && !showingMessage) show(line());
     });
   }
 
@@ -966,6 +1013,8 @@ export function setUpInteraction(s: InteractionSetup) {
   // (least squares). Returns false if it ran out of time (`deadline`, from performance.now())
   // before getting there, else true (there, or as near as it can get).
   function pushTowards(d: Drag, target: Vector2, deadline: number, quiet = false): boolean {
+    d.tow ??= toScreen(grabPoint(d));
+    const heading = towedBy(d.tow, target);
     for (; d.pushSteps < MAX_STEPS; d.pushSteps++) {
       if (performance.now() > deadline) return false;
       const g = grabPoint(d);
@@ -1000,7 +1049,7 @@ export function setUpInteraction(s: InteractionSetup) {
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
-        const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, d.straight, whole);
+        const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, whole, heading);
         const before = s.kin.snapshot();
         let step: ReturnType<typeof freePushStep>;
         let want: Vector3 | null = null;
@@ -1019,6 +1068,12 @@ export function setUpInteraction(s: InteractionSetup) {
         } else step = takePushStep(s.kin, d.body, () => grabPoint(d), stepOf);
         if (!step) return 'none';
         stills.push(step.still);
+        // A push by a coarser cut whose step may not be taken ends here (see Kinematics.openPastLock); a longer
+        // step is tried again half as long.
+        if (s.kin.openPastLock()) {
+          s.kin.restore(before);
+          return most > MAX_STEP ? 'blocked' : 'none';
+        }
         // A longer step whose point lands off where its motion aimed it (a linkage's curve, which
         // the step, straight, leaves and the loop's closing puts right otherwise) is refused as if
         // something were in the way: on the curve's 1 LDU steps the push meets its stop where it
@@ -1027,7 +1082,10 @@ export function setUpInteraction(s: InteractionSetup) {
           s.kin.restore(before);
           return 'blocked';
         }
-        if (allowed()) return 'moved';
+        if (allowed()) {
+          s.kin.notePush(before);
+          return 'moved';
+        }
         s.kin.restore(before);
         return 'blocked';
       };
@@ -1518,7 +1576,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // control built at one end of its travel), in place of counter-clockwise or clockwise.
   // `together`: other controls turned with it at once, each about its own axis as fast (see motorTogether).
   // `once`: it goes there and back, once, as far as `reach` each way (see Round), and then `done` is called.
-  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; done: () => void }): string | null {
+  function startMotor(part: number, seenFrom: Vector3, clockwise: boolean, tell?: (text: string) => void, pinsAsked = false, way?: number, together: number[] = [], pushed = false, endless?: boolean, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
     if (!pinsAsked) motorAsks++;
     const motor = s.mech.roles[part] === 'motor';
     if (runBy(part) !== part) way = undefined; // a motor's output: another joint
@@ -1597,7 +1655,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
     motorPush = null;
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach), done: once.done } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     motorSlips = SLIP_BY_HAND && endless === undefined;
     motorTogether = togetherBodies;
     s.onMotionStarted();
@@ -1764,12 +1822,15 @@ export function setUpInteraction(s: InteractionSetup) {
   // of the model's size that way per second. Returns why it can't, if it can't.
   // `row`: a Mechanisms card row whose check pushed its control: where the part's middle is no place
   // to push it from (a wheel's, on its own axle), it is grabbed off its middle and pushed the way
-  // its joint carries that point, as the check does (see grabOffAxle).
-  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; done: () => void }): string | null {
+  // its joint carries that point, as the check does (see grabOffAxle). So too a part whose own joint
+  // is a motor's, set going by hand: the 42080's motor output, pushed at its middle 1 LDU off its
+  // axle, rolled the whole machine and stood still itself (function 1, gate 760).
+  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
-    if (row) {
+    const link = s.kin.parentLink(body);
+    if (row || (link && s.mech.joints[link.joint].motor)) {
       const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
       const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
       if (off) {
@@ -1818,7 +1879,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorMoved = false;
     motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent };
     setMotor(part);
-    motorRound = once ? { round: newRound(once.reach), done: once.done } : null;
+    motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     s.onMotionStarted();
     return null;
   }
@@ -2181,13 +2242,16 @@ export function setUpInteraction(s: InteractionSetup) {
     const from = jointAt();
     const distance = push.speed * seconds;
     let moved = 0;
+    // A round's push ends where its leg does, however long the frame was: after a slow frame the next asks
+    // for up to MOTOR_MOST_SECONDS, and the 42069's track unit (p1799) went 8 LDU past home (gate 760).
+    let legDone = false;
     let stuck = false;
     let ranInto = false;
     // As a drag's frame (FRAME_BUDGET): its steps stop once MOTOR_FRAME_BUDGET is spent, at least
     // one taken, and the part runs slower than asked (the 42037's engine, 24 ms a push step, took
     // three or four a frame, at 4 frames a second; decision 738).
     const started = performance.now();
-    for (let attempt = 0; attempt < 2 && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
+    for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
         holdForPush(s.kin, body, push.grabStart, true);
@@ -2200,7 +2264,10 @@ export function setUpInteraction(s: InteractionSetup) {
         // the push would keep it to by moving other parts (see wayOnJoint).
         const way = wayOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]), aim);
         if (way) push.dir.copy(way.dot(push.dir) >= 0 ? way : way.negate());
-        const step = Math.min(MAX_STEP, distance - moved);
+        // As far as its leg goes, by how far its joint went for each LDU of the step before.
+        const jointWas = jointAt();
+        const toGo = motorRound && push.jointEach ? toEnd(motorRound.round, jointWas - from) / push.jointEach : Infinity;
+        const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
         const went = pushStep(s.kin, body, push.grabStart, push.dir, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
@@ -2217,6 +2284,9 @@ export function setUpInteraction(s: InteractionSetup) {
         moved += step;
         motorMoved = true;
         push.triedBack = false;
+        push.jointEach = Math.abs(jointAt() - jointWas) / step;
+        legDone = !!motorRound && toEnd(motorRound.round, jointAt() - from) <= 1e-9;
+        if (legDone) break;
       }
     }
     let done: (() => void) | null = null;
@@ -2482,7 +2552,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, straight: false, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
@@ -2509,7 +2579,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (d.joint >= 0) {
         wormLocked = s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(d.joint) !== null, d.joint);
       } else {
-        const directions = grabDirections(d);
+        const directions = pushDirections(s.kin, body, grabPoint(d));
         // The body a model stands on, pushed while it stands on tyres or tracks: each hold that leaves
         // it a way to roll is kept (see rollsAlong), so its suspension, its steering and what swings
         // on it are held, as a pushed car only rolls; kept only where every direction of the grabbed
@@ -2538,6 +2608,15 @@ export function setUpInteraction(s: InteractionSetup) {
     // Held still by a worm only where, without the drag's holds, it would move: else it may be
     // friction pins that hold it, asked for below.
     if (!canMove && wormLocked) wormLocked = wormIsWhy(moves);
+    // Nor where a turning drag can take a step on play, as the check's does: the 42100's bucket hangs on
+    // two linear actuators, a loop with no exact motion, and its parts were called locked by one of them
+    // (functions 6 and 7, gate 760). Only one step is tried (see Kinematics.stepsOnPlay), and a no is
+    // kept for the next press on the part (see refusedAsLocked). Where it goes, the holds it goes on with
+    // are chosen below, as any drag's on play (see movesOnPlay).
+    if (!canMove && wormLocked && d.joint >= 0 && !refusedBefore(body)) {
+      if (s.kin.stepsOnPlay(d.joint)) wormLocked = false;
+      else refusedAsLocked = { kin: s.kin, body, state: s.kin.snapshot(), frozen: [...s.kin.frozen].join(), scrub: s.kin.scrub };
+    }
     // Held still by a worm or screw it would drive the wrong way: a release means nothing more.
     // A worm elsewhere that the holds lock (most models with one) is not this drag's.
     d.wormLocked = !canMove && wormLocked;
@@ -2582,7 +2661,7 @@ export function setUpInteraction(s: InteractionSetup) {
         // joint carries it, the nearest pivot above it that moves the point (decision 712; see
         // aimJoint and stillCandidates), as the check pushes it; where the pointer goes another
         // way, or it has none, as before, which may carry the model (see updateArrow).
-        if (hingeStuck && drag === d && grabDirections(d) > 0) {
+        if (hingeStuck && drag === d && pushDirections(s.kin, body, grabPoint(d)) > 0) {
           showingMessage = false;
           hideLabel();
           if (PUSH_STILL) d.still = stillCandidates(s.kin, body, aimJoint(s.kin, body, grabPoint(d)));
@@ -2748,7 +2827,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(-1);
     s.appearance.hoveredPart = -1;
     if (s.appearance.hints) s.appearance.update();
-    askSoon(null);
+    askSoon(-1);
     hideLabel();
   });
 

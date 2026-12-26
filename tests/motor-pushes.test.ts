@@ -93,6 +93,7 @@ const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
 const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
 const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
+const TEST_CAR = 'omr/8865-1 Test Car.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
@@ -235,19 +236,36 @@ describe('a part kept turning from a stop', () => {
 // Measured on their own joint, which never turned, a round of one was said to be jammed (gate 759).
 describe('a control pushed there and back', () => {
   for (const part of [1799, 1834]) {
-    it.skipIf(missing(ADVENTURE))(`is measured on the joint that carries it (the 42069's p${part})`, async () => {
-      const v = await viewer(ADVENTURE);
-      const from = v.pose(part);
-      let over = false;
-      let most = 0;
-      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false, { reach: [-0.24, 0.24], done: () => (over = true) })).toBeNull();
-      for (let i = 0; i < 150 && !over && v.interaction.motorRunning(); i++) await v.run(1, () => (most = Math.max(most, v.moved(from, v.pose(part)))));
-      expect(over).toBe(true);
-      expect(most).toBeGreaterThan(5);
-      // Within the last frame's push, which is not cut short where the round ends.
-      expect(v.moved(from, v.pose(part))).toBeLessThan(3);
-    }, 60_000);
+    // Every so many frames one asks for close to a tenth of a second, the most a frame gives the motor, as
+    // the one after a slow frame does. (With a tenth, six of the others, the way back is the way out.)
+    for (const every of [2, 3, 5, 7]) {
+      it.skipIf(missing(ADVENTURE))(`is measured on the joint that carries it, and comes home, one frame in ${every} slow (the 42069's p${part})`, async () => {
+        const v = await viewer(ADVENTURE);
+        const from = v.pose(part);
+        let over = false;
+        let most = 0;
+        expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], true, false, { reach: [-0.24, 0.24], done: () => (over = true) })).toBeNull();
+        for (let i = 0; i < 150 && !over && v.interaction.motorRunning(); i++) await v.run(1, () => (most = Math.max(most, v.moved(from, v.pose(part)))), i % every ? 1 / 60 : 0.093);
+        expect(over).toBe(true);
+        expect(most).toBeGreaterThan(5);
+        expect(v.moved(from, v.pose(part))).toBeLessThan(0.1);
+      }, 60_000);
+    }
   }
+
+  // The 8865's rear arm (p21) stands at its end as built: refused its first leg, it moves in its second. Its
+  // far end was then taken for home, and it ended out there.
+  it.skipIf(missing(TEST_CAR))("comes home where it stands at its end as built (the 8865's p21)", async () => {
+    const v = await viewer(TEST_CAR);
+    const from = v.pose(21);
+    let over = false;
+    let most = 0;
+    expect(v.interaction.startMotor(21, v.seenFrom, false, undefined, false, undefined, [], true, false, { reach: [-0.43, 0.02], done: () => (over = true) })).toBeNull();
+    for (let i = 0; i < 300 && !over && v.interaction.motorRunning(); i++) await v.run(1, () => (most = Math.max(most, v.moved(from, v.pose(21)))), 1 / 10);
+    expect(over).toBe(true);
+    expect(most).toBeGreaterThan(20);
+    expect(v.moved(from, v.pose(21))).toBeLessThan(0.1);
+  }, 60_000);
 });
 
 // The 8049's worm (p466) works its log loader, and is held in every drag. With the tractor swung on its
