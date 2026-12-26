@@ -37,6 +37,7 @@ import { caught } from './constraints/caught.ts';
 import { rests, restingOn } from './constraints/rests.ts';
 import { screws, threadOpening } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
+import { cables } from './constraints/cables.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
 import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
@@ -49,7 +50,7 @@ export { acrossDirections, nullSpace };
 
 // Each kind of connection's equations (see src/constraints/), in the order they're written: the
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
-const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, caught, tyres, rails, loops, strings];
+const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, caught, tyres, rails, loops, strings, cables];
 
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
@@ -4347,6 +4348,7 @@ export class Kinematics {
     for (const { shafts } of this.couplings) tie(shafts.flatMap((sh) => [sh.body, sh.mount]));
     for (const loop of mech.loops ?? []) tie([...loop.wheels.flatMap((w) => [w.body, w.mount]), ...(loop.hooks ?? []).flatMap((h) => [mech.joints[h.joint].bodyA, mech.joints[h.joint].bodyB])]);
     for (const s of mech.strings ?? []) tie([...[s.drum, ...s.pulleys].flatMap((w) => (w ? [w.body, w.mount] : [])), ...(s.start ? [s.start.body] : []), s.end.body, ...(s.hook ? [s.hook.body] : [])]);
+    for (const { ends } of mech.cables ?? []) tie(ends.flatMap((e) => [e.body, e.mount]));
     for (const screw of mech.screws ?? []) tie([screw.input, screw.piston]);
     for (const rest of mech.rests ?? []) tie([rest.body, ...rest.on.map((o) => o.body)]);
     for (const { arm, rods } of mech.caught ?? []) tie([arm, ...rods]);
@@ -4390,6 +4392,7 @@ export class Kinematics {
     });
     for (const m of this.mech.meshes) ties.push([this.mech.gears[m.gearA].body, this.mech.gears[m.gearB].body]);
     for (const { shafts } of this.couplings) ties.push(shafts.flatMap((sh) => [sh.body, sh.mount]));
+    for (const { ends } of this.mech.cables ?? []) ties.push(ends.flatMap((e) => [e.body, e.mount]));
     for (const screw of this.mech.screws ?? []) ties.push([screw.input, screw.piston]);
     for (const rest of this.mech.rests ?? []) ties.push([rest.body, ...rest.on.map((c) => c.body)]);
     for (const { arm, rods } of this.mech.caught ?? []) ties.push([arm, ...rods]);

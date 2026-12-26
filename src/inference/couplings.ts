@@ -3,9 +3,10 @@
 
 import { Vector3 } from 'three';
 import type { ConnectionTable } from '../connections.ts';
-import { PlacedPart } from '../ldr.ts';
-import type { Connection, Coupling, Joint } from '../mechanism.ts';
+import { PlacedPart, type PlacedPath } from '../ldr.ts';
+import type { Cable, Connection, Coupling, Joint } from '../mechanism.ts';
 import { BALL_TOLERANCE } from './fits.ts';
+import { guidesOf } from './ropes.ts';
 import { BALL_LINE, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A nudged ball (see groovedBalls) keeps its ball joint only where it's needed: where its shaft,
@@ -314,7 +315,7 @@ export function lockedJoints(count: number, connections: Connection[], joined: {
 // Straight: the cable leaves both connectors within STRAIGHT_CABLE of the line from one to the
 // other. In the four sets with such connectors (the 8074, 8828, 8836 and 8856) seventeen cables
 // leave at 0 to 8 degrees; the eighteenth, the 8856's round its corner, at 36 and 42. That one
-// passes a push round a bend, which a rod does not do, and it is left as it was.
+// passes a push round a bend, which a rod does not do: see bentCables.
 //
 // A cable's two caps are two one after the other from the same submodel: LDCad's path, or the
 // parts it wrote out for programs that do not know paths (the 8836).
@@ -324,31 +325,70 @@ const CAP_IN_CONNECTOR = 12; // LDU between the middles of a cap and the connect
 const STRAIGHT_CABLE = 20; // degrees
 
 export function flexCables(parts: PlacedPart[], connections: Connection[]): Connection[] {
+  const rods: Connection[] = [];
+  for (const { ends: [a, b], straight } of cablesIn(parts)) {
+    if (!straight) continue;
+    rods.push({ male: a, female: b, kind: 'rigid', from: middleOf(parts[a]), to: middleOf(parts[b]) });
+    for (const c of connections) {
+      const end = [a, b].find((i) => i === c.male || i === c.female);
+      if (c.kind !== 'revolute' || end === undefined) continue;
+      c.kind = 'ball';
+      c.from = middleOf(parts[end]);
+      c.to = middleOf(parts[end]);
+    }
+  }
+  return rods;
+}
+
+const middleOf = (p: PlacedPart) => new Vector3().setFromMatrixPosition(p.matrix);
+
+// The model's Flex-System cables: the connectors at each one's two ends, its two caps, and whether it
+// runs straight between them.
+function cablesIn(parts: PlacedPart[]): { ends: [number, number]; caps: [number, number]; straight: boolean }[] {
   const plain = (i: number) => parts[i].name.replace(/^.* - /, '');
   const from = (i: number) => (parts[i].within ?? []).join('|');
-  const middle = (i: number) => new Vector3().setFromMatrixPosition(parts[i].matrix);
   const connectors = parts.flatMap((p, i) => (CABLE_CONNECTORS.has(plain(i)) && !p.removed ? [i] : []));
   // The connector a cap sits in, or -1. (Its fit there is a loose one, made only later: see looseFits.)
-  const connectorOf = (cap: number) => connectors.find((i) => middle(i).distanceTo(middle(cap)) < CAP_IN_CONNECTOR) ?? -1;
+  const connectorOf = (cap: number) => connectors.find((i) => middleOf(parts[i]).distanceTo(middleOf(parts[cap])) < CAP_IN_CONNECTOR) ?? -1;
   const caps = parts.flatMap((p, i) => (plain(i) === CABLE_CAP && !p.removed ? [i] : []));
-  const rods: Connection[] = [];
+  const found: ReturnType<typeof cablesIn> = [];
   for (let k = 0; k + 1 < caps.length; k++) {
     if (from(caps[k]) !== from(caps[k + 1])) continue;
     const [a, b] = [connectorOf(caps[k]), connectorOf(caps[k + 1])];
     k++; // these two caps are one cable's, whatever comes of it
     if (a < 0 || b < 0) continue;
     // A connector's x axis points along its cable.
-    const line = middle(b).sub(middle(a));
+    const line = middleOf(parts[b]).sub(middleOf(parts[a]));
     const leaves = (i: number, to: Vector3) => (new Vector3().setFromMatrixColumn(parts[i].matrix, 0).angleTo(to) * 180) / Math.PI;
-    if (leaves(a, line) > STRAIGHT_CABLE || leaves(b, line.clone().negate()) > STRAIGHT_CABLE) continue;
-    rods.push({ male: a, female: b, kind: 'rigid', from: middle(a), to: middle(b) });
-    for (const c of connections) {
-      const end = [a, b].find((i) => i === c.male || i === c.female);
-      if (c.kind !== 'revolute' || end === undefined) continue;
-      c.kind = 'ball';
-      c.from = middle(end);
-      c.to = middle(end);
-    }
+    found.push({ ends: [a, b], caps: [caps[k - 1], caps[k]], straight: leaves(a, line) <= STRAIGHT_CABLE && leaves(b, line.clone().negate()) <= STRAIGHT_CABLE });
   }
-  return rods;
+  return found;
+}
+
+// The cables that run round a bend, each with where it comes out of its hose at either end. The file must
+// show it whole: one path drawn from the one cap to the other, that runs through a hole of a part near each
+// end (the half pins the 8856's hose is pushed on), both parts on one body, so that the hose lies still
+// between them. Each end is tied where its connector is, and comes straight from the first such hole.
+const PATH_AT_CAP = 25; // LDU from a cap's middle to its path's end: the cap is 20 long
+const CABLE_THICK = 1.5; // its radius, in LDU
+
+export function bentCables(parts: PlacedPart[], paths: PlacedPath[], cyls: WorldCylinder[], bodyOf: number[]): Cable[] {
+  const found: Cable[] = [];
+  for (const { ends: [a, b], caps, straight } of cablesIn(parts)) {
+    if (straight || bodyOf[a] === bodyOf[b]) continue;
+    const near = (p: PlacedPath, cap: number, end: number) => p.points.at(end)!.center.distanceTo(middleOf(parts[cap])) < PATH_AT_CAP;
+    const path = paths.find((p) => !p.looped && p.points.length > 3 && near(p, caps[0], 0) && near(p, caps[1], -1));
+    if (!path) continue;
+    const own = new Set([a, b, ...caps]);
+    const holes = [...(guidesOf({ path, pieces: [path], radius: CABLE_THICK, joins: [] }, cyls, (part) => own.has(part)) ?? [])].sort((x, y) => x[0] - y[0]);
+    if (holes.length < 2) continue;
+    const [first, last] = [holes[0], holes[holes.length - 1]];
+    const mounts = [bodyOf[first[1]], bodyOf[last[1]]];
+    if (first[1] === last[1] || mounts[0] !== mounts[1] || mounts[0] === bodyOf[a] || mounts[0] === bodyOf[b]) continue;
+    found.push({ ends: [
+      { body: bodyOf[a], at: middleOf(parts[a]), mouth: path.points[first[0]].center.clone(), mount: mounts[0] },
+      { body: bodyOf[b], at: middleOf(parts[b]), mouth: path.points[last[0]].center.clone(), mount: mounts[1] },
+    ] });
+  }
+  return found;
 }

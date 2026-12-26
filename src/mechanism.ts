@@ -17,7 +17,7 @@ import { slidersOnRods, slidingOnAxles, slidingOnParallelAxles } from './inferen
 import { type BeforeGuides, copyOf, guidesNow } from './inference/attached.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
-import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
+import { crankWebs, lockedJoints, bentCables, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
 import { heldOnShafts } from './inference/drivenPins.ts';
 import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
@@ -329,6 +329,7 @@ export interface Mechanism {
   loops: Loop[]; // chains, tracks and rubber bands looped round wheels
   bands?: Band[]; // rubber bands stretched between two points, springs in tension only (see Band); only where some are read
   strings: StringLine[]; // strings wound on drums and run over pulleys
+  cables?: Cable[]; // cables that run round a bend in a hose (see bentCables)
   steppers?: Stepper[]; // wheels a pawl steps round (see findSteppers); only where there are some
   airLines?: AirLine[]; // what each valve outlet's hoses reach (see findAirLines); only where there are some
   airCylinders?: Pick<AirCylinder, 'cylinder' | 'piston' | 'past'>[]; // each pneumatic cylinder's part and its piston's, which slides in it (see airCylinders); only where there are some
@@ -403,6 +404,12 @@ export interface StringLine {
   end: { body: number; at: Vector3 }; // where it's tied at its end
   hook: { body: number; pulley: number } | null; // the body hanging on it, and its pulley (an index into pulleys; pulleys.length if it hangs from the string's end)
   pieces?: PlacedPath[]; // a rope read from its ends (see ropes.ts): the paths it was drawn as, joined into `path`
+}
+
+// A cable that runs round a bend in its hose: its two ends, each at `at` on what it is tied to, and the
+// `mouth` it comes out of the hose at, on `mount` (all as built, in model coordinates).
+export interface Cable {
+  ends: { body: number; at: Vector3; mouth: Vector3; mount: number }[];
 }
 
 // A universal joint: bodyA and bodyB, each a shaft turning in something, turn at the same rate
@@ -1098,6 +1105,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   treads.push(...trackTreads(loops, parts, joints));
   // After chainHooks, as a string reads which parts are loose.
   const strings = findStrings(parts, roles, bodyOf, joints, paths, hanging, loose, ropes, cyls, shapes);
+  const cables = bentCables(parts, paths, cyls, bodyOf);
   letGoOnStrings(strings, clasps, bodyOf, joints);
   const screws = [...actuatorScrews(actuators, bodyOf), ...wormRacks(gears)];
   const centers = bodyCenters(bodies, parts);
@@ -1134,5 +1142,5 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const sliders = findSliders(parts, baseName, bodyOf);
   // Found only for the last of a reading's builds (see infer).
   const mayCatch = () => mayBeCaught(parts, cyls, bodyOf, joints, loose);
-  return { roles, bodyOf, bodies, joints, connections, treads, ...(sliders.length ? { sliders } : {}), gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), ...(selectors.length ? { selectors } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, mayCatch, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, ...(asked.pulled.length ? { pulled: asked.pulled } : {}), slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, ...(sliders.length ? { sliders } : {}), gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), ...(selectors.length ? { selectors } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, ...(cables.length ? { cables } : {}), screws, rests, mayCatch, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, ...(asked.pulled.length ? { pulled: asked.pulled } : {}), slideWhy: Object.fromEntries(asked.why) } : {}) };
 }
