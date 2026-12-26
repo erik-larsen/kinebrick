@@ -13,7 +13,7 @@ import { anchorsOf } from './trains.ts';
 // bulldozer's bucket is wedged so on the connectors that hold it). At any angle: the four
 // studs point the way the opening does, at its level, each half a stud's diagonal (14.1 LDU)
 // off its axis.
-export function onFourStuds(cyls: WorldCylinder[]): Connection[] {
+export function onFourStuds(cyls: WorldCylinder[], within = ALIGN_TOLERANCE): Connection[] {
   const openings = cyls.filter((c) => c.gender === 'F' && c.caps === 'one' && c.secs.length === 1 && ['R', 'S', 'A'].includes(c.secs[0].shape) && Math.abs(c.secs[0].radius - 6) < AXIS_TOLERANCE);
   const perPart = new Map<number, number>();
   for (const a of openings) perPart.set(a.part, (perPart.get(a.part) ?? 0) + 1);
@@ -21,7 +21,7 @@ export function onFourStuds(cyls: WorldCylinder[]): Connection[] {
   const held: Connection[] = [];
   for (const a of openings) {
     if (perPart.get(a.part) !== 1) continue;
-    for (const part of fourStudsAround(studs, a.start, a.dir, a.part)) held.push({ male: part, female: a.part, kind: 'stud', from: a.start.clone(), to: a.start.clone() });
+    for (const part of fourStudsAround(studs, a.start, a.dir, a.part, within)) held.push({ male: part, female: a.part, kind: 'stud', from: a.start.clone(), to: a.start.clone() });
   }
   return held;
 }
@@ -30,7 +30,7 @@ export function onFourStuds(cyls: WorldCylinder[]): Connection[] {
 // (the 858 Auto Engines' round caps stand so, each on an axle with a bush under it). Only a bush
 // that would otherwise be loose: a bush on an axle that turns in a Technic plate's hole may sit
 // between the plate's studs as well, and mustn't hold the axle still.
-export function bushesOnFourStuds(roles: string[], cyls: WorldCylinder[], connections: Connection[]): Connection[] {
+export function bushesOnFourStuds(roles: string[], cyls: WorldCylinder[], connections: Connection[], within = ALIGN_TOLERANCE): Connection[] {
   const count = Math.max(0, ...cyls.map((c) => c.part)) + 1;
   const loose = new Set(findLooseParts(count, connections, anchorsOf(roles)));
   if (loose.size === 0) return [];
@@ -44,23 +44,23 @@ export function bushesOnFourStuds(roles: string[], cyls: WorldCylinder[], connec
       [bush.start.clone().addScaledVector(bush.dir, length), bush.dir.clone().negate()],
     ];
     for (const [end, inwards] of ends) {
-      for (const part of fourStudsAround(studs, end, inwards, bush.part)) held.push({ male: part, female: bush.part, kind: 'stud', from: end.clone(), to: end.clone() });
+      for (const part of fourStudsAround(studs, end, inwards, bush.part, within)) held.push({ male: part, female: bush.part, kind: 'stud', from: end.clone(), to: end.clone() });
     }
   }
   return held;
 }
 
 // The parts (other than `part`) with four studs round `at`: each pointing `dir`, its base at the
-// level of `at`, half a stud's diagonal (14.1 LDU) off the line through it. The level to within
-// ALIGN_TOLERANCE, as the distance: the 8868's cab roof slopes half a degree as drawn, so that two of
-// the four studs its horns stand between lie 0.52 LDU under the horn's foot. Over all sets (26 December
-// 2026) that limit joins 27 pairs where 0.5 LDU joined 25; the other two are those horns.
-function fourStudsAround(studs: WorldCylinder[], at: Vector3, dir: Vector3, part: number): number[] {
+// level of `at`, half a stud's diagonal (14.1 LDU) off the line through it. The level to `within`,
+// ALIGN_TOLERANCE as for the distance: the 8868's two roof horns each stand between four studs of a cab
+// roof drawn half a degree aslant, so that two of the four lie 0.52 LDU under the horn's foot. Over all
+// sets (26 December 2026) this holds those two and nothing else that 0.5 LDU did not (tests/four-studs.test.ts).
+function fourStudsAround(studs: WorldCylinder[], at: Vector3, dir: Vector3, part: number, within: number): number[] {
   const around = studs.filter((st) => {
     if (st.part === part || st.dir.dot(dir) < 0.99) return false;
     const d = new Vector3().subVectors(st.start, at);
     const level = d.dot(dir);
-    return Math.abs(level) < ALIGN_TOLERANCE && Math.abs(d.addScaledVector(dir, -level).length() - 10 * Math.SQRT2) < ALIGN_TOLERANCE;
+    return Math.abs(level) < within && Math.abs(d.addScaledVector(dir, -level).length() - 10 * Math.SQRT2) < ALIGN_TOLERANCE;
   });
   return [...new Set(around.map((st) => st.part))].filter((p) => around.filter((st) => st.part === p).length >= 4);
 }
