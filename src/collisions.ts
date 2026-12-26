@@ -18,6 +18,7 @@
 // face to face, don't count.
 
 import { Box3, BufferAttribute, BufferGeometry, Line3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import type { Grazes } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
 
@@ -28,6 +29,9 @@ export const INSET = 0.25;
 // Parts this close when the model loads, in LDU (after INSET), aren't checked against each
 // other: real models are built tight, and parts that rub on the real thing don't stop it.
 export const NEAR = 1;
+// How deep (LDU) a part may go into another that a turn only brushes past: with the shapes drawn in by
+// INSET, a corner that passes 0.1 deep is one that real parts, with their play, pass (see Kinematics.brushesPast).
+export const GRAZE_DEEP = 0.1;
 
 // A copy of a mesh's geometry for collision checks: its positions and its index.
 export function collisionGeometry(source: BufferGeometry): BufferGeometry {
@@ -857,6 +861,9 @@ export class Collisions {
   // and would have gone along with it. So every method here that is told where the parts are puts these
   // where they stand first. None for any other model, and then nothing here differs.
   private obstacles: Map<number, Matrix4>;
+  // The pairs, by number, let by for now, though they overlap, as long as neither is more than GRAZE_DEEP
+  // into the other: a turn only brushes past them (see grazes, and Kinematics.brushesPast).
+  private letBy = new Set<number>();
 
   // `meshes[i]` are part i's meshes; `bodyOf[i]` its body; `connected` holds "i,j" (i < j)
   // for parts that are directly connected; `partMatrices` gives each part's current
@@ -1233,6 +1240,7 @@ export class Collisions {
     for (const group of this.groups) {
       if (together && group.lastClear && together.get(this.bodyOf[group.a]) === together.get(this.bodyOf[group.b])) continue;
       this.placed++;
+      let brushed = false; // whether a pair let by overlaps here
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
       if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
       this.sidesOf(group);
@@ -1260,13 +1268,50 @@ export class Collisions {
         for (const key of found) {
           const a = Math.floor(key / n);
           const b = key % n;
-          if (boxOf(a).intersectsBox(boxOf(b)) && this.overlap(a, b, partMatrices)) return [a, b];
+          if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
+          if (!this.letBy.has(key) || this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) return [a, b];
+          brushed = true;
         }
       }
-      group.lastClear = relative;
+      group.lastClear = brushed ? null : relative;
     }
     this.clearAt = new Map([...this.frameOf].map(([body, part]) => [body, partMatrices[part].clone().invert()]));
     return null;
+  }
+
+  // What a turn asks to tell a contact it only brushes from one that stops it (see Kinematics.brushesPast):
+  // lets a pair by or holds it again, says whether the two overlap where the parts are now, and forgets those
+  // let by that have come clear. `now` places the parts, `movedBy` as in check.
+  grazes(now: () => Matrix4[], movedBy: () => Vector3 | null): Omit<Grazes, 'stands'> {
+    const n = this.shapes.length;
+    const overlaps = (a: number, b: number, at: Matrix4[]) => this.shapes[a].box.clone().applyMatrix4(at[a]).intersectsBox(this.shapes[b].box.clone().applyMatrix4(at[b])) && this.overlap(a, b, at);
+    return {
+      let: (a, b) => void this.letBy.add(pairNumber(a, b, n)),
+      hold: (a, b) => void this.letBy.delete(pairNumber(a, b, n)),
+      isLet: (a, b) => this.letBy.has(pairNumber(a, b, n)),
+      overlap: (a, b) => overlaps(a, b, this.stood(now(), movedBy())),
+      forgetClear: () => {
+        if (!this.letBy.size) return;
+        const at = this.stood(now(), movedBy());
+        for (const key of this.letBy) if (!overlaps(Math.floor(key / n), key % n, at)) this.letBy.delete(key);
+      },
+    };
+  }
+
+  // Whether two parts that overlap are more than `by` LDU into each other: whether they still overlap with the
+  // second moved that far along either part's own axes, either way.
+  private deeperThan(by: number, a: number, b: number, partMatrices: Matrix4[]): boolean {
+    for (const m of [partMatrices[a], partMatrices[b]]) {
+      for (let k = 0; k < 3; k++) {
+        const along = new Vector3().setFromMatrixColumn(m, k).setLength(by);
+        for (const d of [along, along.clone().negate()]) {
+          const moved = partMatrices.slice();
+          moved[b] = new Matrix4().makeTranslation(d).multiply(partMatrices[b]);
+          if (!this.overlap(a, b, moved)) return false;
+        }
+      }
+    }
+    return true;
   }
 
   // Whether two parts' meshes overlap, placed as `partMatrices` says.

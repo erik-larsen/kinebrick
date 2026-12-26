@@ -2073,6 +2073,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // 500 ms for 2 to 6 degrees).
     let turning = 0;
     const start = s.kin.snapshot();
+    const brushed = s.kin.grazesPast;
     // (Read again wherever the frame chooses its holds afresh, below.)
     let heldAtStart = new Set(s.kin.drag.held);
     const timedTurn = (by: number, maxStep?: number) => {
@@ -2097,6 +2098,8 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     if (blocked) turned += timedTurn(angle - turned);
+    // A contact it only brushed (see Kinematics.brushesPast), and turned all it was asked: it ran into nothing.
+    if (blocked && s.kin.grazesPast > brushed && Math.abs(turned - angle) <= 1e-9) blocked = false;
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame

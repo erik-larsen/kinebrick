@@ -393,6 +393,12 @@ The user drags a part (see [Drags](#drags)); the solver works out how every body
 
 **Collisions.** After each step, Kinebrick checks whether any two parts have started to pass through each other. If so, it undoes the step and the drag stops there, like a steering wheel turned until the front tyres meet the chassis.
 
+**A contact a turn only brushes** doesn't stop it (`Kinematics.brushesPast`, `Collisions.grazes`): one no deeper than 0.1 LDU (`GRAZE_DEEP`) that is clear again within 0.05 radians of the control. Real parts have that much give, and whether such a contact stopped a turn hung on where the steps fell: the 8081 Extreme Cruiser's door passed a corner in steps of 0.02 radians and stopped at it in steps of 0.01.
+
+- **A look ahead** tells it from a stop. Where a contact stops a turn, the two parts are let by and the turn goes on in steps of 0.01 radians, asked at each step the whole test a step must pass, with the two no deeper than 0.1 LDU. If they come clear, all of the look is undone, and the turn goes on as it was asked to, the two let by until they are clear.
+- **At the end of a travel** they don't come clear: the contact gets deeper, or another one, a slide's end or a dead point ends the look first. It is undone, and the turn ends where it did. Most looks end at their first step, and none is made again at the same stop until the control is let go.
+- **The check and the viewer** use the same rule, for turns. A push (`pushStep`) has none: how far it goes isn't measured in radians of a control.
+
 **The ground.** The same goes for a part that would go below the ground (a crane's hook let down too far).
 
 - It's checked by the box round each part, and where that reaches below the ground, by the part's own shape. A box turned with its part reaches further: a big wheel's rim, turned an eighth of a turn, would seem to reach below its tyre.

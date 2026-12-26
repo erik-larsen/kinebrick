@@ -710,6 +710,19 @@ interface SearchInputs {
   searched: Set<number> | null; // the set's columns searched: wide or narrow (see searchNarrow)
 }
 
+// What tells a contact a turn only brushes from one that stops it (see Kinematics.brushesPast, Collisions.grazes).
+export interface Grazes {
+  let(a: number, b: number): void; // two parts are let by, as long as they are no deeper into each other than GRAZE_DEEP
+  hold(a: number, b: number): void; // and no longer
+  isLet(a: number, b: number): boolean;
+  overlap(a: number, b: number): boolean; // whether they overlap where the parts are now
+  forgetClear(): void; // those let by that no longer overlap are held again
+  stands(): boolean; // whether the parts may stand where they are now, asked by the look past a contact alone: a refusal then is no stop the turn made
+}
+// A contact that comes clear within this turn of the control (radians) is one it only brushes, looked for in steps of GRAZE_STEP.
+const GRAZE_REACH = 0.05;
+const GRAZE_STEP = 0.01;
+
 // A drag's state: what it holds still and what it has found out, made when the drag starts
 // (holdWhatTheDragDoesntNeed) and dropped when it ends (letGoAfterDrag). Between drags the solver
 // has an empty one, which holds nothing.
@@ -4686,6 +4699,7 @@ export class Kinematics {
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
     this.moving = null;
+    this.contactsHeld.clear();
     if (FREE_COUNT()) this.countFreeDrag();
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
@@ -7470,7 +7484,7 @@ export class Kinematics {
     if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
     const from = this.snapshot();
     const onPlay = this.onPlay;
-    const turned = this.turnJointAsked(joint, angle - back, allowed, maxStep);
+    const turned = this.turnPastGrazes(joint, angle - back, allowed, maxStep);
     this.noteTrail(joint, turned, from, this.onPlay - onPlay);
     return back + turned;
   }
@@ -7593,6 +7607,69 @@ export class Kinematics {
     return to - start;
   }
 
+  // A turn (see turnJointAsked) that goes on past the contacts it only brushes (see brushesPast).
+  private turnPastGrazes(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
+    if (!allowed) return this.turnJointAsked(joint, angle, allowed, maxStep);
+    let stop: [number, number] | null = null;
+    const asked = () => {
+      if (allowed()) return true;
+      stop = this.met?.() ?? null;
+      return false;
+    };
+    let turned = this.turnJointAsked(joint, angle, asked, maxStep);
+    while (this.grazes && stop && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop)) {
+      stop = null;
+      this.grazesPast++;
+      turned += this.turnJointAsked(joint, angle - turned, asked, maxStep);
+    }
+    this.grazes?.forgetClear();
+    return turned;
+  }
+
+  // Whether the contact that stopped a turn is one it only brushes: turned on, neither part goes more than
+  // GRAZE_DEEP into the other, and within GRAZE_REACH they are clear of each other again (Erik's rule for the
+  // 42112 Concrete Mixer Truck's function 5 and the 8859 Tractor's 4, which a corner 0.05 and 0.02 LDU deep stopped,
+  // or not, by where the steps fell). It is found by turning there, in steps of GRAZE_STEP, and all of that is
+  // undone: brushed, the two are let by until they are clear, and the turn goes on as it was asked to. A
+  // contact at the end of the travel never comes clear: it gets deeper, or the turn ends before it does. A
+  // look at one costs a step or two, as most are deeper by the first, and is not repeated until the control
+  // is let go.
+  private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number]): boolean {
+    if (a === b || this.mech.joints[joint].kind !== 'revolute') return false;
+    const key = [joint, way, a, b].join();
+    const at = this.jointAngles[joint];
+    const held = this.contactsHeld.get(key);
+    if (held !== undefined && Math.abs(held - at) < GRAZE_REACH) return false;
+    let clear = false;
+    // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
+    if (!grazes.isLet(a, b)) {
+      const [before, ws, met, given, noWay] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay];
+      // The whole drag, as what gives way on the look (see turnJointGivingWay) is to be held again.
+      const drag = Object.fromEntries(Object.entries(this.drag).map(([k, v]) => [k, v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : v]));
+      grazes.let(a, b);
+      this.noWay = null; // what could not give way here may, with these two let by
+      this.stepping++;
+      try {
+        for (let went = 0; went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
+          this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
+          if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
+          clear = !grazes.overlap(a, b);
+        }
+      } finally {
+        this.stepping--;
+        Object.assign(this.drag, drag);
+        this.restoreStepState(before);
+        this.syncHeldColumns();
+        [this.ws, this.met, this.stopsGivenWay, this.noWay] = [ws, met, given, clear ? null : noWay];
+        this.lastSearch = null;
+      }
+    }
+    if (clear) return true;
+    grazes.hold(a, b);
+    this.contactsHeld.set(key, at);
+    return false;
+  }
+
   private turnJointAsked(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     // The classification is made in the first step's own search for a motion (see jointMotionNearOrigin),
     // from the free motions it works out or reuses; here only if that search didn't run.
@@ -7632,6 +7709,12 @@ export class Kinematics {
   // The two parts that the last `allowed` found meeting, or null: set by whoever tests the collisions (the
   // viewer, the function check). Without it nothing gives way (see mayStand).
   met: (() => [number, number] | null) | null = null;
+  // Lets two parts by that a turn only brushes past (see brushesPast): set by whoever tests the collisions, with
+  // `met`. Without it every contact stops a turn.
+  grazes: Grazes | null = null;
+  grazesPast = 0; // how many contacts turns have brushed past
+  // Where a turn has looked past a contact and found it holds, by the joint, the way and the pair: not looked past again there.
+  private contactsHeld = new Map<string, number>();
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
   noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)

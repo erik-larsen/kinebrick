@@ -1885,6 +1885,11 @@ async function start() {
       const met = collisions!.check(now, kin.movedBy);
       // What only hangs gives way there (see mayStand).
       kin.met = () => met;
+      // And a contact a turn only brushes is let by (see Kinematics.brushesPast).
+      kin.grazes ??= {
+        ...collisions!.grazes(() => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix)), () => kin.movedBy),
+        stands: () => setup.blockedBy() === null,
+      };
       return met ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
     },
     slideOf,

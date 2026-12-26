@@ -79,7 +79,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
-import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
+import { experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
 import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
@@ -584,7 +584,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // wheelie bar turned 0.73 rad in the check and stopped at the floor in the viewer).
   // The limit that last refused a step (see mayGo): what checkByLever says stopped a drive.
   let limitBy: [number, number] | null = null;
-  const mayGo = () => {
+  // What a turn asks to look past a contact (see Kinematics.brushesPast), for this mechanism and test: what
+  // refuses a step of the look is not noted, as it stopped nothing.
+  let grazesOf: { kin: Kinematics; stopping: Collisions; grazes: Grazes } | null = null;
+  const stands = () => {
+    const [by, limit] = [stoppedBy, limitBy];
+    const may = mayGo();
+    [stoppedBy, limitBy] = [by, limit];
+    return may;
+  };
+  const mayGo = (): boolean => {
     kin.met = null;
     const limit = kin.atLimit();
     if (limit !== null) {
@@ -593,6 +602,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     if (!stopping) return true;
     const now = matricesNow();
+    if (grazesOf?.kin !== kin || grazesOf.stopping !== stopping) grazesOf = { kin, stopping, grazes: { ...stopping.grazes(matricesNow, () => kin.movedBy), stands } };
+    kin.grazes = grazesOf.grazes;
     const hit = stopping.check(now, kin.movedBy) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
     // What only hangs gives way there (see mayStand), as in the viewer.
@@ -851,12 +862,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     while (Math.abs(turned) < Math.abs(amount) - 1e-9) {
       const piece = Math.sign(amount) * Math.min(PIECE, Math.abs(amount) - Math.abs(turned));
-      const gaveWay = kin.stopsGivenWay;
+      const [gaveWay, brushed] = [kin.stopsGivenWay, kin.grazesPast];
       const step = kin.turnJoint(joint, piece * scale, allowed) / scale;
       turned += step;
       // A stop the free-parts rule's holds gave way to, and the step went its whole way: in the viewer
-      // the drag goes on (it ends only on a short step), so it isn't noted.
-      if (kin.stopsGivenWay > gaveWay && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
+      // the drag goes on (it ends only on a short step), so it isn't noted. Nor a contact it only brushed.
+      if ((kin.stopsGivenWay > gaveWay || kin.grazesPast > brushed) && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -2763,6 +2774,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             const allowed = () => {
               if (kin.atLimit() !== null) return false;
               met = collisions !== null && collisions.check(matricesNow(), kin.movedBy) !== null;
+              kin.grazes = null; // its own collisions, which no contact is looked past in
               return !met;
             };
             kin.holdWhatTheDragDoesntNeed(b, () => kin.jointMotion(link.joint) !== null, link.joint);
