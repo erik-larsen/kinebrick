@@ -44,26 +44,31 @@
 
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { totalmem } from 'node:os';
+import { availableParallelism, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Half the machine's memory, in MB.
 export const BUDGET_MB = Math.floor(totalmem() / 2 ** 20 / 2);
-// At most this many live entries on the whole machine, whatever memory is left: Erik's figure for
-// this 12-thread Mac, 2026-11-19 (decision 232): "let's do a worker limit too - 16 check processes
-// on a 12 thread machine ain't gonna work; how about 10 max".
-export const MAX_PROCESSES = 10;
-// A test runner (docs/test-runners.md) has figures of its own in a file beside its pool's folder:
+// At most this many live entries on the whole machine, whatever memory is left: its threads minus 2, and at
+// least 1. Erik's rule of 26 December 2026, for all machines ("for the 10 process limit, let's change that
+// rule to # of threads minus 2 for all machines"). It replaces his 10 of 19 November (decision 232), which is
+// what the rule gives on this 12-thread Mac. The memory limit is the other bound, and the one that guards
+// against the lock-ups of that day.
+export function mostProcesses(threads = availableParallelism()): number {
+  return Math.max(1, threads - 2);
+}
+// A test runner (docs/test-runners.md) can have limits of its own in a file beside its pool's folder:
 // {"processes": 14, "mb": 40000}. They belong to the machine that the folder is on: the runner writes them
-// there from its entry on the list of runners, and they are never worked out from the machine's memory or
-// cores. This Mac has no such file, and so keeps to MAX_PROCESSES and BUDGET_MB. A second folder on it that
-// stands in for a runner reaches this Mac's pool through a link, so the file is looked for beside the folder
-// that the link leads to: a stand-in can't have figures of its own.
+// there from its entry on the list of runners. The processes are a cap under the rule, never above it; the
+// memory is a chosen figure, not one worked out from the machine's. This Mac has no such file, and so keeps
+// to the rule and to BUDGET_MB. A second folder on it that stands in for a runner reaches this Mac's pool
+// through a link, so the file is looked for beside the folder that the link leads to: a stand-in can't have
+// limits of its own.
 export function limitsFile(dir: string): string {
   return `${existsSync(dir) ? realpathSync(dir) : resolve(dir)}-limits.json`;
 }
-export function limitsOf(dir: string): { processes: number; mb: number } {
+export function limitsOf(dir: string, threads = availableParallelism()): { processes: number; mb: number } {
   let own: { processes?: unknown; mb?: unknown } = {};
   try {
     own = JSON.parse(readFileSync(limitsFile(dir), 'utf-8')) ?? {};
@@ -71,7 +76,8 @@ export function limitsOf(dir: string): { processes: number; mb: number } {
     // None.
   }
   const or = (figure: unknown, usual: number) => (Number.isInteger(figure) && (figure as number) > 0 ? (figure as number) : usual);
-  return { processes: or(own.processes, MAX_PROCESSES), mb: or(own.mb, BUDGET_MB) };
+  const most = mostProcesses(threads);
+  return { processes: Math.min(most, or(own.processes, most)), mb: or(own.mb, BUDGET_MB) };
 }
 
 // How long to wait between tries for room in the pool, and for its lock (ms).

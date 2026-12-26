@@ -1,9 +1,10 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir, totalmem } from 'node:os';
+import { availableParallelism, tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
-import { alive, booking, commandKey, estimateMb, LEAST_MB, limitsFile, partCounts, Peaks, Pool, poolDir } from '../scripts/check-pool.ts';
+import { alive, booking, commandKey, estimateMb, LEAST_MB, limitsFile, limitsOf, mostProcesses, partCounts, Peaks, Pool, poolDir } from '../scripts/check-pool.ts';
+import { mostProcesses as mostOnRunner } from '../scripts/runner/runner.ts';
 
 // The machine's check pool (see scripts/check-pool.ts): a check starts a child only while the
 // live entries and this one stay within the budget, or alone; entries of processes that are gone
@@ -13,7 +14,8 @@ describe('the check pool', () => {
   const fresh = (budget: number) => {
     const dir = mkdtempSync(join(tmpdir(), 'check-pool-'));
     dirs.push(dir);
-    return new Pool(dir, budget);
+    // Ten processes, whatever machine the tests run on.
+    return new Pool(dir, budget, 10);
   };
   afterEach(() => {
     for (const d of dirs.splice(0)) for (const f of [d, `${d}-peaks.json`, limitsFile(d)]) rmSync(f, { recursive: true, force: true });
@@ -43,16 +45,23 @@ describe('the check pool', () => {
     expect(pool.tryReserve(10, 'eleventh')).not.toBeNull();
   });
 
+  it('runs as many processes at once as the machine has threads, minus 2, and at least 1', () => {
+    expect([12, 20, 4, 3, 2, 1].map((threads) => mostProcesses(threads))).toEqual([10, 18, 2, 1, 1, 1]);
+    // The runner's script can't import the pool, and has the rule too.
+    expect([12, 20, 4, 3, 2, 1].map((threads) => mostOnRunner(threads))).toEqual([10, 18, 2, 1, 1, 1]);
+  });
+
   // The limits that keep the Mac mini from running out of memory, as it twice did.
-  const usual = [10, Math.floor(totalmem() / 2 ** 20 / 2)];
+  const usual = [mostProcesses(availableParallelism()), Math.floor(totalmem() / 2 ** 20 / 2)];
   const limits = (dir: string) => [new Pool(dir).most, new Pool(dir).budget];
-  it('without figures of its own, a machine runs 10 processes in half its memory', () => {
+  it('without limits of its own, a machine keeps to the rule and to half its memory', () => {
     const { dir } = fresh(1000);
     expect(limits(dir)).toEqual(usual);
-    writeFileSync(limitsFile(dir), '{"processes":"many","mb":0}');
-    expect(limits(dir)).toEqual(usual);
-    writeFileSync(limitsFile(dir), 'cut o');
-    expect(limits(dir)).toEqual(usual);
+    expect(limitsOf(dir, 12)).toEqual({ processes: 10, mb: usual[1] });
+    for (const text of ['{"processes":"many","mb":0}', 'cut o', 'null']) {
+      writeFileSync(limitsFile(dir), text);
+      expect(limits(dir)).toEqual(usual);
+    }
   });
 
   it("this machine's own pool has no such figures", () => {
@@ -75,12 +84,13 @@ describe('the check pool', () => {
     expect(limits(second)).toEqual(usual);
   });
 
-  it("takes a runner's own figures from the file beside its pool's folder", () => {
+  it("takes a runner's own limits from the file beside its pool's folder, the processes only as a cap under the rule", () => {
     const { dir } = fresh(1000);
-    writeFileSync(limitsFile(dir), '{"processes":14}');
-    expect(limits(dir)).toEqual([14, usual[1]]);
     writeFileSync(limitsFile(dir), '{"processes":14,"mb":40000}');
-    expect(limits(dir)).toEqual([14, 40000]);
+    expect(limitsOf(dir, 20)).toEqual({ processes: 14, mb: 40000 });
+    expect(limitsOf(dir, 12)).toEqual({ processes: 10, mb: 40000 });
+    writeFileSync(limitsFile(dir), '{"mb":40000}');
+    expect(limitsOf(dir, 20)).toEqual({ processes: 18, mb: 40000 });
   });
 
   it('drops the entries of processes that are gone', () => {

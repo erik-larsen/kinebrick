@@ -70,12 +70,18 @@ export interface TestSummary {
 // ---------------------------------------------------------------------------
 // The machines
 
-export function runnerMachine(r: Runner, checkout: string, silence = SILENCE): Machine {
+// How many processes a runner runs at once: what the rule gives there (its threads minus 2), or its entry's
+// lower cap.
+export function processesOf(r: Runner, status: Status): number {
+  return Math.min(status.processes, r.processes ?? status.processes);
+}
+
+export function runnerMachine(r: Runner, processes: number, checkout: string, silence = SILENCE): Machine {
   const transport = transportOf(r);
   return {
     name: r.name,
     chip: r.chip,
-    processes: r.processes,
+    processes,
     speed: r.speed ?? 1,
     run: async (job, onMessage) => {
       const began = Date.now();
@@ -475,7 +481,7 @@ async function main() {
       }
     }),
   );
-  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${r.processes} processes; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
+  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
   if (what === 'status') return;
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();
@@ -488,7 +494,7 @@ async function main() {
   const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
   mkdirSync(out, { recursive: true });
   const here = hereMachine(checkout, list.here?.processes ?? 6, list.here?.testsMb ?? 11000);
-  const machines = asked.filter((a) => !a.why).map((a) => runnerMachine(a.r, checkout));
+  const machines = asked.flatMap((a) => (a.status && !a.why ? [runnerMachine(a.r, processesOf(a.r, a.status), checkout)] : []));
   if (!on || on.includes('here') || !machines.length) machines.push(here);
   // Stopped: each machine's own exit handler stops its share.
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(1));

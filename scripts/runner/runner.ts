@@ -20,7 +20,7 @@
 import { type ChildProcess, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { hostname, tmpdir } from 'node:os';
+import { availableParallelism, hostname, tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -43,7 +43,7 @@ export interface Job {
   limit?: number; // functions: the check's --limit, in minutes
   shard?: string; // tests: a share of them, "1/3"; all without it
   files?: string[]; // tests: only these files
-  processes: number; // how many at once
+  processes: number; // how many at once, but no more than the machine's rule allows (see mostProcesses)
   memoryMb?: number; // how much memory the runner's own pool (check-pool.ts) may give out
   minutes: number; // the whole job is stopped after this long
   poolMb?: number; // tests: take this much room in the machine's pool (check-pool.ts) first
@@ -55,6 +55,7 @@ export interface Status {
   machine: string;
   chip: string; // process.arch: arm64, x64
   node: string;
+  processes: number; // the most it may run at once (see mostProcesses)
   busy: string | null; // why it can't take a job now
   libraries: string; // digest of the names and sizes of the parts library's and the models' files
 }
@@ -199,6 +200,12 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CLONE = join(HERE, 'kinebrick');
 const LOCK = join(HERE, 'job.json');
 
+// The most processes this machine may run at once: Erik's rule for all machines, as check-pool.ts has it,
+// which this file can't import.
+export function mostProcesses(threads = availableParallelism()): number {
+  return Math.max(1, threads - 2);
+}
+
 // The commands a job needs (npm, npx, node) lie beside Node, which a plain SSH command has no path to.
 function environment(): NodeJS.ProcessEnv {
   const beside = [process.argv0, process.execPath].filter((path) => isAbsolute(path)).map(dirname);
@@ -228,7 +235,7 @@ function busy(): string | null {
 }
 
 function status(): Status {
-  return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, busy: busy(), libraries: librariesOf(CLONE) };
+  return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, processes: mostProcesses(), busy: busy(), libraries: librariesOf(CLONE) };
 }
 
 async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void): Promise<{ code: number; problem?: string }> {
@@ -286,6 +293,7 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
+  job.processes = Math.min(job.processes, mostProcesses());
   const already = busy();
   if (already) return end(3, `it is busy: ${already}`);
   rmSync(LOCK, { force: true });

@@ -106,7 +106,6 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
       "key": "~/.ssh/kinebrick_runner",
       "folder": "/Users/runner-account/runner",
       "node": "/usr/local/bin/node",
-      "processes": 10,
       "memoryMb": 32000,
       "speed": 0.4,
       "chip": "x64",
@@ -119,12 +118,12 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 - `here` is the main machine's own share: how many processes, and how much room to book for the tests in its memory pool (`scripts/check-pool.ts`).
 - `folder` holds `runner.ts` and the clone, `kinebrick`.
 - `node` is Node's full path on the runner. A plain SSH command often has no path to it.
-- `processes` is how many the runner runs at once, whatever the job. Measure it, with the same sets at several figures: the number of cores or threads does not give it, as one process of the function check uses about 1.4 cores.
-- `memoryMb` is how much memory the function check's processes may take together there, by what each took the last time. It is a figure you choose, not one worked out from the runner's memory. The runner writes both figures beside its own memory pool. The main machine has no such file, so its limits stay 10 processes and half its memory, also for a stand-in on it.
+- `memoryMb` is how much memory the function check's processes may take together there, by what each took the last time. It is a figure you choose, not one worked out from the runner's memory.
+- `processes` may be left out. Every machine runs at most its number of threads minus 2 at once (`mostProcesses` in `scripts/check-pool.ts`), and `processes` can only lower that. It is worth measuring, with the same sets at several figures: on a 10-core Intel machine with 20 threads, the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB.
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
 - `uses` is what the runner may be used for.
-- `"transport": "local"` makes a second folder on the main machine stand in for a runner. It needs only `name`, `folder`, `processes`, `chip` and `uses`, and it shares the main machine's memory pool.
+- `"transport": "local"` makes a second folder on the main machine stand in for a runner. It needs only `name`, `folder`, `chip` and `uses`. It shares the main machine's memory pool, and so its limits.
 
 ## Limit the key to the runner's script
 

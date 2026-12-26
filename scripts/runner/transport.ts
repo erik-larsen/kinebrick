@@ -17,7 +17,7 @@ export interface Runner {
   key?: string; // the file of the SSH key; ~/ is the home folder
   folder: string; // holds runner.ts and the clone, kinebrick/
   node?: string; // Node on the runner; without it, this machine's (local) or "node" (ssh)
-  processes: number; // how many it runs at once
+  processes?: number; // a cap on how many it runs at once, under the rule for all machines: its threads minus 2
   memoryMb?: number; // ssh: how much memory its function checks may take together
   speed?: number; // how fast one process is, this machine being 1
   chip: string; // process.arch there. Where it isn't this machine's, the last digits differ (see dispatch.ts)
@@ -44,7 +44,7 @@ export function readList(file = LIST): RunnerList {
       : r.transport === 'ssh' && !/^[\w.-]+$/.test(r.host ?? '') ? 'host'
       : r.transport === 'ssh' && !/^[\w.-]+$/.test(r.account ?? '') ? 'account'
       : r.transport === 'ssh' && !r.key ? 'key'
-      : !(r.processes > 0) ? 'processes'
+      : r.processes !== undefined && !(Number.isInteger(r.processes) && r.processes > 0) ? 'processes'
       : r.transport === 'ssh' && !(r.memoryMb! > 0) ? 'memoryMb'
       : r.speed !== undefined && !(r.speed > 0) ? 'speed'
       : !r.chip ? 'chip'
