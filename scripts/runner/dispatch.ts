@@ -505,6 +505,7 @@ async function main() {
     report = testsReport(outcome, here);
     failed = realFailures(outcome, here).length > 0;
   }
+  for (const { r, why } of asked) if (why) report += `\n\n**Not used: ${r.name}**, as ${why}.`;
   writeFileSync(join(out, 'report.md'), `Commit ${commit}, dispatched from ${hostname()}\n\n${report}\n`);
   console.log(`\n${report}\n\nLogs and results: ${out}`);
   process.exitCode = failed ? 1 : 0;
