@@ -258,7 +258,7 @@ export function* shiftOrTurnFirstSteps(k: any, part: number, by: number, target:
   const done = Math.abs(k.kin.jointAngles[link.joint] - a0) > 1e-6;
   const left = by - turnsOf(k, link.joint);
   const went = Math.abs(by) - Math.abs(left);
-  const why = went < STEP_LEAST * Math.abs(by) ? whyShort(k, body, link.joint, Math.sign(left)) : { met: null, shifted: [] };
+  const why = by !== 0 && went < STEP_LEAST * Math.abs(by) ? whyShort(k, body, link.joint, Math.sign(left)) : { met: null, shifted: [] };
   k.setup.onDragEnded(true);
   return { done, went, asked: Math.abs(by), ...why };
 }
