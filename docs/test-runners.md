@@ -118,7 +118,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 - `here` is the main machine's own share: how many processes, and how much room to book for the tests in its memory pool (`scripts/check-pool.ts`).
 - `folder` holds `runner.ts` and the clone, `kinebrick`.
 - `node` is Node's full path on the runner. A plain SSH command often has no path to it.
-- `processes` is how many the runner runs at once, whatever the job. The function check there also keeps to half the runner's memory and to 10 processes.
+- `processes` is how many the runner runs at once, whatever the job. Measure it, with the same sets at several figures: the number of cores or threads does not give it, as one process of the function check uses about 1.4 cores. The check there also keeps to half the runner's memory. A stand-in on the main machine keeps to that machine's own limit of 10.
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
 - `uses` is what the runner may be used for.

@@ -256,6 +256,10 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void):
     if (await step('npm', ['ci', '--no-audit', '--no-fund'])) return { code: 1, problem: 'npm ci failed' };
     writeFileSync(installed, lockFile);
   }
+  // The check keeps to the pool's most processes (check-pool.ts), which this machine's figure sets. Not in a
+  // stand-in on the main machine: its pool is a link to that machine's, which has its own limit.
+  const pool = join(CLONE, '.git', 'check-pool');
+  if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ processes: job.processes }));
   const running = runCommand(CLONE, job, env, emit);
   onStart(running);
   return { code: await running.done };

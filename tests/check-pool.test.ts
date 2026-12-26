@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
-import { alive, booking, commandKey, estimateMb, LEAST_MB, partCounts, Peaks, Pool } from '../scripts/check-pool.ts';
+import { alive, booking, commandKey, estimateMb, LEAST_MB, limitsFile, MAX_PROCESSES, partCounts, Peaks, Pool } from '../scripts/check-pool.ts';
 
 // The machine's check pool (see scripts/check-pool.ts): a check starts a child only while the
 // live entries and this one stay within the budget, or alone; entries of processes that are gone
@@ -16,7 +16,7 @@ describe('the check pool', () => {
     return new Pool(dir, budget);
   };
   afterEach(() => {
-    for (const d of dirs.splice(0)) for (const f of [d, `${d}-peaks.json`]) rmSync(f, { recursive: true, force: true });
+    for (const d of dirs.splice(0)) for (const f of [d, `${d}-peaks.json`, limitsFile(d)]) rmSync(f, { recursive: true, force: true });
   });
   // A process id that has ended.
   const dead = () => spawnSync('true').pid!;
@@ -41,6 +41,15 @@ describe('the check pool', () => {
     expect(pool.tryReserve(10, 'eleventh')).toBeNull();
     pool.release(names[0]!);
     expect(pool.tryReserve(10, 'eleventh')).not.toBeNull();
+  });
+
+  it("takes a machine's own figure for the most processes from the file beside its folder", () => {
+    const { dir } = fresh(1000);
+    expect(new Pool(dir).most).toBe(MAX_PROCESSES);
+    writeFileSync(limitsFile(dir), '{"processes":14}');
+    expect(new Pool(dir).most).toBe(14);
+    writeFileSync(limitsFile(dir), '{"processes":"many"}');
+    expect(new Pool(dir).most).toBe(MAX_PROCESSES);
   });
 
   it('drops the entries of processes that are gone', () => {

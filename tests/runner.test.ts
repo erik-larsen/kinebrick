@@ -171,6 +171,8 @@ describe('the function check over two machines', () => {
     const o = await w.run([runnerMachine(w.runner, w.checkout), here], here);
     expect(o.shares.map((s) => [s.machine.name, s.sets, s.records.size, s.problem])).toEqual([['second', ['1-1'], 1, undefined], ['here', ['2-1', '3-1'], 2, undefined]]);
     expect(git(join(w.runner.folder, 'kinebrick'), 'rev-parse', 'HEAD')).toBe(w.commit);
+    // It shares this machine's pool, and so has no limit of its own.
+    expect(existsSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'))).toBe(false);
     expect(recordOf(w.checkout, '1-1').by).toBe(join(w.runner.folder, 'kinebrick'));
     expect(recordOf(w.checkout, '2-1').by).toBe(w.checkout);
     expect(existsSync(join(w.checkout, 'pages.txt'))).toBe(true);
@@ -288,6 +290,7 @@ describe('the runner itself', () => {
     expect((await askStatus(runner)).busy).toBeNull();
     const o = await w.run([runnerMachine(runner, w.checkout)], hereMachine(w.checkout, 1, 1000));
     expect([o.shares[0].problem, o.shares[0].records.size, o.takenBack]).toEqual([undefined, 3, []]);
+    expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"processes":1}');
   });
 
   it.concurrent('takes its request from the SSH command where the key may start nothing else, and refuses any other', () => {

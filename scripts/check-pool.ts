@@ -54,6 +54,17 @@ export const BUDGET_MB = Math.floor(totalmem() / 2 ** 20 / 2);
 // this 12-thread Mac, 2026-11-19 (decision 232): "let's do a worker limit too - 16 check processes
 // on a 12 thread machine ain't gonna work; how about 10 max".
 export const MAX_PROCESSES = 10;
+// A test runner (docs/test-runners.md) has a figure of its own, from its entry on the list of runners: it
+// writes it beside its own pool's folder, as {"processes": 14}. Without such a file it is MAX_PROCESSES.
+export const limitsFile = (dir: string) => `${resolve(dir)}-limits.json`;
+export function mostProcesses(dir: string): number {
+  try {
+    const { processes } = JSON.parse(readFileSync(limitsFile(dir), 'utf-8'));
+    return Number.isInteger(processes) && processes > 0 ? processes : MAX_PROCESSES;
+  } catch {
+    return MAX_PROCESSES; // none
+  }
+}
 
 // How long to wait between tries for room in the pool, and for its lock (ms).
 const WAIT = 2000;
@@ -110,7 +121,7 @@ export class Pool {
   constructor(
     readonly dir: string,
     readonly budget = BUDGET_MB,
-    readonly most = MAX_PROCESSES,
+    readonly most = mostProcesses(dir),
     readonly patience = PATIENCE,
   ) {
     mkdirSync(dir, { recursive: true });
