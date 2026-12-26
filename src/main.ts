@@ -50,7 +50,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -1272,6 +1272,7 @@ async function start() {
     for (const c of catches) for (const ring of c.ring.riders ?? [c.ring.part]) connected.add(c.part < ring ? `${c.part},${ring}` : `${ring},${c.part}`);
     if (collisions) {
       collisions.ignored = neverStops(mech);
+      collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)));
@@ -1287,6 +1288,7 @@ async function start() {
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = neverStops(mech);
+      collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       const tested = collisions.candidates(mech.bodyOf, connected, placedAt);
       const n = shapes.length;
       const done = (near: [number, number][]) => {

@@ -848,6 +848,18 @@ export class Collisions {
   // 42083 Bugatti Chiron's start key, lying beside the car, rode on a rear wheel and stopped the
   // car rolling by going below the ground). Set by whoever reads the mechanism.
   ignored = new Set<number>();
+  // The parts that turn with a wheel, each with the wheel's axle in the part's own coordinates (see
+  // turnsWithAWheel in mechanism.ts): the ground looks at them over a whole turn (see belowGround).
+  private axles = new Map<number, { at: Vector3; way: Vector3 }>();
+  get turning() {
+    return this.axles;
+  }
+  set turning(axles: Map<number, { at: Vector3; way: Vector3 }>) {
+    this.axles = axles;
+    this.rounds.clear();
+  }
+  // Each such part's points as they go round: how far along the axle and how far from it.
+  private rounds = new Map<number, [number, number][]>();
   // The parts of things that stand in the model's way, each with where it was built (LDraw
   // coordinates): only what the set's list names (its `obstacles`, see obstacles.ts), on Erik's word of
   // 25 December 2026, "name the wall". They are loose parts, so in `ignored` too, and the ground
@@ -1102,11 +1114,22 @@ export class Collisions {
   // its own model's, where a file has models standing at different heights (decision 419), or
   // null for none. Parts that reach to within NEAR of their ground at `start` (tyres, outrigger
   // pads) aren't checked (by the box round each part as it was built).
+  // A part that turns with a wheel (see `turning`) is judged by the lowest it comes over a whole turn, so
+  // that whether the model stops does not hang on how the wheel happens to stand: the 8218 Trike's front
+  // axle p64 reached the ground as the fork came to its end, and went up and down 0.18 LDU as the wheel
+  // rolled; steered to that end, the trike went 5 to 19 LDU where it goes 260. Now its steering ends at
+  // 0.838 radians however the wheel stands (0.838 to 0.848 before), and it rolls on from there.
   belowGround(partMatrices: Matrix4[], groundOf: (part: number) => number | null, start: Matrix4[]): [number, number] | null {
     for (let i = 0; i < this.shapes.length; i++) {
       const box = this.shapes[i].box;
       const ground = groundOf(i);
       if (ground === null || this.ignored.has(i) || box.isEmpty() || box.clone().applyMatrix4(start[i]).max.y > ground - NEAR) continue;
+      const axle = this.turning.get(i);
+      if (axle) {
+        if (this.lowestTurned(i, start[i], axle) > ground - NEAR) continue;
+        if (this.lowestTurned(i, partMatrices[i], axle) > ground) return [i, i];
+        continue;
+      }
       // A box turned with its part reaches further than the part (a big wheel's rim, turned an
       // eighth of a turn, would reach below its tyre): so where it does, the part's own shape
       // is looked at.
@@ -1140,6 +1163,33 @@ export class Collisions {
         if (y > low) low = y;
       }
     }
+    return low;
+  }
+
+  // How low a part comes as it turns once round `axle` (a point and a way, in the part's own coordinates),
+  // placed as `matrix` says: each of its points goes round at its own distance from the axle.
+  private lowestTurned(part: number, matrix: Matrix4, axle: { at: Vector3; way: Vector3 }): number {
+    let rounds = this.rounds.get(part);
+    if (!rounds) {
+      const seen = new Map<string, [number, number]>();
+      const v = new Vector3();
+      for (const m of this.shapes[part].meshes) {
+        const position = m.geometry.getAttribute('position');
+        for (let k = 0; k < position.count; k++) {
+          v.fromBufferAttribute(position, k).applyMatrix4(m.matrix).sub(axle.at);
+          const along = v.dot(axle.way);
+          const off = Math.sqrt(Math.max(0, v.lengthSq() - along * along));
+          const key = along.toFixed(3);
+          if (off > (seen.get(key)?.[1] ?? -1)) seen.set(key, [along, off]);
+        }
+      }
+      this.rounds.set(part, (rounds = [...seen.values()]));
+    }
+    const at = axle.at.clone().applyMatrix4(matrix).y;
+    const lean = axle.way.clone().transformDirection(matrix).y;
+    const across = Math.sqrt(Math.max(0, 1 - lean * lean));
+    let low = -Infinity;
+    for (const [along, off] of rounds) low = Math.max(low, at + along * lean + off * across);
     return low;
   }
 
