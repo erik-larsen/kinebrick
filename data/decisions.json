@@ -28,15 +28,6 @@
   },
   "waiting": [
     {
-      "id": "play-hints-yellow",
-      "kind": "Your choice",
-      "title": "Play Hints: is the mechanism's name in the popup enough?",
-      "what": "Your two Hints orders of 23 December are built, seen in the viewer by the third worker, and in the tree of the next gate. Hints is renamed Tech Hints. The text that names the part, structure and assembly under the pointer shows only with Tech Hints on. With Play Hints on, the pointer over the model lights nothing and shows a popup that names each mechanism the part belongs to, in the words of its row on the Mechanisms card (for example \"Linear actuator: lower boom\" and \"Turntable: crane\"). A card row under the pointer lights its parts only with Tech Hints on. With both on there is one popup with both texts. Neither option costs frames. The picture hints-for-erik.png (in dist/ of the preview folder, and sent in the chat on 24 December) shows the 8258 in the four cases. The question: you asked for \"the mechanism text, the same as from the mechanism card\". The popup shows the row's name. A row also has a longer sentence that says what the function does; the popup does not show it. The gap of parts that no list names is closed on a branch for the gate after the next: the popup names every row whose play moves the part, taken from the mechanism itself. A part can then have several names; the 8880's front wheel hub has five (picture hints-many-names.png in dist/ of the preview folder, sent in the chat on 24 December). Claude leaves that as it is unless you say otherwise.",
-      "asked": "2026-12-22",
-      "reply": "Say \"the name is enough\", or \"add the sentence\" if the popup should also show the row's longer text.",
-      "since": "2026-12-24"
-    },
-    {
       "id": "three-mesh-bvh-update",
       "kind": "Your word",
       "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
@@ -1937,6 +1928,10 @@
     {
       "date": "2026-12-25",
       "what": "The 42082's wall frames: you said \"name the wall\". Your word of 12 December stays the rule (a detached assembly on the ground stays where it was built, with no collision test), and a set's list may name a thing that does stop the model; today that is the 42082's wall frames only. The crane's engine row will roll up to the frames and turn back, and the locomotion test asks only for the free way on that side. The first worker builds it on a branch of its own, for gate 761 if its run is read in time, otherwise the gate after. Built the same day as the field \"obstacles\" in the set's list, read on GitHub with no result changed; the free way to the frames is 269 LDU by the parts' boxes, not the 295 the question gave. What hangs on the crane's hook still passes through the frames. Not seen in the viewer yet."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "Play Hints: you said \"add the sentence - exact same text in card and at cursor\". The popup at the pointer will show, for each mechanism the part belongs to, the same text as that mechanism's row on the Mechanisms card, its name and its sentence, word for word, taken from one source with a test that holds them equal. Ordered from the third worker on a branch of its own; it will put two pictures into dist/ (one row's text on the 8258, and the 8880's front wheel hub with its five rows) so that you can see how large the popup gets."
     }
   ]
 }
