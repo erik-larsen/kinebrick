@@ -17,10 +17,10 @@
 // The job ends with its connection: when its input closes, the runner stops what it started. It never
 // commits and never pushes. Nothing here may need a Mac.
 
-import { type ChildProcess, spawn } from 'node:child_process';
+import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism, hostname, tmpdir } from 'node:os';
+import { availableParallelism, hostname, loadavg, tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
@@ -32,6 +32,8 @@ export const PROTOCOL = 1;
 const ALIVE = 30_000;
 // How long a stopped command has to end by itself (ms).
 const GRACE = 10_000;
+// How often a watched job's processes are looked at (ms).
+const LOOK = 1000;
 // Written by the runner after `npm ci`: the lock file that node_modules was made from.
 const INSTALLED = 'node_modules/.installed-from';
 
@@ -43,10 +45,20 @@ export interface Job {
   limit?: number; // functions: the check's --limit, in minutes
   shard?: string; // tests: a share of them, "1/3"; all without it
   files?: string[]; // tests: only these files
-  processes: number; // how many at once, but no more than the machine's rule allows (see mostProcesses)
+  processes: number; // how many at once
+  measured?: string; // where that figure comes from, if it was measured on this machine
   memoryMb?: number; // how much memory the runner's own pool (check-pool.ts) may give out
+  watch?: boolean; // say what the command took (see Took)
   minutes: number; // the whole job is stopped after this long
   poolMb?: number; // tests: take this much room in the machine's pool (check-pool.ts) first
+}
+
+// What a job's command took, without what came before it. The memory is that of all its processes together,
+// and `most` the function check's processes seen at once.
+export interface Took {
+  seconds: number;
+  peakMb: number;
+  most: number;
 }
 
 export interface Status {
@@ -55,7 +67,8 @@ export interface Status {
   machine: string;
   chip: string; // process.arch: arm64, x64
   node: string;
-  processes: number; // the most it may run at once (see mostProcesses)
+  threads: number;
+  load: number; // its load now, over the last minute
   busy: string | null; // why it can't take a job now
   libraries: string; // digest of the names and sizes of the parts library's and the models' files
 }
@@ -68,7 +81,7 @@ export type Message =
   | { type: 'file'; name: string; data: string }
   // The set's check can't have changed (--skip): its stored record stands.
   | { type: 'skipped'; set: string }
-  | { type: 'end'; code: number; seconds: number; problem?: string };
+  | { type: 'end'; code: number; seconds: number; problem?: string; took?: Took };
 
 export type Emit = (message: Message) => void;
 
@@ -152,9 +165,18 @@ export function commandOf(job: Job, summary: string): string[] {
   return [tsx, 'scripts/check-pool.ts', 'run', '--mb', String(job.poolMb), '--what', `the tests${job.shard ? `, share ${job.shard}` : ''}`, '--', process.execPath, ...tests];
 }
 
+// The memory of a command's processes together (MB), and how many of them check a set. They are one process
+// group (see start). Not on Windows, which has none.
+function lookAt(group: number): { mb: number; checks: number } {
+  if (process.platform === 'win32') return { mb: 0, checks: 0 };
+  const rows = execFileSync('ps', ['-axo', 'pgid=,rss=,command='], { encoding: 'utf-8', maxBuffer: 64 * 1024 * 1024 }).split('\n').map((line) => line.trim().split(/\s+/)).filter(([pgid]) => Number(pgid) === group);
+  return { mb: Math.round(rows.reduce((sum, [, rss]) => sum + Number(rss), 0) / 1024), checks: rows.filter((words) => words.includes('--one')).length };
+}
+
 // Runs a job's command in a checkout that is at its commit already, and gives each result as soon as it
 // is there: a set's record once the check has written it, the tests' summary at the end.
-export function runCommand(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit): Running {
+export function runCommand(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit): Running & { took: () => Took | undefined } {
+  const began = Date.now();
   const folder = mkdtempSync(join(tmpdir(), 'kinebrick-job-'));
   const summary = join(folder, 'tests.json');
   const send = (name: string, file: string) => emit({ type: 'file', name, data: readFileSync(file).toString('base64') });
@@ -184,13 +206,22 @@ export function runCommand(checkout: string, job: Job, env: NodeJS.ProcessEnv, e
     if (skipped) emit({ type: 'skipped', set: skipped[1] });
     if (waiting.size) sendRecords();
   });
+  const took: Took = { seconds: 0, peakMb: 0, most: 0 };
+  const look = () => {
+    const { mb, checks } = lookAt(running.pid);
+    took.peakMb = Math.max(took.peakMb, mb);
+    took.most = Math.max(took.most, checks);
+  };
+  const timer = job.watch ? setInterval(look, LOOK) : undefined;
   const done = running.done.then((code) => {
+    clearInterval(timer);
+    took.seconds = Math.round((Date.now() - began) / 100) / 10;
     sendRecords();
     if (existsSync(summary)) send('tests.json', summary);
     rmSync(folder, { recursive: true, force: true });
     return code;
   });
-  return { ...running, done };
+  return { ...running, done, took: () => (job.watch ? took : undefined) };
 }
 
 // ---------------------------------------------------------------------------
@@ -199,12 +230,6 @@ export function runCommand(checkout: string, job: Job, env: NodeJS.ProcessEnv, e
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLONE = join(HERE, 'kinebrick');
 const LOCK = join(HERE, 'job.json');
-
-// The most processes this machine may run at once: Erik's rule for all machines, as check-pool.ts has it,
-// which this file can't import.
-export function mostProcesses(threads = availableParallelism()): number {
-  return Math.max(1, threads - 2);
-}
 
 // The commands a job needs (npm, npx, node) lie beside Node, which a plain SSH command has no path to.
 function environment(): NodeJS.ProcessEnv {
@@ -235,10 +260,10 @@ function busy(): string | null {
 }
 
 function status(): Status {
-  return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, processes: mostProcesses(), busy: busy(), libraries: librariesOf(CLONE) };
+  return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, threads: availableParallelism(), load: Math.round(loadavg()[0] * 10) / 10, busy: busy(), libraries: librariesOf(CLONE) };
 }
 
-async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void): Promise<{ code: number; problem?: string }> {
+async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void): Promise<{ code: number; problem?: string; took?: Took }> {
   // The function check compares with the readings in the repository, as GitHub's branch check does.
   const env = { ...environment(), ...(job.kind === 'functions' ? { KINEBRICK_READINGS: 'data/readings' } : {}) };
   const log = (text: string) => emit({ type: 'log', text });
@@ -267,17 +292,17 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void):
   // The check keeps to the limits of the machine's pool (check-pool.ts), which this runner's entry sets. Not
   // in a stand-in on the main machine: its pool is a link to that machine's, which has its own limits.
   const pool = join(CLONE, '.git', 'check-pool');
-  if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ processes: job.processes, mb: job.memoryMb }));
+  if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ ...(job.measured ? { processes: job.processes, measured: job.measured } : {}), mb: job.memoryMb }));
   const running = runCommand(CLONE, job, env, emit);
   onStart(running);
-  return { code: await running.done };
+  return { code: await running.done, took: running.took() };
 }
 
 async function takeJob() {
   const emit: Emit = (message) => process.stdout.write(JSON.stringify(message) + '\n');
   const began = Date.now();
-  const end = (code: number, problem?: string) => {
-    const message: Message = { type: 'end', code, seconds: Math.round((Date.now() - began) / 1000), ...(problem ? { problem } : {}) };
+  const end = (code: number, problem?: string, took?: Took) => {
+    const message: Message = { type: 'end', code, seconds: Math.round((Date.now() - began) / 1000), ...(problem ? { problem } : {}), ...(took ? { took } : {}) };
     process.stdout.write(JSON.stringify(message) + '\n', () => process.exit(code));
   };
   const input = createInterface({ input: process.stdin });
@@ -293,7 +318,6 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
-  job.processes = Math.min(job.processes, mostProcesses());
   const already = busy();
   if (already) return end(3, `it is busy: ${already}`);
   rmSync(LOCK, { force: true });
@@ -325,7 +349,7 @@ async function takeJob() {
   clearInterval(pulse);
   rmSync(LOCK, { force: true });
   if (stopped) end(1, `the job was stopped: ${stopped}`);
-  else end(result.code, result.problem);
+  else end(result.code, result.problem, result.took);
 }
 
 // The request: named after the script, or, where the key may start this script only, in the command that

@@ -9,7 +9,11 @@
 //       --limit <n>    stop a process of the check after so many minutes (the check's own --limit)
 //   npx tsx scripts/runner/dispatch.ts tests                       all the tests, an equal share to each machine
 //       --shard 1/3    only this share of them, on one machine
-//   With both:
+//   npx tsx scripts/runner/dispatch.ts knee --on <machine>         finds how many processes a machine should run
+//       The same sets at a rising number of processes, with the time and the memory of each, and the figure
+//       it proposes: the smallest beyond which they get no faster. Nothing else may run there meanwhile.
+//       --at 8,10,14   these numbers of processes (default: six from a quarter of its threads to all)
+//   With functions and tests:
 //       --on a,here    only these machines (default: every runner on the list that may, and this one)
 //       --minutes <n>  give a runner's share up after so long (default: 180)
 //       --out <folder> where the logs, the results and report.md go (default: ~/.cache/kinebrick/runs/<time>)
@@ -23,14 +27,15 @@
 // verdict there that isn't the stored one, or a test file that fails there, is run again here and
 // reported with both results. The records of a runner with this machine's chip are stored as if made here.
 
-import { execFileSync, spawn } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir, hostname } from 'node:os';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { availableParallelism, homedir, hostname, loadavg, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import type { Work } from '../branch-check.ts';
-import { type Job, type Message, PROTOCOL, librariesOf, runCommand, type Status } from './runner.ts';
+import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
+import { type Job, type Message, PROTOCOL, librariesOf, runCommand, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
@@ -46,7 +51,13 @@ export interface Machine {
   chip: string;
   processes: number;
   speed: number;
-  run(job: Job, onMessage: (message: Message) => void): Promise<{ code: number; seconds: number; problem?: string }>;
+  run(job: Job, onMessage: (message: Message) => void): Promise<Ended>;
+}
+interface Ended {
+  code: number;
+  seconds: number;
+  problem?: string;
+  took?: Took;
 }
 
 // What a share brought: the sets' record files, by set, the sets that the check left out, and the tests' summary.
@@ -58,6 +69,7 @@ export interface Share {
   tests: TestSummary | null;
   seconds: number;
   problem?: string;
+  took?: Took;
 }
 
 export interface TestSummary {
@@ -70,10 +82,9 @@ export interface TestSummary {
 // ---------------------------------------------------------------------------
 // The machines
 
-// How many processes a runner runs at once: what the rule gives there (its threads minus 2), or its entry's
-// lower cap.
+// How many processes a runner runs at once: its measured figure, or its start value until it has one.
 export function processesOf(r: Runner, status: Status): number {
-  return Math.min(status.processes, r.processes ?? status.processes);
+  return r.processes ?? startProcesses(status.threads);
 }
 
 export function runnerMachine(r: Runner, processes: number, checkout: string, silence = SILENCE): Machine {
@@ -94,7 +105,7 @@ export function runnerMachine(r: Runner, processes: number, checkout: string, si
       const child = transport.start('job');
       const goneToo = () => child.kill();
       process.once('exit', goneToo);
-      let end: { code: number; seconds: number; problem?: string } | null = null;
+      let end: Ended | null = null;
       let said = '';
       let quiet: ReturnType<typeof setTimeout>;
       let gaveUp = false;
@@ -123,7 +134,7 @@ export function runnerMachine(r: Runner, processes: number, checkout: string, si
       child.stderr!.on('data', (d) => (said = (said + d).slice(-2000)));
       child.stdin!.on('error', () => {}); // it went before it read its job: 'close' says so
       // Its input stays open: the runner stops the job when it closes.
-      child.stdin!.write(JSON.stringify({ ...job, memoryMb: r.memoryMb }) + '\n');
+      child.stdin!.write(JSON.stringify({ measured: r.measured, ...job, memoryMb: r.memoryMb }) + '\n');
       const code = await new Promise<number>((resolve) => {
         child.on('error', () => resolve(127));
         child.on('close', (c) => resolve(c ?? 1));
@@ -270,6 +281,7 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
     if (name === 'tests.json') share.tests = summaryOf(data.toString('utf-8'));
   });
   share.seconds = result.seconds;
+  share.took = result.took;
   if (result.problem) share.problem = result.problem;
   else if (result.code !== 0 && !share.tests?.failures.length) share.problem = `its command ended with code ${result.code}: ${log.slice(-3).join(' / ')}`;
   say(`${machine.name}: done in ${result.seconds} s${share.problem ? `; ${share.problem}` : ''}`);
@@ -331,7 +343,7 @@ export async function runFunctions(o: { checkout: string; commit: string; sets: 
   } else if (storedHere) {
     // The mechanism pages quote each function's result: the check writes them at its end, but not of the
     // records that came from a runner.
-    execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'scripts/mechanisms.ts'], { cwd: checkout, stdio: 'inherit' });
+    writePages(checkout);
   }
   const all = outcome.again ? [...shares, outcome.again] : shares;
   outcome.missing = o.sets.map((s) => s.name).filter((set) => !all.some((s) => s.records.has(set) || s.skipped.includes(set)));
@@ -435,6 +447,109 @@ export function testsReport(o: TestsOutcome, here: Machine): string {
 }
 
 // ---------------------------------------------------------------------------
+// The knee: how many processes a machine should run at once
+
+export interface Measured extends Took {
+  processes: number;
+}
+
+// Two times no further apart than this are the same: the same sets at the same number of processes took times
+// within 1% of each other.
+const SAME_TIME = 1.02;
+
+// The smallest number of processes beyond which the same sets get no faster.
+export function kneeOf(runs: Measured[]): number {
+  const best = Math.min(...runs.map((r) => r.seconds));
+  return Math.min(...runs.filter((r) => r.seconds <= best * SAME_TIME).map((r) => r.processes));
+}
+
+// Six numbers of processes from a quarter of a machine's threads to all of them.
+export function stepsFor(threads: number): number[] {
+  return [...new Set([1 / 4, 1 / 3, 1 / 2, 2 / 3, 5 / 6, 1].map((part) => Math.max(1, Math.round(threads * part))))];
+}
+
+// The sets to measure with: middling ones, so that no single set decides the time, and work enough to keep
+// 20 processes busy for most of it.
+export function setsToMeasure(sets: Work[]): string[] {
+  const chosen: string[] = [];
+  let work = 0;
+  for (const set of sets.filter((s) => s.seconds >= 8 && s.seconds <= 20).sort((a, b) => b.seconds - a.seconds || (a.name < b.name ? -1 : 1))) {
+    if (work > 420) break;
+    chosen.push(set.name);
+    work += set.seconds;
+  }
+  return chosen;
+}
+
+export async function measureKnee(o: { machine: Machine; commit: string; sets: string[]; at: number[]; out: string; minutes: number; say: Say }): Promise<Measured[]> {
+  const at = [...o.at].sort((a, b) => a - b);
+  const runs: Measured[] = [];
+  // First once at the most, uncounted: the files are read from the disk then, and from memory afterwards.
+  for (const [i, processes] of [at[at.length - 1], ...at].entries()) {
+    o.say(`${o.machine.name}: ${o.sets.length} sets with ${processes} processes${i ? '' : ' (not counted)'}`);
+    const name = `${o.machine.name}-${i ? processes : 'first'}`;
+    const share = await runShare({ ...o.machine, name }, { commit: o.commit, kind: 'functions', sets: o.sets, processes, measured: 'being measured', watch: true, minutes: o.minutes }, o.out, () => {});
+    if (share.problem || !share.took || share.records.size < o.sets.length) throw new Error(`the measure stopped at ${processes} processes: ${share.problem ?? `${share.records.size} of ${o.sets.length} records came back`}`);
+    if (i) runs.push({ processes, ...share.took });
+    if (i) o.say(`${o.machine.name}: ${processes} processes: ${share.took.seconds} s, ${share.took.peakMb} MB`);
+  }
+  return runs;
+}
+
+export function kneeReport(runs: Measured[], sets: number, date: string): string {
+  const lines = ['| Processes | Time | Most memory together | Most at once |', '| --- | --- | --- | --- |'];
+  for (const r of runs) lines.push(`| ${r.processes} | ${r.seconds} s | ${r.peakMb} MB | ${r.most} |`);
+  // Fewer than asked at once: the memory limit held them back, and the time says nothing of the processes.
+  const held = runs.filter((r) => r.most > 0 && r.most < r.processes);
+  if (held.length) lines.push('', `**Never as many at once as asked with ${held.map((r) => r.processes).join(', ')} processes:** the memory limit may have held them back.`);
+  const measured = `${date}, ${sets} sets: ${runs.map((r) => `${r.processes}: ${r.seconds} s, ${r.peakMb} MB`).join('; ')}`;
+  const knee = kneeOf(runs);
+  lines.push('', `Proposed: ${knee}, the smallest number beyond which the same sets get no faster (by more than 2%).${knee === Math.max(...runs.map((r) => r.processes)) ? ' It is the largest one tried: try larger ones too (--at).' : ''}`, '', '```json', `"processes": ${knee}, "measured": ${JSON.stringify(measured)}`, '```');
+  return lines.join('\n');
+}
+
+// This machine for the measure. It has one memory pool, shared by all sessions: the whole of it is booked for
+// as long as the measure takes, so that nothing else starts, and the check runs in a pool of its own, with
+// the number of processes to try. Its records are thrown away: the sets' files are put back at the end.
+export function hereToMeasure(checkout: string, sets: string[]): { machine: Machine; close: () => void } {
+  const shared = new Pool(poolDir());
+  const booked = shared.tryReserve(shared.budget, 'measuring how many processes this machine should run');
+  if (!booked || shared.entries().size > 1) {
+    if (booked) shared.release(booked);
+    throw new Error("this machine's memory pool is in use: measure when nothing else runs");
+  }
+  const files = new Map(sets.map((set) => [join(checkout, setFile(set)), readFileSync(join(checkout, setFile(set)))]));
+  const folder = mkdtempSync(join(tmpdir(), 'kinebrick-knee-'));
+  const own = join(folder, 'check-pool');
+  const close = () => {
+    process.off('exit', close);
+    for (const [file, text] of files) writeFileSync(file, text);
+    rmSync(folder, { recursive: true, force: true });
+    shared.release(booked);
+  };
+  process.once('exit', close);
+  const machine: Machine = {
+    ...hereMachine(checkout, 0, 0),
+    run: async (job, onMessage) => {
+      writeFileSync(limitsFile(own), JSON.stringify({ processes: job.processes, mb: shared.budget }));
+      const began = Date.now();
+      const running = runCommand(checkout, job, { ...process.env, KINEBRICK_POOL_DIR: own }, onMessage);
+      const stop = () => running.stop();
+      process.prependOnceListener('exit', stop);
+      const code = await running.done;
+      process.off('exit', stop);
+      return { code, seconds: Math.round((Date.now() - began) / 1000), took: running.took() };
+    },
+  };
+  return { machine, close };
+}
+
+// The mechanism pages quote the records, and each check writes them.
+function writePages(checkout: string) {
+  execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'scripts/mechanisms.ts'], { cwd: checkout, stdio: 'inherit' });
+}
+
+// ---------------------------------------------------------------------------
 
 // Every set with functions, with the seconds its last check took.
 export function setsOf(checkout: string, named: string[]): Work[] {
@@ -452,13 +567,13 @@ export function setsOf(checkout: string, named: string[]): Work[] {
 
 async function main() {
   const [what, ...args] = process.argv.slice(2);
-  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard'];
+  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
   const known = [...valued, '--all', '--skip'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
-  if (strange || !['status', 'functions', 'tests'].includes(what) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [--shard 1/3], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+  if (strange || !['status', 'functions', 'tests', 'knee'].includes(what) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [--shard 1/3] | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
@@ -472,7 +587,7 @@ async function main() {
   const libraries = librariesOf(checkout);
   const asked = await Promise.all(
     wanted.map(async (r) => {
-      if (what !== 'status' && !r.uses.includes(what)) return { r, why: `it may not be used for the ${what}` };
+      if (what !== 'status' && !r.uses.includes(what === 'knee' ? 'functions' : what)) return { r, why: `it may not be used for the ${what}` };
       try {
         const status = await askStatus(r);
         return { r, status, why: unfit(r, status, libraries) };
@@ -481,7 +596,7 @@ async function main() {
       }
     }),
   );
-  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
+  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes${r.processes ? '' : ' (a start value: not measured yet)'}, load ${status.load}; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
   if (what === 'status') return;
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();
@@ -499,6 +614,27 @@ async function main() {
   // Stopped: each machine's own exit handler stops its share.
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(1));
 
+  if (what === 'knee') {
+    const sets = setsToMeasure(setsOf(checkout, []));
+    const status = asked[0]?.status;
+    if (asked[0]?.why) throw new Error(`${asked[0].r.name} can't be measured: ${asked[0].why}`);
+    const load = status?.load ?? Math.round(loadavg()[0] * 10) / 10;
+    if (load > 2) say(`its load is ${load} already: something else runs there, and the figures will show it`);
+    const at = value('--at')?.split(',').map(Number) ?? stepsFor(status?.threads ?? availableParallelism());
+    if (!at.every((n) => Number.isInteger(n) && n > 0)) throw new Error('--at takes whole numbers with commas between, such as 8,10,14');
+    const own = status ? null : hereToMeasure(checkout, sets);
+    let runs: Measured[];
+    try {
+      runs = await measureKnee({ machine: own?.machine ?? runnerMachine(asked[0].r, 0, checkout), commit, sets, at, out, minutes, say });
+    } finally {
+      own?.close();
+      if (own) writePages(checkout);
+    }
+    const text = `${kneeReport(runs, sets.length, new Date().toISOString().slice(0, 10))}\n\nIts load before: ${load}. The figure belongs in ${own ? `${limitsFile(poolDir())}, between { and }` : `${asked[0].r.name}'s entry in ${value('--list') ?? LIST}`}.`;
+    writeFileSync(join(out, 'report.md'), `${text}\n`);
+    console.log(`\n${text}\n\nLogs: ${out}`);
+    return;
+  }
   let report: string;
   let failed: boolean;
   if (what === 'functions') {

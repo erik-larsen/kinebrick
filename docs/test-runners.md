@@ -109,6 +109,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
       "folder": "/Users/runner-account/runner",
       "node": "/usr/local/bin/node",
       "processes": 10,
+      "measured": "2026-12-26, 36 sets: 8: 90 s, 5829 MB; 10: 88 s, 6642 MB; 14: 88 s, 8617 MB; 18: 88 s, 10497 MB",
       "memoryMb": 32000,
       "speed": 0.4,
       "chip": "x64",
@@ -118,15 +119,34 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 }
 ```
 
-- `here` is the main machine's own share: how many processes, and how much room to book for the tests in its memory pool (`scripts/check-pool.ts`).
+- `here` is the main machine's own share of a dispatched run: how many sets it checks at a time (6 without it, as the machine is shared), and how much room to book for the tests in its memory pool (`scripts/check-pool.ts`).
 - `folder` holds `runner.ts` and the clone, `kinebrick`.
 - `node` is Node's full path on the runner. A plain SSH command often has no path to it.
 - `memoryMb` is how much memory the function check's processes may take together there, by what each took the last time. It is a figure you choose, not one worked out from the runner's memory.
-- `processes` may be left out. Every machine of ours runs at most its number of threads minus 2 at once (`mostProcesses` in `scripts/check-pool.ts`), and `processes` can only lower that. Set such a cap only from a measure on that machine, with the same sets at several figures and nothing else running. The 10 of the Intel iMac (10 cores, 20 threads) comes from the measure of 26 December 2026: the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB. Measure again before another runner gets a cap.
+- `processes` is how many the runner runs at once: its measured figure (see [How many processes](#how-many-processes)). Without it, the runner starts with its threads minus 2.
+- `measured` goes with `processes`: when it was measured, and what each number of processes took. An entry with `processes` and without it is refused.
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
 - `uses` is what the runner may be used for.
 - `"transport": "local"` makes a second folder on the main machine stand in for a runner. It needs only `name`, `folder`, `chip` and `uses`. It shares the main machine's memory pool, and so its limits.
+
+## How many processes
+
+Erik's rule of 26 December 2026: "appropriate number of threads: the found knee on local machines; the limit on github machines".
+
+- **A machine of ours** runs its knee: the smallest number of processes beyond which the same sets get no faster. It is found by measure, and stands with its date and figures in the runner's entry. For the main machine it stands in `check-pool-limits.json`, beside its memory pool in the repository's common git folder.
+- **A machine of ours that was not measured yet** starts with its number of threads minus 2, and the pool says so in the log. The main machine is still at this start value, 10.
+- **GitHub's machines** use all their threads.
+
+The memory limit holds beside it on every machine. To find a machine's knee:
+
+```bash
+npx tsx scripts/runner/dispatch.ts knee --on imac
+```
+
+It checks the same middling sets at a rising number of processes, prints the time and the memory of each, and proposes the figure as a line to paste. It stores no record. Times within 2% count as the same. `--at 8,10,14` tries other numbers. Nothing else may run on that machine meanwhile. With `--on here` it measures the main machine: it refuses if anything is in the memory pool, books the whole pool until it is done, so that no other session's job starts, and then puts the records back.
+
+The Intel iMac (10 cores, 20 threads) was measured on 26 December 2026 with nothing else running: the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB. So its figure is 10. The numbers of cores and threads do not give it.
 
 ## Limit the key to the runner's script
 

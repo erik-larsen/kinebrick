@@ -156,11 +156,6 @@ jobs:
           SETS: ${{ matrix.sets }}
           CHANGED: ${{ needs.files.outputs.changed }}
           KINEBRICK_READINGS: data/readings
-          # How many processes the machine's pool (scripts/check-pool.ts) lets run at once. The rule for our
-          # own machines is their threads minus 2, so that some are left for the people and sessions that
-          # share them. This machine has 4 threads, does this one job and is thrown away: it uses them all.
-          # With 2 processes the slowest share would run into its time limit.
-          POOL_PROCESSES: 4
           SKIP: ${{ !(github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check all]')) && '--skip' || '' }}
         # Each share keeps its own sets' records, the readings made anew and its log, whether or not a
         # set failed.

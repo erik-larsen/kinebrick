@@ -3,7 +3,8 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpat
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { askStatus, functionsReport, hereMachine, type Machine, processesOf, realFailures, runFunctions, runnerMachine, runTests, setsOf, splitSets, summaryOf, testsReport, unfit } from '../scripts/runner/dispatch.ts';
+import { askStatus, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, splitSets, stepsFor, summaryOf, testsReport, unfit } from '../scripts/runner/dispatch.ts';
+import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { readList, type Runner } from '../scripts/runner/transport.ts';
 
@@ -277,8 +278,8 @@ describe('the runner itself', () => {
     const status = await askStatus(w.runner);
     expect(status).toMatchObject({ protocol: PROTOCOL, chip: process.arch, node: process.version, busy: null });
     expect(unfit(w.runner, status, status.libraries)).toBeNull();
-    // Its threads minus 2, or its entry's lower cap, never more.
-    expect([undefined, 14, 30].map((processes) => processesOf({ ...w.runner, processes }, { ...status, processes: 18 }))).toEqual([18, 14, 18]);
+    // Its measured figure, or its threads minus 2 until it has one.
+    expect([undefined, 10, 19].map((processes) => processesOf({ ...w.runner, processes }, { ...status, threads: 20 }))).toEqual([18, 10, 19]);
     expect(unfit({ ...w.runner, chip: 'another' }, status, status.libraries)).toMatch(/its chip is/);
     expect(unfit(w.runner, { ...status, node: 'v1.0.0' }, status.libraries)).toMatch(/its Node is/);
     expect(unfit(w.runner, status, 'others')).toMatch(/other files/);
@@ -292,7 +293,9 @@ describe('the runner itself', () => {
     expect((await askStatus(runner)).busy).toBeNull();
     const o = await w.run([runnerMachine(runner, 1, w.checkout)], hereMachine(w.checkout, 1, 1000));
     expect([o.shares[0].problem, o.shares[0].records.size, o.takenBack]).toEqual([undefined, 3, []]);
-    expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"processes":1,"mb":5000}');
+    expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"mb":5000}');
+    await w.run([runnerMachine({ ...runner, measured: 'when' }, 1, w.checkout)], hereMachine(w.checkout, 1, 1000));
+    expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"processes":1,"measured":"when","mb":5000}');
   });
 
   it.concurrent('takes its request from the SSH command where the key may start nothing else, and refuses any other', () => {
@@ -319,10 +322,62 @@ describe('the list of runners', () => {
     };
     expect(read({})().runners).toHaveLength(1);
     expect(read({ processes: 0 })).toThrow(/"processes"/);
+    expect(read({ processes: 10 })).toThrow(/"measured"/);
     expect(read({ chip: undefined })).toThrow(/"chip"/);
     expect(read({ transport: 'ssh' })).toThrow(/"host"/);
     expect(read({ transport: 'ssh', host: 'h', account: 'a', key: 'k' })).toThrow(/"memoryMb"/);
     expect(read({ folder: '/x; rm -r y' })).toThrow(/"folder"/);
+  });
+});
+
+describe('the knee: how many processes a machine should run', () => {
+  const runs = (times: [number, number][]) => times.map(([processes, seconds]) => ({ processes, seconds, peakMb: 1000 * processes, most: processes }));
+
+  it('is the smallest number beyond which the same sets get no faster', () => {
+    // The iMac's, 26 December 2026.
+    expect(kneeOf(runs([[8, 90], [10, 88], [14, 88], [18, 88]]))).toBe(10);
+    expect(kneeOf(runs([[4, 100], [6, 70], [8, 60], [10, 60.5], [12, 64]]))).toBe(8);
+    expect(kneeOf(runs([[2, 50], [4, 30]]))).toBe(4);
+  });
+
+  it('is proposed with the figures it comes from, and with a word where more should be tried or memory held it back', () => {
+    const text = kneeReport(runs([[8, 90], [10, 88], [14, 88]]), 36, '2026-12-26');
+    expect(text).toContain('"processes": 10, "measured": "2026-12-26, 36 sets: 8: 90 s, 8000 MB; 10: 88 s, 10000 MB; 14: 88 s, 14000 MB"');
+    expect(text).not.toMatch(/largest one tried|Never as many/);
+    expect(kneeReport(runs([[2, 50], [4, 30]]), 36, 'd')).toMatch(/largest one tried/);
+    expect(kneeReport([{ processes: 14, seconds: 9, peakMb: 1, most: 9 }], 36, 'd')).toMatch(/Never as many at once as asked with 14/);
+  });
+
+  it('is looked for from a quarter of the threads to all, with middling sets', () => {
+    expect([stepsFor(20), stepsFor(12), stepsFor(2)]).toEqual([[5, 7, 10, 13, 17, 20], [3, 4, 6, 8, 10, 12], [1, 2]]);
+    expect(setsToMeasure([{ name: 'a', seconds: 1 }, { name: 'b', seconds: 9 }, { name: 'c', seconds: 20 }, { name: 'd', seconds: 300 }])).toEqual(['c', 'b']);
+  });
+
+  it.concurrent('is measured on a runner, each number once after a first run that does not count', async () => {
+    const w = world();
+    const log: string[] = [];
+    const found = await measureKnee({ machine: runnerMachine(w.runner, 0, w.checkout), commit: w.commit, sets: ['1-1', '2-1'], at: [4, 2], out: join(w.runner.folder, '..', 'out'), minutes: 5, say: (line) => log.push(line) });
+    expect(found.map((r) => r.processes)).toEqual([2, 4]);
+    expect(found.every((r) => r.seconds > 0)).toBe(true);
+    expect(log[0]).toMatch(/4 processes \(not counted\)/);
+    expect(git(w.checkout, 'status', '--porcelain')).toBe('');
+  });
+
+  it('is measured on this machine only when nothing else runs, holds others off, and puts the records back', async () => {
+    const w = world();
+    const shared = new Pool(pool);
+    const other = shared.tryReserve(10, 'another session')!;
+    expect(() => hereToMeasure(w.checkout, ['1-1'])).toThrow(/in use/);
+    expect([...shared.entries().keys()]).toEqual([other]);
+    shared.release(other);
+    const { machine, close } = hereToMeasure(w.checkout, ['1-1']);
+    expect(shared.tryReserve(10, 'another session')).toBeNull();
+    const found = await measureKnee({ machine, commit: w.commit, sets: ['1-1'], at: [1], out: join(w.runner.folder, '..', 'out'), minutes: 5, say: () => {} });
+    expect(found).toHaveLength(1);
+    expect(git(w.checkout, 'status', '--porcelain', '--', 'data')).toMatch(/1-1/);
+    close();
+    expect(git(w.checkout, 'status', '--porcelain')).toBe('');
+    expect(shared.entries().size).toBe(0);
   });
 });
 
