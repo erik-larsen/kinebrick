@@ -577,6 +577,16 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p394) | auger-arm-half-beams-one-hole-p394 | moves `43093.dat` (in `8274 - m-1u.ldr`) to 48.150977 10 -1.197545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p395) | auger-arm-half-beams-one-hole-p395 | moves `32449.dat` (in `8274 - m-1u.ldr`) to 44.916977 5 -31.022545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p396) | auger-arm-half-beams-one-hole-p396 | moves `32449.dat` (in `8274 - m-1u.ldr`) to 44.916977 -5 -31.022545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p397) | auger-arm-half-beams-one-hole-p397 | moves `43093.dat` (in `8274 - m-1u.ldr`) to 41.682977 -10 -60.848545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-coupler-p393) | auger-arm-coupler-p393 | moves `32316.dat` (in `8274 - m-1u.ldr`) to 79.064816 20 -26.561366, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p307) | auger-crank-turned-p307 | moves `8274 - m-1mhb.ldr` (in `8274 - m-1mh.ldr`) to 0 -20 10, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p316) | auger-crank-turned-p316 | moves `32140.dat` (in `8274 - m-1mh.ldr`) to 0 -20 -20, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p317) | auger-crank-turned-p317 | moves `3673.dat` (in `8274 - m-1mh.ldr`) to -51.970265 -49.985186 -30, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p318) | auger-crank-turned-p318 | moves `43093.dat` (in `8274 - m-1mh.ldr`) to -61.964568 -32.662325 -30, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p321) | auger-crank-turned-p321 | moves `3713.dat` (in `8274 - m-1mh.ldr`) to -61.964568 -32.662325 -40, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8281-1](#8281-1-rear-pulleys-onto-their-half-pins) | rear-pulleys-onto-their-half-pins | moves `4185.dat` (in `8281 - Sub24.ldr`) to 14 0 0 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -2475,6 +2485,146 @@ Added to the main model:
 1 71 0 -100 360 -1 0 0 0 0 -1 0 -1 0 32270.dat
 1 71 0 -140 360 -1 0 0 0 0 -1 0 -1 0 3647.dat
 ```
+
+### 8274-1: auger-arm-half-beams-one-hole-p394
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Booklet 1, second file, step 21, page 42 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4518937.pdf#page=42), sub-steps 3 and 4: on the unloading auger's arm, the black pin at the bend goes through the third hole of the two half beams, and the blue pin in their fourth hole sits one hole past the bend, with one empty hole between it and the ball. In the file the black pin is in their second hole and the blue pin two holes past the bend, so the half beams (p395, p396) and their two axle pins (p394, p397) lie one hole, 20 LDU, too far along. The arm then runs through the frame's p701, p703 and p704 from the auger's drawn place until it has swung 35 degrees. Moved one hole back along the half beams, as here, the linkage meets nothing in the frame while the worm's shaft (p302) swings the auger from its drawn place, straight out, to 85 degrees, besides faces that touch and its own pins; at 87 degrees the auger lies against the body, folded, as page 30 of the third file shows it (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4520317.pdf#page=30). The linkage was looked at about every 1.5 degrees of the auger over that travel. In the function check the red knob p329 on the worm's shaft turns 1.5 rad one way and 0.6 rad the other with these entries, and 0.09 rad without them, where p397 meets p701.
+
+In `8274 - m-1u.ldr` (p394 43093), the line
+
+```
+1 19 45.995 10 -21.081 0 -0.107799 0.994173 -1 0 0 0 -0.994173 -0.107799 43093.dat
+```
+
+is read with its part at 48.150977 10 -1.197545.
+
+### 8274-1: auger-arm-half-beams-one-hole-p395
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Moved one hole back with p394: see that entry.
+
+In `8274 - m-1u.ldr` (p395 32449), the line
+
+```
+1 72 42.761 5 -50.906 -0.994173 0 -0.107799 0 1 0 0.107799 0 -0.994173 32449.dat
+```
+
+is read with its part at 44.916977 5 -31.022545.
+
+### 8274-1: auger-arm-half-beams-one-hole-p396
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Moved one hole back with p394: see that entry.
+
+In `8274 - m-1u.ldr` (p396 32449), the line
+
+```
+1 72 42.761 -5 -50.906 -0.994173 0 -0.107799 0 1 0 0.107799 0 -0.994173 32449.dat
+```
+
+is read with its part at 44.916977 -5 -31.022545.
+
+### 8274-1: auger-arm-half-beams-one-hole-p397
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Moved one hole back with p394: see that entry.
+
+In `8274 - m-1u.ldr` (p397 43093), the line
+
+```
+1 1 39.527 -10 -80.732 0 0.107799 0.994173 1 0 0 0 0.994173 -0.107799 43093.dat
+```
+
+is read with its part at 41.682977 -10 -60.848545.
+
+### 8274-1: auger-arm-coupler-p393
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The coupler between the crank and the arm, turned to reach both: its ends stand on the crank's pin p317 and on the arm's pin p394, 80 LDU apart as in the file. See p394's entry.
+
+In `8274 - m-1u.ldr` (p393 32316), the line
+
+```
+1 27 82.022 20 -38.461 -0.434491 0 0.900676 0 1 0 -0.900676 0 -0.434491 32316.dat
+```
+
+is read with its part at 79.064816 20 -26.561366, turned to -0.634578 0 0.772859 0 1 0 -0.772859 0 -0.634578.
+
+### 8274-1: auger-crank-turned-p307
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p307 3705), the line
+
+```
+1 71 0 -20 10 -0.366 -0.931 0 0.931 -0.366 0 0 0 1 8274 - m-1mhb.ldr
+```
+
+is read with its part at 0 -20 10, turned to -0.499965 -0.86646 0 0.86646 -0.499965 0 0 0 1.
+
+### 8274-1: auger-crank-turned-p316
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p316 32140), the line
+
+```
+1 72 0 -20 -20 -0.365841 0 -0.930677 0.930677 0 -0.365841 0 -1 0 32140.dat
+```
+
+is read with its part at 0 -20 -20, turned to -0.49976 0 -0.866164 0.866164 0 -0.49976 0 -1 0.
+
+### 8274-1: auger-crank-turned-p317
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p317 3673), the line
+
+```
+1 71 -55.841 -41.95 -30 0 -0.365841 -0.930677 0 0.930677 -0.365841 1 0 0 3673.dat
+```
+
+is read with its part at -51.970265 -49.985186 -30, turned to 0 -0.49976 -0.866164 0 0.866164 -0.49976 1 0 0.
+
+### 8274-1: auger-crank-turned-p318
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p318 43093), the line
+
+```
+1 1 -63.157 -23.337 -30 0 0.930677 0.365841 0 0.365841 -0.930677 -1 0 0 43093.dat
+```
+
+is read with its part at -61.964568 -32.662325 -30, turned to 0 0.866164 0.49976 0 0.49976 -0.866164 -1 0 0.
+
+### 8274-1: auger-crank-turned-p321
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p321 3713), the line
+
+```
+1 71 -63.157 -23.337 -40 0.365841 0.930677 0 -0.930677 0.365841 0 0 0 1 3713.dat
+```
+
+is read with its part at -61.964568 -32.662325 -40, turned to 0.49976 0.866164 0 -0.866164 0.49976 0 0 0 1.
 
 ### 8281-1: rear-pulleys-onto-their-half-pins
 
