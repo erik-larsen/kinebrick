@@ -1,12 +1,14 @@
 # MuJoCo spike: every friction pin a real hinge
 
+**Since then:** decision 755 of 2026-12-20 in [the plan](plan.md) puts forces into Kinebrick's own solver first, and MuJoCo is to be measured in the browser before anything is built on it. The recommendation below is older.
+
 A measurement, made on 2026-11-13, not a product. Nothing under `src/` changed. The question: can MuJoCo move a Kinebrick mechanism with every friction pin a hinge with dry friction, so that forces decide which pin turns, quickly and stably enough to be worth planning for?
 
 ## The answer
 
 **Yes, it runs, but it does not remove the complexity; it moves it.** All three sets ran 10 simulated seconds without blowing up, stood on their wheels, kept a plain gear train's ratios to within 1%, and a push on the 8880's seat back tilted it while the car's other 67 friction pins held. But under gravity much of each model falls: lids swing through the body, a crane's boom drops onto its end stops and its extension runs out. Nothing holds them because Kinebrick does not infer what holds them in a real model: parts resting on parts, end stops, springs, and worms and screws that cannot be driven backwards. The largest set runs at 0.3 times real time natively, so about 0.1 in a browser (an estimate). And where a mechanism has a free choice (an open differential), dynamics answers by load, not by the rates the function lists store.
 
-Recommendation: keep MuJoCo where the plan has it, as phase 5's backend for springs and forces, behind the kinematic solver, not in place of it. Before it can hold a pose, inference must supply four new things (see [What inference would still have to supply](#what-inference-would-still-have-to-supply)). The friction-pins-on-demand rule of decision 12 stays.
+Recommendation: keep MuJoCo where the plan has it, as phase 5's backend for springs and forces, behind the kinematic solver, not in place of it. Before it can hold a pose, inference must supply four new things (see [The judgement](#the-judgement)). The friction-pins-on-demand rule of decision 12 stays.
 
 ## What was built
 
