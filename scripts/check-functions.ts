@@ -99,7 +99,7 @@ import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, Par
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
-import { Catch, catchShifts, findCatches, findSliders, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { Catch, catchShifts, findCatches, findSliders, inLastPlace, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -2669,7 +2669,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // the loop only through gears, a worm, a chain or a motor turns on in the real set past
         // where the loop stops (a winch knob slips, a crank goes over its dead point, a motor
         // stalls), so its stop stays a dead point (decision 115).
-        const endOfTravel = DEAD_POINT_TRAVEL && measured.halt === 'dead point' && moves.some((_, k) => went[k][0] >= half) && mech.roles[control] !== 'motor' && onALoop(mech, link.joint);
+        // A lever that slides a driving ring by its catch has done all it does once the ring is in its
+        // last place that way: 5 LDU for a 6539, a twelfth of a radian of the catch, far under half the
+        // reach. So a dead point past that is the end of its travel too (the 42024's yellow handle, whose
+        // link stops it at 0.3 radian with the catch's fork 16 LDU along, and the 9395's red lever).
+        const ringHome = moves.some((m) => shifted.has(m.part) && inLastPlace(catches, m.part, shifted.get(m.part)!));
+        const endOfTravel = DEAD_POINT_TRAVEL && measured.halt === 'dead point' && (ringHome || moves.some((_, k) => went[k][0] >= half)) && mech.roles[control] !== 'motor' && onALoop(mech, link.joint);
         const halt: Halt | null = endOfTravel ? 'end of travel' : measured.halt;
         const farEnough = Math.abs(turned) >= half || endOfTravel || (measured.halt === 'limit' && Math.abs(turned) > 1e-3);
         const share = farEnough && !wrong.length && (!moves.length || still.length < moves.length);
