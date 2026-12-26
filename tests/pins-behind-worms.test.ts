@@ -1,8 +1,9 @@
 import { existsSync } from 'node:fs';
-import { Matrix4 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { onlyAgainstWorm, pinsToFree } from '../src/inference/friction.ts';
+import { pinsBehindWorm } from '../src/pinSearch.ts';
 
 // Which friction pins must turn for a control is asked with the worms still that it could only turn
 // from their gears' side, which locks (see wormsLocked in src/inference/friction.ts).
@@ -34,5 +35,15 @@ describe('the pins named for a control behind a worm', () => {
   it.skipIf(!existsSync(loader) || !existsSync('ldraw/parts'))("are the 8283's boom extension's own, not its lift's", async () => {
     const { parts, allFree } = await loadModel(loader, true);
     expect(pinsToFree(allFree(parts), 175)).toEqual([173, 224]);
+  }, 120_000);
+
+  // What the page's helper answers for a part that goes only by turning a worm (see pinsBehindWorm).
+  it.skipIf(!existsSync(truck) || !existsSync('ldraw/parts'))("are the page's answer too, and none for a part that only its worm locks", async () => {
+    const { mech, kin, parts, read, allFree } = await loadModel(truck, true);
+    const free = allFree(parts);
+    const asked = (part: number) => pinsBehindWorm((freed) => read(parts, freed).mech, free, part, new Vector3().setFromMatrixPosition(parts[part].matrix), new Set());
+    expect(asked(794)).toEqual([921, 925]);
+    expect(onlyAgainstWorm(mech, kin, 773)).toBe(true); // the turntable, turned by its worm
+    expect(asked(773)).toEqual([]);
   }, 120_000);
 });

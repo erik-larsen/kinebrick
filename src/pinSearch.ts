@@ -2,7 +2,7 @@
 // pinWorker.ts), in a function of its own so that a test can ask it as the viewer does.
 
 import { motorOutput, pinsToFree, type Mechanism } from './mechanism.ts';
-import { freeWithEveryPin, heldPins, pinsByTrial } from './inference/friction.ts';
+import { freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial } from './inference/friction.ts';
 import { Kinematics } from './kinematics.ts';
 import { Vector3 } from 'three';
 
@@ -101,6 +101,19 @@ export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: M
   if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact, air, held)) return pins;
   if (!search) return [];
   return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact, air, held));
+}
+
+// The pins to free, besides `freed`, for a part that goes only by turning a worm from its gear's side, which
+// locks (see onlyAgainstWorm): those pinsToFree names, if with them it goes with the worm still. Never by the
+// trial search: none if it names none, and the part is then locked by its worm, as before. The function check
+// frees them so too: the 8289's side gear p794 raises the ladder once the pins of its folding links can turn.
+export function pinsBehindWorm(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, lifted = false, air?: (mech: Mechanism) => number[], held: number[] = []): number[] {
+  const pins = pinsToFree(allFree, part, held).filter((p) => !freed.has(p));
+  if (!pins.length) return [];
+  const mech = build(new Set([...freed, ...pins]));
+  const kin = new Kinematics(mech, { lifted });
+  kin.frozen = new Set(held.map((p) => mech.bodyOf[p]));
+  return canMove(mech, part, at, lifted, false, air, held) && !onlyAgainstWorm(mech, kin, part) ? pins : [];
 }
 
 // The friction pins a press with Shift frees (decision 173 of 2026-11-17): those that hold `part`

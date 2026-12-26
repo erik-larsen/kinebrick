@@ -291,6 +291,7 @@ export interface InteractionSetup {
   shiftStick: (part: number, position: number) => void; // clicks a gear lever into one of its gate positions
   shift: (part: number, position: number) => void; // slides a part to one of its positions
   pinsToFree: (part: number, search?: boolean, at?: Vector3, exact?: boolean) => Promise<number[]>; // the friction pins not yet free that hold a part still, if freeing them lets it move (none if they wouldn't, or can't be found); with `search` false, not by the trial search; with `exact`, only if they give it an exact motion
+  againstWorm?: (part: number) => boolean; // whether a part goes only by turning a worm from its gear's side, which locks (see onlyAgainstWorm)
   pinsToShift: (part: number) => Promise<{ pins: number[]; why: 'more' | 'joints' | null }>; // the friction pins a press with Shift frees (see pinsForShift), and if none, why
   freePins: (pins: number[], forMotor?: boolean) => void; // frees those pins, working the mechanism out afresh as a shift does; `forMotor`: for a motor that starts, not by a hand's press
   freeClutches?: (parts: number[]) => void; // frees those clutches to slip, as friction pins are freed (see src/slip.ts)
@@ -1630,8 +1631,9 @@ export function setUpInteraction(s: InteractionSetup) {
       // them as a hand would, so they're freed (see freeIfHeld), once, as the motor starts, and
       // the motor starts then (decision 155 of 2026-11-17). Never the motor's own output joint: it
       // turns stiffly in the motor's gearbox, not on a pin (see pinsToFree). Nor any pin for a
-      // part that only fails to follow the output: nothing forces it.
-      if (!motor || wormLocked || pinsAsked) return why;
+      // part that only fails to follow the output: nothing forces it. Behind a worm, only where it
+      // could turn nothing but the worm from its gear's side (see pinsBehindWorm).
+      if (!motor || (wormLocked && !s.againstWorm?.(part)) || pinsAsked) return why;
       const ask = motorAsks;
       s.pinsToFree(part).then((pins) => {
         if (ask !== motorAsks) return;
@@ -2637,7 +2639,13 @@ export function setUpInteraction(s: InteractionSetup) {
       updateArc(d);
     };
     if (!canMove && wormLocked) {
-      showMessage(`This part can't move: ${lockedWhy(body)}`, x, y);
+      const why = `This part can't move: ${lockedWhy(body)}`;
+      // Friction pins may hold what would go with the worm still: the 8289's side gear p794, and its ladder's folding links.
+      if (s.againstWorm?.(hit.part)) {
+        showMessage('Finding the pins that hold it…', x, y);
+        waitingForPins = d;
+        freeIfHeld(hit.part, x, y, why, undefined, true, grabStart, undefined, false, pointerId);
+      } else showMessage(why, x, y);
     } else if (!canMove && airHeld.length) {
       showMessage(`This part can't move: ${airHeldWhy(airHeld)}`, x, y);
     } else if (!canMove) {

@@ -59,6 +59,7 @@ import { ropesOf } from './inference/ropes.ts';
 import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
+import { onlyAgainstWorm } from './inference/friction.ts';
 import { pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
@@ -867,18 +868,34 @@ async function start() {
   // on the part it presses (decision 666; the guard of decision 663, which asked the helper again
   // for an empty answer, is taken out). With parts frozen (a row's held ones, or by hand), the helper is
   // asked, and told which: the kept answers were found with nothing held (see pinsForDrag).
+  // A part that goes only by turning a worm from its gear's side gets the pins that let it go with the worm still
+  // (see pinsBehindWorm): no kept answer, which was found by whether the part moves at all.
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
+    if (search && !exact && againstWorm(part)) return askPins(part, search, at, exact, true);
     const kept = search && !exact && !kin.frozenBodies().length && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
     return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
-  const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
+  // Whether a part goes only by turning a worm from its gear's side, which locks, whatever a drag holds now.
+  const againstWorm = (part: number) => {
+    const holds = kin.drag;
+    kin.letGoAfterDrag();
+    try {
+      return onlyAgainstWorm(mech, kin, part);
+    } finally {
+      kin.drag = holds;
+    }
+  };
+  const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean, worm = false) =>
     new Promise<number[]>((resolve) => {
       startPinWorker();
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, worm, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
+  // Whether Play works a row's control as the model is read: it hangs on a joint, and needs not turn a worm
+  // from its gear's side. Else the pins that hold it are asked for first.
+  const goesAsRead = (part: number) => !!kin.parentLink(bodyAt(motorRunPart(mech, part))) && !againstWorm(part);
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
   // 42078's door, which its lock bar held, is free of it only now. Then they are found here,
@@ -1899,6 +1916,7 @@ async function start() {
     shiftStick,
     shift,
     pinsToFree,
+    againstWorm,
     pinsToShift,
     freePins: (pins: number[], forMotor = false) => freePins(pins, forMotor ? rowPlaying() : -1),
     freeClutches,
@@ -2438,6 +2456,11 @@ async function start() {
           const { pins } = await pinsToShift(f.control);
           if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins, row.n);
+        } else if (againstWorm(f.control)) {
+          // One that goes only against its worm: as the check does (the 8289's ladder, raised before it slews).
+          const pins = await pinsToFree(f.control);
+          if (cardSet.undone !== undone) return false;
+          if (pins.length) freePins(pins, row.n);
         }
         const worked = firstSteps.shiftOrTurnFirstSteps(viewerApi, f.control, f.by ?? 0, f.place ?? null, FIRST_STEP_SLICE);
         let gone: firstSteps.StepWent | null = null;
@@ -2560,7 +2583,7 @@ async function start() {
         next(text, text.endsWith('…'));
       };
       next(note(), true, tip());
-      if (kin.parentLink(bodyAt(motorRunPart(mech, c.part)))) return why(work(c));
+      if (goesAsRead(c.part)) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
       const ask = interaction.askMotor();
@@ -2660,7 +2683,7 @@ async function start() {
         // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
-        if (kin.parentLink(bodyAt(motorRunPart(mech, row.control)))) return go();
+        if (goesAsRead(row.control)) return go();
         return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
