@@ -39,6 +39,7 @@ export interface PlacedPath {
   byHand?: boolean; // its links placed one by one, not along a path (see chainPaths): its circles are only roughly where its wheels are
   pitch?: number; // placed by hand: how far apart its links' pins are, in LDU (see BY_HAND_LINKS)
   halfWidth?: number; // a track placed by hand: how far each side of its middle its links reach along their pins, in LDU (see BY_HAND_LINKS)
+  middle?: Vector3; // where the path runs through the middle of each link, in the link's coordinates, where that isn't its origin (a rubber tread's segment, see TREAD_SEGMENTS)
   ends?: [Vector3, Vector3]; // a chain placed by hand that doesn't close up: its last link's pin and its first link's end, either side of the gap
   radius?: number; // a rope LDCad draws with round segments: their radius, in LDU (see pathOf)
   rope?: boolean; // its submodel's keywords call it a rope (see pathOf)
@@ -290,6 +291,77 @@ function chainPaths(parts: PlacedPart[]) {
     const last = pin(chain[chain.length - 1]);
     if (last.distanceTo(points[0]) > LINK_FIT) path.ends = [last, points[0]];
     for (const i of chain) parts[i].path = path;
+  }
+}
+
+// The rubber treads (71372, LDraw's "Technic Tread"), which LDraw draws of three segments: 71372k01
+// straight, 71372k02 from straight to curved, 71372k03 curved (680, 681 and 682, as the 8257 places
+// them, are their earlier names). A tread drawn as one part (71372-f1 to f4) is read as its segments
+// (role "pieces"). Told by name: no tyre is made of these. A segment is one pitch of the tread, 20 LDU
+// long, as one tooth of its sprocket wheel (32007, 10 teeth) moves it, so the tread moves
+// 10 * 20 / (2 pi) LDU for a radian of the sprocket. Its origin is the middle of the sprocket it bends
+// round, or would (a straight one's is below its middle), and its two ends are on the circle or the
+// line at that radius. A curved segment turns the tread 36 degrees, the one before it half of that.
+const TREAD_PITCH = 20;
+const TREAD_RADIUS = (10 * TREAD_PITCH) / (2 * Math.PI);
+const TREAD_HALF_WIDTH = 25;
+const BEND = Math.PI / 10; // half a curved segment's turn
+const straightEnd = (side: number) => new Vector3((side * TREAD_PITCH) / 2, TREAD_RADIUS, 0);
+const curvedEnd = (side: number) => new Vector3(side * TREAD_RADIUS * Math.sin(BEND), TREAD_RADIUS * Math.cos(BEND), 0);
+const TREAD_SEGMENTS: Record<string, { ends: [Vector3, Vector3]; curved: boolean }> = {
+  '71372k01.dat': { ends: [straightEnd(-1), straightEnd(1)], curved: false },
+  '71372k02.dat': { ends: [curvedEnd(-1), straightEnd(1)], curved: false },
+  '71372k03.dat': { ends: [curvedEnd(-1), curvedEnd(1)], curved: true },
+};
+const TREAD_NAMES: Record<string, string> = { '680.dat': '71372k01.dat', '681.dat': '71372k02.dat', '682.dat': '71372k03.dat' };
+export function treadSegment(name: string): { ends: [Vector3, Vector3]; curved: boolean } | null {
+  const plain = name.replace(/^.* - /, '');
+  return TREAD_SEGMENTS[TREAD_NAMES[plain] ?? plain] ?? null;
+}
+
+// Each rubber tread becomes a looped path, its segments the path's links: from one segment to the one
+// whose end is at its other end, round to the first. It goes round a circle where its curved segments
+// are, their origins' middle.
+function treadPaths(parts: PlacedPart[]) {
+  const segments = parts.flatMap((p, i) => (!p.path && treadSegment(p.name) ? [i] : []));
+  const ends = new Map(segments.map((i) => [i, treadSegment(parts[i].name)!.ends.map((e) => e.clone().applyMatrix4(parts[i].matrix))]));
+  const done = new Set<number>();
+  for (const first of segments) {
+    if (done.has(first)) continue;
+    const tread = [first];
+    done.add(first);
+    let at = ends.get(first)![1];
+    for (;;) {
+      const next = segments.find((i) => !done.has(i) && ends.get(i)!.some((e) => e.distanceTo(at) <= LINK_FIT));
+      if (next === undefined) break;
+      const [a, b] = ends.get(next)!;
+      at = a.distanceTo(at) < b.distanceTo(at) ? b : a;
+      tread.push(next);
+      done.add(next);
+    }
+    // Not closed: no track.
+    if (at.distanceTo(ends.get(first)![0]) > LINK_FIT) continue;
+    const axis = new Vector3(0, 0, 1).transformDirection(parts[first].matrix);
+    const middles = tread.map((i) => ends.get(i)![0].clone().add(ends.get(i)![1]).multiplyScalar(0.5));
+    const points: PathPoint[] = [];
+    // The curved segments in a row round one sprocket, from the first after a straight one.
+    const curved = tread.map((i) => treadSegment(parts[i].name)!.curved);
+    const from = curved.findIndex((c, k) => c && !curved[(k + tread.length - 1) % tread.length]);
+    let row: number[] = [];
+    for (let k = 0; from >= 0 && k <= tread.length; k++) {
+      const at = (from + k) % tread.length;
+      if (k < tread.length && curved[at]) row.push(at);
+      else if (row.length) {
+        const center = row.reduce((sum, m) => sum.add(new Vector3().setFromMatrixPosition(parts[tread[m]].matrix)), new Vector3()).divideScalar(row.length);
+        const way = middles[(row[0] + 1) % tread.length].clone().sub(middles[row[0]]);
+        const turn = Math.sign(new Vector3().crossVectors(middles[row[0]].clone().sub(center), way).dot(axis));
+        points.push({ circle: true, center, axis: axis.clone(), radius: TREAD_RADIUS, turn });
+        row = [];
+      }
+    }
+    if (points.length < 2) continue;
+    const path: PlacedPath = { looped: true, skin: parts[first].name, points, byHand: true, pitch: TREAD_PITCH, halfWidth: TREAD_HALF_WIDTH, middle: new Vector3(0, TREAD_RADIUS, 0) };
+    for (const i of tread) parts[i].path = path;
   }
 }
 
@@ -803,6 +875,7 @@ export function parseModel(
   }
   lsynthPaths(parts);
   chainPaths(parts);
+  treadPaths(parts);
   // Every path placed, whether drawn with parts (a chain's links) or shapes (a string's), or a rope drawn with nothing.
   const paths = [...new Set([...parts.flatMap((p) => (p.path ? [p.path] : [])), ...shapes.flatMap((s) => (s.path ? [s.path] : [])), ...undrawn])];
   return { parts, shapes, paths };

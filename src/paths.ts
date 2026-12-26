@@ -149,18 +149,19 @@ export class LoopPath {
 // path a share of its length apart, in their order round it from the first, each turned on the
 // path as it was where it was placed: a track placed by hand isn't quite on the path its circles
 // make once they are on their wheels, and each link kept where it was against the path would
-// open gaps as the links go round (the 9391 Crawler Crane's, nearly 8 LDU).
-export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false): ((travel: number) => Matrix4[]) | null {
+// open gaps as the links go round (the 9391 Crawler Crane's, nearly 8 LDU). `middle`: the point of
+// each link that is on the path, in the link's coordinates (see PlacedPath's middle).
+export function loopLinks(points: PathPoint[], links: Matrix4[], evenly = false, middle = new Vector3()): ((travel: number) => Matrix4[]) | null {
   let path: LoopPath;
   try {
     path = new LoopPath(points);
   } catch {
     return null;
   }
-  const along = links.map((m) => path.nearest(new Vector3().setFromMatrixPosition(m)));
+  const along = links.map((m) => path.nearest(middle.clone().applyMatrix4(m)));
   if (evenly) {
     const order = links.map((_, i) => i).sort((a, b) => along[a] - along[b]);
-    const turned = links.map((m, i) => path.frameAt(along[i]).invert().multiply(m).setPosition(0, 0, 0));
+    const turned = links.map((m, i) => path.frameAt(along[i]).invert().multiply(m).setPosition(0, 0, 0).multiply(new Matrix4().makeTranslation(-middle.x, -middle.y, -middle.z)));
     const start = along[order[0]];
     order.forEach((i, k) => (along[i] = start + (k * path.length) / links.length));
     return (travel) => turned.map((rel, i) => path.frameAt(along[i] + travel).multiply(rel));

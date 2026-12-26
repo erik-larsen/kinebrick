@@ -175,7 +175,7 @@ const LOCK = 4 * Math.PI;
 const LEVEL = Math.PI / 6;
 // A track's links (LDraw's Technic Chain Tread parts), by a path's skin (see trackRead), placed in
 // a set's file as their own part ("42069 - 88323.dat") too.
-const TRACK_SKIN = /(^|[ \/])(3873|15379|57518(c\d+)?|88323(c\d+)?|69900|69910)\.dat$/;
+const TRACK_SKIN = /(^|[ \/])(3873|15379|57518(c\d+)?|88323(c\d+)?|69900|69910|71372k0\d|68[012])\.dat$/;
 const STEERING = ['rack-steering', 'linkage-steering', 'multi-axle-steering', 'fork-steering', 'articulated-steering', 'swivel-axle-steering'];
 const locks = process.env.KINEBRICK_CHECK_LOCK === '1';
 // With --stops, each way of each control also notes where the viewer's collision stop would first
