@@ -1,5 +1,7 @@
-// Writes the decisions page: everything that waits for Erik (sign-offs, moves of main, sets to
-// look at), what is to do, and what was decided in the last week. The orchestrator keeps
+// Writes the page "Kinebrick Status" (named "Kinebrick Decisions" until 26 December 2026), in
+// three sections: Q&A (each question Erik asked in the chat with its answer, word for word, kept
+// by scripts/qa.ts until he says it is answered), Decisions (everything that waits for Erik:
+// sign-offs, moves of main, sets to look at; and what was decided in the last week), and To do. The orchestrator keeps
 // data/decisions.json current and publishes the page after each change (see docs/plan.md,
 // "What Erik sees"). The page is scripts/decisions-page.html with the data put in.
 // Everything decided, of any age, is on the decision log, the second page written here.
@@ -47,6 +49,8 @@ function servers(): { label: string; url: string }[] {
   return [...found].sort((a, b) => a[0] - b[0]).map(([port, branch]) => ({ label: `Viewer on port ${port} (${branch})`, url: `http://localhost:${port}/` }));
 }
 data.servers = servers();
+// The open questions and their answers (see scripts/qa.ts). A file from before the list has none.
+data.qa = data.qa ?? [];
 // Every numbered decision of docs/plan.md, newest first: the numbers Claude names in the chat
 // ("decision 574"). They are the entries of the plan's last "Decisions, made" section, which
 // runs on from 1; each is its number and its heading sentence.
@@ -84,11 +88,11 @@ ${style}
 <div class="page">
   <header>
     <h1>Kinebrick Decision Log</h1>
-    <p class="muted small">Updated ${data.updated}. Two lists, each newest first. What waits for you now is on the Decisions page.</p>
+    <p class="muted small">Updated ${data.updated}. Two lists, each newest first. What waits for you now is on the page Kinebrick Status.</p>
   </header>
   <section>
     <h2>What you were asked, and what you answered</h2>
-    <p class="muted small">${decided.length} entries: each thing that was put to you or that you ordered, with your words where you gave them, and what was done with it. The last week's are on the Decisions page too.</p>
+    <p class="muted small">${decided.length} entries: each thing that was put to you or that you ordered, with your words where you gave them, and what was done with it. The last week's are on the page Kinebrick Status too.</p>
     <ul class="plain log" id="asked"></ul>
   </section>
   <section>
@@ -118,4 +122,4 @@ for (const d of LOG) {
 </script>
 `;
 writeFileSync(join(dirname(out), 'decision-log.html'), logPage);
-console.log(`${data.waiting.length} waiting, ${data.coming.length} to do, ${decided.length} decided (${data.done.length} of the last week on the page): written to ${out}`);
+console.log(`${data.qa.length} questions, ${data.waiting.length} waiting, ${data.coming.length} to do, ${decided.length} decided (${data.done.length} of the last week on the page): written to ${out}`);
