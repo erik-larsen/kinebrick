@@ -61,7 +61,7 @@ Each detail by the set it first appears in.
 - One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
 - The other handwheel at the back of the counter-jib swings the arm that hangs from the jib's tip: its worm turns a 24-tooth gear on an 8-long axle, whose two levers push a Flex System cable to a crank on the jib's pivot, and from there a long cable along the jib pushes the lever at the top of the arm, swinging the arm (and the hook hanging from it) in and out. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - The small crank low on the right side retracts and lowers the landing gear: a worm turns the long shaft under the floor, which swings the nose wheel's leg through a bevel pair at the front and the two main wheels' legs through a crown gear on the rear axle. (works)
 - The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (works)

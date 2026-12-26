@@ -47,7 +47,7 @@ Each detail by the set it first appears in.
 - *main rotor:* The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast. (works)
 - *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - *main and tail rotors:* The big white handwheel on the right side spins the main rotor through a bevel gear at the foot of the rotor mast, and a crown gear on the mast drives the long shaft with universal joints down the tail boom, which spins the tail rotor through a bevel pair at the tail. (works)
 
