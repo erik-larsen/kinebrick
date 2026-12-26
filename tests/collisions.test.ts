@@ -1,8 +1,8 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { BoxGeometry, BufferGeometry, Matrix4, PlaneGeometry } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Box3, Vector3 } from 'three';
-import { Collisions, inOnePlane, libraryDistanceToBox, libraryIntersects, meetingPairs, NEAR, pairNumber, PartMesh, shapesNear } from '../src/collisions.ts';
+import { Collisions, inOnePlane, libraryIntersects, meetingPairs, NEAR, pairNumber, PartMesh, shapesNear } from '../src/collisions.ts';
 import { ExtendedTriangle, MeshBVH, OrientedBox } from 'three-mesh-bvh';
 import { partShapes } from '../scripts/part-shapes.ts';
 
@@ -164,7 +164,9 @@ describe('triangles in one plane', () => {
   });
 });
 
-// The library's distance between two boxes, mended (see libraryDistanceToBox in src/collisions.ts).
+// The library's distance between two boxes, by which the search for near parts skips boxes
+// (closestPointToGeometry, see shapesNear). In three-mesh-bvh 0.9.16 it was too large for some boxes
+// (two lines took max[ f2 ] for max[ f3 ]), and about 1 near pair in 100 was missed; right since 0.9.17.
 describe('the distance between a turned box and a box along the axes', () => {
   // A 20 LDU cube, turned by `turn` and put at x, y, z.
   const turned = (turn: Matrix4, x: number, y: number, z: number) => {
@@ -174,20 +176,18 @@ describe('the distance between a turned box and a box along the axes', () => {
     return box;
   };
 
-  it('is right between two edges, where the library says they are further apart', () => {
+  it('is right between two edges, where three-mesh-bvh 0.9.16 had them further apart', () => {
     // The cube, turned 45 degrees about y, points an edge at the face of the other box that looks
     // along z at 10: the edge is at 30 less half the cube's diagonal.
     const cube = turned(new Matrix4().makeRotationY(Math.PI / 4), 20, 0, 30);
     const slab = new Box3(new Vector3(0, 0, 0), new Vector3(30, 2, 10));
     expect(cube.distanceToBox(slab)).toBeCloseTo(20 - 10 * Math.SQRT2, 9);
-    expect(libraryDistanceToBox.call(cube, slab)).toBeGreaterThan(9.9);
   });
 
   it('is never more than the distance between the nearest points of the two', () => {
     let seed = 1;
     const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const own = new Box3(new Vector3(-10, -10, -10), new Vector3(10, 10, 10));
-    let library = 0;
     for (let k = 0; k < 300; k++) {
       const turn = new Matrix4().makeRotationX(random() * 6).multiply(new Matrix4().makeRotationY(random() * 6));
       const cube = turned(turn, random() * 60 - 30, random() * 60 - 30, random() * 60 - 30);
@@ -203,15 +203,7 @@ describe('the distance between a turned box and a box along the axes', () => {
       }
       const apart = onCube.distanceTo(onBox) + 1e-9;
       expect(cube.distanceToBox(box)).toBeLessThanOrEqual(apart);
-      if (libraryDistanceToBox.call(cube, box) > apart) library++;
     }
-    expect(library).toBeGreaterThan(0);
-  });
-
-  it('is mended for the version installed only', () => {
-    const { version } = JSON.parse(readFileSync('node_modules/three-mesh-bvh/package.json', 'utf-8')) as { version: string };
-    const [major, minor] = version.split('.').map(Number);
-    expect(major > 0 || minor >= 10, `three-mesh-bvh ${version} is installed, and the library has its distanceToBox right in 0.10.1: check that, then take our own out of src/collisions.ts (libraryDistanceToBox) with these tests`).toBe(false);
   });
 });
 
