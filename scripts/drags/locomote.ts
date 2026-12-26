@@ -764,6 +764,7 @@ async function rows(page: Page, info: Info, set: string) {
       travel: round(measure.travel),
       least: round(ROW_SHARE * measure.rolled),
       share: Math.round(measure.share * 100) / 100,
+      ...(measure.carried >= 0.1 ? { carried: round(measure.carried) } : {}),
       seen: measure.seen,
       standingBody: verdict.standingBody,
       behind: verdict.behind,
