@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | levers | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
-| steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 27 |
+| steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy)) | 27 |
 | rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | rams | 2009, [8259 Mini Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8259-1%20Mini%20Bulldozer) | 1 |
 | handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
@@ -40,7 +40,7 @@ Each detail by the set it first appears in.
 
 - *levers:* The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing. (works)
 
-**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
+**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy))**
 
 - *steering wheel:* The small grey steering wheel the driver holds in front of the seat is for show: it is fixed on its axle and isn't connected to the steering. (not checked)
 
@@ -136,7 +136,7 @@ Each detail by the set it first appears in.
 
 - *rudder:* The rudder stands fixed in the tail fin. (not checked)
 
-**2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
+**2015, [42041 Race Truck {Reissue}](https://erik-larsen.github.io/kinebrick/?model=42041-1%20Race%20Truck%20%7BReissue%7D)**
 
 - *steering wheel:* The steering wheel in the cab is fixed on its axle; it isn't linked to the steering. (not checked)
 

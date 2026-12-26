@@ -45,7 +45,7 @@ Each kind by the year it first appears, the newest last.
 | 1988 | [Posable joint](posable-joint.md) | Simple motions | [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car) |
 | 1989 | [Slip clutch](slip-clutch.md) | Drivetrain | [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set) |
 | 1989 | [Electric motor](electric-motor.md) | Power | [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set) |
-| 1990 | [Multi-axle steering](multi-axle-steering.md) | Steering | [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) |
+| 1990 | [Multi-axle steering](multi-axle-steering.md) | Steering | [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy)) |
 | 1991 | [Fork steering](fork-steering.md) | Steering | [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer), [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Telescopic fork suspension](telescopic-fork.md) | Suspension | [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Push-pull cable](push-pull-cable.md) | Moving and lifting | [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) |
