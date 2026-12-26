@@ -311,7 +311,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, the rear ones turning the engine as they go; the front ones steer. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - The wheels roll freely when the landing gear is down. (works)
 

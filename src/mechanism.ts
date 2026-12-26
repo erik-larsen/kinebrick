@@ -25,7 +25,7 @@ import { inGrooves } from './inference/grooves.ts';
 import { chainHooks, hookedParts } from './inference/hooks.ts';
 import { measureExactly, moveExactly } from './inference/exactPoints.ts';
 import { dropTileSlidesBesideHinges, findJoints, withoutSlidesOnCouplers } from './inference/joints.ts';
-import { lineUpAxles, lineUpBalls, straighten } from './inference/lineUp.ts';
+import { lineUpAxles, lineUpTurningSlides, lineUpBalls, straighten } from './inference/lineUp.ts';
 import { bracePins } from './inference/bracePins.ts';
 import { joinedByHand, markMeshes } from './inference/byHand.ts';
 import { plungingShafts } from './inference/plunge.ts';
@@ -1063,6 +1063,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // Directions first (parallel, then square), then places: lineUpAxles asks for parallel axes.
   straighten(joints, parts);
   lineUpAxles(joints);
+  lineUpTurningSlides(joints);
   lineUpBalls(joints);
 
   // 5. The rest, between bodies.

@@ -153,13 +153,12 @@
     ]
   },
   "generated": {
-    "commit": "f07d02665",
+    "commit": "d71d2b291",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 218,
+    "date": "2026-12-26",
+    "seconds": 230,
     "counts": {
-      "partly": 1,
-      "works": 5
+      "works": 6
     },
     "loose": [],
     "standing": [
@@ -176,37 +175,39 @@
     ],
     "errata": {
       "applied": [
-        "left-inner-main-wheel"
+        "left-inner-main-wheel",
+        "tail-rotor-shaft-lower-axle",
+        "tail-rotor-shaft-joiner",
+        "tail-rotor-shaft-lower-bearing",
+        "tail-rotor-shaft-lower-gear",
+        "tail-rotor-shaft-upper-bearing",
+        "tail-rotor-shaft-upper-axle",
+        "tail-rotor-shaft-upper-gear"
       ],
       "refused": []
     },
     "functions": [
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.15,
-            -0.91
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p1510 99013p01",
-          "p1088 32270",
-          "p1337 55013"
         ],
         "rates": [
           {
             "p1510 99013p01": [
-              0,
-              4.27e-14
+              0.714,
+              71.4
             ],
             "p1088 32270": [
-              0,
-              1.66e-37
+              2.78,
+              1.71e-13
             ],
             "p1337 55013": [
-              0,
-              0
+              2.78,
+              1.93e-12
             ],
             "p570 32073": [
               0.000333,
@@ -218,11 +219,11 @@
           [
             [
               0,
-              0.1
+              0
             ],
             [
-              0.13,
-              0.33
+              0,
+              0
             ]
           ]
         ],
@@ -230,45 +231,15 @@
           [
             [
               0,
-              0.1
+              0
             ],
             [
-              0.13,
-              0.33
+              0,
+              0
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "judged": [
-          1
-        ],
-        "cause": "part-fixed",
-        "detail": "p1088 32270",
-        "collisionStops": [
-          [
-            0,
-            1,
-            1035,
-            1045,
-            0.15,
-            0.15
-          ],
-          [
-            0,
-            -1,
-            347,
-            1039,
-            0.91,
-            0.91
-          ]
-        ],
-        "seconds": 22.2,
-        "peak": 1160
+        "seconds": 25.7
       },
       {
         "result": "works",
@@ -282,7 +253,7 @@
           {
             "p449 92695 against p448 92693c01": [
               1.67,
-              2.21e-13
+              3.2e-13
             ],
             "p36 42610": [
               0.0321,
@@ -330,8 +301,7 @@
             ]
           ]
         ],
-        "seconds": 61.7,
-        "peak": 1130
+        "seconds": 77.5
       },
       {
         "result": "works",
@@ -345,7 +315,7 @@
           {
             "p570 32073": [
               1.67,
-              1.25e-13
+              1.21e-13
             ],
             "p575 30395": [
               0,
@@ -382,8 +352,7 @@
             ]
           ]
         ],
-        "seconds": 20.8,
-        "peak": 1144
+        "seconds": 32.9
       },
       {
         "result": "works",
@@ -397,7 +366,7 @@
           {
             "p437 92695 against p436 92693c01": [
               1.67,
-              2.29e-13
+              2.69e-13
             ],
             "p1256 64782": [
               0.0274,
@@ -433,8 +402,7 @@
             ]
           ]
         ],
-        "seconds": 24.2,
-        "peak": 1148
+        "seconds": 37.4
       },
       {
         "result": "works",
@@ -448,23 +416,23 @@
           {
             "p1510 99013p01": [
               1.3,
-              4.51e-12
+              0.0464
             ],
             "p1511 99013p01": [
-              1.29,
-              2.78e-12
+              1.3,
+              0.0464
             ],
             "p1512 99013p01": [
               1.3,
-              4.19e-12
+              0.0464
             ],
             "p1513 99013p01": [
-              1.29,
-              4.25e-12
+              1.3,
+              0.0464
             ],
             "p367 32269": [
               0,
-              0
+              2.56e-13
             ]
           }
         ],
@@ -475,16 +443,16 @@
               0
             ],
             [
-              0.13,
-              0.17
+              0.01,
+              0.01
             ]
           ]
         ],
         "ownBack": [
           [
             [
-              0.01,
-              0.01
+              6.08,
+              7.33
             ],
             null
           ]
@@ -496,20 +464,19 @@
               0
             ],
             [
-              0.13,
-              0.17
+              0.01,
+              0.01
             ]
           ]
         ],
         "stop": [
           [
-            "limit",
+            "dead point",
             "limit"
           ]
         ],
         "onPlay": 0.2,
-        "seconds": 30.1,
-        "peak": 1178
+        "seconds": 36
       },
       {
         "result": "works",
@@ -627,16 +594,16 @@
           [],
           []
         ],
-        "seconds": 20,
-        "peak": 2097
+        "seconds": 18.5
       }
     ],
+    "peak": 2015,
     "replay": {
-      "code": "e7742ff4233d48acd5da4dd1fdef6be3fc0b4bcb7a04d35cc9a359d45166d6ea",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "plan": "functions",
-      "readings": "5c41092caf82b8c26b65deb41f859577175acc07bf4c23332aabe2f3e40df9ff"
+      "plan": "one",
+      "readings": "9cc8e9cc0b289e19e5c977e79a0ce2fc58739332ff2827d122ce84a5503d92a1"
     }
   }
 }
