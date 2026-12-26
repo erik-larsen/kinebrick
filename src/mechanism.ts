@@ -32,7 +32,7 @@ import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { holdingAgain, onePinLinks } from './inference/onePin.ts';
-import { looseFits, onAxleTips } from './inference/looseFits.ts';
+import { looseFits, onAxleTips, tyresOnBushes } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { steeredPins } from './inference/steeredPins.ts';
@@ -871,6 +871,7 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   // universal joint's cross the arms universalJoints left it).
   connections.push(...bushesOnFourStuds(roles, cyls, connections));
   connections.push(...onAxleTips(roles, cyls, connections));
+  connections.push(...tyresOnBushes(roles, cyls, connections));
   connections.push(...looseFits(roles, cyls, connections, frictionRigid, freed));
   // A loose group that clasps a beam slides along it; and then a rack still loose on the teeth of a
   // gear the group carries slides past that gear (the 42076's crane), as guidedRacks has it above.

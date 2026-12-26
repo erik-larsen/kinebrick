@@ -5,7 +5,7 @@ import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
 import { findConnections, turnsStiffly } from './fits.ts';
 import { clipPins } from './pins.ts';
-import { ANGLE_TOLERANCE, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, TOLERANCE_EDGE, type WorldCylinder } from './shared.ts';
+import { ANGLE_TOLERANCE, axialOverlap, AXIS_TOLERANCE, findLooseParts, LOOSE_ALIGN_TOLERANCE, TOLERANCE_EDGE, type WorldCylinder } from './shared.ts';
 import { anchorsOf } from './trains.ts';
 
 const LINKS = ['steering link', 'connecting rod'];
@@ -34,6 +34,28 @@ export function looseFits(roles: string[], cyls: WorldCylinder[], connections: C
     turnsStiffly(c, frictionRigid, freed.has(c.male));
   }
   return found;
+}
+
+// A small tyre that would be loose, with a half bush inside its bore, sits on the half bush: LEGO's
+// smallest wheels are a tyre 3139 or 59895 (bore radius 8) round the groove of a half bush 32123 (an
+// axle hole 10 LDU long). Such a bush has no rim of its own in the data, as most bushes carry no tyre
+// (the wheels of the 8204 Sky Flyer 1).
+const HALF_BUSH = 10;
+const SMALL_BORE = 8;
+export function tyresOnBushes(roles: string[], cyls: WorldCylinder[], connections: Connection[]): Connection[] {
+  const bores = cyls.filter((c) => c.gender === 'F' && c.secs[0].shape === 'T' && Math.abs(c.secs[0].radius - SMALL_BORE) < AXIS_TOLERANCE);
+  if (bores.length === 0) return [];
+  const count = Math.max(0, ...cyls.map((c) => c.part)) + 1;
+  const loose = new Set(findLooseParts(count, connections, anchorsOf(roles)));
+  const bushes = cyls.filter((c) => c.gender === 'F' && c.secs[0].shape === 'A' && c.secs.reduce((sum, s) => sum + s.length, 0) === HALF_BUSH);
+  const seated: Connection[] = [];
+  for (const bore of bores.filter((c) => loose.has(c.part))) {
+    for (const bush of bushes) {
+      const overlap = axialOverlap(bush, bore);
+      if (overlap) seated.push({ male: bush.part, female: bore.part, kind: 'rigid', ...overlap });
+    }
+  }
+  return seated;
 }
 
 // A part that would be loose, its axle hole lined up with an axle's tip and starting right there,
