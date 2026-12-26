@@ -5846,7 +5846,7 @@ export class Kinematics {
   }
 
   private closeLoopsRounds(keep: number, past: { state: KinematicsState | null; gap: number; off: boolean }): number {
-    if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
+    if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length && !this.mech.cables?.length) return 0;
     let last = 0;
     let previous = Infinity;
     let before: KinematicsState | null = null;
