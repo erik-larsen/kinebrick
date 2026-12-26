@@ -109,7 +109,7 @@ import { endlessKinds, endlessPart } from './endless.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
 import { combine, solveSymmetric } from '../src/linalg.ts';
-import { FREE_PINS, freeWithEveryPin, heldPins, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
+import { FREE_PINS, freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial, pinsToFree } from '../src/inference/friction.ts';
 import { partShapes } from './part-shapes.ts';
 import { pistonAt, sliderCranks } from './slider-cranks.ts';
 import { digestOf } from './value-digest.ts';
@@ -2086,6 +2086,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             noteFreed([pin], ref);
           }
         }
+        // A control that goes only by turning a worm from its gear's side, which locks: the pins that let
+        // it go with the worm still are freed, if there are any (the 8289's ladder: its folding links).
+        else if (asHeld(() => onlyAgainstWorm(mech, kin, c))) {
+          allFree ??= loaded.allFree(asLoaded.parts);
+          const named = pinsToFree(allFree, c, heldParts);
+          if (named.length && withFreed(new Set(named), () => controlGoes() && !asHeld(() => onlyAgainstWorm(mech, kin, c)))) {
+            noteFreed(named, ref);
+            freed = new Set([...shiftFreed, ...named]);
+          }
+        }
         // So too a part the function lists to move that friction pins hold fast to what it's
         // measured against, but only where the control doesn't go (it jams, or a push has no
         // point to push): there a user's drag of it asks the viewer for pins, and the viewer
@@ -2227,17 +2237,26 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // pins are found by trying them as the control's own are (decision 565).
         const turns = () => {
           const link = kin.parentLink(worked(p));
-          return !!link && !kin.frames.includes(worked(p)) && kin.jointMotion(link.joint, false) !== null;
+          return !!link && !kin.frames.includes(worked(p)) && kin.jointMotion(link.joint, false) !== null && !onlyAgainstWorm(mech, kin, p);
         };
         if (FREE_PINS && pinTrial && !turns()) {
           const now = readNow();
           const current = { parts, mech, kin };
-          const pins = pinsByTrial(heldPins(mech, p, freed), (more) => {
+          const turnsWith = (more: Set<number>) => {
             use(loaded.read(now, new Set([...freed, ...more]), slid));
             const ok = turns();
             use(current);
             return ok;
-          });
+          };
+          let pins = pinsByTrial(heldPins(mech, p, freed), turnsWith);
+          // Where no pins of its own body do, those pinsToFree names, as for the control itself: the
+          // 8289's side gear, by which the ladder is raised before it slews, needs the pins of the
+          // ladder's folding links, far up its train.
+          if (!pins.length) {
+            allFree ??= loaded.allFree(asLoaded.parts);
+            const named = pinsToFree(allFree, p).filter((pin) => !freed.has(pin));
+            if (named.length && turnsWith(new Set(named))) pins = named;
+          }
           if (pins.length) {
             for (const pin of pins) freed.add(pin);
             noteFreed(pins, `${first.control}, worked first`);

@@ -95,6 +95,12 @@
           "p725 32270",
           "p726 32270"
         ],
+        "first": [
+          {
+            "control": "p794 32270",
+            "by": 4
+          }
+        ],
         "moves": [
           "p711 4716",
           "p739 3648b",
@@ -104,7 +110,12 @@
         "stays": [
           "p774 48452"
         ],
-        "note": "Which side gears slew and which raise is worked out from the gears: p725/p726 sit on the worm's cross shaft (z 340), p794/p797 on the cross shaft that drives the central shaft (z 420). The book doesn't label them."
+        "note": "Which side gears slew and which raise is worked out from the gears: p725/p726 sit on the worm's cross shaft (z 340), p794/p797 on the cross shaft that drives the central shaft (z 420). The book doesn't label them. A person raises the ladder before slewing it; down, the cage stands between the uprights at the rear; the step is ours, the booklet shows the slewing with the ladder up (book 1, page 64).",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "a person raises the ladder before slewing it; down, the cage stands between the uprights at the rear; the step is ours, the booklet shows the slewing with the ladder up"
+        }
       },
       {
         "does": "The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level.",
@@ -128,7 +139,7 @@
         "stays": [
           "p773 48168"
         ],
-        "note": "The cage (p992 44294 and its frame) should keep its floor level while the ladder rises: it moves with the ladder but mustn't tilt. The drawn pose is not the built pose: the file draws both ladder sections level, as the booklet does (book 3, page 46, step 108), and the beam p931 from the turret is then 1.71 LDU too long for the pin p927 between the folding links, so it does not join it and nothing unfolds the second section. On the real model the second section stands some 2 degrees off level. No part is on a wrong seat, so the file is left as it is."
+        "note": "The cage (p992 44294 and its frame) should keep its floor level while the ladder rises: it moves with the ladder but mustn't tilt. The file draws both ladder sections level, as the booklet does (book 3, page 46, step 108), and the rod p931 from the turret then ends 1.73 LDU past the pin p927 between the folding links: less than half a percent of its 379 LDU, which the real rod gives. It is joined to the pin as drawn (see src/inference/bracePins.ts), and the file is left as it is."
       },
       {
         "does": "The hose reels at the back, three wheel hubs on a cross axle, turn.",
@@ -683,7 +694,7 @@
               6.67
             ],
             "p955 32271 against p946 32278": [
-              5.62e-8,
+              5.62e-08,
               3.39e-13
             ],
             "p773 48168": [
@@ -713,7 +724,7 @@
               6.67
             ],
             "p955 32271 against p946 32278": [
-              5.62e-8,
+              5.62e-08,
               3.39e-13
             ],
             "p773 48168": [

@@ -92,6 +92,7 @@ export interface Connection {
   onTile?: boolean; // a plate resting on a tile's plain top (see sectionFit): left out where its two bodies also turn on each other (see dropTileSlidesBesideHinges)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
   spring?: Spring; // a shock absorber's spring (see Joint.spring)
+  stretched?: number; // a long brace's hole on a pin it is drawn beside, by more than BRACE_REACH: how far, in LDU (see bracePins)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
 }
 

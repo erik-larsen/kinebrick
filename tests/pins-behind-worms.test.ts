@@ -1,0 +1,38 @@
+import { existsSync } from 'node:fs';
+import { Matrix4 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { loadModel } from '../scripts/load-model.ts';
+import { onlyAgainstWorm, pinsToFree } from '../src/inference/friction.ts';
+
+// Which friction pins must turn for a control is asked with the worms still that it could only turn
+// from their gears' side, which locks (see wormsLocked in src/inference/friction.ts).
+describe('the pins named for a control behind a worm', () => {
+  const truck = 'omr/8289-1 Fire Truck.mpd';
+  it.skipIf(!existsSync(truck) || !existsSync('ldraw/parts'))("are the 8289's folding links', and its ladder then unfolds, the cage level", async () => {
+    const { mech, kin, parts, read, allFree } = await loadModel(truck, true);
+    // As read, the side gear p794 could only slew the turntable, whose drive has a worm.
+    expect(onlyAgainstWorm(mech, kin, 794)).toBe(true);
+    expect(pinsToFree(allFree(parts), 794)).toEqual([921, 925]);
+    const now = read(parts, new Set([921, 925]));
+    expect(onlyAgainstWorm(now.mech, now.kin, 794)).toBe(false);
+    const side = now.mech.bodyOf[794];
+    const { joint } = now.kin.parentLink(side)!;
+    now.kin.holdWhatTheDragDoesntNeed(side, () => now.kin.jointMotion(joint) !== null, joint);
+    for (let i = 0; i < 100; i++) now.kin.turnJoint(joint, 0.05, () => true);
+    // How far a part has turned against another, in degrees.
+    const turned = (part: number, on: number) => {
+      const m = new Matrix4().copy(now.kin.poses[now.mech.bodyOf[on]]).invert().multiply(now.kin.poses[now.mech.bodyOf[part]]).elements;
+      return (Math.acos(Math.min(1, (m[0] + m[5] + m[10] - 1) / 2)) * 180) / Math.PI;
+    };
+    expect(turned(946, 773)).toBeGreaterThan(10); // the first section on the turntable
+    expect(turned(955, 946)).toBeGreaterThan(10); // the second on the first
+    expect(turned(992, 679)).toBeLessThan(0.1); // the cage
+    expect(turned(773, 679)).toBeLessThan(0.01); // the turntable
+  }, 120_000);
+
+  const loader = 'omr/8283-1 Telehandler (Front End Loader).mpd';
+  it.skipIf(!existsSync(loader) || !existsSync('ldraw/parts'))("are the 8283's boom extension's own, not its lift's", async () => {
+    const { parts, allFree } = await loadModel(loader, true);
+    expect(pinsToFree(allFree(parts), 175)).toEqual([173, 224]);
+  }, 120_000);
+});
