@@ -1,10 +1,10 @@
 // The play hints (src/hint.ts): what it says a drag would move is what a small turn moves, the
-// helper's copy of the mechanism gives the same answers, and the page's side asks one question at a
-// time, keeps the answers that still hold, and stops asking where they come too late.
+// helper's copy of the mechanism gives the same answers, a part is named by the card's rows that move
+// it, and the page's side asks what each row moves once, one question at a time.
 import { Vector3 } from 'three';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { Carried, HELPER_IDLE, HintAsker, revive, rowParts, RowsAt, SLOW_ANSWER, SLOW_ANSWERS, wentAlong, wouldMove } from '../src/hint.ts';
+import { askedOf, Carried, partsOf, revive, RowAsker, rowAsks, rowParts, RowsAt, wentAlong, wouldMove } from '../src/hint.ts';
 import { Kinematics } from '../src/kinematics.ts';
 
 const chassis = await loadModel('models/956-Auto Chassis.mpd', false);
@@ -116,116 +116,136 @@ describe("the card's rows a part belongs to", () => {
   const rows = [row('Rack and pinion steering', 354, [342, 340, 295]), row('Piston engine: 4 cylinders', 450, [571, 577]), row('Free wheels', 340, [], { wheels: [340, 342] })];
   const at = new RowsAt(rows);
   const kin = solver(chassis);
-  const names = (part: number, carried: Set<number> | null) => at.of(kin, part, carried).map((r) => r.name);
+  const names = (part: number, of = at) => of.of(kin, part).map((r) => r.name);
 
-  it('are those that name it or its body, the ones it works first', () => {
-    expect(names(354, null)).toEqual(['Rack and pinion steering']);
-    expect(names(571, null)).toEqual(['Piston engine: 4 cylinders']);
-    expect(names(340, null)).toEqual(['Free wheels', 'Rack and pinion steering']); // a front wheel: worked by one, moved by the other
-    expect(names(342, null)).toEqual(['Rack and pinion steering', 'Free wheels']); // worked by neither
+  it("are those that name it or its body, in the card's order", () => {
+    expect(names(354)).toEqual(['Rack and pinion steering']);
+    expect(names(571)).toEqual(['Piston engine: 4 cylinders']);
+    expect(names(340)).toEqual(['Rack and pinion steering', 'Free wheels']); // a front wheel: moved by one, worked by the other
+    expect(names(342)).toEqual(['Rack and pinion steering', 'Free wheels']); // worked by neither
   });
 
-  it('are, for a part no row names, those whose control a drag of it would move, once that is known', () => {
-    const between = mech.bodyOf.findIndex((body, part) => names(part, null).length === 0 && kin.parentLink(body) !== null && hintOf(chassis, part).includes(mech.bodyOf[354]));
+  it('are, for a part no row names, those whose motion moves it, once that is found', () => {
+    const found = new RowsAt(rows);
+    const moves = partsOf(mech, new Set(hintOf(chassis, 354)));
+    const between = [...moves].find((part) => names(part, found).length === 0)!;
     expect(between).toBeGreaterThanOrEqual(0);
-    expect(names(between, null)).toEqual([]);
-    expect(names(between, new Set(hintOf(chassis, between)))).toContain('Rack and pinion steering');
+    found.add(rows[0], moves);
+    expect(names(between, found)).toEqual(['Rack and pinion steering']);
   });
 
   it('are none for the frame', () => {
-    expect(names(mech.bodies[0].parts.find((p) => !rows.some((r) => rowParts(mech, r).has(p)))!, new Set())).toEqual([]);
+    expect(names(mech.bodies[0].parts.find((p) => !rows.some((r) => rowParts(mech, r).has(p)))!)).toEqual([]);
   });
 });
 
+describe('what is asked for a row', () => {
+  const row = { n: 1, name: 'A', does: '', control: 7, others: [], moves: [[8, -1], [7, -1]] as [number, number][], stays: [] };
+  const parts = (more: object) => rowAsks({ ...row, ...more }).map((ask) => ask.part);
+
+  it('is each part Play works', () => {
+    expect(parts({})).toEqual([7]);
+    expect(parts({ together: [9] })).toEqual([7, 9]);
+    expect(parts({ wheels: [7, 9, 10] })).toEqual([7, 9, 10]);
+    const control = (part: number, held?: number[]) => ({ part, ref: '', reach: [0, 0], shows: [], held });
+    expect(rowAsks({ ...row, controls: [control(7, [3]), control(9)] } as never)).toEqual([{ part: 7, held: [3] }, { part: 9, held: [] }]);
+  });
+
+  it('is the parts it is listed to move too, where first steps or the air come between', () => {
+    expect(parts({ first: [{ control: 7, by: -16, slide: true }] })).toEqual([7, 8]);
+    expect(parts({ air: true })).toEqual([7, 8]);
+    expect(rowAsks({ ...row, air: true, held: [3], moves: [[8, 5]] })).toEqual([{ part: 7, held: [3] }, { part: 8, held: [3], listed: true, against: 5 }]);
+  });
+
+  it('is a listed part as it stands, with what it moves against frozen; for a part of the frame, all that moves against the other', () => {
+    const { mech } = chassis;
+    const kin = solver(chassis);
+    const [wheel, steering, frame] = [340, 354, mech.bodies[0].parts[0]];
+    expect(askedOf(kin, { part: wheel, held: [], against: steering, listed: true })).toEqual({ body: mech.bodyOf[wheel], against: null, frozen: [mech.bodyOf[steering]] });
+    const asked = askedOf(kin, { part: frame, held: [], against: steering, listed: true });
+    expect(asked).toEqual({ body: mech.bodyOf[steering], against: mech.bodyOf[steering], frozen: [] });
+    expect(wouldMove(kin, asked.body, middle(chassis, steering), asked.against)).toContain(0);
+  });
+
+  it('is nothing where friction pins are freed first', () => expect(parts({ shift: [1] })).toEqual([]));
+});
+
 describe('asking the helper', () => {
-  // A helper that answers when told to.
-  function asking() {
+  // Three rows of the 956, the second worked by two parts, and a helper that answers when told to.
+  const row = (name: string, control: number, more = {}) => ({ n: 1, name, does: '', control, others: [], moves: [], stays: [], ...more });
+  const rows = [row('a', 354, { held: [340] }), row('b', 340, { together: [342] }), row('c', 450, { lifted: true })];
+  const { mech } = chassis;
+  function asking(asked: any[] = rows) {
     const sent: any[] = [];
     let stops = 0;
-    const helper = { postMessage: (m: any) => sent.push(m), onmessage: null as any, onerror: null as any, terminate: () => stops++ };
-    const carried = new Carried();
-    const state = { kin: solver(chassis), steering: null };
-    let shown = 0;
     let started = 0;
-    const asker = new HintAsker(() => (started++, helper), () => state, carried, () => shown++);
-    const answer = (ms = 1) => helper.onmessage({ data: { moves: new Set([1]), ms } });
-    const bodies = () => sent.filter((m) => m.body !== undefined).map((m) => m.body);
-    return { asker, answer, sent, bodies, carried, state, shown: () => shown, started: () => started, stops: () => stops };
+    const helper = { postMessage: (m: any) => sent.push(m), onmessage: null as any, onerror: null as any, terminate: () => stops++ };
+    const state = { kin: solver(chassis), busy: false };
+    const found: [string, Set<number>][] = [];
+    const asker = new RowAsker(asked, () => (started++, helper), () => (state.busy ? null : { kin: state.kin, steering: null, at: (part) => middle(chassis, part) }), (r, parts) => found.push([r.name, parts]));
+    const questions = () => sent.filter((m) => m.body !== undefined);
+    return { asker, helper, sent, questions, state, found, answer: () => helper.onmessage({ data: { moves: new Set([mech.bodyOf[354]]), ms: 1 } }), started: () => started, stops: () => stops };
   }
-  const at = new Vector3();
 
-  it('starts it at the first question, sends the mechanism once, and never asks what is known', () => {
+  it('starts it at the first question, asks one at a time, each once, and stops it after the last', () => {
     const t = asking();
     expect(t.started()).toBe(0);
-    t.asker.ask(1, at);
-    t.answer();
-    t.asker.ask(1, at);
-    t.asker.ask(2, at);
-    expect(t.started()).toBe(1);
+    t.asker.ask();
+    t.asker.ask();
+    expect(t.questions().map((q) => q.body)).toEqual([mech.bodyOf[354]]);
+    for (let k = 0; k < 4; k++) t.answer();
+    expect(t.questions().map((q) => q.body)).toEqual([354, 340, 342, 450].map((part) => mech.bodyOf[part]));
+    expect(t.found.map(([name]) => name)).toEqual(['a', 'b', 'b', 'c']);
+    expect([...t.found[0][1]].sort()).toEqual([...mech.bodies[mech.bodyOf[354]].parts].sort());
+    t.asker.ask();
+    expect(t.questions().length).toBe(4);
     expect(t.sent.filter((m) => m.mech).length).toBe(1);
-    expect(t.bodies()).toEqual([1, 2]);
-    expect(t.shown()).toBe(1);
+    expect([t.started(), t.stops()]).toEqual([1, 1]);
   });
 
-  it('asks one at a time, and then only the latest of those that waited', () => {
+  it("gives each question the row's held parts and lift", () => {
     const t = asking();
-    for (const body of [1, 2, 3, 4]) t.asker.ask(body, at);
-    expect(t.bodies()).toEqual([1]);
-    t.answer();
-    expect(t.bodies()).toEqual([1, 4]);
-    t.asker.ask(5, at);
-    t.asker.forget();
-    t.answer();
-    expect(t.bodies()).toEqual([1, 4]);
+    t.asker.ask();
+    for (let k = 0; k < 3; k++) t.answer();
+    expect(t.questions().map((q) => q.frozen)).toEqual([[mech.bodyOf[340]], [], [], []]);
+    expect(t.questions().map((q) => q.options.lifted)).toEqual([false, false, false, true]);
   });
 
-  it('lets go an answer for a mechanism read afresh, or with other parts frozen', () => {
+  it('waits while something moves, and sends a mechanism read afresh', () => {
     const t = asking();
-    t.asker.ask(1, at);
+    t.asker.ask();
+    t.state.busy = true;
+    t.answer();
+    expect(t.questions().length).toBe(1);
+    t.state.busy = false;
     t.state.kin = new Kinematics({ ...chassis.mech });
-    t.answer();
-    t.asker.ask(1, at);
-    t.state.kin.toggleFreeze(5);
-    t.answer();
-    expect(t.shown()).toBe(0);
-    expect(t.carried.of(t.state.kin).size).toBe(0);
+    t.asker.ask();
+    expect(t.questions().length).toBe(2);
     expect(t.sent.filter((m) => m.mech).length).toBe(2);
   });
 
-  it('asks no more after its third late answer', () => {
-    const t = asking();
-    for (let body = 1; body <= SLOW_ANSWERS; body++) {
-      expect(t.asker.stopped).toBe(false);
-      t.asker.ask(body, at);
-      t.answer(SLOW_ANSWER + 1);
-    }
-    expect(t.asker.stopped).toBe(true);
-    expect(t.stops()).toBe(1);
-    t.asker.ask(20, at);
-    expect(t.bodies()).toEqual([1, 2, 3]);
+  it('asks of a row worked by air with no cylinder held', () => {
+    const t = asking([row('air', 340, { air: true }), row('b', 340)]);
+    t.state.kin.holdByAir([chassis.mech.joints.findIndex((j) => j.kind === 'slide')]);
+    t.asker.ask();
+    t.answer();
+    expect(t.questions().map((q) => q.state.airHeld.length)).toEqual([0, 1]);
   });
 
-  it('stops it a minute after its last answer, never while it is asked, and starts it again at the next question', () => {
-    vi.useFakeTimers();
-    try {
-      const t = asking();
-      t.asker.ask(1, at);
-      vi.advanceTimersByTime(2 * HELPER_IDLE); // still at work
-      expect(t.stops()).toBe(0);
-      t.answer();
-      vi.advanceTimersByTime(HELPER_IDLE - 1);
-      t.asker.ask(2, at); // a question begins the minute afresh
-      t.answer();
-      vi.advanceTimersByTime(HELPER_IDLE - 1);
-      expect(t.stops()).toBe(0);
-      vi.advanceTimersByTime(1);
-      expect(t.stops()).toBe(1);
-      t.asker.ask(3, at);
-      expect(t.started()).toBe(2);
-      expect(t.sent.filter((m) => m.mech).length).toBe(2); // the mechanism is sent again
-      expect(t.bodies()).toEqual([1, 2, 3]);
-    } finally {
-      vi.useRealTimers();
-    }
+  it("asks for no listed part that the row's earlier answers move", () => {
+    const more = [row('air', 340, { air: true, moves: [[354, -1], [450, -1], [342, -1]] })];
+    const t = asking(more);
+    t.asker.ask();
+    for (let k = 0; k < 3; k++) t.answer(); // each: the steering wheel's body moves
+    expect(t.questions().map((q) => q.body)).toEqual([340, 450, 342].map((part) => mech.bodyOf[part]));
+    expect(t.stops()).toBe(1);
+  });
+
+  it('asks no more once the helper has failed', () => {
+    const t = asking();
+    t.asker.ask();
+    t.helper.onerror({});
+    t.asker.ask();
+    expect([t.questions().length, t.started(), t.stops()]).toEqual([1, 1, 1]);
   });
 });

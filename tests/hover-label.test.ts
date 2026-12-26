@@ -3,11 +3,12 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Appearance } from '../src/appearance.ts';
 import { labelPlace, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
+import { RowsAt } from '../src/hint.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { RowText } from '../src/mechanisms-panel.ts';
 
 // The label at the pointer, on a page of stand-ins (Erik's words of 23 December 2026): a part's own number, name,
-// role and body only with Tech Hints on; with Play Hints on, what the card says of the rows it belongs to, and no
+// role and body only with Tech Hints on; with Play Hints on, what the card says of its rows that move it, and no
 // part changing its look; the pointer's own look the same whatever is ticked.
 const page = globalThis as any;
 const was = { document: page.document, window: page.window };
@@ -26,7 +27,7 @@ const element = () => {
   return { listeners, writes: 0, get textContent(): string { return children.length ? children.map((c) => c.textContent).join('\n') : own; }, set textContent(text: string) { this.writes++; own = text; children = []; }, replaceChildren(...items: { textContent: string }[]) { this.writes++; children = items; }, addEventListener: (type: string, f: Listener) => listeners.set(type, [...(listeners.get(type) ?? []), f]), style: {} as any, offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) };
 };
 
-function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: number, carried: Set<number> | null) => RowText[]) {
+function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: number) => RowText[]) {
   const elements = new Map<string, ReturnType<typeof element>>();
   const byId = (id: string) => elements.get(id) ?? (elements.set(id, element()), elements.get(id)!);
   page.document = { getElementById: byId, createElement: () => ({ className: '', textContent: '' }) };
@@ -53,7 +54,7 @@ function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: nu
   const s: InteractionSetup = {
     renderer: { domElement: canvas } as any, camera, controls: { addEventListener: nothing } as any, ldrawSpace, model,
     partNames: parts.map((p) => p.name), mech, kin: new Kinematics(mech), appearance,
-    partTitle: async () => 'its title', rowsAt: rows,
+    partTitle: async () => 'its title', rowsAt: Object.assign(new RowsAt([]), { of: (_: Kinematics, part: number) => rows(part) as any }), rowText: (row: any) => row,
     onMoved: nothing, onFreezeChanged: nothing, onMotorChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
     allowScrub: () => null, scrubLimit: 0, blockedBy: () => null, slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
     pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
