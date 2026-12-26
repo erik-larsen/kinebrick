@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 60 works, 16 partly, 2 no, 2 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 61 works, 15 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -35,7 +35,7 @@ Each detail by the set it first appears in.
 | stick | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 1 |
 | inner boom | 2006, [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)) | 1 |
 | outriggers | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 2 |
-| ladder | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 2 |
+| ladder | 2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck) | 2 |
 | bed | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 1 |
 | blade | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 2 |
 | ripper | 2007, [8275 Motorized Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8275-1) | 1 |
@@ -151,10 +151,10 @@ Each detail by the set it first appears in.
 - *outriggers:* The knob on top of the sleeper box lowers and raises the two outriggers at the back: a worm on its shaft turns a 24-tooth gear, a long shaft runs back under the deck, and bevel gears turn a cross shaft whose links swing the two black legs down until their feet stand on the ground. (works)
 - *boom:* The rear knob on the crane base's left side raises and lowers the boom: a worm turns a 24-tooth gear in a hinged bracket, and the gear's two arms push the long black strut up under the boom. (works)
 
-**2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
+**2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
 - *outriggers:* The gear on top of the cab's back wall on the left (+x) side lowers and raises the left outrigger, behind the front wheel: it turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground. (works)
-- *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
+- *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (works)
 - *outriggers:* The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground. (works)
 
 **2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**

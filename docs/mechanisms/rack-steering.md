@@ -157,7 +157,7 @@ Each detail by the set it first appears in.
 
 - The knob on the cab roof steers the front wheels: its shaft runs down behind the seats, turns through a pair of bevel gears onto a shaft running forward to an 8-tooth pinion on the steering rack, and the rack's ends swing the two steering arms. (works)
 
-**2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
+**2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
 - The gear at the back of the truck, under the rear bumper, steers the front wheels: a long shaft runs forward under the chassis to two 8-tooth pinions on the steering rack, and the rack's ends swing the two steering arms. (works)
 

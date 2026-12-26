@@ -85,6 +85,7 @@
         "note": "The right leg is a function of its own, the last of this list."
       },
       {
+        "name": "Worm drive: turntable",
         "does": "The 12-tooth gears low on the truck's sides beside the turntable slew the ladder round, all the way round: a worm on their cross shaft turns an 8-tooth gear on a vertical shaft, whose 24-tooth gear on top drives the turntable's teeth.",
         "mechanisms": [
           "worm-drive",
@@ -118,6 +119,7 @@
         }
       },
       {
+        "name": "Worm drive: ladder",
         "does": "The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level.",
         "mechanisms": [
           "worm-drive",
@@ -172,13 +174,12 @@
     ]
   },
   "generated": {
-    "commit": "06df686",
+    "commit": "7ff1104ac",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 45,
+    "date": "2026-12-26",
+    "seconds": 30,
     "counts": {
-      "works": 6,
-      "partly": 2
+      "works": 8
     },
     "loose": [
       "p547 6141"
@@ -254,7 +255,7 @@
             ]
           ]
         ],
-        "seconds": 7.8
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -296,7 +297,7 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -414,7 +415,7 @@
           [],
           []
         ],
-        "seconds": 11.2
+        "seconds": 4.6
       },
       {
         "result": "works",
@@ -428,11 +429,11 @@
           {
             "p281 32072": [
               1,
-              2.49e-13
+              2.13e-13
             ],
             "p282 32072": [
               1,
-              6.47e-14
+              9.89e-14
             ],
             "p232 40490": [
               0.0729,
@@ -487,67 +488,63 @@
             "for": "p301 32269"
           }
         ],
-        "seconds": 7
+        "seconds": 2.4
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.11,
-            -0.11
+            1.5,
+            -1.5
           ],
           [
-            0.11,
-            -0.11
+            1.5,
+            -1.5
           ]
-        ],
-        "still": [
-          "p739 3648b",
-          "p773 48168"
         ],
         "rates": [
           {
             "p711 4716": [
               1,
-              0
+              2.57e-13
             ],
             "p739 3648b": [
               0.125,
-              0
+              1.33e-13
             ],
             "p773 48168": [
               0.0536,
-              0
+              1.89e-14
             ],
             "p946 32278": [
               0.0536,
-              10.8
+              10.7
             ],
             "p774 48452": [
               0,
-              0
+              1.89e-14
             ]
           },
           {
             "p711 4716": [
               1,
-              0
+              2.57e-13
             ],
             "p739 3648b": [
               0.125,
-              0
+              1.33e-13
             ],
             "p773 48168": [
               0.0536,
-              0
+              1.89e-14
             ],
             "p946 32278": [
               0.0536,
-              10.8
+              10.7
             ],
             "p774 48452": [
               0,
-              0
+              1.89e-14
             ]
           }
         ],
@@ -595,69 +592,35 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ],
-          [
-            "limit",
-            "limit"
-          ]
-        ],
+        "freed": 2,
         "movedBy": [
           [
             "p711 4716",
+            "p739 3648b",
+            "p773 48168",
             "p946 32278"
           ],
           [
             "p711 4716",
+            "p739 3648b",
+            "p773 48168",
             "p946 32278"
           ]
         ],
-        "judged": [
-          0,
-          0
+        "freedFor": [
+          {
+            "pin": "p921 6558",
+            "for": "p794 32270, worked first"
+          },
+          {
+            "pin": "p925 6558",
+            "for": "p794 32270, worked first"
+          }
         ],
-        "cause": "stopped-early",
-        "collisionStops": [
-          [
-            0,
-            1,
-            657,
-            962,
-            0.11,
-            0.11
-          ],
-          [
-            0,
-            -1,
-            643,
-            970,
-            0.11,
-            0.11
-          ],
-          [
-            1,
-            1,
-            657,
-            962,
-            0.11,
-            0.11
-          ],
-          [
-            1,
-            -1,
-            643,
-            970,
-            0.11,
-            0.11
-          ]
-        ],
-        "seconds": 1.6
+        "seconds": 11.2
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -668,68 +631,65 @@
             -0.17
           ]
         ],
-        "still": [
-          "p955 32271 against p946 32278"
-        ],
         "rates": [
           {
             "p732 32072": [
               1,
-              0
+              3.28e-13
             ],
             "p703 32072": [
               1,
-              0
+              9.47e-14
             ],
             "p757 4716": [
               1,
-              0
+              1.89e-13
             ],
             "p753 3648b against p773 48168": [
               0.0417,
-              0
+              3.63e-38
             ],
             "p946 32278 against p773 48168": [
               0.0417,
               6.67
             ],
             "p955 32271 against p946 32278": [
-              5.62e-08,
-              3.39e-13
+              0.0404,
+              22.9
             ],
             "p773 48168": [
               0,
-              0
+              7.58e-14
             ]
           },
           {
             "p732 32072": [
               1,
-              0
+              3.28e-13
             ],
             "p703 32072": [
               1,
-              0
+              9.47e-14
             ],
             "p757 4716": [
               1,
-              0
+              1.89e-13
             ],
             "p753 3648b against p773 48168": [
               0.0417,
-              0
+              3.63e-38
             ],
             "p946 32278 against p773 48168": [
               0.0417,
               6.67
             ],
             "p955 32271 against p946 32278": [
-              5.62e-08,
-              3.39e-13
+              0.0404,
+              22.9
             ],
             "p773 48168": [
               0,
-              0
+              7.58e-14
             ]
           }
         ],
@@ -787,28 +747,25 @@
             "limit"
           ]
         ],
+        "freed": 2,
         "movedBy": [
           [
             "p732 32072",
             "p703 32072",
             "p757 4716",
             "p753 3648b against p773 48168",
-            "p946 32278 against p773 48168"
+            "p946 32278 against p773 48168",
+            "p955 32271 against p946 32278"
           ],
           [
             "p732 32072",
             "p703 32072",
             "p757 4716",
             "p753 3648b against p773 48168",
-            "p946 32278 against p773 48168"
+            "p946 32278 against p773 48168",
+            "p955 32271 against p946 32278"
           ]
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "part-fixed",
-        "detail": "p955 32271 against p946 32278",
         "collisionStops": [
           [
             0,
@@ -826,6 +783,16 @@
             0.17,
             0.17
           ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p921 6558",
+            "for": "p794 32270"
+          },
+          {
+            "pin": "p925 6558",
+            "for": "p794 32270"
+          }
         ],
         "seconds": 4.5
       },
@@ -864,7 +831,7 @@
             ]
           ]
         ],
-        "seconds": 1
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -878,11 +845,11 @@
           {
             "p280 32072": [
               1,
-              1.83e-13
+              2.23e-13
             ],
             "p283 32072": [
               1,
-              9.53e-14
+              8.86e-14
             ],
             "p242 40490": [
               0.0729,
@@ -937,16 +904,16 @@
             "for": "p302 32269"
           }
         ],
-        "seconds": 5.9
+        "seconds": 2.1
       }
     ],
-    "peak": 664,
+    "peak": 803,
     "replay": {
-      "code": "70aec39c3d2c708fba19de3eb2917ad5adfdf792672353099acaea5f843df9d2",
+      "code": "a7601a2358416adc680252a2f51548024e6eebe3d16402c05ea4be1f871f116f",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "40e5a67a6135d39a3c6a541c518bbf724f27b24f4c356d287590301c821d2328"
+      "readings": "cf44d3e2dd5861b186908cf3058de792baf348050f813f75e0401ef4974a3360"
     }
   }
 }
