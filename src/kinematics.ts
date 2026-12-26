@@ -5873,6 +5873,7 @@ export class Kinematics {
     let retrying = false;
     let movedRetrying = false;
     let opened = Infinity; // how far apart the step left them
+    let cheapFrom = 0;
     for (let round = 0; round < 12; round++) {
       let gaps: number[] = [];
       let weights: number[] = [];
@@ -5899,6 +5900,16 @@ export class Kinematics {
       // (the 8448 Super Street Sensation's front wheels, spun 3.5 radians on their hubs by a step
       // that opened the loops 1,200 LDU, as the suspension took up its play).
       if (round === 0 && this.options.oneProblem && keep >= 0 && this.drag.turning?.joint === keep && this.stepByTiers && biggest > STUD) return last;
+      // TRIAL, not for a merge: the closing's answer for one lone open rack kept from step to step, scaled to
+      // the new gap and checked by the next round; and an end at 1e-8 LDU once a round has closed.
+      let loneRow = -1;
+      if (keep >= 0) {
+        const open = gaps.flatMap((g, i) => (Math.abs(g) > 1e-8 ? [i] : []));
+        if (open.length === 1 && !play[open[0]]) loneRow = open[0];
+        if (cheapFrom && biggest > cheapFrom / 10) (this as any).rackWay.good = false;
+        if (!open.length && round >= 1) return last;
+        cheapFrom = 0;
+      }
       if (biggest > previous / 2) {
         // A round that opened the gaps up, rather than closing them, is undone.
         if (before && biggest > previous && !past.state && !past.off && keep >= 0 && this.options.loopPlay && !this.closingFirmOnly && !this.closingQuietly && previous > DEAD_POINT_GAP && biggest <= previous * PAST_WIDER) {
@@ -5982,6 +5993,16 @@ export class Kinematics {
           weights.push(this.closingQuietly ? QUIET_CLOSE : this.options.closeStill);
         }
       }
+      const lone = one && !plain && !this.closingRollsLeast && loneRow >= 0 ? loneRow : -1;
+      const keptWay = (this as any).rackWay as { u: number[]; k: number; rows: number; keep: number; drag: object; good: boolean } | undefined;
+      if (lone >= 0 && keptWay && keptWay.drag === this.drag && keptWay.k === lone && keptWay.rows === rows.length && keptWay.keep === keep && keptWay.u.length === basis[0].length && keptWay.good) {
+        (this as any).cheapRounds = ((this as any).cheapRounds ?? 0) + 1;
+        this.move(fromBasis(keptWay.u.map((x) => x * gaps[lone]), basis), 1);
+        cheapFrom = Math.abs(gaps[lone]);
+        previous = Infinity; // judged by its own measure (see below)
+        fresh = false;
+        continue;
+      }
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
       if (!solution) return last;
       mixedFresh = one && !plain && fresh;
@@ -6039,6 +6060,7 @@ export class Kinematics {
         correction = !motions.length ? () => null : (preparedTurning(motions, rate, corrections) ?? ((offset) => leastTurning(motions, rate, corrections, offset, 0)));
       }
       if (one && !plain) solution = correction!(solution) ?? solution;
+      if (lone >= 0 && Math.abs(gaps[lone]) > 1e-7) (this as any).rackWay = { u: solution.map((x) => x / gaps[lone]), k: lone, rows: rows.length, keep, drag: this.drag, good: true };
       this.move(fromBasis(solution, basis), 1);
       fresh = false;
       movedRetrying = retrying;
