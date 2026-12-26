@@ -6,7 +6,8 @@
 // another row puts back what the earlier row set), then from where that leaves the model. Measured
 // while it plays (sampled every SAMPLE_MS for PLAY_S seconds, the largest move kept): the control, and each part
 // the list says moves or stays, against what the list measures it against (the frame unless it
-// names a part), as the sweep measures them. Then Pause: nothing may move over a second. Then the
+// names a part), as the sweep measures them; where the row has first steps, what stays is measured from the
+// moment its motor starts, once they are done. Then Pause: nothing may move over a second. Then the
 // one-at-a-time rule: Play on the next row leaves only that row playing.
 //
 // A run passes when the control moved, it was still playing at the end (a motor that stops by
@@ -226,14 +227,21 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // The card's doing, not this row's motion. So in this run everything is measured from where it stands
   // once the row has done waiting: its note ends in "…" till then.
   const putBack: [number, number][] = [];
+  if (before !== undefined || row.first?.length) {
+    // Not timed: the row's own waiting is no freeze of the page.
+    await v.page.waitForFunction(([sel, k]) => { const note = document.querySelectorAll(sel as string)[k as number].closest('li')!.querySelector('.note') as HTMLElement; return note.hidden || !note.textContent!.endsWith('…'); }, [buttons, i] as const, { timeout: ANSWER_MS });
+  }
   if (before !== undefined) {
-    await timed(v.page.waitForFunction(([sel, k]) => { const note = document.querySelectorAll(sel as string)[k as number].closest('li')!.querySelector('.note') as HTMLElement; return note.hidden || !note.textContent!.endsWith('…'); }, [buttons, i] as const, { timeout: ANSWER_MS }));
     for (const [k, f] of stays.entries()) putBack.push([row.stays[k][0], Math.round((await f()) * 10) / 10]);
     if (measured >= 0) control = await watch(v, row.control, own ? own[1] : -1);
     moves = await Promise.all(row.moves.map(([p, a]) => watch(v, p, a)));
     // What stays, from where it was as the motor started, not a frame or more after.
     stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a, true)));
     turns = await watchTurns();
+  } else if (row.first?.length) {
+    // A row's own first steps are no motion of its motor's either: the 8862's function 8 raises the boom p264
+    // first and then lists it to stay, as the sweep measures it.
+    stays = await Promise.all(row.stays.map(([p, a]) => watch(v, p, a, true)));
   }
   let controlMoved = 0;
   const moved = row.moves.map(() => 0);
