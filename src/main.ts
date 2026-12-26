@@ -29,7 +29,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { LDrawLoader } from 'three/addons/loaders/LDrawLoader.js';
 import { LDrawConditionalLineMaterial } from 'three/addons/materials/LDrawConditionalLineMaterial.js';
 import { CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
-import { pinsForDrive } from './airPins.ts';
+import { DrivePins, pinsForDrive } from './airPins.ts';
+import type { AirDrive } from './airDrive.ts';
 import { airDone, AirPlay } from './airPlay.ts';
 import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
 import obstaclesJson from '../data/obstacles.json' with { type: 'json' };
@@ -2026,33 +2027,20 @@ async function start() {
     grid.position.z = home.z + Math.round((controls.target.z - home.z) / cell) * cell;
   };
   // A cylinder a lever's place drives that friction pins hold still (the 8464's boom cylinders,
-  // fused to the frame by p131 and p143): its pins found by trial and freed as its drive starts, as
-  // the check frees them for a lever function (see pinsForDrive), once for each cylinder.
-  // Freed for a row of the Mechanisms card, they hold again when another row plays: the cylinder's are
-  // freed again, the same ones, once the levers drive it another way than they did when it was held.
-  const drivePinsTried = new Set<number>();
-  const drivePins = new Map<number, { pins: number[]; way: number }>();
+  // fused to the frame by p131 and p143): its pins freed as its drive starts, as the check frees them
+  // for a lever function: those the check's record names, else found by trial (see DrivePins).
+  const drivePins = new DrivePins(mechanisms?.drivePins);
   const freeDrivePins = () => {
-    if (!airPlay) return;
-    const drives = airPlay.set(kin);
-    for (const [cylinder, was] of drivePins) {
-      const way = airPlay.wayOf(cylinder);
-      if (way !== was.way && was.pins.some((pin) => holding.has(pin))) drivePinsTried.delete(cylinder);
-      was.way = way;
-    }
-    const stuck = drives.filter((d) => !drivePinsTried.has(d.cylinder) && kin.slideDriveMotion([{ joint: d.joint, way: d.way }]) === null);
-    if (!stuck.length) return;
-    const places = airPlay.places(kin);
     const build = (more: Set<number>) => inferMechanism(startParts.map((p) => ({ ...p })), table, roles, paths.map((path) => ({ ...path, points: path.points.map(copyPoint) })), more, false, null, slid, touching);
-    const pins = new Set<number>();
-    for (const d of stuck) {
-      drivePinsTried.add(d.cylinder);
-      const before = drivePins.get(d.cylinder)?.pins.filter((pin) => holding.has(pin)) ?? [];
-      const found = before.length ? before : [...pinsForDrive(build, startParts, airPlay.traces, places, d.cylinder, freed, kin.options.lifted)];
-      if (found.length) drivePins.set(d.cylinder, { pins: found, way: airPlay.wayOf(d.cylinder) });
-      for (const pin of found) pins.add(pin);
+    const stuck = (d: AirDrive) => kin.slideDriveMotion([{ joint: d.joint, way: d.way }]) === null;
+    // Looked at again once pins are freed, before the air drives: what is still stuck then is searched for.
+    while (airPlay) {
+      const air: AirPlay = airPlay;
+      const search = (cylinder: number) => pinsForDrive(build, startParts, air.traces, air.places(kin), cylinder, freed, kin.options.lifted);
+      const pins = drivePins.toFree(air.set(kin), (cylinder) => air.wayOf(cylinder), stuck, freed, holding, search);
+      if (!pins.length) return;
+      freePins(pins, interaction.motorRunning() ? rowPlaying() : -1);
     }
-    if (pins.size) freePins([...pins], interaction.motorRunning() ? rowPlaying() : -1);
   };
   // What the row now playing has moved so far, by part, since a reading of the mechanism makes the
   // bodies afresh: looked at every ROW_LOOK_MS, against where each body was when it started. Only with
@@ -2139,7 +2127,6 @@ async function start() {
     rowPins.clear();
     // A cylinder's pins, freed as its drive started, are put back with the rest: tried afresh at its next drive
     // (the 8464's boom, played a second time after Reset, stood still: waits of 17 ms).
-    drivePinsTried.clear();
     drivePins.clear();
     showFreed();
     slid.clear();

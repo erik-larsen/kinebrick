@@ -146,7 +146,9 @@ export type PanelGrey = { n: number; name: string; does: string; why: string; ha
 // record, or "does not play"), listed only for the test itself (option=paneltest).
 // `hangs`: the parts of the model that hang by their weight, every function's `hangs` together,
 // whether its row is listed or not (the Weight option: see hangingParts in src/main.ts).
-export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[] };
+// `drivePins`: the friction pins the check freed so that a valve's lever could drive a cylinder, by the
+// cylinder's part, every function's together, listed or not (its record's `freedFor`; see DrivePins).
+export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[]; drivePins?: Record<number, number[]> };
 // The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
 export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
 
@@ -228,6 +230,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const panel = panels.get(model)!;
     // What hangs by its weight in the model (decision 755, stage 2): every function's, listed on the card or not.
     if (fn.hangs?.length) panel.hangs = [...new Set([...(panel.hangs ?? []), ...fn.hangs.map(partOf)])];
+    for (const f of results[i]?.freedFor ?? []) {
+      if (!f.for.includes(', driven at ')) continue;
+      const pins = ((panel.drivePins ??= {})[partOf(f.for)] ??= []);
+      if (!pins.includes(partOf(f.pin))) pins.push(partOf(f.pin));
+    }
     // An air row's name skips the pump, which only says where its air comes from (the 8049's two
     // functions on the trailer's pump were both "Pneumatic pump").
     const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
