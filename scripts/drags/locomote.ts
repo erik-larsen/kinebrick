@@ -25,7 +25,16 @@
 // and the booklet's page) is named, not failed. A set's record is written to data/locomotion (or
 // KB_LOCOMOTE_OUT) as it ends.
 //
+// The push (a) also says how straight it went (see straight.ts): how far the pointer asked along the way the
+// model rolls, how far the point grabbed went, and how far the model slid sideways over its wheels. A push that
+// slid, or went much further than asked, fails.
+// It says too, as a report that fails nothing, how far the body the model stands on turned over the ground and
+// how far its wheels were steered (degrees), and whether it stands on tracks.
+//
 //   npx tsx scripts/drags/locomote.ts <viewer> [<set> …]
+//
+// KB_LOCOMOTE_PUSH=1 does the push alone, for a list of every set in less time: it needs a folder of its own
+// (KB_LOCOMOTE_OUT), as its records lack the other ways.
 //
 // With no sets named: every set whose sweep record (data/viewer) has a roll. One page at a time.
 import { execSync } from 'node:child_process';
@@ -35,6 +44,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3, Quaternion } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
+import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
 import { MESSAGE } from '../../src/mechanisms-panel.ts';
 import { functionName } from '../../src/panel-rows.ts';
@@ -43,6 +53,8 @@ const base = process.argv[2] ?? 'http://localhost:5174';
 // The sets named: every argument but an option and the value an option takes (--part's).
 const named = process.argv.slice(3).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--part');
 const OUT = process.env.KB_LOCOMOTE_OUT ?? join('data', 'locomotion');
+const PUSH_ONLY = process.env.KB_LOCOMOTE_PUSH === '1';
+if (PUSH_ONLY && !process.env.KB_LOCOMOTE_OUT) throw new Error('KB_LOCOMOTE_PUSH=1 needs KB_LOCOMOTE_OUT: its records lack the other ways');
 const LOAD_MS = 600_000;
 const POLL_MS = 250;
 // How long a stroke takes, one pointer move a frame (as the sweep's roll), and the most the viewer
@@ -65,11 +77,18 @@ const ROW_ROLLED = 1;
 const ROW_SLIP = 0.25;
 // The most (d) waits for a row to show any motion (its first steps and pin search included), and
 // then how long a ground wheel has to start turning for the row to count as one that turns it, and
-// by how much.
+// by how much. A row with first steps (the 42082 raises its legs before it rolls) is given up to
+// ROW_STEPS_MS for them: they move parts, and the motor starts only after them.
 const ROW_START_MS = 30_000;
+const ROW_STEPS_MS = 120_000;
 const ROW_DRIVES_MS = 2500;
 const ROW_DRIVES_RAD = 0.2;
 const FRAME_MS = 1000 / 60;
+// A row that turns its wheels there and back (see rows): how often it is looked at, how far its tread must
+// have rolled (LDU) before a way back counts, and how near its furthest it is judged.
+const SWING_MS = 150;
+const SWING_ROLLED = 5;
+const SWING_NEAR = 0.6;
 
 const packed = new Set(Object.keys(JSON.parse(readFileSync(join('packed', 'models.json'), 'utf-8'))));
 const exceptions: Record<string, string> = existsSync(join(OUT, 'exceptions.json')) ? JSON.parse(readFileSync(join(OUT, 'exceptions.json'), 'utf-8')) : {};
@@ -107,6 +126,11 @@ function rowKinds(set: string): Map<string, boolean> {
   }
   return out;
 }
+// The names of the card's rows that have first steps.
+function rowsWithSteps(set: string): Set<string> {
+  const fns = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions;
+  return new Set(fns.filter((fn: { mechanisms?: string[]; first?: unknown[] }) => fn.mechanisms && fn.first?.length).map((fn: Parameters<typeof functionName>[0]) => functionName(fn, kinds)));
+}
 // The record before (the same folder), for the rows that drove then: only those, and rows it hasn't,
 // are played again (the ruling's time: KB_LOCOMOTE_ALLROWS=1 plays every row).
 const recordBefore = (set: string) => (existsSync(join(OUT, `${set}.json`)) ? JSON.parse(readFileSync(join(OUT, `${set}.json`), 'utf-8')) : null);
@@ -124,8 +148,12 @@ const INFO_FOR = (stand: string) => `((standOf) => {
     const t = mech.treads[i];
     if (t.fixed) continue;
     radius = Math.max(radius, t.rollRadius ?? t.radius);
-    if (!kin.parentLink(t.body) || wheels.some((w) => mech.bodyOf[w.part] === t.body)) continue;
-    const part = mech.bodyOf[t.part] === t.body ? t.part : mech.bodies[t.body].parts[0];
+    // The wheel to turn: a track that lies on rollers fixed to its frame (the 42069's four, whose frames
+    // no pointer turns) is turned by the wheel that drives it.
+    const drives = t.track === undefined || kin.turnsLikeAKnob(t.body) ? undefined : mech.loops[t.track].wheels.find((w) => kin.turnsLikeAKnob(w.body));
+    const body = drives ? drives.body : t.body;
+    if (!kin.parentLink(body) || wheels.some((w) => mech.bodyOf[w.part] === body)) continue;
+    const part = mech.bodyOf[t.part] === body ? t.part : mech.bodies[body].parts[0];
     wheels.push({ part, radius: t.rollRadius ?? t.radius, track: t.track ?? null });
   }
   const standing = standOf === null ? kin.standingBody(0) : mech.bodyOf[standOf];
@@ -189,7 +217,7 @@ const INFO_FOR = (stand: string) => `((standOf) => {
 const INFO = INFO_FOR('null');
 
 type Info = { wheels: { part: number; radius: number; track: number | null }[]; radius: number; least: number; standingPart: number; skip: number[]; towed: number[] };
-type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; bodyOf: number[]; names: string[]; frame: number[] };
+type Snap = { at: number[][]; axisAt: number[][]; angles: (number | null)[]; wheels: number[][]; bodyOf: number[]; names: string[]; frame: number[] };
 // Every part's place (LDU) and each ground wheel's joint angle, by the wheel's part.
 // The part the set's travel is measured by (Info.standingPart), for snap's whole matrix of it.
 let measuredPart = 0;
@@ -217,7 +245,10 @@ const snap = (page: Page, wheels: number[]) =>
       return p ? [p.x, p.y, p.z] : q;
     });
     const angles = ${JSON.stringify(wheels)}.map((p) => { const link = k.kin.parentLink(k.mech.bodyOf[p]); return link ? k.kin.jointAngles[link.joint] : null; });
-    return { at, axisAt, angles, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
+    // Each ground wheel as the body that stands on it sees it. Its joint's angle doesn't say that it turns:
+    // the 8835's front axle, which drives the forks, turns inside its two wheels, and they stand still.
+    const wheels = ${JSON.stringify(wheels)}.map((p) => { const b = mech.bodyOf[p]; return kin.poses[kin.standingBody(b)].clone().invert().multiply(kin.poses[b]).toArray(); });
+    return { at, axisAt, angles, wheels, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
   })()`) as Promise<Snap>;
 
 // Each ground tread as the solver has it now, by a part of its body (found again after the parts are
@@ -381,6 +412,33 @@ async function aimAt(page: Page, bodiesOf: number[], near: number | null, turns 
   return null;
 }
 
+// A ground wheel to grab, by a part of it: as aimAt finds it, or, where the hull hides it in each of those
+// views, with the camera put round the wheel at the distance it has: along its axle first, then all round,
+// low above the ground first. The 9396 Helicopter's two, 22 LDU in radius under its nose, were the only
+// ones of any set not found (25 December 2026). `looked` says from where it was found so.
+async function aimAtWheel(page: Page, part: number): Promise<{ x: number; y: number; part: number; looked?: string } | null> {
+  const hit = await aimAt(page, [part], part, 2);
+  if (hit) return hit;
+  for (const height of [5, 20, 40])
+    for (let round = 0; round < 360; round += 30) {
+      await page.evaluate(`(() => {
+        const k = window.kinebrick, s = k.setup, kin = k.kin;
+        const link = kin.parentLink(k.mech.bodyOf[${part}]), { point, dir } = kin.jointAxisNow(link.joint);
+        const at = s.camera.position.clone().setFromMatrixPosition(k.matrices()[${part}]);
+        const middle = point.clone().addScaledVector(dir, at.clone().sub(point).dot(dir)).applyMatrix4(s.ldrawSpace.matrixWorld);
+        const axle = dir.clone().transformDirection(s.ldrawSpace.matrixWorld);
+        const far = s.camera.position.distanceTo(s.controls.target), up = ${height} * Math.PI / 180, turn = Math.atan2(axle.z, axle.x) + ${round} * Math.PI / 180;
+        s.controls.target.copy(middle);
+        s.camera.position.set(Math.cos(up) * Math.cos(turn), Math.sin(up), Math.cos(up) * Math.sin(turn)).multiplyScalar(far).add(middle);
+        s.controls.update();
+        s.camera.updateMatrixWorld(true);
+      })()`);
+      const found = await aimAt(page, [part], part, 0);
+      if (found) return { ...found, looked: `${round} degrees round from its axle, ${height} above level` };
+    }
+  return null;
+}
+
 // Where a point (LDU, the model's own coordinates) is drawn, in pixels.
 const screenOf = (page: Page, p: number[]) =>
   page.evaluate(`(() => {
@@ -398,6 +456,36 @@ async function push(page: Page, info: Info) {
   const back = { ...(await pushWay(page, info, -1)), stops: await stops(page) };
   return { ...forward, back, passes: !!(forward as { passes?: boolean }).passes && !!(back as { passes?: boolean }).passes };
 }
+
+// What the pointer points at, in the model's own coordinates: from the camera (`eye`) along `ray`, of length 1.
+const pointerRay = (page: Page, x: number, y: number) =>
+  page.evaluate(`(() => {
+    const s = window.kinebrick.setup, camera = s.camera, r = s.renderer.domElement.getBoundingClientRect();
+    const at = (z) => s.ldrawSpace.worldToLocal(camera.position.clone().set(((${x} - r.left) / r.width) * 2 - 1, 1 - ((${y} - r.top) / r.height) * 2, z).unproject(camera));
+    const eye = at(-1);
+    return { eye: eye.toArray(), ray: at(1).sub(eye).normalize().toArray() };
+  })()`) as Promise<{ eye: number[]; ray: number[] }>;
+
+// Keeps where each ground wheel is and how its axle stands, and which way the body the model stands on
+// points, in every frame, until window.kbWheels is taken away: the wheels of the model pushed, not of another in the same file nor of what it tows (its trailer
+// swings on its hitch).
+const watchWheels = (page: Page, info: Info) =>
+  page.evaluate(`(() => {
+    const k = window.kinebrick, kin = k.kin, mech = k.mech;
+    const towed = new Set(${JSON.stringify(info.towed ?? [])}), own = kin.frameOf[mech.bodyOf[${info.standingPart}]];
+    const wheels = kin.contactTreads.filter((i) => !mech.treads[i].fixed && kin.frameOf[mech.treads[i].body] === own && !towed.has(mech.treads[i].part));
+    const stand = kin.standingBody(0), nose = k.setup.camera.position.clone();
+    const frames = (window.kbWheels = []);
+    const keep = () => {
+      if (window.kbWheels !== frames) return;
+      frames.push({ nose: nose.set(1, 0, 0).transformDirection(kin.poses[stand]).toArray(), tracks: wheels.some((i) => mech.treads[i].track !== undefined), wheels: wheels.map((i) => {
+        const t = mech.treads[i], pose = kin.poses[t.body];
+        return { center: t.center.clone().applyMatrix4(pose).toArray(), axle: t.axis.clone().transformDirection(pose).toArray() };
+      }) });
+      requestAnimationFrame(keep);
+    };
+    keep();
+  })()`);
 
 async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   // The body it stands on (the ground body, or the frame), which a press pushes to roll it (see
@@ -418,8 +506,8 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
     const at = camera.position.clone().setFromMatrixPosition(k.matrices()[${hit.part}]);
     const toScreen = (p) => { const v = p.clone().applyMatrix4(s.ldrawSpace.matrixWorld).project(camera); return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height]; };
     const [x0, y0] = toScreen(at), [x1, y1] = toScreen(at.clone().addScaledVector(forward, 20));
-    return { dx: x1 - x0, dy: y1 - y0, w: r.width, h: r.height };
-  })()`)) as { dx: number; dy: number; w: number; h: number };
+    return { dx: x1 - x0, dy: y1 - y0, w: r.width, h: r.height, at: at.toArray(), forward: forward.toArray() };
+  })()`)) as { dx: number; dy: number; w: number; h: number; at: number[]; forward: number[] };
   const perLdu = Math.hypot(way.dx, way.dy) / 20;
   if (perLdu < 1e-3) return { error: 'the way it rolls is end-on to the camera' };
   const [ux, uy] = [way.dx / (perLdu * 20), way.dy / (perLdu * 20)];
@@ -428,6 +516,16 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   const roomBack = Math.min(ux < 0 ? (way.w - 10 - hit.x) / -ux : ux > 0 ? (hit.x - 10) / ux : Infinity, uy < 0 ? (way.h - 10 - hit.y) / -uy : uy > 0 ? (hit.y - 10) / uy : Infinity);
   const px = Math.min(2 * info.least * perLdu, sign > 0 ? room : roomBack);
   const before = await snap(page, info.wheels.map((w) => w.part));
+  // How far that asks the model to go, from the point under the pointer nearest the part's middle.
+  const start = await pointerRay(page, hit.x, hit.y);
+  const end = await pointerRay(page, hit.x + sign * px * ux, hit.y + sign * px * uy);
+  const deep = start.ray.reduce((sum, v, k) => sum + v * (way.at[k] - start.eye[k]), 0);
+  const grab = start.eye.map((v, k) => v + start.ray[k] * deep) as [number, number, number];
+  const asked = Math.abs(askedAlong(grab, way.forward, end.eye, end.ray));
+  // The part grabbed, as it stands now.
+  const matrixOf = async () => new Matrix4().fromArray((await page.evaluate(`Array.from(window.kinebrick.matrices()[${hit.part}].elements)`)) as number[]);
+  const grabbed = await matrixOf();
+  await watchWheels(page, info);
   await page.mouse.down();
   const moves = Math.round(STROKE_MS / FRAME_MS);
   for (let i = 1; i <= moves; i++) {
@@ -438,13 +536,19 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   await page.mouse.up();
   await page.waitForTimeout(300);
   const after = await snap(page, info.wheels.map((w) => w.part));
-  return { part: hit.part, way: sign, strokeLdu: round(px / perLdu), caughtUp, ...judge(info, before, after, Math.min(info.least, px / perLdu / 2)) };
+  const frames = (await page.evaluate('(() => { const f = window.kbWheels; window.kbWheels = null; return f; })()')) as { nose: number[]; tracks: boolean; wheels: Wheel[] }[];
+  const sideways = slidSideways(frames.map((f) => f.wheels));
+  const went = new Vector3(...grab).applyMatrix4((await matrixOf()).multiply(grabbed.invert())).distanceTo(new Vector3(...grab));
+  const straight: Straight = { asked: round(asked), went: round(went), sideways: round(sideways), turned: round(turnedBy(frames.map((f) => f.nose))), steered: round(steeredBy(frames.map((f) => f.nose), frames.map((f) => f.wheels))), tracks: frames[0]?.tracks ?? false };
+  const why = crooked(straight);
+  const judged = judge(info, before, after, Math.min(info.least, px / perLdu / 2));
+  return { part: hit.part, way: sign, strokeLdu: round(px / perLdu), straight, ...(why.length ? { crooked: why } : {}), caughtUp, ...judged, passes: judged.passes && why.length === 0 };
 }
 
 // (b): a ground wheel turned by the pointer, two turns round where its middle is drawn.
 async function wheel(page: Page, info: Info) {
   for (const w of info.wheels) {
-    const hit = await aimAt(page, [w.part], w.part, 2);
+    const hit = await aimAtWheel(page, w.part);
     if (!hit) continue;
     const before = await snap(page, info.wheels.map((v) => v.part));
     await page.mouse.down();
@@ -496,7 +600,7 @@ async function wheel(page: Page, info: Info) {
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, wheelTurned: turned, caughtUp, ...judge(info, before, after, 2 * Math.PI * w.radius) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, caughtUp, ...judge(info, before, after, 2 * Math.PI * w.radius) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
@@ -512,7 +616,7 @@ async function wheel(page: Page, info: Info) {
 const MOTOR_MOST_MS = 120_000;
 async function motor(page: Page, info: Info) {
   for (const w of info.wheels) {
-    const hit = await aimAt(page, [w.part], w.part, 2);
+    const hit = await aimAtWheel(page, w.part);
     if (!hit) continue;
     const before = await snap(page, info.wheels.map((v) => v.part));
     const treadsBefore = await treadSnap(page);
@@ -539,6 +643,7 @@ async function motor(page: Page, info: Info) {
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     return {
       part: hit.part,
+      ...(hit.looked ? { looked: hit.looked } : {}),
       started: running,
       seconds,
       verdict: notJudged ? 'not judged' : passes ? 'passes' : 'fails',
@@ -570,6 +675,7 @@ async function rows(page: Page, info: Info, set: string) {
   const names: string[] = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((b) => (b as HTMLElement).title.replace(/^(Play|Pause): /, '')), buttons);
   const out: Record<string, unknown>[] = [];
   const heldTo = rowKinds(set);
+  const stepped = rowsWithSteps(set);
   const last = new Map<string, Record<string, unknown>>(((recordBefore(set)?.rows ?? []) as Record<string, unknown>[]).map((r) => [r.name as string, r]));
   for (const [i, name] of names.entries()) {
     // Played again only where it turned a ground wheel last time, or is new.
@@ -595,8 +701,9 @@ async function rows(page: Page, info: Info, set: string) {
     let lifted = false;
     let now = before;
     let message = '';
-    const spun = (s: Snap) => Math.max(0, ...s.angles.map((a, k) => (a === null || before.angles[k] === null ? 0 : Math.abs(a - before.angles[k]!))));
-    while (Date.now() - t0 < ROW_START_MS + ROW_DRIVES_MS) {
+    const spun = (s: Snap) => Math.max(0, ...s.wheels.map((w, k) => wheelTurned(before.wheels[k], w)));
+    const startMost = stepped.has(name) ? ROW_STEPS_MS : ROW_START_MS;
+    while (Date.now() - t0 < startMost + ROW_DRIVES_MS) {
       await page.waitForTimeout(POLL_MS);
       if (await page.evaluate('window.kinebrick.kin.options.lifted')) {
         lifted = true;
@@ -610,13 +717,13 @@ async function rows(page: Page, info: Info, set: string) {
       if (message) break;
       // The parts may be read afresh (a first step's shift): counted from the wheels found again.
       now = await snap(page, info.wheels.map((w) => w.part));
-      if (!started && now.at.some((p, k) => dist(p, before.at[k] ?? p) > 0.5)) started = Date.now();
+      if (!started && (stepped.has(name) ? await page.evaluate('window.kinebrick.interaction.motorRunning()') : now.at.some((p, k) => dist(p, before.at[k] ?? p) > 0.5))) started = Date.now();
       if (spun(now) >= ROW_DRIVES_RAD) {
         drives = Date.now();
         break;
       }
       if (started && Date.now() - started > ROW_DRIVES_MS) break;
-      if (!started && Date.now() - t0 > ROW_START_MS) break;
+      if (!started && Date.now() - t0 > startMost) break;
     }
     if (lifted) {
       out.push({ name, lifted: true });
@@ -634,10 +741,25 @@ async function rows(page: Page, info: Info, set: string) {
     // Run until the largest tread it rolls has rolled half a turn, by the solver's own figure (see
     // rowMeasure): up to RUN_MOST_MS, then on up to ROW_LONG_MS for a row geared down (the 8054's
     // belt), and "not judged" at that limit where no tread it rolls has, which doesn't pass.
+    // But a row that turns its wheels there and back, by less than half a turn, goes no further: once its
+    // tread has come back over half of the furthest it rolled, that is the row's own travel, and it is judged
+    // on it, taken near its furthest the next time. The 9396's Free wheels turns each wheel 1.5 radians there
+    // and back, and looked at when it was back, "no ground tread" had rolled.
     let measure = rowMeasure(treadsBefore, await treadSnap(page));
+    let furthest = 0;
+    let swings = false;
     while (Date.now() - drives < ROW_LONG_MS && !measure?.done) {
-      await page.waitForTimeout(500);
+      await page.waitForTimeout(SWING_MS);
       measure = rowMeasure(treadsBefore, await treadSnap(page));
+      const rolled = measure?.rolled ?? 0;
+      furthest = Math.max(furthest, rolled);
+      if (furthest >= SWING_ROLLED && rolled < furthest / 2) swings = true;
+      if (!swings || rolled < SWING_NEAR * furthest) continue;
+      // Paused there, so that the treads and the parts are taken of one moment.
+      await page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
+      await page.waitForTimeout(300);
+      measure = rowMeasure(treadsBefore, await treadSnap(page));
+      break;
     }
     const seconds = round((Date.now() - drives) / 1000);
     now = await snap(page, info.wheels.map((w) => w.part));
@@ -648,7 +770,7 @@ async function rows(page: Page, info: Info, set: string) {
     // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
     const rowInfo = ((await page.evaluate(INFO_FOR(String(measure.standPart)))) as Info | null) ?? info;
     const verdict = judge(rowInfo, { ...before, frame: measure.standBefore }, { ...now, frame: measure.standAfter }, 0);
-    const notJudged = measure.rolled < measure.halfTurn;
+    const notJudged = measure.rolled < (swings ? furthest / 2 : measure.halfTurn);
     const passes = !notJudged && measure.seen && measure.travel >= ROW_SHARE * measure.rolled && verdict.behindCount === 0;
     out.push({
       name,
@@ -658,6 +780,7 @@ async function rows(page: Page, info: Info, set: string) {
       tread: measure.part,
       rolled: round(measure.rolled),
       halfTurn: round(measure.halfTurn),
+      ...(swings ? { thereAndBack: round(furthest) } : {}),
       travel: round(measure.travel),
       least: round(ROW_SHARE * measure.rolled),
       share: Math.round(measure.share * 100) / 100,
@@ -713,6 +836,7 @@ async function testSet(set: string) {
     out.ground = { wheels: info.wheels.map((w) => w.part), radius: round(info.radius), least: round(info.least), standingPart: info.standingPart, notMeasured: info.skip.length };
     await stops(page);
     out.push = await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
+    if (PUSH_ONLY) return out;
     await reset(page);
     await stops(page);
     out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
@@ -735,7 +859,7 @@ async function testSet(set: string) {
 function verdictOf(r: Record<string, any>): { passes: boolean | null; fails: string[] } {
   if (!r.ground) return r.noGround ? { passes: false, fails: ['no ground'] } : { passes: null, fails: [] };
   const fails: string[] = [];
-  for (const way of ['push', 'wheel', 'motor']) if (!r[way]?.passes) fails.push(way);
+  for (const way of PUSH_ONLY ? ['push'] : ['push', 'wheel', 'motor']) if (!r[way]?.passes) fails.push(way);
   for (const row of r.rows ?? []) if (row.drives && !row.passes) fails.push(`row: ${row.name}`);
   if (r.errors) fails.push('error');
   return { passes: fails.length === 0, fails };
@@ -753,9 +877,11 @@ for (const set of sets) {
   const recordOut = { set, commit, date: new Date().toISOString(), load: round(loadavg()[0]), ...r, passes: v.passes, fails: v.fails, ...(excepted ? { exception: exceptions[set] } : {}) };
   writeFileSync(join(OUT, `${set}.json`), JSON.stringify(recordOut, null, 2) + '\n');
   const way = (x: any) => (!x ? '-' : x.error ? `error (${x.error.slice(0, 60)})` : `${x.passes ? 'passes' : 'fails'} ${x.travel}/${x.least} LDU${x.behindCount ? `, ${x.behindCount} left behind` : ''}`);
-  const rowWay = (row: any) => (row.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
+  const rowWay = (row: any) => (row?.verdict ? `${row.verdict} ${row.travel}/${row.least} LDU (share ${row.share} of ${row.rolled} rolled, ${row.seconds} s)${row.behindCount ? `, ${row.behindCount} left behind` : ''}${row.slips?.length ? `, ${row.slips.length} slipping` : ''}${row.why ? `: ${row.why}` : ''}` : way(row));
+  // How straight the push was, each way (see straight.ts).
+  const straight = (x: any) => (x?.straight ? `went ${x.straight.went} of ${x.straight.asked} asked, ${x.straight.sideways} sideways, turned ${x.straight.turned} degrees${x.crooked ? ' (NOT straight)' : ''}` : '-');
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
