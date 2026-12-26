@@ -71,8 +71,15 @@ export function restTouch(contact: RestContact, facePose: Matrix4, shapePose: Ma
 // bushes, and the frame is the body with the most structure parts (decision 313).
 const HALF_BUSHES = new Set(['32123a.dat', '32123b.dat']);
 
+// Booms with a flat underside that no connection point tells of: the flat's middle, in the part's own
+// coordinates, facing its +y, and how far it reaches along x and z. Measured from the part's shape.
+// - 57779 (Crane Arm Outside): a channel open downwards, 320 long, whose two walls end at y 32.
+const FLAT_UNDERSIDES: Record<string, { y: number; halfX: number; halfZ: number }> = {
+  '57779.dat': { y: 32, halfX: 160, halfZ: 20 },
+};
+
 // Parts resting on others under gravity, which Kinebrick has no forces for, so keeps touching
-// what they rest on (see Rest). Two kinds, both in the 858 inline engine's valve train:
+// what they rest on (see Rest). Two kinds are in the 858 inline engine's valve train:
 //
 //   push rods  an upright (or leaning, see TILT) axle with bushes on it and nothing else, turning in round holes in one
 //              other body, that stands by its bottom bush on a shaft turning across it below (the
@@ -83,7 +90,11 @@ const HALF_BUSHES = new Set(['32123a.dat', '32123b.dat']);
 //   rockers    a part turning on an axle across a push rod whose underside lies on the rod's top
 //              bush, so it tips as the rod rises and falls (a valve's rocker).
 //
-// Taken only where the rod (and the rocker) is built resting, within ALIGN_TOLERANCE.
+// Taken only where the rod (and the rocker) is built resting, within ALIGN_TOLERANCE. And a third:
+//
+//   booms      a boom hinged across, whose flat underside (see FLAT_UNDERSIDES) lies on beams that turn
+//              about an axis parallel to its hinge: they lift it as they rise, and it comes down with
+//              them (the 8270 Rough Terrain Crane's, on the two arms its worm turns).
 export function restingParts(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): Rest[] {
   const BUSH_RADIUS = 9; // a Technic bush's flanges (3713), round its axle
   const REACH = 30; // how far below a push rod's foot what it may stand on may be, in LDU
@@ -286,6 +297,29 @@ export function restingParts(parts: PlacedPart[], roles: string[], cyls: WorldCy
       rests.push({ body, on });
     }
   }
+  // A boom lying on beams that turn under it.
+  parts.forEach((part, i) => {
+    const flat = FLAT_UNDERSIDES[part.name.replace(/^.* - /, '')];
+    const body = bodyOf[i];
+    if (!flat || body === 0 || rests.some((r) => r.body === body)) return;
+    const way = (x: number, y: number, z: number) => new Vector3(x, y, z).transformDirection(part.matrix);
+    const face = { point: new Vector3(0, flat.y, 0).applyMatrix4(part.matrix), normal: way(0, 1, 0), across: way(0, 0, 1), along: way(1, 0, 0), half: [flat.halfZ, flat.halfX] as [number, number] };
+    if (face.normal.y < Math.SQRT1_2 || !turnsAbout(body, face.across)) return;
+    // Only a boom hinged in one body lies on what's under it: one pinned to a second too is held by that
+    // (the 9391 Crawler Crane's, which two links push up).
+    const hinged = new Set(turnsOn(body).map((c) => (bodyOf[c.male] === body ? bodyOf[c.female] : bodyOf[c.male])));
+    if (hinged.size !== 1) return;
+    const on: RestContact[] = [];
+    for (const c of cyls) {
+      if (c.gender !== 'F' || bodyOf[c.part] === body || hinged.has(bodyOf[c.part]) || Math.abs(c.dir.dot(face.across)) < 1 - ANGLE_TOLERANCE || !turnsAbout(bodyOf[c.part], c.dir)) continue;
+      const half = beamHalfWidth(c);
+      if (half === null) continue;
+      const contact: RestContact = { face, body: bodyOf[c.part], shape: { kind: 'cylinder', point: c.start.clone(), axis: c.dir.clone(), length: c.secs.reduce((sum, sec) => sum + sec.length, 0), radius: half } };
+      // (A liftarm is a little narrower than its holes' pitch, so it may seem to stand in the boom.)
+      if (Math.abs(clearance(contact)) <= LOOSE_ALIGN_TOLERANCE) on.push(contact);
+    }
+    if (on.length) rests.push({ body, on });
+  });
   // A part built a little into a flat thing it rests on rests where it's built: that's taken
   // as much lower (the 858 inline engine's rockers sink 1.6 LDU into the studs under them).
   // Not a pin coming round under a push rod: it turns, so it's that far in at only one turn.
