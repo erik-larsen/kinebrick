@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
 import { packModel } from '../src/pack.ts';
+import { packedFileName } from '../src/collisions.ts';
 import { applyErrata } from '../src/errata.ts';
 import { readErrata } from './load-model.ts';
 import { modelName, omrToPack } from './green.ts';
@@ -67,7 +68,8 @@ const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json',
 
 // The models packed: each file in models/, and the OMR's files of the green sets (see omrToPack in
 // green.ts; their list is kept in data/packed-omr.json), each read with its set's errata signed off
-// (src/errata.ts), as the check reads it. A packed OMR file is named as its file: "42004-1 Mini Backhoe".
+// (src/errata.ts), as the check reads it. A packed OMR file is named as its file
+// ("42004-1 Mini Backhoe"), but for signs the site's build can't take in a file's name (see packedFileName).
 const omr = omrToPack();
 writeFileSync(join('data', 'packed-omr.json'), JSON.stringify(omr, null, 2) + '\n');
 const sources = [
@@ -83,12 +85,12 @@ for (const { file, path, base } of sources.filter((s) => only.length === 0 || on
   // and paths from its own file, which for a set in models/ is there, and for an OMR file is here.
   if (corrected) {
     mkdirSync(join(OUT_DIR, 'omr'), { recursive: true });
-    writeFileSync(join(OUT_DIR, 'omr', `${base}.mpd`), corrected.text);
+    writeFileSync(join(OUT_DIR, 'omr', `${packedFileName(base)}.mpd`), corrected.text);
   }
   if (packed.missing.length) throw new Error(`${file}: ${packed.missing.join(', ')} not in the LDraw library (${LDRAW_DIR}/) or the model file`);
   Object.assign(titles, packed.titles);
   models[base] = { primitives: packed.primitives, pieces: packed.pieces };
-  writeFileSync(join(OUT_DIR, `${base}.mpd`), packed.text);
+  writeFileSync(join(OUT_DIR, `${packedFileName(base)}.mpd`), packed.text);
   const shapeNote = packed.shapes.length ? `, ${packed.shapes.length} shapes` : '';
   console.log(`${base}.mpd: ${packed.parts.length} parts${shapeNote}, ${packed.files} files, ${(packed.text.length / 1024).toFixed(0)} KB`);
 }

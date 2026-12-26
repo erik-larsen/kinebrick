@@ -300,7 +300,7 @@ Each detail by the set it first appears in.
 
 - *V8:* Rolling the car turns the V8 engine behind the seats: the right rear wheel's axle turns the crankshaft through two 12 tooth bevel gears, and the crankshaft pushes the eight yellow pistons up and down in their two tilted banks. (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
 - *V8:* Rolling the car turns the V8 engine: the rear wheels drive the differential, which turns a shaft forward to a 20 tooth gear, which turns the crankshaft's 12 tooth gear, and the crankshaft pumps the eight pistons up and down in their two tilted banks. (works)
 

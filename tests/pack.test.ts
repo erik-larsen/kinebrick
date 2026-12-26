@@ -4,6 +4,7 @@ import { ConnectionTable, libraryConnections } from '../src/connections.ts';
 import { modelFiles } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { packModel, drawnDirectly } from '../src/pack.ts';
+import { packedFileName } from '../src/collisions.ts';
 import { applyErrata } from '../src/errata.ts';
 import { loadModel, readErrata } from '../scripts/load-model.ts';
 import { modelName } from '../scripts/green.ts';
@@ -31,12 +32,20 @@ describe('the table for the whole library', () => {
   });
 });
 
+describe('the packed files', () => {
+  it("are named as their models, but for signs the site's build can't take", () => {
+    expect(packedFileName('42125-1 Ferrari 488 GTE AF CORSE #51')).toBe('42125-1 Ferrari 488 GTE AF CORSE _51');
+    expect(packedFileName("8840-1 Rally Shock n' Roll Racer")).toBe("8840-1 Rally Shock n' Roll Racer");
+    for (const model of Object.keys(JSON.parse(readFileSync('packed/models.json', 'utf-8')))) expect(existsSync(`packed/${packedFileName(model)}.mpd`), model).toBe(true);
+  });
+});
+
 describe('packModel', () => {
   // Packs a model, reading the library's files from its packed copy, which holds every file it
   // uses, but for the parts read as their pieces, whose lines packed/models.json has.
   const models: Record<string, { pieces: Record<string, string[]> }> = JSON.parse(readFileSync('packed/models.json', 'utf-8'));
   const repack = (base: string, text: string) => {
-    const packed = readFileSync(`packed/${base}.mpd`, 'utf-8');
+    const packed = readFileSync(`packed/${packedFileName(base)}.mpd`, 'utf-8');
     const files = modelFiles(packed);
     const readFile = async (name: string) => (files.get(name) ?? files.get('parts/' + name) ?? files.get('p/' + name) ?? models[base].pieces[name])?.join('\n') ?? null;
     return { packed, result: packModel(base, text, colours, readFile, (name) => drawnDirectly(name, primitives), roles) };
@@ -69,11 +78,11 @@ describe('packModel', () => {
     it.skipIf(!existsSync(file))(`has ${base} packed with the errata signed for it now`, () => {
       const corrected = applyErrata(readFileSync(file, 'utf-8'), readErrata(file), false, null);
       expect(corrected.refused).toEqual([]);
-      expect(firstDifference(readFileSync(`packed/omr/${base}.mpd`, 'utf-8'), corrected.text)).toBe(null);
+      expect(firstDifference(readFileSync(`packed/omr/${packedFileName(base)}.mpd`, 'utf-8'), corrected.text)).toBe(null);
     });
 
     it(`packs ${base}, as corrected, as npm run pack did`, async () => {
-      const { packed, result } = repack(base, readFileSync(`packed/omr/${base}.mpd`, 'utf-8'));
+      const { packed, result } = repack(base, readFileSync(`packed/omr/${packedFileName(base)}.mpd`, 'utf-8'));
       const out = await result;
       expect(out.missing).toEqual([]);
       expect(firstDifference(packed, out.text)).toBe(null);

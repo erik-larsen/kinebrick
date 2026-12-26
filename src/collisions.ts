@@ -538,6 +538,11 @@ export const keptFileName = (model: string) =>
     .replace(/\.(ldr|mpd|io)$/i, '')
     .replace(/[^A-Za-z0-9 ._()-]/g, '_');
 
+// The packed file's name for the model `model` (see scripts/pack-models.ts): the model's own, but for a
+// # ? or %, made _. The site's build takes what follows a # or a ? in a file's name for no part of it,
+// and stopped at the 42125 Ferrari 488 GTE AF CORSE #51. The model itself keeps its name.
+export const packedFileName = (model: string) => model.replace(/[#?%]/g, '_');
+
 // The parts library's release, from LDConfig.ldr's text: its "!LDRAW_ORG ... UPDATE" line.
 export function libraryRelease(ldconfig: string): string {
   return /^0 !LDRAW_ORG .*$/m.exec(ldconfig)?.[0].trim() ?? '';

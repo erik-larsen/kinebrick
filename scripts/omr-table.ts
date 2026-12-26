@@ -11,7 +11,7 @@
 // checks each reading with the cut table against the reading with the whole one.
 
 import { existsSync, readFileSync } from 'node:fs';
-import { collisionKey, keptFileName, keptTouching } from '../src/collisions.ts';
+import { collisionKey, keptFileName, keptTouching, packedFileName } from '../src/collisions.ts';
 import { type ConnectionTable, type LibraryTable, libraryConnections, markFlexible } from '../src/connections.ts';
 import { parseModel } from '../src/ldr.ts';
 import { inferMechanism, type Mechanism } from '../src/mechanism.ts';
@@ -23,12 +23,12 @@ export const OMR_TABLE = 'packed/omr-connections.json';
 type Packed = Record<string, { primitives: string[]; pieces: Record<string, string[]> }>;
 
 // A packed OMR model read as the viewer reads it on opening (src/main.ts, the FROM_OMR way): its
-// corrected file (packed/omr/<model>.mpd), its primitives and pieces (packed/models.json), the
+// corrected file (packed/omr/<model>.mpd, named by packedFileName), its primitives and pieces (packed/models.json), the
 // table's flexible parts, the kept pivots and the kept first collision pass where their keys match
 // (data/pivots, data/collisions), and nothing freed. Its mechanism, and the kept pivots' and press
 // pins' keys, which are made from the table.
 export async function readPacked(model: string, table: ConnectionTable, roles: Record<string, string>, packed: Packed): Promise<{ mech: Mechanism; pivots: string; pins: string }> {
-  const text = readFileSync(`packed/omr/${model}.mpd`, 'utf-8');
+  const text = readFileSync(`packed/omr/${packedFileName(model)}.mpd`, 'utf-8');
   const { primitives, pieces } = packed[model];
   const primitiveSet = new Set(primitives);
   const { parts, paths } = parseModel(text, (name) => primitiveSet.has(name), (name) => pieces[name] ?? null);
@@ -102,7 +102,7 @@ export async function omrTable(library: LibraryTable, models: string[], roles: R
 
 // The parts a packed OMR model places, as the reading names them (pieces included).
 export function partsOf(model: string, packed: Packed): string[] {
-  const text = readFileSync(`packed/omr/${model}.mpd`, 'utf-8');
+  const text = readFileSync(`packed/omr/${packedFileName(model)}.mpd`, 'utf-8');
   const { primitives, pieces } = packed[model];
   const primitiveSet = new Set(primitives);
   return [...new Set(parseModel(text, (name) => primitiveSet.has(name), (name) => pieces[name] ?? null).parts.map((p) => p.name))];

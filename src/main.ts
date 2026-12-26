@@ -39,7 +39,7 @@ import { Appearance } from './appearance.ts';
 import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
 import { alongTheGround } from './along-the-ground.ts';
-import { Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
+import { Collisions, connectedPairs, keptTouching, packedFileName, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
@@ -313,11 +313,12 @@ function whole(text: string | null): number | null {
 const modelUrls: Record<string, string> = import.meta.glob('../models/*.{ldr,mpd}', { query: '?url', import: 'default', eager: true });
 const packedUrls: Record<string, string> = import.meta.glob('../packed/*.mpd', { query: '?url', import: 'default', eager: true });
 // A set packed from the OMR's own file (scripts/pack-models.ts) has that file, corrected, in packed/omr/.
+// Both by packedFileName, as the build can't take every sign in a file's name.
 const omrUrls: Record<string, string> = import.meta.glob('../packed/omr/*.mpd', { query: '?url', import: 'default', eager: true });
-const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${MODEL}.mpd`];
-const PACKED_URL = packedUrls[`../packed/${MODEL}.mpd`];
+const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${packedFileName(MODEL)}.mpd`];
+const PACKED_URL = packedUrls[`../packed/${packedFileName(MODEL)}.mpd`];
 // Whether the model is a set packed from the OMR's own file, not one of the models in models/.
-const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${MODEL}.mpd`];
+const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${packedFileName(MODEL)}.mpd`];
 
 // ---------------------------------------------------------------------------
 // Scene

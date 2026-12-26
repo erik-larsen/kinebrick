@@ -100,7 +100,7 @@ Each detail by the set it first appears in.
 
 - Each front wheel moves up and down on its own pair of suspension arms (independent suspension), sprung by an extra-stiff shock absorber. (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
 - Each front wheel rides on its own pair of wishbones (independent suspension), sprung by a shock absorber. (partly)
 - *rear:* The rear wheels ride on their own suspension arms with shock absorbers. (works)
