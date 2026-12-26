@@ -49,7 +49,7 @@ Each detail by the set it first appears in.
 
 - *foot:* A black T-shaped foot hangs on a cross axle under the front of the body and swings. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - *hook:* The hook hangs straight down beneath the boom tip, with the red beam hooked on it, as the crane slews and the boom rises. (works)
 

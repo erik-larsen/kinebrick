@@ -258,7 +258,7 @@ Each detail by the set it first appears in.
 - The four wheels roll freely; there's no drivetrain. (works)
 - *hose reels:* The hose reels at the back, three wheel hubs on a cross axle, turn. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - The four wheels roll freely on their pins; there's no steering. (works)
 

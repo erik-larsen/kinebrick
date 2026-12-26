@@ -157,7 +157,7 @@ Each detail by the set it first appears in.
 - *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
 - *outriggers:* The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - *boom:* The gear knob at the back raises and lowers the boom: its long axle turns a worm, which turns an 8-tooth gear on a cross axle, whose two grey arms lift the boom about its pivot at the back upright. (works)
 
