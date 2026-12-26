@@ -769,6 +769,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42083-1](#42083-1-clutch-gear-level-with-its-partner) | clutch-gear-level-with-its-partner | moves `18946.dat` (in `42083 - gearbox.ldr`) to 110 -70 90 | Signed off by orchestrator (decision 424), 2026-12-18 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
 | [42093-1](#42093-1-8-tooth-on-the-engine-shaft) | 8-tooth-on-the-engine-shaft | adds 1 line to the main model | Signed off by Erik, 2026-11-15 |
+| [42093-1](#42093-1-steering-link-hub-on-its-crank) | steering-link-hub-on-its-crank | moves `22961.dat` (in `42093 - corvette.ldr`) to -2 -20 -460 | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-left) | rear-half-shafts-outer-balls-in-their-hubs-left | moves `32494.dat` (in `42096 - porsche.ldr`) to -155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-right) | rear-half-shafts-outer-balls-in-their-hubs-right | moves `32494.dat` (in `42096 - porsche.ldr`) to 155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42099-1](#42099-1-rear-side-gear-p45-in-line) | rear-side-gear-p45-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to 17 -40 0 | Signed off by Erik, 2026-11-15 |
@@ -5222,6 +5223,20 @@ Added to the main model:
 ```
 1 72 0 -55 80 0 1 0 1 0 0 0 0 -1 10928.dat
 ```
+
+### 42093-1: steering-link-hub-on-its-crank
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Step 68 on page 46 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6270469.pdf#page=46) puts the grey hub (22961) with its axle hole on the crank's upright axle end (p192 6553) and its own axle end in the middle hole of the steering link (p189 32524). The file draws the hub 2 LDU too far back: its hole at z -298, the crank's axle at z -300, so nothing joins the crank to the link. By the shapes the hub's collar reaches 10 LDU from its hole and the link's face is at z -290: as drawn the collar stands 2 LDU inside the link, moved it touches the link's face, and the hole is on the crank's axle.
+
+In `42093 - corvette.ldr` (p194 22961), the line
+
+```
+1 71 -2 -20 -458 0 0 1 0 -1 0 1 0 0 22961.dat
+```
+
+is read with its part at -2 -20 -460.
 
 ### 42096-1: rear-half-shafts-outer-balls-in-their-hubs-left
 

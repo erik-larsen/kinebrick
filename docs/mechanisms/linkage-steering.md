@@ -110,7 +110,7 @@ Each detail by the set it first appears in.
 
 - The gear on top of the cab, behind the roof, steers the front wheels: its upright axle runs down through the cab to a lever under the front axle, which pushes both wheels' pivoting hubs round. (partly)
 
-**2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
+**2019, [42093 Chevrolet Corvette ZR1](https://erik-larsen.github.io/kinebrick/?model=42093-1%20Chevrolet%20Corvette%20ZR1)**
 
 - The black 12 tooth gear at the back, just above the exhausts, steers the front wheels: its long shaft runs forward over the differential to a 20 tooth idler gear, which turns a second shaft running under the engine to the nose, where a crank pushes the steering link sideways. (works)
 

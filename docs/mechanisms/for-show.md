@@ -156,7 +156,7 @@ Each detail by the set it first appears in.
 
 - *wheel arches:* The two front wheel arches, with their lights, are fixed to the body. (not checked)
 
-**2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
+**2019, [42093 Chevrolet Corvette ZR1](https://erik-larsen.github.io/kinebrick/?model=42093-1%20Chevrolet%20Corvette%20ZR1)**
 
 - *steering wheel:* The steering wheel in the cockpit turns on its pin; it isn't linked to the steering. (works)
 

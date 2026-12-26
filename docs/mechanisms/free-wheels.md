@@ -516,7 +516,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there's no steering. (works)
 
-**2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
+**2019, [42093 Chevrolet Corvette ZR1](https://erik-larsen.github.io/kinebrick/?model=42093-1%20Chevrolet%20Corvette%20ZR1)**
 
 - The front wheels roll freely and turn with the steering. (works)
 
