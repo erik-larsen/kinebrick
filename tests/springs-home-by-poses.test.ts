@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import { expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 const drag = (kin: Kinematics, body: number, step: number, turns: number) => {
   const { joint } = kin.parentLink(body)!;
@@ -55,13 +56,13 @@ it.skipIf(!existsSync(offRoader) || !existsSync('ldraw/parts'))("the check tells
 
 const unimog = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
 it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle arm p1146 goes in steps of 0.02 radian", async () => {
-  const { mech } = await loadModel(unimog, true);
+  const { mech } = await loadPinsAsDrawn(unimog);
   const kin = new Kinematics(mech, { lifted: true });
   expect(drag(kin, mech.bodyOf[1146], 0.02, 2)).toBeGreaterThan(0.035);
 }, 120_000);
 
 it.skipIf(!existsSync(unimog) || !existsSync('ldraw/parts'))("the 8110's axle arm p1094, let go with its tyres left crosswise off the ground, comes home", async () => {
-  const { mech, kin: loaded } = await loadModel(unimog, true);
+  const { mech, kin: loaded } = await loadPinsAsDrawn(unimog);
   const kin = new Kinematics(mech, { lifted: false });
   kin.scrub = loaded.scrub;
   expect(drag(kin, mech.bodyOf[1094], 0.02, 1)).toBeCloseTo(0.02, 6);

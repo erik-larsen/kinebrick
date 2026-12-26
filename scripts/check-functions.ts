@@ -89,7 +89,7 @@ import { airDrive } from '../src/airDrive.ts';
 import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
-import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
+import { canMove, heldInBodyByPins, pinsForDrag, pinsForShift } from '../src/pinSearch.ts';
 import { aimJoint, goesByPushOnly, holdForPush, pointDirections, pushDirections, pushGoes, pushStep, wayOnJoint } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
@@ -1543,6 +1543,21 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     lifted = true;
     use(asLoaded);
     kin.reset();
+    const controls = [fn.control!].flat();
+    // The friction pins the viewer frees as a hand pushes a control that they hold fast (see pinsForDrag): they
+    // stay free once it lets go, and the springs bring the control back on them (the 9392's swinging arm).
+    const pinsFor = new Map<number, string>();
+    const airIn = AIR_HELD ? (m: Mechanism) => airHeldAsBuilt(m, parts, pairings) : undefined;
+    for (const ref of FREE_PINS ? controls : []) {
+      const c = part(ref);
+      if (canMove(mech, c, at[c], true, false, airIn)) continue;
+      allFree ??= loaded.allFree(asLoaded.parts);
+      const build = (pins: Set<number>) => loaded.read(asLoaded.parts, pins).mech;
+      for (const pin of pinsForDrag(build, allFree, c, at[c], new Set(pinsFor.keys()), true, true, false, airIn)) pinsFor.set(pin, ref);
+    }
+    const pinsFree = pinsFor.size ? loaded.read(asLoaded.parts, new Set(pinsFor.keys())) : asLoaded;
+    use(pinsFree);
+    kin.reset();
     const shocks = (fn.moves ?? []).map((ref) => {
       const b = mech.bodyOf[part(ref)];
       return { ref, joint: mech.joints.findIndex((j) => !!j.spring && j.kind === 'slide' && (j.bodyA === b || j.bodyB === b)) };
@@ -1575,9 +1590,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let most = { ldu: 0, degrees: 0, part: -1, by: 0 };
     let apartMost = { ldu: 0, degrees: 0, part: -1, by: 0 };
     let anyGoes = false;
-    const controls = [fn.control!].flat();
     for (const ref of controls) {
-      use(asLoaded);
+      use(pinsFree);
       kin.reset();
       const control = part(ref);
       const body = worked(control);
@@ -1647,7 +1661,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const playMoved = new Map<number, { opening: number; joint: number }>();
     for (const ref of unowned.length ? controls : []) {
       for (const way of [1, -1]) {
-        use(asLoaded);
+        use(pinsFree);
         kin.reset();
         const body = worked(part(ref));
         const link = kin.parentLink(body);
@@ -1666,7 +1680,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         kin.letGoAfterDrag();
       }
     }
-    use(asLoaded);
+    use(pinsFree);
     kin.reset();
     // Else a step of 1 LDU on play along the shock absorber's own slide (Kinematics.playProbe): its
     // loop moves on play, though no control's drag of PLAY_PROBE does it (the 42038's axles).
@@ -1687,6 +1701,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         why.push(`${s.ref} is slid by no motion of the controls, on play either`);
       }
     }
+    const freedFor = [...pinsFor].sort((a, b) => a[0] - b[0]).map(([pin, ref]) => ({ pin: name(pin), for: ref }));
     use(asLoaded);
     kin.reset();
     const back = most.ldu <= BACK && most.degrees <= BACK;
@@ -1717,6 +1732,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       turned,
       springs,
       settled: settledMost,
+      ...(pinsFor.size ? { freed: pinsFor.size, freedFor } : {}),
       ...(opened > 0 ? { returnOpens: Number(opened.toPrecision(2)) } : {}),
       back: [[[round(most.ldu), round(most.degrees)]]],
       torn: [[[round(apartMost.ldu), round(apartMost.degrees)]]],

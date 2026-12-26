@@ -95,7 +95,7 @@ describe('the pins freed as a drive starts', () => {
 // model, not in milliseconds, which would fail on a busy machine: one reading, with the pins freed,
 // and no search (the search took 7 readings on the 42053, 9 for each of the 8464's two cylinders).
 // The models are OMR files, which a checkout may not have.
-for (const [set, n, lever, pins] of [['42053-1', 3, 2713, [2027]], ['8464-1', 7, 579, [131, 143]]] as [string, number, number, number[]][]) {
+for (const [set, n, lever, pins] of [['42053-1', 3, 2713, [2027]], ['8464-1', 7, 579, [131, 143, 230, 249]]] as [string, number, number, number[]][]) {
   const record = read(`data/sets/${set}.json`);
   const file: string = record.curated.functions[n - 1].model ?? record.curated.model;
   describe.skipIf(!existsSync(file) || !existsSync('ldraw/parts/4694c04.dat'))(`the ${set}'s function ${n}, its lever's first move`, () => {

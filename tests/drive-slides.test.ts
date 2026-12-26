@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
 import { airDriveByLever } from '../src/airDrive.ts';
 import { pairTraces } from '../src/inference/air.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { valveLevers } from '../src/valves.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // The air's drive (decision 513, B2b's second piece): Kinematics.driveSlides slides the cylinders a
 // valve's place drives, together, the cylinders it closes held by their air, each driven one
@@ -15,7 +15,7 @@ const ready = (file: string) => existsSync(file) && existsSync('ldraw/parts/4694
 
 async function load(set: string) {
   const d = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
-  const { parts, mech } = await loadModel(d.curated.model, true);
+  const { parts, mech } = await loadPinsAsDrawn(d.curated.model);
   const traces = pairTraces(mech.airTraces ?? [], d.curated.airPairings, parts);
   const byLever = airDriveByLever(mech, parts, traces, valveLevers(parts).map((v) => v.casing));
   // The drive for one valve's place, from the model as built: how far each driven slide went, why

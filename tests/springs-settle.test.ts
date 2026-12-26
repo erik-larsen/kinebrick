@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { SPRING_REST } from '../src/springs.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // Dynamics stage 1 (decision 755): a shock absorber's spring, let go, brings its slide back to rest
 // (Kinematics.settleStep), and only the springs come back. The 9392 Quad Bike lifted: each shock
@@ -14,7 +15,7 @@ const ready = existsSync('ldraw/parts') && existsSync(quad);
 
 describe('springs settle', () => {
   it.skipIf(!ready)('the 9392 Quad Bike, each shock absorber pressed 10 LDU and let go, comes back to rest within 40 steps', async () => {
-    const { mech, parts } = await loadModel(quad, true);
+    const { mech, parts } = await loadPinsAsDrawn(quad);
     const kin = new Kinematics(mech, { lifted: true });
     const sprung = mech.joints.flatMap((j, i) => (j.spring ? [i] : []));
     expect(sprung.length).toBe(3);
@@ -38,7 +39,7 @@ describe('springs settle', () => {
     }
   });
   it.skipIf(!ready)('a rubber band from the 9392 frame to its rear arm, stretched 5 LDU and let go, pulls the arm back; slack, it asks nothing', async () => {
-    const { mech, parts } = await loadModel(quad, true);
+    const { mech, parts } = await loadPinsAsDrawn(quad);
     // The shock absorber's own spring off, so that only the band brings the arm back.
     for (const j of mech.joints) delete j.spring;
     const arm = mech.bodyOf[22];

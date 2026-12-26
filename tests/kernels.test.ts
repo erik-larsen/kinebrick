@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
 import { BodyRow, combine, dotsWith, EPSILON, inBasis, gramOf, kernelSpy, mixes, nullSpace, orthonormalize, RANK_TOLERANCE, Row, rowsTimes, supportOf } from '../src/linalg.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // The solver's kernels made cheaper with the same arithmetic (decision 263 of 2026-11-20): each new
 // kernel gives the very numbers the old one gave, to the last bit (Object.is, so +0 and −0 differ
@@ -158,7 +158,7 @@ const kernels: Record<string, { old: (...args: never[]) => unknown; now: (...arg
 // worked there and then on the very rows it was given (which carry the places inBasis wrote, a copy
 // not), against the old elimination: the first that differs, in `live`.
 async function callsInAStep(model: string, part: number, most = 30, live: { differ: string | null; count: number } = { differ: null, count: 0 }): Promise<Call[]> {
-  const { mech, kin } = await loadModel(model, true);
+  const { mech, kin } = await loadPinsAsDrawn(model);
   const body = mech.bodyOf[part];
   const link = kin.parentLink(body)!;
   const seen: Record<string, number> = {};
