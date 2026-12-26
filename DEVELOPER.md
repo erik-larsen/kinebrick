@@ -141,7 +141,7 @@ The commands:
 
 Every [milestone](#milestones) of version 1.0, the kinematics, is done but M7.
 
-**Under way: every function of every Technic set.** The plan is in [docs/plan.md](docs/plan.md). The work on the solver itself, begun after release 0.850, is described in [the solver phase](docs/solver-phase.md), and forces have come into the same solver since 21 December 2026. The sets under [Models](README.md#models) that don't work in full yet are marked WIP there.
+**Under way: every function of every Technic set.** The plan is in [docs/plan.md](docs/plan.md). The work on the solver itself, begun after release 0.850, is described in [the solver phase](docs/solver-phase.md), and forces have come into the same solver since 21 December 2026. The sets under [Models](README.md#models) that aren't green yet (see Speed, below) are marked WIP there.
 
 **Live pages**, written from each branch's data whenever the site is published: the Technic status page of [main](https://erik-larsen.github.io/kinebrick/status.html) and of [preview](https://erik-larsen.github.io/kinebrick/preview/status.html) (every set as a box, each function's result, the table of times), the [decisions page](https://erik-larsen.github.io/kinebrick/preview/decisions.html) (what waits for Erik, what is coming, what was decided) and the [train status page](https://erik-larsen.github.io/kinebrick/preview-train/trains.html). Their links into the viewer that name a port open a viewer running on your own computer (see [Getting started](#getting-started)).
 
@@ -159,7 +159,7 @@ Counted from the records in `data/sets/` on `preview` on 25 December 2026; the [
 **Major things left:**
 
 1. **The functions that don't work in full**, 118 of them. The check gives most of them a [cause](ARCHITECTURE.md#causes). The commonest is that nothing Kinebrick reads joins the control to the part it should move.
-2. **Speed.** A set counts as green on the status page only if each of its functions holds at least 10 frames a second in the viewer. The largest sets don't yet.
+2. **Speed.** A set is green on the status page if every function that counts works and is shown in the viewer, its rows on the Mechanisms card play, alone and one after another, it moves as a whole on its tyres or tracks, and nothing it does falls below 10 frames a second. The largest sets are still too slow (`scripts/green.ts` has the whole rule).
 3. **Parts Kinebrick connects but can't move yet**, listed in `data/not-moving-yet.json`: 57 of them, 39 of which are tyres and wheels that don't roll.
 4. **Forces, in our own solver** (decision 755 in [the plan](docs/plan.md)). Springs, the weight of named parts and slip clutches are in. Ratchets, pull-back motors, air under pressure and momentum come next. [MuJoCo](https://mujoco.org) is to be measured in the browser before anything is built on it.
 5. **[Later](#later):** people's own models and BrickLink Studio's parts, other LEGO lines (Creator, trains), marching ants on loose parts, and suggested fixes for loose parts.

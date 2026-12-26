@@ -2,7 +2,7 @@
 
 After release 0.850 (named after the 850 Fork Lift, the first Technic set), work moved from fixing sets one at a time to making the solver itself general. This page is the solver's own plan. It was worked on the `solver` branch, which went into `main` on 2026-11-10; the plan for the whole project since then is [plan.md](plan.md).
 
-**Read it as history.** Lines 1 to 3 below are largely done. For line 4, [the MuJoCo spike](mujoco-spike.md) was made, and decision 755 of 2026-12-20 in the plan then put forces into Kinebrick's own solver.
+**Read it as history.** Lines 1 and 2 below are largely done, and line 3 in part: loops are closed by the tiers, and the rest of it is not built. For line 4, [the MuJoCo spike](mujoco-spike.md) was made, and decision 755 of 2026-12-20 in the plan then put forces into Kinebrick's own solver.
 
 ## Why
 

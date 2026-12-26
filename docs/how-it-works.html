@@ -5,18 +5,17 @@
 <title>How Kinebrick works</title>
 <meta name="claude:search" content="An illustrated technical explainer of Kinebrick, a web viewer that works out how a LEGO Technic model moves from where its parts sit. A working gear and linkage at the top can be dragged, with the live constraint matrix, diagrams, tables and charts below. Yellow, white and blue page for software engineers who know computer graphics.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#15161a,#f1efe8);--soft:light-dark(#55575f,#b4b3ad);--rule:light-dark(#d9d9d6,#3a3b41);--sun:light-dark(#ffd000,#e9b800);--sky:light-dark(#0a4ea3,#0c4186);--red:light-dark(#c8102e,#ff6b75);--blue:light-dark(#0a5cbf,#7db4ff);--box:light-dark(#f4f3ee,#212228)}
+:root{color-scheme:light dark;--text:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--head:"Avenir Next Condensed","Roboto Condensed","Segoe UI Semibold",system-ui,sans-serif;--bg:light-dark(#ffffff,#15161a);--ink:light-dark(#15161a,#f1efe8);--soft:light-dark(#55575f,#b4b3ad);--rule:light-dark(#d9d9d6,#3a3b41);--sun:light-dark(#ffd000,#e9b800);--sky:light-dark(#0a4ea3,#0c4186);--red:light-dark(#c8102e,#ff6b75);--blue:light-dark(#0a5cbf,#7db4ff);--box:light-dark(#f4f3ee,#212228)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 Barlow,"DIN Alternate",Arial,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--text);overflow-x:clip}
 .band{padding-block:clamp(36px,5vw,68px);padding-inline:max(5vw,16px)}
 .in{max-width:1160px;margin:auto}
 .sun{background:var(--sun);color:#15161a;--ink:#15161a;--soft:#3b3520;--rule:#15161a55;--red:#b00d26}
 .sky{background:var(--sky);color:#fff;--ink:#fff;--soft:#d3e2f7;--rule:#ffffff55}
-h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,Arial,sans-serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
+h1,h2,h3{font-family:var(--head);font-weight:700;line-height:1.08;text-wrap:balance;margin:0}
 h1{font-size:clamp(36px,5.4vw,52px)}
 h2{font-size:clamp(28px,3.6vw,38px);margin-bottom:14px}
 h3{font-size:21px;font-weight:600;margin:0 0 6px}
@@ -33,7 +32,7 @@ code{font:14px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px clamp(20px,3vw,48px);align-items:center}
 .hero svg{width:100%;height:auto;display:block}
 .ctl{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:15px;margin-top:6px}
-button{font:600 16px Barlow,Arial,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#15161a;color:#fff;cursor:pointer}
+button{font:600 16px var(--text);min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#15161a;color:#fff;cursor:pointer}
 button.alt{background:none;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
 label{display:inline-flex;align-items:center;gap:8px;min-height:44px}
 input[type=checkbox]{width:22px;height:22px;accent-color:#15161a}
@@ -48,7 +47,7 @@ th{font-weight:600;border-bottom:2px solid var(--ink);line-height:1.25}
 .num td:not(:first-child),.num th:not(:first-child){text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 figure{margin:18px 0}figcaption,.note{color:var(--soft);font-size:15px;max-width:72ch;margin-top:8px}
 figure svg{max-width:100%;height:auto;display:block}
-svg text{font-family:Barlow,Arial,sans-serif}
+svg text{font-family:var(--text)}
 .flow svg{min-width:860px;width:100%}
 .eq{display:block;font-size:22px;margin:10px 0 14px;overflow-x:auto;overflow-y:hidden;padding-block:4px}
 math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
@@ -58,12 +57,12 @@ math{font-family:"STIX Two Math","Cambria Math","Latin Modern Math",math}
 .bar i::before{content:"";height:22px;background:var(--c,var(--blue));width:calc((100% - 5.5em)*var(--w));min-width:2px;flex:none}
 .pair i+i::before{background:#15161a}
 .pair .bar{border-top:1px solid var(--rule);padding-top:8px}
-.key{display:flex;flex-wrap:wrap;gap:8px 32px;margin:20px 0 4px;font:700 21px/1.2 "Barlow Semi Condensed",Barlow,Arial,sans-serif}.key span{display:flex;align-items:center;gap:10px}.key i{width:44px;height:24px;flex:none}
+.key{display:flex;flex-wrap:wrap;gap:8px 32px;margin:20px 0 4px;font:700 21px/1.2 var(--head)}.key span{display:flex;align-items:center;gap:10px}.key i{width:44px;height:24px;flex:none}
 .links a{font-weight:600;text-underline-offset:3px}.links a:hover{text-decoration-thickness:2px}
 sup{font-size:.72em;line-height:0}
 .steps{counter-reset:s;list-style:none;margin:16px 0;padding:0;border-top:1px solid var(--rule)}
 .steps li{counter-increment:s;display:grid;grid-template-columns:2.2em minmax(0,1.1fr) minmax(0,1fr);gap:4px 14px;padding:10px 0;border-bottom:1px solid var(--rule)}
-.steps li::before{content:counter(s);font:700 22px/1.2 "Barlow Semi Condensed",Barlow,Arial,sans-serif;color:var(--ink)}
+.steps li::before{content:counter(s);font:700 22px/1.2 var(--head);color:var(--ink)}
 .steps span{color:var(--soft)}
 #mx{display:grid;grid-template-columns:minmax(76px,9.5em) repeat(12,minmax(0,1fr));gap:2px;font-size:14px;font-variant-numeric:tabular-nums;margin-top:8px}
 #mx div{min-height:27px;display:flex;align-items:center;justify-content:center;background:var(--box)}
@@ -129,7 +128,7 @@ sup{font-size:.72em;line-height:0}
 <rect x="20" y="262" width="130" height="68" rx="5" fill="var(--rule)"/><g text-anchor="middle" fill="currentColor"><text x="85" y="291" font-size="16" font-weight="600">Pointer</text><text x="85" y="312" font-size="13.5">how far to go</text></g>
 <rect x="202" y="262" width="140" height="68" rx="5" fill="var(--sky)"/><g text-anchor="middle" fill="#fff"><text x="272" y="291" font-size="16" font-weight="600">Find motions</text><text x="272" y="312" font-size="13.5">all that are allowed</text></g>
 <rect x="374" y="262" width="140" height="68" rx="5" fill="var(--sky)"/><g text-anchor="middle" fill="#fff"><text x="444" y="291" font-size="16" font-weight="600">Choose one</text><text x="444" y="312" font-size="13.5">the calmest</text></g>
-<rect x="546" y="262" width="140" height="68" rx="5" fill="var(--sky)"/><g text-anchor="middle" fill="#fff"><text x="616" y="291" font-size="16" font-weight="600">Small step</text><text x="616" y="312" font-size="13.5">2° or 1 LDU at most</text></g>
+<rect x="546" y="262" width="140" height="68" rx="5" fill="var(--sky)"/><g text-anchor="middle" fill="#fff"><text x="616" y="291" font-size="16" font-weight="600">Small step</text><text x="616" y="312" font-size="13.5">usually 2° or 1 LDU</text></g>
 <rect x="718" y="262" width="140" height="68" rx="5" fill="var(--sky)"/><g text-anchor="middle" fill="#fff"><text x="788" y="291" font-size="16" font-weight="600">Close loops</text><text x="788" y="312" font-size="13.5">remove the drift</text></g>
 <rect x="910" y="262" width="130" height="68" rx="5" fill="var(--rule)"/><g text-anchor="middle" fill="currentColor"><text x="975" y="291" font-size="16" font-weight="600">Check</text><text x="975" y="312" font-size="13.5">contacts, ends</text></g>
 <g fill="currentColor"><g font-size="19" font-weight="700"><text x="278" y="36">Inference</text><text x="202" y="248">Solver</text></g>
@@ -265,7 +264,7 @@ sup{font-size:.72em;line-height:0}
 
 <section class="band" id="step"><div class="in">
 <h2>Speeds are linear, positions are not</h2>
-<p>The solve gives speeds that are right for this instant only. As soon as anything turns, the axes and touching points have moved, and the matrix is out of date. So a drag is cut into steps of at most 2° or 1 LDU, and the matrix is built again for each one. Two more ideas keep the model in one piece.</p>
+<p>The solve gives speeds that are right for this instant only. As soon as anything turns, the axes and touching points have moved, and the matrix is out of date. So a drag is cut into small steps, and the matrix is built again for each one. A turn by hand takes at most 2° in a step. A push takes 1 LDU, or up to 8 LDU while nothing is in its way. A motor turns further in a step. Two more ideas keep the model in one piece.</p>
 <div class="two"><figure>
 <h3>A tree of joints cannot drift</h3>
 <svg viewBox="0 0 520 250" role="img" aria-label="A joint tree: the frame has the small gear, the crank and the rocker as children, and the coupler hangs from the crank. The joint from coupler to rocker closes a loop.">
@@ -297,7 +296,7 @@ sup{font-size:.72em;line-height:0}
 <div class="bar"><span>5° steps</span><i style="--w:.249">0.83 LDU</i></div>
 <div class="bar"><span>10° steps</span><i style="--w:.499">1.66 LDU</i></div>
 <div class="bar"><span>20° steps</span><i style="--w:1">3.33 LDU</i></div>
-</div><figcaption>The gap at the loop after one full turn of the crank, by the size of the small gear's step, computed with the mechanism at the top of this page. Smaller steps only make the drift slower. With the correction on, every row is below a billionth of an LDU.</figcaption></figure>
+</div><figcaption>The gap at the loop after one full turn of the crank, by the size of the small gear's step, computed with the mechanism at the top of this page. Smaller steps only make the drift slower. With the correction on, every row is about a billionth of an LDU or less.</figcaption></figure>
 </div></section>
 
 <section class="band" id="stops" style="padding-top:0"><div class="in">
@@ -316,14 +315,14 @@ sup{font-size:.72em;line-height:0}
 <section class="band sky" id="forces"><div class="in">
 <h2>Forces are arriving, inside the same solver</h2>
 <div class="two"><div>
-<p>A spring that returns, a hook that hangs and a clutch that slips all need forces. The plan does not swap in a physics engine for them. A force becomes a <b>wanted velocity</b>, and the solver finds the nearest one that the joints allow:</p>
+<p>A spring that returns and a bucket that hangs level by its own weight need forces. The plan does not swap in a physics engine for them. A force becomes a <b>wanted velocity</b>, and the solver finds the nearest one that the joints allow:</p>
 <span class="eq"><math display="inline"><mrow><munder><mi>min</mi><mover><mi>q</mi><mo>˙</mo></mover></munder><msup><mrow><mo>‖</mo><mover><mi>q</mi><mo>˙</mo></mover><mo>−</mo><msub><mover><mi>q</mi><mo>˙</mo></mover><mtext>wanted</mtext></msub><mo>‖</mo></mrow><mn>2</mn></msup><mspace width="0.8em"/><mtext>while</mtext><mspace width="0.6em"/><mi>J</mi><mover><mi>q</mi><mo>˙</mo></mover><mo>=</mo><mn>0</mn></mrow></math></span>
 <p>That is a projection onto the null space the solver already has. It gives motion as if through thick oil: things settle, but nothing swings or coasts. Momentum needs mass, and speed carried from one frame to the next, and comes later.</p>
 </div><div>
 <table><thead><tr><th>Stage</th><th>State on 25 December 2026</th></tr></thead><tbody>
 <tr><td>Springs and shock absorbers</td><td>On the preview branch</td></tr>
 <tr><td>Weight, on the parts a function names</td><td>On the preview branch. Off by default in the viewer</td></tr>
-<tr><td>Slip clutches</td><td>On the preview branch</td></tr>
+<tr><td>Slip clutches</td><td>On the preview branch, as a rule that needs no force</td></tr>
 <tr><td>Ratchets and catches</td><td>Planned</td></tr>
 <tr><td>Pull-back motors, air pressure</td><td>Planned. Air valves already move their cylinders, without pressure</td></tr>
 <tr><td>Momentum, real force input</td><td>Planned</td></tr>
@@ -401,7 +400,7 @@ sup{font-size:.72em;line-height:0}
 
 <h3 style="margin-top:30px">Numbers worth knowing</h3>
 <table class="stack"><thead><tr><th>Limit</th><th>Value</th><th>Note</th></tr></thead><tbody>
-<tr><td>Largest step</td><td>2° or 1 LDU</td><td>A refused step is tried again at half the size, down to a sixteenth</td></tr>
+<tr><td>Step of a drag</td><td>2° or 1 LDU</td><td>A push with nothing in its way takes up to 8 LDU, and a motor turns further. A refused turn is tried again at half the size, down to a sixteenth</td></tr>
 <tr><td>Pin and hole count as lined up</td><td>1 LDU, 2°</td><td>Models are often built half an LDU out</td></tr>
 <tr><td>Two gears count as meshing</td><td>2 LDU</td><td>Allowed error in the distance between their axles. For a rack, 4.5 LDU</td></tr>
 <tr><td>Equation counts as a repeat</td><td>10<sup>−6</sup></td><td>What is left of it after elimination</td></tr>

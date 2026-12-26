@@ -48,7 +48,7 @@ Run `npm run readings` before the commit, on the machine that made the records, 
 
 ## What `main` still needs
 
-`main` has the first version of the workflow and its helper, and needs the newer ones and the workflow for documents. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. Until `main` has them, each new branch downloads the 183 set files from the LDraw site on its first run. Only the owner commits to `main`: stage the files there and offer a commit message.
+`main` has the first version of the workflow and its helper, and needs the newer ones and the workflow for documents. GitHub lets a branch read the files saved by its own runs and by `main`'s runs, not those of another branch. `main`'s own run keeps the 183 set files for every branch, so a new branch doesn't download them from the LDraw site. Only the owner commits to `main`: stage the files there and offer a commit message.
 
 ## What is proved
 

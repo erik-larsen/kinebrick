@@ -5,7 +5,7 @@ Everything Kinebrick knows about a real LEGO set that's too long or nested for i
 | Section | What | Written by |
 |---|---|---|
 | `imported` | `instructions`: the set's building instructions as downloaded into `omr/instructions/`, each LEGO PDF (`url`, `file`, in the order LEGO's site lists them) or a folder of scans (`url`, `folder`, `pages`). Empty where neither was found. | `npm run instructions` |
-| `curated` | `model`, `instructions`, `functions` (below), `questions` for someone who knows the set, and `settings`: Kinebrick's own lines for a set in `models/`, by its file name there, which `npm run import` puts into that file | People, or agents' drafts that people review |
+| `curated` | `model`, `instructions`, `functions` (below), `questions` for someone who knows the set, `airPairings` where the file draws no hoses, and `settings`: Kinebrick's own lines for a set in `models/`, by its file name there, which `npm run import` puts into that file | People, or agents' drafts that people review |
 | `generated` | What Kinebrick does with each of the set's functions today, its model's loose parts, and the commit and date they were measured at (see [The function check](../../ARCHITECTURE.md#the-function-check)) | `npm run functions`, afresh each time |
 
 ```json
@@ -61,7 +61,7 @@ Each function has:
 | `first` | Controls to work first, in order, each `{"control": "p12 3482", "by": 1.5}` (radians, or LDU for a slide), or for a driving ring `place`, the gear it clicks against, or with `slide` a part slid along its axle; for a function that only works after another one (lower the implement, then roll). |
 | `held` | Parts frozen while the control is worked, as an Alt-click freezes them; or, by control, the parts that each one's working holds (one rear wheel turned with the other held). |
 | `lifted` | `true` where the model is held off the ground while the control is worked, as with the viewer's **Lift off the ground**. |
-| `air`, `ways` | For a pneumatic function, whose control is a valve's lever: `air` names the function that is its pump, which needn't be worked, and `ways` says for each cylinder which way each place of the lever drives it. |
+| `air`, `ways` | For a pneumatic function, whose control is a valve's lever: `air` names the function that is its pump, which needn't be worked, and `ways`, where it's given, says for each cylinder which way each place of the lever drives it. |
 | `springBack` | `true` where a hand pushes a sprung part and the spring brings it back. `moves` then names the shock absorbers. |
 | `hangs` | The parts that hang by their weight, and must stay hanging as the control moves what carries them. |
 | `slips` | `true` where a clutch slips at the end of the travel. The control is then turned to its stop and on past it. |
