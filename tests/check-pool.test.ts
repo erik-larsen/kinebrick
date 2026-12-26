@@ -93,6 +93,22 @@ describe('the check pool', () => {
     expect(limitsOf(dir, 20)).toEqual({ processes: 18, mb: 40000 });
   });
 
+  it("takes the workflow's figure on a machine of GitHub's, also above the rule", () => {
+    const { dir } = fresh(1000);
+    expect(limitsOf(dir, 4, { GITHUB_ACTIONS: 'true', POOL_PROCESSES: '4' })).toEqual({ processes: 4, mb: usual[1] });
+    expect(limitsOf(dir, 4, { GITHUB_ACTIONS: 'true' })).toEqual({ processes: 2, mb: usual[1] });
+    expect(limitsOf(dir, 4, { GITHUB_ACTIONS: 'true', POOL_PROCESSES: 'all' })).toEqual({ processes: 2, mb: usual[1] });
+  });
+
+  it('never takes that figure on a machine of ours, nor one above the rule from a file', () => {
+    const { dir } = fresh(1000);
+    expect(limitsOf(dir, 12, { POOL_PROCESSES: '40' })).toEqual({ processes: 10, mb: usual[1] });
+    expect(limitsOf(dir, 12, { GITHUB_ACTIONS: 'false', POOL_PROCESSES: '40' })).toEqual({ processes: 10, mb: usual[1] });
+    writeFileSync(limitsFile(dir), '{"processes":40}');
+    expect(limitsOf(dir, 12, {})).toEqual({ processes: 10, mb: usual[1] });
+    expect(limitsOf(dir, 12, { GITHUB_ACTIONS: 'true' })).toEqual({ processes: 10, mb: usual[1] });
+  });
+
   it('drops the entries of processes that are gone', () => {
     const pool = fresh(1000);
     writeFileSync(join(pool.dir, '1-0.json'), JSON.stringify({ owner: dead(), child: null, mb: 900, what: 'gone' }));

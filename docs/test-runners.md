@@ -108,6 +108,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
       "key": "~/.ssh/kinebrick_runner",
       "folder": "/Users/runner-account/runner",
       "node": "/usr/local/bin/node",
+      "processes": 10,
       "memoryMb": 32000,
       "speed": 0.4,
       "chip": "x64",
@@ -121,7 +122,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
 - `folder` holds `runner.ts` and the clone, `kinebrick`.
 - `node` is Node's full path on the runner. A plain SSH command often has no path to it.
 - `memoryMb` is how much memory the function check's processes may take together there, by what each took the last time. It is a figure you choose, not one worked out from the runner's memory.
-- `processes` may be left out. Every machine runs at most its number of threads minus 2 at once (`mostProcesses` in `scripts/check-pool.ts`), and `processes` can only lower that. It is worth measuring, with the same sets at several figures: on a 10-core Intel machine with 20 threads, the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB.
+- `processes` may be left out. Every machine of ours runs at most its number of threads minus 2 at once (`mostProcesses` in `scripts/check-pool.ts`), and `processes` can only lower that. Set such a cap only from a measure on that machine, with the same sets at several figures and nothing else running. The 10 of the Intel iMac (10 cores, 20 threads) comes from the measure of 26 December 2026: the same 36 sets took 90 s with 8 processes, and 88 s with 10, 14 and 18, while the most memory in use rose from 5.8 to 10.5 GB. Measure again before another runner gets a cap.
 - `speed` is how fast one process is, where 1 is the main machine. It only steers the split.
 - `chip` is what `node -p process.arch` prints there: `arm64` for Apple's chips, `x64` for Intel's.
 - `uses` is what the runner may be used for.

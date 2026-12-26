@@ -54,7 +54,7 @@ export const BUDGET_MB = Math.floor(totalmem() / 2 ** 20 / 2);
 // least 1. Erik's rule of 26 December 2026, for all machines ("for the 10 process limit, let's change that
 // rule to # of threads minus 2 for all machines"). It replaces his 10 of 19 November (decision 232), which is
 // what the rule gives on this 12-thread Mac. The memory limit is the other bound, and the one that guards
-// against the lock-ups of that day.
+// against the lock-ups of that day. (GitHub's rented machines are an exception: see limitsOf.)
 export function mostProcesses(threads = availableParallelism()): number {
   return Math.max(1, threads - 2);
 }
@@ -68,7 +68,13 @@ export function mostProcesses(threads = availableParallelism()): number {
 export function limitsFile(dir: string): string {
   return `${existsSync(dir) ? realpathSync(dir) : resolve(dir)}-limits.json`;
 }
-export function limitsOf(dir: string, threads = availableParallelism()): { processes: number; mb: number } {
+//
+// One exception to the rule, the orchestrator's of 26 December 2026: a machine that GitHub rents out does one
+// job and is thrown away, so no threads are left free for anyone there. The workflow that runs the function check
+// (.github/workflows/branch-check.yml) sets the processes in POOL_PROCESSES, which counts only beside
+// GitHub's own mark of its machines, GITHUB_ACTIONS. (Not a name with KINEBRICK_: the check takes those
+// for its options, and its records there would no longer be like this Mac's.)
+export function limitsOf(dir: string, threads = availableParallelism(), env = process.env): { processes: number; mb: number } {
   let own: { processes?: unknown; mb?: unknown } = {};
   try {
     own = JSON.parse(readFileSync(limitsFile(dir), 'utf-8')) ?? {};
@@ -76,6 +82,8 @@ export function limitsOf(dir: string, threads = availableParallelism()): { proce
     // None.
   }
   const or = (figure: unknown, usual: number) => (Number.isInteger(figure) && (figure as number) > 0 ? (figure as number) : usual);
+  const rented = env.GITHUB_ACTIONS === 'true' ? Number(env.POOL_PROCESSES) : 0;
+  if (rented > 0 && Number.isInteger(rented)) return { processes: rented, mb: or(own.mb, BUDGET_MB) };
   const most = mostProcesses(threads);
   return { processes: Math.min(most, or(own.processes, most)), mb: or(own.mb, BUDGET_MB) };
 }
