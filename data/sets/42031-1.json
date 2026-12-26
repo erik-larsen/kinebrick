@@ -45,7 +45,19 @@
         ],
         "stays": [
           "p122 11478 against p101 6632"
-        ]
+        ],
+        "first": [
+          {
+            "control": "p139 32270",
+            "by": -12
+          }
+        ],
+        "note": "The step is ours: the booklet shows the boom raised, not the order. As built the boom lies between the two lamps on the cab's roof, which stop it after 0.03 rad; the knob p139 turned by 12 rad raises it about 29 degrees, clear of the lamps and of the roof",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the boom is raised out of the roof's lamps by its knob before it is slewed, as a person does; the hold stays until the viewer's sweep shows the slew"
+        }
       },
       {
         "does": "The work basket hangs from the boom tip on pins and a pin joiner, so it swings and swivels and can be kept upright as the boom rises.",
@@ -94,10 +106,11 @@
     ]
   },
   "generated": {
-    "commit": "9af106526",
+    "commit": "d83b1c9e6",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 4,
+    "date": "2026-12-26",
+    "seconds": 3,
     "counts": {
       "works": 3,
       "partly": 1
@@ -186,7 +199,7 @@
             0.25
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "partly",
@@ -198,8 +211,8 @@
           "result": "works",
           "turned": [
             [
-              0.03,
-              -0.03
+              1.5,
+              -1.5
             ]
           ],
           "rates": [
@@ -210,11 +223,11 @@
               ],
               "p122 11478 against p1 64289": [
                 1,
-                25
+                21.3
               ],
               "p122 11478 against p101 6632": [
-                0,
-                5.33e-14
+                2.81e-8,
+                1.22e-13
               ]
             }
           ],
@@ -242,31 +255,7 @@
               ]
             ]
           ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
-            [
-              0,
-              1,
-              90,
-              130,
-              0.03,
-              0.03
-            ],
-            [
-              0,
-              -1,
-              89,
-              124,
-              0.03,
-              0.03
-            ]
-          ],
-          "seconds": 0
+          "seconds": 0.2
         }
       },
       {
@@ -297,7 +286,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -415,16 +404,16 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 0.9
       }
     ],
-    "peak": 398,
+    "peak": 414,
     "replay": {
-      "code": "b7bd07d740f131dc477c7b804023091e6358dd54241cc10ae129a9776416c532",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "ea98672469b46b93d95201e492c5483caa0a60ef738f50f9fea0ec6bcf653c9a",
       "plan": "one",
-      "readings": "a2f55ad080705bfcd00160e01c4c6a07479f8e9f1c31b4d21394d38c05410cae"
+      "readings": "8d50813d8ffa5cb9df4a60eadfd262c7cd65aca1bbe0e5a360cb12ebbd4f3bdc"
     }
   }
 }
