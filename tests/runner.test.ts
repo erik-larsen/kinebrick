@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { askStatus, functionsReport, hereMachine, type Machine, realFailures, runFunctions, runnerMachine, runTests, setsOf, splitSets, summaryOf, testsReport, unfit } from '../scripts/runner/dispatch.ts';
 import { commandOf, type Job, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
@@ -17,6 +17,12 @@ const folders: string[] = [];
 const pool = realpathSync(mkdtempSync(join(tmpdir(), 'runners-pool-')));
 folders.push(pool);
 process.env.KINEBRICK_POOL_DIR = pool;
+// An "ssh" that does what a runner's SSH server does with a key limited to runner.ts (a forced command): it
+// starts the script with no request, and names the command that was asked for in the environment.
+const ssh = mkdtempSync(join(tmpdir(), 'runners-ssh-'));
+folders.push(ssh);
+writeFileSync(join(ssh, 'ssh'), '#!/bin/sh\nfor asked; do :; done\nset -- $asked\nSSH_ORIGINAL_COMMAND="$asked" exec "$1" "$2"\n', { mode: 0o755 });
+process.env.PATH = `${ssh}${delimiter}${process.env.PATH}`;
 afterAll(() => {
   for (const f of folders) rmSync(f, { recursive: true, force: true, maxRetries: 5 });
 });
@@ -274,6 +280,14 @@ describe('the runner itself', () => {
     expect(unfit(w.runner, status, 'others')).toMatch(/other files/);
     writeFileSync(join(w.runner.folder, 'job.json'), JSON.stringify({ pids: [process.pid], what: 'the tests' }));
     expect(unfit(w.runner, await askStatus(w.runner), status.libraries)).toMatch(/the tests/);
+  });
+
+  it.concurrent('does a whole job over SSH with a key that may start this script only', async () => {
+    const w = world();
+    const runner: Runner = { ...w.runner, transport: 'ssh', host: 'nowhere', account: 'nobody', key: '~/.ssh/none', node: process.execPath };
+    expect((await askStatus(runner)).busy).toBeNull();
+    const o = await w.run([runnerMachine(runner, w.checkout)], hereMachine(w.checkout, 1, 1000));
+    expect([o.shares[0].problem, o.shares[0].records.size, o.takenBack]).toEqual([undefined, 3, []]);
   });
 
   it.concurrent('takes its request from the SSH command where the key may start nothing else, and refuses any other', () => {

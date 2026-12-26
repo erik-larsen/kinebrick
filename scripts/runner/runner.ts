@@ -84,12 +84,13 @@ export function wrongWith(job: Job): string | null {
 }
 
 // The names and sizes of all files of ldraw/ and omr/ in a checkout, as one digest: the check reads them,
-// and they are not in the repository, so two machines may have other ones. Booklets aren't read.
+// and they are not in the repository, so two machines may have other ones. Booklets aren't read, and links
+// in them are left out, as they may lead nowhere on the other machine.
 export function librariesOf(checkout: string): string {
   const hash = createHash('sha256');
   const walk = (folder: string, name: string) => {
     for (const entry of readdirSync(folder, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
-      if (entry.name.startsWith('.') || (name === 'omr' && entry.name === 'instructions')) continue;
+      if (entry.name.startsWith('.') || entry.isSymbolicLink() || (name === 'omr' && entry.name === 'instructions')) continue;
       const path = join(folder, entry.name);
       if (entry.isDirectory()) walk(path, `${name}/${entry.name}`);
       else hash.update(`${name}/${entry.name} ${statSync(path).size}\n`);
