@@ -858,6 +858,9 @@ export class Collisions {
   // where they stand first. None for any other model, and then nothing here differs.
   private obstacles: Map<number, Matrix4>;
 
+  // Where the parts stand as built: as they were given first, unless whoever made this says otherwise.
+  asBuilt: Matrix4[];
+
   // `meshes[i]` are part i's meshes; `bodyOf[i]` its body; `connected` holds "i,j" (i < j)
   // for parts that are directly connected; `partMatrices` gives each part's current
   // placement (part -> model coordinates). With `later`, the pairs near at the start aren't
@@ -865,6 +868,7 @@ export class Collisions {
   // meanwhile. `obstacles`: the parts that stand in the model's way (see above).
   constructor(meshes: PartMesh[][], bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], later = false, obstacles: Map<number, Matrix4> = new Map()) {
     this.obstacles = obstacles;
+    this.asBuilt = partMatrices;
     this.shapes = meshes.map(shapeOf);
     this.waiting = later;
     this.watch(bodyOf, connected, partMatrices);
@@ -1048,15 +1052,16 @@ export class Collisions {
   // mechanism was worked out from (its joints' axes are given there). Only pairs whose boxes come
   // within NEAR of each other are listed: others can't meet. Each with its overlap along the axis.
   //
-  // And a turning part with what one of its twins is near where the mechanism was worked out (as
-  // built, unless it is worked out afresh later; its twins: see alikeRound). The twin's own pair with
-  // that other part isn't tested, as no pair that close is (see watch); the turn brings this part to
-  // where the twin stood, no nearer to the other part than the twin was, so its pair with that same part
-  // isn't tested either. The 8856 Whirlwind Rescue's rotor has four blades alike; as built one is over
-  // the rod that tilts the rotor, 0.3 LDU into it once shrunk, and each of the others stopped the rotor
-  // there. Only that is excused: a part that no twin is near then still stops each of them. But, as for
-  // the twin's own pair, it is the pair that isn't tested, wherever the two meet, not one place alone.
-  // These with an overlap of 0.
+  // And a turning part with what one of its twins, or itself, is near as built (see `asBuilt`;
+  // its twins: see alikeRound). The twin's own pair with that other part isn't tested, as no pair that close
+  // is (see watch); the turn brings this part to where the twin stood, no nearer to the other part than
+  // the twin was, so its pair with that same part isn't tested either. The 8856 Whirlwind Rescue's rotor has
+  // four blades alike; as built one is over the rod that tilts the rotor, 0.3 LDU into it once shrunk,
+  // and each of the others stopped the rotor there. Only that is excused: a part that no twin was
+  // near as built still stops each of them, also where a twin stands against it as the mechanism is
+  // worked out afresh, which is where a drag left it and not how the set is built. But, as for the
+  // twin's own pair, it is the pair that isn't tested, wherever the two meet, not one place alone. These
+  // with an overlap of 0.
   faceToFace(mech: { joints: Joint[]; bodyOf: number[] }, matrices: Matrix4[]): Map<string, number> {
     const bodyKey = (x: number, y: number) => (x < y ? `${x},${y}` : `${y},${x}`);
     const between = new Map<string, Joint[]>();
@@ -1070,9 +1075,9 @@ export class Collisions {
     const pairs = new Map<string, number>();
     const alike = alikeRound(mech, matrices, this.shapeBoxes());
     if (alike.size) {
-      for (const [a, b] of meetingPairs(this.shapeBoxes(), matrices, (a, b) => mech.bodyOf[a] !== mech.bodyOf[b] && (alike.has(a) || alike.has(b)))) {
-        if (!this.nearNow(a, b, matrices)) continue;
-        for (const [turning, other] of [[a, b], [b, a]]) for (const like of alike.get(turning) ?? []) pairs.set(like < other ? `${like},${other}` : `${other},${like}`, 0);
+      for (const [a, b] of meetingPairs(this.shapeBoxes(), this.asBuilt, (a, b) => mech.bodyOf[a] !== mech.bodyOf[b] && (alike.has(a) || alike.has(b)))) {
+        if (!this.nearNow(a, b, this.asBuilt)) continue;
+        for (const [turning, other] of [[a, b], [b, a]]) for (const like of alike.has(turning) ? [turning, ...alike.get(turning)!] : []) pairs.set(like < other ? `${like},${other}` : `${other},${like}`, 0);
       }
     }
     if (!one.size) return pairs;

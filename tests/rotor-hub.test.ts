@@ -57,4 +57,27 @@ describe.skipIf(!existsSync(file))("the 8856's main rotor", () => {
     expect(blades).toContain(blade);
     for (const b of blades) expect(collisions.nearNow(b, met, matrices)).toBe(false);
   });
+
+  it('is stopped by it too where the mechanism is worked out afresh with a blade standing against it', async () => {
+    const { mech, parts } = await loadModel(file, true);
+    const meshes = await partShapes(file, readFileSync(file, 'utf-8'), parts);
+    const matrices = parts.map((p) => p.matrix);
+    const collisions = new Collisions(parts.map((_, i) => meshes[i].shape), mech.bodyOf, new Set(), matrices, true);
+    const rotor = mech.bodyOf[ROTOR];
+    const place = (by: Matrix4) => matrices.map((m, i) => (mech.bodyOf[i] === rotor ? by.clone().multiply(m) : m));
+    const { from, to } = mech.joints.find((j) => j.bodyA === rotor || j.bodyB === rotor)!;
+    const axis = to.clone().sub(from).normalize();
+    // Let down along its axis until a blade (p505) stands against a part under it (p387).
+    const step = axis.clone().multiplyScalar(100 / axis.y);
+    const down = place(new Matrix4().makeTranslation(step));
+    expect(collisions.nearNow(505, 387, down)).toBe(true);
+    const afresh = collisions.faceToFace(mech, down);
+    for (const blade of [501, 505, 509, 513]) expect(afresh.has(`387,${blade}`)).toBe(false);
+    // And with no blade near the rod: what the blades were near as built still stands.
+    const turn = new Matrix4().makeTranslation(from).multiply(new Matrix4().makeRotationAxis(axis, Math.PI / 4)).multiply(new Matrix4().makeTranslation(from.clone().negate()));
+    const turned = place(turn);
+    for (const blade of [501, 505, 509, 513]) expect(collisions.nearNow(blade, ROD, turned)).toBe(false);
+    const again = collisions.faceToFace(mech, turned);
+    for (const blade of [501, 505, 509, 513]) expect(again.has(`${ROD},${blade}`)).toBe(true);
+  });
 });
