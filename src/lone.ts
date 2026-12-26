@@ -49,6 +49,7 @@ export function tieGraph(mech: Mechanism, frames: number[], treadBodies: number[
     const bodies = [s.drum?.body, s.drum?.mount, s.start?.body, ...s.pulleys.flatMap((p) => [p.body, p.mount]), s.end.body, s.hook?.body];
     for (const b of bodies) tie(bodies[0] ?? s.end.body, b);
   }
+  for (const { ends } of mech.cables ?? []) for (const e of ends) for (const b of [e.body, e.mount]) tie(ends[0].body, b);
   for (const r of mech.rests) for (const on of r.on) tie(r.body, on.body);
   for (const c of mech.caught ?? []) for (const rod of c.rods) tie(c.arm, rod);
   for (const s of mech.screws) tie(s.input, s.piston);
