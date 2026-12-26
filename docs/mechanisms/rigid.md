@@ -53,7 +53,7 @@ Each detail by the set it first appears in.
 
 - The roll cage and the steering column's mounting stay rigid: the toothed toggle joints hold their angle, and the cage is a closed frame. (works)
 
-**1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
+**1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center)**
 
 - The chute stands fixed beside the baseplate: its two grey pillars and the sloping ramp on top of them don't move. (works)
 

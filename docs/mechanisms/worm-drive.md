@@ -20,8 +20,8 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | outriggers | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 1 |
-| gripper | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
-| arm | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
+| gripper | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
+| arm | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
 | grab | 2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader) | 2 |
 | boom | 2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1) | 1 |
 | engine cover | 2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car) | 1 |
@@ -50,7 +50,7 @@ Each detail by the set it first appears in.
 - *outriggers:* The handwheel high in the cab on the right swings both outriggers out and down together: its shaft runs down to a bevel pair and a worm, which turns a crown gear driving two 16-tooth gears, each turning an 8-tooth gear on the 24-tooth gear on one outrigger's arms. (works)
 - The handwheel high in the cab on the left slews the backhoe: its shaft runs down to a bevel pair and a worm under the turntable, which turns the crown gear on the turntable's post. (works)
 
-**1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
+**1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center)**
 
 - The base motor slews the robot round on its turntable: a rubber band from the motor turns the belt wheel on the side of the base, whose shaft's 8 tooth gear drives a 24 tooth gear, then two 16 tooth gears, a worm, a crown gear on an upright axle, and that axle's 8 tooth gear on top drives the turntable's teeth. (works)
 - *gripper:* The arm motor, at the back of the arm as a counterweight, opens and closes the gripper: through a rubber band and a worm it turns a train of gears along the arm to the elbow's 40 tooth gear, which turns the long shaft down the forearm; at its foot an 8 tooth gear turns two shafts the opposite way to each other through their 16 tooth gears, and their bevel gears swing the two claws together or apart. (works)

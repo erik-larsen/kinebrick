@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 | mast tilt | 1989, [8835 Forklift](https://erik-larsen.github.io/kinebrick/?model=8835-Forklift) | 3 |
 | stabiliser legs | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 1 |
 | loader bucket | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 2 |
-| forearm level | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
+| forearm level | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
 | jib | 1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) | 2 |
 | hoist arm | 1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1) | 1 |
 | saw | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 1 |
@@ -98,7 +98,7 @@ Each detail by the set it first appears in.
 - *loader bucket:* The handwheel low on the left, in front of the cab, tips the loader bucket: a bevel pair and a worm turn a crown gear on a second cross-shaft, whose cranks work rods along the arms to a three-armed rocker on each arm and on to the bucket. (works)
 - *bucket:* The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage. (works)
 
-**1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
+**1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center)**
 
 - *forearm level:* As the arm rises and falls, the grey links and support rod on its far side keep the forearm hanging the same way, so the gripper stays level. (not checked)
 
