@@ -58,7 +58,7 @@ Your file stays in your browser; nothing is uploaded. The browser keeps it so th
 
 ### Limitations
 
-Kinebrick knows the moving parts of its own models and the most common ones in the OMR's Technic sets, but not every part yet. The panel lists any part it has no connection data for (marked ⚠, as loose parts are); any moving part it can't move yet, such as shock absorbers, pneumatics and some gears and tyres, with what it doesn't do ("doesn't mesh", "doesn't roll"); and any file the parts library hasn't got, which isn't drawn: usually a part LDraw hasn't made official yet, which the model file didn't bring along.
+Kinebrick knows the moving parts of its own models and the most common ones in the OMR's Technic sets, but not every part yet. The panel lists any part it has no connection data for (marked ⚠, as loose parts are); any moving part it can't move yet, such as shock absorbers, pneumatics and some gears and tyres, with what it doesn't do ("doesn't mesh", "doesn't roll"); and any file the parts library hasn't got, which isn't drawn: usually a part LDraw hasn't made official yet, which the model file didn't bring along. A printed or stickered part the library hasn't got (3068bd0s) is drawn as its plain part (3068b) where the library has that, and the panel lists it as drawn without its print.
 
 How parts hold each other is worked out from the model, with a few exceptions made by hand: where two parts of a set hold by touch, by weight or by friction alone, so that nothing in the model shows it, an entry in [data/joins](data/joins) joins them and names the booklet's page.
 

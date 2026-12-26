@@ -537,7 +537,7 @@ async function start() {
   // model, loaded. One of Kinebrick's own models comes packed (npm run pack); one opened from
   // your own computer is packed here and now, with the parts it uses fetched from the library.
   let modelText: string;
-  let packed: { primitives: string[]; pieces: Record<string, string[]> } | undefined;
+  let packed: { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] } | undefined;
   let table: ConnectionTable;
   let load: (onProgress: (event: ProgressEvent) => void) => Promise<Group>;
   let missingFiles: string[] = [];
@@ -586,7 +586,7 @@ async function start() {
     load = () => new Promise((resolve, reject) => loader.parse(result.text, resolve, reject));
   } else {
     modelText = await modelFile(MODEL_URL);
-    packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
+    packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] }>)[MODEL];
     // A set packed from the OMR's own file is read with the table of the whole library, as its file
     // is read above and by every check and test: data/connections.json holds only the parts of the
     // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
@@ -1921,7 +1921,7 @@ async function start() {
   // holds still; on an actuator it turns.
   const inputs = new Set(mech.screws.flatMap((screw) => mech.bodies[screw.input].parts.map((i) => libraryName(startParts[i].name, table))));
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
-  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
+  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, packed?.unprinted ?? [], (mech.airCylinders ?? []).filter((a) => a.past));
   // The camera as it was always first pointed, unless the user has moved it while the model was
   // being read (see aimAtShown); the grid on the ground either way. Unmoved within a millionth of an
   // LDU: the camera's controls work its place out afresh each frame, which changes its last digits
@@ -2762,10 +2762,10 @@ function unconnected(parts: PlacedPart[], table: ConnectionTable, roles: Record<
 // Lists, if there are any, the parts that aren't attached to the rest of the model (outlined red
 // and marked ⚠ with the Warnings option on), the parts Kinebrick can't connect, the moving parts it can't move yet (from
 // data/not-moving-yet.json, each with what it doesn't do), the files that couldn't be found,
-// so aren't drawn, and each pneumatic piston built past its cylinder's stroke (decision 514: its
+// so aren't drawn, the parts drawn without their print (see plainPart in src/pack.ts), and each pneumatic piston built past its cylinder's stroke (decision 514: its
 // slide's end is where it is built; an erratum candidate): under Warnings, which counts each kind,
 // and opens to the list.
-async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
+async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], unprinted: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
   const warnings = document.getElementById('warnings') as HTMLDetailsElement;
   const warning = document.getElementById('warning')!;
   const list = async (parts: string[], count: number, note: (name: string) => string = () => '') => {
@@ -2789,6 +2789,10 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     const what = missing.length === 1 ? "1 file isn't" : `${missing.length} files aren't`;
     lines.push(`${what} in the LDraw library or the model file, so not drawn: ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? `, and ${missing.length - 8} more` : ''}`);
   }
+  if (unprinted.length) {
+    const what = unprinted.length === 1 ? "1 part isn't" : `${unprinted.length} parts aren't`;
+    lines.push(`${what} in the LDraw library or the model file: ${await list(unprinted, 8, () => ' (drawn without its print)')}`);
+  }
   for (const a of past) lines.push(`A pneumatic piston is built ${Math.round(a.past! * 100) / 100} LDU past its cylinder's stroke: ${await list([names[a.piston]], 1)} in ${await list([names[a.cylinder]], 1)}`);
   if (!lines.length) return;
   warning.replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
@@ -2797,6 +2801,7 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     [unconnected.length, 'unknown'],
     [stuck.length, 'not moving yet'],
     [missing.length, 'missing'],
+    [unprinted.length, 'without print'],
     [past.length, 'past its stroke'],
   ].filter(([count]) => count);
   warnings.querySelector('summary')!.textContent = `Warnings: ${counts.map(([count, what]) => `${count} ${what}`).join(' · ')}`;
