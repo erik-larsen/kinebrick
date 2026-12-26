@@ -496,6 +496,9 @@ export interface Options {
   // actuator, which held them, and they were left 1/150 radian round at single steps (its function 1
   // not back by 1.82 and 1.07 degrees). On by default; KINEBRICK_FREE_CLUTCH=0 turns it off.
   freeClutch: boolean;
+  // The pins that can only spin in place turn with what they hang on for the length of a drag (see
+  // Drag.loosePins and loosePins.ts). On by default; KINEBRICK_LOOSE_PINS=0 lets each turn as before.
+  loosePins: boolean;
   // Rolling judged once more with the parked motions in (see freeMotionsApart): of the free
   // motions joined, those in which tyres travel are kept only if they scrub no more than rolling
   // allows. Off by default, for now; KINEBRICK_SCRUB_JOINED=1 turns it on.
@@ -576,7 +579,7 @@ export interface Options {
 // The switches a new Kinematics starts with, unless it's given others. The viewer sets them from
 // its address (?holds, ?passes, see main.ts), and the tests and scripts from KINEBRICK_LEAST=0,
 // KINEBRICK_ONE=0, KINEBRICK_CLOSE_STILL, KINEBRICK_BALANCED=0, KINEBRICK_STILLNESS,
-// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=0,
+// KINEBRICK_REACH=0, KINEBRICK_CENTRES=1, KINEBRICK_LEAST_PUSH=0, KINEBRICK_FREE_CLUTCH=0, KINEBRICK_LOOSE_PINS=0,
 // KINEBRICK_SCRUB_JOINED=1, KINEBRICK_KEEP_CORRECTION=0, KINEBRICK_END_RETRIED=0,
 // KINEBRICK_WS_PATHS=0, KINEBRICK_WS_FRAME, KINEBRICK_WS_PUSH=0 and KINEBRICK_FREE_PARTS=off or all.
 const setting = (name: string) => (typeof process !== 'undefined' ? process.env?.[name] : undefined);
@@ -593,6 +596,7 @@ export const experiments: Options = {
   centres: setting('KINEBRICK_CENTRES') === '1',
   leastPush: setting('KINEBRICK_LEAST_PUSH') !== '0',
   freeClutch: setting('KINEBRICK_FREE_CLUTCH') !== '0',
+  loosePins: setting('KINEBRICK_LOOSE_PINS') !== '0',
   scrubJoined: setting('KINEBRICK_SCRUB_JOINED') === '1',
   loopPlay: setting('KINEBRICK_LOOP_PLAY') !== '0',
   pushWild: setting('KINEBRICK_PUSH_WILD') !== '0',
@@ -2877,7 +2881,7 @@ export class Kinematics {
 
   private holdWhatTheDragDoesntNeedWhole(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     // Each loose pin turns with what it hangs on, but one the hand itself has hold of, or one frozen.
-    this.drag.loosePins = (this.mech.loosePins ?? []).filter((b) => b !== grabbed && !this.drag.together.includes(b) && !this.frozen.has(b));
+    this.drag.loosePins = (this.options.loosePins ? this.mech.loosePins ?? [] : []).filter((b) => b !== grabbed && !this.drag.together.includes(b) && !this.frozen.has(b));
     this.syncHeldColumns();
     // Least motion for a push (see Options.leastPush): a push of a part that hangs on a turning
     // joint is held as a drag that turns that joint, and its steps are chosen by the tiers.

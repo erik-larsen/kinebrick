@@ -84,6 +84,15 @@ describe('loose pins', () => {
       kin.letGoAfterDrag();
     }
   });
+  it('turn as before with the switch off', () => {
+    const mech = hinge();
+    mech.loosePins = findLoosePins(mech, parts, shapes);
+    const kin = new Kinematics(mech, { loosePins: false });
+    const joint = kin.parentLink(2)!.joint;
+    kin.holdWhatTheDragDoesntNeed(2, () => kin.jointMotion(joint) !== null, joint);
+    expect(kin.drag.loosePins).toEqual([]);
+    expect(Math.abs(kin.turnJoint(joint, 0.2, () => true))).toBeCloseTo(0.2, 6);
+  });
   it('do not hold the arm where the pin is frozen', () => {
     const mech = hinge();
     mech.loosePins = findLoosePins(mech, parts, shapes);
