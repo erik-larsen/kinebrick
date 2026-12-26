@@ -116,13 +116,37 @@ describe('the Working sets menu', () => {
     expect(at(10, 40)).toEqual([4, 0, 0]);
     expect(at(9, 3)).toEqual([3, 1, 0]);
     expect(at(9, 20)).toEqual([3, 0, 1]);
+    // A function of it that is not the train's running (a door) is to be shown by the sweep, as a set's is.
+    const door = { ...layout, curated: { model: 'x', functions: [...layout.curated.functions, { control: 'p3 3623', does: 'The door opens' }] }, generated: { functions: [1, 2, 3, 4].map(() => ({ result: 'works' })) } };
+    const swept = (one: object | null) => { const s = statusOf(door as typeof layout, one && { functions: [{ function: 4, ...one }], date: '', commit: '' }, run('plays'), undefined, undefined, undefined, undefined, good); return [s.bucket, s.train]; };
+    expect(swept({ verdict: 'shown', fps: frames(58) })).toEqual([4, null]);
+    expect(swept({ verdict: 'shown', fps: frames(8) })[0]).toBe(3);
+    expect(swept(null)).toEqual([3, ['function 4 was never swept in the viewer (The door opens)']]);
+    expect(swept({ verdict: 'not shown', fps: frames(58) })).toEqual([3, ['function 4 was swept in the viewer and did not show (The door opens)']]);
+    expect(swept({ verdict: 'not decided', fps: frames(58) })).toEqual([3, ['function 4 was swept in the viewer, which could not decide whether it works (The door opens)']]);
+    expect(swept({ verdict: 'shown' })).toEqual([3, ['function 4 has no frame figure (The door opens)']]);
     // A layout with no Run row on its card is not asked for one; and a function that fails is one of a layout too.
     expect(asked({}, null, { ...layout, curated: { model: 'x', functions: [{ kind: 'track' }, {}, { kind: 'drag' }] } })).toEqual([4, null]);
     expect(asked({}, run('plays'), { ...layout, generated: { functions: [{ result: 'works' }, { result: 'works' }, { result: 'no' }] } })[0]).toBe(2);
   });
 
-  it('finds the 10133, a train that works in full, green by its stored records', () => {
-    expect(statusOfTrain('10133-1')).toMatchObject({ bucket: 4, train: null });
+  // Every layout held back for want of a test that none of them has went unseen for two weeks. So this
+  // reads the stored records by themselves, without the rule: a layout whose own records are all good is
+  // to come out green, and the others not. It fails where the rule comes to ask for something more.
+  it('finds every train layout green whose stored records are all good (the 10133), and no other', () => {
+    const json = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
+    const [dragged, fps] = [json('data/train-viewer.json'), json('data/train-fps.json')];
+    const sets = readdirSync('data/trains').map((f) => f.replace(/\.json$/, ''));
+    const good = sets.filter((set) => {
+      const { curated, generated } = json(`data/trains/${set}.json`);
+      const [swept, card] = [json(`data/viewer/${set}.json`), json(`data/panel/trains/${set}.json`)];
+      const shown = (n: number) => swept?.functions.some((f: { function: number; verdict?: string; fps?: { worst: number } }) => f.function === n && f.verdict === 'shown' && f.fps && f.fps.worst >= 10);
+      return generated.functions.every((f: { result: string }) => f.result === 'works')
+        && dragged[set]?.result === 'works' && fps[set]?.lowest >= 10 && card?.functions[0].verdict === 'plays'
+        && curated.functions.every((f: { kind?: string }, i: number) => f.kind || shown(i + 1));
+    });
+    expect(sets.filter((set) => statusOfTrain(set).bucket === 4)).toEqual(good);
+    expect(good).toContain('10133-1');
   });
 
   it('does not count spring functions towards green until the springs stage is finished (Erik, 21 December 2026)', () => {

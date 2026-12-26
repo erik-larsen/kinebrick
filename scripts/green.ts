@@ -42,7 +42,7 @@ export const UNTESTED_PAIRS_COUNT_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
-type SetRecord = { set: string; curated: { model: string; functions: { kind?: string; model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+type SetRecord = { set: string; curated: { model: string; functions: { does?: string; kind?: string; model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
 // The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
@@ -97,14 +97,18 @@ export const framesOf = (...all: (Frames | undefined)[]): [number, number, numbe
 // that began to work after the last sweep: the 956's gear lever), `no frame figure` where it was shown
 // but neither the sweep nor a card's row that plays measured its frames, so nothing says that it meets
 // Erik's bar. A function with no control (parts that stay rigid) has nothing to turn, and is not asked.
-export function notProven(record: SetRecord, sweep: Swept | null, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): string[] {
-  const out: string[] = [];
+// Nor is a train layout's track, run, drag, switch or coupling (a function with a `kind`): the trains'
+// own tests are for those (see trainFaults). Its doors, cranes and the like are asked as a set's are.
+export const notProven = (record: SetRecord, sweep: Swept | null, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): string[] => unproved(record, sweep, panel, springsCount).map(({ n, shown }) => `${shown ? 'no frame figure' : 'never shown'}: function ${n}`);
+// The same, with what the sweep said of each (undefined where it was never swept).
+function unproved(record: SetRecord, sweep: Swept | null, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN) {
+  const out: { n: number; does: string; shown: boolean; said: string | undefined }[] = [];
   record.curated.functions.forEach((f, i) => {
-    if (record.generated?.functions?.[i]?.result !== 'works' || f.control === undefined || (f.springBack && !springsCount)) return;
+    if (record.generated?.functions?.[i]?.result !== 'works' || f.control === undefined || f.kind !== undefined || (f.springBack && !springsCount)) return;
     const swept = sweep?.functions.find((x) => x.function === i + 1);
     const played = panel?.functions.find((x) => x.function === i + 1 && x.verdict?.startsWith('plays'));
-    if (swept?.verdict !== 'shown') out.push(`never shown: function ${i + 1}`);
-    else if (!swept.fps && !played?.fps) out.push(`no frame figure: function ${i + 1}`);
+    const shown = swept?.verdict === 'shown';
+    if (!shown || (!swept.fps && !played?.fps)) out.push({ n: i + 1, does: f.does ?? '', shown, said: swept?.verdict });
   });
   return out;
 }
@@ -117,8 +121,10 @@ export type TrainProof = { dragged: { result: string; why: string[] } | null; fp
 // Why a layout is not proved in the viewer, or null where it is: one line for each. (Its frames against
 // the bar are judged with every other figure, in statusOf.) `panel`: its Run row's record
 // (data/panel/trains), the one row that a layout's card has, where its run works (trainPanel in
-// src/panel-rows.ts): it is to play, and one row has no pair to test. A layout with no such row is not asked.
-export function trainFaults(record: SetRecord, panel: Played | null, { dragged, fps }: TrainProof): string[] | null {
+// src/panel-rows.ts): it is to play, and one row has no pair to test. A layout with no such row is not
+// asked. Its functions that are not the train's running (a door, a crane) are to be shown by the sweep,
+// as a Technic set's are (the orchestrator, 26 December 2026: green means the same on both pages).
+export function trainFaults(record: SetRecord, sweep: Swept | null, panel: Played | null, { dragged, fps }: TrainProof): string[] | null {
   const faults: string[] = [];
   // (What the viewer saw, the set's name taken off each line, and the lines that say all is well.)
   const seen = (dragged?.why ?? []).filter((w) => !/dragged, every part in its place$/.test(w)).map((w) => w.replace(/^\S+ /, ''));
@@ -130,6 +136,9 @@ export function trainFaults(record: SetRecord, panel: Played | null, { dragged, 
     const row = panel?.functions.find((f) => f.function === run + 1);
     if (!row) faults.push('its Run row was never played in the viewer');
     else if (row.verdict !== 'plays') faults.push('its Run row does not play in the viewer');
+  }
+  for (const { n, does, shown, said } of unproved(record, sweep, null)) {
+    faults.push(`function ${n} ${shown ? 'has no frame figure' : said === undefined ? 'was never swept in the viewer' : said === 'not decided' ? 'was swept in the viewer, which could not decide whether it works' : 'was swept in the viewer and did not show'}${does ? ` (${does})` : ''}`);
   }
   return faults.length ? faults : null;
 }
@@ -181,8 +190,7 @@ export type Status = {
 // the test of the pairs of rows, which asks a packed model too.
 // `train`, given for a train layout and not for a Technic set, is the kind of model: with it the layout's
 // own proof is asked, with its Run row's record as `panel`, and none of the Technic sets' tests. (The
-// sweep's frame figures of its doors, cranes and the like stand against the bar as a set's do; whether
-// the sweep showed them is not asked: of 17 such functions it did not, or was never run on them.)
+// sweep's frame figures of its doors, cranes and the like stand against the bar as a set's do.)
 export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, train?: TrainProof): Status {
   if (train) [menu, locomotion, pairs] = [undefined, undefined, undefined];
   const results = record.generated?.functions ?? [];
@@ -218,12 +226,12 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   // Nor one with a row that fails after another.
   const pairsWhy = pairs === undefined ? null : pairFaults(record, panel, pairs);
   // Nor one with a function that was never shown in the viewer, or that has no frame figure.
-  const unproved = train ? [] : notProven(record, sweep, panel, springsCount);
+  const unshown = notProven(record, sweep, train ? null : panel, springsCount);
   // Nor a train layout that its own tests don't prove.
-  const trainWhy = train ? trainFaults(record, panel, train) : null;
-  const heldBack = trainWhy !== null || unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
+  const trainWhy = train ? trainFaults(record, sweep, panel, train) : null;
+  const heldBack = trainWhy !== null || unshown.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, notProven: unproved, train: trainWhy };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, notProven: unshown, train: trainWhy };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
