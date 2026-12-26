@@ -1,11 +1,11 @@
 {
   "set": "42113-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:49:11.425Z",
-  "load": 24.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:07:48.995Z",
+  "load": 6.7,
   "model": "42113-1 Bell-Boeing V-22 Osprey",
   "opened": "model",
-  "loadSeconds": 1.9,
+  "loadSeconds": 1.6,
   "ground": {
     "wheels": [
       107,
@@ -24,8 +24,16 @@
     "part": 1690,
     "way": 1,
     "strokeLdu": 276.5,
+    "straight": {
+      "asked": 291.3,
+      "went": 289.5,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 292,
+    "travel": 289.5,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
@@ -36,8 +44,16 @@
       "part": 1690,
       "way": -1,
       "strokeLdu": 276.5,
+      "straight": {
+        "asked": 263.7,
+        "went": 262.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 264.4,
+      "travel": 262.3,
       "least": 138.2,
       "standingBody": 0,
       "behind": [],
@@ -47,10 +63,11 @@
     }
   },
   "wheel": {
-    "part": 105,
+    "part": 107,
+    "looked": "30 degrees round from its axle, 5 above level",
     "wheelTurned": 12.7,
     "caughtUp": true,
-    "travel": 278.6,
+    "travel": 280.5,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
@@ -59,15 +76,16 @@
     "stops": []
   },
   "motor": {
-    "part": 105,
+    "part": 107,
+    "looked": "30 degrees round from its axle, 5 above level",
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
-    "tread": 107,
-    "rolled": 154,
+    "tread": 355,
+    "rolled": 149.6,
     "turn": 138.2,
-    "travel": 154,
-    "least": 115.5,
+    "travel": 149.6,
+    "least": 112.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,13 +96,16 @@
   },
   "rows": [
     {
-      "name": "Electric motor",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Function selector: four levers",
+      "drives": false
     },
     {
       "name": "Driven rotor: rotors",
       "lifted": true
+    },
+    {
+      "name": "Turntable: nacelles",
+      "drives": false
     },
     {
       "name": "Linear actuator: landing gear",
@@ -97,13 +118,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 108,
-      "rolled": 79.3,
+      "tread": 107,
+      "rolled": 70.4,
       "halfTurn": 69.1,
-      "travel": 79.3,
-      "least": 59.5,
+      "travel": 70.4,
+      "least": 52.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -113,7 +134,7 @@
       "passes": true
     }
   ],
-  "seconds": 49.5,
+  "seconds": 57.4,
   "passes": true,
   "fails": []
 }

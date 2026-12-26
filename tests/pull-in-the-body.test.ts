@@ -37,6 +37,7 @@ describe.skipIf(!existsSync(racer) || !existsSync('ldraw/parts/32054.dat'))('a p
         return mech.slid!.includes(part);
       },
       blockedBy: () => kin.atLimit(),
+      slidOut: readAfresh,
       onDragEnded: () => {},
     };
     return { readAfresh, slid, place, inBlock, state: () => ({ kin, mech, place }), viewer: { get mech() { return mech; }, get kin() { return kin; }, matrices, pushStep, pointDirections, pushDirections, setup } };

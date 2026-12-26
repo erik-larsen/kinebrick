@@ -77,16 +77,16 @@
           "p0 99499",
           "p250 32524"
         ],
-        "note": "With the two pins pulled 40 LDU, the most they go, the top tips 0.3 rad; the booklet tips it upright. It stops where the top's beam p510 meets the upper ends of the two blocks the pins came out of (p243, p254 42003): the beam's face passes 11 LDU from the hinge line and the blocks' corners stand 13.5 out, by LDraw's shapes. The file has the parts as the booklet builds them (pages 45 to 48), so the real parts must give by that 1 mm. Nothing else is in the way: with those two pairs let through it tips 1.5 rad. Steps 5 and 6 of page 65, which tip the black frame too, are not in this function.",
+        "note": "The page shows the two pins pulled forward and gives no distance; pulled 20 LDU they are out of the top's holes (p506, p507) and stand in the two blocks of the frame (p243, p254 42003), where the viewer's pull ends. The top then tips 0.26 rad, where its beam p513 meets the pin p499; the booklet tips it upright. With the pins pulled right out of the blocks, 40 LDU, it tips 0.3 rad, where its beam p510 meets the upper ends of the two blocks: the beam's face passes 11 LDU from the hinge line and the blocks' corners stand 13.5 out, by LDraw's shapes. The file has the parts as the booklet builds them (pages 45 to 48), so the real parts must give by that 1 mm. Nothing else is then in the way: with those two pairs let through it tips 1.5 rad. Steps 5 and 6 of page 65, which tip the black frame too, are not in this function.",
         "first": [
           {
             "control": "p499 32054",
-            "by": -40,
+            "by": -20,
             "slide": true
           },
           {
             "control": "p500 32054",
-            "by": -40,
+            "by": -20,
             "slide": true
           }
         ]
@@ -110,10 +110,10 @@
     ]
   },
   "generated": {
-    "commit": "1ed09f290",
+    "commit": "d028705de",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 3,
+    "date": "2026-12-26",
+    "seconds": 2,
     "counts": {
       "works": 3,
       "not checked": 1,
@@ -217,7 +217,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -282,7 +282,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "not checked",
@@ -299,7 +299,7 @@
           "turned": [
             [
               0,
-              -0.3
+              -0.26
             ]
           ],
           "rates": [
@@ -364,13 +364,13 @@
             [
               0,
               -1,
-              243,
-              510,
-              0.3,
-              0.3
+              499,
+              513,
+              0.26,
+              0.26
             ]
           ],
-          "seconds": 1
+          "seconds": 0.7
         }
       },
       {
@@ -437,16 +437,16 @@
           [],
           []
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       }
     ],
-    "peak": 587,
+    "peak": 568,
     "replay": {
-      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
+      "code": "cb7191b381a40e8324c7f2d57875194dfb07834254ed593777ef2b73171595ab",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "e27f0d3ef406b0150a68c398ba5d50518d91501e2f838f54336a55f59a3324f7",
       "plan": "one",
-      "readings": "34106d572925d91fc5cece45b16de9e506385cc88709fb7158c52c40f7ac7891"
+      "readings": "1c7b7b803111c9511f807d8dfc6b6d2064aad733ebfc7531ee80440ce5d4f3a9"
     }
   }
 }

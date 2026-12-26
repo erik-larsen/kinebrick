@@ -185,13 +185,13 @@
     ]
   },
   "generated": {
-    "commit": "1ed09f290",
+    "commit": "526a3befe",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 395,
+    "date": "2026-12-26",
+    "seconds": 375,
     "counts": {
-      "works": 8,
-      "partly": 1
+      "works": 7,
+      "partly": 2
     },
     "loose": [
       "p128 42100 - 23816c02",
@@ -400,7 +400,8 @@
             ]
           ]
         ],
-        "seconds": 8.9
+        "seconds": 7.8,
+        "peak": 1396
       },
       {
         "result": "works",
@@ -454,7 +455,8 @@
             ]
           ]
         ],
-        "seconds": 7.3
+        "seconds": 8.3,
+        "peak": 1412
       },
       {
         "result": "works",
@@ -500,7 +502,8 @@
             ]
           ]
         ],
-        "seconds": 8.6
+        "seconds": 11.2,
+        "peak": 1433
       },
       {
         "result": "works",
@@ -550,7 +553,8 @@
             ]
           ]
         ],
-        "seconds": 10.4
+        "seconds": 13.3,
+        "peak": 1538
       },
       {
         "result": "works",
@@ -617,138 +621,147 @@
           ]
         ],
         "onPlay": 30,
-        "seconds": 117.4
+        "seconds": 92.1,
+        "peak": 1708
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            1.9,
-            -1.9
-          ],
-          [
-            1.9,
-            -1.9
-          ]
-        ],
-        "rates": [
-          {
-            "p3322 42003 against p2971 42003": [
-              0.00302,
-              0.547
-            ],
-            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
-              8.87e-8,
-              0.582
-            ],
-            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
-              8.87e-8,
-              0.582
-            ],
-            "p2971 42003 against p1927 42003": [
-              0,
-              2.24e-14
-            ]
-          },
-          {
-            "p3322 42003 against p2971 42003": [
-              0.00302,
-              0.547
-            ],
-            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
-              8.87e-8,
-              0.582
-            ],
-            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
-              8.87e-8,
-              0.582
-            ],
-            "p2971 42003 against p1927 42003": [
-              0,
-              3.74e-14
-            ]
-          }
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check (the stick), but in the viewer a press on its parts is refused with 'a linear actuator can only be worked from its input': since the right bucket actuator's gear is on its axle (erratum of 24 December) both actuators close a loop, only a motion on play is left, and the press refuses before it tries that motion (gate 760's sweep; the second worker's cause, mended on claude/press-as-the-row for the next gate). Held until that mend is in.",
+          "date": "2026-12-25"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0,
-              0
+              1.9,
+              -1.9
             ],
             [
-              0,
-              0
+              1.9,
+              -1.9
             ]
           ],
-          [
+          "rates": [
+            {
+              "p3322 42003 against p2971 42003": [
+                0.00302,
+                0.547
+              ],
+              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
+                8.87e-8,
+                0.582
+              ],
+              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
+                8.87e-8,
+                0.582
+              ],
+              "p2971 42003 against p1927 42003": [
+                0,
+                2.24e-14
+              ]
+            },
+            {
+              "p3322 42003 against p2971 42003": [
+                0.00302,
+                0.547
+              ],
+              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
+                8.87e-8,
+                0.582
+              ],
+              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
+                8.87e-8,
+                0.582
+              ],
+              "p2971 42003 against p1927 42003": [
+                0,
+                3.74e-14
+              ]
+            }
+          ],
+          "back": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
-            ]
-          ]
-        ],
-        "ownBack": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
           ],
-          [
+          "ownBack": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
           ],
-          [
+          "torn": [
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ],
             [
-              0,
-              0
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
             ]
-          ]
-        ],
-        "movedBy": [
-          [
-            "p3322 42003 against p2971 42003",
-            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
-            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
           ],
-          [
-            "p3322 42003 against p2971 42003",
-            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
-            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
-          ]
-        ],
-        "onPlay": 27.2,
-        "seconds": 115.6
+          "movedBy": [
+            [
+              "p3322 42003 against p2971 42003",
+              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
+              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
+            ],
+            [
+              "p3322 42003 against p2971 42003",
+              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
+              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
+            ]
+          ],
+          "onPlay": 27.2,
+          "seconds": 81.2,
+          "peak": 1831
+        }
       },
       {
         "result": "partly",
@@ -821,7 +834,8 @@
             ]
           ],
           "onPlay": 26.2,
-          "seconds": 88.3
+          "seconds": 82.2,
+          "peak": 1667
         }
       },
       {
@@ -896,7 +910,8 @@
             1.47
           ]
         ],
-        "seconds": 24
+        "seconds": 31.8,
+        "peak": 1521
       },
       {
         "result": "works",
@@ -961,16 +976,16 @@
             "for": "p4686 40490"
           }
         ],
-        "seconds": 10.5
+        "seconds": 14.5,
+        "peak": 1363
       }
     ],
-    "peak": 3095,
     "replay": {
-      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
+      "code": "902f73408312bb7b04671d7482384448c8e62def32e647425423e72baa85402e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "75ab2fe33bf2a41a2517343e33d1b91f3452bc7eb63ccbbdd4bca754065cc496",
-      "plan": "one",
-      "readings": "d9275c5d286a71524e83aa2419ac426b25eb602b78b297d8851952daa6a0a7b4"
+      "holds": "368f7416084da5ccbbe999e7414cb88d2fab55937eeff5b7f5f71c32fd07c80a",
+      "plan": "functions",
+      "readings": "62b8c3b2ac8646515f7eecac02b54eba24f691aaffd47ead1c6c09ea7b910f6e"
     }
   }
 }

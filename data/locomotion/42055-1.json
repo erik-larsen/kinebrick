@@ -1,11 +1,11 @@
 {
   "set": "42055-1",
-  "commit": "0c7189653",
-  "date": "2026-12-25T03:24:04.064Z",
-  "load": 6.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:52:32.916Z",
+  "load": 7.4,
   "model": "42055-1 Bucket Wheel Excavator",
   "opened": "file",
-  "loadSeconds": 2.9,
+  "loadSeconds": 3.5,
   "ground": {
     "wheels": [
       295,
@@ -13,7 +13,9 @@
       301,
       304,
       1032,
-      924
+      1087,
+      924,
+      1131
     ],
     "radius": 61.9,
     "least": 389,
@@ -24,6 +26,14 @@
     "part": 785,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 870.2,
+      "went": 461.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
     "travel": 461.8,
     "least": 389,
@@ -36,22 +46,29 @@
       "part": 785,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 702.5,
+        "went": 100.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 101.1,
+      "travel": 100.5,
       "least": 389,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
       "stops": [
-        "p295 15413.dat / p3621 6020.dat ×76",
-        "p294 56145.dat / p3621 6020.dat ×65"
+        "p294 56145.dat / p3621 6020.dat ×102"
       ]
     }
   },
   "wheel": {
     "part": 295,
-    "wheelTurned": 0.7,
+    "wheelTurned": 0.6,
     "caughtUp": true,
     "travel": 0,
     "least": 389,
@@ -64,13 +81,13 @@
   "motor": {
     "part": 295,
     "started": true,
-    "seconds": 4.3,
+    "seconds": 4.4,
     "verdict": "passes",
     "tread": 295,
-    "rolled": 403,
+    "rolled": 400.4,
     "turn": 389,
-    "travel": 403,
-    "least": 302.2,
+    "travel": 400.4,
+    "least": 300.3,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -82,49 +99,59 @@
   "rows": [
     {
       "name": "Rotary tool: bucket wheel",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Crawler tracks",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": true,
+      "seconds": 7.5,
+      "verdict": "passes",
+      "tread": 924,
+      "rolled": 79.4,
+      "halfTurn": 78.5,
+      "travel": 79.4,
+      "least": 59.6,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [
+        "p3250 6641.dat / p3251 32316.dat ×12",
+        "p3259 6641.dat / p3260 32316.dat ×12"
+      ],
+      "passes": true
     },
     {
       "name": "Turntable: discharge belt",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Catch: discharge belt",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Crank and link: dump body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 301,
-      "rolled": 230.7,
+      "tread": 298,
+      "rolled": 204.9,
       "halfTurn": 194.5,
-      "travel": 230.7,
-      "least": 173,
+      "travel": 204.9,
+      "least": 153.7,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -134,7 +161,7 @@
       "passes": true
     }
   ],
-  "seconds": 65.6,
+  "seconds": 122,
   "passes": false,
   "fails": [
     "push",

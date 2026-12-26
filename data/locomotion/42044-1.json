@@ -1,11 +1,11 @@
 {
   "set": "42044-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:33:45.263Z",
-  "load": 21.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:47:23.629Z",
+  "load": 5,
   "model": "42044-1 Display Team Jet",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       107,
@@ -21,6 +21,14 @@
     "part": 58,
     "way": 1,
     "strokeLdu": 276.5,
+    "straight": {
+      "asked": 240.8,
+      "went": 233.2,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 233.2,
     "least": 138.3,
@@ -33,6 +41,14 @@
       "part": 58,
       "way": -1,
       "strokeLdu": 276.5,
+      "straight": {
+        "asked": 315.1,
+        "went": 305.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 305.1,
       "least": 138.3,
@@ -58,13 +74,13 @@
   "motor": {
     "part": 107,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 107,
-    "rolled": 146.9,
+    "rolled": 145.6,
     "turn": 138.3,
-    "travel": 146.9,
-    "least": 110.2,
+    "travel": 145.6,
+    "least": 109.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,23 +93,23 @@
     {
       "name": "Crank and link: landing gear",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
     },
     {
       "name": "Hinge: canopy",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 109,
-      "rolled": 80.4,
+      "tread": 107,
+      "rolled": 73.3,
       "halfTurn": 69.1,
-      "travel": 80.4,
-      "least": 60.3,
+      "travel": 73.3,
+      "least": 54.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -103,7 +119,7 @@
       "passes": true
     }
   ],
-  "seconds": 26.1,
+  "seconds": 28.1,
   "passes": true,
   "fails": []
 }

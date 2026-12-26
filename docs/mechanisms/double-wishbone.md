@@ -92,7 +92,7 @@ Each detail by the set it first appears in.
 
 - Four independent suspension arms with shock absorbers let each wheel move up and down on its own; the front wheels steer on theirs. (skipped)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
 - The front wheels have independent suspension: each rides on a pair of suspension arms, sprung by its own shock absorber, and rises and falls on its own. (works)
 

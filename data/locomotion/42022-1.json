@@ -1,11 +1,11 @@
 {
   "set": "42022-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:30:09.431Z",
-  "load": 19.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:43:54.054Z",
+  "load": 3.8,
   "model": "42022-1 Hot Rod",
   "opened": "model",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       137,
@@ -22,6 +22,14 @@
     "part": 124,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 1417.4,
+      "went": 1392.8,
+      "sideways": 0.2,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1392.8,
     "least": 389,
@@ -34,6 +42,14 @@
       "part": 124,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 544.4,
+        "went": 534.7,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 534.7,
       "least": 389,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 136,
-    "wheelTurned": 33.4,
+    "wheelTurned": 34.4,
     "caughtUp": true,
-    "travel": 2066.4,
+    "travel": 2131.1,
     "least": 389,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 136,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 190,
-    "rolled": 423.2,
+    "tread": 137,
+    "rolled": 411.4,
     "turn": 389,
-    "travel": 423.2,
-    "least": 317.4,
+    "travel": 411.4,
+    "least": 308.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Linkage steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Piston engine: V6",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 137,
-      "rolled": 204.6,
+      "rolled": 207.7,
       "halfTurn": 194.5,
-      "travel": 204.6,
-      "least": 153.5,
+      "travel": 207.7,
+      "least": 155.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,13 +116,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 190,
-      "rolled": 206.2,
+      "rolled": 207.8,
       "halfTurn": 194.5,
-      "travel": 206.2,
-      "least": 154.6,
+      "travel": 207.8,
+      "least": 155.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -118,11 +133,10 @@
     },
     {
       "name": "Crank and link: body panels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     }
   ],
-  "seconds": 40.3,
+  "seconds": 36.6,
   "passes": true,
   "fails": []
 }

@@ -52,14 +52,12 @@ describe('a first step that slides a part (slideFirst)', () => {
     expect(slide.springHeld).toBe(true);
   });
 
-  // The steps grow to 8 LDU where nothing is in the way; what is met stops it where steps of 1 would.
-  it.each([[Infinity, 30, 7], [12.5, 12, 0]])('with something in its way after %d LDU, it goes %d', (free, goes, pushes) => {
+  // The steps grow to 8 LDU where nothing is in the way; what is met stops it where the check's steps would.
+  it.each([[Infinity, 30, 7], [12.55, 12.5, 0]])('with something in its way after %d LDU, it goes %d', (free, goes, pushes) => {
     const k = viewer();
     const before = place(k.matrices()[KNOB]);
-    k.setup.blockedBy = () => (place(k.matrices()[KNOB]).distanceTo(before) > free ? [KNOB, FRAME] : null) as any;
-    let pushed = 0;
-    const push = k.pushStep;
-    k.pushStep = (...args) => (pushed++, push(...args));
+    let pushed = 0; // each step pushed is tested once for what it meets
+    k.setup.blockedBy = () => (pushed++, place(k.matrices()[KNOB]).distanceTo(before) > free ? [KNOB, FRAME] : null) as any;
     expect(slideFirst(k, KNOB, 30)).toBeCloseTo(goes, 6);
     expect(place(k.matrices()[KNOB]).distanceTo(before)).toBeCloseTo(goes, 4);
     if (pushes) expect(pushed).toBeLessThanOrEqual(pushes);

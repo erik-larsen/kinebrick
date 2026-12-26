@@ -5,6 +5,7 @@
 import { Vector3 } from 'three';
 import type { Kinematics } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
+import { runSteps } from './pieces.ts';
 import { leastSquares, pointDirections, pushDirections, pushStep } from './push.ts';
 
 // The model as it now is, read with the part asked to slide.
@@ -88,18 +89,36 @@ export function pullOf(kin: Kinematics, joint: Joint, body: number, grab: Vector
   return { dir, out: () => along() - start, letGo: goes ? letGo : () => {} };
 }
 
-// How far `part` went along its slide, out of the body it slides in (LDU), and what stopped it short, if anything: 'met' (two
-// parts' shapes met: `allowed` said no where the slide itself would have gone on), 'stuck', or
-// 'no slide' (the part has no slide asked for). The way is along the part's own axis that runs
-// along the slide, `by`'s sign saying which. A slide ends where an axle leaves a hole (see
-// slidesAsked): there the model is read afresh from where it now is (`reread`; `state` then gives
-// it as it is), so that hole no longer holds it, and the push goes on.
-export function slidePart(state: () => SlideState, reread: () => void, part: number, by: number, allowed: () => boolean): { went: number; halt: '' | 'met' | 'stuck' | 'no slide' } {
+// How far a part went along its slide, out of the body it slides in (LDU), and what stopped it short, if
+// anything: 'met' (two parts' shapes met: `allowed` said no where the slide itself would have gone on),
+// 'stuck', or 'no slide' (the part has no slide asked for).
+export interface Slid {
+  went: number;
+  halt: '' | 'met' | 'stuck' | 'no slide';
+}
+
+// How the viewer slides a part, where nothing is in its way: in steps of up to `longest` LDU, grown from 1.
+// `long` is called before and after each step over 1 that is tried.
+export interface LongSteps {
+  longest: number;
+  long: (on: boolean) => void;
+}
+const STRAIGHT = 1e-6;
+
+// Slides `part`, asked to slide, `by` LDU along its slide, for the check (slidePart) and the viewer alike
+// (slideFirstSteps in first-steps.ts), with a pause after each step. The way is along the part's own axis
+// that runs along the slide, `by`'s sign saying which. A slide ends where an axle leaves a hole (see
+// slidesAsked): there the model is read afresh from where it now is (`reread`; `state` then gives it as it
+// is), so that hole no longer holds it, and the push goes on, through every hole on the way.
+export function* slideSteps(state: () => SlideState, reread: () => void, part: number, by: number, allowed: () => boolean, steps: LongSteps = { longest: 1, long: () => {} }): Generator<void, Slid> {
+  const far = Math.abs(by) - 1e-6;
   let went = 0;
   let way: Vector3 | null = null;
   for (let reads = 0; reads < 20; reads++) {
     const { kin, mech, place } = state();
     const body = mech.bodyOf[part];
+    // The slide joint asked for, found by its bodies: it need not hang the part's body in the tree (the
+    // 42078's lock bar's closes a loop, and the body has no parent link).
     const joint = mech.joints.find((j) => j.kind === 'slide' && j.asked && (j.bodyA === body || j.bodyB === body));
     if (!joint) return { went, halt: reads ? 'stuck' : 'no slide' };
     const other = joint.bodyA === body ? joint.bodyB : joint.bodyA;
@@ -110,47 +129,76 @@ export function slidePart(state: () => SlideState, reread: () => void, part: num
       const k = own.reduce((best, v, i) => (Math.abs(v.dot(axis)) > Math.abs(own[best].dot(axis)) ? i : best), 0);
       way = axis.clone().multiplyScalar(Math.sign(own[k].dot(axis)) * Math.sign(by));
     }
+    // Its own slide is held where it stands as friction holds it: let go for the push, or what else can go
+    // goes first (the 42082's superstructure slewed 4 degrees, its gate's knob stayed).
     const putBack = letGoOwnSlides(mech, body);
     // The part's middle, on its body as built.
     const grab = place(part).position.clone().applyMatrix4(kin.poses[body].clone().invert());
     const now = () => grab.clone().applyMatrix4(kin.poses[body]);
     const pull = pullOf(kin, joint, body, grab, way);
     const before = went;
-    const directions = pushDirections(kin, body, now());
-    if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
     // Pushes in steps, smaller ones where a step is refused; why the last was refused, if one was.
     let refused: 'stuck' | 'blocked' | null = null;
-    for (const size of STEPS) {
-      refused = null;
-      while (went < Math.abs(by) - 1e-6) {
-        const step = Math.min(size, Math.abs(by) - went);
-        const how = pushStep(kin, body, grab, pull.dir(), step, allowed);
-        if (how !== 'moved') {
-          refused = how;
-          break;
+    let atEnd = false;
+    try {
+      const directions = pushDirections(kin, body, now());
+      if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+      // The longest step to try next. A long one that is refused, or does not go straight, is taken again
+      // half as long, down to 1, and none grows after it.
+      let most = 1;
+      let grows = true;
+      for (const size of STEPS) {
+        refused = null;
+        while (went < far) {
+          const step = Math.min(size === 1 ? most : size, Math.abs(by) - went);
+          const isLong = step > 1;
+          const from = isLong ? kin.snapshot() : null;
+          const aimed = now().addScaledVector(pull.dir(), step);
+          if (isLong) steps.long(true);
+          const how = pushStep(kin, body, grab, pull.dir(), step, allowed);
+          if (isLong) steps.long(false);
+          if (from && (how !== 'moved' || now().distanceTo(aimed) > STRAIGHT)) {
+            kin.restore(from);
+            grows = false;
+            most = Math.max(1, Math.floor(step / 2));
+            continue;
+          }
+          if (how !== 'moved') {
+            refused = how;
+            break;
+          }
+          const gained = before + pull.out() - went;
+          went += gained;
+          // The body it slides in goes along with it, and it comes no further out.
+          if (gained < LEAST_GAIN * step) {
+            refused = 'stuck';
+            break;
+          }
+          if (grows) most = Math.min(2 * most, steps.longest);
+          if (went < far) yield;
         }
-        const gained = before + pull.out() - went;
-        went += gained;
-        // The body it slides in goes along with it, and it comes no further out.
-        if (gained < LEAST_GAIN * step) {
-          refused = 'stuck';
-          break;
-        }
+        if (!refused || refused === 'stuck') break;
       }
-      if (!refused || refused === 'stuck') break;
+      // Refused for the end of the slide, or for parts meeting: tried again with only the slide's
+      // end to say no.
+      atEnd = refused === 'blocked' && endOfSlide(kin, body, grab, pull.dir());
+    } finally {
+      // Let go however it ends: a row may be stopped between two steps.
+      pull.letGo();
+      kin.letGoAfterDrag();
+      putBack();
     }
-    // Refused for the end of the slide, or for parts meeting: tried again with only the slide's
-    // end to say no.
-    const atEnd = refused === 'blocked' && endOfSlide(kin, body, grab, pull.dir());
-    pull.letGo();
-    kin.letGoAfterDrag();
-    putBack();
     if (!refused) return { went, halt: '' };
     if (refused === 'stuck') return { went, halt: 'stuck' };
     if (!atEnd) return { went, halt: 'met' };
     reread();
   }
   return { went, halt: 'stuck' };
+}
+
+// slideSteps run straight through, in steps of 1 LDU, as the check slides a part.
+export function slidePart(state: () => SlideState, reread: () => void, part: number, by: number, allowed: () => boolean): Slid {
+  return runSteps(slideSteps(state, reread, part, by, allowed));
 }
 
 // Whether a push of the smallest step would go past the end of a slide.

@@ -1,19 +1,17 @@
 {
   "set": "42006-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:29:28.902Z",
-  "load": 19,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:43:17.351Z",
+  "load": 4.7,
   "model": "42006-1 Excavator",
   "opened": "file",
-  "loadSeconds": 1.5,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       109,
       120,
-      91,
       72,
-      154,
-      60
+      154
     ],
     "radius": 46.9,
     "least": 294.8,
@@ -24,8 +22,16 @@
     "part": 375,
     "way": 1,
     "strokeLdu": 589.7,
+    "straight": {
+      "asked": 496,
+      "went": 490.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 489.6,
+    "travel": 490.8,
     "least": 294.8,
     "standingBody": 10,
     "behind": [],
@@ -36,8 +42,16 @@
       "part": 375,
       "way": -1,
       "strokeLdu": 589.7,
+      "straight": {
+        "asked": 689.1,
+        "went": 681.7,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 425.6,
+      "travel": 681.7,
       "least": 294.8,
       "standingBody": 10,
       "behind": [],
@@ -50,7 +64,7 @@
     "part": 110,
     "wheelTurned": 13.6,
     "caughtUp": true,
-    "travel": 631.4,
+    "travel": 631.6,
     "least": 291.9,
     "standingBody": 10,
     "behind": [],
@@ -61,13 +75,13 @@
   "motor": {
     "part": 110,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 120,
-    "rolled": 315.4,
+    "rolled": 309.1,
     "turn": 294.8,
-    "travel": 315.4,
-    "least": 236.6,
+    "travel": 309.1,
+    "least": 231.8,
     "share": 1,
     "seen": true,
     "standingBody": 10,
@@ -79,34 +93,30 @@
   "rows": [
     {
       "name": "Function selector: 3 functions",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Linear actuator: stick",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Turntable",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 120,
-      "rolled": 160.6,
+      "tread": 154,
+      "rolled": 155.7,
       "halfTurn": 147.4,
-      "travel": 160.6,
-      "least": 120.4,
+      "travel": 155.7,
+      "least": 116.8,
       "share": 1,
       "seen": true,
       "standingBody": 10,
@@ -116,7 +126,7 @@
       "passes": true
     }
   ],
-  "seconds": 36.6,
+  "seconds": 66.6,
   "passes": true,
   "fails": []
 }

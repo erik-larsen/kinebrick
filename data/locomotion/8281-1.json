@@ -1,11 +1,11 @@
 {
   "set": "8281-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:00:55.585Z",
-  "load": 20.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:20:06.811Z",
+  "load": 7,
   "model": "8281-1 Mini Tractor",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       84,
@@ -20,8 +20,16 @@
     "part": 34,
     "way": 1,
     "strokeLdu": 499.7,
+    "straight": {
+      "asked": 983.7,
+      "went": 1074.2,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1072,
+    "travel": 1072.3,
     "least": 249.8,
     "standingBody": 0,
     "behind": [],
@@ -32,8 +40,16 @@
       "part": 34,
       "way": -1,
       "strokeLdu": 499.7,
+      "straight": {
+        "asked": 339.3,
+        "went": 355.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 355.1,
+      "travel": 354.8,
       "least": 249.8,
       "standingBody": 0,
       "behind": [],
@@ -46,7 +62,7 @@
     "part": 84,
     "wheelTurned": 29.7,
     "caughtUp": true,
-    "travel": 1606.4,
+    "travel": 1602.1,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -60,10 +76,10 @@
     "seconds": 4.5,
     "verdict": "passes",
     "tread": 84,
-    "rolled": 359,
+    "rolled": 358.7,
     "turn": 339.3,
-    "travel": 359,
-    "least": 269.2,
+    "travel": 358.7,
+    "least": 269,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,15 +94,21 @@
       "drives": false
     },
     {
+      "name": "Power take-off: tedder",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 2.9,
       "verdict": "passes",
-      "tread": 84,
-      "rolled": 179.5,
+      "tread": 89,
+      "rolled": 173.4,
       "halfTurn": 169.7,
-      "travel": 179.5,
-      "least": 134.6,
+      "travel": 173.4,
+      "least": 130,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -97,11 +119,10 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     }
   ],
-  "seconds": 29.3,
+  "seconds": 28.7,
   "passes": true,
   "fails": []
 }

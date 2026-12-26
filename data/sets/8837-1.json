@@ -178,13 +178,12 @@
     ]
   },
   "generated": {
-    "commit": "3ffb3b3da",
+    "commit": "526a3befe",
     "freeParts": "wheels",
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "seconds": 3,
     "counts": {
-      "works": 5,
-      "partly": 1,
+      "works": 6,
       "skipped": 1
     },
     "loose": [
@@ -248,7 +247,7 @@
             ]
           }
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -290,11 +289,11 @@
             ]
           }
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -383,70 +382,63 @@
         "seconds": 0.4
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The function works, is shown and plays, but after its row has played, rows 1, 2 and 6 fail in the pairs test: the knob p227 is read as up while it is drawn as down, so it is put back 16 LDU too low and the upper body is slewed back (gate 759's pairs; the third worker's cause, mended on claude/drawn-and-air for the next gate). Held until that mend is in, so that the set is not marked green with it.",
-          "date": "2026-12-24"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              -1.5
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p54 3703 against p0 3738": [
+              0.333,
+              12
+            ],
+            "p174 3895 against p0 3738": [
+              0.333,
+              64.2
+            ],
+            "p51 3647 against p54 3703": [
+              1,
+              1.8e-13
+            ],
+            "p19 2790a against p0 3738": [
+              0,
+              1.66e-13
             ]
-          ],
-          "rates": [
-            {
-              "p54 3703 against p0 3738": [
-                0.333,
-                12
-              ],
-              "p174 3895 against p0 3738": [
-                0.333,
-                64.2
-              ],
-              "p51 3647 against p54 3703": [
-                1,
-                1.8e-13
-              ],
-              "p19 2790a against p0 3738": [
-                0,
-                1.66e-13
-              ]
-            }
-          ],
-          "expected": [
-            {
-              "p51 3647 against p54 3703": 1
-            }
-          ],
-          "back": [
+          }
+        ],
+        "expected": [
+          {
+            "p51 3647 against p54 3703": 1
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "seconds": 0.5
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -571,11 +563,11 @@
         "seconds": 0
       }
     ],
-    "peak": 376,
+    "peak": 371,
     "replay": {
-      "code": "cb7191b381a40e8324c7f2d57875194dfb07834254ed593777ef2b73171595ab",
+      "code": "902f73408312bb7b04671d7482384448c8e62def32e647425423e72baa85402e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "f21e555fb095384e8a8ce386bf81772c08636e9b580aee63282b0c5030fbe097",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
       "readings": "3707e24263b47318e86123511953fe575cd6b8b8446f55b77c0cfc10fd24fa70"
     }

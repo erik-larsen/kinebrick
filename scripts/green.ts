@@ -35,7 +35,7 @@ export const SPRINGS_COUNT_TOWARDS_GREEN = false;
 
 // Whether a set whose pairs of rows were not tested counts as green (see pairFaults): it does until the
 // first run over all sets is stored (data/pairs); then this is to be false.
-export const UNTESTED_PAIRS_COUNT_GREEN = true;
+export const UNTESTED_PAIRS_COUNT_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number };

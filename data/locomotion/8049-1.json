@@ -1,11 +1,11 @@
 {
   "set": "8049-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:55:45.384Z",
-  "load": 21,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:14:00.836Z",
+  "load": 7.7,
   "model": "8049-1 Tractor with Log Loader",
-  "opened": "file",
-  "loadSeconds": 1.3,
+  "opened": "model",
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       202,
@@ -26,6 +26,14 @@
     "part": 495,
     "way": 1,
     "strokeLdu": 1076.7,
+    "straight": {
+      "asked": 797.1,
+      "went": 816.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 816.1,
     "least": 538.4,
@@ -38,8 +46,16 @@
       "part": 495,
       "way": -1,
       "strokeLdu": 1076.7,
+      "straight": {
+        "asked": 1573,
+        "went": 1618.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1611.7,
+      "travel": 1618.3,
       "least": 538.4,
       "standingBody": 0,
       "behind": [],
@@ -50,9 +66,9 @@
   },
   "wheel": {
     "part": 202,
-    "wheelTurned": 22.1,
+    "wheelTurned": 22.4,
     "caughtUp": true,
-    "travel": 1893.2,
+    "travel": 1919,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
@@ -63,13 +79,13 @@
   "motor": {
     "part": 202,
     "started": true,
-    "seconds": 4.7,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 202,
-    "rolled": 594,
+    "rolled": 574.1,
     "turn": 538.4,
-    "travel": 594,
-    "least": 445.5,
+    "travel": 574.1,
+    "least": 430.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -81,8 +97,7 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Hinge: hitch",
@@ -96,18 +111,15 @@
     },
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: outer arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: grab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
@@ -115,10 +127,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 202,
-      "rolled": 280.7,
+      "rolled": 276.2,
       "halfTurn": 269.2,
-      "travel": 280.7,
-      "least": 210.5,
+      "travel": 276.2,
+      "least": 207.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -128,7 +140,7 @@
       "passes": true
     }
   ],
-  "seconds": 41.3,
+  "seconds": 74.2,
   "passes": true,
   "fails": []
 }

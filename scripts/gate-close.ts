@@ -344,7 +344,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
     else if (verdictOf(r, set, i + 1) !== 'shown') add(i + 1, `${verdictOf(r, set, i + 1)} by the sweep`);
   });
   if (!counted) return null;
-  const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.get(set) ?? null);
+  const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
   const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(Number(what.replace('fn ', '')), text));
   // A figure in words, with the load it was measured at.
   const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;

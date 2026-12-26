@@ -1,8 +1,8 @@
 {
   "set": "42109-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:53:41.279Z",
-  "load": 12.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:10:35.080Z",
+  "load": 5.4,
   "model": "42109-1 App-Controlled Top Gear Rally Car",
   "opened": "model",
   "loadSeconds": 1,
@@ -22,6 +22,14 @@
     "part": 234,
     "way": 1,
     "strokeLdu": 778.1,
+    "straight": {
+      "asked": 1386,
+      "went": 1386.7,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1386.7,
     "least": 389,
@@ -34,8 +42,16 @@
       "part": 234,
       "way": -1,
       "strokeLdu": 778.1,
+      "straight": {
+        "asked": 532.9,
+        "went": 539.2,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 536.6,
+      "travel": 539.2,
       "least": 389,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 966,
-    "wheelTurned": 27.5,
+    "wheelTurned": 27.3,
     "caughtUp": true,
-    "travel": 1484,
+    "travel": 1474.1,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 5.1,
     "verdict": "passes",
     "tread": 970,
-    "rolled": 408.3,
+    "rolled": 400.8,
     "turn": 389,
-    "travel": 408.3,
-    "least": 306.2,
+    "travel": 400.8,
+    "least": 300.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,13 +94,13 @@
     {
       "name": "Differential: driven by the motor",
       "drives": true,
-      "seconds": 1.5,
+      "seconds": 1.6,
       "verdict": "passes",
-      "tread": 970,
-      "rolled": 199,
+      "tread": 972,
+      "rolled": 203.2,
       "halfTurn": 194.5,
-      "travel": 199,
-      "least": 149.3,
+      "travel": 203.2,
+      "least": 152.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,24 +111,22 @@
     },
     {
       "name": "Differential: one wheel against the other",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 972,
-      "rolled": 201.8,
+      "tread": 970,
+      "rolled": 198.7,
       "halfTurn": 194.5,
-      "travel": 201.8,
-      "least": 151.4,
+      "travel": 198.7,
+      "least": 149,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -123,11 +137,10 @@
     },
     {
       "name": "Hinge: bonnet",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     }
   ],
-  "seconds": 32.3,
+  "seconds": 35.1,
   "passes": true,
   "fails": []
 }

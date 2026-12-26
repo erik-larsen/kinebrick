@@ -36,7 +36,7 @@ Each detail by the set it first appears in.
 
 - *hook:* Either handwheel at the back of the superstructure winds the winch, raising or lowering the hook: the drum is the axle between them with the string tied between two bushes, and the string runs along the boom, over the pulley at its tip, down round the hook's pulley and back up to the tip. (works)
 
-**1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
+**1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System)**
 
 - *hook:* The handwheel with the half-pin handle, low on the tower's side, winds the winch: its 12-long axle across the bottom of the tower is the drum, and the string runs up through the tower and the turntable, along the jib and down the arm at the jib's tip to the hook's pulley, raising or lowering the hook. (works)
 

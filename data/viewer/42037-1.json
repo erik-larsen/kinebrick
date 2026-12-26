@@ -1,8 +1,8 @@
 {
   "set": "42037-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T16:39:09.559Z",
-  "load": 4.7,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T14:21:45.493Z",
+  "load": 3.8,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,17 +11,17 @@
     "settle": true
   },
   "parts": 482,
-  "seconds": 115,
+  "seconds": 112,
   "functions": [
     {
       "function": 1,
       "does": "Pushed along, the rear wheels run the inline four-cylinder engine in front of the seat: the rear differential's 28 tooth crown drives a 20 tooth bevel gear on a shaft running forward under the seat, and a 16 tooth gear on it drives the crankshaft's 16 tooth gear through a 16 tooth idler, so the four pistons pump up and down, about 1.4 times per turn of the wheels.",
       "verdict": "shown",
-      "msOneCall": 103,
+      "msOneCall": 119,
       "msNextCall": 45,
-      "msPerStep": 16,
+      "msPerStep": 34,
       "time": {
-        "open": 2,
+        "open": 1,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -36,8 +36,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 780,
-          "msOneCall": 103,
+          "ms": 1542,
+          "msOneCall": 119,
           "msNextCall": 45,
           "stops": [],
           "moved": {
@@ -70,7 +70,7 @@
               0
             ],
             "p127 2851": [
-              16,
+              15.99,
               0
             ],
             "p128 2851": [
@@ -88,8 +88,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 694,
-          "msOneCall": 46,
+          "ms": 682,
+          "msOneCall": 41,
           "msNextCall": 44,
           "stops": [],
           "moved": {
@@ -146,31 +146,31 @@
           "left": "worked together: no one drag turns them all; A turns them as the check does"
         }
       ],
-      "seconds": 3
+      "seconds": 4
     },
     {
       "function": 2,
       "does": "The rear differential lets the two rear wheels turn at different speeds; with the car lifted, turning one rear wheel turns the other the opposite way.",
       "verdict": "shown",
       "fps": {
-        "median": 60,
+        "median": 59.6,
         "worst": 57,
         "longestMs": 50,
         "pressMs": 27,
         "steps": 204,
-        "frames": 273,
-        "seconds": 4.6,
-        "calib": 1,
-        "load": 6.1,
+        "frames": 258,
+        "seconds": 4.4,
+        "calib": 1.07,
+        "load": 3.9,
         "cores": 12,
         "pages": 2,
         "loaded": false
       },
-      "msOneCall": 51,
+      "msOneCall": 52,
       "msNextCall": 12,
       "msPerStep": 5,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -185,8 +185,8 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 267,
-          "msOneCall": 51,
+          "ms": 274,
+          "msOneCall": 52,
           "msNextCall": 12,
           "stops": [],
           "moved": {
@@ -201,9 +201,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 196,
-          "msOneCall": 10,
-          "msNextCall": 10,
+          "ms": 203,
+          "msOneCall": 12,
+          "msNextCall": 11,
           "stops": [],
           "moved": {
             "p493 45982": [
@@ -220,15 +220,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 60,
+            "median": 59.6,
             "worst": 57,
             "longestMs": 50,
             "pressMs": 27,
             "steps": 204,
-            "frames": 273,
-            "seconds": 4.6,
-            "calib": 1,
-            "load": 6.1,
+            "frames": 258,
+            "seconds": 4.4,
+            "calib": 1.07,
+            "load": 3.9,
             "cores": 12,
             "pages": 2,
             "loaded": false
@@ -279,29 +279,29 @@
       "does": "The black gear on top of the roll cage behind the seat steers the front wheels (hand of god steering): its vertical shaft turns, through bevel gears, a long shaft running forward under the car to a 12 tooth gear on the front steering rack, and the rack's links turn both front hubs.",
       "verdict": "shown",
       "fps": {
-        "median": 52,
-        "worst": 48,
-        "longestMs": 200,
-        "pressMs": 29,
+        "median": 53,
+        "worst": 49,
+        "longestMs": 183,
+        "pressMs": 28,
         "steps": 180,
-        "frames": 375,
-        "seconds": 7.8,
-        "calib": 1.03,
-        "load": 8.9,
+        "frames": 352,
+        "seconds": 7.2,
+        "calib": 1.07,
+        "load": 4.2,
         "cores": 12,
         "pages": 2,
         "loaded": false
       },
-      "msOneCall": 67,
-      "msNextCall": 20,
-      "msPerStep": 45,
+      "msOneCall": 64,
+      "msNextCall": 21,
+      "msPerStep": 43,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 2,
-        "B": 13
+        "B": 12
       },
       "stop": {
         "control": "p349 32270",
@@ -322,36 +322,36 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.177,
-          "ms": 850,
-          "msOneCall": 67,
-          "msNextCall": 20,
+          "ms": 777,
+          "msOneCall": 64,
+          "msNextCall": 21,
           "stops": [
             "76/85"
           ],
           "moved": {
             "p34 3737": [
               0,
-              68.39
+              67.39
             ],
             "p54 87761": [
-              17.9,
+              17.64,
               0
             ],
             "p66 11949": [
-              0.23,
-              26.13
+              0.22,
+              25.72
             ],
             "p76 11949": [
               0.23,
-              26.93
+              26.5
             ],
             "p491 45982": [
-              22.8,
-              26.13
+              22.45,
+              25.72
             ],
             "p495 45982": [
-              23.5,
-              26.93
+              23.13,
+              26.5
             ],
             "p489 45982": [
               0,
@@ -368,8 +368,8 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.112,
-          "ms": 1399,
-          "msOneCall": 20,
+          "ms": 1343,
+          "msOneCall": 19,
           "msNextCall": 20,
           "stops": [
             "76/84"
@@ -417,15 +417,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 52,
-            "worst": 48,
-            "longestMs": 200,
-            "pressMs": 29,
+            "median": 53,
+            "worst": 49,
+            "longestMs": 183,
+            "pressMs": 28,
             "steps": 180,
-            "frames": 375,
-            "seconds": 7.8,
-            "calib": 1.03,
-            "load": 8.9,
+            "frames": 352,
+            "seconds": 7.2,
+            "calib": 1.07,
+            "load": 4.2,
             "cores": 12,
             "pages": 2,
             "loaded": false
@@ -518,36 +518,36 @@
       "moved": {
         "verdict": "shown"
       },
-      "seconds": 18
+      "seconds": 17
     },
     {
       "function": 4,
       "does": "The front wheels each have independent suspension: each steering hub rides between an upper and a lower suspension arm, with a yellow shock absorber, and moves up and down, steering as it goes.",
       "verdict": "shown",
       "fps": {
-        "median": 55.7,
-        "worst": 51,
+        "median": 55.8,
+        "worst": 52,
         "longestMs": 83,
         "pressMs": 25,
         "steps": 50,
-        "frames": 272,
-        "seconds": 4.9,
-        "calib": 1.01,
-        "load": 10.2,
+        "frames": 258,
+        "seconds": 4.7,
+        "calib": 1,
+        "load": 4.1,
         "cores": 12,
         "pages": 2,
-        "loaded": true
+        "loaded": false
       },
-      "msOneCall": 70,
-      "msNextCall": 34,
-      "msPerStep": 35,
+      "msOneCall": 75,
+      "msNextCall": 32,
+      "msPerStep": 36,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 0,
         "A": 1,
-        "B": 21
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -557,9 +557,9 @@
           "way": 1,
           "asked": 0.63,
           "went": 0.63,
-          "ms": 326,
-          "msOneCall": 70,
-          "msNextCall": 22,
+          "ms": 319,
+          "msOneCall": 75,
+          "msNextCall": 20,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -587,7 +587,7 @@
           "went": -0.03,
           "ms": 23,
           "msOneCall": 19,
-          "msNextCall": 21,
+          "msNextCall": 19,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -613,9 +613,9 @@
           "way": 1,
           "asked": 0.03,
           "went": 0.03,
-          "ms": 35,
-          "msOneCall": 28,
-          "msNextCall": 34,
+          "ms": 36,
+          "msOneCall": 29,
+          "msNextCall": 32,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -641,9 +641,9 @@
           "way": -1,
           "asked": 0.63,
           "went": -0.63,
-          "ms": 241,
-          "msOneCall": 28,
-          "msNextCall": 18,
+          "ms": 230,
+          "msOneCall": 26,
+          "msNextCall": 16,
           "stops": [],
           "moved": {
             "p66 11949": [
@@ -672,18 +672,18 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 55.7,
-            "worst": 51,
+            "median": 55.8,
+            "worst": 52,
             "longestMs": 83,
             "pressMs": 25,
             "steps": 50,
-            "frames": 272,
-            "seconds": 4.9,
-            "calib": 1.01,
-            "load": 10.2,
+            "frames": 258,
+            "seconds": 4.7,
+            "calib": 1,
+            "load": 4.1,
             "cores": 12,
             "pages": 2,
-            "loaded": true
+            "loaded": false
           },
           "shift": [],
           "drags": [
@@ -744,18 +744,18 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 55.6,
-            "worst": 52,
+            "median": 56.7,
+            "worst": 53,
             "longestMs": 83,
-            "pressMs": 24,
+            "pressMs": 23,
             "steps": 52,
-            "frames": 276,
-            "seconds": 5,
-            "calib": 1.02,
-            "load": 11.5,
+            "frames": 261,
+            "seconds": 4.7,
+            "calib": 1.01,
+            "load": 4,
             "cores": 12,
             "pages": 2,
-            "loaded": true
+            "loaded": false
           },
           "shift": [],
           "drags": [
@@ -792,7 +792,7 @@
               0
             ],
             "p76 11949": [
-              62.72,
+              61.78,
               0
             ],
             "p96 4254": [
@@ -800,8 +800,8 @@
               0
             ],
             "p97 4254": [
-              25.09,
-              8.11
+              24.71,
+              8.03
             ]
           },
           "staysWent": {},
@@ -811,36 +811,36 @@
           ]
         }
       ],
-      "seconds": 26
+      "seconds": 25
     },
     {
       "function": 5,
       "does": "The rear wheels each have independent suspension: each hub rides on two pairs of arms with a shock absorber, and the drive shafts' constant velocity joints let it move up and down while driven.",
       "verdict": "shown",
       "fps": {
-        "median": 53,
-        "worst": 43,
-        "longestMs": 133,
-        "pressMs": 27,
+        "median": 56,
+        "worst": 50,
+        "longestMs": 117,
+        "pressMs": 24,
         "steps": 47,
-        "frames": 271,
-        "seconds": 5.1,
-        "calib": 1.01,
-        "load": 11.4,
+        "frames": 263,
+        "seconds": 4.8,
+        "calib": 1.09,
+        "load": 4.3,
         "cores": 12,
         "pages": 2,
-        "loaded": true
+        "loaded": false
       },
-      "msOneCall": 74,
-      "msNextCall": 15,
-      "msPerStep": 102,
+      "msOneCall": 80,
+      "msNextCall": 16,
+      "msPerStep": 109,
       "time": {
         "open": 4,
         "collisions": 0,
         "first": 0,
         "reach": 1,
         "A": 1,
-        "B": 21
+        "B": 20
       },
       "stop": null,
       "stops": [],
@@ -850,9 +850,9 @@
           "way": 1,
           "asked": 0.43,
           "went": 0.43,
-          "ms": 215,
-          "msOneCall": 74,
-          "msNextCall": 15,
+          "ms": 222,
+          "msOneCall": 80,
+          "msNextCall": 16,
           "stops": [],
           "moved": {
             "p235 11950": [
@@ -878,9 +878,9 @@
           "way": -1,
           "asked": 0.1,
           "went": -0.096,
-          "ms": 192,
-          "msOneCall": 14,
-          "msNextCall": 15,
+          "ms": 205,
+          "msOneCall": 15,
+          "msNextCall": 14,
           "stops": [],
           "passed": [
             "249/257"
@@ -909,8 +909,8 @@
           "way": 1,
           "asked": 0.1,
           "went": 0.096,
-          "ms": 195,
-          "msOneCall": 33,
+          "ms": 184,
+          "msOneCall": 30,
           "msNextCall": 14,
           "stops": [],
           "passed": [
@@ -940,9 +940,9 @@
           "way": -1,
           "asked": 0.43,
           "went": -0.43,
-          "ms": 105,
+          "ms": 103,
           "msOneCall": 12,
-          "msNextCall": 13,
+          "msNextCall": 14,
           "stops": [],
           "moved": {
             "p235 11950": [
@@ -971,18 +971,18 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 53,
-            "worst": 43,
-            "longestMs": 133,
-            "pressMs": 27,
+            "median": 56,
+            "worst": 50,
+            "longestMs": 117,
+            "pressMs": 24,
             "steps": 47,
-            "frames": 271,
-            "seconds": 5.1,
-            "calib": 1.01,
-            "load": 11.4,
+            "frames": 263,
+            "seconds": 4.8,
+            "calib": 1.09,
+            "load": 4.3,
             "cores": 12,
             "pages": 2,
-            "loaded": true
+            "loaded": false
           },
           "shift": [],
           "drags": [
@@ -1045,17 +1045,17 @@
           "motor": false,
           "fps": {
             "median": 55,
-            "worst": 51,
-            "longestMs": 133,
-            "pressMs": 26,
+            "worst": 52,
+            "longestMs": 150,
+            "pressMs": 23,
             "steps": 43,
-            "frames": 269,
-            "seconds": 4.9,
-            "calib": 1.01,
-            "load": 11,
+            "frames": 265,
+            "seconds": 4.8,
+            "calib": 1.04,
+            "load": 4.2,
             "cores": 12,
             "pages": 2,
-            "loaded": true
+            "loaded": false
           },
           "shift": [],
           "drags": [
@@ -1092,7 +1092,7 @@
               0
             ],
             "p236 11950": [
-              41.37,
+              36.1,
               0
             ],
             "p290 4254": [
@@ -1100,8 +1100,8 @@
               0
             ],
             "p292 4254": [
-              16.55,
-              5.8
+              13.2,
+              4.76
             ]
           },
           "staysWent": {},
@@ -1112,7 +1112,7 @@
           ]
         }
       ],
-      "seconds": 27
+      "seconds": 26
     },
     {
       "function": 6,
@@ -1129,7 +1129,7 @@
         "rounds": 1,
         "settled": 175
       },
-      "seconds": 7
+      "seconds": 6
     },
     {
       "function": 7,
@@ -1137,23 +1137,23 @@
       "verdict": "shown",
       "fps": {
         "median": 59.8,
-        "worst": 57,
-        "longestMs": 67,
-        "pressMs": 18,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 16,
         "steps": 234,
-        "frames": 251,
+        "frames": 249,
         "seconds": 4.2,
-        "calib": 1.01,
-        "load": 10.7,
+        "calib": 1.06,
+        "load": 3.9,
         "cores": 12,
         "pages": 2,
-        "loaded": true
+        "loaded": false
       },
       "msOneCall": 27,
-      "msNextCall": 2,
-      "msPerStep": 1,
+      "msNextCall": 3,
+      "msPerStep": 2,
       "time": {
-        "open": 3,
+        "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
@@ -1168,7 +1168,7 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 88,
+          "ms": 92,
           "msOneCall": 27,
           "msNextCall": 2,
           "stops": [],
@@ -1179,9 +1179,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 51,
+          "ms": 60,
           "msOneCall": 2,
-          "msNextCall": 2,
+          "msNextCall": 3,
           "stops": [],
           "moved": {}
         }
@@ -1194,17 +1194,17 @@
           "motor": false,
           "fps": {
             "median": 59.8,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 18,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 16,
             "steps": 234,
-            "frames": 251,
+            "frames": 249,
             "seconds": 4.2,
-            "calib": 1.01,
-            "load": 10.7,
+            "calib": 1.06,
+            "load": 3.9,
             "cores": 12,
             "pages": 2,
-            "loaded": true
+            "loaded": false
           },
           "shift": [],
           "drags": [
@@ -1248,20 +1248,20 @@
       -0.882,
       0.471
     ],
-    "median": 49,
-    "worst": 47,
+    "median": 50,
+    "worst": 48,
     "longestMs": 100,
-    "pressMs": 119,
+    "pressMs": 124,
     "steps": 1,
-    "frames": 413,
-    "seconds": 8.1,
+    "frames": 416,
+    "seconds": 8,
     "calib": 1.03,
-    "load": 11,
+    "load": 4.1,
     "cores": 12,
     "pages": 2,
-    "loaded": true,
+    "loaded": false,
     "moved": 312.26,
     "caughtUp": true,
-    "ms": 8094
+    "ms": 7965
   }
 }
