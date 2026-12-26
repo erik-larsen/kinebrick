@@ -12,10 +12,11 @@ export const ROW_SHARE = 0.75;
 const ROW_ROLLED = 1;
 const ROW_SLIP = 0.25;
 // A tread counts as turned about its own axle where it rolled at least this many times as far as its middle
-// was carried, as seen from the body it stands on (the orchestrator's ruling of 26 December 2026: by what
-// moves, not by a word in the list). Landing gear that folds under a plane carries its wheels, and they roll
-// a little as it sinks: the 42066's rolled 9 LDU and were carried about 44. A wheel on a spring is carried a
-// little and rolls on.
+// was carried, along its way there, as seen from the body it stands on (the orchestrator's ruling of
+// 26 December 2026: by what moves, not by a word in the list). Landing gear that folds under a plane carries
+// its wheels, and they roll a little as it sinks: the 42066's rolled 9 LDU and were carried about 44. The
+// 42020's castor, swung round and round, rolls as far as it is carried, and is never far from where it
+// began: so the way counts, not how far off it came. A wheel on a spring is carried a little and rolls on.
 const OWN_AXLE = 2;
 
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -28,9 +29,9 @@ const round = (x: number) => Math.round(x * 10) / 10;
 export type Tread = { part: number; rolled: number; center: number[]; standPart: number; stand: number[]; radius: number; shown: number[]; track: boolean };
 
 // What is kept of each tread, by its part, over every look at it: whether it turned on the screen (after
-// exactly a whole turn it stands as it stood: the 8245's motor way), the furthest it rolled, and the furthest
-// it was carried.
-export type Kept = Map<number, { seen: boolean; rolled: number; carried: number }>;
+// exactly a whole turn it stands as it stood: the 8245's motor way), the furthest it rolled, and how
+// far its middle was carried in all, up to where it was at the last look (`at`).
+export type Kept = Map<number, { seen: boolean; rolled: number; carried: number; at: Vector3 }>;
 
 // Whether no tread rolled because the wheels were carried about, or left the ground.
 export const wasCarried = (before: Tread[], kept: Kept) => before.some((b) => !kept.has(b.part) || kept.get(b.part)!.carried >= ROW_ROLLED);
@@ -53,8 +54,9 @@ function treadMeasure(b: Tread, t: Tread, kept: Kept) {
   const from = (x: Tread) => new Vector3(...(x.center as [number, number, number])).applyMatrix4(new Matrix4().fromArray(x.stand).invert());
   const was = kept.get(t.part);
   const seen = turned || !!was?.seen;
-  const carried = Math.max(was?.carried ?? 0, from(b).distanceTo(from(t)));
-  kept.set(t.part, { seen, rolled: Math.max(was?.rolled ?? 0, rolled), carried });
+  const at = from(t);
+  const carried = (was?.carried ?? 0) + at.distanceTo(was?.at ?? from(b));
+  kept.set(t.part, { seen, rolled: Math.max(was?.rolled ?? 0, rolled), carried, at });
   return { part: t.part, carried, standPart: t.standPart, radius: t.radius, rolled, halfTurn: Math.PI * t.radius, travel, share: rolled > 1e-6 ? travel / rolled : 0, seen, standBefore: b.stand, standAfter: t.stand };
 }
 export function rowMeasure(before: Tread[], now: Tread[], kept: Kept) {

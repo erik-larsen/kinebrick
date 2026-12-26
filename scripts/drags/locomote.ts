@@ -36,7 +36,7 @@
 //   npx tsx scripts/drags/locomote.ts <viewer> [<set> …]
 //
 // KB_LOCOMOTE_PUSH=1 does the push alone, for a list of every set in less time: it needs a folder of its own
-// (KB_LOCOMOTE_OUT), as its records lack the other ways.
+// (KB_LOCOMOTE_OUT), as its records lack the other ways. KB_LOCOMOTE_ROWS=1 plays the rows alone, so too.
 //
 // With no sets named: every set whose sweep record (data/viewer) has a roll. One page at a time.
 import { execSync } from 'node:child_process';
@@ -59,7 +59,8 @@ const base = process.argv[2] ?? 'http://localhost:5174';
 const named = process.argv.slice(3).filter((a, i, all) => !a.startsWith('--') && all[i - 1] !== '--part');
 const OUT = process.env.KB_LOCOMOTE_OUT ?? join('data', 'locomotion');
 const PUSH_ONLY = process.env.KB_LOCOMOTE_PUSH === '1';
-if (PUSH_ONLY && !process.env.KB_LOCOMOTE_OUT) throw new Error('KB_LOCOMOTE_PUSH=1 needs KB_LOCOMOTE_OUT: its records lack the other ways');
+const ROWS_ONLY = process.env.KB_LOCOMOTE_ROWS === '1';
+if ((PUSH_ONLY || ROWS_ONLY) && !process.env.KB_LOCOMOTE_OUT) throw new Error('KB_LOCOMOTE_PUSH=1 and KB_LOCOMOTE_ROWS=1 need KB_LOCOMOTE_OUT: their records lack the other ways');
 const LOAD_MS = 600_000;
 const POLL_MS = 250;
 // How long a stroke takes, one pointer move a frame (as the sweep's roll), and the most the viewer
@@ -672,8 +673,8 @@ async function rows(page: Page, info: Info, set: string) {
     }
     await reset(page);
     await stops(page);
-    const before = await snap(page, info.wheels.map((w) => w.part));
-    const treadsBefore = await treadSnap(page);
+    let before = await snap(page, info.wheels.map((w) => w.part));
+    let treadsBefore = await treadSnap(page);
     await page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
     const t0 = Date.now();
     let started = 0;
@@ -697,7 +698,12 @@ async function rows(page: Page, info: Info, set: string) {
       if (message) break;
       // The parts may be read afresh (a first step's shift): counted from the wheels found again.
       now = await snap(page, info.wheels.map((w) => w.part));
-      if (!started && (stepped.has(name) ? await page.evaluate('window.kinebrick.interaction.motorRunning()') : now.at.some((p, k) => dist(p, before.at[k] ?? p) > 0.5))) started = Date.now();
+      if (!started && (stepped.has(name) ? await page.evaluate('window.kinebrick.interaction.motorRunning()') : now.at.some((p, k) => dist(p, before.at[k] ?? p) > 0.5))) {
+        started = Date.now();
+        // Measured from the motor's start: what a first step moved was not left behind (the 952's harrow, 200
+        // LDU lower once its lever is set).
+        if (stepped.has(name)) [before, treadsBefore] = [now, await treadSnap(page)];
+      }
       if (spun(now) >= ROW_DRIVES_RAD) {
         drives = Date.now();
         break;
@@ -729,8 +735,7 @@ async function rows(page: Page, info: Info, set: string) {
       measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
       const rolled = measure?.rolled ?? 0;
       furthest = Math.max(furthest, rolled);
-      const carried = !measure && !swings && wasCarried(treadsBefore, kept);
-      if (carried && Date.now() - drives > RUN_MOST_MS) break;
+      if (!measure && wasCarried(treadsBefore, kept) && Date.now() - drives > RUN_MOST_MS) break;
       if (furthest >= SWING_ROLLED && rolled < furthest / 2) swings = true;
       if (!swings || rolled < SWING_NEAR * furthest) continue;
       // Paused there, so that the treads and the parts are taken of one moment.
@@ -742,9 +747,11 @@ async function rows(page: Page, info: Info, set: string) {
     const seconds = round((Date.now() - drives) / 1000);
     now = await snap(page, info.wheels.map((w) => w.part));
     if (!measure) {
-      // Its ground wheels were carried about, or left the ground: named, not judged.
-      if (!swings && wasCarried(treadsBefore, kept)) out.push({ name, drives: false, turnsWheel: true, note: `carries a ground wheel, not held to rolling: ${[...kept].map(([p, w]) => `p${p} carried ${round(w.carried)}, rolled ${round(w.rolled)}`).join('; ')}` });
-      else out.push({ name, drives: true, seconds, passes: false, why: 'a ground wheel turned and no ground tread rolled' });
+      // Its ground wheels were carried about, or left the ground: named, not judged. (The 42066's roll a little
+      // before they are carried far, so that such a row may have begun as one that rolls.)
+      const each = [...kept].map(([p, w]) => `p${p} carried ${round(w.carried)}, rolled ${round(w.rolled)}`).join('; ');
+      if (wasCarried(treadsBefore, kept)) out.push({ name, drives: false, turnsWheel: true, note: `carries a ground wheel, not held to rolling: ${each}` });
+      else out.push({ name, drives: true, seconds, passes: false, why: `a ground wheel turned and no ground tread rolled: ${each}` });
       continue;
     }
     // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
@@ -818,15 +825,17 @@ async function testSet(set: string) {
     inTheWay = obstaclesOf(set);
     out.ground = { wheels: info.wheels.map((w) => w.part), radius: round(info.radius), least: round(info.least), standingPart: info.standingPart, notMeasured: info.skip.length };
     await stops(page);
-    out.push = await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
-    if (PUSH_ONLY) return out;
-    await reset(page);
-    await stops(page);
-    out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
-    await reset(page);
-    await stops(page);
-    out.motor = { ...(await motor(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
-    await reset(page);
+    if (!ROWS_ONLY) {
+      out.push = await push(page, info).catch((e) => ({ error: String(e).slice(0, 200) }));
+      if (PUSH_ONLY) return out;
+      await reset(page);
+      await stops(page);
+      out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
+      await reset(page);
+      await stops(page);
+      out.motor = { ...(await motor(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
+      await reset(page);
+    }
     out.rows = await rows(page, info, set).catch((e) => [{ error: String(e).slice(0, 200) }]);
   } catch (e) {
     errors.push((e as Error).message.split('\n')[0]);
@@ -842,7 +851,7 @@ async function testSet(set: string) {
 function verdictOf(r: Record<string, any>): { passes: boolean | null; fails: string[] } {
   if (!r.ground) return r.noGround ? { passes: false, fails: ['no ground'] } : { passes: null, fails: [] };
   const fails: string[] = [];
-  for (const way of PUSH_ONLY ? ['push'] : ['push', 'wheel', 'motor']) if (!r[way]?.passes) fails.push(way);
+  for (const way of PUSH_ONLY ? ['push'] : ROWS_ONLY ? [] : ['push', 'wheel', 'motor']) if (!r[way]?.passes) fails.push(way);
   for (const row of r.rows ?? []) if (row.drives && !row.passes) fails.push(`row: ${row.name}`);
   if (r.errors) fails.push('error');
   return { passes: fails.length === 0, fails };

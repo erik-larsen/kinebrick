@@ -35,6 +35,16 @@ test('landing gear that folds carries its wheel, which rolls a little on the gro
   expect(over([wheel({ rolled: 3 })], kept).last).toBeNull();
 });
 
+test('a castor swung round and round is carried as far as it rolls, though never far off', () => {
+  const round = Array.from({ length: 49 }, (_, i) => {
+    const a = (i * Math.PI) / 12;
+    return { ...wheel({ rolled: 28 * a }), center: [28 * Math.cos(a) - 28, 0, 28 * Math.sin(a)] };
+  });
+  const { last, kept } = over(round);
+  expect(last).toBeNull();
+  expect(wasCarried(start, kept)).toBe(true);
+});
+
 test('a wheel on a spring, carried a little, still rolls', () => {
   expect(over([wheel({ went: 130, rolled: 130, carried: 12 })]).last.rolled).toBe(130);
 });
