@@ -43,7 +43,7 @@
 // wrapper, and one that is wrapped all the same no longer blocks the pool.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -54,16 +54,24 @@ export const BUDGET_MB = Math.floor(totalmem() / 2 ** 20 / 2);
 // this 12-thread Mac, 2026-11-19 (decision 232): "let's do a worker limit too - 16 check processes
 // on a 12 thread machine ain't gonna work; how about 10 max".
 export const MAX_PROCESSES = 10;
-// A test runner (docs/test-runners.md) has a figure of its own, from its entry on the list of runners: it
-// writes it beside its own pool's folder, as {"processes": 14}. Without such a file it is MAX_PROCESSES.
-export const limitsFile = (dir: string) => `${resolve(dir)}-limits.json`;
-export function mostProcesses(dir: string): number {
+// A test runner (docs/test-runners.md) has figures of its own in a file beside its pool's folder:
+// {"processes": 14, "mb": 40000}. They belong to the machine that the folder is on: the runner writes them
+// there from its entry on the list of runners, and they are never worked out from the machine's memory or
+// cores. This Mac has no such file, and so keeps to MAX_PROCESSES and BUDGET_MB. A second folder on it that
+// stands in for a runner reaches this Mac's pool through a link, so the file is looked for beside the folder
+// that the link leads to: a stand-in can't have figures of its own.
+export function limitsFile(dir: string): string {
+  return `${existsSync(dir) ? realpathSync(dir) : resolve(dir)}-limits.json`;
+}
+export function limitsOf(dir: string): { processes: number; mb: number } {
+  let own: { processes?: unknown; mb?: unknown } = {};
   try {
-    const { processes } = JSON.parse(readFileSync(limitsFile(dir), 'utf-8'));
-    return Number.isInteger(processes) && processes > 0 ? processes : MAX_PROCESSES;
+    own = JSON.parse(readFileSync(limitsFile(dir), 'utf-8')) ?? {};
   } catch {
-    return MAX_PROCESSES; // none
+    // None.
   }
+  const or = (figure: unknown, usual: number) => (Number.isInteger(figure) && (figure as number) > 0 ? (figure as number) : usual);
+  return { processes: or(own.processes, MAX_PROCESSES), mb: or(own.mb, BUDGET_MB) };
 }
 
 // How long to wait between tries for room in the pool, and for its lock (ms).
@@ -120,8 +128,8 @@ export class Pool {
   private n = 0;
   constructor(
     readonly dir: string,
-    readonly budget = BUDGET_MB,
-    readonly most = mostProcesses(dir),
+    readonly budget = limitsOf(dir).mb,
+    readonly most = limitsOf(dir).processes,
     readonly patience = PATIENCE,
   ) {
     mkdirSync(dir, { recursive: true });

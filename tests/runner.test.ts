@@ -286,11 +286,11 @@ describe('the runner itself', () => {
 
   it.concurrent('does a whole job over SSH with a key that may start this script only', async () => {
     const w = world();
-    const runner: Runner = { ...w.runner, transport: 'ssh', host: 'nowhere', account: 'nobody', key: '~/.ssh/none', node: process.execPath };
+    const runner: Runner = { ...w.runner, transport: 'ssh', host: 'nowhere', account: 'nobody', key: '~/.ssh/none', node: process.execPath, memoryMb: 5000 };
     expect((await askStatus(runner)).busy).toBeNull();
     const o = await w.run([runnerMachine(runner, w.checkout)], hereMachine(w.checkout, 1, 1000));
     expect([o.shares[0].problem, o.shares[0].records.size, o.takenBack]).toEqual([undefined, 3, []]);
-    expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"processes":1}');
+    expect(readFileSync(join(w.runner.folder, 'kinebrick/.git/check-pool-limits.json'), 'utf-8')).toBe('{"processes":1,"mb":5000}');
   });
 
   it.concurrent('takes its request from the SSH command where the key may start nothing else, and refuses any other', () => {
@@ -318,6 +318,7 @@ describe('the list of runners', () => {
     expect(read({})().runners).toHaveLength(1);
     expect(read({ chip: undefined })).toThrow(/"chip"/);
     expect(read({ transport: 'ssh' })).toThrow(/"host"/);
+    expect(read({ transport: 'ssh', host: 'h', account: 'a', key: 'k' })).toThrow(/"memoryMb"/);
     expect(read({ folder: '/x; rm -r y' })).toThrow(/"folder"/);
   });
 });

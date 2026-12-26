@@ -1,9 +1,9 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
-import { alive, booking, commandKey, estimateMb, LEAST_MB, limitsFile, MAX_PROCESSES, partCounts, Peaks, Pool } from '../scripts/check-pool.ts';
+import { alive, booking, commandKey, estimateMb, LEAST_MB, limitsFile, partCounts, Peaks, Pool, poolDir } from '../scripts/check-pool.ts';
 
 // The machine's check pool (see scripts/check-pool.ts): a check starts a child only while the
 // live entries and this one stay within the budget, or alone; entries of processes that are gone
@@ -43,13 +43,44 @@ describe('the check pool', () => {
     expect(pool.tryReserve(10, 'eleventh')).not.toBeNull();
   });
 
-  it("takes a machine's own figure for the most processes from the file beside its folder", () => {
+  // The limits that keep the Mac mini from running out of memory, as it twice did.
+  const usual = [10, Math.floor(totalmem() / 2 ** 20 / 2)];
+  const limits = (dir: string) => [new Pool(dir).most, new Pool(dir).budget];
+  it('without figures of its own, a machine runs 10 processes in half its memory', () => {
     const { dir } = fresh(1000);
-    expect(new Pool(dir).most).toBe(MAX_PROCESSES);
+    expect(limits(dir)).toEqual(usual);
+    writeFileSync(limitsFile(dir), '{"processes":"many","mb":0}');
+    expect(limits(dir)).toEqual(usual);
+    writeFileSync(limitsFile(dir), 'cut o');
+    expect(limits(dir)).toEqual(usual);
+  });
+
+  it("this machine's own pool has no such figures", () => {
+    // On a runner, which has them, the tests run too.
+    if (existsSync(join(import.meta.dirname, '../../runner.ts'))) return;
+    const own = process.env.KINEBRICK_POOL_DIR;
+    delete process.env.KINEBRICK_POOL_DIR;
+    try {
+      expect(limits(poolDir())).toEqual(usual);
+    } finally {
+      if (own !== undefined) process.env.KINEBRICK_POOL_DIR = own;
+    }
+  });
+
+  it('a second folder on the machine, which shares its pool by a link, has its limits and none of its own', () => {
+    const { dir } = fresh(1000);
+    const second = join(fresh(1000).dir, 'check-pool');
+    symlinkSync(dir, second);
+    writeFileSync(`${second}-limits.json`, '{"processes":18,"mb":60000}');
+    expect(limits(second)).toEqual(usual);
+  });
+
+  it("takes a runner's own figures from the file beside its pool's folder", () => {
+    const { dir } = fresh(1000);
     writeFileSync(limitsFile(dir), '{"processes":14}');
-    expect(new Pool(dir).most).toBe(14);
-    writeFileSync(limitsFile(dir), '{"processes":"many"}');
-    expect(new Pool(dir).most).toBe(MAX_PROCESSES);
+    expect(limits(dir)).toEqual([14, usual[1]]);
+    writeFileSync(limitsFile(dir), '{"processes":14,"mb":40000}');
+    expect(limits(dir)).toEqual([14, 40000]);
   });
 
   it('drops the entries of processes that are gone', () => {

@@ -117,7 +117,7 @@ export function runnerMachine(r: Runner, checkout: string, silence = SILENCE): M
       child.stderr!.on('data', (d) => (said = (said + d).slice(-2000)));
       child.stdin!.on('error', () => {}); // it went before it read its job: 'close' says so
       // Its input stays open: the runner stops the job when it closes.
-      child.stdin!.write(JSON.stringify(job) + '\n');
+      child.stdin!.write(JSON.stringify({ ...job, memoryMb: r.memoryMb }) + '\n');
       const code = await new Promise<number>((resolve) => {
         child.on('error', () => resolve(127));
         child.on('close', (c) => resolve(c ?? 1));

@@ -44,6 +44,7 @@ export interface Job {
   shard?: string; // tests: a share of them, "1/3"; all without it
   files?: string[]; // tests: only these files
   processes: number; // how many at once
+  memoryMb?: number; // how much memory the runner's own pool (check-pool.ts) may give out
   minutes: number; // the whole job is stopped after this long
   poolMb?: number; // tests: take this much room in the machine's pool (check-pool.ts) first
 }
@@ -79,7 +80,7 @@ export function wrongWith(job: Job): string | null {
   if (job.kind === 'functions' && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
   if (job.shard !== undefined && !/^\d+\/\d+$/.test(job.shard)) return `its share "${job.shard}" is not like 1/3`;
   if (job.files?.some((f) => !/^tests\/[\w/.-]+$/.test(f) || f.includes('..'))) return 'it names a test file outside tests/';
-  if (!whole(job.processes) || !whole(job.minutes) || (job.limit !== undefined && !whole(job.limit)) || (job.poolMb !== undefined && !whole(job.poolMb))) return 'one of its numbers is not a whole number above 0';
+  if (!whole(job.processes) || !whole(job.minutes) || (job.limit !== undefined && !whole(job.limit)) || (job.poolMb !== undefined && !whole(job.poolMb)) || (job.memoryMb !== undefined && !whole(job.memoryMb))) return 'one of its numbers is not a whole number above 0';
   return null;
 }
 
@@ -256,10 +257,10 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void):
     if (await step('npm', ['ci', '--no-audit', '--no-fund'])) return { code: 1, problem: 'npm ci failed' };
     writeFileSync(installed, lockFile);
   }
-  // The check keeps to the pool's most processes (check-pool.ts), which this machine's figure sets. Not in a
-  // stand-in on the main machine: its pool is a link to that machine's, which has its own limit.
+  // The check keeps to the limits of the machine's pool (check-pool.ts), which this runner's entry sets. Not
+  // in a stand-in on the main machine: its pool is a link to that machine's, which has its own limits.
   const pool = join(CLONE, '.git', 'check-pool');
-  if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ processes: job.processes }));
+  if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ processes: job.processes, mb: job.memoryMb }));
   const running = runCommand(CLONE, job, env, emit);
   onStart(running);
   return { code: await running.done };
