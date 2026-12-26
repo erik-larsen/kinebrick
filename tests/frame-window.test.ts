@@ -124,6 +124,13 @@ describe('the frame window round a stroke', () => {
     // Not so for a part that is no valve's lever.
     expect(frameFigures(await stroke({ moves: 40, late: 0, air: [5, 5, 700, 5] }), 22)!.longestMs).toBeLessThan(2 * FRAME);
   });
+  it('counts a stroke’s last second, which the whole seconds from its opening leave out', () => {
+    // 60 frames a second for 2 seconds, then nothing for 0.9 of one.
+    const t = Array.from({ length: 120 }, (_, i) => (i + 1) * FRAME);
+    const window: FrameWindow = { at: 0, end: 2900, t, press: [], steps: 0 };
+    expect(frameFigures([window], 22)!.worst).toBeGreaterThan(50);
+    expect(frameFigures([{ ...window, stroke: true }], 22)!.worst).toBeLessThan(10);
+  });
   it('starts its count again where a move is owed in between', async () => {
     const page = madePage({ moves: 99, late: 0 });
     page.move();

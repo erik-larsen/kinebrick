@@ -43,7 +43,8 @@ export type Viewer = {
   // closes it once the viewer has worked off the stroke (see endStroke); framesOpen and framesClose do so by hand (a
   // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them.
   framesOpen(press?: boolean): Promise<void>;
-  framesClose(): Promise<void>;
+  // `stroke`: the window's last second counts too (see frameFigures).
+  framesClose(stroke?: boolean): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
@@ -138,21 +139,21 @@ export const STILL_FRAMES = 2;
 // let-go too, as a Play's does. Not the settle's still second, where the lever is no valve's.
 // `caught`: whether the last move was worked off; where it was not, no frames are waited for.
 export async function endStroke(
-  v: { moveSettle: number | null; airWait: number; framesClose: () => Promise<void> },
+  v: { moveSettle: number | null; airWait: number; framesClose: (stroke?: boolean) => Promise<void> },
   page: Parameters<typeof waitAirDrive>[0],
   does: { caughtUp: (frames?: number) => Promise<boolean>; settle: () => Promise<void>; letGo: () => Promise<void> },
   caught: boolean,
 ): Promise<void> {
   if (caught) await does.caughtUp(STILL_FRAMES);
-  if (v.moveSettle !== null && !v.airWait) await v.framesClose();
+  if (v.moveSettle !== null && !v.airWait) await v.framesClose(true);
   await does.settle();
   await does.caughtUp();
-  if (!v.airWait) await v.framesClose();
+  if (!v.airWait) await v.framesClose(true);
   await does.letGo();
   if (!v.airWait) return;
   await waitAirDrive(page, v.airWait);
   await does.caughtUp(STILL_FRAMES);
-  await v.framesClose();
+  await v.framesClose(true);
 }
 
 // Waits until the page has drawn two frames: what a step of the camera, or a model just opened,
@@ -301,8 +302,8 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     async framesOpen(press = false) {
       await page.evaluate(`window.kbFrames.openWindow(${press})`);
     },
-    async framesClose() {
-      await page.evaluate('window.kbFrames.closeWindow()');
+    async framesClose(stroke = false) {
+      await page.evaluate(`window.kbFrames.closeWindow(${stroke})`);
     },
     async takeFrames() {
       return page.evaluate('window.kbFrames.take()') as Promise<FrameWindow[]>;
@@ -492,8 +493,9 @@ export const FRAME_HOOK = `(() => {
     fw.open = { at: performance.now(), end: 0, t: [], press: [], steps: 0 };
     fw.pressAt = press ? performance.now() : null;
   };
-  fw.closeWindow = () => {
+  fw.closeWindow = (stroke) => {
     if (!fw.open) return;
+    if (stroke) fw.open.stroke = true;
     fw.open.end = performance.now();
     fw.windows.push(fw.open);
     fw.open = null;
@@ -540,7 +542,7 @@ export const FRAME_HOOK = `(() => {
   });
 })()`;
 
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number };
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -561,7 +563,11 @@ export const AGAIN_FPS = 12;
 
 export type FrameFigures = {
   median: number; // frames a second: the median of the whole seconds of all the windows
-  worst: number; // the fewest frames in any whole second (a window under a second: its own rate)
+  // The fewest frames in any whole second, counted from a window's opening (a window under a second:
+  // its own rate), and in a stroke's last second, counted back from its closing. The seconds from the
+  // opening leave out what is over a whole number of them, the end of the stroke, where work done late
+  // stands: the 8868's function 5 had a gap of 433 ms, and 57 frames in its worst second (gate 760).
+  worst: number;
   longestMs: number; // the longest gap between frames, from a window's opening to its closing
   pressMs: number | null; // the longest press's freeze: from the press to the first frame after it
   steps: number; // the solver's steps in the windows
@@ -578,6 +584,7 @@ export type FrameFigures = {
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
   if (!windows.length) return null;
   const perSecond: number[] = [];
+  const last: number[] = []; // the frames of each stroke's last second
   let longest = 0;
   let frames = 0;
   let seconds = 0;
@@ -597,6 +604,7 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
       continue;
     }
     for (let k = 0; k < whole; k++) perSecond.push(w.t.filter((t) => t >= w.at + k * 1000 && t < w.at + (k + 1) * 1000).length);
+    if (w.stroke) last.push(w.t.filter((t) => t > w.end - 1000 && t <= w.end).length);
   }
   const sorted = [...perSecond].sort((a, b) => a - b);
   const round1 = (x: number) => Math.round(x * 10) / 10;
@@ -605,7 +613,7 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
   const calib = Math.round((calibMs / CALIB_IDLE_MS) * 100) / 100;
   return {
     median: round1(sorted[Math.floor(sorted.length / 2)] ?? 0),
-    worst: round1(sorted[0] ?? 0),
+    worst: round1(Math.min(sorted[0] ?? 0, ...last)),
     longestMs: Math.round(longest),
     pressMs: press.length ? Math.round(Math.max(...press)) : null,
     steps,
