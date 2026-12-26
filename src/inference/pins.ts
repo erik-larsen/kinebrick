@@ -9,7 +9,7 @@ import { turnsStiffly } from './fits.ts';
 // 43093's role"), their long forms, the half pin, and the two connectors with four friction pins.
 // Weight does not turn a part on one (see unreadFrictionJoints in src/weigh.ts), and a part that one
 // carries at the end of a driven shaft goes with it (see heldOnShafts in drivenPins.ts).
-export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
+export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989', '87082', '32138', '15461', '44874', '65489', '32069', '15092', '65098', '49130', '41680'];
 
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
 // with doesn't matter, so it's locked to one (the one it goes furthest into, or the first in
