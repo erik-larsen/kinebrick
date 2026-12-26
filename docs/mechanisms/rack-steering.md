@@ -4,7 +4,7 @@ A pinion slides a toothed rack across, and the rack pushes the steering arms. (S
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The steering wheel steers the back wheels: its upright axle turns a crown gear, which drives a 24-tooth gear on a lengthwise axle, whose 8-tooth gear at the back slides the steering rack between the two wheel turntables.
 
-Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 73 works, 2 partly, 1 no.
+Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 74 works, 2 partly.
 
 ## By decade
 
@@ -49,7 +49,7 @@ Each detail by the set it first appears in.
 
 **1981, [8845 Dune Buggy](https://erik-larsen.github.io/kinebrick/?model=8845-Dune%20Buggy)**
 
-- The steering wheel steers the front wheels: its column bends through a universal joint to a 16 tooth gear, which turns a second 16 tooth gear on the pinion's axle; its 8 tooth gear drives a rack on the tie bar, which swings both steering arms the same way. (no)
+- The steering wheel steers the front wheels: its column bends through a universal joint to a 16 tooth gear, which turns a second 16 tooth gear on the pinion's axle; its 8 tooth gear drives a rack on the tie bar, which swings both steering arms the same way. (works)
 
 **1981, [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck)**
 

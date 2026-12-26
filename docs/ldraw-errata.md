@@ -612,6 +612,15 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8844-1](#8844-1-rear-shaft-rear-bush) | rear-shaft-rear-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 10.135 50, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-rotor-band) | tail-rotor-band | adds 36 lines to `8844 - tail-1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-rotor-band-as-drawn) | tail-rotor-band-as-drawn | removes the drawn rubber band (in `8844 - tail-1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8845-1](#8845-1-tie-bar-on-its-tile) | tie-bar-on-its-tile | moves `3666.dat` (in `8845 - Dune Buggy.ldr`) to 50 7.097 -311.129 | Proposed, not applied until signed off |
+| [8845-1](#8845-1-tie-bar-right-end-on-its-arm) | tie-bar-right-end-on-its-arm | moves `4263.dat` (in `8845 - Dune Buggy.ldr`) to 110 -0.781 -312.518 | Proposed, not applied until signed off |
+| [8845-1](#8845-1-tie-bar-left-end-on-its-arm) | tie-bar-left-end-on-its-arm | moves `4262.dat` (in `8845 - Dune Buggy.ldr`) to 10 -0.781 -312.518 | Proposed, not applied until signed off |
+| [8845-1](#8845-1-rack-on-the-tie-bar) | rack-on-the-tie-bar | moves `3743.dat` (in `8845 - Dune Buggy.ldr`) to 50 -8.66 -313.907 | Proposed, not applied until signed off |
+| [8845-1](#8845-1-steering-column-axle-square-in-its-plate) | steering-column-axle-square-in-its-plate | moves `3705.dat` (in `8845 - Dune Buggy.ldr`) to 90 -83.644 -171.519, turned | Proposed, not applied until signed off |
+| [8845-1](#8845-1-steering-column-joint-end-on-its-axle) | steering-column-joint-end-on-its-axle | moves `62520.dat` (in `8845 - Dune Buggy.ldr`) to 90 -44.486 -200.973, turned | Proposed, not applied until signed off |
+| [8845-1](#8845-1-steering-column-joint-cross) | steering-column-joint-cross | moves `62519.dat` (in `8845 - Dune Buggy.ldr`) to 90 -44.486 -200.973, turned | Proposed, not applied until signed off |
+| [8845-1](#8845-1-steering-column-bush) | steering-column-bush | moves `3713.dat` (in `8845 - Dune Buggy.ldr`) to 90 -90.836 -166.109, turned | Proposed, not applied until signed off |
+| [8845-1](#8845-1-steering-wheel-on-its-column) | steering-wheel-on-its-column | moves `4185.dat` (in `8845 - Dune Buggy.ldr`) to 90 -111.614 -150.48, turned | Proposed, not applied until signed off |
 | [8848-1](#8848-1-front-drive-axle-clear-of-the-differential) | front-drive-axle-clear-of-the-differential | moves `3707.dat` (in `8848 - power_train_front.ldr`) to -8 18 232 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -2997,6 +3006,132 @@ In `8844 - tail-1.ldr`, the line
 ```
 
 and the drawn pieces after it, down to the block's "0 MLCAD SKIP_END", are read as not there.
+
+### 8845-1: tie-bar-on-its-tile
+
+Proposed, not applied until signed off.
+
+The tie bar with the rack (plate 3666, the two toothed end plates 4263 and 4262, the rack 3743; step 5) is drawn one plate, 8 LDU, too high. As drawn it hangs 8 LDU above the smooth tile p40 (3068b) and the steering arms (p41, p42), and the rack's tips reach the middle of the 8 tooth pinion p74. One plate lower its 1 x 6 plate lies on the tile and its end plates on the arms, as step 6 shows (scan 004.jpg on disk; https://lego.brickinstructions.com/en/lego_instructions/set/8845), and the rack's pitch line is 10 LDU below the pinion's axle, the pinion's own pitch radius.
+
+In `8845 - Dune Buggy.ldr` (p56 3666), the line
+
+```
+1 0 50 -0.781 -312.518 1 0 0 0 0.985 -0.174 0 0.174 0.985 3666.dat
+```
+
+is read with its part at 50 7.097 -311.129.
+
+### 8845-1: tie-bar-right-end-on-its-arm
+
+Proposed, not applied until signed off.
+
+With tie-bar-on-its-tile.
+
+In `8845 - Dune Buggy.ldr` (p57 4263), the line
+
+```
+1 0 110 -8.659 -313.907 1 0 0 0 0.985 -0.174 0 0.174 0.985 4263.dat
+```
+
+is read with its part at 110 -0.781 -312.518.
+
+### 8845-1: tie-bar-left-end-on-its-arm
+
+Proposed, not applied until signed off.
+
+With tie-bar-on-its-tile.
+
+In `8845 - Dune Buggy.ldr` (p58 4262), the line
+
+```
+1 0 10 -8.659 -313.907 1 0 0 0 0.985 -0.174 0 0.174 0.985 4262.dat
+```
+
+is read with its part at 10 -0.781 -312.518.
+
+### 8845-1: rack-on-the-tie-bar
+
+Proposed, not applied until signed off.
+
+With tie-bar-on-its-tile.
+
+In `8845 - Dune Buggy.ldr` (p59 3743), the line
+
+```
+1 7 50 -16.538 -315.296 1 0 0 0 0.985 -0.174 0 0.174 0.985 3743.dat
+```
+
+is read with its part at 50 -8.66 -313.907.
+
+### 8845-1: steering-column-axle-square-in-its-plate
+
+Proposed, not applied until signed off.
+
+The steering column runs through a hole of the 2 x 8 plate with holes (p94 3738) that lies across the two sloping beams; steps 7 and 8 of the first model (scan 004.jpg on disk; https://lego.brickinstructions.com/en/lego_instructions/set/8845) show the wheel, bush, plate and universal joint put on one 4 long axle, square to the plate. The file draws the column 2.9 degrees off the plate's hole (34.0 against 36.9 degrees) and 2.0 LDU beside its middle, so its axle passes through no hole. Squared: the column's five parts are turned and moved together to the hole's own line, with their distances from each other as the file has them. The column's line then passes the middle of the joint's lower fork (p97), whose shaft stays, by 2.3 LDU (0.8 as the file has it); the real joint takes that up.
+
+In `8845 - Dune Buggy.ldr` (p95 3705), the line
+
+```
+1 0 90 -84.158 -171.124 0 0 1 0.829 0.56 0 -0.56 0.829 0 3705.dat
+```
+
+is read with its part at 90 -83.644 -171.519, turned to 0 0 1 0.799 0.601 0 -0.601 0.799 0.
+
+### 8845-1: steering-column-joint-end-on-its-axle
+
+Proposed, not applied until signed off.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p96 62520), the line
+
+```
+1 7 90 -43.536 -198.525 0 1 0 -0.56 0 -0.829 -0.829 0 0.56 62520.dat
+```
+
+is read with its part at 90 -44.486 -200.973, turned to 0 1 0 -0.601 0 -0.799 -0.799 0 0.601.
+
+### 8845-1: steering-column-joint-cross
+
+Proposed, not applied until signed off.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p98 62519), the line
+
+```
+1 7 90 -43.536 -198.525 0 1 0 -0.56 0 -0.829 -0.829 0 0.56 62519.dat
+```
+
+is read with its part at 90 -44.486 -200.973, turned to 0 1 0 -0.601 0 -0.799 -0.799 0 0.601.
+
+### 8845-1: steering-column-bush
+
+Proposed, not applied until signed off.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p99 3713), the line
+
+```
+1 7 90 -91.619 -166.091 1 0 0 0 0.56 -0.829 0 0.829 0.56 3713.dat
+```
+
+is read with its part at 90 -90.836 -166.109, turned to 1 0 0 0 0.601 -0.799 0 0.799 0.601.
+
+### 8845-1: steering-wheel-on-its-column
+
+Proposed, not applied until signed off.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p100 4185), the line
+
+```
+1 7 90 -113.174 -151.553 1 0 0 0 0.56 -0.829 0 0.829 0.56 4185.dat
+```
+
+is read with its part at 90 -111.614 -150.48, turned to 1 0 0 0 0.601 -0.799 0 0.799 0.601.
 
 ### 8848-1: front-drive-axle-clear-of-the-differential
 
