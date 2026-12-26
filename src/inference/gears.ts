@@ -23,8 +23,11 @@ const BEVEL_TOLERANCE = 3.5;
 // How far apart the axes of two bevel gears may pass each other, in LDU, where square ones cross:
 // a little over half the 4 LDU their teeth are deep. The 42114's two 12 tooth gears on its actuators'
 // cross shafts pass 0.67 LDU beside the 20 tooth gears they turn; the 42078's two pass 2.05 beside
-// theirs, each on a shaft drawn 3 degrees off the arm whose bearing it swings in. No other pair in the
-// sets passes between 1 and 6.
+// theirs. That is how LEGO builds it, not a shaft drawn off its place (the booklet's steps 91 to 95, pages
+// 310 and 311): the shaft runs in a connector that swings on two pins in the crane's arm, two holes (40 LDU) from the
+// other gear's axle, and comes from a universal joint 100 LDU off, on a link of 60 LDU to one on the crane's
+// base. Those lengths set its angle, 2.9 degrees off the arm's line. No other pair in the sets passes
+// between 1 and 6 (tests/gears-aslant.test.ts names them all).
 const BEVEL_APART = 2.5;
 // How far a spur gear meshing with a crown gear may be from over its pitch circle, in LDU: the
 // crown teeth stand in a band across its face (from 26 to 33 LDU out on the 24 tooth crown gear,
