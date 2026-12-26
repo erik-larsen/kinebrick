@@ -14,6 +14,7 @@ export interface Equations {
   n: number; // a row's length: 6 numbers for each body (see Kinematics)
   gaps: boolean; // whether each row's gap is wanted, for closing the loops (see closeLoops): some take work to find
   skipTree: boolean; // the tree's joints left out, for solving in the tree's coordinates (see treeBasis), which keep them together anyway
+  racks: Set<BodyRow> | null; // if given, gets the rows of the gears that mesh with a rack (see closeLoops)
   slip: Slip<BodyRow> | null; // if given, gets the tyres' rows for scrubbing, travel, lift and rise, which then aren't equations (see freeMotions)
   // Adds a row, all equal to zero, with its gap: what its motion should be to close how far the
   // connection has come apart (0 for a connection that can't come apart); its weight: how much
