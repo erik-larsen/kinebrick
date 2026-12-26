@@ -284,7 +284,7 @@ Each detail by the set it first appears in.
 
 - *V4:* In first or second gear, turning the rear wheel runs the V4 engine: the chain from the rear sprocket drives the output shaft at the swing arm's pivot, which drives the gearbox and then the crankshaft, pumping the four pistons up and down. Second gear turns the engine at a different speed from first. (works)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
 - *V8:* Rolling the car turns the V8 engine: the rear wheels drive the differential, whose ring gear turns a drive shaft running forward under the car through a universal joint; at the front a 16 tooth gear on it drives a 16 tooth idler, which drives the crankshaft, pumping the eight pistons, and a chain from the crankshaft turns the supercharger's pulley on top of the engine. (works)
 

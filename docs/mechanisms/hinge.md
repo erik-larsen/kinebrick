@@ -90,8 +90,8 @@ Each detail by the set it first appears in.
 | ladder | 2019, [42100 Liebherr R 9800](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42100-1) | 1 |
 | lid | 2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1) | 1 |
 | rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
-| boot lid | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
-| wheelie bar | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
+| boot lid | 2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger) | 1 |
+| wheelie bar | 2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger) | 1 |
 | chute | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
 | flaps | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
 | rotor blades | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
@@ -417,7 +417,7 @@ Each detail by the set it first appears in.
 
 - *bonnet:* The bonnet lifts by hand. (works)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
 - *bonnet:* The bonnet opens: it lifts on hinges at the windscreen end to show the engine and supercharger. (works)
 - *boot lid:* The boot lid opens on its hinges at the back of the car. (works)

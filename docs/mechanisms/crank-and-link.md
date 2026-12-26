@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | stabiliser legs | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 1 |
 | loader bucket | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 2 |
 | forearm level | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
-| jib | 1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1) | 2 |
+| jib | 1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) | 2 |
 | hoist arm | 1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1) | 1 |
 | saw | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 1 |
 | boom | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 6 |
@@ -102,7 +102,7 @@ Each detail by the set it first appears in.
 
 - *forearm level:* As the arm rises and falls, the grey links and support rod on its far side keep the forearm hanging the same way, so the gripper stays level. (not checked)
 
-**1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
+**1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System)**
 
 - *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
 

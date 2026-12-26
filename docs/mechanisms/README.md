@@ -48,7 +48,7 @@ Each kind by the year it first appears, the newest last.
 | 1990 | [Multi-axle steering](multi-axle-steering.md) | Steering | [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) |
 | 1991 | [Fork steering](fork-steering.md) | Steering | [8810 Cafe Racer](https://erik-larsen.github.io/kinebrick/?model=8810-1%20Cafe%20Racer), [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
 | 1991 | [Telescopic fork suspension](telescopic-fork.md) | Suspension | [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) |
-| 1991 | [Push-pull cable](push-pull-cable.md) | Moving and lifting | [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1) |
+| 1991 | [Push-pull cable](push-pull-cable.md) | Moving and lifting | [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) |
 | 1992 | [Function selector](function-selector.md) | Gearboxes | [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator) |
 | 1993 | [Swivelling axle steering](swivel-axle-steering.md) | Steering | [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) |
 | 1994 | [Driving-ring gearbox](driving-ring-gearbox.md) | Gearboxes | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
