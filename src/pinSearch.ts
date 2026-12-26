@@ -4,7 +4,7 @@
 import { motorOutput, pinsToFree, type Mechanism } from './mechanism.ts';
 import { freeWithEveryPin, heldPins, pinsByTrial } from './inference/friction.ts';
 import { Kinematics } from './kinematics.ts';
-import { goesOnlyPastLock } from './push.ts';
+import { goesByPushOnly, pushGoes } from './push.ts';
 import { Vector3 } from 'three';
 
 // Whether `part` can move in `mech`: it isn't part of a frame, and the joint it turns on has a
@@ -104,24 +104,24 @@ export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: M
   const read = build(freed);
   const candidates = heldPins(read, part, freed);
   const free = (more: Set<number>) => build(new Set([...freed, ...more]));
-  let pastLock = false;
+  let byPush = false;
   const found = pinsByTrial(candidates, (more) => {
     const mech = free(more);
     if (canMove(mech, part, at, lifted, exact, air, held)) return true;
-    pastLock ||= !exact && pushedPastLock(mech, part, at, lifted, air, held);
+    byPush ||= !exact && pushed(mech, part, at, lifted, goesByPushOnly, air, held);
     return false;
   });
-  // The last resort: pins with which a push goes past a lock, where it goes nowhere as read.
-  if (found.length || !pastLock || pushedPastLock(read, part, at, lifted, air, held)) return found;
-  return pinsByTrial(candidates, (more) => pushedPastLock(free(more), part, at, lifted, air, held));
+  // The last resort: pins with which only a push moves it, where none does as read.
+  if (found.length || !byPush || pushed(read, part, at, lifted, pushGoes, air, held)) return found;
+  return pinsByTrial(candidates, (more) => pushed(free(more), part, at, lifted, goesByPushOnly, air, held));
 }
 
-// Whether a push of `part` by `at` goes only past a lock (see goesOnlyPastLock), asked as canMove asks.
-function pushedPastLock(mech: Mechanism, part: number, at: Vector3, lifted: boolean, air?: (mech: Mechanism) => number[], held: number[] = []): boolean {
+// Whether a push of `part` by `at` moves it, by the test `goes` (see push.ts), asked as canMove asks.
+function pushed(mech: Mechanism, part: number, at: Vector3, lifted: boolean, goes: typeof pushGoes, air?: (mech: Mechanism) => number[], held: number[] = []): boolean {
   const kin = new Kinematics(mech, { lifted });
   kin.frozen = new Set(held.map((p) => mech.bodyOf[p]));
   if (air) kin.holdByAir(air(mech));
-  return mech.roles[part] !== 'motor' && goesOnlyPastLock(kin, mech.bodyOf[part], at);
+  return mech.roles[part] !== 'motor' && goes(kin, mech.bodyOf[part], at);
 }
 
 // The friction pins a press with Shift frees (decision 173 of 2026-11-17): those that hold `part`

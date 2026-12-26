@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
+import { readAs } from '../src/pinColours.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { NotFinite } from '../src/linalg.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
@@ -97,13 +98,17 @@ describe('a push past a lock', () => {
   });
 
   // Ways that only a coarser cut finds and that are none: a drive that closing the loops takes back, and one
-  // that opens them.
+  // that opens them. The first has its black pins loose, as its file draws them (see readAs): read as holding,
+  // they leave the arm no way for a coarser cut to find.
   it.skipIf(!existsSync('ldraw')).each([
     ["8464 Pneumatic Front End Loader's arm", 'omr/8464-1 Pneumatic Front End Loader.mpd', 204, true],
     ["8844 Helicopter's landing gear", 'models/8844-Helicopter.mpd', 85, true],
   ] as [string, string, number, boolean][])('does not start for the %s', async (_, file, part, lifted) => {
     if (!existsSync(file)) return;
-    const { mech, parts } = await loadModel(file, true);
+    const loaded = await loadModel(file, true);
+    const { parts } = loaded;
+    const loose = parts.flatMap((p, i) => (readAs(p) !== p.name ? [i] : []));
+    const { mech } = loose.length ? loaded.read(parts, new Set(loose)) : loaded;
     const kin = new Kinematics(mech, lifted ? { lifted } : {});
     const body = mech.bodyOf[part];
     const point = new Vector3().setFromMatrixPosition(parts[part].matrix).add(new Vector3(7, 5, 6)); // off its axle

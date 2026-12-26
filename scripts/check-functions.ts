@@ -90,7 +90,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { heldInBodyByPins, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, goesOnlyPastLock, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { aimJoint, goesByPushOnly, holdForPush, pointDirections, pushDirections, pushGoes, pushStep, wayOnJoint } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -2082,13 +2082,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // tried for a control that sits in the frame even with every pin free (see
           // freeWithEveryPin), as the viewer tries none.
           if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !asHeld(() => dragGoes(c, true)))) {
-            // The last resort, as in the viewer (see pinsForDrag): pins with which a push goes past a lock,
-            // where it goes nowhere as read.
-            const pushGoes = () => asHeld(() => !fn.together && goesOnlyPastLock(kin, worked(c), at[c].clone()));
-            const asRead = pushGoes();
-            let pastLock = false;
-            let pins = byTrial(c, () => controlGoes() || ((pastLock ||= pushGoes()), false));
-            if (!pins.length && pastLock && !asRead) pins = byTrial(c, pushGoes);
+            // The last resort, as in the viewer (see pinsForDrag): pins with which only a push moves it, where
+            // none does as read.
+            const onlyPushed = () => asHeld(() => !fn.together && goesByPushOnly(kin, worked(c), at[c].clone()));
+            const asRead = asHeld(() => pushGoes(kin, worked(c), at[c].clone()));
+            let byPush = false;
+            let pins = byTrial(c, () => controlGoes() || ((byPush ||= onlyPushed()), false));
+            if (!pins.length && byPush && !asRead) pins = byTrial(c, onlyPushed);
             for (const pin of pins) freed.add(pin);
             noteFreed(pins, ref);
           }
