@@ -51,13 +51,16 @@ export function bushesOnFourStuds(roles: string[], cyls: WorldCylinder[], connec
 }
 
 // The parts (other than `part`) with four studs round `at`: each pointing `dir`, its base at the
-// level of `at`, half a stud's diagonal (14.1 LDU) off the line through it.
+// level of `at`, half a stud's diagonal (14.1 LDU) off the line through it. The level to within
+// ALIGN_TOLERANCE, as the distance: the 8868's cab roof slopes half a degree as drawn, so that two of
+// the four studs its horns stand between lie 0.52 LDU under the horn's foot. Over all sets (26 December
+// 2026) that limit joins 27 pairs where 0.5 LDU joined 25; the other two are those horns.
 function fourStudsAround(studs: WorldCylinder[], at: Vector3, dir: Vector3, part: number): number[] {
   const around = studs.filter((st) => {
     if (st.part === part || st.dir.dot(dir) < 0.99) return false;
     const d = new Vector3().subVectors(st.start, at);
     const level = d.dot(dir);
-    return Math.abs(level) < AXIS_TOLERANCE && Math.abs(d.addScaledVector(dir, -level).length() - 10 * Math.SQRT2) < ALIGN_TOLERANCE;
+    return Math.abs(level) < ALIGN_TOLERANCE && Math.abs(d.addScaledVector(dir, -level).length() - 10 * Math.SQRT2) < ALIGN_TOLERANCE;
   });
   return [...new Set(around.map((st) => st.part))].filter((p) => around.filter((st) => st.part === p).length >= 4);
 }
