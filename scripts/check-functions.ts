@@ -96,6 +96,7 @@ import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
+import { PUSH_FAR, pushLength } from './push-length.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
@@ -144,11 +145,6 @@ const PUSH_LEAST = 1e-3;
 const GRAB = 10;
 // How slow a part's middle may go, against the point GRAB off it, and count as on its hinge (see offHinge).
 const ON_HINGE = 0.01;
-// And pushed this many LDU at most, each way, or as far as its turn asks (see pushLength).
-const PUSH_FAR = 200;
-// How many times the way the pushed point goes round its axis a push may take at most: where what the
-// control turns in moves along, the point goes further than its own turn takes.
-const PUSH_SPARE = 2;
 // A part counts as moving by the wrong amount if its rate is more than this share off what its
 // gears say.
 const RATE_OFF = 0.03;
@@ -1128,12 +1124,6 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     kin.letGoAfterDrag();
     return { turned: turnedNow(), went, halt, pushed: null };
   };
-  // How far a push goes at most (LDU) that turns a control by `reach` (radians) about an axis `radius`
-  // from the pushed point. Signed by the orchestrator (decision 424, 2026-12-26): "a push's length limit
-  // follows the pushed point's distance from its axis; the old 200 LDU ended long levers and upper bodies early
-  // and called it stuck". The 8419's upper body, pushed 206 LDU from its turntable's middle, ended at 0.93
-  // radian, and goes right round.
-  const pushLength = (reach: number, radius: number) => Math.max(PUSH_FAR, PUSH_SPARE * Math.abs(reach) * radius);
   const pushMeasuring = (body: number, control: number, to: { reach: number; aim: number } | { back: Pushed }, parts: { part: number; body: number }[], each = () => {}) => {
     // The joint the push works on: the control's own, or its aim joint (see aimFor).
     const aim = 'back' in to ? to.back.aim : to.aim;
