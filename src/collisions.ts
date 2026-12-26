@@ -1047,6 +1047,12 @@ export class Collisions {
   // met once rocked, and stopped each unit at +0.30 / -0.06 rad. `matrices` place the parts as the
   // mechanism was worked out from (its joints' axes are given there). Only pairs whose boxes come
   // within NEAR of each other are listed: others can't meet. Each with its overlap along the axis.
+  //
+  // And what a turning part is near as built, with the parts like it round the same axis (see
+  // alikeRound): each of them comes to stand where the first stood, no nearer than that did, and that pair isn't
+  // tested. The 8856 Whirlwind Rescue's rotor has four blades alike; as built one is over the rod
+  // that tilts the rotor, 0.3 LDU into it once shrunk, and each of the others stopped the rotor there.
+  // These with an overlap of 0.
   faceToFace(mech: { joints: Joint[]; bodyOf: number[] }, matrices: Matrix4[]): Map<string, number> {
     const bodyKey = (x: number, y: number) => (x < y ? `${x},${y}` : `${y},${x}`);
     const between = new Map<string, Joint[]>();
@@ -1058,6 +1064,13 @@ export class Collisions {
     const one = new Map<string, Joint>();
     for (const [key, list] of between) if (list.length === 1 && list[0].kind === 'revolute') one.set(key, list[0]);
     const pairs = new Map<string, number>();
+    const alike = alikeRound(mech, matrices, this.shapeBoxes());
+    if (alike.size) {
+      for (const [a, b] of meetingPairs(this.shapeBoxes(), matrices, (a, b) => mech.bodyOf[a] !== mech.bodyOf[b] && (alike.has(a) || alike.has(b)))) {
+        if (!this.nearNow(a, b, matrices)) continue;
+        for (const [turning, other] of [[a, b], [b, a]]) for (const like of alike.get(turning) ?? []) pairs.set(like < other ? `${like},${other}` : `${other},${like}`, 0);
+      }
+    }
     if (!one.size) return pairs;
     // Each part's extent along a joint's axis, from its shrunk meshes.
     const extents = new Map<string, [number, number]>();
@@ -1284,6 +1297,34 @@ export class Collisions {
     }
     return false;
   }
+}
+
+// For each part of a body that turns on one joint only: the other parts of that body that a turn about
+// the joint's axis brings to where it is, being the same shape (the same box round them).
+function alikeRound(mech: { joints: Joint[]; bodyOf: number[] }, matrices: Matrix4[], boxes: Box3[]): Map<number, number[]> {
+  const alike = new Map<number, number[]>();
+  const jointsOf = new Map<number, Joint[]>();
+  for (const j of mech.joints) for (const b of [j.bodyA, j.bodyB]) jointsOf.set(b, [...(jointsOf.get(b) ?? []), j]);
+  const partsOf = new Map<number, number[]>();
+  mech.bodyOf.forEach((b, p) => {
+    if (b !== 0 && jointsOf.get(b)?.length === 1 && jointsOf.get(b)![0].kind === 'revolute' && !boxes[p].isEmpty()) partsOf.set(b, [...(partsOf.get(b) ?? []), p]);
+  });
+  const close = (a: Vector3, b: Vector3, by: number) => a.distanceTo(b) < by;
+  for (const [body, parts] of partsOf) {
+    const { from, to } = jointsOf.get(body)![0];
+    const along = to.clone().sub(from).normalize();
+    for (const a of parts) {
+      const back = matrices[a].clone().invert();
+      for (const b of parts) {
+        if (a === b || !close(boxes[a].min, boxes[b].min, 0.01) || !close(boxes[a].max, boxes[b].max, 0.01)) continue;
+        // What brings a to b is a turn about the axis if it leaves the axis where it is.
+        const turn = matrices[b].clone().multiply(back);
+        if (!close(from.clone().applyMatrix4(turn), from, 0.2) || !close(along.clone().transformDirection(turn), along, 0.01)) continue;
+        alike.set(a, [...(alike.get(a) ?? []), b]);
+      }
+    }
+  }
+  return alike;
 }
 
 // The number of the obstacles' own body (see Collisions.obstacles): no body of a mechanism has it.

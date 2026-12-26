@@ -131,6 +131,10 @@ export function universalJoints(parts: PlacedPart[], roles: string[], cyls: Worl
   return joined;
 }
 
+// Sockets a grooved ball turns freely in: the Helicopter Rotor Holder (2908), which stays with the
+// rods that tilt it while the ball in it turns the rotor above (2906, whose nubs stand in the grooves).
+const SMOOTH_SOCKETS = new Set(['2908.dat']);
+
 // A grooved ball (2907) on the end of a driveshaft, in a wheel hub's socket (2999's): ridges
 // in the socket fit its grooves, so the hub turns with the shaft, at any angle the ball sits
 // at (a constant velocity joint: steered wheels are driven through it). Like a universal
@@ -148,7 +152,8 @@ export function universalJoints(parts: PlacedPart[], roles: string[], cyls: Worl
 // nothing to couple: the ball turns in it freely, a plain ball joint. The 8mm constant velocity
 // joint's ball (52731) is coupled in its own female (52730), whose axle runs through the
 // ball's middle, but is plain in the planetary wheel hub's socket (46490c01), which turns with
-// its steering upright: a coupling there would tie the half shaft to the upright.
+// its steering upright: a coupling there would tie the half shaft to the upright. Nor is one whose
+// socket has no ridges to fit the grooves (see SMOOTH_SOCKETS).
 export function groovedBalls(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[]) {
   const joined: { partA: number; partB: number; center: Vector3; axisA: Vector3; axisB: Vector3 }[] = [];
   const axisOf = (part: number, shape: string) => cyls.find((c) => c.part === part && c.secs.some((s) => s.shape === shape))?.dir.clone() ?? new Vector3(0, 0, 1);
@@ -165,7 +170,7 @@ export function groovedBalls(parts: PlacedPart[], roles: string[], cyls: WorldCy
     return best ? best.dir.clone() : null;
   };
   for (const c of connections) {
-    if (c.kind !== 'ball' || (roles[c.male] !== 'grooved ball' && roles[c.male] !== 'nudged ball')) continue;
+    if (c.kind !== 'ball' || (roles[c.male] !== 'grooved ball' && roles[c.male] !== 'nudged ball') || SMOOTH_SOCKETS.has(parts[c.female].name.replace(/^.* - /, ''))) continue;
     const axisB = through(c.female, c.from);
     if (!axisB) continue;
     if (roles[c.male] === 'grooved ball') c.kind = 'coupling';
