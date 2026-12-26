@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small steering wheel in the cab turns freely on its pin; it doesn't steer. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - *steering wheel:* The small grey steering wheel in the cab is fixed; it doesn't steer. (not checked)
 
