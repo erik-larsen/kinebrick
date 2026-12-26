@@ -48,6 +48,7 @@ import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
 import { atObstacle, type Corners, FREE_WAY_SHORT, freeWay } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
+import { bears, gapsUnder, listedWheels } from './bears.ts';
 import { type Kept, ROW_SHARE, rowMeasure, type Tread, wasCarried } from './treads.ts';
 import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
@@ -97,8 +98,10 @@ const rolls = (set: string) => {
 // A set whose functions list free wheels or tracks stands on them, whether the viewer finds a tread
 // there or not: the 42071 Dozer Compactor's four tyreless compactor wheels (57520) have none, so the
 // model had no ground and was held, and its first wheel turned under Free wheels while it stood still.
-const onWheels = (set: string) =>
-  JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions.some((f: { mechanisms?: string[]; skip?: string }) => !f.skip && (f.mechanisms ?? []).some((m) => /^(free-wheels|crawler-tracks|tracks)/.test(m)));
+// So such a set is opened, and where the viewer finds no tread, what bears on the ground decides, not the name
+// (see offWheels): the 8032's saw blade and the 8825's light are free wheels by their list.
+const listed = (set: string) => listedWheels(JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions);
+const onWheels = (set: string) => listed(set).tracks || listed(set).wheels.length > 0;
 // --part i/n: every nth set from the ith, for n pages at once.
 const part = /^(\d+)\/(\d+)$/.exec(process.argv.find((a, i) => process.argv[i - 1] === '--part') ?? '');
 const sets = setFiles
@@ -787,6 +790,20 @@ async function rows(page: Page, info: Info, set: string) {
   return out.map((row) => ('notPlayed' in row || 'steering' in row || !sameCodeAs(commit) ? row : { ...row, playedAt: commit }));
 }
 
+// Where a set lists free wheels and no tracks, and none of the wheels bears on the ground: how far each is above
+// its model's lowest point, by the shapes the collision test has. Null where one does, or where it lists tracks:
+// a track's rubber links have no such shape, so a listed track still counts as one the model stands on.
+async function offWheels(page: Page, set: string): Promise<string | null> {
+  const { wheels, tracks } = listed(set);
+  if (tracks || !wheels.length) return null;
+  const [lowest, body, frame] = (await page.evaluate(`(() => {
+    const k = window.kinebrick, c = k.collisions(), m = k.matrices(), boxes = c.shapeBoxes(), FAR = 1e6;
+    return [m.map((x, i) => (boxes[i].isEmpty() ? null : c.belowBy(i, x, -FAR) - FAR)), k.mech.bodyOf, k.mech.bodyOf.map((b) => k.kin.frameOf[b])];
+  })()`)) as [(number | null)[], number[], number[]];
+  const gaps = gapsUnder(wheels, lowest, body, frame);
+  return gaps.some((g) => bears(g.gap)) ? null : `stands on none of its free wheels: ${gaps.map((g) => `p${g.part} is ${round(g.gap)} LDU above its lowest point`).join(', ')}`;
+}
+
 async function testSet(set: string) {
   const record = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8'));
   const file: string = record.curated.model;
@@ -820,7 +837,10 @@ async function testSet(set: string) {
     if (!info) {
       out.ground = null;
       // Its functions say it stands on wheels or tracks, and the viewer found none on the ground.
-      if (onWheels(set)) out.noGround = 'its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)';
+      // But one that lists only free wheels, none of which reaches the ground, stands on something else.
+      const off = await offWheels(page, set);
+      if (off) out.offWheels = off;
+      else if (onWheels(set)) out.noGround = 'its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)';
       return out;
     }
     measuredPart = info.standingPart;
@@ -878,7 +898,7 @@ for (const set of sets) {
   const straight = (x: any) => (x?.straight ? `went ${x.straight.went} of ${x.straight.asked} asked, ${x.straight.sideways} sideways, turned ${x.straight.turned} degrees${x.crooked ? ' (NOT straight)' : ''}` : '-');
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or only carrying a wheel, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : (r.offWheels ?? 'stands on no wheels or tracks on the ground')) : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or only carrying a wheel, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
 console.log(rowsTold(allRows));
