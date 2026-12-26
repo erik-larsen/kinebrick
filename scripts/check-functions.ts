@@ -2673,6 +2673,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // last place that way: 5 LDU for a 6539, a twelfth of a radian of the catch, far under half the
         // reach. So a dead point past that is the end of its travel too (the 42024's yellow handle, whose
         // link stops it at 0.3 radian with the catch's fork 16 LDU along, and the 9395's red lever).
+        // Signed by the orchestrator (decision 424, 2026-12-26): "a selector's lever has done its work when its
+        // ring is in its last place".
         const ringHome = moves.some((m) => shifted.has(m.part) && inLastPlace(catches, m.part, shifted.get(m.part)!));
         const endOfTravel = DEAD_POINT_TRAVEL && measured.halt === 'dead point' && (ringHome || moves.some((_, k) => went[k][0] >= half)) && mech.roles[control] !== 'motor' && onALoop(mech, link.joint);
         const halt: Halt | null = endOfTravel ? 'end of travel' : measured.halt;
