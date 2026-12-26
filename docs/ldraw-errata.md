@@ -695,6 +695,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42040-1](#42040-1-joiner-on-the-crank) | joiner-on-the-crank | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42040-1](#42040-1-left-aileron-axle-on-its-line) | left-aileron-axle-on-its-line | moves `42040 - tailside.ldr` (in `42040 - tail.ldr`) to -40 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42040-1](#42040-1-right-aileron-axle-on-its-line) | right-aileron-axle-on-its-line | moves `42040 - tailside2.ldr` (in `42040 - tail.ldr`) to 80 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42040-1](#42040-1-axles-through-the-wing-beams) | axles-through-the-wing-beams | adds 2 lines to the main model | Proposed, not applied until signed off |
+| [42040-1](#42040-1-wing-pins-of-the-second-beam) | wing-pins-of-the-second-beam | adds 2 lines to the main model | Proposed, not applied until signed off |
 | [42042-1](#42042-1-left-tread-on-its-wheels) | left-tread-on-its-wheels | moves `42042 - technicChainTread38Closed-1.ldr` to -210 -70 60 | Signed off by Erik, 2026-11-18 |
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
@@ -4167,6 +4169,32 @@ In `42040 - tail.ldr`, the line
 ```
 
 is read with its part at 80 -0.0117 -320.0106.
+
+### 42040-1: axles-through-the-wing-beams
+
+Proposed, not applied until signed off.
+
+The booklet pushes a light grey axle 3 long through each of the two long white beams beside the engine, one on each side (book 1, page 76, step 22, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=76, and page 83, step 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=83; the arrow of page 83 points at the eighth hole from the front). The file has neither. In the file the line of that hole runs through the white beam (p432, p393), the red beam inside it (p438, p402) and the cross-shaped end of the white angle connector p386 between them, whose two ends have nothing in them, so p386 only hangs on the shaft p383 through its middle hole and turns round it freely. Each axle is added in the eighth hole, on the white beam's line, its middle 20 LDU inward of the beam's, so that it reaches from the beam's outer face to the inner end of the connector's cross, 60 LDU; turned as that cross is.
+
+Added to the main model:
+
+```
+1 71 -160 -282.1312 113.3047 1 0 0 0 0.0523 -0.9986 0 0.9986 0.0523 4519.dat
+1 71 -80 -282.1312 113.3047 1 0 0 0 0.0523 -0.9986 0 0.9986 0.0523 4519.dat
+```
+
+### 42040-1: wing-pins-of-the-second-beam
+
+Proposed, not applied until signed off.
+
+The booklet puts two black pins with friction in the first and third holes of the second long white beam, on its outer side, for the wing's panel (book 1, page 82, step 5, 2x, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=82). The file has the same two on the first beam (p394 and p395, page 74, step 1, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=74) and none on the second (p432). Added in the first and third holes of p432, on their lines, half in the beam and half outside it, as p394 and p395 sit in theirs.
+
+Added to the main model:
+
+```
+1 0 -50 -289.4532 -26.4993 1 0 0 0 0.9986 0.0523 0 -0.0523 0.9986 2780.dat
+1 0 -50 -287.3612 13.4447 1 0 0 0 0.9986 0.0523 0 -0.0523 0.9986 2780.dat
+```
 
 ### 42042-1: left-tread-on-its-wheels
 
