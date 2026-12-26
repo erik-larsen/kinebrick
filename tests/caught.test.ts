@@ -17,7 +17,8 @@ const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json',
 const alongX = '0 0 1 0 1 0 -1 0 0';
 const alongZ = '1 0 0 0 1 0 0 0 1';
 const beam = (name: string, x: number, y: number, z: number, way: string) => `1 71 ${x} ${y} ${z} ${way} ${name}.dat`;
-const pin = (name: string, x: number, y: number, z: number) => `1 0 ${x} ${y} ${z} 0 -1 0 1 0 0 0 0 1 ${name}.dat`;
+// The pins that turn are grey: a black 3673 is read as a pin with friction (see readAs in src/pinColours.ts).
+const pin = (name: string, x: number, y: number, z: number) => `1 ${name === FREE_PIN ? 7 : 0} ${x} ${y} ${z} 0 -1 0 1 0 0 0 0 1 ${name}.dat`;
 const [BEAM_2, BEAM_3, BEAM_5, BEAM_7, BEAM_15] = ['43857', '32523', '32316', '32524', '32278'];
 const [FREE_PIN, FRICTION_PIN] = ['3673', '2780'];
 
