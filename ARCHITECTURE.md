@@ -1368,6 +1368,7 @@ Browser-level tests for these paths can come later.
 | `src/push.ts` | One step of a push, and the helpers it needs: shared by the viewer's pushes and the function check's |
 | `src/turn.ts` | How far to turn a part when the pointer moves, like a knob |
 | `src/appearance.ts` | How parts look: fill colour (LEGO colours, or one per body), yellow glow for hover, outlines and badges for status, and see-through for what drivetrain focus leaves out |
+| `src/loosePins.ts` | Loose pins: which bodies can only spin in place (all their joints turn on one line, no gear or other drive has hold of them) and reach no farther from it than a pin. A drag takes each as turning with what it hangs on, which leaves the solver fewer ways to move to choose among; one that the hand has hold of still turns. |
 | `src/hint.ts` | The Play Hints option: which rows of the Mechanisms card move a part (what the label says of them is `rowText` in `src/mechanisms-panel.ts`, which the card shows too); the parts a row of the card lights; which bodies a drag of a part would move, by the holds and the exact motion a press chooses, with nothing moved; and the page's side of the helper, which asks once for a model what each row's play moves, one question at a time |
 | `src/hintWorker.ts` | The helper that finds what a drag of a row's control would move, beside the page, from a copy of the mechanism the page read |
 | `src/outlines.ts` | Outlines drawn around parts after the scene renders |

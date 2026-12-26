@@ -11,7 +11,8 @@ import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 // without working them out, only with the model where it was (the orchestrator's question of
 // 2026-12-12: the 9396's loop holds are let go at 0 to 40 LDU of its roll, and kept at 60).
 // The detour is there only while the helicopter, which stands on one axle, can tip about it: the two tests of it
-// take the model without the rule that keeps its balance (Kinematics.balances).
+// take the model without the rule that keeps its balance (Kinematics.balances). And only while its loose pins
+// turn freely: held (see src/loosePins.ts), the loop holds need no detour, so the two tests let them turn.
 // Needs omr/ and the library in ldraw/.
 const ready = (file: string) => existsSync(file) && existsSync('ldraw/parts');
 const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
@@ -19,7 +20,10 @@ const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
 async function presser(file: string, part: number, tips = false) {
   const loaded = await loadPinsAsDrawn(file);
   const { mech, kin } = loaded;
-  if (tips) kin.balances = [];
+  if (tips) {
+    kin.balances = [];
+    mech.loosePins = [];
+  }
   const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } };
   const grabbed = mech.bodyOf[part];
   const g = new Vector3().setFromMatrixPosition(loaded.parts[part].matrix).applyMatrix4(kin.poses[grabbed]);
@@ -73,6 +77,7 @@ describe('a press keeps its answers', () => {
     const loaded = await loadPinsAsDrawn('omr/9396-1 Helicopter.mpd');
     const { mech, kin } = loaded;
     kin.balances = [];
+    mech.loosePins = [];
     const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } };
     const body = kin.groundBody() > 0 ? kin.groundBody() : 0;
     const grab = new Vector3().setFromMatrixPosition(loaded.parts[mech.bodies[body].parts[0]].matrix);

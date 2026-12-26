@@ -318,6 +318,9 @@ export interface Mechanism {
   // reaches below the tyres the floor is there (see Kinematics.findGround). Left out of
   // hand-built mechanisms (tests): none.
   detached?: number[];
+  // The bodies that can only spin in place (see loosePins.ts), where the shapes were known: set by
+  // whoever read them, after the reading, as looseBoxes is.
+  loosePins?: number[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];

@@ -722,6 +722,7 @@ export class Drag {
   // the model (see holdRootsCarried): each with the body that carries it.
   carried = new Map<number, number>();
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
+  loosePins: number[] = []; // the bodies that can only spin in place (see loosePins.ts), each turning with what it hangs on for the length of the drag
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
   needsScrub = false; // whether the roll goes with its steering held only once its tyres may scrub more (see withMoreScrub)
@@ -873,7 +874,9 @@ export class Kinematics {
   private droppedColumns = new Set<number>();
   // The columns of the fast joints (see Joint.fast), which are in no basis, closing the loops or not.
   private fastColumns = new Set<number>();
-  private droppedKey = '';
+  // The columns of the loose pins a drag holds (see Drag.loosePins), closing the loops or not.
+  private pinColumns = new Set<number>();
+  private droppedKey = ' ';
   // The tree's coordinates, in which the solver works (see treeBasis): six for each root body
   // (how it turns and moves), then one for each joint in the tree (how fast it turns).
   private rootColumn = new Map<number, number>(); // a root body's first coordinate
@@ -2107,7 +2110,7 @@ export class Kinematics {
     // beyond it, and stays among those bodies: far less work than taking every column against
     // every other, for a basis with the same span. Plain loops: this runs every step.
     const n = 6 * this.bodyCount;
-    const kept = (c: number) => (!only || only.has(c)) && !this.fastColumns.has(c) && (this.closingLoops || !this.droppedColumns.has(c));
+    const kept = (c: number) => (!only || only.has(c)) && !this.fastColumns.has(c) && !this.pinColumns.has(c) && (this.closingLoops || !this.droppedColumns.has(c));
     const columns: (Float64Array | undefined)[] = Array.from({ length: this.columns }, (_, c) => (kept(c) ? new Float64Array(n) : undefined));
     chains.forEach((chain, body) => {
       for (const { column, twist } of chain) {
@@ -2873,6 +2876,9 @@ export class Kinematics {
   }
 
   private holdWhatTheDragDoesntNeedWhole(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
+    // Each loose pin turns with what it hangs on, but one the hand itself has hold of, or one frozen.
+    this.drag.loosePins = (this.mech.loosePins ?? []).filter((b) => b !== grabbed && !this.drag.together.includes(b) && !this.frozen.has(b));
+    this.syncHeldColumns();
     // Least motion for a push (see Options.leastPush): a push of a part that hangs on a turning
     // joint is held as a drag that turns that joint, and its steps are chosen by the tiers.
     // Not the body a model stands on, on the ground: pushed, it rolls the model (see rollsAlong in
@@ -4722,9 +4728,11 @@ export class Kinematics {
   // joints keeps its basis, and holds them by rows (see holds.ts).
   private syncHeldColumns() {
     const tree = [...this.drag.heldJoints].filter((j) => this.inTree(j)).sort((a, b) => a - b);
-    const key = tree.join(',');
+    const pins = this.drag.loosePins.map((b) => this.parentJoint[b]).filter((j) => j >= 0);
+    const key = `${tree.join(',')} ${pins.join(',')}`;
     if (key === this.droppedKey) return;
     this.droppedKey = key;
+    this.pinColumns = new Set(pins.map((j) => this.jointColumn[j]));
     this.droppedColumns = new Set(tree.map((j) => this.jointColumn[j]));
     this.basis = null;
     this.basisClose = null;
@@ -7764,6 +7772,7 @@ export class Kinematics {
   private dragAgain() {
     const was = this.drag;
     this.drag = new Drag(was.together);
+    this.drag.loosePins = was.loosePins;
     if (was.pushCut) [this.drag.cut, this.drag.pushCut] = [was.cut, true];
   }
 

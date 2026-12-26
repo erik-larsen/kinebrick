@@ -51,6 +51,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
+import { findLoosePins } from './loosePins.ts';
 import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
@@ -1055,6 +1056,7 @@ async function start() {
   let scrub = SCRUB_PARAM ?? modelScrub;
   // Whether the model is lifted off the ground (see LIFTED).
   let lifted = LIFTED;
+  mech.loosePins ??= findLoosePins(mech, startParts, shapes);
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   // For each joint, the turns it made before the mechanism was read afresh from where the parts stood
   // (see turned-before.ts): empty where it is read as loaded.
@@ -1219,6 +1221,7 @@ async function start() {
       });
       return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
+    mech.loosePins ??= findLoosePins(mech, placed, shapes);
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     if (frozenIn) keepFrozen(frozenIn, { mech, kin }, cardSet.frozen);
