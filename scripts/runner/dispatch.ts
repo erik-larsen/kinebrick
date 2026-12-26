@@ -1,0 +1,518 @@
+// Hands heavy runs to the test runners on the local network (docs/test-runners.md): splits the work over
+// them and this machine, collects what comes back, and does here what a runner did not finish.
+//
+//   npx tsx scripts/runner/dispatch.ts status
+//       Asks every runner on the list who it is and whether it can take a job.
+//   npx tsx scripts/runner/dispatch.ts functions 8022-1 855-1 …    the function check of these sets
+//   npx tsx scripts/runner/dispatch.ts functions --all             of every set with functions
+//       --skip         leave out the sets whose check can't have changed (the check's own --skip)
+//       --limit <n>    stop a process of the check after so many minutes (the check's own --limit)
+//   npx tsx scripts/runner/dispatch.ts tests                       all the tests, an equal share to each machine
+//       --shard 1/3    only this share of them, on one machine
+//   With both:
+//       --on a,here    only these machines (default: every runner on the list that may, and this one)
+//       --minutes <n>  give a runner's share up after so long (default: 180)
+//       --out <folder> where the logs, the results and report.md go (default: ~/.cache/kinebrick/runs/<time>)
+//       --list <file>  another list of runners
+//
+// The checkout it is started in must have nothing uncommitted, as a runner sees only the commit.
+//
+// A chip of another kind gives other last digits (Node's Math.sin and its like differ between Intel's
+// chips and Apple's). So what comes from a runner whose `chip` on the list isn't this machine's counts for
+// verdicts and tests only: its records are never put into data/sets nor compared digit for digit, and a
+// verdict there that isn't the stored one, or a test file that fails there, is run again here and
+// reported with both results. The records of a runner with this machine's chip are stored as if made here.
+
+import { execFileSync, spawn } from 'node:child_process';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir, hostname } from 'node:os';
+import { dirname, join } from 'node:path';
+import { createInterface } from 'node:readline';
+import { fileURLToPath } from 'node:url';
+import type { Work } from '../branch-check.ts';
+import { type Job, type Message, PROTOCOL, librariesOf, runCommand, type Status } from './runner.ts';
+import { LIST, readList, type Runner, transportOf } from './transport.ts';
+
+// A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
+const SILENCE = 3 * 60_000;
+// How long a runner that is given up has to stop its job, before its connection is cut (ms).
+const GRACE = 15_000;
+// How long a runner may take to say who it is: it reads the sizes of all files of the parts library (ms).
+const STATUS_WAIT = 60_000;
+
+// A machine that does a share: a runner, or this one.
+export interface Machine {
+  name: string;
+  chip: string;
+  processes: number;
+  speed: number;
+  run(job: Job, onMessage: (message: Message) => void): Promise<{ code: number; seconds: number; problem?: string }>;
+}
+
+// What a share brought: the sets' record files, by set, the sets that the check left out, and the tests' summary.
+export interface Share {
+  machine: Machine;
+  sets: string[];
+  records: Map<string, string>;
+  skipped: string[];
+  tests: TestSummary | null;
+  seconds: number;
+  problem?: string;
+}
+
+export interface TestSummary {
+  passed: number;
+  failed: number;
+  skipped: number;
+  failures: { file: string; tests: string[] }[]; // the files with a failure, and the names of the tests that failed
+}
+
+// ---------------------------------------------------------------------------
+// The machines
+
+export function runnerMachine(r: Runner, checkout: string, silence = SILENCE): Machine {
+  const transport = transportOf(r);
+  return {
+    name: r.name,
+    chip: r.chip,
+    processes: r.processes,
+    speed: r.speed ?? 1,
+    run: async (job, onMessage) => {
+      const began = Date.now();
+      const seconds = () => Math.round((Date.now() - began) / 1000);
+      try {
+        await transport.push(checkout, job.commit);
+      } catch (err) {
+        return { code: 1, seconds: seconds(), problem: (err as Error).message };
+      }
+      const child = transport.start('job');
+      const goneToo = () => child.kill();
+      process.once('exit', goneToo);
+      let end: { code: number; seconds: number; problem?: string } | null = null;
+      let said = '';
+      let quiet: ReturnType<typeof setTimeout>;
+      let gaveUp = false;
+      const heard = () => {
+        if (gaveUp) return;
+        clearTimeout(quiet);
+        quiet = setTimeout(() => {
+          gaveUp = true;
+          // The runner stops its command when its input closes; one that can't is cut off.
+          child.stdin!.end();
+          quiet = setTimeout(() => child.kill('SIGKILL'), GRACE);
+        }, silence);
+      };
+      heard();
+      createInterface({ input: child.stdout! }).on('line', (line) => {
+        heard();
+        let message: Message;
+        try {
+          message = JSON.parse(line);
+        } catch {
+          return; // a line cut off with the connection, or a greeting of the runner's shell
+        }
+        if (message.type === 'end') end = message;
+        else onMessage(message);
+      });
+      child.stderr!.on('data', (d) => (said = (said + d).slice(-2000)));
+      child.stdin!.on('error', () => {}); // it went before it read its job: 'close' says so
+      // Its input stays open: the runner stops the job when it closes.
+      child.stdin!.write(JSON.stringify(job) + '\n');
+      const code = await new Promise<number>((resolve) => {
+        child.on('error', () => resolve(127));
+        child.on('close', (c) => resolve(c ?? 1));
+      });
+      clearTimeout(quiet!);
+      process.off('exit', goneToo);
+      if (end && !gaveUp) return end;
+      const why = gaveUp ? `nothing was heard from it for ${Math.round(silence / 1000)} seconds` : `its connection ended in the middle of the job (exit ${code}${said.trim() ? `: ${said.trim()}` : ''})`;
+      return { code: code || 1, seconds: seconds(), problem: why };
+    },
+  };
+}
+
+// This machine, working in the checkout itself: the function check stores its records there as it always does.
+export function hereMachine(checkout: string, processes: number, testsMb: number): Machine {
+  return {
+    name: 'here',
+    chip: process.arch,
+    processes,
+    speed: 1,
+    run: async (job, onMessage) => {
+      const began = Date.now();
+      // The function check takes its own room in the memory pool; the tests are booked in it.
+      const running = runCommand(checkout, job.kind === 'tests' ? { ...job, poolMb: testsMb } : job, process.env, onMessage);
+      const stop = () => running.stop();
+      process.once('exit', stop);
+      const code = await running.done;
+      process.off('exit', stop);
+      return { code, seconds: Math.round((Date.now() - began) / 1000) };
+    },
+  };
+}
+
+export async function askStatus(r: Runner, wait = STATUS_WAIT): Promise<Status> {
+  const child = transportOf(r).start('status');
+  let out = '';
+  let said = '';
+  child.stdout!.on('data', (d) => (out += d));
+  child.stderr!.on('data', (d) => (said += d));
+  const timer = setTimeout(() => child.kill('SIGKILL'), wait);
+  await new Promise<void>((resolve) => {
+    child.on('error', (err) => {
+      said += err.message;
+      resolve();
+    });
+    child.on('close', () => resolve());
+  });
+  clearTimeout(timer);
+  const line = out.split('\n').find((l) => l.startsWith('{"type":"status"'));
+  if (!line) throw new Error(said.trim() || 'it did not say who it is');
+  return JSON.parse(line);
+}
+
+// Why a runner can't be used now, or null.
+export function unfit(r: Runner, status: Status, libraries: string): string | null {
+  if (status.protocol !== PROTOCOL) return `its runner.ts is of another version (${status.protocol}, not ${PROTOCOL}): copy the new one there`;
+  if (status.chip !== r.chip) return `its chip is ${status.chip}, and the list says ${r.chip}`;
+  if (status.node !== process.version) return `its Node is ${status.node}, and this machine's ${process.version}`;
+  if (status.libraries !== libraries) return "its ldraw/ or omr/ has other files than this machine's: copy them again";
+  return status.busy;
+}
+
+// ---------------------------------------------------------------------------
+// The split
+
+// Each set to the machine that would have done it first, the slowest set first. A machine does its sets'
+// seconds divided by its processes and their speed. One list for each machine, in their order.
+export function splitSets(sets: Work[], machines: { processes: number; speed: number }[]): string[][] {
+  const shares = machines.map((m) => ({ names: [] as string[], load: 0, rate: m.processes * m.speed }));
+  const slowestFirst = [...sets].sort((a, b) => b.seconds - a.seconds || (a.name < b.name ? -1 : 1));
+  for (const set of slowestFirst) {
+    // A set takes some time to load, however short its check was.
+    const seconds = Math.max(set.seconds, 1);
+    let first = shares[0];
+    for (const s of shares) if ((s.load + seconds) / s.rate < (first.load + seconds) / first.rate) first = s;
+    first.names.push(set.name);
+    first.load += seconds;
+  }
+  return shares.map((s) => s.names);
+}
+
+// ---------------------------------------------------------------------------
+// The function check
+
+interface SetRecord {
+  curated: { functions?: unknown[] };
+  generated?: { seconds?: number; timedOut?: number; functions?: { result: string }[] };
+}
+const setFile = (set: string) => join('data', 'sets', `${set}.json`);
+
+// Each function's verdict, or null for a record that isn't whole: its check ran out of time.
+function verdicts(text: string): string[] | null {
+  const { generated }: SetRecord = JSON.parse(text);
+  if (!generated?.functions || generated.timedOut) return null;
+  return generated.functions.map((f) => f.result);
+}
+
+export interface Difference {
+  set: string;
+  number: number;
+  stored: string;
+  there: string;
+  machine: string;
+  here?: string; // what this machine found when it ran the set again
+}
+
+export interface FunctionsOutcome {
+  shares: Share[];
+  takenBack: { machine: string; sets: string[]; why: string }[];
+  differences: Difference[]; // verdicts of another chip that aren't the stored ones
+  again: Share | null; // this machine's second run: the sets taken back and those to confirm
+  confirmed: number; // functions of another chip's records with the stored verdict
+  otherChip: number; // functions in another chip's records
+  missing: string[]; // sets without a record at the end
+}
+
+type Say = (line: string) => void;
+
+// Runs one share, and keeps what it brings under `out`/<machine>.
+async function runShare(machine: Machine, job: Job, out: string, say: Say): Promise<Share> {
+  const folder = join(out, machine.name);
+  mkdirSync(folder, { recursive: true });
+  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, seconds: 0 };
+  const log: string[] = [];
+  const result = await machine.run(job, (message) => {
+    if (message.type === 'log') {
+      log.push(message.text);
+      writeFileSync(join(folder, 'log.txt'), message.text + '\n', { flag: 'a' });
+    }
+    if (message.type === 'skipped' && share.sets.includes(message.set)) share.skipped.push(message.set);
+    if (message.type !== 'file') return;
+    // Only names that a job can bring, as they become paths here.
+    const [, kind, name] = /^(?:(records|readings)\/)?([\w-]+(?:\.json|\.json\.gz))$/.exec(message.name) ?? [];
+    if (!name) return;
+    const data = Buffer.from(message.data, 'base64');
+    const file = join(folder, kind ?? '', name);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, data);
+    if (kind === 'records' && share.sets.includes(name.replace('.json', ''))) {
+      const set = name.replace('.json', '');
+      if (verdicts(data.toString('utf-8'))) share.records.set(set, data.toString('utf-8'));
+      say(`${machine.name}: ${set} is back`);
+    }
+    if (name === 'tests.json') share.tests = summaryOf(data.toString('utf-8'));
+  });
+  share.seconds = result.seconds;
+  if (result.problem) share.problem = result.problem;
+  else if (result.code !== 0 && !share.tests?.failures.length) share.problem = `its command ended with code ${result.code}: ${log.slice(-3).join(' / ')}`;
+  say(`${machine.name}: done in ${result.seconds} s${share.problem ? `; ${share.problem}` : ''}`);
+  return share;
+}
+
+export async function runFunctions(o: { checkout: string; commit: string; sets: Work[]; here: Machine; machines: Machine[]; out: string; readings: string; minutes: number; skip?: boolean; limit?: number; say: Say }): Promise<FunctionsOutcome> {
+  const { checkout, here, out, say } = o;
+  // Read before this machine's own share writes over them.
+  const stored = new Map(o.sets.map(({ name }) => [name, verdicts(readFileSync(join(checkout, setFile(name)), 'utf-8')) ?? []]));
+  const jobFor = (machine: Machine, sets: string[], skip?: boolean): Job => ({ commit: o.commit, kind: 'functions', sets, processes: machine.processes, minutes: o.minutes, ...(o.limit ? { limit: o.limit } : {}), ...(skip ? { skip: true } : {}) });
+
+  const split = splitSets(o.sets, o.machines);
+  split.forEach((sets, i) => sets.length && say(`${o.machines[i].name}: ${sets.length} sets: ${sets.join(' ')}`));
+  const shares = await Promise.all(split.flatMap((sets, i) => (sets.length ? [runShare(o.machines[i], jobFor(o.machines[i], sets, o.skip), out, say)] : [])));
+
+  const outcome: FunctionsOutcome = { shares, takenBack: [], differences: [], again: null, confirmed: 0, otherChip: 0, missing: [] };
+  const again = new Set<string>();
+  let storedHere = false;
+  for (const share of shares) {
+    const { machine } = share;
+    if (machine === here) continue;
+    const back = share.sets.filter((set) => !share.records.has(set) && !share.skipped.includes(set));
+    if (back.length) {
+      outcome.takenBack.push({ machine: machine.name, sets: back, why: share.problem ?? 'no whole record came back' });
+      for (const set of back) again.add(set);
+    }
+    if (machine.chip === here.chip) {
+      for (const [set, text] of share.records) {
+        writeFileSync(join(checkout, setFile(set)), text);
+        storedHere = true;
+      }
+      const from = join(out, machine.name, 'readings');
+      mkdirSync(from, { recursive: true });
+      mkdirSync(o.readings, { recursive: true });
+      for (const file of readdirSync(from)) writeFileSync(join(o.readings, file), readFileSync(join(from, file)));
+      continue;
+    }
+    for (const [set, text] of share.records) {
+      const [was, there] = [stored.get(set)!, verdicts(text)!];
+      for (let i = 0; i < Math.max(was.length, there.length); i++) {
+        outcome.otherChip++;
+        if (was[i] === there[i]) outcome.confirmed++;
+        else {
+          outcome.differences.push({ set, number: i + 1, stored: was[i] ?? 'not there', there: there[i] ?? 'not there', machine: machine.name });
+          again.add(set);
+        }
+      }
+    }
+  }
+  if (again.size) {
+    say(`here: ${again.size} sets to run again: ${[...again].join(' ')}`);
+    const machine = { ...here, name: 'here-again' };
+    outcome.again = await runShare(machine, jobFor(machine, [...again]), out, say);
+    for (const d of outcome.differences) {
+      const text = outcome.again.records.get(d.set);
+      if (text) d.here = verdicts(text)![d.number - 1] ?? 'not there';
+    }
+  } else if (storedHere) {
+    // The mechanism pages quote each function's result: the check writes them at its end, but not of the
+    // records that came from a runner.
+    execFileSync(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'scripts/mechanisms.ts'], { cwd: checkout, stdio: 'inherit' });
+  }
+  const all = outcome.again ? [...shares, outcome.again] : shares;
+  outcome.missing = o.sets.map((s) => s.name).filter((set) => !all.some((s) => s.records.has(set) || s.skipped.includes(set)));
+  return outcome;
+}
+
+const minutesOf = (seconds: number) => (seconds < 120 ? `${seconds} s` : `${Math.round(seconds / 60)} min`);
+
+export function functionsReport(o: FunctionsOutcome, here: Machine): string {
+  const lines = ['| Machine | Chip | Sets | Records back | Left out by --skip | Time |', '| --- | --- | --- | --- | --- | --- |'];
+  for (const s of [...o.shares, ...(o.again ? [o.again] : [])]) lines.push(`| ${s.machine.name} | ${s.machine.chip}${s.machine.chip === here.chip ? '' : ' (verdicts only)'} | ${s.sets.length} | ${s.records.size} | ${s.skipped.length} | ${minutesOf(s.seconds)} |`);
+  for (const t of o.takenBack) lines.push('', `**Taken back from ${t.machine} and run here:** ${t.sets.join(', ')}. Why: ${t.why}.`);
+  if (o.otherChip) {
+    lines.push('', `From another chip, so for their verdicts only (their records are not stored): ${o.otherChip} functions, ${o.confirmed} with the stored verdict, ${o.differences.length} with another.`);
+    if (o.differences.length) lines.push('', '| Set | Function | Stored | There | Here, run again | |', '| --- | --- | --- | --- | --- | --- |');
+    for (const d of o.differences) lines.push(`| ${d.set} | ${d.number} | ${d.stored} | ${d.there} (${d.machine}) | ${d.here ?? 'no record'} | ${d.here === undefined ? '' : d.here === d.stored ? "only the other chip's digits" : 'this machine differs from the stored one too'} |`);
+  }
+  if (o.missing.length) lines.push('', `**No record at the end for ${o.missing.join(', ')}.**`);
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+// The tests
+
+// The summary that vitest's json reporter writes.
+export function summaryOf(text: string): TestSummary {
+  const all: { testResults: { name: string; status: string; assertionResults: { fullName: string; status: string }[] }[] } = JSON.parse(text);
+  const summary: TestSummary = { passed: 0, failed: 0, skipped: 0, failures: [] };
+  for (const file of all.testResults) {
+    const failed: string[] = [];
+    for (const test of file.assertionResults) {
+      if (test.status === 'passed') summary.passed++;
+      else if (test.status === 'failed') failed.push(test.fullName);
+      else summary.skipped++;
+    }
+    summary.failed += failed.length;
+    // Named from the checkout, whatever folder that is there.
+    const name = file.name.replaceAll('\\', '/').replace(/^.*\/(?=tests\/)/, '');
+    // A file may fail without a test of it failing: where it can't be read at all.
+    if (failed.length || file.status === 'failed') summary.failures.push({ file: name, tests: failed });
+  }
+  return summary;
+}
+
+export interface TestsOutcome {
+  shares: { shard: string | null; share: Share }[];
+  takenBack: { machine: string; shard: string | null; why: string; again: Share }[];
+  again: Share | null; // the files that failed on another chip, run again here
+}
+
+export async function runTests(o: { commit: string; shard: string | null; here: Machine; machines: Machine[]; out: string; minutes: number; say: Say }): Promise<TestsOutcome> {
+  const { here, out, say } = o;
+  const jobFor = (machine: Machine, shard: string | null, files?: string[]): Job => ({ commit: o.commit, kind: 'tests', processes: machine.processes, minutes: o.minutes, ...(shard ? { shard } : {}), ...(files ? { files } : {}) });
+  const machines = o.shard ? o.machines.slice(0, 1) : o.machines;
+  const shardOf = (i: number) => o.shard ?? (machines.length > 1 ? `${i + 1}/${machines.length}` : null);
+  const shares = await Promise.all(machines.map(async (machine, i) => ({ shard: shardOf(i), share: await runShare(machine, jobFor(machine, shardOf(i)), out, say) })));
+  const outcome: TestsOutcome = { shares, takenBack: [], again: null };
+  // One after the other, as each takes much memory.
+  const files: string[] = [];
+  for (const { shard, share } of shares) {
+    if (share.machine === here) continue;
+    if (share.tests && !share.problem) {
+      if (share.machine.chip !== here.chip) files.push(...share.tests.failures.map((f) => f.file));
+      continue;
+    }
+    say(`here: the tests${shard ? `, share ${shard},` : ''} taken back from ${share.machine.name}`);
+    const again = await runShare({ ...here, name: `here-for-${share.machine.name}` }, jobFor(here, shard), out, say);
+    outcome.takenBack.push({ machine: share.machine.name, shard, why: share.problem ?? 'no summary came back', again });
+  }
+  if (files.length) {
+    say(`here: ${files.length} test files that failed on another chip, run again: ${files.join(' ')}`);
+    outcome.again = await runShare({ ...here, name: 'here-again' }, jobFor(here, null, files), out, say);
+  }
+  return outcome;
+}
+
+// The tests that fail on this machine's kind of chip, and so count as failures.
+export function realFailures(o: TestsOutcome, here: Machine): string[] {
+  const counted = [...o.shares.map((s) => s.share).filter((s) => s.machine.chip === here.chip && !o.takenBack.some((t) => t.machine === s.machine.name)), ...o.takenBack.map((t) => t.again), ...(o.again ? [o.again] : [])];
+  return counted.flatMap((s) => (s.tests ? s.tests.failures.map((f) => `${f.file}: ${f.tests.join('; ') || 'the file as a whole'}`) : [`${s.machine.name}: ${s.problem ?? 'no summary of the tests'}`]));
+}
+
+export function testsReport(o: TestsOutcome, here: Machine): string {
+  const lines = ['| Machine | Chip | Share | Passed | Failed | Skipped | Time |', '| --- | --- | --- | --- | --- | --- | --- |'];
+  const row = (share: Share, what: string) => lines.push(`| ${share.machine.name} | ${share.machine.chip} | ${what} | ${share.tests ? `${share.tests.passed} | ${share.tests.failed} | ${share.tests.skipped}` : ' | | '} | ${minutesOf(share.seconds)} |`);
+  for (const { shard, share } of o.shares) row(share, shard ?? 'all');
+  for (const t of o.takenBack) row(t.again, t.shard ?? 'all');
+  if (o.again) row(o.again, 'files that failed on another chip');
+  for (const t of o.takenBack) lines.push('', `**Taken back from ${t.machine} and run here:** ${t.shard ? `share ${t.shard}` : 'all the tests'}. Why: ${t.why}.`);
+  const elsewhere = o.shares.map((s) => s.share).filter((s) => s.machine.chip !== here.chip && !s.problem && s.tests?.failures.length);
+  if (elsewhere.length) lines.push('', 'Failed on another chip:', '');
+  for (const s of elsewhere) {
+    for (const f of s.tests!.failures) {
+      const here = o.again?.tests?.failures.find((g) => g.file === f.file);
+      lines.push(`- ${f.file} (${s.machine.name}): ${f.tests.join('; ') || 'the file as a whole'}. Here, run again: ${!o.again?.tests ? 'no result' : here ? `fails too: ${here.tests.join('; ') || 'the file as a whole'}` : "passes, so only the other chip's digits"}.`);
+    }
+  }
+  const failures = realFailures(o, here);
+  lines.push('', failures.length ? `**Failing on this machine's kind of chip:**\n\n${failures.map((f) => `- ${f}`).join('\n')}` : "No test fails on this machine's kind of chip.");
+  return lines.join('\n');
+}
+
+// ---------------------------------------------------------------------------
+
+// Every set with functions, with the seconds its last check took.
+export function setsOf(checkout: string, named: string[]): Work[] {
+  const work: Work[] = [];
+  for (const file of readdirSync(join(checkout, 'data/sets')).filter((f) => f.endsWith('.json')).sort()) {
+    const name = file.replace('.json', '');
+    if (named.length && !named.includes(name)) continue;
+    const { curated, generated }: SetRecord = JSON.parse(readFileSync(join(checkout, setFile(name)), 'utf-8'));
+    if (curated.functions?.length) work.push({ name, seconds: generated?.seconds ?? 60 });
+  }
+  const unknown = named.filter((n) => !work.some((w) => w.name === n));
+  if (unknown.length) throw new Error(`no set with functions is named ${unknown.join(', ')} (whole names, such as 855-1)`);
+  return work;
+}
+
+async function main() {
+  const [what, ...args] = process.argv.slice(2);
+  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard'];
+  const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
+  const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
+  const known = [...valued, '--all', '--skip'];
+  const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
+  if (strange || !['status', 'functions', 'tests'].includes(what) || (what === 'functions' && !named.length && !args.includes('--all'))) {
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [--shard 1/3], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+    process.exit(2);
+  }
+  const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
+  const checkout = process.cwd();
+  const list = readList(value('--list') ?? LIST);
+  const on = value('--on')?.split(',');
+  const unlisted = (on ?? []).filter((n) => n !== 'here' && !list.runners.some((r) => r.name === n));
+  if (unlisted.length) throw new Error(`not on the list of runners: ${unlisted.join(', ')}`);
+  const wanted = list.runners.filter((r) => (on ? on.includes(r.name) : true));
+
+  const libraries = librariesOf(checkout);
+  const asked = await Promise.all(
+    wanted.map(async (r) => {
+      if (what !== 'status' && !r.uses.includes(what)) return { r, why: `it may not be used for the ${what}` };
+      try {
+        const status = await askStatus(r);
+        return { r, status, why: unfit(r, status, libraries) };
+      } catch (err) {
+        return { r, why: `it does not answer: ${(err as Error).message}` };
+      }
+    }),
+  );
+  for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${r.processes} processes; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
+  if (what === 'status') return;
+
+  const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();
+  const changed = git('status', '--porcelain', '--untracked-files=no');
+  if (changed) throw new Error(`commit first: a runner sees only the commit, and here is changed:\n${changed}`);
+  const own = Object.keys(process.env).filter((k) => k.startsWith('KINEBRICK_'));
+  if (own.length) throw new Error(`${own.join(', ')} would count here and not on a runner: take it out of the environment`);
+  const commit = git('rev-parse', 'HEAD');
+  const minutes = Number(value('--minutes') ?? 180);
+  const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
+  mkdirSync(out, { recursive: true });
+  const here = hereMachine(checkout, list.here?.processes ?? 6, list.here?.testsMb ?? 11000);
+  const machines = asked.filter((a) => !a.why).map((a) => runnerMachine(a.r, checkout));
+  if (!on || on.includes('here') || !machines.length) machines.push(here);
+  // Stopped: each machine's own exit handler stops its share.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(1));
+
+  let report: string;
+  let failed: boolean;
+  if (what === 'functions') {
+    const limit = value('--limit');
+    const outcome = await runFunctions({ checkout, commit, sets: setsOf(checkout, args.includes('--all') ? [] : named), here, machines, out, readings: join(homedir(), '.cache', 'kinebrick', 'readings'), minutes, skip: args.includes('--skip'), ...(limit ? { limit: Number(limit) } : {}), say });
+    report = functionsReport(outcome, here);
+    failed = outcome.missing.length > 0;
+  } else {
+    const outcome = await runTests({ commit, shard: value('--shard') ?? null, here, machines, out, minutes, say });
+    report = testsReport(outcome, here);
+    failed = realFailures(outcome, here).length > 0;
+  }
+  writeFileSync(join(out, 'report.md'), `Commit ${commit}, dispatched from ${hostname()}\n\n${report}\n`);
+  console.log(`\n${report}\n\nLogs and results: ${out}`);
+  process.exitCode = failed ? 1 : 0;
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await main().catch((err) => {
+    console.error((err as Error).message);
+    process.exit(1);
+  });
+}
