@@ -8,9 +8,10 @@
 //   (b) wheel: a ground wheel (or a track's wheel) turned by the pointer, two turns round its middle
 //       on the screen, as a knob is turned;
 //   (c) motor: a ground wheel kept turning (Ctrl-click), at the viewer's own speed;
-//   (d) rows: each row of the Mechanisms card whose Play turns a ground wheel's joint while the
-//       model stands on the ground (Free wheels, the tracks, an engine the wheels run, a drive to the
-//       wheels: found by trying each row), played; a row that lifts the model is named and left out.
+//   (d) rows: each row of the Mechanisms card whose Play turns a ground wheel about its own axle while
+//       the model stands on the ground (Free wheels, the tracks, an engine the wheels run, a drive to the
+//       wheels: found by trying each row, see treads.ts), played; a row that lifts the model is named and
+//       left out, and so is one that only carries a ground wheel (landing gear that folds under it).
 //
 // A way (a) or (b) passes where the body the model stands on travels at least LEAST: one turn of its
 // largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
@@ -21,7 +22,8 @@
 // which doesn't pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that
 // far at the point over its middle, with no part of that body's model left behind; the motor (c) is
 // judged so too, over a whole turn of that tread (see motor); each other tread
-// it rolls whose body doesn't go about as far is noted as slipping, not judged. A set listed in data/locomotion/exceptions.json (with what locks it
+// it rolls whose body doesn't go about as far is noted as slipping, not judged. A tread that turned on the
+// screen at any look turned: after exactly a whole turn it stands as it stood (the 8245's motor way). A set listed in data/locomotion/exceptions.json (with what locks it
 // and the booklet's page) is named, not failed. A set's record is written to data/locomotion (or
 // KB_LOCOMOTE_OUT) as it ends.
 //
@@ -42,10 +44,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { loadavg } from 'node:os';
 import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
-import { Matrix4, Vector3, Quaternion } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
 import { atObstacle, type Corners, FREE_WAY_SHORT, freeWay } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
+import { type Kept, ROW_SHARE, rowMeasure, type Tread, wasCarried } from './treads.ts';
 import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
 import { modelName } from '../green.ts';
 import { MESSAGE } from '../../src/mechanisms-panel.ts';
@@ -63,20 +66,11 @@ const POLL_MS = 250;
 // may take after it to catch up.
 const STROKE_MS = 2000;
 const CATCH_MS = 60_000;
-// The most (d) runs for, once going, before the longer wait for a row geared down (see ROW_LONG_MS).
+// The most (d) runs for, once going, where no ground wheel has turned about its own axle (see treads.ts).
 const RUN_MOST_MS = 20_000;
 // A row (d) runs on to this where its tread has not rolled half a turn in RUN_MOST_MS (a drive geared
-// far down), and is "not judged" at it. A row passes where the body its tread stands on goes at least
-// ROW_SHARE of what the tread rolled (the solver's own figure), at the point over the tread's middle:
-// a tyre's goes all of it, a track's 1.12 to 1.18 (its end wheel further from where a one-track
-// drive pivots the model than its run on the ground), in Node on the ten rows of 2026-12-15.
+// far down), and is "not judged" at it.
 const ROW_LONG_MS = 60_000;
-const ROW_SHARE = 0.75;
-// A ground tread counts as rolled by a row from this far (LDU, the solver's figure); another tread is
-// noted as slipping where its rolled length and its body's travel over its middle differ by more than
-// ROW_SLIP of what it rolled (the orchestrator's ruling of 2026-12-16).
-const ROW_ROLLED = 1;
-const ROW_SLIP = 0.25;
 // The most (d) waits for a row to show any motion (its first steps and pin search included), and
 // then how long a ground wheel has to start turning for the row to count as one that turns it, and
 // by how much. A row with first steps (the 42082 raises its legs before it rolls) is given up to
@@ -110,24 +104,7 @@ const sets = setFiles
   .map((f) => f.replace(/\.json$/, ''))
   .filter((s) => (named.length ? named.includes(s) : rolls(s) || onWheels(s)))
   .filter((_, i) => !part || i % Number(part[2]) === Number(part[1]) - 1);
-// The kinds a row is held to rolling by (the orchestrator's ruling of 2026-12-13): free wheels, tracks,
-// an engine, any drive that reaches the ground wheels. A row of another kind that turns a ground
-// wheel's own joint (a trailer hitch, a king pin, landing gear, a turntable, outriggers, steering,
-// suspension) only carries or swings it: named "turns a wheel, not held to rolling".
-const ROLLING_KINDS = new Set(['free-wheels', 'crawler-tracks', 'piston-engine', 'pull-back-motor', 'driven-rotor', 'chain-drive', 'belt-drive', 'differential', 'electric-motor']);
 const kinds = JSON.parse(readFileSync(join('data', 'mechanisms.json'), 'utf-8')).kinds;
-// Each card row's name (as the card names it, functionName) and whether its kinds hold it to rolling.
-function rowKinds(set: string): Map<string, boolean> {
-  const fns = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions;
-  const out = new Map<string, boolean>();
-  for (const fn of fns) {
-    if (!fn.mechanisms) continue;
-    const held = fn.mechanisms.some((m: string) => ROLLING_KINDS.has(m.split(':')[0].trim()));
-    const name = functionName(fn, kinds);
-    out.set(name, (out.get(name) ?? false) || held);
-  }
-  return out;
-}
 // The names of the card's rows that have first steps.
 function rowsWithSteps(set: string): Set<string> {
   const fns = JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.functions;
@@ -254,11 +231,7 @@ const snap = (page: Page, wheels: number[]) =>
     return { at, axisAt, angles, wheels, bodyOf: k.mech.bodyOf, names: k.parts.map((p) => p.name), frame: Array.from(k.matrices()[${measuredPart}].elements) };
   })()`) as Promise<Snap>;
 
-// Each ground tread as the solver has it now, by a part of its body (found again after the parts are
-// read afresh): how far the solver has rolled it (Kinematics.treadTravel), its middle, the body it
-// stands on (a part of it, and that body's place), the radius it rolls at, and what shows it turning
-// on the screen: its part's place, or for a track's wheel a link's.
-type Tread = { part: number; rolled: number; center: number[]; standPart: number; stand: number[]; radius: number; shown: number[]; track: boolean };
+// Each ground tread as the solver has it now (see treads.ts).
 const treadSnap = (page: Page) =>
   page.evaluate(`(() => {
     const k = window.kinebrick, kin = k.kin, mech = k.mech, m = k.matrices();
@@ -272,36 +245,6 @@ const treadSnap = (page: Page) =>
       return [{ part, rolled: kin.treadTravel[i] ?? 0, center: t.center.clone().applyMatrix4(kin.poses[t.body]).toArray(), standPart: mech.bodies[stand].parts[0], stand: Array.from(kin.poses[stand].elements), radius: t.rollRadius ?? t.radius, shown: Array.from(shown.elements), track: t.track !== undefined }];
     });
   })()`) as Promise<Tread[]>;
-
-// A row's measure (the orchestrator's rulings of 2026-12-15 and 2026-12-16): each ground tread the
-// row rolled (by the solver's own figure, at least ROW_ROLLED LDU), how far the body it stands on went
-// at the point over its middle, and whether it turned on the screen (its part's turn, or for a track
-// a link's move). The row is judged on the largest of them (rolling radius) that rolled at least half
-// a turn, the one rolled furthest of equal ones; none such, the largest that rolled, as not judged. A
-// small roller the solver turns faster than the ground goes is a fault of its own, not a failure of
-// the model to go with its drive: judged on the furthest, the 42094's Crawler tracks row read 0.58 on
-// its roller p1142 in two runs of three, 1.17 on its sprocket p1345 in the third. Each other tread is
-// noted as slipping where its rolled length and that travel differ by more than ROW_SLIP of it.
-function treadMeasure(b: Tread, t: Tread) {
-  const rolled = Math.abs(t.rolled - b.rolled);
-  const over = new Vector3(...(b.center as [number, number, number])).applyMatrix4(new Matrix4().fromArray(b.stand).invert()).applyMatrix4(new Matrix4().fromArray(t.stand));
-  const travel = over.distanceTo(new Vector3(...(b.center as [number, number, number])));
-  const q = (e: number[]) => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(e));
-  const seen = t.track ? dist(b.shown.slice(12, 15), t.shown.slice(12, 15)) > 0.5 : q(b.shown).angleTo(q(t.shown)) > 0.01;
-  return { part: t.part, standPart: t.standPart, radius: t.radius, rolled, halfTurn: Math.PI * t.radius, travel, share: rolled > 1e-6 ? travel / rolled : 0, seen, standBefore: b.stand, standAfter: t.stand };
-}
-function rowMeasure(before: Tread[], now: Tread[]) {
-  const all = now.flatMap((t) => { const b = before.find((x) => x.part === t.part); return b ? [treadMeasure(b, t)] : []; }).filter((m) => m.rolled >= ROW_ROLLED);
-  if (!all.length) return null;
-  // Largest first (radii equal to a tenth of an LDU), then furthest rolled.
-  const order = (x: { radius: number; rolled: number }, y: { radius: number; rolled: number }) => Math.round(y.radius * 10) - Math.round(x.radius * 10) || y.rolled - x.rolled;
-  const eligible = all.filter((m) => m.rolled >= m.halfTurn).sort(order);
-  const chosen = eligible[0] ?? [...all].sort(order)[0];
-  // Done once the largest tread rolling has rolled half a turn (a small roller gets there first).
-  const done = chosen.rolled >= chosen.halfTurn && Math.round(chosen.radius * 10) >= Math.round(Math.max(...all.map((m) => m.radius)) * 10);
-  const slips = all.filter((m) => m !== chosen && Math.abs(m.rolled - m.travel) > ROW_SLIP * m.rolled).map((m) => ({ part: m.part, rolled: round(m.rolled), travel: round(m.travel) }));
-  return { ...chosen, done, slips };
-}
 
 const round = (x: number) => Math.round(x * 10) / 10;
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -663,13 +606,14 @@ async function motor(page: Page, info: Info) {
     const running = await page.evaluate('window.kinebrick.interaction.motorRunning()');
     const t0 = Date.now();
     const whole = (m: ReturnType<typeof rowMeasure>) => !!m && m.rolled >= 2 * m.halfTurn && m.done;
-    let measure = rowMeasure(treadsBefore, await treadSnap(page));
+    const kept: Kept = new Map();
+    let measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
     while (Date.now() - t0 < MOTOR_MOST_MS && !whole(measure)) {
       await page.waitForTimeout(500);
       if (!(await page.evaluate('window.kinebrick.interaction.motorRunning()'))) break;
-      measure = rowMeasure(treadsBefore, await treadSnap(page));
+      measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
     }
-    measure = rowMeasure(treadsBefore, await treadSnap(page));
+    measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
     const seconds = round((Date.now() - t0) / 1000);
     const after = await snap(page, info.wheels.map((v) => v.part));
     const said = await notes(page);
@@ -711,7 +655,6 @@ async function rows(page: Page, info: Info, set: string) {
   const buttons = 'ul.mechanisms li:not(.cannot) button.play';
   const names: string[] = await page.evaluate((sel) => [...document.querySelectorAll(sel)].map((b) => (b as HTMLElement).title.replace(/^(Play|Pause): /, '')), buttons);
   const out: Record<string, unknown>[] = [];
-  const heldTo = rowKinds(set);
   const stepped = rowsWithSteps(set);
   const last = (recordBefore(set)?.rows ?? []) as RowRecord[];
   for (const [i, name] of names.entries()) {
@@ -770,11 +713,6 @@ async function rows(page: Page, info: Info, set: string) {
       out.push({ name, drives: false, ...(message ? { said: message } : {}) });
       continue;
     }
-    // A ground wheel's joint turned, by a row whose kind is not held to rolling: named, not judged.
-    if (!heldTo.get(name)) {
-      out.push({ name, drives: false, turnsWheel: true, note: 'turns a wheel, not held to rolling' });
-      continue;
-    }
     // Run until the largest tread it rolls has rolled half a turn, by the solver's own figure (see
     // rowMeasure): up to RUN_MOST_MS, then on up to ROW_LONG_MS for a row geared down (the 8054's
     // belt), and "not judged" at that limit where no tread it rolls has, which doesn't pass.
@@ -782,26 +720,31 @@ async function rows(page: Page, info: Info, set: string) {
     // tread has come back over half of the furthest it rolled, that is the row's own travel, and it is judged
     // on it, taken near its furthest the next time. The 9396's Free wheels turns each wheel 1.5 radians there
     // and back, and looked at when it was back, "no ground tread" had rolled.
-    let measure = rowMeasure(treadsBefore, await treadSnap(page));
+    const kept: Kept = new Map();
+    let measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
     let furthest = 0;
     let swings = false;
     while (Date.now() - drives < ROW_LONG_MS && !measure?.done) {
       await page.waitForTimeout(SWING_MS);
-      measure = rowMeasure(treadsBefore, await treadSnap(page));
+      measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
       const rolled = measure?.rolled ?? 0;
       furthest = Math.max(furthest, rolled);
+      const carried = !measure && !swings && wasCarried(treadsBefore, kept);
+      if (carried && Date.now() - drives > RUN_MOST_MS) break;
       if (furthest >= SWING_ROLLED && rolled < furthest / 2) swings = true;
       if (!swings || rolled < SWING_NEAR * furthest) continue;
       // Paused there, so that the treads and the parts are taken of one moment.
       await page.locator(buttons).nth(i).click({ timeout: LOAD_MS });
       await page.waitForTimeout(300);
-      measure = rowMeasure(treadsBefore, await treadSnap(page));
+      measure = rowMeasure(treadsBefore, await treadSnap(page), kept);
       break;
     }
     const seconds = round((Date.now() - drives) / 1000);
     now = await snap(page, info.wheels.map((w) => w.part));
     if (!measure) {
-      out.push({ name, drives: true, seconds, passes: false, why: 'no ground tread found again' });
+      // Its ground wheels were carried about, or left the ground: named, not judged.
+      if (!swings && wasCarried(treadsBefore, kept)) out.push({ name, drives: false, turnsWheel: true, note: `carries a ground wheel, not held to rolling: ${[...kept].map(([p, w]) => `p${p} carried ${round(w.carried)}, rolled ${round(w.rolled)}`).join('; ')}` });
+      else out.push({ name, drives: true, seconds, passes: false, why: 'a ground wheel turned and no ground tread rolled' });
       continue;
     }
     // Left behind: judged on the body the tread stands on (its own frame's parts, its own towed ones).
@@ -923,7 +866,7 @@ for (const set of sets) {
   const straight = (x: any) => (x?.straight ? `went ${x.straight.went} of ${x.straight.asked} asked, ${x.straight.sideways} sideways, turned ${x.straight.turned} degrees${x.crooked ? ' (NOT straight)' : ''}` : '-');
   const driven = ((r.rows as any[]) ?? []).filter((row) => row.drives).map((row) => `${row.name}: ${rowWay(row)}`);
   const lifted = ((r.rows as any[]) ?? []).filter((row) => row.lifted || row.steering || row.turnsWheel).map((row) => row.name);
-  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or turning a wheel not held to rolling, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
+  console.log(`${set}: ${!r.ground ? (r.noGround ? `fails: ${r.noGround}` : 'stands on no wheels or tracks on the ground') : `push ${way(r.push)}${(r.push as any)?.back?.travel !== undefined ? ` (back ${(r.push as any).back.travel}/${(r.push as any).back.least})` : ''}, straight ${straight(r.push)}, back ${straight((r.push as any)?.back)}; wheel ${way(r.wheel)}; motor ${rowWay(r.motor)}; rows ${driven.length ? driven.join('; ') : 'none turn a ground wheel'}${lifted.length ? `; lifted, steering or only carrying a wheel, left out: ${lifted.join(', ')}` : ''}`}${excepted ? ` (exception: ${exceptions[set]})` : ''}${r.errors ? `; error: ${(r.errors as string[])[0]}` : ''}; ${r.seconds} s, load ${round(loadavg()[0])}`);
 }
 console.log(`locomote done: ${sets.length} sets, ${failed} fail, ${round((Date.now() - t0) / 60000)} minutes`);
 console.log(rowsTold(allRows));
