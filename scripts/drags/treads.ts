@@ -22,19 +22,21 @@ const OWN_AXLE = 2;
 const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const round = (x: number) => Math.round(x * 10) / 10;
 
-// Each ground tread as the solver has it now, by a part of its body (found again after the parts are
-// read afresh): how far the solver has rolled it (Kinematics.treadTravel), its middle, the body it
+// Each ground tread as the solver has it now, by a part of its body and which of that part's treads it is
+// (found again after the parts are read afresh; a track's run has a tread at each end, both on the part that
+// carries the run: the 42069's, 180 LDU apart): how far the solver has rolled it (Kinematics.treadTravel), its middle, the body it
 // stands on (a part of it, and that body's place), the radius it rolls at, and what shows it turning
 // on the screen: its part's place, or for a track's wheel a link's.
-export type Tread = { part: number; rolled: number; center: number[]; standPart: number; stand: number[]; radius: number; shown: number[]; track: boolean };
+export type Tread = { part: number; nth: number; rolled: number; center: number[]; standPart: number; stand: number[]; radius: number; shown: number[]; track: boolean };
 
-// What is kept of each tread, by its part, over every look at it: whether it turned on the screen (after
+// What is kept of each tread, by its part and which of its treads (treadKey), over every look at it: whether it turned on the screen (after
 // exactly a whole turn it stands as it stood: the 8245's motor way), the furthest it rolled, and how
 // far its middle was carried in all, up to where it was at the last look (`at`).
-export type Kept = Map<number, { seen: boolean; rolled: number; carried: number; at: Vector3 }>;
+export const treadKey = (t: Tread) => `${t.part}.${t.nth}`;
+export type Kept = Map<string, { part: number; seen: boolean; rolled: number; carried: number; at: Vector3 }>;
 
 // Whether no tread rolled because the wheels were carried about, or left the ground.
-export const wasCarried = (before: Tread[], kept: Kept) => before.some((b) => !kept.has(b.part) || kept.get(b.part)!.carried >= ROW_ROLLED);
+export const wasCarried = (before: Tread[], kept: Kept) => before.some((b) => !kept.has(treadKey(b)) || kept.get(treadKey(b))!.carried >= ROW_ROLLED);
 
 // A row's measure (the orchestrator's rulings of 2026-12-15 and 2026-12-16): each ground tread the
 // row rolled (by the solver's own figure, at least ROW_ROLLED LDU), how far the body it stands on went
@@ -52,15 +54,15 @@ function treadMeasure(b: Tread, t: Tread, kept: Kept) {
   const q = (e: number[]) => new Quaternion().setFromRotationMatrix(new Matrix4().fromArray(e));
   const turned = t.track ? dist(b.shown.slice(12, 15), t.shown.slice(12, 15)) > 0.5 : q(b.shown).angleTo(q(t.shown)) > 0.01;
   const from = (x: Tread) => new Vector3(...(x.center as [number, number, number])).applyMatrix4(new Matrix4().fromArray(x.stand).invert());
-  const was = kept.get(t.part);
+  const was = kept.get(treadKey(t));
   const seen = turned || !!was?.seen;
   const at = from(t);
   const carried = (was?.carried ?? 0) + at.distanceTo(was?.at ?? from(b));
-  kept.set(t.part, { seen, rolled: Math.max(was?.rolled ?? 0, rolled), carried, at });
+  kept.set(treadKey(t), { part: t.part, seen, rolled: Math.max(was?.rolled ?? 0, rolled), carried, at });
   return { part: t.part, carried, standPart: t.standPart, radius: t.radius, rolled, halfTurn: Math.PI * t.radius, travel, share: rolled > 1e-6 ? travel / rolled : 0, seen, standBefore: b.stand, standAfter: t.stand };
 }
 export function rowMeasure(before: Tread[], now: Tread[], kept: Kept) {
-  const all = now.flatMap((t) => { const b = before.find((x) => x.part === t.part); return b ? [treadMeasure(b, t, kept)] : []; }).filter((m) => m.rolled >= ROW_ROLLED && m.rolled >= OWN_AXLE * m.carried);
+  const all = now.flatMap((t) => { const b = before.find((x) => treadKey(x) === treadKey(t)); return b ? [treadMeasure(b, t, kept)] : []; }).filter((m) => m.rolled >= ROW_ROLLED && m.rolled >= OWN_AXLE * m.carried);
   if (!all.length) return null;
   // Largest first (radii equal to a tenth of an LDU), then furthest rolled.
   const order = (x: { radius: number; rolled: number }, y: { radius: number; rolled: number }) => Math.round(y.radius * 10) - Math.round(x.radius * 10) || y.rolled - x.rolled;
