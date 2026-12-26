@@ -28,6 +28,14 @@
   },
   "waiting": [
     {
+      "id": "imac-runner-key",
+      "kind": "Your word, then one step on the iMac",
+      "title": "The iMac test runner: it answers, and it needs a key before Claude can log in",
+      "what": "On 25 December you said the iMac is ready for a first try (Node 26.15.1, Remote Login on, account claude at 192.168.242.70). Claude tried at once. The iMac answers on the network and on SSH, but the login is refused: it asks for a key or a password. This Mac has no SSH key yet, and Claude does not type passwords. Two things are needed. First your word that Claude may make a key pair on this Mac for the runner (a new key, used for nothing else, kept in this Mac's .ssh folder). Then Claude gives you one line, the key's public half, and you put it into the file .ssh/authorized_keys in the claude account on the iMac. After that Claude logs in, reads the iMac's chip and memory, makes its own clone of the repository there, copies the parts library and the model files over, and checks one set to see that the iMac gives the same record as this Mac. The line that limits the key to the runner's script comes later, with the build of the runner scripts, which is still the item below.",
+      "reply": "Say \"create the key\", or tell Claude another way you want the login set up.",
+      "since": "2026-12-25"
+    },
+    {
       "id": "three-mesh-bvh-update",
       "kind": "Your word",
       "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
