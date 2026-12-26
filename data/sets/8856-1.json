@@ -115,7 +115,9 @@
         ],
         "source": "book: steps 1-6 (shaft with toggle joints and ball arm), 13 and 16 (stick and second cable), 26 (rotor holder); cover arrows at the blade tips. Which way of the stick works which cable is inferred from the model",
         "control": "p11 3705",
-        "held": ["p38 2736"],
+        "held": [
+          "p38 2736"
+        ],
         "moves": [
           "p27 2736",
           "p462 2908"
@@ -156,14 +158,13 @@
     ]
   },
   "generated": {
-    "commit": "e74e9fa48",
-    "uncommitted": true,
+    "commit": "a87477bdd",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 8,
+    "date": "2026-12-26",
+    "seconds": 7,
     "counts": {
-      "partly": 2,
-      "works": 5,
+      "partly": 1,
+      "works": 6,
       "skipped": 1
     },
     "loose": [
@@ -287,7 +288,7 @@
         ],
         "cause": "loose-part",
         "detail": "p460 2906",
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -372,7 +373,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -457,7 +458,7 @@
               2.69
             ],
             "p468 70278": [
-              0.000486,
+              0.000485,
               5.57
             ],
             "p193 3706": [
@@ -500,20 +501,15 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.37,
-            -0.42
+            -0.4
           ]
-        ],
-        "still": [
-          "p375 2825",
-          "p373 2738",
-          "p462 2908"
         ],
         "rates": [
           {
@@ -522,24 +518,24 @@
               30
             ],
             "p375 2825": [
-              0,
-              0
+              1,
+              40
             ],
             "p373 2738": [
-              0,
-              0
+              0.0452,
+              19.6
             ],
             "p462 2908": [
-              0,
-              2.53e-20
+              0.493,
+              0.00671
             ],
             "p11 3705": [
               0,
-              1.31e-16
+              9.61e-16
             ],
             "p469 2876": [
               0,
-              0
+              1.84e-47
             ]
           }
         ],
@@ -573,11 +569,6 @@
             "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p375 2825",
         "collisionStops": [
           [
             0,
@@ -590,13 +581,13 @@
           [
             0,
             -1,
-            36,
-            264,
-            0.43,
-            0.42
+            146,
+            151,
+            0.4,
+            0.4
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -613,16 +604,16 @@
               8
             ],
             "p462 2908": [
-              0.447,
-              0.00581
+              0.456,
+              0.006
             ],
             "p38 2736 against p11 3705": [
               1.39e-7,
-              2.76e-13
+              1.85e-13
             ],
             "p469 2876": [
               0,
-              9.52e-51
+              4.59e-47
             ]
           }
         ],
@@ -630,7 +621,7 @@
           [
             [
               0,
-              0
+              0.01
             ],
             [
               0,
@@ -642,7 +633,7 @@
           [
             [
               0,
-              0
+              0.01
             ],
             [
               0,
@@ -674,7 +665,7 @@
             0.91
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.6
       },
       {
         "result": "skipped",
@@ -796,16 +787,16 @@
           [],
           []
         ],
-        "seconds": 2.4
+        "seconds": 2.2
       }
     ],
-    "peak": 500,
+    "peak": 562,
     "replay": {
-      "code": "a569ab313b05ec99f8fcbd23c6d5a86197f3f55b8bae6bb1385b032c7d59f5f0",
+      "code": "2ad6dacc51d2ea3caa50dc2173a7c1e4c6d619246924d180753628874d2909a2",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "fc21483befd91e23dcb65d803086732313ff40bd3c1e41cdfcf8ac148e95fb76"
+      "readings": "fdaabccc31818c86065e9deb3545216e7d1b749e2fc36c920e59e594dece3363"
     }
   }
 }
