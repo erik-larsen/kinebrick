@@ -983,6 +983,10 @@ A part kept turning (Ctrl-click) is driven every frame like a turn drag, but in 
 
 **A first step** (what a row of the Mechanisms card, the check and the sweep set before the function) turns in steps of 2 degrees, as a drag does. One of over 2 radians on a control geared far down goes in steps of up to 45 degrees, as far as takes no part of the model over 2 LDU, and its last 6 degrees in small ones (`turnFar` in `src/pieces.ts`): the 42082's legs rise in 106 radians of one shaft. The check, the sweep and the page take the same steps, so a row starts from the place that the check proved.
 
+A first step's slide goes to the list's figure, which is what the booklet shows, through every hole's end on the way (`slideSteps` in `src/slide.ts`, for the check, the sweep and the page): where the part comes out of a hole, the model is read afresh from where it now stands, and the slide goes on. The 42114's axle p2956 is pulled 80 LDU out of four holes; left at the first one's end, 40 LDU out, it stops the grille.
+
+A first step that goes under 0.9 of its figure leaves the model not set up as the function asks, so the function does not work in the check, the sweep does not show it, and the card's Play says which step stopped, how far it went and what it met, and does not go on. The one exception is a lever that stops at its catch with the catch's driving ring shifted: that is what the step is for (`stoppedShort` in `src/first-steps.ts`).
+
 **Which way.**
 
 - It starts counter-clockwise as seen from where the camera is when it's Ctrl-clicked: turning about its axle's axis pointing towards the camera (seen side-on, either way).

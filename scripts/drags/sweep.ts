@@ -763,6 +763,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const moves = (fn.moves ?? []).map(refOf);
   const stays = (fn.stays ?? []).map(refOf);
   const limits: string[] = [];
+  // Whether a first step went under 0.9 of its figure in the set's list, and no catch's ring shifted: the model is
+  // then not set up as the function asks, whatever its parts do after (the check's rule, decision 264).
+  let firstShort = false;
   // Where the function's time goes, in seconds: opening the model, the wait for the collision test,
   // the list's first steps, the camera's reach, A's turns and B's presses and pushes.
   const time: Record<string, number> = { open: 0, collisions: 0, first: 0, reach: 0, A: 0, B: 0 };
@@ -788,12 +791,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const prepare = async (ref: string, noteLimits: boolean) => {
     const v = viewerFor ? await timed('open', viewerFor(file)) : own(await timed('open', open(file, settings)));
     if (!viewerFor) await timed('collisions', collisionsReady(v));
-    const notDone = await timed('first', firstSteps(v, fn.first ?? [], [fn.control ?? []].flat()));
+    const { notDone, failed } = await timed('first', firstSteps(v, fn.first ?? [], [fn.control ?? []].flat()));
     // KB_FREE_PINS (decision 304): {"set fn": [pins]}, the pins the viewer's Shift frees on a listed
     // part (setup.pinsToShift on it), freed before the turn, as a user's Shift press on that part.
     const freeAsked = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
     if (freeAsked?.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), freeAsked);
     if (noteLimits) limits.push(...notDone);
+    if (failed) firstShort = true;
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     return v;
   };
@@ -1309,7 +1313,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const stop = stopped ? { control: stopped.control, way: stopped.way, went: stopped.went, asked: stopped.asked, by: stopped.stops } : null;
   // The function's frames: its slowest control's, by the worst second (see FrameFigures).
   const fps = slowestFigures((B as any[]).map((b) => b.fps));
-  return { verdict: aShows && bShows ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  return { verdict: aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The list's first steps, as a user does them: a catch or lever turned by its joint's angle (turned
@@ -1359,8 +1363,9 @@ async function turnsPlain(v: Viewer, control: number): Promise<boolean> {
   }, control);
 }
 
-async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[], controls: string[] = []): Promise<string[]> {
+async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[], controls: string[] = []): Promise<{ notDone: string[]; failed: boolean }> {
   const notDone: string[] = [];
+  let failed = false;
   for (const step of first) {
     const part = refOf(step.control).part;
     const by = step.by ?? 0;
@@ -1382,6 +1387,7 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       }, { part, by, onControl });
       if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
       else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
+      if (went === null || went < 0.9 * Math.abs(by)) failed = true;
       // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
       // collision test ready for it, where a fixed 2 s stood.)
       await frames(v.page);
@@ -1396,52 +1402,25 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       return k.firstSteps.heldByPins(k, part);
     }, part);
     if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
-    // (src/first-steps.ts: shiftOrTurnFirst, the same for the Mechanisms card's Play.)
-    // A turned step (not a ring set by place or slid) is measured too, as the check notes it: how far
-    // its joint went, and the pair the collision stop met, if it went less than 0.9 of `by` (the
-    // 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam p604).
-    const { done, went, met } = await v.page.evaluate(({ part, by, target }) => {
+    // (src/first-steps.ts: workFirst, the same for the Mechanisms card's Play.)
+    // Measured as the check measures it: how far its joint went, the pair that stopped it if it went less than
+    // 0.9 of `by` (the 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam
+    // p604), and the ring its catch shifted, which makes a lever that stopped short right (see stoppedShort).
+    const { done, went, asked, short, met, shifted } = await v.page.evaluate(({ part, by, target }) => {
       const k = (window as any).kinebrick;
-      const slide = !!k.setup.slideOf?.(part);
-      // The joint the step works: its own, or a motor's output's (firstSteps.stepBody), as the card's.
-      const link = k.kin.parentLink(k.firstSteps.stepBody(k, part));
-      // The joint's turn; or, where a ring the step shifted worked the mechanism out afresh at the
-      // drag's end (the joint read after it is another joint, at 0), the part's own turn from its
-      // pose before and after (under half a turn, as a catch's lever goes).
-      // A part of the body the step works (a motor's output turns, not the motor), for that turn.
-      const turned = k.mech.bodyOf.indexOf(k.firstSteps.stepBody(k, part));
-      const m0 = k.matrices()[turned].clone();
-      const mech0 = k.mech;
-      const a0 = link ? k.kin.jointAngles[link.joint] : null;
-      const blockedBy = k.setup.blockedBy;
-      let met: number[] | null = null;
-      k.setup.blockedBy = () => {
-        const hit = blockedBy();
-        if (hit && !met) met = hit;
-        return hit;
-      };
-      let done: boolean;
-      try {
-        done = k.firstSteps.shiftOrTurnFirst(k, part, by, target);
-      } finally {
-        k.setup.blockedBy = blockedBy;
-      }
-      const turnOf = (a: any, b: any) => {
-        const e = a.clone().invert().multiply(b).elements;
-        return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
-      };
-      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[turned]);
+      const step = k.firstSteps.workFirst(k, part, by, target);
       const name = (p: number) => `p${p} ${k.parts[p].name}`;
-      return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
+      return { ...step, short: k.firstSteps.stoppedShort(step), met: step.met ? (step.met[0] === step.met[1] ? `${name(step.met[0])} against the ground` : `${name(step.met[0])} against ${name(step.met[1])}`) : null, shifted: step.shifted.map(name) };
     }, { part, by, target });
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
-    else if (went !== null && Math.abs(went) < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} turned ${Math.round(went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}`);
+    else if (went < 0.9 * asked) notDone.push(`first step short: ${step.control} turned ${Math.round(Math.sign(by) * went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}${shifted.length ? `; its catch shifted ${shifted.join(', ')}` : ''}`);
+    if (short) failed = true;
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)
     await frames(v.page);
     await collisionsReady(v);
   }
-  return notDone;
+  return { notDone, failed };
 }
 
 // A motor run by the viewer's own motor until its output has turned `asked` radians or a minute has
