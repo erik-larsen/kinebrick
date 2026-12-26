@@ -46,6 +46,8 @@ An Intel chip gives the same verdicts as an Apple chip, but not the same last di
 - **The same chip as the main machine:** its records go into `data/sets/`, as if they were made on the main machine.
 - **Another chip:** its results count for verdicts and tests only. Its records stay in the run's folder. They are never put into `data/sets/` and never compared digit for digit. Where a function's verdict is not the stored one, the main machine checks that set again, and the report shows all three: stored, there, and here. A test file that fails there is run again on the main machine too, and counts as a failure only if it fails there as well.
 
+Measured on 26 December 2026 on an Intel machine, against the stored records of the same commit: all 1,232 functions of the 186 sets have the same verdict, 931 stored values differ in their last digits (by less than 1e-6), and 39 differ plainly, in 18 sets. In a third of the tests, 920 of 921 pass there. The other one, on the 8826's handlebars, turns a model that rounding alone can move; it passes on an ARM machine.
+
 ## Set up a runner
 
 A runner needs git, Node of exactly the main machine's version (`node --version`), about 3 GB of disk, and an account of its own that can be reached over SSH. Allow about 1 GB of memory for each process of the function check, and more for the largest sets, which take up to 5 GB. The runner's script needs nothing that only a Mac has; [what Windows still lacks](#not-built-yet) is below.
