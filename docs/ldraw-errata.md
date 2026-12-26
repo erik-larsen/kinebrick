@@ -471,6 +471,8 @@ Eleven of the OMR's files draw pins with friction as the ones without, all or ne
 
 The same files draw blue axle pins with friction (`43093.dat`) as `3749.dat`, and so do the 42022, 42023, 42060, 8272 and 8273. Kinebrick reads both kinds as turning freely, so it changes nothing there. The black `3749.dat` of the 8464 are something else: the booklet draws them light grey, without friction ([page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27)).
 
+The 8464's file also places one black `3749.dat` twice, by two identical lines (433 and 444), where [page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27) has 2 in all. The spare one changes nothing in how the set is read, so Kinebrick leaves it.
+
 <!-- errata: from data/errata/*.json by npm run errata, not by hand -->
 
 ## Corrections Kinebrick applies to the OMR files
