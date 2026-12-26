@@ -1,25 +1,25 @@
 {
   "set": "8260-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T23:37:30.845Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T20:51:48.479Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/8260-1 Tractor.mpd",
       "verdict": "plays",
-      "freezeMs": 54,
-      "load": 2.1,
+      "freezeMs": 51,
+      "load": 2.4,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 15,
-        "steps": 481,
-        "frames": 318,
+        "pressMs": 16,
+        "steps": 472,
+        "frames": 317,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 2.2,
+        "calib": 0.98,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,27 +27,27 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 179.4,
+          "controlMoved": 179.6,
           "moves": [
             [
               19,
-              179.4
+              179.6
             ],
             [
               52,
-              81.5
+              79.3
             ],
             [
               86,
-              140.1
+              137
             ],
             [
               93,
-              140.1
+              137
             ],
             [
               92,
-              198.5
+              194.1
             ]
           ],
           "stays": [
@@ -64,18 +64,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 35,
-          "load": 2,
+          "eachFrame": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              98,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 37,
+          "load": 2.5,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 15,
-            "steps": 481,
-            "frames": 318,
+            "pressMs": 16,
+            "steps": 472,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.2,
+            "calib": 0.98,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -83,27 +95,27 @@
           "reason": null
         },
         {
-          "controlMoved": 170.8,
+          "controlMoved": 171.9,
           "moves": [
             [
               19,
-              170.8
+              171.9
             ],
             [
               52,
-              81.8
+              81.1
             ],
             [
               86,
-              140.6
+              139.6
             ],
             [
               93,
-              140.6
+              139.2
             ],
             [
               92,
-              199.1
+              197.2
             ]
           ],
           "stays": [
@@ -120,18 +132,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 54,
-          "load": 2.1,
+          "eachFrame": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              98,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 51,
+          "load": 2.4,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 10,
-            "steps": 489,
-            "frames": 316,
+            "pressMs": 12,
+            "steps": 476,
+            "frames": 318,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.1,
+            "calib": 0.98,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -144,18 +168,18 @@
       "function": 2,
       "model": "omr/8260-1 Tractor.mpd",
       "verdict": "plays",
-      "freezeMs": 63,
-      "load": 2.1,
+      "freezeMs": 50,
+      "load": 2.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 20,
-        "steps": 491,
+        "steps": 485,
         "frames": 317,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 2,
+        "calib": 0.98,
+        "load": 2.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -163,11 +187,11 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 74.6,
+          "controlMoved": 69.2,
           "moves": [
             [
               92,
-              74.6
+              69.2
             ]
           ],
           "stays": [
@@ -180,18 +204,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 58,
-          "load": 2.1,
+          "eachFrame": [
+            [
+              86,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 50,
+          "load": 2.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 20,
-            "steps": 491,
+            "steps": 485,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2,
+            "calib": 0.98,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -199,11 +230,11 @@
           "reason": null
         },
         {
-          "controlMoved": 63.1,
+          "controlMoved": 57.1,
           "moves": [
             [
               92,
-              63.1
+              57.1
             ]
           ],
           "stays": [
@@ -216,18 +247,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 63,
-          "load": 2.1,
+          "eachFrame": [
+            [
+              86,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 48,
+          "load": 2.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 23,
-            "steps": 493,
+            "pressMs": 21,
+            "steps": 478,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 2.1,
+            "calib": 0.98,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -240,18 +278,18 @@
       "function": 3,
       "model": "omr/8260-1 Tractor.mpd",
       "verdict": "plays",
-      "freezeMs": 52,
-      "load": 2,
+      "freezeMs": 56,
+      "load": 2.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
-        "steps": 323,
-        "frames": 323,
-        "seconds": 5.4,
-        "calib": 0.97,
-        "load": 2,
+        "pressMs": 12,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -259,7 +297,7 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 164.4,
+          "controlMoved": 163.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -270,29 +308,29 @@
             "played": [
               {
                 "part": 98,
-                "moved": 164.4,
+                "moved": 163.2,
                 "shows": [
                   [
                     98,
-                    164.4
+                    163.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 52,
-          "load": 2,
+          "freezeMs": 56,
+          "load": 2.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 323,
-            "frames": 323,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 2,
+            "pressMs": 12,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -300,7 +338,7 @@
           "reason": null
         },
         {
-          "controlMoved": 165,
+          "controlMoved": 164.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -311,29 +349,29 @@
             "played": [
               {
                 "part": 98,
-                "moved": 165,
+                "moved": 164.8,
                 "shows": [
                   [
                     98,
-                    165
+                    164.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 47,
-          "load": 1.9,
+          "freezeMs": 38,
+          "load": 2.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.9,
+            "pressMs": 5,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 2.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -346,18 +384,18 @@
       "function": 4,
       "model": "omr/8260-1 Tractor.mpd",
       "verdict": "plays",
-      "freezeMs": 48,
-      "load": 1.8,
+      "freezeMs": 55,
+      "load": 2.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 317,
-        "frames": 317,
+        "pressMs": 4,
+        "steps": 316,
+        "frames": 316,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.8,
+        "calib": 0.98,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -365,11 +403,11 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 155.1,
+          "controlMoved": 157.2,
           "moves": [
             [
               63,
-              155.1
+              157.2
             ]
           ],
           "stays": [
@@ -386,18 +424,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 48,
-          "load": 1.8,
+          "eachFrame": [
+            [
+              96,
+              0,
+              0
+            ],
+            [
+              97,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 55,
+          "load": 2.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
-            "steps": 317,
-            "frames": 317,
+            "pressMs": 4,
+            "steps": 316,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.8,
+            "calib": 0.98,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -405,11 +455,11 @@
           "reason": null
         },
         {
-          "controlMoved": 159.6,
+          "controlMoved": 156.1,
           "moves": [
             [
               63,
-              159.6
+              156.1
             ]
           ],
           "stays": [
@@ -426,18 +476,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 39,
-          "load": 1.7,
+          "eachFrame": [
+            [
+              96,
+              0,
+              0
+            ],
+            [
+              97,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 44,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
+            "pressMs": 11,
             "steps": 317,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.8,
+            "calib": 0.98,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

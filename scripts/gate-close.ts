@@ -6,9 +6,9 @@
 //   npx --no-install tsx scripts/gate-close.ts origin/preview --pairs <log> [--pairs-before <log>]
 //
 // The records: the function check's (data/sets), the sweep's (data/viewer), the Play test's
-// (data/panel), the menu test's (data/menu), the locomotion gate's (data/locomotion) and the holds
-// (data/holds.json). The test of the pairs of rows (scripts/drags/switch.ts) stores no record: its
-// printed log is read where --pairs names it.
+// (data/panel), the menu test's (data/menu), the locomotion gate's (data/locomotion), those of
+// the pairs of rows (data/pairs, scripts/drags/switch.ts --pairs) and the holds (data/holds.json). The
+// printed log of the pairs is read too, where --pairs names it.
 
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -26,9 +26,10 @@ export interface Records {
   panel: Map<string, any>;
   menu: Map<string, any>;
   locomotion: Map<string, any>;
+  pairs: Map<string, any>;
   holds: Hold[];
 }
-const KINDS = ['sets', 'viewer', 'panel', 'menu', 'locomotion'] as const;
+const KINDS = ['sets', 'viewer', 'panel', 'menu', 'locomotion', 'pairs'] as const;
 
 // The records in a folder that has data/ in it.
 export function readRecords(folder: string): Records {
@@ -40,7 +41,7 @@ export function readRecords(folder: string): Records {
     return new Map<string, any>(files.map((f) => [f.replace('.json', ''), read(join(dir, f))]));
   };
   const holds = join(folder, 'data', 'holds.json');
-  return { sets: of('sets'), viewer: of('viewer'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), holds: existsSync(holds) ? read(holds) : [] };
+  return { sets: of('sets'), viewer: of('viewer'), panel: of('panel'), menu: of('menu'), locomotion: of('locomotion'), pairs: of('pairs'), holds: existsSync(holds) ? read(holds) : [] };
 }
 
 // The records at a commit, by way of a folder that is gone again afterwards.
@@ -319,7 +320,7 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
     ...listed('Menu rows and models that fail now', lines(is, was, ' (not at the ref)')),
     ...listed('Menu rows and models that failed at the ref', lines(was, is, ' (no longer)')),
     ...listed('Sets tested at the ref that have no record now', untested),
-    ...(pairs === null ? ['Pairs of rows: scripts/drags/switch.ts stores no record; name its log with --pairs <log>.'] : [`Pairs of rows, by the log given: ${sum(pairs)}`, ...listed('Pairs that fail now', failed(pairs))]),
+    ...(pairs === null ? ['Pairs of rows: name the log of scripts/drags/switch.ts with --pairs <log> to have it here too.'] : [`Pairs of rows, by the log given: ${sum(pairs)}`, ...listed('Pairs that fail now', failed(pairs))]),
     ...(pairsBefore === null ? [] : [`Pairs of rows, by the earlier log: ${sum(pairsBefore)}`, ...listed('Pairs that failed then', failed(pairsBefore))]),
   ];
 }
@@ -343,7 +344,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
     else if (verdictOf(r, set, i + 1) !== 'shown') add(i + 1, `${verdictOf(r, set, i + 1)} by the sweep`);
   });
   if (!counted) return null;
-  const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null);
+  const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
   const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(Number(what.replace('fn ', '')), text));
   // A figure in words, with the load it was measured at.
   const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;
@@ -353,6 +354,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   if (!status.measured) whole.push('no frame figure');
   for (const why of status.menu ?? []) whole.push(short(`menu: ${why}`));
   for (const why of status.locomotion ?? []) whole.push(short(why));
+  for (const why of status.pairs ?? []) whole.push(short(`pairs: ${why}`));
   return { functions, set: whole, again };
 }
 
@@ -382,7 +384,7 @@ export function greenSection(now: Records, then: Records): string[] {
     } else if (l.functions.size === 0) held.push(`${set}: ${told(set)}`);
   }
   // The status page and the site's menu go by green.ts alone, which does not ask whether each function is shown.
-  const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, now.panel.get(set) ?? null, now.menu.get(set) ?? null, now.locomotion.get(set) ?? null).bucket === 4);
+  const page = [...now.sets.keys()].filter((set) => resultsOf(now, set).length && statusOf(now.sets.get(set), now.viewer.get(set) ?? null, now.panel.get(set) ?? null, now.menu.get(set) ?? null, now.locomotion.get(set) ?? null, now.pairs.get(set) ?? null).bucket === 4);
   const differ = [...page.filter((set) => !green.includes(set)).map((set) => `${set}: green on the status page, not here: ${told(set)}`), ...green.filter((set) => !page.includes(set)).map((set) => `${set}: green here, not on the status page`)];
   return [
     `Green by every rule: ${green.length} now, ${before.length} at the ref.`,

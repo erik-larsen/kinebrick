@@ -75,6 +75,7 @@
         "note": "only the left rear wheel drives it; the right rear wheel turns freely on its own half-axle"
       },
       {
+        "name": "Worm drive: rear hitch",
         "does": "The handwheel on the cab's right side raises and lowers the three-point hitch and the sprayer on it: bevel gears turn an upright shaft whose 8-tooth gear drives a crown gear on the worm's cross shaft; the worm turns a 24-tooth gear on the long shaft under the tractor, and bevel gears at its back end turn the rear cross axle, which swings the two lower hitch links up.",
         "mechanisms": [
           "worm-drive",
@@ -125,13 +126,12 @@
     ]
   },
   "generated": {
-    "commit": "2677c47d6",
+    "commit": "d3e3f463d",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 5,
+    "date": "2026-12-26",
+    "seconds": 4,
     "counts": {
-      "works": 5,
-      "partly": 1,
+      "works": 6,
       "not checked": 1
     },
     "loose": [],
@@ -162,27 +162,27 @@
           {
             "p118 3707": [
               1,
-              9.47e-15
+              5.68e-14
             ],
             "p114 3743": [
-              0.000899,
-              10.2
+              0.000999,
+              10.3
             ],
             "p100 4261": [
               0.256,
-              0.0684
+              0.0761
             ],
             "p101 4261": [
               0.256,
-              0.0684
+              0.0761
             ],
             "p259 3739": [
-              0,
-              0
+              2.81e-8,
+              3.93e-14
             ],
             "p261 3739": [
-              0,
-              0
+              2.81e-8,
+              4.06e-14
             ]
           }
         ],
@@ -194,28 +194,28 @@
         "back": [
           [
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ],
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ],
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -229,11 +229,11 @@
           {
             "p150 3708": [
               1,
-              4.53e-14
+              9.92e-14
             ],
             "p152 6143": [
               1,
-              4.53e-14
+              1.36e-13
             ]
           }
         ],
@@ -246,116 +246,109 @@
         "back": [
           [
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ],
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ],
             [
-              0.03,
-              0.04
+              0.04,
+              0.02
             ]
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the front axle rocks 63 degrees, but the axle p118, listed to stay, turns 9.85 degrees with it. The viewer's own turn does not take the control p97. Full viewer sweep at ac22e339, decision 363.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.56,
-              -0.56
+        "result": "works",
+        "turned": [
+          [
+            0.56,
+            -0.56
+          ]
+        ],
+        "rates": [
+          {
+            "p100 4261": [
+              1.03,
+              76.2
+            ],
+            "p101 4261": [
+              1.03,
+              76.2
+            ],
+            "p114 3743": [
+              1,
+              3.15
+            ],
+            "p118 3707": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {
-              "p100 4261": [
-                1.03,
-                76.2
-              ],
-              "p101 4261": [
-                1.03,
-                76.2
-              ],
-              "p114 3743": [
-                1,
-                3.15
-              ],
-              "p118 3707": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              116,
-              155,
-              0.56,
-              0.56
+              0
             ],
             [
               0,
-              -1,
-              117,
-              154,
-              0.56,
-              0.56
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            116,
+            155,
+            0.56,
+            0.56
           ],
-          "seconds": 0.2
-        }
+          [
+            0,
+            -1,
+            117,
+            154,
+            0.56,
+            0.56
+          ]
+        ],
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -369,11 +362,11 @@
           {
             "p52 3707": [
               3,
-              3.28e-13
+              2.6e-13
             ],
             "p44 3705": [
               3,
-              8.89e-14
+              5.8e-14
             ]
           }
         ],
@@ -407,7 +400,7 @@
             ]
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -421,15 +414,15 @@
           {
             "p55 4716": [
               0.333,
-              1.14e-13
+              4.49e-14
             ],
             "p77 3708": [
               0.0139,
-              9.53e-15
+              7.19e-15
             ],
             "p81 3737": [
               0.0139,
-              2.16e-13
+              2.72e-13
             ],
             "p90 3705": [
               0.0139,
@@ -449,7 +442,7 @@
             ],
             "p66 3736": [
               0,
-              1.39e-20
+              7.69e-21
             ]
           }
         ],
@@ -608,16 +601,16 @@
           [],
           []
         ],
-        "seconds": 1.6
+        "seconds": 1.3
       }
     ],
-    "peak": 293,
+    "peak": 431,
     "replay": {
-      "code": "7c2f15ed7ba6317d6ae7ec64df3f80d43efa5569da12b99106c778119bb8558b",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "1eb3574b067bd36584cabf65f74268e79998b0f3636fe3ab26ec631e84791d5d",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "299588ccd86831f57bff9894a538933e862e352c9299ef1e81347fc83d22f477"
+      "readings": "b514849b829212356aa7d1f27924e53f2be8fc3fcb6e4397a0d5945d61b05fcd"
     }
   }
 }

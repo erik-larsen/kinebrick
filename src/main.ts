@@ -34,6 +34,7 @@ import { AirPlay } from './airPlay.ts';
 import airPairingsJson from '../data/air-pairings.json' with { type: 'json' };
 import type { AirPairing } from './inference/air.ts';
 import { Appearance } from './appearance.ts';
+import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
 import { alongTheGround } from './along-the-ground.ts';
 import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom, underIt } from './collisions.ts';
@@ -54,6 +55,7 @@ import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
 import { ropesOf } from './inference/ropes.ts';
+import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { pinsForShift } from './pinSearch.ts';
@@ -64,8 +66,9 @@ import { Catch, catchShiftDue, catchShifts, findCatches, findSliders, findSticks
 import { keepFile, keptFile, LDRAW_LIBRARY, libraryReader } from './library.ts';
 import { applyErrata, type Errata, setOfFile } from './errata.ts';
 import * as firstSteps from './first-steps.ts';
+import { furthest, screwWay } from './glide.ts';
 import { driveOf, type StepDone, toPutBack } from './row-settings.ts';
-import { keepFrozen, type Stood, stoodOver } from './kept-over.ts';
+import { frozenParts, keepFrozen, type Stood, stoodOver } from './kept-over.ts';
 import { turnedBefore } from './turned-before.ts';
 import { RowsAt, rowParts, wentAlong } from './hint.ts';
 import { mechanismsPanel, playable } from './mechanisms-panel.ts';
@@ -76,6 +79,7 @@ import { loadSet, setOfModel } from 'virtual:panels';
 import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
+import { staysPut } from './stays-put.ts';
 import { thumbnail } from './thumbnail.ts';
 import { flipSwitch, showSwitch, switchForms, switchMarks, TRAIN, TRAIN_SETS, trainText } from './trains.ts';
 import connectionsUrl from '../data/connections.json?url';
@@ -228,6 +232,16 @@ const MAX_RPM = 300;
 // of 6.9 s, and the 42082's outriggers' one of 12.7 s.
 const FIRST_STEP_SLICE = 0.035;
 const FIRST_STEP_SLICE_MS = 50;
+// What such a step moves at once, and what a row puts back before it starts, is drawn on its way there,
+// where a part goes further than GLIDE_FROM LDU (see src/glide.ts): for GLIDE_MS a LDU, to so long (ms) at most.
+const STEP_GLIDE_MS = 250;
+const BACK_GLIDE_MS = 500;
+const GLIDE_MS = 10;
+const GLIDE_FROM = 8;
+// A motor's first frames each go no further than a frame of 60 a second does. What its start takes to
+// work out made the frame after it go 0.1 s on: the 42053's upper body turned 72 to 124 LDU in one frame
+// as its row began, against 20 a frame then.
+const SOFT_FRAMES = 3;
 // What the panel says between the model's first frame and the moment it can be played with (see
 // "Show first, play second" in start), and then for a moment.
 const PLAY_SOON = 'Working out how it moves… Look round it meanwhile: it can be played with once this goes';
@@ -255,8 +269,9 @@ const AIR_HELD = params.get('airheld') !== 'off';
 // the model's parts come, submodels flattened), counter-clockwise as seen from where the
 // camera starts, or with ",cw" clockwise: e.g. ?autospin=271 or ?autospin=271,cw. Ctrl-click
 // keeps it up to date, so the address shares the animation. With ",paused" last it is chosen
-// and outlined but waits, as after the pause button: ?autospin=271,paused.
-const AUTOSPIN = /^(\d+)(,cw)?(,paused)?$/.exec(params.get('autospin') ?? '');
+// and outlined but waits, as after the pause button: ?autospin=271,paused. One that a row of the
+// Mechanisms card plays has the row's speed: ?autospin=271,200rpm (see autospin.ts).
+const AUTOSPIN = readAutospin(params.get('autospin'));
 // The view the camera starts in, as the Views card names it, in lower case without spaces:
 // ?view=train, ?view=train2 or ?view=minifig3 (see views.ts). Choosing a view keeps it up to date.
 const VIEW = params.get('view') ?? '';
@@ -764,7 +779,9 @@ async function start() {
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
-  const strung = mech.strings.filter((s) => !s.pieces).map((s) => s.path.points[0].center.toArray().join());
+  // So is one whose holes are found with the shapes (the 8074's), which the loader may have been told of.
+  const startOf = (s: (typeof mech.strings)[number]) => s.path.points[0].center.toArray().join();
+  const strung = mech.strings.filter((s) => !s.pieces || stringPaths.includes(startOf(s))).map(startOf);
   if (strung.length !== stringPaths.length || strung.some((k) => !stringPaths.includes(k))) console.warn('The strings found before loading are not the mechanism\'s: a rope may be drawn wrong.');
   // The paths as the file drew them, for Reset: working the mechanism out afresh moves them with
   // the parts they run round (see movePaths).
@@ -775,9 +792,6 @@ async function start() {
   // mechanism's string goes) nor a band's (carried by its first wheel, below).
   const stringPathsNow = new Set(mech.strings.map((st) => st.path.points[0].center.toArray().join()));
   const cylinders = paths.some((path) => !path.looped) ? carrierCylinders(startParts, table) : [];
-  // The hoses drawn in pieces, which bend between the parts that hold their ends (see hoses.ts): with each
-  // part where it is drawn as loaded, which may differ from the file's place in the last digits.
-  const hoses = new Hoses(startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })), cylinders, new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])));
   shapeObjects.forEach((obj, i) => {
     const shape = drawnShapes[i];
     const band = mech.loops.find((loop) => !loop.links.length && loop.path === shape.path);
@@ -786,6 +800,16 @@ async function start() {
     const ends = shape.path && !shape.path.looped && !stringPathsNow.has(shape.path.points[0].center.toArray().join()) && !placesParts ? pathCarrier(shape.path, cylinders, (p) => startParts[p].within?.includes(shape.submodel) ?? false) : -1;
     obj.userData.nearPart = band ? mech.bodies[band.carriers[0]].parts[0] : ends >= 0 ? ends : shape.nearPart;
   });
+  // The hoses, which bend between the parts that hold their ends (see hoses.ts): with each part where it is
+  // drawn as loaded, which may differ from the file's place in the last digits.
+  const hoses = new Hoses(
+    startParts.map((p, i) => ({ ...p, matrix: loadedMatrices[i] })),
+    cylinders,
+    new Set(mech.strings.flatMap((s) => s.pieces ?? [s.path])),
+    drawnShapes.map((shape, i) => ({ ...shape, nearPart: shapeObjects[i].userData.nearPart })),
+  );
+  // The copies drawn of the shapes that have been bent (see bentShapes.ts), by the shape's number.
+  const bentShapes = new Map<number, BentShape>();
 
   // The friction pins freed so far, so that a part they held can move (see pinsToFree), until
   // Reset. The helper beside the page (pinWorker.ts) finds them, from the model built with every
@@ -803,6 +827,7 @@ async function start() {
   // freed for the 42032's fork, the pins of its bucket's lever held, and the bucket's row jammed.
   const turnsAsLoaded = mech.connections.filter((c) => c.freed && !freed.has(pinOf(c))).map(pinOf);
   const rowPins = new Map<number, number>();
+  let handRpm = () => {}; // the box's speed for a part set turning by hand (set below)
   let rowPlaying = () => -1; // the card's row whose motor runs or is being started, or -1 (set below)
   // The mechanisms read so far, by what each was read from (see readings.ts), so that a catch's
   // position or a first step's place visited before is not read again. Dropped when the friction
@@ -866,9 +891,10 @@ async function start() {
   // the helper's own answer, found by npm run pins, at once, and an empty one too: the helper asks
   // at a press's points beside the one given (see canMove), so its answer is a press's wherever
   // on the part it presses (decision 666; the guard of decision 663, which asked the helper again
-  // for an empty answer, is taken out).
+  // for an empty answer, is taken out). With parts frozen (a row's held ones, or by hand), the helper is
+  // asked, and told which: the kept answers were found with nothing held (see pinsForDrag).
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
-    const kept = search && !exact && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
+    const kept = search && !exact && !kin.frozenBodies().length && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
     return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
   const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
@@ -877,7 +903,7 @@ async function start() {
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
@@ -1139,26 +1165,9 @@ async function start() {
     };
     requestAnimationFrame(() => setTimeout(slice, 0));
   };
-  // Loose parts that stay where they stand, each with where that is (decision 156 of 2026-11-17).
-  // A detached assembly in a model's file is truly detached (Erik, 2026-12-12): a loose piece that
-  // meets the ground and is an assembly of its own stays where it was built, on the ground, as one
-  // piece, whatever the model does, also where the model stands on it or touches it. Nothing tests
-  // it against the model: the truck may pass through the ramp. The 42058 Stunt Bike's ramp, its
-  // rear wheel drawn above it, was given to the nearest connection point, a bush on that wheel's
-  // axle (see rideAlong), and went round with it under Play; the 42059 Stunt Truck's, to its frame,
-  // and went along as the truck rolled.
-  // A piece is a group of loose parts joined to each other, with every such group it touches as
-  // built: the ramp's own piece and its beams touch, joined by no connection. It is an assembly of
-  // its own where each of its parts is in a submodel none of whose parts is fixed to the model (the
-  // ramps, the 42082's outrigger pads, the 42129's flags). The 42052's crate, an assembly of its own
-  // standing on the ground, hangs on the winch's hook, a loose part of the winch's submodel: it
-  // rides on the hook, and the winch lifts it.
-  // As before, a group of loose parts that touches nothing as built and meets the ground lies beside
-  // the model (the 42083's start key, which rode on a rear wheel), whatever its submodel.
-  // A loose tyre (a piece whose box holds a wheel's middle, as the 42063's tyres read as loose: see
-  // Kinematics.settleFooting) is no piece apart: it turns with its wheel.
-  // Nor is a piece with a part whose carrier is known (see carriers.ts): it rides on its carrier.
-  // Found once the pairs that touch as built are all known (a kept file; see keptPairs.ts).
+  // Loose parts that stay where they stand on the ground, whatever the model does, each with where
+  // that is: which ones, see stays-put.ts. Found once the pairs that touch as built are all known
+  // (a kept file; see keptPairs.ts).
   const standing = new Map<number, Matrix4>();
 
   // The loose pieces that stand, as the model now stands: their parts, each where it was built.
@@ -1167,35 +1176,9 @@ async function start() {
   function findStanding(near: [number, number][]) {
     standing.clear();
     if (!collisions || kin.groundY === null || !mech.loose.length) return;
-    const loose = new Set(mech.loose);
-    const leader = new Map(mech.loose.map((i) => [i, i]));
-    const find = (i: number): number => {
-      while (leader.get(i) !== i) i = leader.get(i)!;
-      return i;
-    };
-    for (const c of mech.connections) if (loose.has(c.male) && loose.has(c.female)) leader.set(find(c.male), find(c.female));
-    const group = new Map(mech.loose.map((i) => [i, find(i)]));
-    const touchesModel = new Set<number>();
-    for (const [a, b] of near) {
-      if (loose.has(a) && loose.has(b)) leader.set(find(a), find(b));
-      else if (loose.has(a) || loose.has(b)) touchesModel.add(loose.has(a) ? a : b);
-    }
-    const pieces = new Map<number, number[]>();
-    for (const i of mech.loose) pieces.set(find(i), [...(pieces.get(find(i)) ?? []), i]);
-    // The submodels with a part that isn't loose.
-    const fixedIn = new Set(startParts.flatMap((p, i) => (!loose.has(i) && p.submodel ? [p.submodel] : [])));
-    const ownAssembly = (members: number[]) => members.every((i) => !!startParts[i].submodel && !fixedIn.has(startParts[i].submodel!));
-    const touchesNothing = (members: number[]) => new Set(members.map((i) => group.get(i))).size === 1 && !members.some((i) => touchesModel.has(i));
-    const boxes = new Map((mech.looseBoxes ?? []).map((b) => [b.part, b]));
-    const holdsWheel = (i: number) => {
-      const b = boxes.get(i);
-      return !!b && mech.treads.some(({ center: c }) => c.x >= b.min.x && c.x <= b.max.x && c.y >= b.min.y && c.y <= b.max.y && c.z >= b.min.z && c.z <= b.max.z);
-    };
     const now = partMatrices();
-    for (const members of pieces.values()) {
-      if (!(ownAssembly(members) || touchesNothing(members)) || members.some(holdsWheel) || members.some((i) => startParts[i].carrier !== undefined) || !members.some((i) => collisions!.meetsGround(i, now[i], kin.groundY!))) continue;
-      for (const i of members) standing.set(i, startParts[i].matrix.clone());
-    }
+    const onGround = (i: number) => collisions!.meetsGround(i, now[i], kin.groundY!);
+    for (const i of staysPut(mech, startParts, near, onGround).flat()) standing.set(i, startParts[i].matrix.clone());
   }
 
   // Works out the mechanism from parts placed as given (unless it's known already), with
@@ -1464,10 +1447,27 @@ async function start() {
   // Moves every part and joint axis to where the kinematics says its body is.
   function showPoses() {
     // A hose whose ends have moved against each other, bent between them; its pieces are left out below.
-    hoses.show(placeByBody, (piece, place) => {
-      const obj = partObjects[piece];
-      obj.matrix.copy(place);
-      obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+    hoses.show(
+      placeByBody,
+      (piece, place) => {
+        const obj = partObjects[piece];
+        obj.matrix.copy(place);
+        obj.matrix.decompose(obj.position, obj.quaternion, obj.scale);
+      },
+      (shape, place, frames, hose) => {
+        let bent = bentShapes.get(shape);
+        if (!bent) {
+          bentShapes.set(shape, (bent = new BentShape(shapeObjects[shape], loadedShapeMatrices[shape], hose.line)));
+          ldrawSpace.add(bent.object);
+        }
+        if (frames) bent.bend(frames);
+        bent.place(place);
+      },
+    );
+    // A bent shape's copy is drawn, and the shape itself, which follows its body, is not.
+    bentShapes.forEach((bent, shape) => {
+      bent.object.visible = hoses.bentShapes.has(shape);
+      shapeObjects[shape].visible = !bent.object.visible;
     });
     for (const obj of [...partObjects, ...shapeObjects, ...axes.children, ...contacts.children]) {
       if (hoses.bent.has(obj.userData.partIndex)) continue;
@@ -1546,6 +1546,9 @@ async function start() {
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
   function readWhereItIs(now: PlacedPart[]) {
+    // Drawn where everything now is, which is what the parts' places are taken from below: a first step that
+    // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
+    showPoses();
     const [was, turns, places] = [mech, kin.jointAngles.map((a, j) => a + (before[j] ?? 0)), kin.poses.map((pose) => kin.poses[0].clone().invert().multiply(pose))];
     // The point the camera follows (see followedNow), where it is before the reading: a body the
     // model stands on that isn't the frame is read afresh where it now is, as every body is, so the
@@ -1610,6 +1613,10 @@ async function start() {
   // `posedAs`: see readAsBuilt.
   function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
     kin.poseAsRead(was, poses, jointAngles, posedAs);
+    // The air holds each cylinder where it now stands. read() set the air with the parts as built, so with the
+    // 8464's boom raised it held the boom's cylinders at their length as built, and no turn went anywhere.
+    airPlay?.again();
+    airPlay?.set(kin);
   }
 
   // Works the mechanism out afresh from the parts as they were built (as it was last worked
@@ -1880,6 +1887,7 @@ async function start() {
     ldrawSpace,
     model,
     partNames: startParts.map((p) => p.name),
+    places: partMatrices,
     mech,
     kin,
     appearance,
@@ -1892,6 +1900,7 @@ async function start() {
     onFreezeChanged: showFrozen,
     onMotorChanged: () => showMotor(),
     inView: () => views.inView(),
+    onHandMotor: () => handRpm(),
     onTurned: (part, angle) => {
       const sense = interaction.turnSense(part, startCamera.position);
       if (sense !== null) keepTurn(part, angle * sense);
@@ -1910,7 +1919,10 @@ async function start() {
       const back = kin.poses[0].clone().invert();
       return catchShiftDue(parts, (i) => back.clone().multiply(kin.poses[mech.bodyOf[i]]).multiply(parts[i].matrix), table, catches);
     },
-    onMotionStarted: () => startFocus(),
+    onMotionStarted: () => {
+      startFocus();
+      softStart = SOFT_FRAMES;
+    },
     // A motion the tyres' scrub rules out (a car that can't roll with its steering turned so
     // far) has the Tyre scrub option raised to what it needs and SCRUB_MARGIN over, whole
     // percent, as long as that's within MAX_SCRUB.
@@ -2100,18 +2112,34 @@ async function start() {
   // The speed of a part kept moving (Ctrl-click), in whole rpm, kept in the address too. It is
   // on the title card: a box to type it in, and a button either side that changes it by 10,
   // never below 1 or above MAX_RPM.
+  // A row of the Mechanisms card has a speed of its own (see PanelRow.rpm), which the box shows from its
+  // Play on (`rowRpm`), until the person sets one: that one is theirs, and every row's and part's from
+  // then on (`rpmChosen`; an address's rpm is one, but for the one a set's own opening has).
   const rpmBox = document.getElementById('rpm') as HTMLInputElement;
   const defaultRpm = trainOnTrack(mech) ? TRAIN_RPM : DEFAULT_RPM;
-  let rpm = RPM ?? defaultRpm;
-  interaction.setMotorRpm(rpm);
-  rpmBox.value = String(rpm);
-  const setRpm = (value: number) => {
-    rpm = Math.min(MAX_RPM, Math.max(1, Math.round(value)));
+  const openingRpm = RPM ?? defaultRpm;
+  let rpm = openingRpm;
+  let rpmChosen = params.has('rpm') && new URLSearchParams(OPENINGS[MODEL]).get('rpm') !== params.get('rpm');
+  const showRpm = (value: number) => {
+    rpm = value;
     rpmBox.value = String(rpm);
     interaction.setMotorRpm(rpm);
+  };
+  showRpm(rpm);
+  const rowRpm = (part: number, way: number | undefined, value: number | undefined) => {
+    if (rpmChosen) return;
+    // A part that is pushed along (see startPush in interaction.ts) goes at a speed of its own.
+    const turned = way !== undefined || kin.turnsLikeAKnob(bodyAt(motorRunPart(mech, part)));
+    showRpm((turned ? value : undefined) ?? defaultRpm);
+  };
+  // A part set turning by hand after a row has the usual speed again.
+  handRpm = () => !rpmChosen && showRpm(openingRpm);
+  const setRpm = (value: number) => {
+    rpmChosen = true;
+    showRpm(Math.min(MAX_RPM, Math.max(1, Math.round(value))));
     if (rpm === defaultRpm) params.delete('rpm');
     else params.set('rpm', String(rpm));
-    history.replaceState(null, '', address());
+    showMotor(); // and the address
   };
   // A box left empty, or with something that is no number, goes back to the speed it had.
   rpmBox.onchange = () => setRpm(Number(rpmBox.value) || rpm);
@@ -2218,6 +2246,7 @@ async function start() {
     for (const body of moved) for (const part of mech.bodies[body].parts) parts.add(part);
     rowMoved.set(playingRow.n, parts);
   };
+  let softStart = 0;
   onFrame = (seconds) => {
     if (airPlay && !interaction.dragBusy()) freeDrivePins();
     // The air's drive: a cylinder a lever's place feeds runs on, a step each frame, until it stops.
@@ -2230,7 +2259,8 @@ async function start() {
     // The camera to the chosen view (see the Views card), after the parts have moved.
     if (interaction.motorRunning()) {
       const before = frameMiddleNow();
-      interaction.runMotor(seconds);
+      interaction.runMotor(softStart > 0 ? Math.min(seconds, 1 / 60) : seconds);
+      softStart--;
       watchRow();
       // A monorail's motor come to a stop/go piece set to stop is switched off there (its lever
       // under the motor, where the motor is now): paused, still the part chosen, so that Play
@@ -2350,7 +2380,7 @@ async function start() {
     // Kept in the address, so it can be shared (see AUTOSPIN).
     if (interaction.motorRunning()) {
       const clockwise = interaction.motorClockwiseFrom(startCamera.position);
-      params.set('autospin', `${interaction.motorPart()}${clockwise ? ',cw' : ''}${paused ? ',paused' : ''}`);
+      params.set('autospin', writeAutospin({ part: interaction.motorPart()!, clockwise, rpm: !rpmChosen && rpm !== RPM ? rpm : undefined, paused }));
     } else {
       params.delete('autospin');
     }
@@ -2393,7 +2423,9 @@ async function start() {
   // Where a step the earlier row set cannot be put back (it meets something, a ring will not shift
   // from where the mechanism stands), the promise gives the row's note instead, and the row does not
   // start: the card does not fall back on a reset without saying so.
+  const placedNow = () => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
   const prepareRow = (row: PanelRow): Promise<boolean | string> | null => {
+    let fellBack: Matrix4[] | null = null; // where the parts stood before the model was set down as it was lifted
     const back = toPutBack({ ...cardSet, pins: rowPins }, row);
     if (cardSet.row !== row.n) {
       // The earlier row's first steps, if they still run, stop here.
@@ -2417,6 +2449,7 @@ async function start() {
           const stands = () => setup.blockedBy() === null && kin.standsOnItsTyres(TYRES_AT_GROUND);
           if (!stands()) {
             if (stoodAt) {
+              fellBack = placedNow();
               poseAsBefore(stoodAt.mech, stoodAt.poses, stoodAt.angles);
               stoodAt = null;
               showPoses();
@@ -2470,21 +2503,44 @@ async function start() {
       for (const pin of row.shift ?? []) if (rowPins.has(pin)) rowPins.set(pin, row.n);
     };
     if (!back.undo.length) holdBack();
-    if (!back.undo.length && !first.length) return null;
+    if (!fellBack && !back.undo.length && !first.length) return null;
     if (first.length) cardSet.prepared.add(row.n);
     const controls = [row.control, ...(row.together ?? [])];
     // A frame drawn, and the page free to answer, before each step and before the Play: a step
     // can take seconds on a large model, and the note ("Doing its first steps…") shows meanwhile.
     const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
     const undone = cardSet.undone;
+    // The parts drawn on their way from where they stood to where they stand now, for `most` ms at most.
+    const glide = async (from: Matrix4[], most: number) => {
+      const far = furthest(from, placedNow());
+      if (far < GLIDE_FROM) return;
+      const ms = Math.min(most, far * GLIDE_MS);
+      const stand = kin.poses;
+      const ways = mech.bodies.map((body, b) => (body.parts.length ? screwWay(from[body.parts[0]].clone().multiply(partObjects[body.parts[0]].userData.startMatrix.clone().invert()), stand[b]) : () => stand[b]));
+      const begun = performance.now();
+      for (let t = 0; t < 1; t = (performance.now() - begun) / ms) {
+        kin.poses = ways.map((way) => way(t * t * (3 - 2 * t)));
+        showPoses();
+        kin.poses = stand;
+        await nextFrame();
+        if (cardSet.undone !== undone) return; // Reset or another row has posed the model since
+      }
+      showPoses();
+    };
     // A step's pieces (see src/pieces.ts), a frame apart once FIRST_STEP_SLICE_MS of work has gone
     // by since the last frame; stopped, its holds let go, where Reset or Play on another row has
     // put the model back since the steps began (decision 716). Whether it ran to its end.
     const runInFrames = async (steps: Generator<void, unknown>): Promise<boolean> => {
       let since = performance.now();
+      let seen = placedNow();
       for (;;) {
-        if (steps.next().done) return true;
+        if (steps.next().done) {
+          await glide(seen, STEP_GLIDE_MS);
+          return cardSet.undone === undone;
+        }
         if (performance.now() - since < FIRST_STEP_SLICE_MS) continue;
+        await glide(seen, STEP_GLIDE_MS);
+        if (cardSet.undone === undone) seen = placedNow();
         await nextFrame();
         if (cardSet.undone !== undone) {
           steps.return(undefined);
@@ -2577,7 +2633,7 @@ async function start() {
       nextSlide.wants(-1);
       return step(i + 1);
     };
-    return putBack(0).then(async (went): Promise<boolean | string> => {
+    return (fellBack ? glide(fellBack, BACK_GLIDE_MS) : Promise.resolve()).then(() => putBack(0)).then(async (went): Promise<boolean | string> => {
       if (went !== true) return went;
       if (back.undo.length) holdBack();
       const done = await step(0);
@@ -2653,8 +2709,10 @@ async function start() {
     const inTurn = (playing = controlsInTurn(controls, placeSeen, apart));
     const note = () => `${wheelRows.has(row.n) ? 'Wheel ' : ''}${inTurn.place()} of ${controls.length}`;
     const tip = () => controls[inTurn.place() - 1].ref;
-    const work = (c: RowControl): string | null =>
-      interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
+    const work = (c: RowControl): string | null => {
+      rowRpm(c.part, c.way, c.rpm);
+      return interaction.startMotor(c.part, startCamera.position, false, tell, false, c.way, c.part === row.control ? together : [], c.pushed === true, c.endless === true, { reach: c.reach, done });
+    };
     const done = () => {
       if (playing !== inTurn) return;
       const c = inTurn.next();
@@ -2713,6 +2771,7 @@ async function start() {
           return why;
         };
         const begin = () => {
+          rowRpm(row.control, row.way, row.rpm);
           // A free-wheels row's other wheels turn with the first where the model's own motion rolls none
           // of them: lifted (see PanelRow.wheels). On the ground the first wheel alone is turned, as before,
           // and the rolling turns the wheels in contact: turning with it the wheels that do not touch
@@ -2802,9 +2861,11 @@ async function start() {
     if (Math.abs(turned) > 1e-9) keepTurn(part, turned);
     meshAfresh();
   }
-  if (AUTOSPIN && Number(AUTOSPIN[1]) < startParts.length) {
-    interaction.startMotor(Number(AUTOSPIN[1]), startCamera.position, AUTOSPIN[2] === ',cw');
-    if (AUTOSPIN[3] && interaction.motorRunning()) interaction.pauseMotor(true);
+  if (AUTOSPIN && AUTOSPIN.part < startParts.length) {
+    // At its row's speed, as the one who shared the address saw it.
+    if (AUTOSPIN.rpm && !rpmChosen) showRpm(Math.min(MAX_RPM, Math.max(1, AUTOSPIN.rpm)));
+    interaction.startMotor(AUTOSPIN.part, startCamera.position, AUTOSPIN.clockwise);
+    if (AUTOSPIN.paused && interaction.motorRunning()) interaction.pauseMotor(true);
   }
   unfreezeButton = gui.add({ unfreezeAll }, 'unfreezeAll').name('Unfreeze all');
   showFrozen();

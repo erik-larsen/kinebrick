@@ -1,11 +1,11 @@
 {
   "set": "8110-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:11:54.632Z",
-  "load": 14.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:32:15.033Z",
+  "load": 7.3,
   "model": "8110-1 Mercedes-Benz Unimog U 400",
   "opened": "file",
-  "loadSeconds": 3.8,
+  "loadSeconds": 3.9,
   "ground": {
     "wheels": [
       1441,
@@ -16,12 +16,20 @@
     "radius": 118.2,
     "least": 742.4,
     "standingPart": 1651,
-    "notMeasured": 5
+    "notMeasured": 4
   },
   "push": {
     "part": 1688,
     "way": 1,
     "strokeLdu": 1484.9,
+    "straight": {
+      "asked": 2116.3,
+      "went": 2092.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 2092.8,
     "least": 742.4,
@@ -34,6 +42,14 @@
       "part": 1688,
       "way": -1,
       "strokeLdu": 1484.9,
+      "straight": {
+        "asked": 1121.8,
+        "went": 1109.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1109.1,
       "least": 742.4,
@@ -59,13 +75,13 @@
   "motor": {
     "part": 1441,
     "started": true,
-    "seconds": 11.8,
+    "seconds": 10.7,
     "verdict": "passes",
     "tread": 1443,
-    "rolled": 807.4,
+    "rolled": 796.2,
     "turn": 742.4,
-    "travel": 807.4,
-    "least": 605.6,
+    "travel": 796.2,
+    "least": 597.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,48 +93,39 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Differential: front",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Electric motor: PF",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: winch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: crane slew",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
-      "name": "Pneumatic pump: compressor",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Pneumatic pump: air for the crane at the rear",
+      "drives": false
     },
     {
-      "name": "Electric motor",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Pneumatic pump: air for the crane at the front",
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: main boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: outer arm",
@@ -126,21 +133,18 @@
     },
     {
       "name": "Pneumatic cylinder: grab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Hinge: stabiliser legs",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Differential: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     }
   ],
-  "seconds": 529.7,
+  "seconds": 633.9,
   "passes": true,
   "fails": []
 }

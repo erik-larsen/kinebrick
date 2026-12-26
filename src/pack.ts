@@ -7,7 +7,7 @@
 // own computer the same way, fetching the files from an LDraw library online (src/library.ts).
 
 import { Matrix4 } from 'three';
-import { normalizePartName } from './connections.ts';
+import { currentName, normalizePartName } from './connections.ts';
 import { embeddedParts, modelFiles, parseModel, partLine, PIECES_AFTER, PIECES_LAST, PlacedPart, PlacedPath, PlacedShape, REMOVED } from './ldr.ts';
 
 export interface Packed {
@@ -47,7 +47,7 @@ export function references(text: string): string[] {
 
 // The name three.js's LDraw loader looks a file up by: it files subparts ("s/...") under
 // "parts/s/..." and high-resolution primitives ("48/...") under "p/48/...".
-function packedName(name: string): string {
+export function packedName(name: string): string {
   if (name.startsWith('s/')) return 'parts/' + name;
   if (name.startsWith('48/')) return 'p/' + name;
   return name;
@@ -183,10 +183,10 @@ const SAME_AT = 0.5;
 const SAME_TURN = 0.035;
 const SHORTCUT = /^\s*0\s+!LDRAW_ORG\s+(?:Unofficial_)?Shortcut\b/m;
 export interface FlatPiece {
-  name: string; // the part file, without a model's "8851 - " prefix
+  name: string; // the part file, without a model's "8851 - " prefix, by the library's name (see currentName)
   matrix: Matrix4;
 }
-const plainName = (name: string) => normalizePartName(name).replace(/^.* - /, '');
+const plainName = (name: string) => currentName(normalizePartName(name).replace(/^.* - /, ''));
 // The parts a file's lines come to, flattened through every shortcut among them: `read` gives a
 // file's text by the name a line places it by (the model file's own copy first, then the library's).
 export function flatPieces(text: string, read: (name: string) => string | null, at = new Matrix4(), depth = 0): FlatPiece[] {
@@ -217,11 +217,12 @@ export function samePieces(a: FlatPiece[], b: FlatPiece[]): boolean {
 
 // The library names an embedded copy may be a copy of: its name without the model's prefix, the
 // OMR's ("8851 - 4694c01-f1.dat") or the one models/ files use ("8851-4694c01-f1.dat"; a library
-// name may itself start with digits and a dash, as 74981-f1.dat does, so both are tried).
+// name may itself start with digits and a dash, as 74981-f1.dat does, so both are tried); an older
+// name as the library's (see currentName).
 export function libraryCandidates(file: string): string[] {
   const sub = file.startsWith('s/') ? 's/' : '';
   const name = file.slice(sub.length);
-  return [...new Set([name.replace(/^.* - /, ''), name.replace(/^\d+-/, '')].filter((n) => n !== name).map((n) => sub + n))];
+  return [...new Set([name.replace(/^.* - /, ''), name.replace(/^\d+-/, '')].filter((n) => n !== name).map((n) => sub + currentName(n)))];
 }
 
 // The library's name for an embedded copy that is read as the library's pieces (decision 562): a

@@ -1,25 +1,25 @@
 {
   "set": "42061-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T20:32:16.238Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T17:56:43.686Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42061-1 Telehandler.mpd",
       "verdict": "plays",
-      "freezeMs": 82,
-      "load": 4.2,
+      "freezeMs": 90,
+      "load": 5,
       "fps": {
-        "median": 57,
-        "worst": 56,
+        "median": 58,
+        "worst": 57,
         "longestMs": 33,
-        "pressMs": 8,
-        "steps": 504,
-        "frames": 306,
+        "pressMs": 13,
+        "steps": 508,
+        "frames": 308,
         "seconds": 5.3,
-        "calib": 0.99,
-        "load": 4.2,
+        "calib": 1,
+        "load": 5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,23 +27,23 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 35.1,
+          "controlMoved": 35,
           "moves": [
             [
               28,
-              18
+              19.4
             ],
             [
               31,
-              18
+              19.4
             ],
             [
               40,
-              26
+              30.1
             ],
             [
               43,
-              26
+              30.1
             ]
           ],
           "stays": [
@@ -56,18 +56,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 82,
-          "load": 4.2,
+          "eachFrame": [
+            [
+              85,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 90,
+          "load": 5,
           "fps": {
-            "median": 57,
-            "worst": 56,
+            "median": 56,
+            "worst": 55,
             "longestMs": 33,
-            "pressMs": 8,
-            "steps": 504,
-            "frames": 306,
+            "pressMs": 9,
+            "steps": 493,
+            "frames": 300,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 4.2,
+            "calib": 1,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -75,23 +82,23 @@
           "reason": null
         },
         {
-          "controlMoved": 35.1,
+          "controlMoved": 35,
           "moves": [
             [
               28,
-              18.8
+              19.5
             ],
             [
               31,
-              18.8
+              19.5
             ],
             [
               40,
-              28.4
+              30.2
             ],
             [
               43,
-              28.4
+              30.2
             ]
           ],
           "stays": [
@@ -104,18 +111,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 45,
-          "load": 4.1,
+          "eachFrame": [
+            [
+              85,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 50,
+          "load": 4.9,
           "fps": {
             "median": 58,
-            "worst": 56,
+            "worst": 57,
             "longestMs": 33,
             "pressMs": 13,
-            "steps": 495,
-            "frames": 306,
+            "steps": 508,
+            "frames": 308,
             "seconds": 5.3,
-            "calib": 0.99,
-            "load": 4.1,
+            "calib": 1,
+            "load": 5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -129,17 +143,17 @@
       "model": "omr/42061-1 Telehandler.mpd",
       "verdict": "plays",
       "freezeMs": 38,
-      "load": 4.2,
+      "load": 4.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
+        "pressMs": 15,
         "steps": 312,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 4.4,
+        "calib": 1,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -147,55 +161,11 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 166,
+          "controlMoved": 167.7,
           "moves": [
             [
               85,
-              51.8
-            ],
-            [
-              90,
-              86.5
-            ],
-            [
-              178,
-              175.4
-            ]
-          ],
-          "stays": [
-            [
-              252,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 38,
-          "load": 4.2,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 13,
-            "steps": 312,
-            "frames": 312,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 166.9,
-          "moves": [
-            [
-              85,
-              51.8
+              51.7
             ],
             [
               90,
@@ -216,8 +186,15 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 37,
-          "load": 4.2,
+          "eachFrame": [
+            [
+              252,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 38,
+          "load": 4.8,
           "fps": {
             "median": 60,
             "worst": 60,
@@ -226,8 +203,59 @@
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.2,
+            "calib": 1,
+            "load": 4.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 167.9,
+          "moves": [
+            [
+              85,
+              51.9
+            ],
+            [
+              90,
+              86.7
+            ],
+            [
+              178,
+              175.9
+            ]
+          ],
+          "stays": [
+            [
+              252,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              252,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 30,
+          "load": 4.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 17,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -240,18 +268,18 @@
       "function": 3,
       "model": "omr/42061-1 Telehandler.mpd",
       "verdict": "plays",
-      "freezeMs": 43,
-      "load": 4,
+      "freezeMs": 42,
+      "load": 4.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 16,
+        "pressMs": 17,
         "steps": 312,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 4.2,
+        "calib": 1,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -259,15 +287,15 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 166.9,
+          "controlMoved": 170.3,
           "moves": [
             [
               170,
-              38.4
+              97.7
             ],
             [
               178,
-              38.4
+              97.7
             ]
           ],
           "stays": [
@@ -280,18 +308,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 36,
-          "load": 4.1,
+          "eachFrame": [
+            [
+              90,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 42,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
+            "pressMs": 17,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.2,
+            "calib": 1,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -299,15 +334,15 @@
           "reason": null
         },
         {
-          "controlMoved": 167.1,
+          "controlMoved": 170.2,
           "moves": [
             [
               170,
-              38.6
+              97.7
             ],
             [
               178,
-              38.6
+              97.7
             ]
           ],
           "stays": [
@@ -320,18 +355,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 43,
-          "load": 4,
+          "eachFrame": [
+            [
+              90,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 39,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 313,
-            "frames": 313,
+            "pressMs": 17,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4,
+            "calib": 1,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -344,18 +386,18 @@
       "function": 4,
       "model": "omr/42061-1 Telehandler.mpd",
       "verdict": "plays",
-      "freezeMs": 44,
-      "load": 4,
+      "freezeMs": 42,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 459,
+        "pressMs": 3,
+        "steps": 548,
         "frames": 313,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 3.9,
+        "calib": 1,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -363,15 +405,15 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 153.8,
+          "controlMoved": 170.8,
           "moves": [
             [
               184,
-              44.4
+              41.9
             ],
             [
               178,
-              46.7
+              44.3
             ]
           ],
           "stays": [
@@ -384,18 +426,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 44,
-          "load": 4,
+          "eachFrame": [
+            [
+              170,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 37,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
-            "steps": 459,
+            "pressMs": 3,
+            "steps": 548,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 3.9,
+            "calib": 1,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -403,15 +452,15 @@
           "reason": null
         },
         {
-          "controlMoved": 169.9,
+          "controlMoved": 164.3,
           "moves": [
             [
               184,
-              45.2
+              43.7
             ],
             [
               178,
-              47.5
+              46.1
             ]
           ],
           "stays": [
@@ -424,18 +473,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 35,
-          "load": 3.9,
+          "eachFrame": [
+            [
+              170,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 42,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 457,
+            "pressMs": 16,
+            "steps": 548,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 3.9,
+            "calib": 1,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -448,17 +504,17 @@
       "function": 5,
       "model": "omr/42061-1 Telehandler.mpd",
       "verdict": "plays",
-      "freezeMs": 37,
-      "load": 4.2,
+      "freezeMs": 36,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 17,
-        "pressMs": 16,
+        "longestMs": 19,
+        "pressMs": 12,
         "steps": 314,
         "frames": 314,
         "seconds": 5.2,
-        "calib": 0.99,
+        "calib": 1,
         "load": 4.2,
         "cores": 12,
         "pages": 1,
@@ -466,6 +522,47 @@
       },
       "seconds": 14,
       "runs": [
+        {
+          "controlMoved": 166.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 253,
+                "moved": 166.5,
+                "shows": [
+                  [
+                    253,
+                    166.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 36,
+          "load": 4.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 19,
+            "pressMs": 12,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 166.8,
           "moves": [],
@@ -489,59 +586,18 @@
             ],
             "all": true
           },
-          "freezeMs": 37,
-          "load": 4.2,
+          "freezeMs": 29,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
+            "pressMs": 15,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 253,
-                "moved": 164.9,
-                "shows": [
-                  [
-                    253,
-                    164.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 31,
-          "load": 4.1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 2,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.1,
+            "calib": 1,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -554,18 +610,18 @@
       "function": 6,
       "model": "omr/42061-1 Telehandler.mpd",
       "verdict": "plays",
-      "freezeMs": 41,
-      "load": 4.4,
+      "freezeMs": 49,
+      "load": 3.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 1,
+        "pressMs": 2,
         "steps": 311,
         "frames": 311,
         "seconds": 5.2,
-        "calib": 0.99,
-        "load": 4.4,
+        "calib": 1,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -573,25 +629,25 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 172.4,
+          "controlMoved": 173.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 41,
-          "load": 4.4,
+          "freezeMs": 38,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 1,
+            "pressMs": 2,
             "steps": 311,
             "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.4,
+            "calib": 1,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -599,25 +655,25 @@
           "reason": null
         },
         {
-          "controlMoved": 178.1,
+          "controlMoved": 173.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 35,
-          "load": 4,
+          "freezeMs": 49,
+          "load": 3.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 310,
-            "frames": 310,
+            "pressMs": 15,
+            "steps": 311,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.1,
+            "calib": 1,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
             "loaded": false

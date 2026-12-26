@@ -128,6 +128,13 @@ describe("the gate's report", () => {
     expect(menuSection(now, then, 'the run broke off', null).join()).toContain('the run did not end');
   });
 
+  it('says of a set which row fails after which, by the records of the pairs', () => {
+    const pair = { from: 2, to: 1, why: 'the crank did not move', load: 7 };
+    const r = { ...now, pairs: new Map([['1-1', { models: [{ model: '1-1', rows: [1, 2], pairs: 1, fails: [pair] }] }]]) };
+    expect(lacksOf(r, '1-1')!.set).toEqual(['pairs: function 1 after function 2: the crank did not move']);
+    expect(greenSection(r, then)[0]).toBe('Green by every rule: 0 now, 2 at the ref.');
+  });
+
   it('leaves a spring function out of green, and says what each other set lacks', () => {
     expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
     const lines = greenSection(now, then);

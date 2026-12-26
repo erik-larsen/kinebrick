@@ -1,11 +1,11 @@
 {
   "set": "42123-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:53:19.524Z",
-  "load": 13.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:11:04.433Z",
+  "load": 5.2,
   "model": "42123-1 McLaren Senna GTR",
   "opened": "model",
-  "loadSeconds": 1.1,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       1072,
@@ -22,6 +22,14 @@
     "part": 722,
     "way": 1,
     "strokeLdu": 684.9,
+    "straight": {
+      "asked": 1038.2,
+      "went": 1028.7,
+      "sideways": 0,
+      "turned": 0.1,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1028.8,
     "least": 342.5,
@@ -34,6 +42,14 @@
       "part": 722,
       "way": -1,
       "strokeLdu": 684.9,
+      "straight": {
+        "asked": 502.7,
+        "went": 498.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 498.7,
       "least": 342.5,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 1072,
-    "wheelTurned": 18.2,
+    "wheelTurned": 18,
     "caughtUp": true,
-    "travel": 983.4,
+    "travel": 971.9,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 1071,
-    "rolled": 369.9,
+    "rolled": 358.5,
     "turn": 342.5,
-    "travel": 369.9,
-    "least": 277.4,
+    "travel": 358.5,
+    "least": 268.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 0.5,
       "verdict": "passes",
       "tread": 1071,
-      "rolled": 183.8,
+      "rolled": 228.6,
       "halfTurn": 171.2,
-      "travel": 183.8,
-      "least": 137.8,
+      "travel": 228.6,
+      "least": 171.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -100,19 +115,18 @@
     },
     {
       "name": "Hinge: dihedral doors",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 1074,
-      "rolled": 182.5,
+      "tread": 1071,
+      "rolled": 172.3,
       "halfTurn": 171.2,
-      "travel": 182.5,
-      "least": 136.9,
+      "travel": 172.3,
+      "least": 129.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -122,7 +136,7 @@
       "passes": true
     }
   ],
-  "seconds": 35.6,
+  "seconds": 36,
   "passes": true,
   "fails": []
 }

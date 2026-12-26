@@ -40,3 +40,24 @@ describe('curated part references', () => {
     });
   }
 });
+
+// What a hinge, a slide or a posable joint moves (the orchestrator's order of 24 December 2026): a row
+// that works one by a control names in `moves` at least one part its text is about. Without that the
+// check only asks that the control moves: the 42056's doors passed so for weeks with two of their three
+// controls on the strip under the windscreen, and its right door on none. A row that does not work
+// names its parts too. The control may be the part named only where it is the whole thing itself (a
+// bonnet of one panel), which this test cannot tell and whoever writes the row must.
+const HAND_WORKED = /^(hinge|slide|posable-joint)\b/;
+
+describe('what a hinge, slide or posable joint moves', () => {
+  it('is named in every row that has a control', () => {
+    const unnamed: string[] = [];
+    for (const { file, data } of sets) {
+      data.curated.functions.forEach((fn: { skip?: unknown; control?: unknown; mechanisms?: string[]; moves?: string[] }, i: number) => {
+        if (fn.skip || !fn.control || !fn.mechanisms?.some((m) => HAND_WORKED.test(m))) return;
+        if (!fn.moves?.length) unnamed.push(`${file} function ${i + 1}`);
+      });
+    }
+    expect(unnamed).toEqual([]);
+  });
+});

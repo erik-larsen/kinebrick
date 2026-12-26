@@ -1,11 +1,11 @@
 {
   "set": "9396-1",
-  "commit": "0c7189653",
-  "date": "2026-12-25T03:52:28.153Z",
-  "load": 9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:32:45.678Z",
+  "load": 6.6,
   "model": "9396-1 Helicopter",
   "opened": "file",
-  "loadSeconds": 1.7,
+  "loadSeconds": 10.9,
   "ground": {
     "wheels": [
       38,
@@ -20,40 +20,74 @@
     "part": 1094,
     "way": 1,
     "strokeLdu": 276.5,
+    "straight": {
+      "asked": 291.2,
+      "went": 289.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 112.4,
+    "travel": 289.6,
     "least": 138.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p478 32526.dat / p482 32523.dat ×133",
-      "p78 60483.dat / p314 3705.dat ×110"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 1094,
       "way": -1,
       "strokeLdu": 276.5,
+      "straight": {
+        "asked": 262.1,
+        "went": 260.7,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 215.1,
+      "travel": 260.7,
       "least": 138.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": true,
-      "stops": [
-        "p483 32523.dat / p512 32526.dat ×349",
-        "p314 3705.dat / p332 87079.dat ×4"
-      ]
+      "stops": []
     }
   },
   "wheel": {
-    "error": "no ground wheel found on the screen",
+    "part": 37,
+    "looked": "0 degrees round from its axle, 5 above level",
+    "wheelTurned": 12.8,
+    "caughtUp": true,
+    "travel": 280.6,
+    "least": 138.3,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
-    "error": "no ground wheel found on the screen",
+    "part": 37,
+    "looked": "0 degrees round from its axle, 5 above level",
+    "started": true,
+    "seconds": 4.7,
+    "verdict": "passes",
+    "tread": 38,
+    "rolled": 152,
+    "turn": 138.3,
+    "travel": 152,
+    "least": 114,
+    "share": 1,
+    "seen": true,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
@@ -63,8 +97,7 @@
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     },
     {
       "name": "Crank and link: ramp",
@@ -76,16 +109,25 @@
     },
     {
       "name": "Free wheels",
-      "drives": false,
-      "said": "Control 1 of 4: p36 42610",
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": true,
+      "seconds": 2.8,
+      "verdict": "passes",
+      "tread": 39,
+      "rolled": 23,
+      "halfTurn": 69.1,
+      "thereAndBack": 33,
+      "travel": 23,
+      "least": 17.2,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 104.6,
-  "passes": false,
-  "fails": [
-    "push",
-    "wheel",
-    "motor"
-  ]
+  "seconds": 106.4,
+  "passes": true,
+  "fails": []
 }

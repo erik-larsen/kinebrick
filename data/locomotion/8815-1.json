@@ -1,8 +1,8 @@
 {
   "set": "8815-1",
-  "commit": "0c7189653",
-  "date": "2026-12-25T03:45:30.856Z",
-  "load": 9.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:20:36.804Z",
+  "load": 6.4,
   "model": "8815-1 Speedway Bandit",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -22,6 +22,14 @@
     "part": 58,
     "way": 1,
     "strokeLdu": 389.6,
+    "straight": {
+      "asked": 278.4,
+      "went": 32.3,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 32.3,
     "least": 194.8,
@@ -36,6 +44,14 @@
       "part": 58,
       "way": -1,
       "strokeLdu": 389.6,
+      "straight": {
+        "asked": 617.7,
+        "went": 130.5,
+        "sideways": 0.1,
+        "turned": 0.3,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 130.6,
       "least": 194.8,
@@ -51,9 +67,9 @@
   },
   "wheel": {
     "part": 65,
-    "wheelTurned": 33.1,
+    "wheelTurned": 33.7,
     "caughtUp": true,
-    "travel": 1025.4,
+    "travel": 1044.2,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -66,11 +82,11 @@
     "started": true,
     "seconds": 4.5,
     "verdict": "passes",
-    "tread": 65,
-    "rolled": 206,
+    "tread": 77,
+    "rolled": 205.2,
     "turn": 194.8,
-    "travel": 206,
-    "least": 154.5,
+    "travel": 205.2,
+    "least": 153.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -82,19 +98,18 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "steering": true
     },
     {
       "name": "Piston engine: 1 cylinder",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 63,
-      "rolled": 112.4,
+      "tread": 76,
+      "rolled": 104.1,
       "halfTurn": 97.4,
-      "travel": 112.4,
-      "least": 84.3,
+      "travel": 104.1,
+      "least": 78,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -106,13 +121,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 63,
-      "rolled": 111.6,
+      "rolled": 104.1,
       "halfTurn": 97.4,
-      "travel": 111.6,
-      "least": 83.7,
+      "travel": 104.1,
+      "least": 78,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -123,11 +138,10 @@
     },
     {
       "name": "Hinge: number board",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 9396a17a2"
+      "drives": false
     }
   ],
-  "seconds": 27.3,
+  "seconds": 30.3,
   "passes": false,
   "fails": [
     "push"

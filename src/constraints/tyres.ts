@@ -171,6 +171,24 @@ export function tyres(solver: Kinematics, eq: Equations) {
       add(pivoting(along(p, DOWN), DOWN));
     }
   }
+  // A slider on the ground (see Kinematics.slidersDown) goes neither up nor down, as a tyre doesn't, and slides
+  // any way along it.
+  if (solver.contactTreads.length)
+    for (const s of solver.slidersDown) {
+      const row = new BodyRow(n);
+      const p = solver.sliderPoint(s);
+      for (let k = 0; k < 3; k++) addPointVelocity(row, s.body, p, k, DOWN.getComponent(k));
+      if (slip) slip.lift.push(row);
+      else add(row);
+    }
+  // A model that stands on one axle alone keeps its balance: it doesn't tip about it (see Kinematics.balances).
+  for (const i of solver.balances) {
+    const { body, axis } = solver.mech.treads[i];
+    const row = new BodyRow(n);
+    const about = axis.clone().transformDirection(solver.poses[body]);
+    for (let k = 0; k < 3; k++) row.add(6 * solver.frameOf[body] + k, about.getComponent(k));
+    add(row);
+  }
   const averageOf = (tyres: BodyRow[]) => {
     const average = new BodyRow(n);
     // Each row's places, in the rows' order (where a row has none, it added 0).

@@ -1,11 +1,11 @@
 {
   "set": "42064-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:38:23.612Z",
-  "load": 20.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:54:51.858Z",
+  "load": 7.6,
   "model": "42064-1 Ocean Explorer",
   "opened": "model",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.2,
   "ground": {
     "wheels": [
       203,
@@ -23,6 +23,14 @@
     "part": 833,
     "way": 1,
     "strokeLdu": 238.8,
+    "straight": {
+      "asked": 251,
+      "went": 247.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 247.6,
     "least": 119.4,
@@ -35,6 +43,14 @@
       "part": 833,
       "way": -1,
       "strokeLdu": 238.8,
+      "straight": {
+        "asked": 218.5,
+        "went": 215.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 215.6,
       "least": 119.4,
@@ -46,10 +62,11 @@
     }
   },
   "wheel": {
-    "part": 204,
-    "wheelTurned": 12.8,
+    "part": 201,
+    "looked": "0 degrees round from its axle, 5 above level",
+    "wheelTurned": 12.9,
     "caughtUp": true,
-    "travel": 243.4,
+    "travel": 244.6,
     "least": 119.4,
     "standingBody": 0,
     "behind": [],
@@ -58,15 +75,16 @@
     "stops": []
   },
   "motor": {
-    "part": 204,
+    "part": 201,
+    "looked": "0 degrees round from its axle, 5 above level",
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 644,
-    "rolled": 128.1,
+    "tread": 204,
+    "rolled": 126.9,
     "turn": 119.4,
-    "travel": 128.1,
-    "least": 96.1,
+    "travel": 126.9,
+    "least": 95.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -93,13 +111,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 203,
-      "rolled": 63.8,
+      "rolled": 61,
       "halfTurn": 59.7,
-      "travel": 63.8,
-      "least": 47.9,
+      "travel": 61,
+      "least": 45.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -109,9 +127,12 @@
       "passes": true
     },
     {
+      "name": "Driven rotor: main and tail rotors",
+      "drives": false
+    },
+    {
       "name": "Driven rotor: propellers",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Worm drive: submarine arms",
@@ -119,11 +140,10 @@
     },
     {
       "name": "Hangs free: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     }
   ],
-  "seconds": 44.7,
+  "seconds": 77.7,
   "passes": true,
   "fails": []
 }

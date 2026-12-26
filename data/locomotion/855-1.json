@@ -1,11 +1,11 @@
 {
   "set": "855-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:17:21.991Z",
-  "load": 11.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:39:22.682Z",
+  "load": 1.3,
   "model": "855-Mobile Crane",
   "opened": "model",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.7,
   "ground": {
     "wheels": [
       186,
@@ -22,6 +22,14 @@
     "part": 178,
     "way": 1,
     "strokeLdu": 681.7,
+    "straight": {
+      "asked": 898.6,
+      "went": 898.4,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 898.4,
     "least": 340.8,
@@ -34,6 +42,14 @@
       "part": 178,
       "way": -1,
       "strokeLdu": 681.7,
+      "straight": {
+        "asked": 535.8,
+        "went": 535.7,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 535.7,
       "least": 340.8,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 186,
-    "wheelTurned": 15.8,
+    "wheelTurned": 15.7,
     "caughtUp": true,
-    "travel": 856.7,
+    "travel": 852.7,
     "least": 340.8,
     "standingBody": 0,
     "behind": [],
@@ -61,11 +77,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 192,
-    "rolled": 362.3,
+    "tread": 186,
+    "rolled": 361.7,
     "turn": 340.8,
-    "travel": 362.3,
-    "least": 271.7,
+    "travel": 361.7,
+    "least": 271.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,35 +93,32 @@
   "rows": [
     {
       "name": "Turntable: cab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Rack and pinion: telescopic boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Slide: outriggers",
       "drives": false,
-      "said": "Control 1 of 4: p99 3008",
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 186,
-      "rolled": 198,
+      "tread": 191,
+      "rolled": 170.7,
       "halfTurn": 170.4,
-      "travel": 198,
-      "least": 148.5,
+      "travel": 170.7,
+      "least": 128,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -116,16 +129,14 @@
     },
     {
       "name": "Hinge: window shutters",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Hangs free: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     }
   ],
-  "seconds": 24.8,
+  "seconds": 70.5,
   "passes": true,
   "fails": []
 }

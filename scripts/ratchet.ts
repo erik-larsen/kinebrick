@@ -6,6 +6,7 @@
 // Nor may a function lose a part of what it did and keep its result (see lost): partly before and
 // after, the 8466's function 3 lost a wheel that had turned, as the car lay on its roof, and the
 // check of every set said 0 worse (22 December 2026).
+// A hook on a string may not go less far for the same turn either.
 // And a model that stands worse than it did is worse: a wheel off the ground, or tipped further (see
 // standing.ts).
 // A way back that went through the poses its drag kept is judged twice: as a person sees it, and by the
@@ -41,6 +42,7 @@ export interface Checked {
   ownBack?: ([number, number] | null)[][]; // where a way back went through the poses its drag kept: how far out the solver's own way back ends
   homeOpen?: (number | null)[][]; // for each control, each way: how much further open the loops stood as its springs, let go, came home (LDU)
   wrong?: string[];
+  hookUp?: Record<string, number>[]; // for each control, how far each hook goes up for a radian of it (below 0, down)
 }
 
 // As BACK in check-functions.ts: how far from its start, in LDU or degrees, a part counts as not back.
@@ -72,6 +74,13 @@ export function lost(before: Checked, now: Checked): string[] {
   const lines: string[] = [];
   const stopped = (n.still ?? []).filter((p) => !(b.still ?? []).includes(p));
   if (b.turned && stopped.length) lines.push(`${stopped.join(', ')} moved and now ${stopped.length > 1 ? 'stand' : 'stands'} still`);
+  // A hook that goes the other way for the same turn: nothing else in the record shows it.
+  n.hookUp?.forEach((hooks, k) => {
+    for (const [ref, up] of Object.entries(hooks)) {
+      const had = b.hookUp?.[k]?.[ref];
+      if (had !== undefined && up * had < 0) lines.push(`${ref} goes ${up > 0 ? 'up' : 'down'} for the turn that took it ${up > 0 ? 'down' : 'up'}`);
+    }
+  });
   if (!b.turned || !n.turned || b.turned.length !== n.turned.length) return lines;
   b.turned.forEach((ways, k) => {
     const size = (w: [number, number]) => w.map(Math.abs).sort((x, y) => y - x);
@@ -82,7 +91,53 @@ export function lost(before: Checked, now: Checked): string[] {
       lines.push(is[w] === 0 ? `${of} has no travel one way, had ${far}` : `${of} goes ${is[w]} one way, went ${far}`);
     });
   });
+  // A hook that goes less than two thirds as far for the same turn: the 8258's function 9 went 6.74 LDU for
+  // each radian of its reel where it had gone 12.7, its string read as going round the hook and back.
+  n.hookUp?.forEach((hooks, k) => {
+    for (const [ref, up] of Object.entries(hooks)) {
+      const had = b.hookUp?.[k]?.[ref];
+      if (had !== undefined && Math.abs(had) >= TRAVEL && up * had >= 0 && Math.abs(up) < (Math.abs(had) * 2) / 3) lines.push(`${ref} goes ${Math.abs(up)} for each radian, went ${Math.abs(had)}`);
+    }
+  });
   return lines;
+}
+
+// A set's file in data/sets, as far as it is compared.
+export interface SetFile {
+  set: string;
+  curated?: { functions?: { does?: string }[] };
+  generated?: { functions?: Checked[]; standing?: Parameters<typeof standsWorse>[0] };
+}
+
+// What got worse in a set between two of its files, a line for each function or model, and how many functions got better.
+export function worseIn(was: SetFile | null, now: SetFile): { worse: string[]; better: number } {
+  const worse: string[] = [];
+  let better = 0;
+  const [is, old] = [now.generated?.functions ?? [], was?.generated?.functions ?? []];
+  // A set that timed out or failed where it had results has lost them all.
+  if (old.length && !is.length) worse.push(`${now.set}: no results now (it had ${old.length} functions' before)`);
+  for (const line of standsWorse(was?.generated?.standing, now.generated?.standing)) worse.push(`${now.set}: ${line}`);
+  is.forEach((c, i) => {
+    const b = old[i];
+    // Only functions checked both times compare (not skipped, or new).
+    if (!b || !(b.result in RANK) || !(c.result in RANK)) return;
+    const what = `${now.set} function ${i + 1} (${String(now.curated?.functions?.[i]?.does ?? '').slice(0, 60)})`;
+    const lines = lost(b, c);
+    if (RANK[c.result] > RANK[b.result]) lines.push(`${b.result} → ${c.result}`);
+    // Amounts and coming back compare only once both were measured for them.
+    if (!b.back || !c.back) {
+      if (lines.length) worse.push(`${what}: ${lines.join('; ')}`);
+      else if (RANK[c.result] < RANK[b.result]) better++;
+      return;
+    }
+    if ((c.wrong?.length ?? 0) > (b.wrong?.length ?? 0)) lines.push(`${c.wrong!.length} parts by the wrong amount, had ${b.wrong?.length ?? 0}`);
+    if (notBack(c) > notBack(b)) lines.push(`${notBack(c)} ways not back, had ${notBack(b)}`);
+    else if (notBackOwn(c) > notBackOwn(b)) lines.push(`${notBackOwn(c)} ways not back by the solver's own way, had ${notBackOwn(b)}`);
+    if (b.homeOpen && c.homeOpen && tornHome(c) > tornHome(b)) lines.push(`${tornHome(c)} ways whose loops open as the springs go home, had ${tornHome(b)}`);
+    if (lines.length) worse.push(`${what}: ${lines.join('; ')}`);
+    else if (RANK[c.result] < RANK[b.result] || (c.wrong?.length ?? 0) < (b.wrong?.length ?? 0) || notBack(c) < notBack(b) || notBackOwn(c) < notBackOwn(b)) better++;
+  });
+  return { worse, better };
 }
 
 // A set's file as it was at the commit, or null if it wasn't there.
@@ -104,29 +159,9 @@ function main(ref: string) {
     const [is, old]: Checked[][] = [now.generated?.functions ?? [], was?.generated?.functions ?? []];
     totals.now += is.filter((c) => c.result === 'works').length;
     totals.before += old.filter((c) => c.result === 'works').length;
-    // A set that timed out or failed where it had results has lost them all.
-    if (old.length && !is.length) worse.push(`${now.set}: no results now (it had ${old.length} functions' before)`);
-    for (const line of standsWorse(was?.generated?.standing, now.generated?.standing)) worse.push(`${now.set}: ${line}`);
-    is.forEach((c, i) => {
-      const b = old[i];
-      // Only functions checked both times compare (not skipped, or new).
-      if (!b || !(b.result in RANK) || !(c.result in RANK)) return;
-      const what = `${now.set} function ${i + 1} (${String(now.curated.functions[i]?.does ?? '').slice(0, 60)})`;
-      const lines = lost(b, c);
-      if (RANK[c.result] > RANK[b.result]) lines.push(`${b.result} → ${c.result}`);
-      // Amounts and coming back compare only once both were measured for them.
-      if (!b.back || !c.back) {
-        if (lines.length) worse.push(`${what}: ${lines.join('; ')}`);
-        else if (RANK[c.result] < RANK[b.result]) better++;
-        return;
-      }
-      if ((c.wrong?.length ?? 0) > (b.wrong?.length ?? 0)) lines.push(`${c.wrong!.length} parts by the wrong amount, had ${b.wrong?.length ?? 0}`);
-      if (notBack(c) > notBack(b)) lines.push(`${notBack(c)} ways not back, had ${notBack(b)}`);
-      else if (notBackOwn(c) > notBackOwn(b)) lines.push(`${notBackOwn(c)} ways not back by the solver's own way, had ${notBackOwn(b)}`);
-      if (b.homeOpen && c.homeOpen && tornHome(c) > tornHome(b)) lines.push(`${tornHome(c)} ways whose loops open as the springs go home, had ${tornHome(b)}`);
-      if (lines.length) worse.push(`${what}: ${lines.join('; ')}`);
-      else if (RANK[c.result] < RANK[b.result] || (c.wrong?.length ?? 0) < (b.wrong?.length ?? 0) || notBack(c) < notBack(b) || notBackOwn(c) < notBackOwn(b)) better++;
-    });
+    const found = worseIn(was, now);
+    worse.push(...found.worse);
+    better += found.better;
   }
 
   console.log(`Against ${ref}: ${totals.now} functions work (${totals.before} before); ${better} better, ${worse.length} worse`);

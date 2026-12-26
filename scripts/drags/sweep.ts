@@ -1445,6 +1445,10 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
     }, { part, by, target });
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
     else if (went !== null && Math.abs(went) < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} turned ${Math.round(went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}`);
+    // A step that turns a valve's lever: its air waited for, as the check runs it to its stop. Not waited
+    // for, the cylinder it drives still ran as the row was measured: the 8862's boom (function 8) and the
+    // 42043's (function 7), raised first, went on rising, and took the parts listed to stay with them (gate 760).
+    await waitAirDrive(v.page, AIR_WAIT_MS);
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)
     await frames(v.page);

@@ -74,12 +74,14 @@ export function strings(solver: Kinematics, eq: Equations) {
 
 const UP_Y = new Vector3(0, 1, 0);
 
-// How far a body has turned about the upright: the angle of its x axis, seen from above (or of its
-// z axis, a quarter turn back, where its x axis stands near upright).
+// How far a body has turned about the upright since it was built: its turn from there taken as one about the
+// upright after one about a level axis, however far it is tilted (short of upside down, where any heading
+// will do). Read from where its x axis pointed, or its z axis where the x axis stood within 6 degrees of
+// upright, the heading of the 8258 Crane Truck's upper boom went half round as the boom came to 85 degrees,
+// the hook on its string with it, and the boom stopped; and past 90 its x axis points back.
 export function headingOf(pose: Matrix4): number {
-  let heading = new Vector3(1, 0, 0).transformDirection(pose);
-  if (Math.hypot(heading.x, heading.z) < 0.1) heading = new Vector3(0, 0, 1).transformDirection(pose).applyAxisAngle(DOWN, -Math.PI / 2);
-  return Math.atan2(-heading.z, heading.x);
+  const q = new Quaternion().setFromRotationMatrix(pose);
+  return Math.hypot(q.y, q.w) < 1e-6 ? 0 : 2 * Math.atan2(q.y, q.w);
 }
 
 // Where a hook on a string's circle h hangs from: the middle of the circles either side, or, for

@@ -1,11 +1,11 @@
 {
   "set": "8838-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:19:41.943Z",
-  "load": 23.7,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:41:49.283Z",
+  "load": 2,
   "model": "8838-1 Shock Cycle",
   "opened": "file",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       172,
@@ -20,37 +20,53 @@
     "part": 19,
     "way": 1,
     "strokeLdu": 848,
+    "straight": {
+      "asked": 569.6,
+      "went": 479.9,
+      "sideways": 1.5,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 478.2,
+    "travel": 479.9,
     "least": 424,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
     "stops": [
-      "ground p211 ×27"
+      "ground p211 ×26"
     ],
     "back": {
       "part": 19,
       "way": -1,
       "strokeLdu": 848,
+      "straight": {
+        "asked": 1651.5,
+        "went": 467.9,
+        "sideways": 1.5,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1597.9,
+      "travel": 467.9,
       "least": 424,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": true,
       "stops": [
-        "ground p214 ×67"
+        "ground p214 ×68"
       ]
     }
   },
   "wheel": {
     "part": 171,
-    "wheelTurned": 19.5,
+    "wheelTurned": 21,
     "caughtUp": true,
-    "travel": 1991.5,
+    "travel": 2147,
     "least": 640.9,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +77,13 @@
   "motor": {
     "part": 171,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 221,
-    "rolled": 681.7,
+    "tread": 172,
+    "rolled": 675,
     "turn": 640.9,
-    "travel": 681.7,
-    "least": 511.3,
+    "travel": 675,
+    "least": 506.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,15 +94,23 @@
   },
   "rows": [
     {
+      "name": "Fork steering",
+      "steering": true
+    },
+    {
+      "name": "Spring: suspension",
+      "lifted": true
+    },
+    {
       "name": "Piston engine: 2 cylinders",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 221,
-      "rolled": 372.8,
+      "tread": 172,
+      "rolled": 339.3,
       "halfTurn": 320.4,
-      "travel": 372.8,
-      "least": 279.6,
+      "travel": 339.3,
+      "least": 254.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -98,13 +122,13 @@
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 172,
-      "rolled": 372.7,
+      "rolled": 339.4,
       "halfTurn": 320.4,
-      "travel": 372.7,
-      "least": 279.5,
+      "travel": 339.4,
+      "least": 254.6,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -114,7 +138,7 @@
       "passes": true
     }
   ],
-  "seconds": 35.6,
+  "seconds": 31.1,
   "passes": true,
   "fails": []
 }

@@ -1,8 +1,8 @@
 {
   "set": "42071-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:39:43.278Z",
-  "load": 16.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:56:25.755Z",
+  "load": 7.8,
   "model": "42071-1 Dozer Compactor",
   "opened": "model",
   "loadSeconds": 0.6,
@@ -22,8 +22,16 @@
     "part": 12,
     "way": 1,
     "strokeLdu": 789.2,
+    "straight": {
+      "asked": 1420.8,
+      "went": 1402.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1398.8,
+    "travel": 1400.2,
     "least": 394.6,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 12,
       "way": -1,
       "strokeLdu": 798.3,
+      "straight": {
+        "asked": 499.4,
+        "went": 472.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 472.3,
+      "travel": 472.5,
       "least": 399.2,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 133,
-    "wheelTurned": 23,
+    "wheelTurned": 23.5,
     "caughtUp": true,
-    "travel": 1774.1,
+    "travel": 1810.9,
     "least": 483.8,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 133,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 135,
-    "rolled": 511.9,
+    "tread": 133,
+    "rolled": 509.5,
     "turn": 483.8,
-    "travel": 511.9,
-    "least": 383.9,
+    "travel": 509.5,
+    "least": 382.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,22 @@
   "rows": [
     {
       "name": "Articulated steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Worm drive: blade",
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 133,
-      "rolled": 277.1,
+      "tread": 135,
+      "rolled": 256.4,
       "halfTurn": 241.9,
-      "travel": 277.1,
-      "least": 207.8,
+      "travel": 256.4,
+      "least": 192.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +118,7 @@
       "passes": true
     }
   ],
-  "seconds": 24.1,
+  "seconds": 27.2,
   "passes": true,
   "fails": []
 }

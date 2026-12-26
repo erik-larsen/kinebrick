@@ -4,7 +4,7 @@ A rigid axle hung on shock absorbers and links, free to tilt and rise. (Suspensi
 
 First appears in 2011, in [8081 Extreme Cruiser](https://erik-larsen.github.io/kinebrick/?model=8081-1%20Extreme%20Cruiser): The front wheels have independent suspension: each hub rides between an upper and a lower suspension arm, and moves up and down, steering as it goes; the rear axle sits on two shock absorbers.
 
-Used in 6 of the 186 surveyed sets, by 6 functions. Kinebrick: 2 works, 1 partly, 1 no, 2 skipped.
+Used in 6 of the 186 surveyed sets, by 6 functions. Kinebrick: 3 works, 1 no, 2 skipped.
 
 ## By decade
 
@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| rear | 2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1) | 1 |
+| rear | 2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger) | 1 |
 
 ## Sets
 
@@ -39,9 +39,9 @@ Each detail by the set it first appears in.
 
 - All four axles have suspension: each axle swings on its shock absorbers, hard springs on the two front axles and soft ones on the two rear axles, and the rear axle pair twists on a turntable between them. (skipped)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
-- *rear:* The rear axle is sprung: the whole rear axle with its differential swings on a ball joint at the front of the drive shaft, held by two shock absorbers. (partly)
+- *rear:* The rear axle is sprung: the whole rear axle with its differential swings on a ball joint at the front of the drive shaft, held by two shock absorbers. (works)
 
 **2021, [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1)**
 

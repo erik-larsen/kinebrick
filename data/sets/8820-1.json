@@ -37,6 +37,7 @@
         ]
       },
       {
+        "name": "Swing arm suspension: rear wheels",
         "does": "The rear wheels ride on a swinging arm: two 1x6 bricks, one each side, pivot on a 10-long axle under the seat and carry the rear wheels on axle pins, joined at the back by an 8-long axle that the shock absorber pushes down, so the rear wheels rise and fall together.",
         "mechanisms": [
           "swing-arm: rear"
@@ -58,6 +59,7 @@
         "note": "how far the arm can swing is set by the shock absorber's travel; its cylinder swings a little on its top axle as the arm moves, and that axle (p31), in round holes, is free to turn with it, so it is not among the parts that stay (Erik signed it, \"Sign 8820 list\", 2026-11-16). lifted: the text has the wheel or arm moved (\"so the rear wheels rise and fall together\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
+        "name": "Spring: pushes the rear wheels down",
         "does": "The shock absorber's spring pushes the rear wheels back down.",
         "mechanisms": [
           "spring: suspension"
@@ -90,10 +92,10 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "06df686",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 2,
+    "date": "2026-12-25",
+    "seconds": 7,
     "counts": {
       "works": 4,
       "pivoted": 1
@@ -135,8 +137,8 @@
               0.00731
             ],
             "p25 2790a": [
-              0,
-              10.2
+              2.81e-8,
+              10.3
             ],
             "p10 4261": [
               0.256,
@@ -147,20 +149,20 @@
               0.00503
             ],
             "p129 3482": [
-              0.313,
+              0.314,
               5.12
             ],
             "p131 3482": [
-              0.313,
-              5.12
+              0.314,
+              5.13
             ],
             "p46 3709b": [
               0,
-              9.68e-35
+              9.4e-13
             ],
             "p17 2791a": [
               0,
-              3.26e-35
+              1.18e-34
             ],
             "p125 3482": [
               0,
@@ -175,33 +177,33 @@
         "back": [
           [
             [
-              0.03,
-              0.04
+              0,
+              0
             ],
             [
-              0.03,
-              0.04
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.03,
-              0.04
+              0,
+              0
             ],
             [
-              0.03,
-              0.04
+              0,
+              0
             ]
           ]
         ],
         "pivoted": {
           "slide": 1.46,
           "rise": 0.92,
-          "tyre": "p130 2346"
+          "tyre": "p132 2346"
         },
-        "seconds": 0.5
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -282,7 +284,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.1
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -315,7 +317,7 @@
             ]
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -453,16 +455,16 @@
           [],
           []
         ],
-        "seconds": 1
+        "seconds": 2.6
       }
     ],
-    "peak": 320,
+    "peak": 443,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "70aec39c3d2c708fba19de3eb2917ad5adfdf792672353099acaea5f843df9d2",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "804332b843b9ce3c3f3caee203f1661946950837f606033c7f321bf30efa9995"
+      "readings": "0b72023c424d1c812f827f6b933cee111f9253db99125c00bdf5beb1055f3617"
     }
   }
 }

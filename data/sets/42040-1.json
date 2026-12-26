@@ -60,7 +60,10 @@
         ],
         "source": "book 1: page 115, pictures 1 and 2",
         "control": "p251 32140",
-        "note": "unsure which parts form the hatch: the seat assembly's parts (p249-p265) sit behind the engine on top"
+        "moves": [
+          "p427 32524"
+        ],
+        "note": "Book 1 page 115 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=115) shows the hatch: the panel of three white beams between two red ones (p422, p424, p427, p428, p431), tipped forward. The control p251 is the blue arm under it, and the panel itself is read as fixed to the body."
       },
       {
         "does": "Pressing the knob on top of the fuselage drops the water: it pushes down a shaft that releases the tank's trapdoor in the belly, which swings open and lets the bricks fall out.",
@@ -147,10 +150,10 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "f07d02665",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 22,
+    "date": "2026-12-25",
+    "seconds": 20,
     "counts": {
       "works": 5,
       "partly": 2,
@@ -260,7 +263,7 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 3.1
       },
       {
         "result": "works",
@@ -327,71 +330,80 @@
       },
       {
         "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p251 at 0.068 rad (parts 165/254); the hatch should flip forward. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.07,
-              -0.18
+        "turned": [
+          [
+            0.07,
+            -0.18
+          ]
+        ],
+        "still": [
+          "p427 32524"
+        ],
+        "rates": [
+          {
+            "p427 32524": [
+              0,
+              0
             ]
-          ],
-          "rates": [
-            {}
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              165,
-              254,
-              0.07,
-              0.07
+              0
             ],
             [
               0,
-              -1,
-              251,
-              424,
-              0.18,
-              0.18
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "why": [
+          "p427 32524 is held by friction pins the control doesn't reach: with p421 6558, p429 6558 freed it is loose, and the control leaves it still"
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "judged": [
+          1
+        ],
+        "cause": "not-driven",
+        "detail": "p427 32524",
+        "collisionStops": [
+          [
+            0,
+            1,
+            165,
+            254,
+            0.07,
+            0.07
           ],
-          "seconds": 0.3
-        }
+          [
+            0,
+            -1,
+            251,
+            424,
+            0.18,
+            0.18
+          ]
+        ],
+        "seconds": 0.8
       },
       {
         "result": "partly",
@@ -446,7 +458,7 @@
         ],
         "cause": "not-driven",
         "detail": "p226 60483",
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "skipped",
@@ -468,7 +480,7 @@
             ],
             "p384 32072": [
               1,
-              3.76e-13
+              8.41e-13
             ],
             "p405 32072": [
               1,
@@ -512,8 +524,8 @@
         "ownBack": [
           [
             [
-              0.03,
-              0.29
+              0.01,
+              0.01
             ],
             [
               0.03,
@@ -558,7 +570,7 @@
           ]
         ],
         "onPlay": 1.82,
-        "seconds": 2.9
+        "seconds": 2.4
       },
       {
         "result": "works",
@@ -635,7 +647,7 @@
             0.3
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "not checked",
@@ -757,16 +769,16 @@
           [],
           []
         ],
-        "seconds": 10.4
+        "seconds": 8.8
       }
     ],
-    "peak": 705,
+    "peak": 602,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "e7742ff4233d48acd5da4dd1fdef6be3fc0b4bcb7a04d35cc9a359d45166d6ea",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "8663af216410dca8fd9f1129bc9ae25058ba048cb6e8269a0c8ab958af356472",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1f87c7f61793bb8aa3872168847f3435d126151aa2900b9a3f28a1517d9bf542"
+      "readings": "ea7e26afae83ac274fe49d715e2346b8fa088723dbca671002c8d810d87676d1"
     }
   }
 }

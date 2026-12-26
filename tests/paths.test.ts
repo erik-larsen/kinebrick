@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { ConnectionTable } from '../src/connections.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { parseLdr, parseModel } from '../src/ldr.ts';
+import { isRope } from '../src/inference/ropes.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { LoopPath, loopLinks } from '../src/paths.ts';
 import { touchingOf } from './touching.ts';
@@ -61,6 +62,14 @@ const TIED = `0 FILE Tied.ldr
 `;
 
 describe('paths', () => {
+  // The 8110's winch rope is skinned with a plain cylinder, as others' rubber bands are.
+  it('takes a path for a rope where its submodel says so', () => {
+    const plain = TIED.replace('ldcLQRopeSeg.dat', '4-4cyli.dat').replace('2 16 -20', '1 16 0 0 0 1 0 0 0 1 0 0 0 1 3701.dat\n2 16 -20');
+    const named = plain.replace('0 !LDCAD CONTENT', '0 !KEYWORDS flexible, string, rope\n0 !LDCAD CONTENT');
+    const rope = (text: string) => isRope(parseLdr(text).find((p) => p.path)!.path!, { 'ldclqropeseg.dat': 'rope' });
+    expect(rope(named)).toBe(true);
+    expect(rope(plain)).toBe(false);
+  });
   it("reads a path LDCad drew, its circles placed where its submodel puts them, and knows its links", () => {
     const parts = parseLdr(MPD);
     expect(parts).toHaveLength(2);
@@ -102,6 +111,34 @@ describe('paths', () => {
     expect(parts.map((p) => [p.name, !!p.path])).toEqual([
       ['58123.dat', false],
       ['u9190.dat', true],
+    ]);
+  });
+
+  it("takes a part for a link where the path's cap has the name of what the path is drawn with (the 42131's function motors' cables)", () => {
+    const cable = `0 FILE Cabled.ldr
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 Cable.ldr
+0 NOFILE
+0 FILE Cable.ldr
+0 !LDCAD CONTENT [type=path] [looped=false] [displayKind=mm]
+0 !LDCAD PATH_POINT [type=bezier] [posOri=0 10 40 1 0 0 0 0 1 0 -1 0] [cirR=20] [cirDir=xyCW]
+0 !LDCAD PATH_POINT [type=bezier] [posOri=-30 40 40 1 0 0 0 0 1 0 -1 0] [cirR=20] [cirDir=xyCW]
+0 !LDCAD PATH_SKIN [donPart=u9218.dat]
+0 !LDCAD PATH_CAP [group=start] [posOri=0 0 0 1 0 0 0 1 0 0 0 1] [part=u9218.dat]
+0 !LDCAD PATH_CAP [group=end] [posOri=0 0 0 1 0 0 0 1 0 0 0 1] [part=58123.dat]
+1 0 0 0 0 1 0 0 0 4 0 0 0 1 u9218.dat
+1 71 0 0 0 1 0 0 0 1 0 0 0 1 58123.dat
+1 16 0 0 0 1 0 0 0 1 0 0 0 1 Cable_subPart1.ldr
+0 NOFILE
+0 FILE Cable_subPart1.ldr
+1 0 0 10 40 1 0 0 0 1 0 0 0 1 u9218.dat
+0 NOFILE
+`;
+    const { parts, paths } = parseModel(cable);
+    expect(paths).toHaveLength(1);
+    expect(parts.map((p) => [p.name, p.path === paths[0]])).toEqual([
+      ['u9218.dat', true],
+      ['58123.dat', false],
+      ['u9218.dat', true],
     ]);
   });
 

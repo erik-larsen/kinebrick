@@ -132,7 +132,11 @@
             "slide": true
           }
         ],
-        "note": "the four long pins p88 to p91 are pulled first: book 1 chassis step 13 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4533046.pdf#page=13) puts them in after the legs are folded, so they lock the legs, and a hand pulls them to fold the legs down"
+        "note": "the four long pins p88 to p91 are pulled first: book 1 chassis step 13 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4533046.pdf#page=13) puts them in after the legs are folded, so they lock the legs, and a hand pulls them to fold the legs down; the page shows the pins going in and gives no distance. Without them a leg hangs on an arm (p64, p65) that swings on the chassis too, so the arms are held and the legs turn on their own axles",
+        "held": [
+          "p64 32523",
+          "p65 32523"
+        ]
       },
       {
         "does": "The four wheels roll freely on their pins; there's no steering.",
@@ -176,10 +180,10 @@
     ]
   },
   "generated": {
-    "commit": "faadc3f00",
+    "commit": "8b37b5cf1",
     "freeParts": "wheels",
     "date": "2026-12-25",
-    "seconds": 5,
+    "seconds": 3,
     "counts": {
       "works": 5,
       "partly": 2,
@@ -220,8 +224,8 @@
               1
             ],
             "p30 57779 against p0 2905": [
-              1.68e-7,
-              5.64e-13
+              3.35e-7,
+              7.62e-13
             ]
           }
         ],
@@ -252,7 +256,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "partly",
@@ -352,7 +356,7 @@
             1.22
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -374,8 +378,13 @@
             ],
             "p30 57779 against p0 2905": [
               0,
-              1.86e-47
+              2.31e-47
             ]
+          }
+        ],
+        "hookUp": [
+          {
+            "p57 30395 against p30 57779": -10
           }
         ],
         "back": [
@@ -402,7 +411,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -423,8 +432,8 @@
               1
             ],
             "p30 57779 against p0 2905": [
-              8.43e-9,
-              1.28e-14
+              1.48e-8,
+              2.33e-14
             ]
           }
         ],
@@ -470,7 +479,7 @@
           {
             "p77 32140 against p61 32184": [
               1,
-              5.95e-14
+              3.97e-14
             ],
             "p76 32140 against p61 32184": [
               0,
@@ -492,7 +501,7 @@
             ],
             "p76 32140 against p61 32184": [
               1,
-              2.15e-13
+              2.37e-14
             ],
             "p64 32523 against p61 32184": [
               0,
@@ -592,7 +601,7 @@
             0.54
           ]
         ],
-        "seconds": 1.4
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -710,7 +719,7 @@
           [],
           []
         ],
-        "seconds": 1.1
+        "seconds": 0.8
       },
       {
         "result": "skipped",
@@ -733,6 +742,11 @@
               0,
               0
             ]
+          }
+        ],
+        "hookUp": [
+          {
+            "p57 30395 against p0 2905": 0
           }
         ],
         "back": [
@@ -791,13 +805,13 @@
         "seconds": 0.1
       }
     ],
-    "peak": 415,
+    "peak": 458,
     "replay": {
-      "code": "4415c6515a9d618a1fabf8b69c10b8ab80798877f67db8b3d93431b29cd2a394",
+      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "dd1c97dba8d68fa92dec40e9ce5cf26ae1a86111bda5334165bbd97016cffd12"
+      "readings": "d9e44e9e98382b85043572223ea59e1c97ae9582d1b54ee0f8b0bf373973d562"
     }
   }
 }

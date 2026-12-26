@@ -13,8 +13,10 @@ import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath }
 import { collisionKey, INSET, keptFileName, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, NEAR, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
 import { partShapes } from './part-shapes.ts';
 import { inferMechanism } from '../src/mechanism.ts';
+import { isRope } from '../src/inference/ropes.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
 import type { Mechanism } from '../src/mechanism.ts';
+import { movePaths } from '../src/inference/loops.ts';
 import { Box3, Vector3 } from 'three';
 import { pivotsKey } from '../src/pivotsKey.ts';
 import { isLayout } from '../src/track.ts';
@@ -49,7 +51,24 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     kin.scrub = (modelSettings(text).scrub ?? DEFAULT_SCRUB * 100) / 100;
     return { parts: placed, mech, kin };
   };
-  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) =>
+  // What a path runs round (a hose's ends, a rope's pulleys, a band's wheels) takes the path with it
+  // before the mechanism is read again, as in the viewer (see movePaths): each of its points goes as
+  // the part nearest it as built has gone since. One thing differs: the viewer moves the points on
+  // from its last reading, by the part nearest each there, and the check from the model as built each
+  // time, so that a reading doesn't depend on those before it.
+  const allPaths = [...new Set([...paths, ...parts.flatMap((p) => (p.path ? [p.path] : []))])];
+  const movedPaths = (placed: PlacedPart[]) => {
+    const moved = allPaths.map((path) => ({ ...path, points: path.points.map((q) => ({ ...q, center: q.center.clone(), axis: q.axis.clone() })) }));
+    movePaths(moved, parts, parts.map((_, i) => i), parts.map((p, i) => placed[i].matrix.clone().multiply(p.matrix.clone().invert())));
+    return moved;
+  };
+  const read = (placed: PlacedPart[], freed = new Set<number>(), slid = new Set<number>()) => {
+    if (placed === parts || !allPaths.length) return readAt(placed, paths, freed, slid);
+    const moved = movedPaths(placed);
+    const at = placed.map((p, i) => (p.path ? { ...p, path: moved[allPaths.indexOf(parts[i].path!)] } : p));
+    return readAt(at, moved.slice(0, paths.length), freed, slid);
+  };
+  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>) =>
     withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
@@ -110,7 +129,7 @@ export function looseBoxes(mech: Mechanism, placed: PlacedPart[], shapes: { shap
 // inset and near, so a file kept with the Technic values never serves a layout.
 export async function touchingFor(file: string, parts: PlacedPart[], shapes: () => Promise<PartMesh[][]>, paths?: PlacedPath[], layout = false): Promise<Touching> {
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
-  const ropy = (paths ?? []).some((p) => !p.looped && roles[p.skin.replace(/^.* - /, '').toLowerCase()] === 'rope');
+  const ropy = (paths ?? []).some((p) => !p.looped && isRope(p, roles));
   const kept = `data/collisions/${keptFileName(file)}.json`;
   if (process.env.KINEBRICK_KEPT_TOUCHES !== '0' && existsSync(kept) && existsSync('data/collisions/library.json')) {
     const { key, near } = JSON.parse(readFileSync(kept, 'utf-8'));

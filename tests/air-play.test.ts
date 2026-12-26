@@ -85,3 +85,31 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts/4694c04.dat'))("th
   });
 });
 
+
+// A first step that works a valve (see airOfFirst in scripts/check-functions.ts): the 8862's bucket
+// stands on the ground as built, so its boom is raised by the bottom valve's lever p660 before the middle
+// valve's p661 works the dipper arm. With p660 back in the middle the air holds the boom up, and the
+// dipper's cylinder goes its whole way out.
+const BACKHOE = 'omr/8862-1 Backhoe.mpd';
+describe.skipIf(!existsSync(BACKHOE) || !existsSync('ldraw/parts/4694c04.dat'))("the 8862's boom raised before its dipper arm", () => {
+  it('holds the boom where its own valve put it while the next valve works', async () => {
+    const { parts, mech } = await loadModel(BACKHOE, true);
+    const kin = new Kinematics(mech);
+    const play = new AirPlay(mech, parts, JSON.parse(readFileSync('data/sets/8862-1.json', 'utf-8')).curated.airPairings);
+    play.set(kin);
+    const slideOf = (cylinder: number, rod: number) => mech.joints.findIndex((j) => j.kind === 'slide' && [j.bodyA, j.bodyB].includes(mech.bodyOf[cylinder]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[rod]));
+    const [boom, dipper] = [slideOf(232, 233), slideOf(280, 281)];
+    const [boomBuilt, dipperBuilt] = [kin.slideOffset(boom), kin.slideOffset(dipper)];
+    const turnLever = (lever: number, by: number) => kin.turnJoint(kin.parentLink(mech.bodyOf[lever])!.joint, by);
+    turnLever(660, -0.5236);
+    play.runToStop(kin);
+    turnLever(660, 0.5236);
+    const raised = kin.slideOffset(boom);
+    expect(Math.abs(raised - boomBuilt)).toBeCloseTo(68, 1);
+    expect(play.set(kin)).toEqual([]);
+    turnLever(661, 0.5236);
+    play.runToStop(kin);
+    expect(Math.abs(kin.slideOffset(boom) - raised)).toBeLessThan(1e-6);
+    expect(Math.abs(kin.slideOffset(dipper) - dipperBuilt)).toBeCloseTo(53, 1);
+  });
+});

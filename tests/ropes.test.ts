@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PlacedPath } from '../src/ldr.ts';
-import { guidesOf, hangsFrom, ropesOf } from '../src/inference/ropes.ts';
+import { guidesOf, hangsFrom, leavesDrum, ropesOf } from '../src/inference/ropes.ts';
 import { loadModel } from '../scripts/load-model.ts';
 
 const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
@@ -42,6 +42,19 @@ describe('ropes drawn with no wind round a drum', () => {
     const withCircle = rope([0, 0, 0], [100, 0, 0]);
     withCircle.points[0].circle = true;
     expect(ropesOf([{ ...rope([0, 0, 0], [100, 0, 0]), skin: '166.dat' }, withCircle], roles)).toEqual([]);
+  });
+
+  it('leaves its drum from the last turn, on the side that turn lies, not from the knot', () => {
+    // A knot on the axle, turns to and fro 15 LDU out, the last at the drum's right, then up.
+    const { points } = rope([0, 0, 0], [-15, 0, 0], [15, 0, 0], [-15, 0, 0], [15, 0, 0], [15, -40, 0], [15, -300, 0]);
+    const drum = { body: 1, joint: 0, mount: 0, rim: 10, circle: { circle: true, center: new Vector3(0, 0, 0), axis: new Vector3(0, 0, 1), radius: 0, turn: 1 } };
+    const { turns, circle } = leavesDrum(points, drum);
+    expect(turns).toBe(5);
+    expect(circle.radius).toBeCloseTo(15);
+    // Up at the right side: the other way than from the left side.
+    const left = leavesDrum([...points.slice(0, 4), { ...points[5], center: new Vector3(-15, -40, 0) }, { ...points[6], center: new Vector3(-15, -300, 0) }], drum);
+    expect(left.turns).toBe(4);
+    expect(left.circle.turn).toBe(-circle.turn);
   });
 
   it('hangs a hook only within 30 degrees of plumb below its last fixed point (decision 471)', () => {

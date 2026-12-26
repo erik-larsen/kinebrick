@@ -14,6 +14,7 @@
     "instructions": "omr/instructions/8828-1/ (scans; the loader is pages 001-005, steps 1-18, the grader after, and page 011 adds the 8720 motor)",
     "functions": [
       {
+        "name": "Worm drive: loader arms",
         "does": "The crank on the right side raises and lowers the loader arms with the bucket: it turns a worm, which turns a 24-tooth gear and, through a pair of bevel gears, a cross axle under the front of the chassis; two arms on that axle push the black arms up through a pair of black links.",
         "mechanisms": [
           "worm-drive",
@@ -92,10 +93,10 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "06df686",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 4,
+    "date": "2026-12-25",
+    "seconds": 10,
     "counts": {
       "works": 4
     },
@@ -156,11 +157,11 @@
             ],
             "p167 3941": [
               0,
-              7.58e-48
+              4.55e-48
             ],
             "p20 4261": [
               0,
-              1.25e-56
+              1.29e-56
             ]
           }
         ],
@@ -194,7 +195,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -212,7 +213,7 @@
             ],
             "p120 3706 against p128 3702": [
               0.109,
-              2.37e-15
+              5.47e-47
             ],
             "p129 2711 against p128 3702": [
               0.0217,
@@ -224,11 +225,11 @@
             ],
             "p127 3702": [
               0,
-              1.32e-13
+              1.3e-13
             ],
             "p128 3702": [
               0,
-              1.04e-13
+              9.92e-14
             ],
             "p124 3704": [
               0,
@@ -276,7 +277,7 @@
             0.28
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -298,11 +299,11 @@
             ],
             "p20 4261": [
               0.254,
-              3.83e-32
+              7.24e-32
             ],
             "p30 4261": [
               0.254,
-              9.59e-32
+              7.07e-32
             ],
             "p124 3704": [
               0,
@@ -322,24 +323,24 @@
         "back": [
           [
             [
-              0.02,
-              0.03
+              0,
+              0
             ],
             [
-              0.02,
-              0.03
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.02,
-              0.03
+              0,
+              0
             ],
             [
-              0.02,
-              0.03
+              0,
+              0
             ]
           ]
         ],
@@ -367,7 +368,7 @@
             1.27
           ]
         ],
-        "seconds": 0.3
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -485,16 +486,16 @@
           [],
           []
         ],
-        "seconds": 1.6
+        "seconds": 3.9
       }
     ],
-    "peak": 356,
+    "peak": 403,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "70aec39c3d2c708fba19de3eb2917ad5adfdf792672353099acaea5f843df9d2",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "040a7b5df1583b24e0cebcd114fddbe3e4c2d2d61a2bbd0f9a13f0b8c0b7d0e5"
+      "readings": "a65bf65acbe6a02bee77274a34ef24936e1da8008d123151f37820bd6134dd8f"
     }
   }
 }

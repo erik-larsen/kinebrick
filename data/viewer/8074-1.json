@@ -1,8 +1,8 @@
 {
   "set": "8074-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T17:50:36.370Z",
-  "load": 6.5,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T15:20:35.985Z",
+  "load": 4.7,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,8 +11,185 @@
     "settle": true
   },
   "parts": 215,
-  "seconds": 37,
+  "seconds": 48,
   "functions": [
+    {
+      "function": 1,
+      "does": "The handwheel with the half-pin handle, low on the tower's side, winds the winch: its 12-long axle across the bottom of the tower is the drum, and the string runs up through the tower and the turntable, along the jib and down the arm at the jib's tip to the hook's pulley, raising or lowering the hook.",
+      "verdict": "shown",
+      "fps": {
+        "median": 58.8,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 17,
+        "steps": 230,
+        "frames": 249,
+        "seconds": 4.3,
+        "calib": 1.1,
+        "load": 4.8,
+        "cores": 12,
+        "pages": 2,
+        "loaded": false
+      },
+      "msOneCall": 20,
+      "msNextCall": 6,
+      "msPerStep": 3,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p88 8074 - 4185a",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 145,
+          "msOneCall": 20,
+          "msNextCall": 6,
+          "stops": [],
+          "moved": {
+            "p32 3708": [
+              0,
+              85.94
+            ],
+            "p231 8074 - 4185a": [
+              5.82,
+              9.72
+            ],
+            "p233 70496": [
+              5.82,
+              0
+            ],
+            "p0 3710": [
+              0,
+              0
+            ],
+            "p201 3703": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p88 8074 - 4185a",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 104,
+          "msOneCall": 4,
+          "msNextCall": 4,
+          "stops": [],
+          "moved": {
+            "p32 3708": [
+              0,
+              85.94
+            ],
+            "p231 8074 - 4185a": [
+              5.8,
+              9.85
+            ],
+            "p233 70496": [
+              5.8,
+              0
+            ],
+            "p0 3710": [
+              0,
+              0
+            ],
+            "p201 3703": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p88 8074 - 4185a",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "median": 58.8,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 17,
+            "steps": 230,
+            "frames": 249,
+            "seconds": 4.3,
+            "calib": 1.1,
+            "load": 4.8,
+            "cores": 12,
+            "pages": 2,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 152.626
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 152.626
+            }
+          ],
+          "controlWent": [
+            0,
+            87.4
+          ],
+          "moved": [
+            "p32 3708",
+            "p231 8074 - 4185a",
+            "p233 70496"
+          ],
+          "went": {
+            "p32 3708": [
+              0,
+              87.4
+            ],
+            "p231 8074 - 4185a": [
+              5.92,
+              10.02
+            ],
+            "p233 70496": [
+              5.92,
+              0
+            ]
+          },
+          "staysWent": {
+            "p0 3710": [
+              0,
+              0
+            ],
+            "p201 3703": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 12
+    },
     {
       "function": 3,
       "does": "The round yellow knob high on the tower's side slews the crane: its 6-long axle turns a 14-tooth bevel gear, which turns a vertical 4-long axle whose 8-tooth gear runs round the turntable's teeth, so the whole cab, counter-jib and jib turn on top of the tower.",
@@ -23,17 +200,17 @@
         "longestMs": 50,
         "pressMs": 16,
         "steps": 160,
-        "frames": 244,
+        "frames": 241,
         "seconds": 4.1,
         "calib": 1.08,
-        "load": 6.6,
+        "load": 4.4,
         "cores": 12,
         "pages": 2,
         "loaded": false
       },
-      "msOneCall": 17,
-      "msNextCall": 4,
-      "msPerStep": 3,
+      "msOneCall": 13,
+      "msNextCall": 5,
+      "msPerStep": 2,
       "time": {
         "open": 2,
         "collisions": 0,
@@ -50,9 +227,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 135,
-          "msOneCall": 17,
-          "msNextCall": 4,
+          "ms": 98,
+          "msOneCall": 13,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p47 3706": [
@@ -94,9 +271,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 106,
-          "msOneCall": 6,
-          "msNextCall": 3,
+          "ms": 64,
+          "msOneCall": 3,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p47 3706": [
@@ -146,10 +323,10 @@
             "longestMs": 50,
             "pressMs": 16,
             "steps": 160,
-            "frames": 244,
+            "frames": 241,
             "seconds": 4.1,
             "calib": 1.08,
-            "load": 6.6,
+            "load": 4.4,
             "cores": 12,
             "pages": 2,
             "loaded": false
@@ -227,7 +404,7 @@
           "stops": []
         }
       ],
-      "seconds": 12
+      "seconds": 11
     },
     {
       "function": 4,
@@ -236,32 +413,31 @@
         "result": "partly",
         "reason": "The check works the jib through its two Flex-System cables, but by hand in the viewer no listed part moves (gate 758's sweep: no listed part moved by hand). Held until a drag of the handwheel is shown to luff the jib."
       },
-      "verdict": "not shown",
+      "verdict": "shown",
       "fps": {
-        "median": 59.9,
-        "worst": 57,
+        "median": 59.8,
+        "worst": 58,
         "longestMs": 50,
-        "pressMs": 47,
-        "steps": 0,
-        "frames": 242,
-        "seconds": 4.1,
-        "calib": 1,
-        "load": 6.7,
+        "pressMs": 15,
+        "steps": 230,
+        "frames": 253,
+        "seconds": 4.3,
+        "calib": 1.04,
+        "load": 4.8,
         "cores": 12,
         "pages": 2,
         "loaded": false
       },
-      "why": "B: no listed part moved by hand",
-      "msOneCall": 31,
-      "msNextCall": 19,
-      "msPerStep": 10,
+      "msOneCall": 21,
+      "msNextCall": 5,
+      "msPerStep": 4,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 9
+        "A": 0,
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -271,9 +447,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 296,
-          "msOneCall": 31,
-          "msNextCall": 19,
+          "ms": 184,
+          "msOneCall": 21,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p118 4716": [
@@ -294,15 +470,15 @@
             ],
             "p177 3708": [
               0,
-              3.17
+              3.58
             ],
             "p201 3703": [
-              7.05,
-              2.88
+              8.77,
+              3.58
             ],
             "p202 3703": [
-              7.05,
-              2.88
+              8.77,
+              3.58
             ],
             "p96 3738": [
               0,
@@ -319,38 +495,38 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 444,
-          "msOneCall": 8,
-          "msNextCall": 18,
+          "ms": 130,
+          "msOneCall": 4,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p118 4716": [
               0,
-              253.83
+              85.94
             ],
             "p143 3648a": [
               0,
-              10.58
+              3.58
             ],
             "p168 2825": [
               0,
-              10.58
+              3.58
             ],
             "p169 2825": [
               0,
-              10.58
+              3.58
             ],
             "p177 3708": [
               0,
-              8.78
+              3.58
             ],
             "p201 3703": [
-              19.78,
-              8.07
+              8.77,
+              3.58
             ],
             "p202 3703": [
-              19.78,
-              8.07
+              8.77,
+              3.58
             ],
             "p96 3738": [
               0,
@@ -370,15 +546,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 59.9,
-            "worst": 57,
+            "median": 59.8,
+            "worst": 58,
             "longestMs": 50,
-            "pressMs": 47,
-            "steps": 0,
-            "frames": 242,
-            "seconds": 4.1,
-            "calib": 1,
-            "load": 6.7,
+            "pressMs": 15,
+            "steps": 230,
+            "frames": 253,
+            "seconds": 4.3,
+            "calib": 1.04,
+            "load": 4.8,
             "cores": 12,
             "pages": 2,
             "loaded": false
@@ -406,37 +582,45 @@
           ],
           "controlWent": [
             0,
-            0
+            93.36
           ],
-          "moved": [],
+          "moved": [
+            "p118 4716",
+            "p143 3648a",
+            "p168 2825",
+            "p169 2825",
+            "p177 3708",
+            "p201 3703",
+            "p202 3703"
+          ],
           "went": {
             "p118 4716": [
               0,
-              0
+              93.36
             ],
             "p143 3648a": [
               0,
-              0
+              3.89
             ],
             "p168 2825": [
               0,
-              0
+              3.89
             ],
             "p169 2825": [
               0,
-              0
+              3.89
             ],
             "p177 3708": [
               0,
-              0
+              3.89
             ],
             "p201 3703": [
-              0,
-              0
+              9.53,
+              3.89
             ],
             "p202 3703": [
-              0,
-              0
+              9.53,
+              3.89
             ]
           },
           "staysWent": {
@@ -462,32 +646,31 @@
         "result": "partly",
         "reason": "The check works the arm through its Flex-System cable, but by hand in the viewer no listed part moves and p201 3703, listed to stay, moves (gate 758's sweep). Held until a drag of the handwheel is shown to swing the arm."
       },
-      "verdict": "not shown",
+      "verdict": "shown",
       "fps": {
-        "median": 60,
-        "worst": 58,
-        "longestMs": 50,
-        "pressMs": 36,
-        "steps": 0,
-        "frames": 243,
-        "seconds": 4.1,
-        "calib": 0.99,
-        "load": 7.1,
+        "median": 59.8,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 16,
+        "steps": 234,
+        "frames": 250,
+        "seconds": 4.2,
+        "calib": 1.06,
+        "load": 4.7,
         "cores": 12,
         "pages": 2,
         "loaded": false
       },
-      "why": "A: none not moved; p201 3703 listed to stay moved; B: no listed part moved by hand",
-      "msOneCall": 31,
-      "msNextCall": 18,
-      "msPerStep": 10,
+      "msOneCall": 20,
+      "msNextCall": 5,
+      "msPerStep": 3,
       "time": {
         "open": 2,
         "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 1,
-        "B": 9
+        "A": 0,
+        "B": 10
       },
       "stop": null,
       "stops": [],
@@ -497,9 +680,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 284,
-          "msOneCall": 31,
-          "msNextCall": 18,
+          "ms": 165,
+          "msOneCall": 20,
+          "msNextCall": 5,
           "stops": [],
           "moved": {
             "p119 4716": [
@@ -515,24 +698,24 @@
               3.58
             ],
             "p170 3704": [
-              2.06,
-              2.94
+              2.5,
+              3.58
             ],
             "p223 3705": [
-              2.86,
-              5.57
+              2.5,
+              7.18
             ],
             "p216 2730": [
-              7.95,
-              5.57
+              10.1,
+              7.18
             ],
             "p219 2730": [
-              7.95,
-              5.57
+              10.1,
+              7.18
             ],
             "p201 3703": [
-              0.99,
-              0.4
+              0,
+              0
             ],
             "p134 8074 - 4185a": [
               0,
@@ -545,42 +728,42 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 433,
-          "msOneCall": 8,
-          "msNextCall": 18,
+          "ms": 123,
+          "msOneCall": 4,
+          "msNextCall": 4,
           "stops": [],
           "moved": {
             "p119 4716": [
               0,
-              253.83
+              85.94
             ],
             "p146 3648a": [
               0,
-              10.58
+              3.58
             ],
             "p148 2825": [
               0,
-              10.58
+              3.58
             ],
             "p170 3704": [
-              6.05,
-              8.66
+              2.5,
+              3.58
             ],
             "p223 3705": [
-              7.97,
-              16.38
+              2.5,
+              7.18
             ],
             "p216 2730": [
-              22.76,
-              16.37
+              10.1,
+              7.18
             ],
             "p219 2730": [
-              22.76,
-              16.37
+              10.1,
+              7.18
             ],
             "p201 3703": [
-              2.93,
-              1.19
+              0,
+              0
             ],
             "p134 8074 - 4185a": [
               0,
@@ -596,15 +779,15 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 36,
-            "steps": 0,
-            "frames": 243,
-            "seconds": 4.1,
-            "calib": 0.99,
-            "load": 7.1,
+            "median": 59.8,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 16,
+            "steps": 234,
+            "frames": 250,
+            "seconds": 4.2,
+            "calib": 1.06,
+            "load": 4.7,
             "cores": 12,
             "pages": 2,
             "loaded": false
@@ -622,47 +805,55 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 21.746
+              "wayOff": 157.314
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 21.746
+              "wayOff": 157.314
             }
           ],
           "controlWent": [
             0,
-            0
+            90.17
           ],
-          "moved": [],
+          "moved": [
+            "p119 4716",
+            "p146 3648a",
+            "p148 2825",
+            "p170 3704",
+            "p223 3705",
+            "p216 2730",
+            "p219 2730"
+          ],
           "went": {
             "p119 4716": [
               0,
-              0
+              90.17
             ],
             "p146 3648a": [
               0,
-              0
+              3.76
             ],
             "p148 2825": [
               0,
-              0
+              3.76
             ],
             "p170 3704": [
-              0,
-              0
+              2.62,
+              3.76
             ],
             "p223 3705": [
-              0,
-              0
+              2.63,
+              7.53
             ],
             "p216 2730": [
-              0,
-              0
+              10.59,
+              7.53
             ],
             "p219 2730": [
-              0,
-              0
+              10.59,
+              7.53
             ]
           },
           "staysWent": {

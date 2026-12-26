@@ -1,25 +1,25 @@
 {
   "set": "42063-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-24T20:35:47.735Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T18:00:14.411Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42063-1 BMW R 1200 GS Adventure.mpd",
       "verdict": "plays",
-      "freezeMs": 134,
-      "load": 4.3,
+      "freezeMs": 132,
+      "load": 4.5,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 18,
-        "pressMs": 16,
-        "steps": 559,
-        "frames": 315,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 563,
+        "frames": 316,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 4.3,
+        "calib": 0.99,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -67,18 +67,25 @@
             ],
             "all": true
           },
-          "freezeMs": 134,
-          "load": 4.3,
+          "eachFrame": [
+            [
+              142,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 132,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 16,
-            "steps": 559,
-            "frames": 315,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 563,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 4.3,
+            "calib": 0.99,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -86,15 +93,15 @@
           "reason": null
         },
         {
-          "controlMoved": 21.4,
+          "controlMoved": 19.7,
           "moves": [
             [
               386,
-              21.4
+              19.7
             ],
             [
               345,
-              21.4
+              19.7
             ]
           ],
           "stays": [
@@ -111,33 +118,40 @@
             "played": [
               {
                 "part": 418,
-                "moved": 21.4,
+                "moved": 19.7,
                 "shows": [
                   [
                     386,
-                    21.4
+                    19.7
                   ],
                   [
                     345,
-                    21.4
+                    19.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 52,
-          "load": 4.7,
+          "eachFrame": [
+            [
+              142,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 60,
+          "load": 4.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 571,
-            "frames": 316,
+            "pressMs": 6,
+            "steps": 577,
+            "frames": 318,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 4.3,
+            "calib": 0.99,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -151,17 +165,17 @@
       "model": "omr/42063-1 BMW R 1200 GS Adventure.mpd",
       "verdict": "plays",
       "freezeMs": 57,
-      "load": 4.9,
+      "load": 5.4,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 18,
-        "pressMs": 13,
-        "steps": 317,
-        "frames": 317,
+        "longestMs": 17,
+        "pressMs": 14,
+        "steps": 316,
+        "frames": 316,
         "seconds": 5.3,
-        "calib": 1,
-        "load": 5,
+        "calib": 0.99,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -169,27 +183,27 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 159.4,
+          "controlMoved": 162.9,
           "moves": [
             [
               83,
-              161.1
+              170.8
             ],
             [
               23,
-              155.2
+              170.8
             ],
             [
               64,
-              88.9
+              119.8
             ],
             [
               67,
-              11.1
+              15.9
             ],
             [
               68,
-              8.5
+              14
             ]
           ],
           "stays": [],
@@ -197,18 +211,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 54,
-          "load": 5,
+          "freezeMs": 50,
+          "load": 5.4,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 13,
-            "steps": 317,
-            "frames": 317,
+            "longestMs": 17,
+            "pressMs": 14,
+            "steps": 316,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 5,
+            "calib": 0.99,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -216,27 +230,74 @@
           "reason": null
         },
         {
-          "controlMoved": 154.7,
+          "controlMoved": 163.7,
           "moves": [
             [
               83,
-              165.6
+              173.2
             ],
             [
               23,
-              157.7
+              173.2
             ],
             [
               64,
-              97.1
+              122.1
             ],
             [
               67,
-              12.5
+              16.2
             ],
             [
               68,
-              10
+              14.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 53,
+          "load": 5.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 15,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 5.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 158.9,
+          "moves": [
+            [
+              83,
+              156
+            ],
+            [
+              23,
+              156
+            ],
+            [
+              64,
+              78.5
+            ],
+            [
+              67,
+              5.4
+            ],
+            [
+              68,
+              3.7
             ]
           ],
           "stays": [],
@@ -245,64 +306,17 @@
           "alone": true,
           "notes": [],
           "freezeMs": 57,
-          "load": 4.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 18,
-            "pressMs": 11,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 156.9,
-          "moves": [
-            [
-              83,
-              151.8
-            ],
-            [
-              23,
-              151.8
-            ],
-            [
-              64,
-              88.4
-            ],
-            [
-              67,
-              7
-            ],
-            [
-              68,
-              4.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 56,
-          "load": 5.1,
+          "load": 5.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 8,
-            "steps": 318,
-            "frames": 318,
+            "steps": 320,
+            "frames": 320,
             "seconds": 5.3,
-            "calib": 1,
-            "load": 5.1,
+            "calib": 0.99,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -315,17 +329,17 @@
       "function": 3,
       "model": "omr/42063-1 BMW R 1200 GS Adventure.mpd",
       "verdict": "plays",
-      "freezeMs": 63,
-      "load": 5.5,
+      "freezeMs": 50,
+      "load": 5.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 5,
-        "steps": 313,
-        "frames": 313,
+        "pressMs": 6,
+        "steps": 312,
+        "frames": 312,
         "seconds": 5.2,
-        "calib": 1,
+        "calib": 0.99,
         "load": 5.2,
         "cores": 12,
         "pages": 1,
@@ -334,24 +348,24 @@
       "seconds": 23,
       "runs": [
         {
-          "controlMoved": 165.8,
+          "controlMoved": 168.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 51,
+          "freezeMs": 50,
           "load": 5.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
-            "steps": 313,
-            "frames": 313,
+            "pressMs": 6,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
+            "calib": 0.99,
             "load": 5.2,
             "cores": 12,
             "pages": 1,
@@ -367,18 +381,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 62,
-          "load": 5.3,
+          "freezeMs": 48,
+          "load": 5.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
+            "pressMs": 5,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.3,
+            "calib": 0.99,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -386,25 +400,25 @@
           "reason": null
         },
         {
-          "controlMoved": 175.7,
+          "controlMoved": 167.5,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 63,
-          "load": 5.5,
+          "freezeMs": 48,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 313,
-            "frames": 313,
+            "pressMs": 16,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.5,
+            "calib": 0.99,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -417,18 +431,18 @@
       "function": 4,
       "model": "omr/42063-1 BMW R 1200 GS Adventure.mpd",
       "verdict": "plays",
-      "freezeMs": 54,
-      "load": 5.5,
+      "freezeMs": 52,
+      "load": 4.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 622,
+        "pressMs": 4,
+        "steps": 610,
         "frames": 314,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 5.5,
+        "calib": 0.99,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -436,15 +450,15 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 13.1,
+          "controlMoved": 11.5,
           "moves": [
             [
               386,
-              23.9
+              20.7
             ],
             [
               164,
-              9.2
+              8
             ]
           ],
           "stays": [
@@ -457,18 +471,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "eachFrame": [
+            [
+              142,
+              0,
+              0
+            ]
+          ],
           "freezeMs": 50,
-          "load": 5.5,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
-            "steps": 622,
+            "pressMs": 4,
+            "steps": 610,
             "frames": 314,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.5,
+            "calib": 0.99,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -480,7 +501,7 @@
           "moves": [
             [
               386,
-              26.8
+              26.9
             ],
             [
               164,
@@ -497,18 +518,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 54,
-          "load": 5.5,
+          "eachFrame": [
+            [
+              142,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
-            "steps": 620,
+            "pressMs": 7,
+            "steps": 618,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.5,
+            "calib": 0.99,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -521,18 +549,18 @@
       "function": 5,
       "model": "omr/42063-1 BMW R 1200 GS Adventure.mpd",
       "verdict": "plays",
-      "freezeMs": 51,
-      "load": 5.5,
+      "freezeMs": 52,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
-        "steps": 607,
-        "frames": 313,
+        "pressMs": 8,
+        "steps": 604,
+        "frames": 312,
         "seconds": 5.2,
-        "calib": 1,
-        "load": 5.5,
+        "calib": 0.99,
+        "load": 4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -540,11 +568,58 @@
       "seconds": 14,
       "runs": [
         {
+          "controlMoved": 17.3,
+          "moves": [
+            [
+              334,
+              34
+            ],
+            [
+              198,
+              12.3
+            ]
+          ],
+          "stays": [
+            [
+              142,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              142,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 51,
+          "load": 4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 604,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
           "controlMoved": 17.1,
           "moves": [
             [
               334,
-              33.5
+              33.6
             ],
             [
               198,
@@ -561,58 +636,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 51,
-          "load": 5.5,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 17,
-            "steps": 607,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 5.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 16.1,
-          "moves": [
-            [
-              334,
-              31.5
-            ],
-            [
-              198,
-              11.4
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               142,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 50,
-          "load": 5.7,
+          "freezeMs": 52,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
-            "steps": 605,
-            "frames": 313,
+            "pressMs": 5,
+            "steps": 606,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1,
-            "load": 5.7,
+            "calib": 0.99,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
             "loaded": false

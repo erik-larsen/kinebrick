@@ -1,11 +1,11 @@
 {
   "set": "42040-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:31:46.265Z",
-  "load": 21.2,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:45:19.249Z",
+  "load": 3.7,
   "model": "42040-1 Fire Plane",
   "opened": "file",
-  "loadSeconds": 1.2,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       174,
@@ -21,6 +21,14 @@
     "part": 442,
     "way": 1,
     "strokeLdu": 373,
+    "straight": {
+      "asked": 407.2,
+      "went": 413.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 413.1,
     "least": 186.5,
@@ -33,6 +41,14 @@
       "part": 442,
       "way": -1,
       "strokeLdu": 373,
+      "straight": {
+        "asked": 322.6,
+        "went": 327.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 327.3,
       "least": 186.5,
@@ -47,7 +63,7 @@
     "part": 171,
     "wheelTurned": 13.1,
     "caughtUp": true,
-    "travel": 389.9,
+    "travel": 390,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -58,13 +74,13 @@
   "motor": {
     "part": 171,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 174,
-    "rolled": 202.9,
+    "rolled": 197.6,
     "turn": 186.5,
-    "travel": 202.9,
-    "least": 152.2,
+    "travel": 197.6,
+    "least": 148.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -80,10 +96,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 174,
-      "rolled": 100.5,
+      "rolled": 94.6,
       "halfTurn": 93.3,
-      "travel": 100.5,
-      "least": 75.4,
+      "travel": 94.6,
+      "least": 71,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -94,24 +110,40 @@
     },
     {
       "name": "Piston engine",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 174,
+      "rolled": 94.9,
+      "halfTurn": 93.3,
+      "travel": 94.9,
+      "least": 71.2,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Control surfaces: ailerons",
+      "drives": false
     },
     {
       "name": "Control surfaces: elevator",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3.1,
+      "seconds": 2.5,
       "verdict": "passes",
       "tread": 174,
-      "rolled": 108.5,
+      "rolled": 93.9,
       "halfTurn": 93.3,
-      "travel": 108.5,
-      "least": 81.4,
+      "travel": 93.9,
+      "least": 70.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -121,7 +153,7 @@
       "passes": true
     }
   ],
-  "seconds": 37.7,
+  "seconds": 39.8,
   "passes": true,
   "fails": []
 }

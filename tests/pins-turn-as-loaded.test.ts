@@ -28,6 +28,8 @@ describe('the pins that turn in the model as loaded', () => {
     expect(turns(loaded.mech)).toBeCloseTo(0.1, 6);
     const asLoaded = loaded.mech.connections.filter((c) => c.freed).map(pinOf);
     expect(new Set(asLoaded)).toEqual(new Set([127, 132]));
+    // The reading finds them by itself, with the freed pin holding again (see holdingAgain).
+    expect(turns(loaded.read(loaded.parts, new Set([FORK_PIN])).mech)).toBeCloseTo(0.1, 6);
     const freed = loaded.read(loaded.parts, new Set([FORK_PIN, ...asLoaded])).mech;
     expect(turns(freed)).toBeCloseTo(0.1, 6);
     expect(turns(holdAgain(freed, new Set([FORK_PIN])))).toBeCloseTo(0.1, 6);
