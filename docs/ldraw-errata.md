@@ -587,6 +587,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8274-1](#8274-1-auger-crank-turned-p317) | auger-crank-turned-p317 | moves `3673.dat` (in `8274 - m-1mh.ldr`) to -51.970265 -49.985186 -30, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8274-1](#8274-1-auger-crank-turned-p318) | auger-crank-turned-p318 | moves `43093.dat` (in `8274 - m-1mh.ldr`) to -61.964568 -32.662325 -30, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8274-1](#8274-1-auger-crank-turned-p321) | auger-crank-turned-p321 | moves `3713.dat` (in `8274 - m-1mh.ldr`) to -61.964568 -32.662325 -40, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-header-wheel-tyre-one-side-turned) | header-wheel-tyre-one-side-turned | moves `59895.dat` (in `8274 - m-1d''n.ldr`) to 0 0 -35, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-header-wheel-tyre-other-side-turned) | header-wheel-tyre-other-side-turned | moves `59895.dat` (in `8274 - m-1d''n.ldr`) to 0 0 35, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8281-1](#8281-1-rear-pulleys-onto-their-half-pins) | rear-pulleys-onto-their-half-pins | moves `4185.dat` (in `8281 - Sub24.ldr`) to 14 0 0 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -2625,6 +2627,34 @@ In `8274 - m-1mh.ldr` (p321 3713), the line
 ```
 
 is read with its part at -61.964568 -32.662325 -40, turned to 0.49976 0.866164 0 -0.866164 0.49976 0 0 0 1.
+
+### 8274-1: header-wheel-tyre-one-side-turned
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Book 3, step 23 (page 44, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4520317.pdf#page=44), pictures 3 and 4: the two small tyres at the cutter's outer end go over the half bushes at the ends of an axle 4, as wheels. In the file each tyre stands at its half bush but a quarter turn round, crosswise to the axle: the tyre's own axis is its z, as the half bush's is, and the file lays it along x. Turned as the half bush is, it stands round it.
+
+In `8274 - m-1d''n.ldr` (p1084 59895), the line
+
+```
+1 256 0 0 -35 0 0 1 0 1 0 -1 0 0 59895.dat
+```
+
+is read with its part at 0 0 -35, turned to 1 0 0 0 1 0 0 0 1.
+
+### 8274-1: header-wheel-tyre-other-side-turned
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Book 3, step 23 (page 44, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4520317.pdf#page=44), pictures 3 and 4: the two small tyres at the cutter's outer end go over the half bushes at the ends of an axle 4, as wheels. In the file each tyre stands at its half bush but a quarter turn round, crosswise to the axle: the tyre's own axis is its z, as the half bush's is, and the file lays it along x. Turned as the half bush is, it stands round it.
+
+In `8274 - m-1d''n.ldr` (p1085 59895), the line
+
+```
+1 256 0 0 35 0 0 1 0 1 0 -1 0 0 59895.dat
+```
+
+is read with its part at 0 0 35, turned to 1 0 0 0 1 0 0 0 1.
 
 ### 8281-1: rear-pulleys-onto-their-half-pins
 
