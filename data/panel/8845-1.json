@@ -1,25 +1,25 @@
 {
   "set": "8845-1",
-  "commit": "4626ffa45",
-  "date": "2026-12-25T00:36:00.480Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T21:51:21.083Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "models/8845-Dune Buggy.mpd",
       "verdict": "plays",
-      "freezeMs": 75,
-      "load": 5.6,
+      "freezeMs": 66,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
-        "steps": 318,
-        "frames": 318,
-        "seconds": 5.3,
-        "calib": 0.99,
-        "load": 5.7,
+        "pressMs": 12,
+        "steps": 323,
+        "frames": 323,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,15 +27,15 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 28.7,
+          "controlMoved": 30.8,
           "moves": [
             [
               172,
-              47.1
+              49.2
             ],
             [
               105,
-              14
+              14.4
             ]
           ],
           "stays": [
@@ -58,15 +58,106 @@
             "played": [
               {
                 "part": 0,
-                "moved": 28.7,
+                "moved": 29.9,
                 "shows": [
                   [
                     172,
-                    47.1
+                    49.2
                   ],
                   [
                     105,
-                    14
+                    14.4
+                  ]
+                ]
+              },
+              {
+                "part": 1,
+                "moved": 20.5,
+                "shows": [
+                  [
+                    170,
+                    33.7
+                  ],
+                  [
+                    103,
+                    10.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              168,
+              0,
+              0
+            ],
+            [
+              174,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 66,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 20,
+            "steps": 322,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 29.3,
+          "moves": [
+            [
+              172,
+              48.2
+            ],
+            [
+              105,
+              14.2
+            ]
+          ],
+          "stays": [
+            [
+              168,
+              0
+            ],
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 0,
+                "moved": 29.3,
+                "shows": [
+                  [
+                    172,
+                    48.2
+                  ],
+                  [
+                    105,
+                    14.2
                   ]
                 ]
               },
@@ -80,104 +171,37 @@
                   ],
                   [
                     103,
-                    10.8
+                    10.9
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 75,
-          "load": 5.6,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 9,
-            "steps": 318,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 29.6,
-          "moves": [
-            [
-              172,
-              48.7
-            ],
-            [
-              105,
-              14.3
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               168,
+              0,
               0
             ],
             [
               174,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "2 of 2"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 0,
-                "moved": 29.6,
-                "shows": [
-                  [
-                    172,
-                    48.7
-                  ],
-                  [
-                    105,
-                    14.3
-                  ]
-                ]
-              },
-              {
-                "part": 1,
-                "moved": 23.1,
-                "shows": [
-                  [
-                    170,
-                    37.9
-                  ],
-                  [
-                    103,
-                    11.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 42,
-          "load": 5.7,
+          "freezeMs": 56,
+          "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 5.7,
+            "pressMs": 12,
+            "steps": 323,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -190,34 +214,34 @@
       "function": 3,
       "model": "models/8845-Dune Buggy.mpd",
       "verdict": "plays",
-      "freezeMs": 38,
-      "load": 5.5,
+      "freezeMs": 50,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
+        "pressMs": 8,
         "steps": 84,
-        "frames": 311,
-        "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5.6,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 18.5,
+          "controlMoved": 16.5,
           "moves": [
             [
               106,
-              9.9
+              8.9
             ],
             [
               104,
-              5.6
+              7.3
             ]
           ],
           "stays": [],
@@ -225,18 +249,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 38,
-          "load": 5.5,
+          "freezeMs": 50,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
+            "pressMs": 8,
             "steps": 84,
-            "frames": 311,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.6,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -252,7 +276,7 @@
             ],
             [
               104,
-              6.8
+              8.8
             ]
           ],
           "stays": [],
@@ -260,18 +284,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 32,
-          "load": 5.2,
+          "freezeMs": 50,
+          "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 18,
+            "pressMs": 1,
             "steps": 84,
-            "frames": 311,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5.2,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -284,26 +308,26 @@
       "function": 4,
       "model": "models/8845-Dune Buggy.mpd",
       "verdict": "plays",
-      "freezeMs": 42,
-      "load": 4.8,
+      "freezeMs": 294,
+      "load": 1.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 3,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.2,
-        "calib": 0.99,
-        "load": 5,
+        "pressMs": 10,
+        "steps": 319,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 23,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 164.9,
+          "controlMoved": 164.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -314,29 +338,29 @@
             "played": [
               {
                 "part": 168,
-                "moved": 164.9,
+                "moved": 164.1,
                 "shows": [
                   [
                     168,
-                    164.9
+                    164.1
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 32,
-          "load": 5,
+          "freezeMs": 47,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 5,
+            "pressMs": 10,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -344,7 +368,7 @@
           "reason": null
         },
         {
-          "controlMoved": 164.6,
+          "controlMoved": 166.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -355,29 +379,29 @@
             "played": [
               {
                 "part": 168,
-                "moved": 164.6,
+                "moved": 166.2,
                 "shows": [
                   [
                     168,
-                    164.6
+                    166.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 42,
-          "load": 4.8,
+          "freezeMs": 55,
+          "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.2,
-            "calib": 0.99,
-            "load": 4.8,
+            "pressMs": 10,
+            "steps": 321,
+            "frames": 321,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -385,7 +409,7 @@
           "reason": null
         },
         {
-          "controlMoved": 163.8,
+          "controlMoved": 164.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -396,29 +420,29 @@
             "played": [
               {
                 "part": 168,
-                "moved": 163.8,
+                "moved": 164.1,
                 "shows": [
                   [
                     168,
-                    163.8
+                    164.1
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 40,
-          "load": 4.9,
+          "freezeMs": 294,
+          "load": 1.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 7,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.99,
-            "load": 4.9,
+            "steps": 321,
+            "frames": 338,
+            "seconds": 5.6,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false

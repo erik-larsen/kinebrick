@@ -1,11 +1,11 @@
 {
   "set": "8848-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:05:48.397Z",
-  "load": 20.7,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:42:03.713Z",
+  "load": 14,
   "model": "8848-Power Truck",
   "opened": "model",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       388,
@@ -23,7 +23,7 @@
     "way": 1,
     "strokeLdu": 933.9,
     "caughtUp": true,
-    "travel": 1756,
+    "travel": 1720,
     "least": 467,
     "standingBody": 0,
     "behind": [],
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 388,
-    "wheelTurned": 29.2,
+    "wheelTurned": 31.3,
     "caughtUp": true,
-    "travel": 2336,
+    "travel": 2501.2,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +62,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 391,
-    "rolled": 535.2,
+    "rolled": 532.1,
     "turn": 502.7,
-    "travel": 535.2,
-    "least": 401.4,
+    "travel": 532.1,
+    "least": 399.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,15 +78,69 @@
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
+      "name": "Differential: rear wheels",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 388,
+      "rolled": 264.1,
+      "halfTurn": 251.3,
+      "travel": 264.1,
+      "least": 198.1,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Differential: drive shaft",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 392,
+      "rolled": 294.3,
+      "halfTurn": 251.3,
+      "travel": 294.3,
+      "least": 220.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Rack and pinion: tipping body",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 392,
+      "rolled": 291.9,
+      "halfTurn": 251.3,
+      "travel": 291.9,
+      "least": 218.9,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 25.4,
+  "seconds": 33.3,
   "passes": true,
   "fails": []
 }

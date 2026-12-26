@@ -1,11 +1,11 @@
 {
   "set": "8835-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:19:06.230Z",
-  "load": 21.7,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:53:25.194Z",
+  "load": 8.5,
   "model": "8835-Forklift",
   "opened": "model",
-  "loadSeconds": 0.6,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       14,
@@ -23,7 +23,7 @@
     "way": 1,
     "strokeLdu": 618,
     "caughtUp": true,
-    "travel": 492.1,
+    "travel": 492,
     "least": 309,
     "standingBody": 0,
     "behind": [],
@@ -35,7 +35,7 @@
       "way": -1,
       "strokeLdu": 658.9,
       "caughtUp": true,
-      "travel": 1045.4,
+      "travel": 1048.3,
       "least": 329.4,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 14,
-    "wheelTurned": 35.9,
+    "wheelTurned": 39.4,
     "caughtUp": true,
-    "travel": 1937,
+    "travel": 2128.9,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +59,13 @@
   "motor": {
     "part": 14,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 18,
-    "rolled": 360.5,
+    "tread": 14,
+    "rolled": 357.3,
     "turn": 339.3,
-    "travel": 360.5,
-    "least": 270.3,
+    "travel": 357.3,
+    "least": 268,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -76,19 +76,21 @@
   },
   "rows": [
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "name": "Worm drive: forks",
+      "drives": true,
+      "seconds": 60.4,
+      "passes": false,
+      "why": "no ground tread found again"
     },
     {
       "name": "Crank and link: mast tilt",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
@@ -96,10 +98,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 14,
-      "rolled": 195.6,
+      "rolled": 194.7,
       "halfTurn": 169.7,
-      "travel": 195.6,
-      "least": 146.7,
+      "travel": 194.7,
+      "least": 146,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -109,7 +111,9 @@
       "passes": true
     }
   ],
-  "seconds": 24.3,
-  "passes": true,
-  "fails": []
+  "seconds": 85.5,
+  "passes": false,
+  "fails": [
+    "row: Worm drive: forks"
+  ]
 }

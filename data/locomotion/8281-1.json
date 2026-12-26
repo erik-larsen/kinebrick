@@ -1,11 +1,11 @@
 {
   "set": "8281-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:00:55.585Z",
-  "load": 20.4,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:36:52.678Z",
+  "load": 13,
   "model": "8281-1 Mini Tractor",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.5,
   "ground": {
     "wheels": [
       84,
@@ -21,7 +21,7 @@
     "way": 1,
     "strokeLdu": 499.7,
     "caughtUp": true,
-    "travel": 1072,
+    "travel": 1075.3,
     "least": 249.8,
     "standingBody": 0,
     "behind": [],
@@ -33,7 +33,7 @@
       "way": -1,
       "strokeLdu": 499.7,
       "caughtUp": true,
-      "travel": 355.1,
+      "travel": 347.2,
       "least": 249.8,
       "standingBody": 0,
       "behind": [],
@@ -44,9 +44,9 @@
   },
   "wheel": {
     "part": 84,
-    "wheelTurned": 29.7,
+    "wheelTurned": 29.6,
     "caughtUp": true,
-    "travel": 1606.4,
+    "travel": 1600.1,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -57,13 +57,13 @@
   "motor": {
     "part": 84,
     "started": true,
-    "seconds": 4.5,
+    "seconds": 4.6,
     "verdict": "passes",
     "tread": 84,
-    "rolled": 359,
+    "rolled": 358.5,
     "turn": 339.3,
-    "travel": 359,
-    "least": 269.2,
+    "travel": 358.5,
+    "least": 268.9,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -75,7 +75,14 @@
   "rows": [
     {
       "name": "Hinge: hitch lever",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
+      "name": "Power take-off: tedder",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
     },
     {
       "name": "Free wheels",
@@ -83,10 +90,10 @@
       "seconds": 3,
       "verdict": "passes",
       "tread": 84,
-      "rolled": 179.5,
+      "rolled": 180.3,
       "halfTurn": 169.7,
-      "travel": 179.5,
-      "least": 134.6,
+      "travel": 180.3,
+      "least": 135.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -98,10 +105,10 @@
     {
       "name": "For show: steering wheel",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     }
   ],
-  "seconds": 29.3,
+  "seconds": 25.7,
   "passes": true,
   "fails": []
 }

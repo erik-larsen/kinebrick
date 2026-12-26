@@ -1,8 +1,8 @@
 {
   "set": "8865-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:07:40.065Z",
-  "load": 15,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:43:47.900Z",
+  "load": 13.1,
   "model": "8865-Test Car",
   "opened": "model",
   "loadSeconds": 1,
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 901,
-    "wheelTurned": 20.7,
+    "wheelTurned": 22.7,
     "caughtUp": true,
-    "travel": 2129.5,
+    "travel": 2329.9,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +59,13 @@
   "motor": {
     "part": 901,
     "started": true,
-    "seconds": 4.2,
+    "seconds": 4.7,
     "verdict": "passes",
     "tread": 899,
-    "rolled": 649,
+    "rolled": 709.6,
     "turn": 645.4,
-    "travel": 649,
-    "least": 486.8,
+    "travel": 709.6,
+    "least": 532.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,18 +78,18 @@
     {
       "name": "Rack and pinion steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Piston engine: V4",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 901,
-      "rolled": 358.8,
+      "tread": 905,
+      "rolled": 347.6,
       "halfTurn": 322.7,
-      "travel": 358.8,
-      "least": 269.1,
+      "travel": 347.6,
+      "least": 260.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -99,29 +99,38 @@
       "passes": true
     },
     {
+      "name": "Sliding-gear gearbox: 3 speeds",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Double wishbone suspension: rear",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Rack and pinion: left seat",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Rack and pinion: right seat",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Posable joint: backrests and headrests",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     }
   ],
-  "seconds": 53.6,
+  "seconds": 47.2,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "42131-1",
-  "commit": "0c7189653",
-  "date": "2026-12-25T03:41:58.972Z",
-  "load": 8.8,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:35:41.050Z",
+  "load": 16.8,
   "model": "42131-1 Cat D11 Bulldozer",
   "opened": "file",
-  "loadSeconds": 2.8,
+  "loadSeconds": 3.3,
   "ground": {
     "wheels": [
       4611,
@@ -27,30 +27,25 @@
     "way": 1,
     "strokeLdu": 339.3,
     "caughtUp": true,
-    "travel": 2.3,
+    "travel": 217.5,
     "least": 169.6,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p6045 42131 - 61332.dat / p6771 15462.dat ×75",
-      "p6046 18654.dat / p6771 15462.dat ×33"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 3972,
       "way": -1,
       "strokeLdu": 339.3,
       "caughtUp": true,
-      "travel": 3.4,
+      "travel": 208.9,
       "least": 169.6,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "p4835 42003.dat / p6081 42131 - 77590.dat ×106"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
@@ -68,13 +63,13 @@
   "motor": {
     "part": 6105,
     "started": true,
-    "seconds": 4.8,
+    "seconds": 4.7,
     "verdict": "passes",
     "tread": 4611,
-    "rolled": 190.1,
+    "rolled": 179.2,
     "turn": 169.6,
-    "travel": 206.8,
-    "least": 142.6,
+    "travel": 195.2,
+    "least": 134.4,
     "share": 1.09,
     "seen": true,
     "standingBody": 0,
@@ -87,13 +82,13 @@
     {
       "name": "Planetary hub: right track",
       "drives": true,
-      "seconds": 10,
+      "seconds": 4.6,
       "verdict": "passes",
       "tread": 4326,
-      "rolled": 90,
+      "rolled": 92.1,
       "halfTurn": 84.8,
-      "travel": 98.5,
-      "least": 67.5,
+      "travel": 100.7,
+      "least": 69.1,
       "share": 1.09,
       "seen": true,
       "standingBody": 0,
@@ -105,10 +100,10 @@
     {
       "name": "Planetary hub: left track",
       "drives": true,
-      "seconds": 6.1,
+      "seconds": 4.3,
       "verdict": "passes",
       "tread": 4611,
-      "rolled": 86.1,
+      "rolled": 86,
       "halfTurn": 84.8,
       "travel": 94.1,
       "least": 64.5,
@@ -122,18 +117,19 @@
     },
     {
       "name": "Skid steering",
-      "steering": true
+      "steering": true,
+      "notPlayed": "turned no ground wheel at 0c7189653"
     },
     {
       "name": "Piston engine: V12",
       "drives": true,
-      "seconds": 10,
+      "seconds": 4.5,
       "verdict": "passes",
       "tread": 4326,
-      "rolled": 90,
+      "rolled": 92.1,
       "halfTurn": 84.8,
-      "travel": 98.5,
-      "least": 67.5,
+      "travel": 100.7,
+      "least": 69.1,
       "share": 1.09,
       "seen": true,
       "standingBody": 0,
@@ -144,16 +140,16 @@
     },
     {
       "name": "Linear actuator: blade lift",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 0c7189653"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 0c7189653"
     }
   ],
-  "seconds": 183.7,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 194.8,
+  "passes": true,
+  "fails": []
 }

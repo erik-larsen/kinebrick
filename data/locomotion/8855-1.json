@@ -1,8 +1,8 @@
 {
   "set": "8855-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:02:38.433Z",
-  "load": 20.3,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:39:02.797Z",
+  "load": 12.9,
   "model": "8855-Prop Plane",
   "opened": "model",
   "loadSeconds": 0.8,
@@ -23,27 +23,28 @@
     "way": 1,
     "strokeLdu": 389.6,
     "caughtUp": true,
-    "travel": 426.7,
+    "travel": 213,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
-    "stops": [],
+    "stops": [
+      "p299 3021.dat / p579 2706.dat ×57",
+      "p205 4287a.dat / p579 2706.dat ×3"
+    ],
     "back": {
       "part": 433,
       "way": -1,
       "strokeLdu": 389.6,
       "caughtUp": true,
-      "travel": 336.8,
+      "travel": 350.2,
       "least": 194.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": true,
-      "stops": [
-        "p192 3710.dat / p579 2706.dat ×8"
-      ]
+      "stops": []
     }
   },
   "wheel": {
@@ -63,10 +64,10 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 326,
-    "rolled": 208.2,
+    "tread": 325,
+    "rolled": 208.1,
     "turn": 194.8,
-    "travel": 208.2,
+    "travel": 208.1,
     "least": 156.1,
     "share": 1,
     "seen": true,
@@ -80,22 +81,23 @@
     {
       "name": "Piston engine: 1 cylinder",
       "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Control surfaces: ailerons",
-      "lifted": true
+      "lifted": true,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 2.1,
       "verdict": "passes",
-      "tread": 326,
-      "rolled": 102.4,
+      "tread": 324,
+      "rolled": 103.8,
       "halfTurn": 97.4,
-      "travel": 102.4,
-      "least": 76.8,
+      "travel": 103.8,
+      "least": 77.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -105,7 +107,7 @@
       "passes": true
     }
   ],
-  "seconds": 29.3,
+  "seconds": 28,
   "passes": true,
   "fails": []
 }

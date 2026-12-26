@@ -1,8 +1,8 @@
 {
   "set": "42068-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T11:39:19.058Z",
-  "load": 19.5,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:16:25.352Z",
+  "load": 12,
   "model": "42068-1 Airport Rescue Vehicle",
   "opened": "model",
   "loadSeconds": 1.1,
@@ -50,7 +50,7 @@
     "part": 1066,
     "wheelTurned": 16.2,
     "caughtUp": true,
-    "travel": 1150.4,
+    "travel": 1149.1,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +61,13 @@
   "motor": {
     "part": 1066,
     "started": true,
-    "seconds": 4.3,
+    "seconds": 4.8,
     "verdict": "passes",
-    "tread": 1066,
-    "rolled": 458,
+    "tread": 1070,
+    "rolled": 501.6,
     "turn": 446.1,
-    "travel": 458,
-    "least": 343.5,
+    "travel": 501.6,
+    "least": 376.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -80,7 +80,7 @@
     {
       "name": "Multi-axle steering",
       "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Piston engine: V4",
@@ -88,10 +88,10 @@
       "seconds": 2.1,
       "verdict": "passes",
       "tread": 1070,
-      "rolled": 253,
+      "rolled": 244.5,
       "halfTurn": 223.1,
-      "travel": 253,
-      "least": 189.7,
+      "travel": 244.5,
+      "least": 183.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,12 +101,18 @@
       "passes": true
     },
     {
-      "name": "Worm drive: boom's upper section",
+      "name": "Worm drive: boom",
       "drives": false
     },
     {
+      "name": "Worm drive: boom's upper section",
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
       "name": "Slide: tool tray",
-      "drives": false
+      "drives": false,
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
@@ -114,10 +120,10 @@
       "seconds": 2.1,
       "verdict": "passes",
       "tread": 1066,
-      "rolled": 251.8,
+      "rolled": 245.3,
       "halfTurn": 223.1,
-      "travel": 251.8,
-      "least": 188.8,
+      "travel": 245.3,
+      "least": 184,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -125,9 +131,13 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
+    },
+    {
+      "name": "Turntable: boom",
+      "drives": false
     }
   ],
-  "seconds": 55.4,
+  "seconds": 56.1,
   "passes": true,
   "fails": []
 }

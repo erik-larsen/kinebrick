@@ -1,11 +1,11 @@
 {
   "set": "8274-1",
-  "commit": "9396a17a2",
-  "date": "2026-12-24T12:14:40.795Z",
-  "load": 10.6,
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T10:48:04.282Z",
+  "load": 9.6,
   "model": "8274-1 Combine Harvester",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       965,
@@ -46,9 +46,9 @@
   },
   "wheel": {
     "part": 965,
-    "wheelTurned": 19.6,
+    "wheelTurned": 19.4,
     "caughtUp": true,
-    "travel": 1391.4,
+    "travel": 1376.5,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -62,9 +62,9 @@
     "seconds": 6.6,
     "verdict": "passes",
     "tread": 969,
-    "rolled": 694.5,
+    "rolled": 694.6,
     "turn": 642.9,
-    "travel": 694.5,
+    "travel": 694.6,
     "least": 520.9,
     "share": 1,
     "seen": true,
@@ -78,23 +78,45 @@
     {
       "name": "Rack and pinion steering: rear wheels",
       "steering": true,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
+    },
+    {
+      "name": "Worm drive",
+      "drives": false
+    },
+    {
+      "name": "Power take-off: header reel",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 969,
+      "rolled": 339.7,
+      "halfTurn": 321.4,
+      "travel": 339.7,
+      "least": 254.8,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Differential",
       "lifted": true,
-      "notPlayed": "turned no ground wheel at b205d5034"
+      "notPlayed": "turned no ground wheel at 9396a17a2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 3.1,
       "verdict": "passes",
       "tread": 969,
-      "rolled": 344.5,
+      "rolled": 372.4,
       "halfTurn": 321.4,
-      "travel": 344.5,
-      "least": 258.4,
+      "travel": 372.4,
+      "least": 279.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +126,7 @@
       "passes": true
     }
   ],
-  "seconds": 36.5,
+  "seconds": 44,
   "passes": true,
   "fails": []
 }
