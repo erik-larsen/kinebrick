@@ -45,7 +45,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -1589,7 +1589,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // (`way`) turns the joint, as the check does (ruled 2026-12-10: the 8110's stabiliser legs,
     // gear p2102 on the leg's arm, pushed, went 1.4 degrees in 150 s, a push step costing 38 s there),
     // unless the check pushed it (`pushed`): then the row pushes it too (the 8832's swing arm).
-    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise, pushed, once);
+    if (!link || (!s.kin.turnsLikeAKnob(body) && (way === undefined || pushed))) return startPush(part, seenFrom, clockwise, pushed, once, endless !== undefined);
     const at = onScreen(part);
     let wormLocked = false;
     let canTurn = false;
@@ -1825,7 +1825,10 @@ export function setUpInteraction(s: InteractionSetup) {
   // its joint carries that point, as the check does (see grabOffAxle). So too a part whose own joint
   // is a motor's, set going by hand: the 42080's motor output, pushed at its middle 1 LDU off its
   // axle, rolled the whole machine and stood still itself (function 1, gate 760).
-  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }): string | null {
+  // `onFrame`: any Mechanisms card row: of the ways the part goes against what the model stands on, where it
+  // has one (see waysOnFrame), so that the 855's outrigger slides and the crane stands. By hand a push may
+  // take the model along, as the pointer's does.
+  function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }, onFrame = false): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
@@ -1842,10 +1845,12 @@ export function setUpInteraction(s: InteractionSetup) {
     let directions = 0;
     let wormLocked = false;
     let speeds: Vector3[] = [];
+    let ways: Vector3[] = [];
     const goes = () => {
       directions = sparingDirections(s.kin, body, g);
       wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
       speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
+      ways = onFrame ? waysOnFrame(s.kin, body, g) : [];
       return directions > 0 && speeds.some((v) => v.length() >= 1e-9);
     };
     const canMove = possibleWithScrub(
@@ -1864,10 +1869,11 @@ export function setUpInteraction(s: InteractionSetup) {
       return `This part can't move: ${why}`;
     }
     const away = g.clone().sub(s.ldrawSpace.worldToLocal(seenFrom.clone())).normalize();
-    const amounts = leastSquares(speeds, away);
+    if (!ways.length) ways = speeds;
+    const amounts = leastSquares(ways, away);
     const dir = new Vector3();
-    if (amounts) amounts.forEach((a, i) => dir.addScaledVector(speeds[i], a));
-    if (dir.length() < 1e-6) dir.copy(speeds.reduce((a, b) => (b.length() > a.length() ? b : a)));
+    if (amounts) amounts.forEach((a, i) => dir.addScaledVector(ways[i], a));
+    if (dir.length() < 1e-6) dir.copy(ways.reduce((a, b) => (b.length() > a.length() ? b : a)));
     if (rowWay) dir.copy(rowWay);
     dir.normalize();
     // The model's size along that way.

@@ -16,7 +16,9 @@
 // A way (a) or (b) passes where the body the model stands on travels at least LEAST: one turn of its
 // largest ground wheel (2π times its rolling radius), or for (a), where the stroke is shorter, half
 // the stroke; and no part is left behind (each part, but a track's links and loose parts, travels at
-// least half as far as that body). A row (d) is judged by whether the model goes with its wheel (the
+// least half as far as that body). For (b) that is the body the turned wheel stands on, where a file holds
+// two vehicles (the 8245's robot and buggy); and a way that such a second vehicle cuts short passes at it, as
+// at an obstacle the list names (see lookAhead). A row (d) is judged by whether the model goes with its wheel (the
 // orchestrator's rulings of 2026-12-15 and 2026-12-16): the largest ground tread it rolls, by the
 // solver's own figure, must roll at least half a turn (run on up to ROW_LONG_MS, else "not judged",
 // which doesn't pass), turn on the screen, and carry the body it stands on at least ROW_SHARE of that
@@ -302,32 +304,43 @@ async function waitCaughtUp(page: Page) {
 // The parts the set's list says stand in the model's way (src/obstacles.ts): none for every set but one.
 let inTheWay = new Set<number>();
 const obstaclesOf = (set: string) => new Set<number>((JSON.parse(readFileSync(join('data', 'sets', `${set}.json`), 'utf-8')).curated.obstacles ?? []).flatMap((o: { parts: string[] }) => o.parts.map((ref) => Number(/^p(\d+) /.exec(ref)![1]))));
-// Before a way, where the list names some: the boxes of what travels and of what stands in its way, by the
-// collision test's shapes, as they stand now; and the last refusal (see kbStops) cleared. The named parts
-// are drawn where they stand, whatever body the mechanism has them on; a loose part stops nothing, so
-// it isn't in the model's.
-type Ahead = { model: Corners[]; obstacle: Corners[] } | null;
-const lookAhead = async (page: Page): Promise<Ahead> =>
-  !inTheWay.size
-    ? null
-    : ((await page.evaluate(`(() => {
-        const k = window.kinebrick, c = k.collisions(), boxes = c.shapeBoxes(), now = k.matrices(), drawn = k.drawn(), named = new Set(${JSON.stringify([...inTheWay])});
-        window.kbLast = null;
-        const corners = (i, m) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const { min, max } = boxes[i]; return min.clone().set(n & 1 ? max.x : min.x, n & 2 ? max.y : min.y, n & 4 ? max.z : min.z).applyMatrix4(m).toArray(); });
-        const has = (i) => !boxes[i].isEmpty();
-        return { model: now.flatMap((m, i) => (named.has(i) || c.ignored.has(i) || !has(i) ? [] : [corners(i, m)])), obstacle: [...named].filter(has).map((i) => corners(i, drawn[i])) };
-      })()`)) as Ahead);
-// A way's verdict where something named stands within what it asks (see atObstacle), in place of its own.
+// Before a way: the boxes of what travels and of what stands in its way, by the collision test's shapes, as
+// they stand now; and the last refusal (see kbStops) cleared. In its way stand the parts the list names, or,
+// where it names none, any other vehicle of the same file: the parts of another frame that stands on ground
+// treads of its own (the 8245's robot and buggy, which meet after 108 LDU). `parts`: which those are. What
+// travels goes with the body of the part `stand`. A named part is drawn where it stands, whatever body the
+// mechanism has it on; a loose part stops nothing, so it is in neither.
+type Ahead = { model: Corners[]; obstacle: Corners[]; parts: number[]; named: boolean } | null;
+const lookAhead = async (page: Page, stand: number): Promise<Ahead> => {
+  const ahead = (await page.evaluate(`(() => {
+    const k = window.kinebrick, kin = k.kin, mech = k.mech, c = k.collisions(), boxes = c.shapeBoxes(), now = k.matrices(), drawn = k.drawn(), named = new Set(${JSON.stringify([...inTheWay])});
+    window.kbLast = null;
+    const corners = (i, m) => [0, 1, 2, 3, 4, 5, 6, 7].map((n) => { const { min, max } = boxes[i]; return min.clone().set(n & 1 ? max.x : min.x, n & 2 ? max.y : min.y, n & 4 ? max.z : min.z).applyMatrix4(m).toArray(); });
+    const has = (i) => !boxes[i].isEmpty();
+    const solid = now.flatMap((m, i) => (named.has(i) || c.ignored.has(i) || !has(i) ? [] : [i]));
+    if (named.size) return { model: solid.map((i) => corners(i, now[i])), obstacle: [...named].filter(has).map((i) => corners(i, drawn[i])), parts: [...named], named: true };
+    const frame = (i) => kin.frameOf[mech.bodyOf[i]];
+    const own = frame(${stand});
+    const onTreads = new Set(kin.contactTreads.map((i) => kin.frameOf[mech.treads[i].body]));
+    const others = solid.filter((i) => frame(i) !== own && onTreads.has(frame(i)));
+    return { model: solid.filter((i) => frame(i) === own).map((i) => corners(i, now[i])), obstacle: others.map((i) => corners(i, now[i])), parts: others, named: false };
+  })()`)) as NonNullable<Ahead>;
+  return ahead.parts.length ? ahead : null;
+};
+// A way's verdict where something stands in it within what it asks (see atObstacle), in place of its own. A way
+// that passes on its own is asked nothing about another vehicle: the collision test stops the two, as it
+// did not the 42082 at its wall, so none can have gone through the other, and their boxes may meet where
+// their shapes pass.
 async function judgedAt(page: Page, ahead: Ahead, info: Info, before: Snap, after: Snap, least: number) {
   const judged = judge(info, before, after, least);
-  if (!ahead) return judged;
+  if (!ahead || (judged.passes && !ahead.named)) return judged;
   const [a, b] = [before.at[info.standingPart], after.at[info.standingPart]];
   // A model that went nowhere has no way to measure along: asked for the whole, it fails.
   if (dist(a, b) < 1) return judged;
   const free = freeWay(ahead.model, ahead.obstacle, [b[0] - a[0], 0, b[2] - a[2]]);
   const stopped = (await page.evaluate('window.kbLast')) as [number, number] | null;
   const upTo = free === null || free >= least ? judged : judge(info, before, after, Math.min(least, Math.max(0, free - FREE_WAY_SHORT)));
-  const at = atObstacle({ free, least, travel: judged.travel, stopped, leftBehind: upTo.behindCount > 0 }, (p) => inTheWay.has(p));
+  const at = atObstacle({ free, least, travel: judged.travel, stopped, leftBehind: upTo.behindCount > 0 }, (p) => ahead.parts.includes(p));
   return at ? { ...upTo, freeWay: round(free!), stoppedBy: stopped, ...(at.why ? { why: at.why } : {}), passes: at.passes } : judged;
 }
 
@@ -505,7 +518,7 @@ async function pushWay(page: Page, info: Info, sign: 1 | -1) {
   const matrixOf = async () => new Matrix4().fromArray((await page.evaluate(`Array.from(window.kinebrick.matrices()[${hit.part}].elements)`)) as number[]);
   const grabbed = await matrixOf();
   await watchWheels(page, info);
-  const ahead = await lookAhead(page);
+  const ahead = await lookAhead(page, info.standingPart);
   await page.mouse.down();
   const moves = Math.round(STROKE_MS / FRAME_MS);
   for (let i = 1; i <= moves; i++) {
@@ -530,8 +543,13 @@ async function wheel(page: Page, info: Info) {
   for (const w of info.wheels) {
     const hit = await aimAtWheel(page, w.part);
     if (!hit) continue;
+    // Judged on the body that wheel stands on, as a row is: the 8245's first wheel is its buggy's, and its
+    // robot stood still while the buggy rolled two turns of it.
+    const stand = (await page.evaluate(`(() => { const k = window.kinebrick; return k.mech.bodies[k.kin.standingBody(k.mech.bodyOf[${w.part}])].parts[0]; })()`)) as number;
+    const own = stand === info.standingPart ? info : (((await page.evaluate(INFO_FOR(String(stand)))) as Info | null) ?? info);
+    measuredPart = own.standingPart;
     const before = await snap(page, info.wheels.map((v) => v.part));
-    const ahead = await lookAhead(page);
+    const ahead = await lookAhead(page, own.standingPart);
     await page.mouse.down();
     // Round where the viewer turns the part about (interaction.turnCentre: its axle level with the
     // point grabbed), as drag.ts's turn does; the first move goes straight out to the circle, 40
@@ -581,7 +599,7 @@ async function wheel(page: Page, info: Info) {
     const after = await snap(page, info.wheels.map((v) => v.part));
     const k = info.wheels.findIndex((v) => v.part === w.part);
     const turned = before.angles[k] !== null && after.angles[k] !== null ? round(Math.abs(after.angles[k]! - before.angles[k]!)) : null;
-    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, caughtUp, ...(await judgedAt(page, ahead, info, before, after, 2 * Math.PI * w.radius)) };
+    return { part: hit.part, ...(hit.looked ? { looked: hit.looked } : {}), wheelTurned: turned, caughtUp, ...(await judgedAt(page, ahead, own, before, after, 2 * Math.PI * w.radius)) };
   }
   return { error: 'no ground wheel found on the screen' };
 }
@@ -831,6 +849,7 @@ async function testSet(set: string) {
       await reset(page);
       await stops(page);
       out.wheel = { ...(await wheel(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };
+      measuredPart = info.standingPart; // (the wheel's own, while it was turned)
       await reset(page);
       await stops(page);
       out.motor = { ...(await motor(page, info).catch((e) => ({ error: String(e).slice(0, 200) }))), stops: await stops(page) };

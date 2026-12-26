@@ -307,3 +307,32 @@ describe('a part kept turning in a model with a worm', () => {
     expect(v.s.kin.scrub).toBe(0.1);
   }, 60_000);
 });
+
+// An outrigger of the 855 Mobile Crane goes two ways: out on its own slide, and along with the crane as that
+// rolls. A card row pushes it on its slide; by hand it takes the crane along too, as before.
+describe("a pushed card row's aim", () => {
+  const crane = 'models/855-Mobile Crane.mpd';
+  const outriggers = [99, 106, 113, 120];
+  const play = async (part: number, row: boolean) => {
+    const v = await viewer(crane, false);
+    const at = v.s.kin.poses[0].clone();
+    const from = v.pose(part);
+    expect(row ? v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], false, true) : v.interaction.startMotor(part, v.seenFrom, false)).toBeNull();
+    let slid = 0;
+    let rolled = 0;
+    await v.run(30, () => {
+      slid = Math.max(slid, v.moved(from, v.pose(part)));
+      rolled = Math.max(rolled, v.moved(at.elements.slice(), v.s.kin.poses[0].elements.slice()));
+    });
+    return { slid, rolled };
+  };
+  for (const part of outriggers)
+    it.skipIf(!existsSync('ldraw/parts'))(`slides the 855's outrigger p${part} and leaves the crane standing`, async () => {
+      const { slid, rolled } = await play(part, true);
+      expect(slid).toBeGreaterThan(5);
+      expect(rolled).toBeLessThan(0.01);
+    });
+  it.skipIf(!existsSync('ldraw/parts'))('takes the crane along by hand', async () => {
+    expect((await play(99, false)).rolled).toBeGreaterThan(1);
+  });
+});
