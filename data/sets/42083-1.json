@@ -149,6 +149,7 @@
         ]
       },
       {
+        "name": "Double wishbone: front wheels",
         "does": "Each front wheel has independent suspension: its steering knuckle rides between a lower and an upper suspension arm, with two shock absorbers, so the wheel can rise and fall.",
         "mechanisms": [
           "double-wishbone"
@@ -166,6 +167,7 @@
         "note": "lifted: the text has the wheel or arm moved (\"so the wheel can rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
       },
       {
+        "name": "Double wishbone: rear wheels",
         "does": "Each rear wheel has independent suspension in the same way: its upright rides between two arms, with two shock absorbers.",
         "mechanisms": [
           "double-wishbone"
@@ -218,17 +220,16 @@
     ]
   },
   "generated": {
-    "commit": "d31e1ee53",
+    "commit": "4f5486587",
     "freeParts": "wheels",
     "date": "2026-12-26",
-    "seconds": 287,
+    "seconds": 254,
     "counts": {
-      "works": 7,
+      "works": 8,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
       "partly": 1,
-      "no": 1,
       "not checked": 1
     },
     "loose": [
@@ -365,8 +366,7 @@
             1.5
           ]
         ],
-        "seconds": 55.9,
-        "peak": 1765
+        "seconds": 52.9
       },
       {
         "result": "works",
@@ -532,11 +532,11 @@
             0.06
           ]
         ],
-        "seconds": 41.8,
-        "peak": 1813
+        "seconds": 41.1
       },
       {
-        "result": "skipped"
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -614,8 +614,7 @@
             ]
           ]
         ],
-        "seconds": 49.1,
-        "peak": 1593
+        "seconds": 45.1
       },
       {
         "result": "works",
@@ -719,8 +718,7 @@
             "p3516 42083 - 37383p01"
           ]
         ],
-        "seconds": 15.2,
-        "peak": 2013
+        "seconds": 15.6
       },
       {
         "result": "partly",
@@ -796,8 +794,7 @@
               0.05
             ]
           ],
-          "seconds": 3.3,
-          "peak": 1425
+          "seconds": 1.8
         }
       },
       {
@@ -914,8 +911,7 @@
             0.08
           ]
         ],
-        "seconds": 7.3,
-        "peak": 1812
+        "seconds": 5.4
       },
       {
         "result": "works",
@@ -1084,27 +1080,27 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 27.2,
-        "peak": 3713
+        "seconds": 27.7
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.08,
+            -0.1
           ],
           [
-            0,
-            0
+            0.08,
+            -0.32
           ]
-        ],
-        "still": [
-          "p3525 42083 - 37383p01"
         ],
         "rates": [
           {
             "p3525 42083 - 37383p01": [
+              0,
+              80
+            ],
+            "p3522 42083 - 37383p01": [
               0,
               0
             ]
@@ -1113,6 +1109,10 @@
             "p3525 42083 - 37383p01": [
               0,
               0
+            ],
+            "p3522 42083 - 37383p01": [
+              0,
+              80
             ]
           }
         ],
@@ -1136,6 +1136,16 @@
               0,
               0
             ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
           ]
         ],
         "torn": [
@@ -1162,36 +1172,91 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
           true,
           true
         ],
+        "freed": 3,
         "movedBy": [
-          [],
-          []
+          [
+            "p3525 42083 - 37383p01"
+          ],
+          [
+            "p3522 42083 - 37383p01"
+          ]
         ],
-        "judged": [
-          0,
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            2084,
+            3526,
+            0.08,
+            0.08
+          ],
+          [
+            0,
+            -1,
+            3526,
+            3532,
+            0.1,
+            0.1
+          ],
+          [
+            1,
+            1,
+            2110,
+            3523,
+            0.08,
+            0.08
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p3525 42083 - 37383p01",
-        "seconds": 41.5,
-        "peak": 2586
+        "freedFor": [
+          {
+            "pin": "p146 6558",
+            "for": "p137 32316"
+          },
+          {
+            "pin": "p196 6558",
+            "for": "p187 32316"
+          },
+          {
+            "pin": "p796 2780",
+            "for": "p137 32316"
+          },
+          {
+            "pin": "p797 2780",
+            "for": "p137 32316"
+          },
+          {
+            "pin": "p806 2780",
+            "for": "p187 32316"
+          },
+          {
+            "pin": "p807 2780",
+            "for": "p187 32316"
+          }
+        ],
+        "plungedPast": {
+          "p199 32494": 5.02
+        },
+        "seconds": 57.1
       },
       {
-        "result": "skipped"
+        "result": "skipped",
+        "seconds": 0
       },
       {
-        "result": "not checked"
+        "result": "not checked",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -1257,16 +1322,16 @@
             0.51
           ]
         ],
-        "seconds": 4.4,
-        "peak": 1531
+        "seconds": 2.7
       }
     ],
+    "peak": 3745,
     "replay": {
       "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
-      "plan": "functions",
-      "readings": "8e29f665822a90638f78e936d049f78e5ced9b87ddfff0a4201cd89d88f77164"
+      "plan": "one",
+      "readings": "703897b6448ca3e352e7f30f26ebd94aa0757c6cc32253182ef366d885bc2aa7"
     }
   }
 }
