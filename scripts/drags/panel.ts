@@ -38,7 +38,8 @@
 //
 // Between two samples (some 22 frames) a part listed to stay can swing out and back unseen. So the page also
 // keeps the most each such part goes in any one frame, from the motor's start (each-frame.ts): printed with
-// each run and in a list at the end, and no part of the verdict yet.
+// each run and in a list at the end, and no part of the verdict yet. The same is kept of each control of a row
+// of several and of what it shows, and there it counts as moved: a short round is over between two samples.
 //
 // Each control of a row that works several, there and back, should end where it began. The page says how far
 // from there each one ended (cardTurn's `home`): printed in a list at the end where it is HOME_MOST or more, and
@@ -219,7 +220,9 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   let turned = null as { played: number[]; rounds: number; home: [number, number][] } | null;
   await v.takeFrames();
   await v.framesOpen(true);
-  await keepStart(v, row.stays);
+  // Each control of a row of several, and what it is there to show, at each frame too (see `each` below).
+  const byFrame = (row.controls ?? []).flatMap((c) => [[c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1] as [number, number], ...c.shows]);
+  await keepStart(v, [...row.stays, ...byFrame]);
   await click(v, i);
   // What the earlier row had set goes back before this row's motor starts: the click itself may set a
   // lifted model down as it stood (the 851's hitch lever goes back with its harrow), and first steps are
@@ -279,6 +282,15 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   }
   await v.framesClose();
   const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number][] | null;
+  // The most of any one frame, where the samples missed it: the 42069's track unit p1799 swings 14 degrees each
+  // way and is home again within 17 frames, less than there is between two samples ("a further control did not move").
+  let at = row.stays.length;
+  for (const c of each ? turns : []) {
+    const [own, ...shown] = each!.slice(at, at + 1 + c.shows.length).map(([most]) => most);
+    at += 1 + c.shows.length;
+    for (const [k, most] of shown.entries()) c.showed[k] = Math.max(c.showed[k], most);
+    c.moved = Math.max(c.moved, c.own ? own : Math.max(...c.showed));
+  }
   const fps = frameFigures(await v.takeFrames(), v.calibMs, 1);
   const playing = await state(v);
   // Still marked playing after PLAY_S seconds (a motor that stops by itself, jammed, isn't).
@@ -318,7 +330,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     notes: playing.notes.filter((n): n is string => !!n),
     ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, ...offHome(c.part), shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
     ...(putBack.length ? { putBack } : {}),
-    ...(each?.length ? { eachFrame: each.map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
+    ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
     freezeMs: freeze,
     load: Math.round(loadavg()[0] * 10) / 10,
