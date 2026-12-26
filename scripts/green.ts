@@ -6,6 +6,9 @@
 // locomotion gate, Erik's word of 2026-12-12), and each function of it that a control works was shown
 // in the viewer and has a frame figure (see notProven), and no row of its card fails after another
 // row (the test of the pairs of rows, see pairFaults).
+// The kind of model says what proves it in the viewer: all that is a Technic set's, from its own tests
+// there. A train layout (data/trains) has tests of its own instead, and is asked for those (see
+// TrainProof and trainFaults); that every function works, and the bar, are asked of both kinds.
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
@@ -39,7 +42,7 @@ export const UNTESTED_PAIRS_COUNT_GREEN = false;
 
 // The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
-type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
+type SetRecord = { set: string; curated: { model: string; functions: { kind?: string; model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
 // The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
@@ -106,6 +109,31 @@ export function notProven(record: SetRecord, sweep: Swept | null, panel: Played 
   return out;
 }
 
+// What proves a train layout in the viewer (the orchestrator's order of 26 December 2026; asked for a
+// Technic set's tests, which no layout has, every one was held back from 12 December on): its train
+// dragged there, every part in its place (scripts/drags/train-drag.ts, data/train-viewer.json), and its
+// frames a second with the train running (scripts/train-fps.ts, data/train-fps.json). Null: not tested.
+export type TrainProof = { dragged: { result: string; why: string[] } | null; fps: { average: number; lowest: number; load: number } | null };
+// Why a layout is not proved in the viewer, or null where it is: one line for each. (Its frames against
+// the bar are judged with every other figure, in statusOf.) `panel`: its Run row's record
+// (data/panel/trains), the one row that a layout's card has, where its run works (trainPanel in
+// src/panel-rows.ts): it is to play, and one row has no pair to test. A layout with no such row is not asked.
+export function trainFaults(record: SetRecord, panel: Played | null, { dragged, fps }: TrainProof): string[] | null {
+  const faults: string[] = [];
+  // (What the viewer saw, the set's name taken off each line, and the lines that say all is well.)
+  const seen = (dragged?.why ?? []).filter((w) => !/dragged, every part in its place$/.test(w)).map((w) => w.replace(/^\S+ /, ''));
+  if (!dragged) faults.push('its train was never dragged in the viewer');
+  else if (dragged.result !== 'works') faults.push(`the viewer's drag of its train fails: ${seen.join('; ')}`);
+  if (!fps) faults.push('no frame figure with its train running');
+  const run = record.curated.functions.findIndex((f) => f.kind === 'run' && f.control);
+  if (run >= 0 && record.generated?.functions?.[run]?.result === 'works') {
+    const row = panel?.functions.find((f) => f.function === run + 1);
+    if (!row) faults.push('its Run row was never played in the viewer');
+    else if (row.verdict !== 'plays') faults.push('its Run row does not play in the viewer');
+  }
+  return faults.length ? faults : null;
+}
+
 // The colour bucket of a set by its functions' verdicts (see Status.bucket): `held` where something else
 // keeps it from green. Green asks only the functions that count (see SPRINGS_COUNT_TOWARDS_GREEN), and at
 // least one of them; every other bucket goes by the share of all checked functions that work. The status
@@ -141,6 +169,8 @@ export type Status = {
   pairs: string[] | null;
   // Its functions that work in the check and are not proved in the viewer (see notProven).
   notProven: string[];
+  // Why a train layout is not proved in the viewer (see trainFaults); null where it is, and for a Technic set.
+  train: string[] | null;
 };
 
 // A set's status from its records: the check's (data/sets), the sweep's (data/viewer), the card's
@@ -149,7 +179,12 @@ export type Status = {
 // which are packed for the menu and then tested there (omrToPack below, scripts/drags/menu.ts).
 // Without `locomotion` (not given at all) the locomotion gate is not asked either, nor without `pairs`
 // the test of the pairs of rows, which asks a packed model too.
-export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): Status {
+// `train`, given for a train layout and not for a Technic set, is the kind of model: with it the layout's
+// own proof is asked, with its Run row's record as `panel`, and none of the Technic sets' tests. (The
+// sweep's frame figures of its doors, cranes and the like stand against the bar as a set's do; whether
+// the sweep showed them is not asked: of 17 such functions it did not, or was never run on them.)
+export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played | null, menu?: Menu | null, locomotion?: Locomotion | null, pairs?: Pairs | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN, train?: TrainProof): Status {
+  if (train) [menu, locomotion, pairs] = [undefined, undefined, undefined];
   const results = record.generated?.functions ?? [];
   const count = (r: string) => results.filter((f) => f.result === r).length;
   const [works, partly, no] = [count('works'), count('partly'), count('no')];
@@ -165,6 +200,11 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   }
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
   if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
+  // A layout's figure: the lowest of its 15 seconds with the train running.
+  if (train?.fps) {
+    const f = { worst: train.fps.lowest, median: train.fps.average, pressMs: null, load: train.fps.load };
+    all.push(['its train running', f.worst, f.median, null, noProof(f)]);
+  }
   const pick = (test: (x: (typeof all)[number]) => boolean) => all.filter(test).map(([what, worst, , press]) => [what, worst, press] as [string, number, number | null]);
   const slow = { below: pick((x) => !x[4] && x[1] < BAR), near: pick((x) => x[1] >= BAR && x[1] <= NEAR), loaded: pick((x) => x[4]) };
   const measured = all.length > 0;
@@ -178,10 +218,12 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   // Nor one with a row that fails after another.
   const pairsWhy = pairs === undefined ? null : pairFaults(record, panel, pairs);
   // Nor one with a function that was never shown in the viewer, or that has no frame figure.
-  const unproved = notProven(record, sweep, panel, springsCount);
-  const heldBack = unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
+  const unproved = train ? [] : notProven(record, sweep, panel, springsCount);
+  // Nor a train layout that its own tests don't prove.
+  const trainWhy = train ? trainFaults(record, panel, train) : null;
+  const heldBack = trainWhy !== null || unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, notProven: unproved, train: trainWhy };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
@@ -193,6 +235,11 @@ export function statusOfSet(set: string, withMenu = true): Status {
   const pairs = withMenu ? (read(join('data', 'pairs', `${set}.json`)) as Pairs | null) : undefined;
   return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu, read(join('data', 'locomotion', `${set}.json`)), pairs);
 }
+
+// A train layout's proof in the viewer and its Run row's record, from the files on disk.
+export const trainProofOf = (set: string): TrainProof => ({ dragged: read(join('data', 'train-viewer.json'))?.[set] ?? null, fps: read(join('data', 'train-fps.json'))?.[set] ?? null });
+export const trainPlayed = (set: string): Played | null => read(join('data', 'panel', 'trains', `${set}.json`));
+export const statusOfTrain = (set: string): Status => statusOf(read(join('data', 'trains', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), trainPlayed(set), undefined, undefined, undefined, undefined, trainProofOf(set));
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
 export const modelName = (file: string | undefined) => (file ?? '').replace(/^.*\//, '').replace(/\.(ldr|mpd)$/i, '');

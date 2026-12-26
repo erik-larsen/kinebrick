@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
+import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfTrain, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -104,7 +104,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   // it (one call of one solver step), a step in one long turn, and whether the turn moved what the
   // list says it moves. A record made before the sweep timed one call has no first figure.
   // Last, its frames (see framesOf): Erik's bar of 10 frames a second in the worst second.
-  const panel = played(set.set);
+  // (A train layout's card has its own record, with no frames of its functions: see statusOfTrain.)
+  const panel = trains ? null : played(set.set);
   const playFrames = new Map((panel?.functions ?? []).map((f) => [f.function, f.fps]));
   // A rigid row (a function whose mechanisms are all "rigid…", checked by pushing the parts it says
   // stay; see rigidRow in check-functions.ts) counts as any function: works, partly or no by the
@@ -113,17 +114,19 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
   const times = new Map((sweep?.functions ?? []).map((f) => [f.function, [f.msOneCall ?? null, f.msPerStep ?? null, f.verdict ?? '', framesOf(f.fps, playFrames.get(f.function))]]));
   const roll = sweep?.roll && 'worst' in sweep.roll ? [sweep.roll.worst, sweep.roll.median, sweep.roll.pressMs, noProof(sweep.roll), sweep.roll.part, sweep.roll.moved] : null;
   // Its colour bucket and its frames against the bar (see green.ts).
-  const status = statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set));
+  const status = trains ? statusOfTrain(set.set) : statusOf(set, sweep, panel, menuTested(set.set), locomoted(set.set), paired(set.set));
   sets.push({
     set: set.set,
     bucket: status.bucket,
     slow: status.slow,
+    // Why a train layout is not proved in the viewer (see trainFaults in green.ts).
+    train: status.train,
     // Its spring functions, by number, while they don't count towards green (see green.ts).
     uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
-    menu: statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
+    menu: !trains && statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
     // Why it fails the test of the pairs of rows, likewise.
-    pairs: statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
+    pairs: !trains && statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
     name: row.name ?? '',
     year: Number(row.year) || 0,
     pieces: Number(row.parts) || Number(row.omr_parts) || 1,

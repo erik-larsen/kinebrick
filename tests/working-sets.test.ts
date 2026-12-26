@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, statusOfTrain, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -90,6 +90,39 @@ describe('the Working sets menu', () => {
     expect(says(statusOf(fn({ control: undefined }), sweep(null), null))).toEqual([4, []]);
     expect(says(statusOf(fn({ springBack: true }), sweep(null), null))).toEqual([4, []]);
     expect(statusOf(fn({ springBack: true }), sweep(null), null, undefined, undefined, undefined, true).notProven).toEqual(['never shown: function 2']);
+  });
+
+  // The kind of model says what proves it: a train layout has none of a Technic set's viewer tests, and was
+  // held back for want of them, every one, from 12 to 26 December 2026.
+  it("asks a train layout for the trains' own proof, and a Technic set for its own", () => {
+    const layout = { set: 'x-1', curated: { model: 'x', functions: [{ kind: 'track' }, { kind: 'run', control: 'p1 3705' }, { kind: 'drag', control: 'p2 3001' }] }, generated: { functions: [1, 2, 3].map(() => ({ result: 'works' })) } };
+    const good = { dragged: { result: 'works', why: ['x-1: p2 3001 dragged, every part in its place'] }, fps: { average: 60, lowest: 54, load: 3 } };
+    const run = (verdict: string) => ({ functions: [{ function: 2, verdict }] });
+    const asked = (proof: Partial<typeof good> | { dragged: null } | { fps: null } = {}, panel: ReturnType<typeof run> | null = run('plays'), record: object = layout) => {
+      const s = statusOf(record as typeof layout, null, panel, null, null, null, undefined, { ...good, ...proof });
+      return [s.bucket, s.train];
+    };
+    expect(asked()).toEqual([4, null]);
+    // The same records as a Technic set's: held back, by its tests and not by the trains'.
+    expect(statusOf(layout, null, run('plays'), null, null, null)).toMatchObject({ bucket: 3, train: null, menu: ['not tested from the menu'] });
+    // Each part of the trains' proof, missing or failed.
+    expect(asked({ dragged: null })).toEqual([3, ['its train was never dragged in the viewer']]);
+    expect(asked({ dragged: { result: 'no', why: ['x-1 p2 3001: stopped after 0 LDU', 'x-1: p2 3001 dragged, every part in its place'] } })).toEqual([3, ["the viewer's drag of its train fails: p2 3001: stopped after 0 LDU"]]);
+    expect(asked({ fps: null })).toEqual([3, ['no frame figure with its train running']]);
+    expect(asked({}, null)).toEqual([3, ['its Run row was never played in the viewer']]);
+    expect(asked({}, run('does not play'))).toEqual([3, ['its Run row does not play in the viewer']]);
+    // The bar is the same as a set's, load and all.
+    const at = (lowest: number, load: number) => { const s = statusOf(layout, null, run('plays'), undefined, undefined, undefined, undefined, { ...good, fps: { average: 30, lowest, load } }); return [s.bucket, s.slow.below.length, s.slow.loaded.length]; };
+    expect(at(10, 40)).toEqual([4, 0, 0]);
+    expect(at(9, 3)).toEqual([3, 1, 0]);
+    expect(at(9, 20)).toEqual([3, 0, 1]);
+    // A layout with no Run row on its card is not asked for one; and a function that fails is one of a layout too.
+    expect(asked({}, null, { ...layout, curated: { model: 'x', functions: [{ kind: 'track' }, {}, { kind: 'drag' }] } })).toEqual([4, null]);
+    expect(asked({}, run('plays'), { ...layout, generated: { functions: [{ result: 'works' }, { result: 'works' }, { result: 'no' }] } })[0]).toBe(2);
+  });
+
+  it('finds the 10133, a train that works in full, green by its stored records', () => {
+    expect(statusOfTrain('10133-1')).toMatchObject({ bucket: 4, train: null });
   });
 
   it('does not count spring functions towards green until the springs stage is finished (Erik, 21 December 2026)', () => {
