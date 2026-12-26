@@ -8,10 +8,10 @@ const file = 'omr/42040-1 Fire Plane.mpd';
 
 describe.skipIf(!existsSync(file))('42040 Fire Plane', () => {
   // The joystick tilted fore and aft works the elevators, through a crank (p328) and a link (p332)
-  // on a friction pin (p331) that turns, stiffly; tilted sideways, the ailerons. Sideways it goes
+  // on a friction pin (p331) that turns, stiffly; tilted sideways, the ailerons. Sideways it went
   // on play, and the motion on play turned that pin too: the elevators (p333) swung up to 6 degrees
   // as the ailerons tipped, and came back 2 LDU out.
-  it('the elevators stand still while the joystick tilts sideways, their friction pin holding on play', async () => {
+  it('the elevators stand still while the joystick tilts sideways, their friction pin holding', async () => {
     const { parts, mech, kin } = await loadModel(file, true);
     expect([328, 331, 332, 333, 362].map((p) => parts[p].name)).toEqual(['10197.dat', '2780.dat', '32524.dat', '44294.dat', '32034.dat']);
     const column = mech.bodyOf[362];
@@ -33,6 +33,8 @@ describe.skipIf(!existsSync(file))('42040 Fire Plane', () => {
         for (const body of linkage) expect(turned(body)).toBeLessThan(0.05);
       }
     }
-    expect(kin.onPlay).toBeGreaterThan(0); // else it says nothing of a motion on play
+    // It went on play until the ailerons' shafts, drawn 0.01 LDU beside the line they turn on, were put on it
+    // (see lineUpTurningSlides).
+    expect(kin.onPlay).toBe(0);
   }, 120000);
 });
