@@ -13,19 +13,24 @@
     "instructions": "omr/instructions/42124-1-1.pdf (one book; no function page: pages 78-79 only show driving it from the Control+ app)",
     "functions": [
       {
-        "does": "The front motor steers the front wheels: it turns a crank across the front of the chassis, and two ball-jointed links from the crank's ends push the steering arms of both front hubs.",
+        "does": "The front motor steers the front wheels: a short arm on its axle pushes a beam sideways, which slides between two fixed beams across the front of the chassis, and two ball-jointed links from the beam push the steering arms of both front hubs.",
         "mechanisms": [
           "electric-motor",
           "linkage-steering"
         ],
-        "source": "book: steps 1-17 (the steering motor and crank), 18-38 (front suspension and steering links)",
+        "source": "book: step 17 (page 12, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=12) sets the arm, with the beam pinned to it, on the motor's axle; step 19 (page 14, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6351188.pdf#page=14) adds the second fixed beam; 18-38 (front suspension and steering links). Inferred: that the beam slides, since it lies between the two",
         "control": "p0 22169",
         "moves": [
           "p318 32524",
           "p343 15460",
           "p345 15460"
         ],
-        "note": "The motor is one part; the crank on its output shaft (p318 32524 with p315 32316) is what it turns."
+        "note": "The motor is one part. The sliding beam is p318 32524 with p315 32316; the fixed beams beside it are p265 and p327; the arm is p313 on the axle p264.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the list's wording was wrong: a beam that slides, pushed by a short arm on the motor's axle; control, parts and mechanisms unchanged; the row stays 'no' until the solver can start the slide"
+        }
       },
       {
         "name": "Differential: driven by the motor",
@@ -142,10 +147,10 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "48d4e92f3",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 12,
+    "date": "2026-12-26",
+    "seconds": 7,
     "counts": {
       "no": 1,
       "works": 6,
@@ -155,11 +160,7 @@
     },
     "loose": [
       "p1 23816c01",
-      "p502 23816c02",
-      "p984 22977",
-      "p986 22977",
-      "p988 41837",
-      "p990 41837"
+      "p502 23816c02"
     ],
     "standing": [
       {
@@ -258,7 +259,7 @@
             0
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -312,7 +313,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -354,7 +355,7 @@
             ]
           ]
         ],
-        "seconds": 0.8
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -462,7 +463,7 @@
             "p343 15460"
           ]
         ],
-        "seconds": 2.4
+        "seconds": 1.3
       },
       {
         "result": "partly",
@@ -509,7 +510,7 @@
         ],
         "cause": "not-back-sprung",
         "detail": "p319 6628",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -567,7 +568,7 @@
             "limit"
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -601,7 +602,7 @@
             ]
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -667,16 +668,16 @@
           [],
           []
         ],
-        "seconds": 3.5
+        "seconds": 1.9
       }
     ],
-    "peak": 702,
+    "peak": 665,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1f47eda70788d7dcfdac47c430e0a376718ac7b38b65548e8f01425de24de936"
+      "readings": "c270421767d2252f2c5312adf87ec71673daad33f787b94c7baeb5a53a6282c3"
     }
   }
 }
