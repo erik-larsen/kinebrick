@@ -1,46 +1,55 @@
 {
   "set": "42121-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T16:05:04.583Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T19:45:13.320Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 3,
+      "function": 1,
       "model": "omr/42121-1 Heavy Duty Excavator.mpd",
-      "verdict": "plays",
-      "freezeMs": 191,
-      "load": 10.9,
+      "verdict": "does not play",
+      "reason": "a part listed to stay moved (p534 by 18.5); then a part listed to stay moved (p534 by 18.4)",
+      "freezeMs": 125,
+      "load": 1.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
-        "steps": 316,
-        "frames": 316,
+        "pressMs": 8,
+        "steps": 496,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1.05,
-        "load": 11.1,
+        "calib": 0.98,
+        "load": 1.9,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 160.5,
+          "controlMoved": 178.2,
           "moves": [
             [
-              271,
-              160.5
+              84,
+              119.3
+            ],
+            [
+              46,
+              65.7
+            ],
+            [
+              147,
+              153.5
             ]
           ],
           "stays": [
             [
-              84,
-              0
+              534,
+              18.5
             ],
             [
-              147,
+              271,
               0
             ]
           ],
@@ -48,30 +57,270 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 191,
-          "load": 10.9,
+          "eachFrame": [
+            [
+              534,
+              18.5,
+              296
+            ],
+            [
+              271,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 125,
+          "load": 1.8,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 19,
-            "steps": 315,
-            "frames": 315,
+            "pressMs": 18,
+            "steps": 490,
+            "frames": 314,
             "seconds": 5.3,
-            "calib": 1.05,
-            "load": 11.1,
+            "calib": 0.98,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
+          },
+          "reason": "a part listed to stay moved (p534 by 18.5)"
+        },
+        {
+          "controlMoved": 171.3,
+          "moves": [
+            [
+              84,
+              118.2
+            ],
+            [
+              46,
+              65
+            ],
+            [
+              147,
+              152.1
+            ]
+          ],
+          "stays": [
+            [
+              534,
+              18.4
+            ],
+            [
+              271,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              534,
+              18.4,
+              297
+            ],
+            [
+              271,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 60,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 8,
+            "steps": 496,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": "a part listed to stay moved (p534 by 18.4)"
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42121-1 Heavy Duty Excavator.mpd",
+      "verdict": "plays",
+      "freezeMs": 68,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 58,
+        "longestMs": 50,
+        "pressMs": 11,
+        "steps": 627,
+        "frames": 312,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 1.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 168,
+          "moves": [
+            [
+              131,
+              51.8
+            ],
+            [
+              110,
+              2.5
+            ],
+            [
+              147,
+              114.6
+            ]
+          ],
+          "stays": [
+            [
+              84,
+              0
+            ],
+            [
+              188,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              84,
+              0,
+              0
+            ],
+            [
+              188,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 63,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 11,
+            "steps": 627,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 159.9,
+          "controlMoved": 163.6,
+          "moves": [
+            [
+              131,
+              51
+            ],
+            [
+              110,
+              2.4
+            ],
+            [
+              147,
+              112.7
+            ]
+          ],
+          "stays": [
+            [
+              84,
+              0
+            ],
+            [
+              188,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              84,
+              0,
+              0
+            ],
+            [
+              188,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 68,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 9,
+            "steps": 625,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/42121-1 Heavy Duty Excavator.mpd",
+      "verdict": "plays",
+      "freezeMs": 64,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 312,
+        "frames": 312,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
+      "runs": [
+        {
+          "controlMoved": 166.5,
           "moves": [
             [
               271,
-              159.9
+              166.5
             ]
           ],
           "stays": [
@@ -88,21 +337,85 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 74,
-          "load": 11.1,
+          "eachFrame": [
+            [
+              84,
+              0,
+              0
+            ],
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 53,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 11.1,
+            "pressMs": 16,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.7,
+          "moves": [
+            [
+              271,
+              166.7
+            ]
+          ],
+          "stays": [
+            [
+              84,
+              0
+            ],
+            [
+              147,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              84,
+              0,
+              0
+            ],
+            [
+              147,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 64,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
           },
           "reason": null
         }
@@ -112,26 +425,26 @@
       "function": 4,
       "model": "omr/42121-1 Heavy Duty Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 74,
-      "load": 10.8,
+      "freezeMs": 69,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
-        "steps": 320,
-        "frames": 320,
+        "pressMs": 12,
+        "steps": 317,
+        "frames": 317,
         "seconds": 5.3,
-        "calib": 1.05,
-        "load": 11.1,
+        "calib": 0.98,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 163.6,
+          "controlMoved": 165.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -142,37 +455,37 @@
             "played": [
               {
                 "part": 324,
-                "moved": 162.9,
+                "moved": 165.2,
                 "shows": [
                   [
                     324,
-                    162.9
+                    165.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 58,
-          "load": 11.1,
+          "freezeMs": 69,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 320,
-            "frames": 320,
+            "pressMs": 12,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 1.05,
-            "load": 11.1,
+            "calib": 0.98,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 165.8,
+          "controlMoved": 165,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -183,29 +496,29 @@
             "played": [
               {
                 "part": 324,
-                "moved": 165.8,
+                "moved": 163.6,
                 "shows": [
                   [
                     324,
-                    165.8
+                    163.6
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 74,
-          "load": 10.8,
+          "freezeMs": 56,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
-            "steps": 324,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 1.05,
-            "load": 10.8,
+            "pressMs": 9,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

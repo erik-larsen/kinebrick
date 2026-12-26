@@ -1,11 +1,11 @@
 {
   "set": "8261-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:40:40.658Z",
-  "load": 13.4,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:18:49.492Z",
+  "load": 7.5,
   "model": "8261-1 Rally Truck",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       195,
@@ -22,6 +22,14 @@
     "part": 13,
     "way": 1,
     "strokeLdu": 591,
+    "straight": {
+      "asked": 408.3,
+      "went": 414.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 414.5,
     "least": 295.5,
@@ -34,8 +42,16 @@
       "part": 13,
       "way": -1,
       "strokeLdu": 584.3,
+      "straight": {
+        "asked": 1163,
+        "went": 1232.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1230.2,
+      "travel": 1230.3,
       "least": 292.1,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 195,
-    "wheelTurned": 21,
+    "wheelTurned": 21.2,
     "caughtUp": true,
-    "travel": 1492.7,
+    "travel": 1503.4,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -61,11 +77,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 197,
-    "rolled": 477.6,
+    "tread": 193,
+    "rolled": 472.2,
     "turn": 446.1,
-    "travel": 477.6,
-    "least": 358.2,
+    "travel": 472.2,
+    "least": 354.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,26 @@
   "rows": [
     {
       "name": "Linkage steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
+    },
+    {
+      "name": "Spring: suspension",
+      "lifted": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 197,
-      "rolled": 257.3,
+      "tread": 195,
+      "rolled": 236.3,
       "halfTurn": 223.1,
-      "travel": 257.3,
-      "least": 193,
+      "travel": 236.3,
+      "least": 177.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +122,7 @@
       "passes": true
     }
   ],
-  "seconds": 24.8,
+  "seconds": 25.1,
   "passes": true,
   "fails": []
 }

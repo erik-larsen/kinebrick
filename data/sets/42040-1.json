@@ -59,8 +59,12 @@
           "hinge: hatch"
         ],
         "source": "book 1: page 115, pictures 1 and 2",
-        "control": "p251 32140",
-        "note": "unsure which parts form the hatch: the seat assembly's parts (p249-p265) sit behind the engine on top"
+        "control": "p427 32524",
+        "moves": [
+          "p422 32316",
+          "p431 32316"
+        ],
+        "note": "The hatch is the panel of three white beams between two red ones (p422, p424, p427, p428, p431). It is tipped forward by hand on its own two blue pins near its front end, p421 and p429: book 1 page 115 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=115), and step 30 on page 89 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=89). Up is the minus way: the rear end rises and goes forward; the plus way the closed hatch lies on the fuselage after 0.03 rad. The blue arm p251, the control before 25 December 2026, is not the control: it stands behind the open hatch in picture 2 of page 115 and is joined to nothing on it, its top hole 20 LDU under the panel."
       },
       {
         "does": "Pressing the knob on top of the fuselage drops the water: it pushes down a shaft that releases the tank's trapdoor in the belly, which swings open and lets the bricks fall out.",
@@ -147,13 +151,13 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "ee89fa51d",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 22,
+    "date": "2026-12-25",
+    "seconds": 18,
     "counts": {
-      "works": 5,
-      "partly": 2,
+      "works": 6,
+      "partly": 1,
       "skipped": 1,
       "not checked": 1
     },
@@ -260,7 +264,7 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -323,75 +327,80 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 2.7
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p251 at 0.068 rad (parts 165/254); the hatch should flip forward. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.07,
-              -0.18
+        "result": "works",
+        "turned": [
+          [
+            0.03,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p422 32316": [
+              1,
+              40
+            ],
+            "p431 32316": [
+              1,
+              40
             ]
-          ],
-          "rates": [
-            {}
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              165,
-              254,
-              0.07,
-              0.07
+              0
             ],
             [
               0,
-              -1,
-              251,
-              424,
-              0.18,
-              0.18
+              0
             ]
-          ],
-          "seconds": 0.3
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            null
+          ]
+        ],
+        "freed": 2,
+        "collisionStops": [
+          [
+            0,
+            1,
+            209,
+            431,
+            0.03,
+            0.03
+          ]
+        ],
+        "freedFor": [
+          {
+            "pin": "p421 6558",
+            "for": "p427 32524"
+          },
+          {
+            "pin": "p429 6558",
+            "for": "p427 32524"
+          }
+        ],
+        "seconds": 1
       },
       {
         "result": "partly",
@@ -446,7 +455,7 @@
         ],
         "cause": "not-driven",
         "detail": "p226 60483",
-        "seconds": 0.5
+        "seconds": 0.3
       },
       {
         "result": "skipped",
@@ -468,7 +477,7 @@
             ],
             "p384 32072": [
               1,
-              3.76e-13
+              8.41e-13
             ],
             "p405 32072": [
               1,
@@ -512,8 +521,8 @@
         "ownBack": [
           [
             [
-              0.03,
-              0.29
+              0.01,
+              0.01
             ],
             [
               0.03,
@@ -558,7 +567,7 @@
           ]
         ],
         "onPlay": 1.82,
-        "seconds": 2.9
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -635,7 +644,7 @@
             0.3
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "not checked",
@@ -757,16 +766,16 @@
           [],
           []
         ],
-        "seconds": 10.4
+        "seconds": 7.9
       }
     ],
-    "peak": 705,
+    "peak": 557,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "82751009020296838bdbb6f8351b4de7fa480786afb4dfcf4ce73171245c96c1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "8663af216410dca8fd9f1129bc9ae25058ba048cb6e8269a0c8ab958af356472",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "1f87c7f61793bb8aa3872168847f3435d126151aa2900b9a3f28a1517d9bf542"
+      "readings": "e06702310cc7e1ecbc1c65f5e176e6ece19812d8d7999b634a2c5e9be2838a41"
     }
   }
 }

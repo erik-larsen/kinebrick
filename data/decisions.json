@@ -5,10 +5,10 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 879,
-      "partly": 170,
-      "no": 43,
-      "functions": 1229
+      "works": 975,
+      "partly": 92,
+      "no": 26,
+      "functions": 1232
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
     "pages": [
@@ -28,27 +28,18 @@
   },
   "waiting": [
     {
-      "id": "banked-reset-by-24-dec",
-      "kind": "Your action",
-      "title": "The free reset of the usage limits: use it by 24 December, 23:59 Pacific",
-      "what": "You told Claude on 21 December that the account has one free reset of its usage limits, to be used by 24 December at 23:59 Pacific time (25 December, 02:59 Eastern), and doubled limits until 3 January at 16:00 Pacific. Only you can use the reset, in the app; Claude cannot. Claude's advice: a reset gives the most when the week's figures are at their highest, so use it late, at the latest on the evening of 24 December Eastern, or earlier on the day a figure nears 90%. On 21 December at 15:45 Eastern the week stands at 31% for Fable and 19% for all models. Claude reminds you on 24 December if it is still open.",
-      "reply": "Reset used",
-      "since": "2026-12-21"
-    },
-    {
-      "id": "play-hints-yellow",
-      "kind": "For your look",
-      "title": "Hints: your two orders of 23 December are with the third worker; nothing glows unless Tech Hints is on",
-      "what": "On 23 December you gave two orders, and the third worker builds them for the gate after gate 758. (1) The text that names the part, structure or assembly under the pointer shows only while Hints is on. (2) Hints is renamed Tech Hints. (3) With Play Hints on, the pointer over the model shows a popup with the mechanism's name, as on its row of the Mechanisms card. (4) Your second order, later that day, which replaces your earlier answer that a card row still lights its mechanism: no paler glow when the pointer is over a card row, and glow highlighting only when Tech Hints is on. The orchestrator read that so: with Tech Hints off nothing glows at all; with Tech Hints on, its own glow shows for the pointer and in a drag, and a card row under the pointer lights its mechanism in that same glow. The paler glow is taken out. If you want no glow from a card row even with Tech Hints on, say so. You see it on the page after the next gate.",
-      "asked": "2026-12-22",
-      "reply": "Nothing to answer, unless you want no glow from a card row even with Tech Hints on",
-      "since": "2026-12-23"
+      "id": "imac-runner-key",
+      "kind": "One step on the iMac",
+      "title": "The iMac test runner: put the key's line into the claude account",
+      "what": "On 25 December you said the iMac at 192.168.242.70 is ready for a first try (Node 26.15.1, Remote Login on, account claude). It answers on the network and on SSH, and the login was refused for lack of a key. On your word \"Create the key\" Claude made a new key pair on this Mac, used for nothing else: the files kinebrick_runner and kinebrick_runner.pub in this Mac's .ssh folder (fingerprint SHA256:xCzcPChofI5bgFlY9MQt+BwzZLEatiSF4dxvBa/aG2Y). It has no passphrase, so that runs can start with nobody at the keyboard; whoever can read that file on this Mac can log in to the runner's account, and to nothing else. What is left is yours: the key's public line must go into the file .ssh/authorized_keys in the claude account on the iMac. The line and two ways to do it are in the chat of 25 December. After that Claude logs in, reads the iMac's chip and memory, makes its own clone of the repository there, copies the parts library and the model files over, and checks one set to see that the iMac gives the same record as this Mac. The line that limits the key to the runner's script comes later, with the build of the runner scripts, which is still the item below.",
+      "reply": "Say \"the key is in\" when the line is in place.",
+      "since": "2026-12-25"
     },
     {
       "id": "three-mesh-bvh-update",
       "kind": "Your word",
       "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
-      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own.",
+      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own. On 24 December the train owner found a second fault in the same library, and Claude read the installed file and confirmed it: when a mesh is small enough to be a single box, the function that finds the closest point between two meshes uses the box left over from the question before, so whether two parts count as near can depend on the order of asking. The library's current source still has this one, so the update would mend the first slip and not the second. Our own code avoids the second by how it asks, on a branch for the gate after gate 759. What counts as a collision was never affected by either fault; only which pairs are left out as near as built.",
       "reply": "Say \"update three-mesh-bvh\" if you want the library updated after the next gate; without your word the mend in our own code stands.",
       "since": "2026-12-23"
     },
@@ -1920,6 +1911,44 @@
       "date": "2026-12-23",
       "n": "758",
       "what": "Gate 758 closed and preview moved: 879 of 1,229 functions work as the viewer shows them (802 before), 57 sets are green (50), 839 of 860 card rows play. A day's work of all sessions in one joined tree, after a full gate. Named: three Play rows and four ways of rolling lost, each with its cause and a mend ordered for the next gate; nine holds for functions the viewer does not show."
+    },
+    {
+      "date": "2026-12-24",
+      "what": "Signed after Claude's own check of the files and LEGO's pages, for the gate after the next: the 8110's winch rope erratum (the rope tied into the hook's ball) and four errata on the 42082 (the second outrigger unit's two gears, and both tail lights one hole in)."
+    },
+    {
+      "date": "2026-12-25",
+      "n": "759",
+      "what": "Gate 759 merged into preview: 948 of 1,230 functions work as the viewer shows them (879 before), 82 sets are green (57 before; 26 new, the 42045 lost until its two slider dishes are read as contacts), 911 of 926 card rows play, 138 of 176 sets pass the locomotion test. Three sets are held back for a row that fails after another row (8837, 8464, 8049). Your Hints orders of 23 December are in: Tech Hints, the part popup and all glow only with Tech Hints, and with Play Hints a popup with the mechanism's name. The pool keeps each job's true peak and books by it."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "The banked usage reset ran out on 24 December at 23:59 PT (25 December, 02:59 EST). No word on it came to Claude in the session, so the item is closed here; whether it was used cannot be told from here."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "Signed after Claude's own check of the file lines and LEGO's pages, for a later gate: an erratum on the 42069 for its two front door springs. The file draws both upright, 32 LDU beside the pins they sit on; the booklet (pages 91 and 111) has them leaning in onto those pins. With it the front doors open 1.5 rad each, where they stop at 0.08 today."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "You gave the standing word that sessions may read the files our own GitHub runs keep (\"yes, our own runs' files\"): the records a run made for each set, and the list of every difference from preview. All five sessions are told. Anything beyond the standing list (OMR model files, LEGO's booklet PDFs, part libraries, and now these files) still needs your word first."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "The 42082's wall frames: you said \"name the wall\". Your word of 12 December stays the rule (a detached assembly on the ground stays where it was built, with no collision test), and a set's list may name a thing that does stop the model; today that is the 42082's wall frames only. The crane's engine row will roll up to the frames and turn back, and the locomotion test asks only for the free way on that side. The first worker builds it on a branch of its own, for gate 761 if its run is read in time, otherwise the gate after. Built the same day as the field \"obstacles\" in the set's list, read on GitHub with no result changed; the free way to the frames is 269 LDU by the parts' boxes, not the 295 the question gave. What hangs on the crane's hook still passes through the frames. Not seen in the viewer yet."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "Play Hints: you said \"add the sentence - exact same text in card and at cursor\". The popup at the pointer will show, for each mechanism the part belongs to, the same text as that mechanism's row on the Mechanisms card, its name and its sentence, word for word, taken from one source with a test that holds them equal. Ordered from the third worker on a branch of its own; it will put two pictures into dist/ (one row's text on the 8258, and the 8880's front wheel hub with its five rows) so that you can see how large the popup gets."
+    },
+    {
+      "date": "2026-12-25",
+      "n": "760",
+      "what": "Gate 760 merged into preview: 975 of 1,232 functions work as the viewer shows them (948 before), 93 sets are green (82 before; 13 new, the 42045 among them on its slider dishes; the 856 and the 42053 lost to a stall at a row's start, both with their cause being mended), 935 of 954 card rows play, 147 of 176 sets pass the locomotion test, and no pair of rows fails where 11 did. The locomotion test now fails a push that slides sideways or goes much too far, and skips no row. Your three words of 25 December are recorded in the decision: our own runs' files, the 42082's wall, and the Play Hints popup text; the last two are built and in the next gate's tree."
+    },
+    {
+      "date": "2026-12-25",
+      "what": "A correction to gate 760: two branches that Claude had accepted for it are not in preview, though the decision first named them as merged. The third worker had left them out of its join by mistake and found it itself after the close. One makes the Play Hints popup name every row whose play moves a part (so the 8880's front wheel hub shows three rows today, not the five the page told you of on 24 December). The other lets each control of a row of several go on until it stops (so the 42043's outrigger feet do not reach the ground in Play yet). Both are being brought up to the next gate's tree. The decision's text is corrected, and Claude now checks with git that every commit a decision names is in the tree."
     }
   ]
 }

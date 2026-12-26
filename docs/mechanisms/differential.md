@@ -113,7 +113,7 @@ Each detail by the set it first appears in.
 
 - Driving (remote, one stick): two Power Functions XL motors, one on each axle, each turn their axle's pinion into its differential, and the differential drives both portal hubs, so all four wheels drive. (works)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - Rolling the car turns the V8 engine: the rear wheels drive a differential through two half-shafts with CV joints, and the differential turns the crankshaft, so the eight pistons go up and down. (works)
 
@@ -209,7 +209,7 @@ Each detail by the set it first appears in.
 - The XL motor drives the rear wheels: a 36 tooth gear on its shaft drives the differential's 28 tooth ring gear, and the differential turns the two rear half shafts, so the rear wheels can turn at different speeds in a bend. (works)
 - With the XL motor still, turning one rear wheel turns the other the opposite way through the differential. (works)
 
-**2020, [42111 Dom's Dodge Charger](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42111-1)**
+**2020, [42111 Dom's Dodge Charger](https://erik-larsen.github.io/kinebrick/?model=42111-1%20Dom's%20Dodge%20Charger)**
 
 - Rolling the car turns the V8 engine: the rear wheels drive the differential, whose ring gear turns a drive shaft running forward under the car through a universal joint; at the front a 16 tooth gear on it drives a 16 tooth idler, which drives the crankshaft, pumping the eight pistons, and a chain from the crankshaft turns the supercharger's pulley on top of the engine. (works)
 - The rear differential lets the rear wheels turn at different speeds in a bend. (works)

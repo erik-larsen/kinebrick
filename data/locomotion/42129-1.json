@@ -1,11 +1,11 @@
 {
   "set": "42129-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:35:24.915Z",
-  "load": 13.7,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:12:23.381Z",
+  "load": 5.8,
   "model": "42129-1 4x4 Mercedes-Benz Zetros Trial Truck",
   "opened": "file",
-  "loadSeconds": 3.6,
+  "loadSeconds": 2.2,
   "ground": {
     "wheels": [
       2932,
@@ -22,6 +22,14 @@
     "part": 2309,
     "way": 1,
     "strokeLdu": 1269.1,
+    "straight": {
+      "asked": 1708.6,
+      "went": 1702.5,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1702.5,
     "least": 634.6,
@@ -34,6 +42,14 @@
       "part": 2309,
       "way": -1,
       "strokeLdu": 1269.1,
+      "straight": {
+        "asked": 1005.9,
+        "went": 1004.1,
+        "sideways": 0.2,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1004.1,
       "least": 634.6,
@@ -59,13 +75,13 @@
   "motor": {
     "part": 2932,
     "started": true,
-    "seconds": 4.8,
+    "seconds": 4.7,
     "verdict": "passes",
     "tread": 2932,
-    "rolled": 720,
+    "rolled": 691.8,
     "turn": 634.6,
-    "travel": 720,
-    "least": 540,
+    "travel": 691.8,
+    "least": 518.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,31 +93,30 @@
   "rows": [
     {
       "name": "Differential: centre, driven",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Differential: centre, axles apart",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
+    },
+    {
+      "name": "Differential lock: centre and rear",
+      "drives": false
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     }
   ],
-  "seconds": 76.3,
+  "seconds": 78.9,
   "passes": true,
   "fails": []
 }

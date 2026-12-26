@@ -27,6 +27,7 @@
         ]
       },
       {
+        "name": "Worm drive: loader arms",
         "does": "The handwheel low on the right, in front of the cab, raises and lowers the loader arms: a bevel pair and a worm turn a crown gear on a cross-shaft, whose cranks push the arms up through short links. The bucket stays roughly level.",
         "mechanisms": [
           "worm-drive",
@@ -86,6 +87,10 @@
         "control": [
           "p159 3701",
           "p178 3701"
+        ],
+        "moves": [
+          "p166 4273a",
+          "p185 4273a"
         ]
       },
       {
@@ -106,47 +111,93 @@
         ]
       },
       {
-        "does": "The cylinder on the turntable raises and lowers the backhoe's boom.",
+        "does": "The bottom valve at the back of the cab's left side works the cylinder on the turntable, which raises and lowers the backhoe's boom.",
         "mechanisms": [
           "pneumatic-cylinder: boom"
         ],
-        "source": "book: steps 24-26",
-        "control": "p264 3702",
+        "source": "book: steps 24-26 (the boom), 21 and 22 (its two hoses, marked yellow and red)",
+        "control": "p660 4695",
         "moves": [
+          "p264 3702",
           "p233 2796c01 against p232 2793c03"
         ],
-        "note": "In the set the pump and a valve work the cylinder; here the boom is dragged, since no valve is named for it yet."
+        "stays": [
+          "p292 3703 against p264 3702",
+          "p302 4700 against p292 3703"
+        ],
+        "air": "function 10 (the hand pump)",
+        "ways": {
+          "p232 2793c03": {
+            "source": "no page: page 2 (scan omr/instructions/8862-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) shows a lever and a rod that each go both ways, and does not pair the ways"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 8862's six hoses: yes, as the set's pairings, with the levers … as the controls of fn 7, 8 and 9. … I sign the pairing with the rows at the gate, after the sweep"
+        }
       },
       {
-        "does": "The cylinder along the top of the boom swings the dipper arm in and out.",
+        "does": "The middle valve works the cylinder along the top of the boom, which swings the dipper arm in and out.",
         "mechanisms": [
           "pneumatic-cylinder: dipper arm"
         ],
-        "source": "book: steps 25-26",
-        "control": "p292 3703",
+        "source": "book: steps 25-26 (the dipper arm), 24 and 25 (its two hoses, marked blue and orange)",
+        "control": "p661 4695",
+        "first": [
+          {
+            "control": "p660 4695",
+            "by": -0.5236
+          }
+        ],
         "moves": [
+          "p292 3703 against p264 3702",
           "p281 2796c01 against p280 2793c03"
         ],
         "stays": [
-          "p264 3702"
+          "p264 3702",
+          "p302 4700 against p292 3703"
         ],
-        "note": "In the set the pump and a valve work the cylinder; here the dipper is dragged, since no valve is named for it yet."
+        "air": "function 10 (the hand pump)",
+        "ways": {
+          "p280 2793c03": {
+            "source": "no page: page 2 (scan omr/instructions/8862-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) shows a lever and a rod that each go both ways, and does not pair the ways"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 8862's six hoses: yes, as the set's pairings, with the levers … as the controls of fn 7, 8 and 9. … I sign the pairing with the rows at the gate, after the sweep"
+        },
+        "note": "the boom is raised first by its own valve (the bottom one, p660): as built the bucket stands on the ground, which stops the dipper arm after 2 LDU of its cylinder"
       },
       {
-        "does": "The cylinder on the dipper arm curls and opens the backhoe bucket through a short linkage.",
+        "does": "The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage.",
         "mechanisms": [
           "pneumatic-cylinder: bucket",
           "crank-and-link: bucket"
         ],
-        "source": "book: step 26 (insets 1-4)",
-        "control": "p302 4700",
+        "source": "book: step 26 (insets 1-4, and the two hoses, marked pink and green)",
+        "control": "p662 4695",
         "moves": [
+          "p302 4700 against p292 3703",
           "p319 2796c01 against p318 2793c03"
         ],
         "stays": [
-          "p292 3703"
+          "p264 3702",
+          "p292 3703 against p264 3702"
         ],
-        "note": "In the set the pump and a valve work the cylinder; here the bucket is dragged, since no valve is named for it yet."
+        "air": "function 10 (the hand pump)",
+        "ways": {
+          "p318 2793c03": {
+            "source": "no page: page 2 (scan omr/instructions/8862-1/002.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) shows a lever and a rod that each go both ways, and does not pair the ways"
+          }
+        },
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-23",
+          "words": "The 8862's six hoses: yes, as the set's pairings, with the levers … as the controls of fn 7, 8 and 9. … I sign the pairing with the rows at the gate, after the sweep"
+        }
       },
       {
         "does": "Pumping the pump, whose knob stands up through the bonnet, with one of the three valves at the back of the cab's left side pushed one way or the other, works that valve's cylinder.",
@@ -168,7 +219,10 @@
           "hinge: bonnet"
         ],
         "source": "inferred: book step 21 builds the bonnet on an axle along its back edge",
-        "control": "p525 3958"
+        "control": "p525 3958",
+        "moves": [
+          "p532 3795"
+        ]
       },
       {
         "does": "The four wheels roll freely; nothing drives them.",
@@ -188,17 +242,60 @@
       {
         "question": "Which valve works which cylinder? Does the bonnet lift? Do the outrigger feet tilt? Is the loader arm's brace pinned at both ends?"
       }
+    ],
+    "airPairings": [
+      {
+        "cylinder": "p232 2793c03",
+        "port": "base",
+        "valve": "p510 4694c04",
+        "nozzle": "outlet 1",
+        "source": "The model file draws no hoses. Step 22 of the booklet (scan omr/instructions/8862-1/023.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose red: one end on the lower nozzle of the bottom valve (the casing's outlet 1), the other on the boom cylinder's base."
+      },
+      {
+        "cylinder": "p232 2793c03",
+        "port": "rod",
+        "valve": "p510 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The model file draws no hoses. Step 21 of the booklet (scan omr/instructions/8862-1/022.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose yellow: one end on the upper nozzle of the bottom valve (the casing's outlet 0), the other on the boom cylinder's rod end, by its black cap."
+      },
+      {
+        "cylinder": "p280 2793c03",
+        "port": "base",
+        "valve": "p513 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The model file draws no hoses. Step 24 of the booklet (scan omr/instructions/8862-1/025.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose blue: one end on the upper nozzle of the middle valve (the casing's outlet 0), the other on the dipper arm cylinder's base."
+      },
+      {
+        "cylinder": "p280 2793c03",
+        "port": "rod",
+        "valve": "p513 4694c04",
+        "nozzle": "outlet 1",
+        "source": "The model file draws no hoses. Step 25 of the booklet (scan omr/instructions/8862-1/026.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose orange: one end on the lower nozzle of the middle valve (the casing's outlet 1), the other on the dipper arm cylinder's rod end, by its black cap."
+      },
+      {
+        "cylinder": "p318 2793c03",
+        "port": "base",
+        "valve": "p514 4694c04",
+        "nozzle": "outlet 0",
+        "source": "The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose pink: one end on the upper nozzle of the top valve (the casing's outlet 0), the other on the bucket cylinder's base."
+      },
+      {
+        "cylinder": "p318 2793c03",
+        "port": "rod",
+        "valve": "p514 4694c04",
+        "nozzle": "outlet 1",
+        "source": "The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose green: one end on the lower nozzle of the top valve (the casing's outlet 1), the other on the bucket cylinder's rod end, by its black cap."
+      }
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "526a3befe",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 31,
+    "date": "2026-12-26",
+    "seconds": 11,
     "counts": {
-      "works": 9,
+      "works": 11,
       "pivoted": 1,
-      "partly": 2,
       "skipped": 1
     },
     "loose": [],
@@ -217,12 +314,12 @@
       }
     ],
     "airTraced": [
-      "p232 2793c03 base port (extend): not traced, no hose on this port in the file",
-      "p232 2793c03 rod port (retract): not traced, no hose on this port in the file",
-      "p280 2793c03 base port (extend): not traced, no hose on this port in the file",
-      "p280 2793c03 rod port (retract): not traced, no hose on this port in the file",
-      "p318 2793c03 base port (extend): not traced, no hose on this port in the file",
-      "p318 2793c03 rod port (retract): not traced, no hose on this port in the file"
+      "p232 2793c03 base port (extend): p510 4694c04 outlet 1 (paired in the set's data, no hose: The model file draws no hoses. Step 22 of the booklet (scan omr/instructions/8862-1/023.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose red: one end on the lower nozzle of the bottom valve (the casing's outlet 1), the other on the boom cylinder's base.)",
+      "p232 2793c03 rod port (retract): p510 4694c04 outlet 0 (paired in the set's data, no hose: The model file draws no hoses. Step 21 of the booklet (scan omr/instructions/8862-1/022.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose yellow: one end on the upper nozzle of the bottom valve (the casing's outlet 0), the other on the boom cylinder's rod end, by its black cap.)",
+      "p280 2793c03 base port (extend): p513 4694c04 outlet 0 (paired in the set's data, no hose: The model file draws no hoses. Step 24 of the booklet (scan omr/instructions/8862-1/025.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose blue: one end on the upper nozzle of the middle valve (the casing's outlet 0), the other on the dipper arm cylinder's base.)",
+      "p280 2793c03 rod port (retract): p513 4694c04 outlet 1 (paired in the set's data, no hose: The model file draws no hoses. Step 25 of the booklet (scan omr/instructions/8862-1/026.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose orange: one end on the lower nozzle of the middle valve (the casing's outlet 1), the other on the dipper arm cylinder's rod end, by its black cap.)",
+      "p318 2793c03 base port (extend): p514 4694c04 outlet 0 (paired in the set's data, no hose: The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose pink: one end on the upper nozzle of the top valve (the casing's outlet 0), the other on the bucket cylinder's base.)",
+      "p318 2793c03 rod port (retract): p514 4694c04 outlet 1 (paired in the set's data, no hose: The model file draws no hoses. Step 26 of the booklet (scan omr/instructions/8862-1/027.jpg; https://lego.brickinstructions.com/en/lego_instructions/set/8862) marks both ends of this hose green: one end on the lower nozzle of the top valve (the casing's outlet 1), the other on the bucket cylinder's rod end, by its black cap.)"
     ],
     "functions": [
       {
@@ -236,40 +333,40 @@
         "rates": [
           {
             "p368 3743": [
-              2.81e-8,
-              10.2
+              5.62e-8,
+              10.3
             ],
             "p360 4261": [
               0.256,
-              2.27e-13
+              3.79e-13
             ],
             "p370 4261": [
               0.256,
-              2.37e-13
+              4.56e-13
             ]
           }
         ],
         "back": [
           [
             [
-              0.03,
-              0.04
+              0,
+              0
             ],
             [
-              0.03,
-              0.04
+              0,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.03,
-              0.04
+              0,
+              0
             ],
             [
-              0.03,
-              0.04
+              0,
+              0
             ]
           ]
         ],
@@ -278,7 +375,7 @@
           "rise": 0.03,
           "tyre": "p369 4266c01"
         },
-        "seconds": 2.1
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -340,7 +437,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -358,11 +455,11 @@
             ],
             "p580 3895": [
               5.62e-8,
-              5.73e-13
+              4.65e-13
             ],
             "p596 3702 against p580 3895": [
               0,
-              5.89e-13
+              3.89e-13
             ]
           }
         ],
@@ -390,7 +487,7 @@
             ]
           ]
         ],
-        "seconds": 2.8
+        "seconds": 1.2
       },
       {
         "result": "works",
@@ -440,7 +537,7 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1
       },
       {
         "result": "works",
@@ -455,8 +552,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p166 4273a": [
+              1,
+              20
+            ],
+            "p185 4273a": [
+              0,
+              0
+            ]
+          },
+          {
+            "p166 4273a": [
+              0,
+              0
+            ],
+            "p185 4273a": [
+              1,
+              20
+            ]
+          }
         ],
         "back": [
           [
@@ -513,8 +628,12 @@
           ]
         ],
         "movedBy": [
-          [],
-          []
+          [
+            "p166 4273a"
+          ],
+          [
+            "p185 4273a"
+          ]
         ],
         "collisionStops": [
           [
@@ -534,7 +653,7 @@
             0.97
           ]
         ],
-        "seconds": 1
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -589,200 +708,118 @@
             ]
           ]
         ],
-        "seconds": 1.9
+        "seconds": 0.8
       },
       {
         "result": "works",
         "turned": [
           [
-            0.8,
-            0
+            0.52,
+            -0.52
           ]
         ],
-        "rates": [
+        "air": [
           {
-            "p233 2796c01 against p232 2793c03": [
-              0.00000301,
-              70.9
+            "place": "down",
+            "drove": {
+              "p232 2793c03": 0
+            },
+            "stopped": {
+              "p232 2793c03": "end"
+            },
+            "movedParts": []
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p232 2793c03": 68
+            },
+            "stopped": {
+              "p232 2793c03": "end"
+            },
+            "movedParts": [
+              "p264 3702",
+              "p233 2796c01 against p232 2793c03"
             ]
           }
         ],
-        "back": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0.03,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "stuck",
-            "limit"
-          ]
-        ],
-        "pushed": [
-          true
-        ],
-        "seconds": 9.3
+        "seconds": 0.2
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the cylinder moves 22.9 LDU, but the beam p264, listed to stay, moves 3.71 LDU with it, over a tenth of that. The viewer's own turn does not take the control p292. Full viewer sweep at ac22e339, decision 363.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.2,
-              -0.04
+        "result": "works",
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p280 2793c03": 53
+            },
+            "stopped": {
+              "p280 2793c03": "end"
+            },
+            "movedParts": [
+              "p292 3703 against p264 3702",
+              "p281 2796c01 against p280 2793c03"
             ]
-          ],
-          "rates": [
-            {
-              "p281 2796c01 against p280 2793c03": [
-                8.48e-7,
-                33.4
-              ],
-              "p264 3702": [
-                0,
-                2.86e-13
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p280 2793c03": -59.88
+            },
+            "stopped": {
+              "p280 2793c03": "blocked: p264 3702 meets p280 2793c03"
+            },
+            "movedParts": [
+              "p292 3703 against p264 3702",
+              "p281 2796c01 against p280 2793c03"
             ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
-            [
-              0,
-              1,
-              264,
-              280,
-              0.2,
-              0.2
-            ],
-            [
-              0,
-              -1,
-              302,
-              302,
-              0.04,
-              0.04
-            ]
-          ],
-          "seconds": 0.9
-        }
+          }
+        ],
+        "seconds": 0.7
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Under a hand the cylinder moves 31.6 LDU, but the axle p292, listed to stay, moves 14.8 LDU and turns 13.7 degrees with it. The viewer's own turn does not take the control p302. Full viewer sweep at ac22e339, decision 363.",
-          "date": "2026-11-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0,
-              -1.6
+        "result": "works",
+        "turned": [
+          [
+            0.52,
+            -0.52
+          ]
+        ],
+        "air": [
+          {
+            "place": "down",
+            "drove": {
+              "p318 2793c03": 64.71
+            },
+            "stopped": {
+              "p318 2793c03": "blocked: p305 3705 meets p319 2796c01"
+            },
+            "movedParts": [
+              "p302 4700 against p292 3703",
+              "p319 2796c01 against p318 2793c03"
             ]
-          ],
-          "rates": [
-            {
-              "p319 2796c01 against p318 2793c03": [
-                1.32e-7,
-                36.8
-              ],
-              "p292 3703": [
-                0,
-                7.98e-13
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+          },
+          {
+            "place": "up",
+            "drove": {
+              "p318 2793c03": -64.71
+            },
+            "stopped": {
+              "p318 2793c03": "end"
+            },
+            "movedParts": [
+              "p302 4700 against p292 3703",
+              "p319 2796c01 against p318 2793c03"
             ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              null
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "seconds": 0.9
-        }
+          }
+        ],
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -797,7 +834,12 @@
           ]
         ],
         "rates": [
-          {}
+          {
+            "p532 3795": [
+              1,
+              14.6
+            ]
+          }
         ],
         "back": [
           [
@@ -847,7 +889,7 @@
             0.64
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
         "result": "works",
@@ -965,16 +1007,16 @@
           [],
           []
         ],
-        "seconds": 4.9
+        "seconds": 2.4
       }
     ],
-    "peak": 468,
+    "peak": 508,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "902f73408312bb7b04671d7482384448c8e62def32e647425423e72baa85402e",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "b457d5ad5eea1ff9a4fd52ef8b409ee5b0b92209def1b3f71b7b688fd04916fa",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "096ce2260fc77e56b7d970cf1fdf6d7992d5a390f15afbb7b0fe322bc82004a7"
+      "readings": "5c9fceffa39fe9ce0dbcf1c5153be367e770ba45ce1447607e05f1d9db26d77a"
     }
   }
 }

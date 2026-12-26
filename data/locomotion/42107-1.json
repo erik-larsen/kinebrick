@@ -1,11 +1,11 @@
 {
   "set": "42107-1",
-  "commit": "b205d5034",
-  "date": "2026-12-23T21:06:55.181Z",
-  "load": 4.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:04:15.107Z",
+  "load": 6.2,
   "model": "42107-1 Ducati Panigale V4 R",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       379,
@@ -20,22 +20,36 @@
     "part": 196,
     "way": 1,
     "strokeLdu": 1149.5,
+    "straight": {
+      "asked": 2241.5,
+      "went": 2256.7,
+      "sideways": 0.7,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1724.9,
+    "travel": 2256.7,
     "least": 574.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
-    "stops": [
-      "ground p18 ×16"
-    ],
+    "stops": [],
     "back": {
       "part": 196,
       "way": -1,
       "strokeLdu": 1060.2,
+      "straight": {
+        "asked": 718.2,
+        "went": 737.4,
+        "sideways": 0.3,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 730.1,
+      "travel": 737.4,
       "least": 530.1,
       "standingBody": 0,
       "behind": [],
@@ -46,49 +60,60 @@
   },
   "wheel": {
     "part": 375,
-    "wheelTurned": 3.1,
+    "wheelTurned": 31.4,
     "caughtUp": true,
-    "travel": 364.7,
+    "travel": 3731.4,
     "least": 746.9,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p131 41677.dat / p289 94925.dat ×11"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 375,
     "started": true,
-    "seconds": 120.4,
-    "verdict": "not judged",
+    "seconds": 4.5,
+    "verdict": "passes",
     "tread": 522,
-    "rolled": 189.2,
+    "rolled": 788.9,
     "turn": 747.7,
-    "travel": 86.2,
-    "least": 141.9,
-    "share": 0.46,
+    "travel": 788.9,
+    "least": 591.7,
+    "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 189.2 of a turn, 747.7 LDU, in 120.4 s",
-    "passes": false,
-    "stops": [
-      "p131 41677.dat / p289 94925.dat ×426"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
       "name": "Sequential gearbox: 2 speeds",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "drives": false
+    },
+    {
+      "name": "Piston engine: V4",
+      "drives": true,
+      "seconds": 1.9,
+      "verdict": "passes",
+      "tread": 522,
+      "rolled": 385.5,
+      "halfTurn": 373.9,
+      "travel": 385.5,
+      "least": 289.1,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Spring: suspension",
@@ -96,48 +121,32 @@
     },
     {
       "name": "Fork steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Telescopic fork suspension",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 60.3,
-      "verdict": "not judged",
+      "seconds": 1.8,
+      "verdict": "passes",
       "tread": 522,
-      "rolled": 59.8,
+      "rolled": 401.3,
       "halfTurn": 373.9,
-      "travel": 166.1,
-      "least": 44.9,
-      "share": 2.78,
+      "travel": 401.3,
+      "least": 301,
+      "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "why": "rolled 59.8 of half a turn, 373.9 LDU, in 60.3 s",
-      "slips": [
-        {
-          "part": 379,
-          "rolled": 59.8,
-          "travel": 166.1
-        }
-      ],
-      "stops": [
-        "p131 41677.dat / p289 94925.dat ×210"
-      ],
-      "passes": false
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 205.7,
-  "passes": false,
-  "fails": [
-    "wheel",
-    "motor",
-    "row: Free wheels"
-  ]
+  "seconds": 36.8,
+  "passes": true,
+  "fails": []
 }

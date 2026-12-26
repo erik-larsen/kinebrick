@@ -1,8 +1,8 @@
 {
   "set": "8824-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:00:45.826Z",
-  "load": 8.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:40:17.723Z",
+  "load": 1.1,
   "model": "8824-1 Hovercraft",
   "opened": "model",
   "loadSeconds": 0.4,
@@ -20,8 +20,16 @@
     "part": 169,
     "way": 1,
     "strokeLdu": 439.8,
+    "straight": {
+      "asked": 643.4,
+      "went": 632.9,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 656.4,
+    "travel": 632.9,
     "least": 219.9,
     "standingBody": 0,
     "behind": [],
@@ -32,8 +40,16 @@
       "part": 169,
       "way": -1,
       "strokeLdu": 439.8,
+      "straight": {
+        "asked": 353.6,
+        "went": 354.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 354.5,
+      "travel": 354.1,
       "least": 219.9,
       "standingBody": 0,
       "behind": [],
@@ -44,14 +60,14 @@
   },
   "wheel": {
     "part": 152,
-    "wheelTurned": 3.6,
+    "wheelTurned": 15.1,
     "caughtUp": true,
-    "travel": 112.5,
+    "travel": 467.9,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": []
   },
   "motor": {
@@ -59,11 +75,11 @@
     "started": true,
     "seconds": 5,
     "verdict": "passes",
-    "tread": 65,
-    "rolled": 232.7,
+    "tread": 64,
+    "rolled": 228.2,
     "turn": 219.9,
-    "travel": 232.4,
-    "least": 174.5,
+    "travel": 228.2,
+    "least": 171.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -75,19 +91,18 @@
   "rows": [
     {
       "name": "Swivelling axle steering: rear wheels and propeller",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Driven rotor: propeller",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 64,
-      "rolled": 126,
+      "tread": 65,
+      "rolled": 118.1,
       "halfTurn": 110,
-      "travel": 126,
-      "least": 94.5,
+      "travel": 118.1,
+      "least": 88.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,11 +116,11 @@
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 65,
-      "rolled": 113,
+      "tread": 64,
+      "rolled": 112.1,
       "halfTurn": 110,
-      "travel": 113,
-      "least": 84.7,
+      "travel": 112.1,
+      "least": 84.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -115,9 +130,7 @@
       "passes": true
     }
   ],
-  "seconds": 26.8,
-  "passes": false,
-  "fails": [
-    "wheel"
-  ]
+  "seconds": 26.9,
+  "passes": true,
+  "fails": []
 }

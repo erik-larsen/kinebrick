@@ -1,11 +1,11 @@
 {
   "set": "42068-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:41:36.511Z",
-  "load": 13.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:55:58.444Z",
+  "load": 7.6,
   "model": "42068-1 Airport Rescue Vehicle",
-  "opened": "file",
-  "loadSeconds": 1.4,
+  "opened": "model",
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       1066,
@@ -24,8 +24,16 @@
     "part": 671,
     "way": 1,
     "strokeLdu": 892.2,
+    "straight": {
+      "asked": 671.9,
+      "went": 647.2,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 644.1,
+    "travel": 647.2,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -36,6 +44,14 @@
       "part": 671,
       "way": -1,
       "strokeLdu": 892.2,
+      "straight": {
+        "asked": 1259.3,
+        "went": 1207.2,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1207.2,
       "least": 446.1,
@@ -48,9 +64,9 @@
   },
   "wheel": {
     "part": 1066,
-    "wheelTurned": 16,
+    "wheelTurned": 16.1,
     "caughtUp": true,
-    "travel": 1138.7,
+    "travel": 1141.5,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -61,13 +77,13 @@
   "motor": {
     "part": 1066,
     "started": true,
-    "seconds": 4.3,
+    "seconds": 4.8,
     "verdict": "passes",
-    "tread": 1068,
-    "rolled": 455,
+    "tread": 1070,
+    "rolled": 501.4,
     "turn": 446.1,
-    "travel": 455,
-    "least": 341.3,
+    "travel": 501.4,
+    "least": 376.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -79,19 +95,18 @@
   "rows": [
     {
       "name": "Multi-axle steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Piston engine: V4",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 1076,
-      "rolled": 258.8,
+      "tread": 1066,
+      "rolled": 231.4,
       "halfTurn": 223.1,
-      "travel": 258.8,
-      "least": 194.1,
+      "travel": 231.4,
+      "least": 173.6,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,20 +116,27 @@
       "passes": true
     },
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Worm drive: boom",
+      "drives": false
+    },
+    {
+      "name": "Worm drive: boom's upper section",
+      "drives": false
+    },
+    {
+      "name": "Slide: tool tray",
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 1066,
-      "rolled": 252.3,
+      "tread": 1068,
+      "rolled": 232.3,
       "halfTurn": 223.1,
-      "travel": 252.3,
-      "least": 189.2,
+      "travel": 232.3,
+      "least": 174.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -122,9 +144,13 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
+    },
+    {
+      "name": "Turntable: boom",
+      "drives": false
     }
   ],
-  "seconds": 47.7,
+  "seconds": 66.5,
   "passes": true,
   "fails": []
 }

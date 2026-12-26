@@ -1,25 +1,25 @@
 {
   "set": "8283-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T17:20:55.156Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T21:05:00.067Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 4,
+      "function": 1,
       "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
       "verdict": "plays",
-      "freezeMs": 97,
-      "load": 10.6,
+      "freezeMs": 147,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
-        "steps": 419,
-        "frames": 314,
-        "seconds": 5.2,
-        "calib": 1.1,
-        "load": 10.7,
+        "pressMs": 0,
+        "steps": 509,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,24 +27,36 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 145.2,
+          "controlMoved": 61.8,
           "moves": [
             [
-              205,
-              145.2
+              255,
+              54.6
             ],
             [
-              202,
-              95.6
+              50,
+              54.6
             ],
             [
-              310,
-              95.6
+              54,
+              18.2
+            ],
+            [
+              80,
+              35.4
+            ],
+            [
+              85,
+              35.4
             ]
           ],
           "stays": [
             [
-              223,
+              311,
+              0
+            ],
+            [
+              105,
               0
             ]
           ],
@@ -52,18 +64,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 97,
-          "load": 10.6,
+          "eachFrame": [
+            [
+              311,
+              0,
+              0
+            ],
+            [
+              105,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 147,
+          "load": 1.6,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 419,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.1,
-            "load": 10.7,
+            "median": 59,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 508,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -71,19 +95,429 @@
           "reason": null
         },
         {
-          "controlMoved": 155.5,
+          "controlMoved": 51.8,
           "moves": [
             [
-              205,
-              155.5
+              255,
+              51.8
             ],
             [
-              202,
-              95.9
+              50,
+              51.8
+            ],
+            [
+              54,
+              17.3
+            ],
+            [
+              80,
+              33.7
+            ],
+            [
+              85,
+              33.7
+            ]
+          ],
+          "stays": [
+            [
+              311,
+              0
+            ],
+            [
+              105,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              311,
+              0,
+              0
+            ],
+            [
+              105,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 53,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 509,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
+      "verdict": "plays",
+      "freezeMs": 70,
+      "load": 1.5,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 45,
+        "steps": 509,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 158.2,
+          "moves": [
+            [
+              26,
+              158.2
+            ],
+            [
+              41,
+              75.3
+            ],
+            [
+              105,
+              154.5
+            ],
+            [
+              133,
+              154.5
+            ],
+            [
+              176,
+              74
+            ],
+            [
+              223,
+              327.6
             ],
             [
               310,
-              95.9
+              799.6
+            ]
+          ],
+          "stays": [
+            [
+              175,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              175,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 62,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 45,
+            "steps": 509,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 160.4,
+          "moves": [
+            [
+              26,
+              160.4
+            ],
+            [
+              41,
+              74.2
+            ],
+            [
+              105,
+              152.7
+            ],
+            [
+              133,
+              152.7
+            ],
+            [
+              176,
+              71.9
+            ],
+            [
+              223,
+              321.9
+            ],
+            [
+              310,
+              788.5
+            ]
+          ],
+          "stays": [
+            [
+              175,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              175,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 70,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 49,
+            "pressMs": 43,
+            "steps": 490,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
+      "verdict": "plays",
+      "freezeMs": 72,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 43,
+        "steps": 507,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 174.9,
+          "moves": [
+            [
+              148,
+              174.9
+            ],
+            [
+              137,
+              145.9
+            ],
+            [
+              223,
+              157.2
+            ],
+            [
+              310,
+              157.2
+            ],
+            [
+              176,
+              141.9
+            ]
+          ],
+          "stays": [
+            [
+              105,
+              0
+            ],
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              105,
+              0,
+              0
+            ],
+            [
+              174,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 72,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 43,
+            "steps": 507,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 154.9,
+          "moves": [
+            [
+              148,
+              161
+            ],
+            [
+              137,
+              146
+            ],
+            [
+              223,
+              157.3
+            ],
+            [
+              310,
+              157.3
+            ],
+            [
+              176,
+              142.2
+            ]
+          ],
+          "stays": [
+            [
+              105,
+              0
+            ],
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              105,
+              0,
+              0
+            ],
+            [
+              174,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 61,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 41,
+            "steps": 497,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
+      "verdict": "plays",
+      "freezeMs": 66,
+      "load": 1.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "steps": 417,
+        "frames": 318,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 143.8,
+          "moves": [
+            [
+              205,
+              143.8
+            ],
+            [
+              202,
+              96.1
+            ],
+            [
+              310,
+              96.1
             ]
           ],
           "stays": [
@@ -96,18 +530,76 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 43,
-          "load": 10.5,
+          "eachFrame": [
+            [
+              223,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 66,
+          "load": 1.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 422,
-            "frames": 317,
+            "pressMs": 6,
+            "steps": 417,
+            "frames": 318,
             "seconds": 5.3,
-            "calib": 1.1,
-            "load": 10.5,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 156,
+          "moves": [
+            [
+              205,
+              156
+            ],
+            [
+              202,
+              95.7
+            ],
+            [
+              310,
+              95.7
+            ]
+          ],
+          "stays": [
+            [
+              223,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              223,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 1.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 416,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -120,18 +612,18 @@
       "function": 5,
       "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
       "verdict": "plays",
-      "freezeMs": 46,
-      "load": 10.4,
+      "freezeMs": 57,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 5,
-        "steps": 322,
-        "frames": 322,
-        "seconds": 5.4,
-        "calib": 1.1,
-        "load": 10.6,
+        "pressMs": 10,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -139,7 +631,7 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 164.5,
+          "controlMoved": 164.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -150,29 +642,29 @@
             "played": [
               {
                 "part": 311,
-                "moved": 164.5,
+                "moved": 164.4,
                 "shows": [
                   [
                     311,
-                    164.5
+                    164.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 40,
-          "load": 10.5,
+          "freezeMs": 47,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 1.1,
-            "load": 10.6,
+            "pressMs": 10,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -180,7 +672,7 @@
           "reason": null
         },
         {
-          "controlMoved": 163.5,
+          "controlMoved": 163.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -191,29 +683,29 @@
             "played": [
               {
                 "part": 311,
-                "moved": 163.5,
+                "moved": 163.6,
                 "shows": [
                   [
                     311,
-                    163.5
+                    163.6
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 46,
-          "load": 10.4,
+          "freezeMs": 57,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 5,
             "steps": 317,
             "frames": 317,
             "seconds": 5.3,
-            "calib": 1.1,
-            "load": 10.4,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -226,18 +718,18 @@
       "function": 6,
       "model": "omr/8283-1 Telehandler (Front End Loader).mpd",
       "verdict": "plays",
-      "freezeMs": 52,
-      "load": 10.2,
+      "freezeMs": 63,
+      "load": 1.4,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 18,
-        "pressMs": 5,
-        "steps": 311,
-        "frames": 311,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 312,
+        "frames": 312,
         "seconds": 5.2,
-        "calib": 1.1,
-        "load": 10.3,
+        "calib": 0.97,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -245,25 +737,25 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 172.8,
+          "controlMoved": 166.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 40,
-          "load": 10.3,
+          "freezeMs": 63,
+          "load": 1.4,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 5,
-            "steps": 311,
-            "frames": 311,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1.1,
-            "load": 10.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -271,25 +763,25 @@
           "reason": null
         },
         {
-          "controlMoved": 167.8,
+          "controlMoved": 168.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 52,
-          "load": 10.2,
+          "freezeMs": 47,
+          "load": 1.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 312,
-            "frames": 312,
+            "pressMs": 5,
+            "steps": 313,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1.1,
-            "load": 10.2,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

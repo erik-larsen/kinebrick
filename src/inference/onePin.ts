@@ -66,3 +66,10 @@ export function onePinLinks(connections: Connection[], bodyOf: number[]): number
   }
   return found.sort((a, b) => a - b);
 }
+
+// `connections` as they are with those of `pins` holding again that nothing but the caller freed. Asked
+// only of a model read with some pins freed, the rule above misses links: a freed pin beside a link
+// takes its body apart, and the triangle with it. With its fork's pin p105 freed, the 42032's bucket
+// lever was held again by p127 and p132, which turn in the model as loaded.
+export const holdingAgain = (connections: Connection[], pins: Set<number>): Connection[] =>
+  connections.map((c) => (c.freed && pins.has(pinOf(c)) ? { ...c, kind: 'rigid', held: true, stiff: false, freed: false } : c));

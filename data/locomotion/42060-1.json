@@ -1,11 +1,11 @@
 {
   "set": "42060-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:19:47.752Z",
-  "load": 8.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:52:19.444Z",
+  "load": 6.6,
   "model": "42060-1 Roadwork Crew",
   "opened": "file",
-  "loadSeconds": 0.9,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       226,
@@ -24,28 +24,42 @@
     "part": 193,
     "way": 1,
     "strokeLdu": 477.5,
+    "straight": {
+      "asked": 704.9,
+      "went": 743.9,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 741,
+    "travel": 743.9,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": [],
     "back": {
       "part": 193,
       "way": -1,
       "strokeLdu": 477.5,
+      "straight": {
+        "asked": 388.1,
+        "went": 403.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 20.8,
+      "travel": 403.1,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "p202 41239.dat / p304 48989.dat ×119"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
@@ -65,10 +79,10 @@
     "started": true,
     "seconds": 7.6,
     "verdict": "passes",
-    "tread": 197,
-    "rolled": 246.6,
+    "tread": 195,
+    "rolled": 246.5,
     "turn": 238.8,
-    "travel": 246.6,
+    "travel": 246.5,
     "least": 184.9,
     "share": 1,
     "seen": true,
@@ -81,67 +95,79 @@
   "rows": [
     {
       "name": "Crank and link: tipper",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 197,
+      "rolled": 120.6,
+      "halfTurn": 119.4,
+      "travel": 120.6,
+      "least": 90.4,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Hinge: trailer hitch",
       "drives": true,
-      "seconds": 60,
-      "verdict": "not judged",
+      "seconds": 0.8,
+      "verdict": "fails",
       "tread": 227,
-      "rolled": 1.2,
+      "rolled": 23.8,
       "halfTurn": 69.1,
+      "thereAndBack": 19.6,
       "travel": 0,
-      "least": 0.9,
+      "least": 17.9,
       "share": 0,
       "seen": true,
       "standingBody": 0,
       "behind": [
-        "p202 41239.dat b20 went 1.4, 1.4 off",
-        "p204 6558.dat b20 went 2.6, 2.6 off",
-        "p205 32140.dat b20 went 2, 2 off",
-        "p206 6558.dat b20 went 2.4, 2.4 off",
-        "p207 42060 - 32523p01.dat b20 went 2.2, 2.2 off",
-        "p208 44294.dat b20 went 2, 2 off",
-        "p209 32140.dat b20 went 2, 2 off",
-        "p210 2780.dat b20 went 2.5, 2.5 off"
+        "p202 41239.dat b20 went 41.6, 41.6 off",
+        "p203 6558.dat b20 went 23.8, 23.8 off",
+        "p204 6558.dat b20 went 77.2, 77.2 off",
+        "p205 32140.dat b20 went 59.7, 59.7 off",
+        "p206 6558.dat b20 went 71.5, 71.5 off",
+        "p207 42060 - 32523p01.dat b20 went 65.3, 65.3 off",
+        "p208 44294.dat b20 went 59.4, 59.4 off",
+        "p209 32140.dat b20 went 59.7, 59.7 off"
       ],
-      "behindCount": 109,
-      "why": "rolled 1.2 of half a turn, 69.1 LDU, in 60 s",
+      "behindCount": 115,
       "slips": [
         {
           "part": 226,
-          "rolled": 1.2,
+          "rolled": 23.8,
           "travel": 0
         }
       ],
       "stops": [
-        "p173 32525.dat / p294 30394.dat ×456",
-        "p159 32525.dat / p294 30394.dat ×454"
+        "p159 32525.dat / p294 30394.dat ×7"
       ],
       "passes": false
     },
     {
       "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": false
     },
     {
       "name": "Posable joint: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 85.2,
+  "seconds": 69.4,
   "passes": false,
   "fails": [
-    "push",
     "row: Hinge: trailer hitch"
   ]
 }

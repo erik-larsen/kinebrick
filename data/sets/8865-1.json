@@ -198,7 +198,15 @@
         "source": "book: cover (curved blueprint arrow at the seat back); step 23 (seat assembly with hinges)",
         "control": [
           "p840 3036",
-          "p863 3036"
+          "p863 3036",
+          "p853 3020",
+          "p876 3020"
+        ],
+        "moves": [
+          "p842 3666",
+          "p865 3666",
+          "p853 3020",
+          "p876 3020"
         ],
         "note": "Friction hinges: whether this belongs here or under skip is for the owner to say."
       },
@@ -232,14 +240,12 @@
     }
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "a1eac98e0",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 49,
+    "date": "2026-12-25",
+    "seconds": 73,
     "counts": {
-      "works": 9,
-      "no": 1,
-      "partly": 1
+      "works": 11
     },
     "loose": [],
     "standing": [
@@ -325,7 +331,7 @@
             ]
           ]
         ],
-        "seconds": 10
+        "seconds": 9.9
       },
       {
         "result": "works",
@@ -395,7 +401,7 @@
             ]
           ]
         ],
-        "seconds": 6.5
+        "seconds": 6.9
       },
       {
         "result": "works",
@@ -457,7 +463,7 @@
             ]
           ]
         ],
-        "seconds": 8.7
+        "seconds": 10.3
       },
       {
         "result": "works",
@@ -511,18 +517,18 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.9
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.43,
+            -0.02
           ],
           [
-            0,
-            0
+            0.02,
+            -0.43
           ]
         ],
         "rates": [
@@ -533,7 +539,7 @@
           [
             [
               0,
-              0
+              0.03
             ],
             [
               0,
@@ -547,15 +553,41 @@
             ],
             [
               0,
-              0
+              0.03
             ]
+          ]
+        ],
+        "springsHome": [
+          [
+            [
+              0,
+              20.2
+            ],
+            null
+          ],
+          [
+            null,
+            [
+              0,
+              20.2
+            ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            0.01,
+            0
+          ],
+          [
+            0,
+            0.01
           ]
         ],
         "torn": [
           [
             [
               0,
-              0
+              0.03
             ],
             [
               0,
@@ -569,18 +601,18 @@
             ],
             [
               0,
-              0
+              0.03
             ]
           ]
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
@@ -591,12 +623,7 @@
           [],
           []
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "stopped-early",
-        "seconds": 7.3
+        "seconds": 20.2
       },
       {
         "result": "works",
@@ -621,11 +648,11 @@
               0
             ],
             "p257 4254 against p920 4255": [
-              6.84e-7,
+              5.86e-7,
               47.8
             ],
             "p258 4254 against p922 4255": [
-              6.84e-7,
+              8.79e-7,
               47.8
             ],
             "p259 4254 against p924 4255": [
@@ -643,7 +670,7 @@
               0
             ],
             "p905 3740": [
-              9.77e-8,
+              0,
               80
             ],
             "p257 4254 against p920 4255": [
@@ -655,11 +682,11 @@
               0
             ],
             "p259 4254 against p924 4255": [
-              4.88e-7,
+              6.84e-7,
               47.8
             ],
             "p260 4254 against p926 4255": [
-              6.84e-7,
+              7.81e-7,
               47.8
             ]
           }
@@ -744,10 +771,10 @@
             "p260 4254 against p926 4255"
           ]
         ],
-        "seconds": 3.1
+        "seconds": 3.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "pushed": [
           true,
           true,
@@ -756,11 +783,11 @@
         ],
         "turned": [
           [
-            0,
+            13,
             0
           ],
           [
-            0,
+            13,
             0
           ],
           [
@@ -773,10 +800,10 @@
           ]
         ],
         "springs": {
-          "p246 4254 against p912 4255": 0,
-          "p247 4254 against p914 4255": 0,
-          "p248 4254 against p916 4255": 0,
-          "p249 4254 against p918 4255": 0,
+          "p246 4254 against p912 4255": 0.54,
+          "p247 4254 against p914 4255": 0.54,
+          "p248 4254 against p916 4255": 0.54,
+          "p249 4254 against p918 4255": 0.54,
           "p257 4254 against p920 4255": 0.5,
           "p258 4254 against p922 4255": 0.5,
           "p259 4254 against p924 4255": 0.5,
@@ -799,51 +826,7 @@
             ]
           ]
         ],
-        "stop": [
-          [
-            "stuck"
-          ],
-          [
-            "stuck"
-          ],
-          [
-            null
-          ],
-          [
-            null
-          ]
-        ],
-        "onPlayLoop": [
-          {
-            "shock": "p246 4254 against p912 4255",
-            "opening": 0,
-            "joint": "p37 2738 and p423 2737"
-          },
-          {
-            "shock": "p247 4254 against p914 4255",
-            "opening": 0,
-            "joint": "p37 2738 and p423 2737"
-          },
-          {
-            "shock": "p248 4254 against p916 4255",
-            "opening": 0,
-            "joint": "p38 2738 and p424 2737"
-          },
-          {
-            "shock": "p249 4254 against p918 4255",
-            "opening": 0,
-            "joint": "p38 2738 and p424 2737"
-          }
-        ],
-        "why": [
-          "p246 4254 against p912 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p37 2738 and p423 2737",
-          "p247 4254 against p914 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p37 2738 and p423 2737",
-          "p248 4254 against p916 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p38 2738 and p424 2737",
-          "p249 4254 against p918 4255 moves only on play: a step on play leaves its loop open 0 LDU, at the joint of p38 2738 and p424 2737"
-        ],
-        "cause": "shock-on-play",
-        "detail": "p246 4254 against p912 4255",
-        "seconds": 3.1
+        "seconds": 6.1
       },
       {
         "result": "works",
@@ -888,7 +871,7 @@
         "ownBack": [
           [
             [
-              0.02,
+              0,
               0
             ],
             null
@@ -913,7 +896,7 @@
           ]
         ],
         "onPlay": 0.07,
-        "seconds": 1.4
+        "seconds": 2
       },
       {
         "result": "works",
@@ -954,7 +937,7 @@
         "ownBack": [
           [
             [
-              0.02,
+              0,
               0
             ],
             null
@@ -979,7 +962,7 @@
           ]
         ],
         "onPlay": 0.07,
-        "seconds": 1.4
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -991,13 +974,111 @@
           [
             0.1,
             -0.5
+          ],
+          [
+            0.52,
+            -0.97
+          ],
+          [
+            0.52,
+            -0.97
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p842 3666": [
+              1,
+              110
+            ],
+            "p865 3666": [
+              0,
+              0
+            ],
+            "p853 3020": [
+              1,
+              206
+            ],
+            "p876 3020": [
+              0,
+              0
+            ]
+          },
+          {
+            "p842 3666": [
+              0,
+              0
+            ],
+            "p865 3666": [
+              1,
+              110
+            ],
+            "p853 3020": [
+              0,
+              0
+            ],
+            "p876 3020": [
+              1,
+              206
+            ]
+          },
+          {
+            "p842 3666": [
+              0,
+              0
+            ],
+            "p865 3666": [
+              0,
+              0
+            ],
+            "p853 3020": [
+              1,
+              32.3
+            ],
+            "p876 3020": [
+              0,
+              0
+            ]
+          },
+          {
+            "p842 3666": [
+              0,
+              0
+            ],
+            "p865 3666": [
+              0,
+              0
+            ],
+            "p853 3020": [
+              0,
+              0
+            ],
+            "p876 3020": [
+              1,
+              32.3
+            ]
+          }
         ],
         "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
           [
             [
               0,
@@ -1039,9 +1120,37 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
         "stop": [
+          [
+            "limit",
+            "limit"
+          ],
+          [
+            "limit",
+            "limit"
+          ],
           [
             "limit",
             "limit"
@@ -1053,8 +1162,20 @@
         ],
         "freed": 4,
         "movedBy": [
-          [],
-          []
+          [
+            "p842 3666",
+            "p853 3020"
+          ],
+          [
+            "p865 3666",
+            "p876 3020"
+          ],
+          [
+            "p853 3020"
+          ],
+          [
+            "p876 3020"
+          ]
         ],
         "collisionStops": [
           [
@@ -1088,6 +1209,38 @@
             868,
             0.5,
             0.5
+          ],
+          [
+            2,
+            1,
+            672,
+            851,
+            0.52,
+            0.52
+          ],
+          [
+            2,
+            -1,
+            840,
+            854,
+            0.98,
+            0.97
+          ],
+          [
+            3,
+            1,
+            675,
+            875,
+            0.52,
+            0.52
+          ],
+          [
+            3,
+            -1,
+            863,
+            877,
+            0.98,
+            0.97
           ]
         ],
         "freedFor": [
@@ -1108,6 +1261,22 @@
             "for": "p840 3036"
           },
           {
+            "pin": "p849 4276b",
+            "for": "p853 3020"
+          },
+          {
+            "pin": "p850 4276b",
+            "for": "p853 3020"
+          },
+          {
+            "pin": "p851 4275b",
+            "for": "p853 3020"
+          },
+          {
+            "pin": "p852 4275b",
+            "for": "p853 3020"
+          },
+          {
             "pin": "p859 4531",
             "for": "p863 3036"
           },
@@ -1122,9 +1291,25 @@
           {
             "pin": "p862 4275b",
             "for": "p863 3036"
+          },
+          {
+            "pin": "p872 4276b",
+            "for": "p876 3020"
+          },
+          {
+            "pin": "p873 4276b",
+            "for": "p876 3020"
+          },
+          {
+            "pin": "p874 4275b",
+            "for": "p876 3020"
+          },
+          {
+            "pin": "p875 4275b",
+            "for": "p876 3020"
           }
         ],
-        "seconds": 2.8
+        "seconds": 7
       },
       {
         "result": "works",
@@ -1209,16 +1394,16 @@
             0.02
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.3
       }
     ],
-    "peak": 890,
+    "peak": 968,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "82751009020296838bdbb6f8351b4de7fa480786afb4dfcf4ce73171245c96c1",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "f6f2dc058126b20aa5d5175c780e802d366604d38ce4d7e0988ad4dccb152a9b"
+      "readings": "d080a8b36961d81f3c514a6fccb328295134280c20ab30d87302ef83da6f5d3d"
     }
   }
 }

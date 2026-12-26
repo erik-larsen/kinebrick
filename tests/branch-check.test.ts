@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { againstStored, apart, changedSets, changedSince, detailTable, differences, figureList, largestGap, shareOut } from '../scripts/branch-check.ts';
+import { againstStored, apart, changedSets, changedSince, cutOf, detailTable, differences, figureList, largestGap, shareOut } from '../scripts/branch-check.ts';
 
 describe('shareOut, the sets split over machines', () => {
   it('gives each share about the same work, every set in one share', () => {
@@ -201,5 +201,25 @@ describe('changedSince, what changed since a stored record was made', () => {
   it('stands beside each difference', () => {
     expect(againstStored('8844-1', [{ result: 'works' }], [{ result: 'no' }], 'how the model is read').results).toEqual(['| 8844-1 | 1 | works | no | how the model is read |']);
     expect(againstStored('8844-1', [{ result: 'no', turned: [1] } as never], [{ result: 'no', turned: [2] } as never], 'how the model is read').details).toEqual([{ set: '8844-1', number: 1, gap: 1, more: false, since: 'how the model is read' }]);
+  });
+});
+
+describe('cutOf, where a branch was cut', () => {
+  // claude/strings-8074 of 24 December 2026: three commits on claude/ropes-drum, which stands on claude/winch-8110.
+  const mine = ['c93856ddf', '61b', '61a', '25d8b0280', '25b', 'ececcaba0'];
+  const ropes = new Set(['25d8b0280', '25b', 'ececcaba0']);
+  const winch = new Set(['ececcaba0']);
+
+  it('is the nearest commit that another branch has too, with all that have it', () => {
+    expect(cutOf(mine, new Map([['winch-8110', winch], ['ropes-drum', ropes], ['strings-8854', new Set(['x', ...ropes])]]))).toEqual({ commit: '25d8b0280', branches: ['ropes-drum', 'strings-8854'] });
+  });
+
+  it('leaves out the branches cut from this one', () => {
+    expect(cutOf(mine, new Map([['tackle', new Set(['y', ...mine])], ['ropes-drum', ropes]]))?.commit).toBe('25d8b0280');
+    expect(cutOf(['c93856ddf'], new Map([['tackle', new Set(['y', 'c93856ddf'])]]))).toBe(null);
+  });
+
+  it('is none where the branch was cut from preview itself', () => {
+    expect(cutOf(mine, new Map([['another', new Set(['z'])]]))).toBe(null);
   });
 });

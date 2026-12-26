@@ -2,7 +2,8 @@
 // path in many short pieces, which the reading gives to the bodies they touch. Where its two ends sit in
 // two bodies that move against each other, the pieces followed the one or the other and the hose came
 // apart (the 8012's right hip hose by 80.8 LDU). Here its pieces are placed along one curve between the
-// two parts that hold its ends. The solver, the collision test and the check know nothing of it: a
+// two parts that hold its ends. One drawn as one shape, with no pieces (most flexible axles), bends along
+// the same curve (see bentShapes.ts). The solver, the collision test and the check know nothing of it: a
 // piece keeps its body there.
 //
 // While the two ends stand to each other as the file has them, the hose is drawn as the file has it.
@@ -30,12 +31,22 @@ const LEAST_RADIUS: Record<string, number> = {
   // flexible hose with stud ends (the 8832's and 42114's)
   '754.dat': 15.8, '755.dat': 15.8, '756.dat': 15.8, '57539k01.dat': 16.9, '57539k02.dat': 16.9,
 };
-// (Hoses that begin with a stud's shape are not looked into yet.)
-const NOT_YET = new Set(['stud3a.dat']);
+// The same for the hoses and flexible axles drawn as one shape, by what their path is made of
+// (PATH_SKIN). Not a string's or a rope's, which has no stiffness: it isn't bent here.
+const LEAST_RADIUS_OF_SHAPE: Record<string, number> = {
+  // flexible axles (the 42079's; the 42115's; those with a stud at each end, the 42123's)
+  'ldcflexaxleenda.dat': 20.5, 'ldcflexaxleendd.dat': 31.7, 'stud3a.dat': 26,
+  // rigid hose (the 8283's), Flex-System hose (the 8856's; the 42111's has a handle at its end)
+  'ldcrigid3mmhosecap.dat': 26.8, 'u9053.dat': 31, '23443.dat': 31,
+  // ribbed hose (the 42026's), pneumatic tube (the 8049's), Flex-System cable (the 8856's)
+  '79.dat': 12, '166.dat': 8.9, 'ldctechflexsyscableseg.dat': 32.4,
+  // electric cable (the 42054's)
+  'ldcpwrfuncwire4seg.dat': 7,
+};
 // A set's own copy of a part is named "42053 - 77.dat".
 const plain = (name: string) => name.split(' - ').pop()!;
 
-const STRETCHES = 48; // the hose is bent as a line of so many equal stretches
+export const STRETCHES = 48; // the hose is bent as a line of so many equal stretches
 const INWARDS = 40; // how far from its end, in LDU, a hose may run on past the hole that holds it
 const HANDLE = 0.8; // how far the curve reaches out from an end at most, in the distance between the ends
 const LEAST_HANDLE = 0.4; // and at least, in the hose's length: with less, a hose pulled straight leaves its hole at a corner
@@ -45,7 +56,8 @@ const STILL = 1e-6; // the ends stand to each other as before: every number of t
 
 export interface Hose {
   pieces: number[]; // the parts it is drawn with
-  ends: [number, number]; // the parts that hold its ends, or its own end piece where none does
+  shapes: number[]; // the shapes it is drawn with (see bentShapes.ts), by their number in the model
+  ends: [number, number]; // the parts that hold its ends, or its own end piece where none is found
   loaded: Matrix4[]; // each piece's place in the model as loaded
   along: number[]; // how far along the hose each piece lies, in stretches
   offset: Vector3[]; // each piece from the line there
@@ -119,51 +131,117 @@ function round(line: Vector3[], least: number) {
   }
 }
 
-// The hoses drawn in pieces, from the parts as loaded. `cylinders`: see carrierCylinders. `strung`: the
-// paths the mechanism's strings run along, which are drawn as they run.
-export function findHoses(parts: PlacedPart[], cylinders: WorldCylinder[], strung: Set<PlacedPath>): Hose[] {
-  const drawn = new Map<PlacedPath, number[]>();
+// An electric cable is fixed to its motor at one end and to its plug at the other. A file has the three in
+// one submodel (the cable drawn by a submodel of that one), with nothing else but a second plug: every
+// one of the OMR's has, but for the 8868's cable, which is placed among the set's other parts. So the
+// ends share the two out, each its own and as near as can be, whatever hole is near: a hole took 13 of
+// the ends, as a motor's own origin is 100 to 147 LDU from its cable's (one of the 42070's rode on a
+// connecting rod of its engine, and went 21 LDU from its motor). A cable with only one of them there is
+// held by that where it is beside it (`within`), or where no hole holds the end; by nearness alone it rode
+// on whatever stands beside it (the plug end of a cable of the 42114's on its beacon).
+const CABLE = new Set(['u9190.dat', 'u9218.dat']);
+const FEW = 3;
+function cableHolder(end: Vector3, other: Vector3, piece: PlacedPart, parts: PlacedPart[], within: number): number {
+  const around = piece.within?.[piece.within.length - 2];
+  if (!CABLE.has(plain(piece.name)) || !around) return -1;
+  const beside = parts.flatMap((p, i) => (p.submodel === around ? [i] : []));
+  if (beside.length > FEW) return -1;
+  const far = (i: number, from = end) => new Vector3().setFromMatrixPosition(parts[i].matrix).distanceTo(from);
+  // With the nearest one left for the cable's other end.
+  const both = (i: number) => far(i) + Math.min(...beside.filter((j) => j !== i).map((j) => far(j, other)));
+  if (beside.length > 1) return beside.reduce((best, i) => (both(i) < both(best) ? i : best));
+  return beside.length && far(beside[0]) < within ? beside[0] : -1;
+}
+
+// A shape the model draws a hose with (PlacedShape), and the part it moves with.
+export interface HoseShape {
+  path?: PlacedPath;
+  curve?: Vector3[];
+  nearPart: number;
+}
+
+// How far along a line a point lies, in its stretches: at its nearest place on it.
+export function alongLine(line: Vector3[], p: Vector3): number {
+  let [best, along] = [Infinity, 0];
+  for (let k = 1; k < line.length; k++) {
+    const [a, b] = [line[k - 1], line[k]];
+    const [x, y, z] = [b.x - a.x, b.y - a.y, b.z - a.z];
+    const t = Math.min(1, Math.max(0, ((p.x - a.x) * x + (p.y - a.y) * y + (p.z - a.z) * z) / Math.max(1e-12, x * x + y * y + z * z)));
+    const off = (a.x + t * x - p.x) ** 2 + (a.y + t * y - p.y) ** 2 + (a.z + t * z - p.z) ** 2;
+    if (off < best) [best, along] = [off, k - 1 + t];
+  }
+  return along;
+}
+
+// The hoses, from the parts as loaded. `cylinders`: see carrierCylinders. `strung`: the paths the
+// mechanism's strings run along, which are drawn as they run. `shapes`: the shapes the model draws; a
+// hose drawn with one runs along its path's own curve, and one drawn in pieces only through the pieces.
+export function findHoses(parts: PlacedPart[], cylinders: WorldCylinder[], strung: Set<PlacedPath>, shapes: HoseShape[] = []): Hose[] {
+  const shapesOf = new Map<PlacedPath, number[]>();
+  shapes.forEach(({ path, curve }, k) => {
+    if (path && curve && !path.looped && !strung.has(path) && plain(path.skin) in LEAST_RADIUS_OF_SHAPE) shapesOf.set(path, [...(shapesOf.get(path) ?? []), k]);
+  });
+  const drawn = new Map<PlacedPath, number[]>([...shapesOf.keys()].map((path) => [path, []]));
   parts.forEach((p, i) => {
-    if (!p.path || p.path.looped || p.removed || strung.has(p.path) || NOT_YET.has(plain(p.path.skin)) || !(plain(p.name) in LEAST_RADIUS)) return;
+    if (!p.path || p.path.looped || p.removed || strung.has(p.path) || (!shapesOf.has(p.path) && (plain(p.path.skin) === 'stud3a.dat' || !(plain(p.name) in LEAST_RADIUS)))) return;
     if (!drawn.has(p.path)) drawn.set(p.path, []);
     drawn.get(p.path)!.push(i);
   });
   const hoses: Hose[] = [];
   for (const [path, pieces] of drawn) {
+    const own = shapesOf.get(path) ?? [];
     const at = pieces.map((i) => new Vector3().setFromMatrixPosition(parts[i].matrix));
-    // The pieces are in order along the hose, but for the 1972's, whose two end pieces come first.
-    if (pieces.length > 2 && at[0].distanceTo(at[1]) > 2 * at[0].distanceTo(at[2])) for (const list of [pieces, at]) list.push(...(list.splice(1, 1) as any));
-    // The line through them, without a piece that steps back (two of a cable's that overlap).
+    let run: Vector3[];
     const inLine: number[] = [];
-    at.forEach((p, k) => {
-      const [last, before] = [inLine[inLine.length - 1], inLine[inLine.length - 2]];
-      const steps = before === undefined || p.clone().sub(at[last]).dot(at[last].clone().sub(at[before])) >= 0;
-      if (steps || k - last > 2) inLine.push(k);
-    });
-    if (inLine.length < 3) continue;
-    const run = inLine.map((k) => at[k]);
+    if (own.length) {
+      // Its path's curve, without what steps back (many overshoot by a few LDU, and the 42079's cabin axles' fold back at one end).
+      const curve = shapes[own[0]].curve!;
+      run = [];
+      for (const p of evenly(curve, Math.max(2, Math.ceil(lengthsOf(curve).pop()! / 2)))) {
+        const [last, before] = [run[run.length - 1], run[run.length - 2]];
+        if (!before || p.clone().sub(last).dot(last.clone().sub(before)) >= 0) run.push(p);
+      }
+    } else {
+      // The pieces are in order along the hose, but for the 1972's, whose two end pieces come first.
+      if (pieces.length > 2 && at[0].distanceTo(at[1]) > 2 * at[0].distanceTo(at[2])) for (const list of [pieces, at]) list.push(...(list.splice(1, 1) as any));
+      // The line through them, without a piece that steps back (two of a cable's that overlap).
+      at.forEach((p, k) => {
+        const [last, before] = [inLine[inLine.length - 1], inLine[inLine.length - 2]];
+        const steps = before === undefined || p.clone().sub(at[last]).dot(at[last].clone().sub(at[before])) >= 0;
+        if (steps || k - last > 2) inLine.push(k);
+      });
+      if (inLine.length < 3) continue;
+      run = inLine.map((k) => at[k]);
+    }
     const s = lengthsOf(run);
     const length = s[s.length - 1];
     const line = evenly(run, STRETCHES);
+    const order = run.map((_, k) => k);
+    const along = at.map((p, k) => {
+      if (own.length) return alongLine(line, p);
+      const place = inLine.indexOf(k);
+      const near = place >= 0 ? place : order.reduce((best, j) => (run[j].distanceTo(p) < run[best].distanceTo(p) ? j : best), 0);
+      return (s[near] / length) * STRETCHES;
+    });
     // Who holds an end: the hole it lies in, or the first the hose runs through from there.
-    const holder = (order: number[]): number => {
+    const holder = (order: number[], last: number): number => {
       const end = run[order[0]];
+      const other = run[order[order.length - 1]];
+      const plug = last >= 0 ? cableHolder(end, other, parts[last], parts, INWARDS) : -1;
+      if (plug >= 0) return plug;
       const near = cylinders.filter((c) => c.start.distanceTo(end) < 2 * INWARDS + lengthOf(c));
       for (const k of order) {
         if (Math.abs(s[k] - s[order[0]]) > INWARDS) break;
         const held = pathCarrier({ ...path, points: [{ ...path.points[0], center: run[k] }] }, near);
         if (held >= 0) return held;
       }
-      return pieces[inLine[order[0]]];
+      const motor = last >= 0 ? cableHolder(end, other, parts[last], parts, Infinity) : -1;
+      return motor >= 0 ? motor : last;
     };
-    const order = run.map((_, k) => k);
-    const ends: [number, number] = [holder(order), holder([...order].reverse())];
-    if (ends[0] === ends[1]) continue;
-    const along = at.map((p, k) => {
-      const place = inLine.indexOf(k);
-      const near = place >= 0 ? place : order.reduce((best, j) => (run[j].distanceTo(p) < run[best].distanceTo(p) ? j : best), 0);
-      return (s[near] / length) * STRETCHES;
-    });
+    // (Its own end piece where none does; a shape alone, with an end that nothing holds, moves as one.)
+    const lasts = own.length ? [along.indexOf(Math.min(...along)), along.indexOf(Math.max(...along))] : [inLine[0], inLine[inLine.length - 1]];
+    const ends: [number, number] = [holder(order, pieces[lasts[0]] ?? -1), holder([...order].reverse(), pieces[lasts[1]] ?? -1)];
+    if (ends[0] === ends[1] || ends.includes(-1)) continue;
     const ways = waysOf(line);
     // A long straight piece runs from its own place along its y, to the piece before it or the one after.
     const long = pieces.map((i, k) => {
@@ -175,10 +253,10 @@ export function findHoses(parts: PlacedPart[], cylinders: WorldCylinder[], strun
     });
     const bare = curve(line[0], ways[0], line[STRETCHES], ways[STRETCHES], length);
     // The hose as drawn is never too tight.
-    let least = Math.min(...pieces.map((i) => LEAST_RADIUS[plain(parts[i].name)]));
+    let least = own.length ? LEAST_RADIUS_OF_SHAPE[plain(path.skin)] : Math.min(...pieces.map((i) => LEAST_RADIUS[plain(parts[i].name)]));
     for (let k = 1; k < STRETCHES; k++) least = Math.min(least, 0.99 * radiusAt(line[k - 1], line[k], line[k + 1]));
     hoses.push({
-      pieces, ends, along, long, line, ways, length, least,
+      pieces, shapes: own, ends, along, long, line, ways, length, least,
       loaded: pieces.map((i) => parts[i].matrix.clone()),
       offset: at.map((p, k) => p.clone().sub(between(line, along[k]))),
       bow: line.map((p, k) => p.clone().sub(bare[k])),
@@ -187,8 +265,13 @@ export function findHoses(parts: PlacedPart[], cylinders: WorldCylinder[], strun
   return hoses;
 }
 
+interface Bent {
+  line: Vector3[];
+  turns: Quaternion[]; // how far each point's surroundings have turned
+}
+
 // The hose's line with its second end moved by `by`, as seen from its first end.
-export function bentLine(hose: Hose, by: Matrix4): { line: Vector3[]; turns: Quaternion[] } {
+export function bentLine(hose: Hose, by: Matrix4): Bent {
   const turn = new Quaternion().setFromRotationMatrix(by);
   const none = new Quaternion();
   // How much of the turn each point has made: none at the first end, all of it at the second.
@@ -204,9 +287,14 @@ export function bentLine(hose: Hose, by: Matrix4): { line: Vector3[]; turns: Qua
   return { line, turns };
 }
 
+// Where that takes what the hose was drawn with at each point of its line.
+export function bentFrames(hose: Hose, { line, turns }: Bent): Matrix4[] {
+  const one = new Vector3(1, 1, 1);
+  return line.map((p, k) => new Matrix4().compose(p.clone().sub(hose.line[k].clone().applyQuaternion(turns[k])), turns[k], one));
+}
+
 // Each piece's place then.
-function bentPieces(hose: Hose, by: Matrix4): Matrix4[] {
-  const { line, turns } = bentLine(hose, by);
+function bentPieces(hose: Hose, { line, turns }: Bent): Matrix4[] {
   const one = new Vector3(1, 1, 1);
   const turnAt = (along: number) => {
     const k = Math.min(STRETCHES - 1, Math.floor(along));
@@ -238,30 +326,35 @@ export class Hoses {
   readonly hoses: Hose[];
   private from: { first: Matrix4; second: Matrix4 }[]; // the inverse of the places its ends' parts have as loaded
   private loaded: Matrix4[];
-  // One piece of each body a hose's pieces are in, in the mechanism last read.
+  // One part of each body a hose is drawn with, in the mechanism last read.
   private others: number[][] = [];
   // Each hose's last bend: how its second end stood to its first, its pieces' places as seen from the
   // first end, and where that end was when they were last drawn.
   private last: ({ by: Matrix4; places: Matrix4[]; at: Matrix4 | null } | null)[] = [];
-  // The pieces drawn here, and not with their bodies.
+  // The pieces drawn here, and not with their bodies, and the shapes.
   readonly bent = new Set<number>();
+  readonly bentShapes = new Set<number>();
+  private shapes: HoseShape[];
 
-  constructor(parts: PlacedPart[], cylinders: WorldCylinder[], strung: Set<PlacedPath>) {
-    this.hoses = findHoses(parts, cylinders, strung);
+  constructor(parts: PlacedPart[], cylinders: WorldCylinder[], strung: Set<PlacedPath>, shapes: HoseShape[] = []) {
+    this.hoses = findHoses(parts, cylinders, strung, shapes);
+    this.shapes = shapes;
     this.loaded = parts.map((p) => p.matrix.clone());
     this.from = this.hoses.map(({ ends: [a, b] }) => ({ first: this.loaded[a].clone().invert(), second: this.loaded[b].clone().invert() }));
   }
 
   // The mechanism has been read, or the model put back: what was drawn last no longer holds.
   read(bodyOf: number[]) {
-    this.others = this.hoses.map((h) => [...new Map(h.pieces.map((i) => [bodyOf[i], i])).values()]);
+    this.others = this.hoses.map((h) => [...new Map([...h.pieces, ...h.shapes.map((k) => this.shapes[k].nearPart)].map((i) => [bodyOf[i], i])).values()]);
     this.last = this.hoses.map(() => null);
     this.bent.clear();
+    this.bentShapes.clear();
   }
 
   // Before the parts are drawn where their bodies are: draws each hose that is bent (`draw`), and says by
-  // `bent` which pieces that is. `placeOf`: where a part is by its body.
-  show(placeOf: (part: number) => Matrix4, draw: (piece: number, place: Matrix4) => void) {
+  // `bent` which pieces that is. `placeOf`: where a part is by its body. `drawShape`: draws one of its
+  // shapes, bent as the frames say (see bentFrames; null: as last time) and then placed.
+  show(placeOf: (part: number) => Matrix4, draw: (piece: number, place: Matrix4) => void, drawShape: (shape: number, place: Matrix4, frames: Matrix4[] | null, hose: Hose) => void = () => {}) {
     this.hoses.forEach((hose, h) => {
       const moved = placeOf(hose.ends[0]).clone().multiply(this.from[h].first);
       const back = moved.clone().invert();
@@ -269,19 +362,27 @@ export class Hoses {
       const still = same(by, AS_BUILT);
       // Nothing to do where its pieces, too, stand as built: they are drawn with their bodies.
       if (still && this.others[h].every((i) => same(back.clone().multiply(placeOf(i)), this.loaded[i]))) {
-        if (this.last[h]) for (const i of hose.pieces) this.bent.delete(i);
+        if (this.last[h]) {
+          for (const i of hose.pieces) this.bent.delete(i);
+          for (const k of hose.shapes) this.bentShapes.delete(k);
+        }
         this.last[h] = null;
         return;
       }
       let last = this.last[h];
+      let frames: Matrix4[] | null = null;
       if (!last || !same(last.by, by)) {
-        last = { by, places: still ? hose.loaded : bentPieces(hose, by), at: null };
+        const bent = still ? { line: hose.line, turns: hose.line.map(() => new Quaternion()) } : bentLine(hose, by);
+        last = { by, places: still ? hose.loaded : bentPieces(hose, bent), at: null };
+        if (hose.shapes.length) frames = bentFrames(hose, bent);
         this.last[h] = last;
         for (const i of hose.pieces) this.bent.add(i);
+        for (const k of hose.shapes) this.bentShapes.add(k);
       }
       if (last.at?.equals(moved)) return;
       last.at = moved;
       hose.pieces.forEach((i, k) => draw(i, moved.clone().multiply(last.places[k])));
+      for (const k of hose.shapes) drawShape(k, moved, frames, hose);
     });
   }
 }

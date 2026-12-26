@@ -8,8 +8,10 @@
 // for step, since each next request depends only on what came before.
 
 import { Matrix4 } from 'three';
+import type { AirPairing } from '../src/inference/air.ts';
 import type { PlacedPart } from '../src/ldr.ts';
 import type { Mechanism } from '../src/mechanism.ts';
+import type { Obstacle } from '../src/obstacles.ts';
 import { digestOf } from './value-digest.ts';
 
 export interface Reading {
@@ -27,6 +29,23 @@ interface Loaded {
   mech: Mechanism;
   read: (placed: PlacedPart[], freed?: Set<number>, slid?: Set<number>) => { parts: PlacedPart[]; mech: Mechanism; kin: unknown };
   allFree: (placed: PlacedPart[]) => Mechanism;
+}
+
+// What a set's list says of its model besides its functions, and the check goes by: the valves its hoseless
+// cylinders are fed from, and what stands in its way. Both are to be given, so that no caller leaves one out.
+export interface ListSays {
+  airPairings: AirPairing[] | undefined;
+  obstacles: Obstacle[] | undefined;
+}
+
+// Of that, what a check comes out by, for the digest of what works it (inputsOf in check-functions.ts). A
+// pairing whole, as its source is written in the record too; an obstacle's note is for the reader only. Nothing
+// where the list has neither, so that such a set's digest is as it was.
+export function listedInputs({ airPairings, obstacles }: ListSays): Record<string, unknown> {
+  return {
+    ...(airPairings?.length ? { airPairings } : {}),
+    ...(obstacles?.length ? { obstacles: obstacles.map((o) => o.parts) } : {}),
+  };
 }
 
 // What was asked: the parts placed (as differences from the model as loaded), the pins and slides.

@@ -1,8 +1,8 @@
 {
   "set": "9392-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:10:26.767Z",
-  "load": 8.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:26:47.239Z",
+  "load": 7.4,
   "model": "9392-1 Quad Bike",
   "opened": "model",
   "loadSeconds": 0.6,
@@ -21,37 +21,49 @@
     "part": 78,
     "way": 1,
     "strokeLdu": 597.5,
+    "straight": {
+      "asked": 448,
+      "went": 420.7,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 429.4,
+    "travel": 420.7,
     "least": 298.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p115 2739a.dat / p120 32015.dat ×4"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 78,
       "way": -1,
       "strokeLdu": 627.5,
+      "straight": {
+        "asked": 1386.3,
+        "went": 1307.2,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 25.6,
+      "travel": 1307.2,
       "least": 313.7,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "p114 2739a.dat / p119 32015.dat ×116"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
     "part": 184,
     "wheelTurned": 23.7,
     "caughtUp": true,
-    "travel": 1683,
+    "travel": 1681.5,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -65,10 +77,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 185,
-    "rolled": 473.5,
+    "rolled": 474.8,
     "turn": 446.1,
-    "travel": 473.5,
-    "least": 355.1,
+    "travel": 474.8,
+    "least": 356.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -80,19 +92,18 @@
   "rows": [
     {
       "name": "Linkage steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Piston engine: 1 cylinder",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 186,
-      "rolled": 256.9,
+      "tread": 184,
+      "rolled": 231.3,
       "halfTurn": 223.1,
-      "travel": 256.9,
-      "least": 192.7,
+      "travel": 231.3,
+      "least": 173.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,13 +115,13 @@
     {
       "name": "Piston engine",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 185,
-      "rolled": 244.6,
+      "tread": 187,
+      "rolled": 229.1,
       "halfTurn": 223.1,
-      "travel": 244.6,
-      "least": 183.4,
+      "travel": 229.1,
+      "least": 171.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -121,17 +132,14 @@
     },
     {
       "name": "Swing arm suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Double wishbone suspension",
       "lifted": true
     }
   ],
-  "seconds": 34.1,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 36.8,
+  "passes": true,
+  "fails": []
 }

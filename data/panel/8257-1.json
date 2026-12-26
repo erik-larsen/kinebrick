@@ -1,37 +1,93 @@
 {
   "set": "8257-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T17:04:27.796Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T20:45:51.740Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 2,
       "model": "omr/8257-1 Cyber Strikers.mpd",
       "verdict": "plays",
-      "freezeMs": 277,
-      "load": 10.8,
+      "freezeMs": 140,
+      "load": 1.7,
       "fps": {
         "median": 24,
-        "worst": 21,
-        "longestMs": 150,
+        "worst": 22,
+        "longestMs": 133,
         "pressMs": 46,
-        "steps": 394,
-        "frames": 189,
-        "seconds": 8.1,
-        "calib": 1.05,
-        "load": 11.1,
+        "steps": 482,
+        "frames": 198,
+        "seconds": 8,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 20,
       "runs": [
         {
-          "controlMoved": 77.3,
+          "controlMoved": 77.4,
           "moves": [
             [
               323,
-              542.9
+              544
+            ],
+            [
+              567,
+              84.7
+            ]
+          ],
+          "stays": [
+            [
+              594,
+              0
+            ],
+            [
+              604,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              594,
+              0,
+              0
+            ],
+            [
+              604,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 140,
+          "load": 1.7,
+          "fps": {
+            "median": 24,
+            "worst": 22,
+            "longestMs": 133,
+            "pressMs": 46,
+            "steps": 482,
+            "frames": 198,
+            "seconds": 8,
+            "calib": 0.97,
+            "load": 1.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 77.4,
+          "moves": [
+            [
+              323,
+              545
             ],
             [
               567,
@@ -52,62 +108,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 277,
-          "load": 10.8,
-          "fps": {
-            "median": 24,
-            "worst": 21,
-            "longestMs": 150,
-            "pressMs": 46,
-            "steps": 394,
-            "frames": 189,
-            "seconds": 8.1,
-            "calib": 1.05,
-            "load": 11.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 75.4,
-          "moves": [
-            [
-              323,
-              545
-            ],
-            [
-              567,
-              84.6
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               594,
+              0,
               0
             ],
             [
               604,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 187,
-          "load": 10.2,
+          "freezeMs": 106,
+          "load": 1.8,
           "fps": {
-            "median": 23,
+            "median": 25,
             "worst": 21,
-            "longestMs": 150,
-            "pressMs": 20,
-            "steps": 367,
-            "frames": 176,
-            "seconds": 7.7,
-            "calib": 1.05,
-            "load": 10.4,
+            "longestMs": 133,
+            "pressMs": 37,
+            "steps": 481,
+            "frames": 197,
+            "seconds": 7.9,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -120,18 +144,18 @@
       "function": 4,
       "model": "omr/8257-1 Cyber Strikers.mpd",
       "verdict": "plays",
-      "freezeMs": 148,
-      "load": 10.6,
+      "freezeMs": 59,
+      "load": 1.6,
       "fps": {
-        "median": 55,
-        "worst": 52,
+        "median": 58,
+        "worst": 56,
         "longestMs": 50,
-        "pressMs": 14,
-        "steps": 499,
+        "pressMs": 8,
+        "steps": 495,
         "frames": 302,
-        "seconds": 5.5,
-        "calib": 1.05,
-        "load": 10.6,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -139,11 +163,11 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 145.6,
+          "controlMoved": 134,
           "moves": [
             [
               602,
-              148.3
+              138.6
             ]
           ],
           "stays": [
@@ -156,18 +180,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 148,
-          "load": 10.6,
+          "eachFrame": [
+            [
+              604,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 59,
+          "load": 1.6,
           "fps": {
-            "median": 55,
-            "worst": 52,
+            "median": 58,
+            "worst": 56,
             "longestMs": 50,
-            "pressMs": 14,
-            "steps": 499,
+            "pressMs": 8,
+            "steps": 495,
             "frames": 302,
-            "seconds": 5.5,
-            "calib": 1.05,
-            "load": 10.6,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -175,11 +206,11 @@
           "reason": null
         },
         {
-          "controlMoved": 145.5,
+          "controlMoved": 145.6,
           "moves": [
             [
               602,
-              143.4
+              145.7
             ]
           ],
           "stays": [
@@ -192,18 +223,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 61,
-          "load": 10.2,
+          "eachFrame": [
+            [
+              604,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 1.6,
           "fps": {
-            "median": 53,
-            "worst": 51,
+            "median": 58,
+            "worst": 55,
             "longestMs": 50,
             "pressMs": 8,
-            "steps": 494,
-            "frames": 291,
+            "steps": 505,
+            "frames": 308,
             "seconds": 5.4,
-            "calib": 1.05,
-            "load": 10.5,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -216,26 +254,26 @@
       "function": 5,
       "model": "omr/8257-1 Cyber Strikers.mpd",
       "verdict": "plays",
-      "freezeMs": 182,
-      "load": 10.8,
+      "freezeMs": 150,
+      "load": 1.3,
       "fps": {
-        "median": 13,
+        "median": 14,
         "worst": 8,
-        "longestMs": 183,
-        "pressMs": 26,
-        "steps": 405,
-        "frames": 229,
-        "seconds": 10.5,
-        "calib": 1.05,
-        "load": 10.8,
+        "longestMs": 150,
+        "pressMs": 48,
+        "steps": 390,
+        "frames": 224,
+        "seconds": 9.7,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 26,
+      "seconds": 23,
       "runs": [
         {
-          "controlMoved": 237.4,
+          "controlMoved": 232.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -246,29 +284,29 @@
             "played": [
               {
                 "part": 25,
-                "moved": 238.2,
+                "moved": 233.7,
                 "shows": [
                   [
                     25,
-                    238.7
+                    233.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 182,
-          "load": 10.8,
+          "freezeMs": 149,
+          "load": 1.6,
           "fps": {
-            "median": 13,
+            "median": 14,
             "worst": 8,
-            "longestMs": 183,
-            "pressMs": 26,
-            "steps": 405,
-            "frames": 229,
-            "seconds": 10.5,
-            "calib": 1.05,
-            "load": 10.8,
+            "longestMs": 150,
+            "pressMs": 48,
+            "steps": 390,
+            "frames": 224,
+            "seconds": 9.7,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -276,7 +314,7 @@
           "reason": null
         },
         {
-          "controlMoved": 237.6,
+          "controlMoved": 238.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -287,29 +325,29 @@
             "played": [
               {
                 "part": 25,
-                "moved": 238.5,
+                "moved": 240.2,
                 "shows": [
                   [
                     25,
-                    239.1
+                    239.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 172,
-          "load": 10.1,
+          "freezeMs": 150,
+          "load": 1.3,
           "fps": {
-            "median": 14,
-            "worst": 7,
-            "longestMs": 187,
-            "pressMs": 27,
-            "steps": 411,
+            "median": 16,
+            "worst": 8,
+            "longestMs": 150,
+            "pressMs": 40,
+            "steps": 410,
             "frames": 231,
-            "seconds": 10.8,
-            "calib": 1.05,
-            "load": 10.4,
+            "seconds": 9.4,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -322,18 +360,18 @@
       "function": 6,
       "model": "omr/8257-1 Cyber Strikers.mpd",
       "verdict": "plays",
-      "freezeMs": 133,
-      "load": 9.8,
+      "freezeMs": 137,
+      "load": 1.5,
       "fps": {
         "median": 24,
-        "worst": 22,
+        "worst": 23,
         "longestMs": 133,
-        "pressMs": 17,
-        "steps": 393,
-        "frames": 184,
+        "pressMs": 32,
+        "steps": 481,
+        "frames": 199,
         "seconds": 7.9,
-        "calib": 1.05,
-        "load": 9.8,
+        "calib": 0.97,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -345,7 +383,63 @@
           "moves": [
             [
               67,
-              545.2
+              545.1
+            ],
+            [
+              129,
+              85.6
+            ]
+          ],
+          "stays": [
+            [
+              156,
+              0
+            ],
+            [
+              166,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              156,
+              0,
+              0
+            ],
+            [
+              166,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 117,
+          "load": 1.4,
+          "fps": {
+            "median": 28,
+            "worst": 22,
+            "longestMs": 117,
+            "pressMs": 27,
+            "steps": 478,
+            "frames": 202,
+            "seconds": 7.7,
+            "calib": 0.97,
+            "load": 1.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 77.5,
+          "moves": [
+            [
+              67,
+              544.7
             ],
             [
               129,
@@ -366,62 +460,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 133,
-          "load": 9.8,
-          "fps": {
-            "median": 24,
-            "worst": 22,
-            "longestMs": 133,
-            "pressMs": 17,
-            "steps": 393,
-            "frames": 184,
-            "seconds": 7.9,
-            "calib": 1.05,
-            "load": 9.8,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 77.5,
-          "moves": [
-            [
-              67,
-              544.4
-            ],
-            [
-              129,
-              85.7
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               156,
+              0,
               0
             ],
             [
               166,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 124,
-          "load": 9.9,
+          "freezeMs": 137,
+          "load": 1.5,
           "fps": {
             "median": 24,
-            "worst": 22,
+            "worst": 23,
             "longestMs": 133,
-            "pressMs": 17,
-            "steps": 402,
-            "frames": 188,
-            "seconds": 8,
-            "calib": 1.05,
-            "load": 9.9,
+            "pressMs": 32,
+            "steps": 481,
+            "frames": 199,
+            "seconds": 7.9,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -434,18 +496,18 @@
       "function": 8,
       "model": "omr/8257-1 Cyber Strikers.mpd",
       "verdict": "plays",
-      "freezeMs": 478,
-      "load": 9.7,
+      "freezeMs": 367,
+      "load": 1.6,
       "fps": {
-        "median": 56,
-        "worst": 55,
-        "longestMs": 33,
-        "pressMs": 9,
-        "steps": 497,
-        "frames": 298,
+        "median": 58,
+        "worst": 56,
+        "longestMs": 50,
+        "pressMs": 8,
+        "steps": 499,
+        "frames": 307,
         "seconds": 5.3,
-        "calib": 1.05,
-        "load": 9.9,
+        "calib": 0.97,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -457,7 +519,7 @@
           "moves": [
             [
               164,
-              145.3
+              145.2
             ]
           ],
           "stays": [
@@ -470,18 +532,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 114,
-          "load": 9.9,
+          "eachFrame": [
+            [
+              166,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 99,
+          "load": 1.5,
           "fps": {
-            "median": 56,
-            "worst": 53,
+            "median": 58,
+            "worst": 56,
             "longestMs": 50,
-            "pressMs": 9,
-            "steps": 512,
+            "pressMs": 8,
+            "steps": 499,
             "frames": 307,
-            "seconds": 5.5,
-            "calib": 1.05,
-            "load": 9.9,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -489,11 +558,11 @@
           "reason": null
         },
         {
-          "controlMoved": 141.3,
+          "controlMoved": 149.5,
           "moves": [
             [
               164,
-              146.1
+              154.7
             ]
           ],
           "stays": [
@@ -506,18 +575,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 478,
-          "load": 9.7,
+          "eachFrame": [
+            [
+              166,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 367,
+          "load": 1.6,
           "fps": {
-            "median": 56,
-            "worst": 55,
-            "longestMs": 33,
-            "pressMs": 9,
-            "steps": 497,
-            "frames": 298,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 9.9,
+            "median": 59,
+            "worst": 56,
+            "longestMs": 50,
+            "pressMs": 5,
+            "steps": 489,
+            "frames": 305,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

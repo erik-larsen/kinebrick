@@ -1,25 +1,25 @@
 {
   "set": "42076-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T14:33:10.636Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T18:25:54.073Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 338,
-      "load": 6.5,
+      "freezeMs": 186,
+      "load": 2.7,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 0,
+        "pressMs": 16,
         "steps": 317,
-        "frames": 318,
+        "frames": 317,
         "seconds": 5.3,
         "calib": 0.99,
-        "load": 6.4,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,15 +27,15 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165,
+          "controlMoved": 168.1,
           "moves": [
             [
               615,
-              169.5
+              178.3
             ],
             [
               647,
-              169.5
+              178.3
             ]
           ],
           "stays": [],
@@ -47,33 +47,33 @@
             "played": [
               {
                 "part": 32,
-                "moved": 165,
+                "moved": 166.7,
                 "shows": [
                   [
                     615,
-                    169.5
+                    178.3
                   ],
                   [
                     647,
-                    169.5
+                    178.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 338,
-          "load": 6.5,
+          "freezeMs": 186,
+          "load": 2.7,
           "fps": {
             "median": 60,
             "worst": 57,
-            "longestMs": 67,
-            "pressMs": 32,
-            "steps": 317,
-            "frames": 317,
+            "longestMs": 50,
+            "pressMs": 33,
+            "steps": 314,
+            "frames": 314,
             "seconds": 5.3,
             "calib": 0.99,
-            "load": 6.7,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -81,15 +81,15 @@
           "reason": null
         },
         {
-          "controlMoved": 164.4,
+          "controlMoved": 165.1,
           "moves": [
             [
               615,
-              176.7
+              178.5
             ],
             [
               647,
-              176.7
+              178.5
             ]
           ],
           "stays": [],
@@ -101,33 +101,33 @@
             "played": [
               {
                 "part": 32,
-                "moved": 164.4,
+                "moved": 165.1,
                 "shows": [
                   [
                     615,
-                    176.7
+                    178.5
                   ],
                   [
                     647,
-                    176.7
+                    178.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 87,
-          "load": 6.4,
+          "freezeMs": 80,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 0,
+            "pressMs": 16,
             "steps": 317,
-            "frames": 318,
+            "frames": 317,
             "seconds": 5.3,
             "calib": 0.99,
-            "load": 6.4,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -140,42 +140,42 @@
       "function": 2,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 144,
-      "load": 7.4,
+      "freezeMs": 87,
+      "load": 2.8,
       "fps": {
-        "median": 46,
-        "worst": 42,
+        "median": 49,
+        "worst": 47,
         "longestMs": 50,
         "pressMs": 13,
-        "steps": 496,
-        "frames": 257,
-        "seconds": 5.7,
+        "steps": 497,
+        "frames": 274,
+        "seconds": 5.6,
         "calib": 0.99,
-        "load": 6.6,
+        "load": 2.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 16,
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 20.6,
           "moves": [
             [
               596,
-              18.1
+              21.4
             ],
             [
               628,
-              14.7
+              21.4
             ],
             [
               194,
-              32.5
+              46.2
             ],
             [
               195,
-              41.3
+              46.2
             ]
           ],
           "stays": [
@@ -188,18 +188,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 74,
-          "load": 7,
+          "eachFrame": [
+            [
+              32,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 63,
+          "load": 2.7,
           "fps": {
-            "median": 46,
-            "worst": 42,
+            "median": 49,
+            "worst": 47,
             "longestMs": 50,
             "pressMs": 13,
-            "steps": 496,
-            "frames": 257,
-            "seconds": 5.7,
+            "steps": 497,
+            "frames": 274,
+            "seconds": 5.6,
             "calib": 0.99,
-            "load": 6.6,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -211,19 +218,19 @@
           "moves": [
             [
               596,
-              28
+              21.5
             ],
             [
               628,
-              27.8
+              21.5
             ],
             [
               194,
-              30.7
+              47.6
             ],
             [
               195,
-              48.3
+              47.6
             ]
           ],
           "stays": [
@@ -236,18 +243,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 144,
-          "load": 7.4,
+          "eachFrame": [
+            [
+              32,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 87,
+          "load": 2.8,
           "fps": {
-            "median": 45,
-            "worst": 41,
+            "median": 47,
+            "worst": 45,
             "longestMs": 50,
             "pressMs": 13,
-            "steps": 518,
-            "frames": 262,
-            "seconds": 5.9,
+            "steps": 507,
+            "frames": 270,
+            "seconds": 5.7,
             "calib": 0.99,
-            "load": 7.4,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -260,18 +274,18 @@
       "function": 3,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 118,
-      "load": 7.5,
+      "freezeMs": 84,
+      "load": 2.6,
       "fps": {
         "median": 60,
-        "worst": 55,
-        "longestMs": 100,
-        "pressMs": 15,
-        "steps": 323,
-        "frames": 321,
-        "seconds": 5.4,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 13,
+        "steps": 317,
+        "frames": 315,
+        "seconds": 5.3,
         "calib": 0.99,
-        "load": 7.6,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -279,19 +293,19 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 175.8,
+          "controlMoved": 178.2,
           "moves": [
             [
               544,
-              31.3
+              30.9
             ],
             [
               568,
-              16.5
+              16.3
             ],
             [
               577,
-              16.5
+              16.3
             ]
           ],
           "stays": [
@@ -308,37 +322,44 @@
             "played": [
               {
                 "part": 348,
-                "moved": 174.3,
+                "moved": 178.2,
                 "shows": [
                   [
                     544,
-                    31.3
+                    30.9
                   ],
                   [
                     568,
-                    16.5
+                    16.3
                   ],
                   [
                     577,
-                    16.5
+                    16.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 118,
-          "load": 7.5,
+          "eachFrame": [
+            [
+              32,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 84,
+          "load": 2.6,
           "fps": {
             "median": 60,
-            "worst": 54,
-            "longestMs": 83,
-            "pressMs": 14,
-            "steps": 320,
-            "frames": 318,
-            "seconds": 5.4,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 13,
+            "steps": 317,
+            "frames": 315,
+            "seconds": 5.3,
             "calib": 0.99,
-            "load": 7.6,
+            "load": 2.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -346,19 +367,19 @@
           "reason": null
         },
         {
-          "controlMoved": 178.5,
+          "controlMoved": 176,
           "moves": [
             [
               544,
-              31.4
+              31
             ],
             [
               568,
-              16.6
+              16.3
             ],
             [
               577,
-              16.6
+              16.3
             ]
           ],
           "stays": [
@@ -375,37 +396,44 @@
             "played": [
               {
                 "part": 348,
-                "moved": 177,
+                "moved": 176,
                 "shows": [
                   [
                     544,
-                    31.4
+                    31
                   ],
                   [
                     568,
-                    16.6
+                    16.3
                   ],
                   [
                     577,
-                    16.6
+                    16.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 73,
-          "load": 7.6,
+          "eachFrame": [
+            [
+              32,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 67,
+          "load": 2.5,
           "fps": {
             "median": 60,
-            "worst": 55,
-            "longestMs": 100,
-            "pressMs": 15,
-            "steps": 323,
-            "frames": 321,
-            "seconds": 5.4,
+            "worst": 56,
+            "longestMs": 67,
+            "pressMs": 14,
+            "steps": 316,
+            "frames": 314,
+            "seconds": 5.3,
             "calib": 0.99,
-            "load": 7.6,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -418,18 +446,18 @@
       "function": 4,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 225,
-      "load": 7.6,
+      "freezeMs": 144,
+      "load": 2.4,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 14,
-        "steps": 485,
-        "frames": 315,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 475,
+        "frames": 316,
         "seconds": 5.3,
         "calib": 0.99,
-        "load": 7.6,
+        "load": 2.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -437,15 +465,15 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 161.7,
+          "controlMoved": 157.9,
           "moves": [
             [
               697,
-              125.4
+              124.6
             ],
             [
               698,
-              125.4
+              123.4
             ]
           ],
           "stays": [
@@ -462,18 +490,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 88,
-          "load": 7.8,
+          "eachFrame": [
+            [
+              726,
+              0,
+              0
+            ],
+            [
+              706,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 60,
+          "load": 2.4,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 15,
-            "steps": 490,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 475,
             "frames": 316,
             "seconds": 5.3,
             "calib": 0.99,
-            "load": 8.1,
+            "load": 2.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -481,15 +521,15 @@
           "reason": null
         },
         {
-          "controlMoved": 174.1,
+          "controlMoved": 153.1,
           "moves": [
             [
               697,
-              123.3
+              127.7
             ],
             [
               698,
-              123.3
+              127.7
             ]
           ],
           "stays": [
@@ -506,18 +546,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 225,
-          "load": 7.6,
+          "eachFrame": [
+            [
+              726,
+              0,
+              0
+            ],
+            [
+              706,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 144,
+          "load": 2.4,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 14,
-            "steps": 485,
-            "frames": 315,
-            "seconds": 5.3,
+            "pressMs": 12,
+            "steps": 479,
+            "frames": 313,
+            "seconds": 5.2,
             "calib": 0.99,
-            "load": 7.6,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -530,34 +582,34 @@
       "function": 5,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 155,
-      "load": 7.3,
+      "freezeMs": 596,
+      "load": 2.5,
       "fps": {
-        "median": 53,
-        "worst": 48,
-        "longestMs": 100,
-        "pressMs": 58,
-        "steps": 644,
-        "frames": 326,
-        "seconds": 6.2,
+        "median": 60,
+        "worst": 56,
+        "longestMs": 83,
+        "pressMs": 50,
+        "steps": 672,
+        "frames": 341,
+        "seconds": 5.8,
         "calib": 0.99,
-        "load": 7.5,
+        "load": 2.4,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 17,
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 119.3,
+          "controlMoved": 127.2,
           "moves": [
             [
               697,
-              118.1
+              126.1
             ],
             [
               726,
-              116.8
+              126.1
             ]
           ],
           "stays": [
@@ -570,18 +622,25 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 155,
-          "load": 7.3,
+          "eachFrame": [
+            [
+              706,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 118,
+          "load": 2.4,
           "fps": {
-            "median": 53,
-            "worst": 48,
-            "longestMs": 100,
-            "pressMs": 58,
-            "steps": 644,
-            "frames": 326,
-            "seconds": 6.2,
+            "median": 60,
+            "worst": 56,
+            "longestMs": 83,
+            "pressMs": 50,
+            "steps": 672,
+            "frames": 341,
+            "seconds": 5.8,
             "calib": 0.99,
-            "load": 7.5,
+            "load": 2.4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -589,15 +648,15 @@
           "reason": null
         },
         {
-          "controlMoved": 120.1,
+          "controlMoved": 126.1,
           "moves": [
             [
               697,
-              118.8
+              125.1
             ],
             [
               726,
-              117.6
+              124
             ]
           ],
           "stays": [
@@ -610,18 +669,143 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 74,
-          "load": 7.6,
+          "eachFrame": [
+            [
+              706,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 596,
+          "load": 2.5,
           "fps": {
-            "median": 55,
-            "worst": 48,
-            "longestMs": 100,
-            "pressMs": 59,
-            "steps": 655,
-            "frames": 330,
-            "seconds": 6.2,
+            "median": 60,
+            "worst": 54,
+            "longestMs": 117,
+            "pressMs": 71,
+            "steps": 685,
+            "frames": 347,
+            "seconds": 5.9,
             "calib": 0.99,
-            "load": 7.6,
+            "load": 2.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 6,
+      "model": "omr/42076-1 Hovercraft.mpd",
+      "verdict": "plays",
+      "freezeMs": 655,
+      "load": 2.9,
+      "fps": {
+        "median": 33,
+        "worst": 27,
+        "longestMs": 117,
+        "pressMs": 3,
+        "steps": 420,
+        "frames": 203,
+        "seconds": 6.4,
+        "calib": 0.99,
+        "load": 3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 17,
+      "runs": [
+        {
+          "controlMoved": 32.2,
+          "moves": [
+            [
+              982,
+              18.1
+            ],
+            [
+              989,
+              18.3
+            ]
+          ],
+          "stays": [
+            [
+              985,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              985,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 655,
+          "load": 2.9,
+          "fps": {
+            "median": 31,
+            "worst": 26,
+            "longestMs": 133,
+            "pressMs": 4,
+            "steps": 422,
+            "frames": 186,
+            "seconds": 6.3,
+            "calib": 0.99,
+            "load": 2.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 34.9,
+          "moves": [
+            [
+              982,
+              17.9
+            ],
+            [
+              989,
+              15.8
+            ]
+          ],
+          "stays": [
+            [
+              985,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              985,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 101,
+          "load": 3.3,
+          "fps": {
+            "median": 33,
+            "worst": 27,
+            "longestMs": 117,
+            "pressMs": 3,
+            "steps": 420,
+            "frames": 203,
+            "seconds": 6.4,
+            "calib": 0.99,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -634,23 +818,23 @@
       "function": 8,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 76,
-      "load": 7.3,
+      "freezeMs": 68,
+      "load": 3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 982,
-        "frames": 982,
-        "seconds": 16.4,
+        "pressMs": 3,
+        "steps": 973,
+        "frames": 973,
+        "seconds": 16.2,
         "calib": 0.99,
-        "load": 7.3,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 37,
+      "seconds": 36,
       "runs": [
         {
           "controlMoved": 85.9,
@@ -660,7 +844,7 @@
           "kept": true,
           "alone": true,
           "notes": [
-            "Control 1 of 4: p982 55982"
+            "Wheel 1 of 4"
           ],
           "controls": {
             "played": [
@@ -676,49 +860,49 @@
               },
               {
                 "part": 985,
-                "moved": 78.1,
+                "moved": 78.3,
                 "shows": [
                   [
                     985,
-                    78.1
+                    78.3
                   ]
                 ]
               },
               {
                 "part": 987,
-                "moved": 83.3,
+                "moved": 85.4,
                 "shows": [
                   [
                     987,
-                    83.3
+                    85.4
                   ]
                 ]
               },
               {
                 "part": 989,
-                "moved": 75.2,
+                "moved": 83.1,
                 "shows": [
                   [
                     989,
-                    75.2
+                    83.1
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 76,
-          "load": 7.3,
+          "freezeMs": 68,
+          "load": 3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 982,
-            "frames": 982,
-            "seconds": 16.4,
+            "pressMs": 3,
+            "steps": 973,
+            "frames": 973,
+            "seconds": 16.2,
             "calib": 0.99,
-            "load": 7.3,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -726,72 +910,72 @@
           "reason": null
         },
         {
-          "controlMoved": 83,
+          "controlMoved": 84.4,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [
-            "Control 1 of 4: p982 55982"
+            "Wheel 1 of 4"
           ],
           "controls": {
             "played": [
               {
                 "part": 982,
-                "moved": 81.5,
+                "moved": 84.4,
                 "shows": [
                   [
                     982,
-                    81.5
+                    84.4
                   ]
                 ]
               },
               {
                 "part": 985,
-                "moved": 80.1,
+                "moved": 77.1,
                 "shows": [
                   [
                     985,
-                    80.1
+                    77.1
                   ]
                 ]
               },
               {
                 "part": 987,
-                "moved": 84.2,
+                "moved": 85.9,
                 "shows": [
                   [
                     987,
-                    84.2
+                    85.9
                   ]
                 ]
               },
               {
                 "part": 989,
-                "moved": 75.5,
+                "moved": 79.9,
                 "shows": [
                   [
                     989,
-                    75.5
+                    79.9
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 73,
-          "load": 7,
+          "freezeMs": 60,
+          "load": 2.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 982,
-            "frames": 982,
-            "seconds": 16.4,
+            "pressMs": 9,
+            "steps": 973,
+            "frames": 973,
+            "seconds": 16.2,
             "calib": 0.99,
-            "load": 7.1,
+            "load": 2.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -804,24 +988,77 @@
       "function": 9,
       "model": "omr/42076-1 Hovercraft.mpd",
       "verdict": "plays",
-      "freezeMs": 75,
-      "load": 7.1,
+      "freezeMs": 70,
+      "load": 2.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 495,
-        "frames": 495,
+        "pressMs": 5,
+        "steps": 491,
+        "frames": 491,
         "seconds": 8.2,
         "calib": 0.99,
-        "load": 7,
+        "load": 2.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 21,
+      "seconds": 20,
       "runs": [
+        {
+          "controlMoved": 85.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 661,
+                "moved": 85.9,
+                "shows": [
+                  [
+                    661,
+                    85.9
+                  ]
+                ]
+              },
+              {
+                "part": 675,
+                "moved": 81.4,
+                "shows": [
+                  [
+                    675,
+                    81.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 70,
+          "load": 2.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 491,
+            "frames": 491,
+            "seconds": 8.2,
+            "calib": 0.99,
+            "load": 2.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 84.4,
           "moves": [],
@@ -830,7 +1067,7 @@
           "kept": true,
           "alone": true,
           "notes": [
-            "Control 1 of 2: p661 46667"
+            "1 of 2"
           ],
           "controls": {
             "played": [
@@ -846,82 +1083,29 @@
               },
               {
                 "part": 675,
-                "moved": 77,
+                "moved": 79.8,
                 "shows": [
                   [
                     675,
-                    77
+                    79.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 65,
-          "load": 6.9,
+          "freezeMs": 68,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
-            "steps": 495,
-            "frames": 495,
+            "pressMs": 3,
+            "steps": 491,
+            "frames": 491,
             "seconds": 8.2,
             "calib": 0.99,
-            "load": 7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 84.6,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "Control 1 of 2: p661 46667"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 661,
-                "moved": 84.6,
-                "shows": [
-                  [
-                    661,
-                    84.6
-                  ]
-                ]
-              },
-              {
-                "part": 675,
-                "moved": 78.7,
-                "shows": [
-                  [
-                    675,
-                    78.7
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 75,
-          "load": 7.1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 10,
-            "steps": 496,
-            "frames": 496,
-            "seconds": 8.3,
-            "calib": 0.99,
-            "load": 7.1,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

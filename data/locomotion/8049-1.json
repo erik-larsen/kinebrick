@@ -1,11 +1,11 @@
 {
   "set": "8049-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:36:26.973Z",
-  "load": 13.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:14:00.836Z",
+  "load": 7.7,
   "model": "8049-1 Tractor with Log Loader",
-  "opened": "file",
-  "loadSeconds": 1.3,
+  "opened": "model",
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       202,
@@ -26,20 +26,36 @@
     "part": 495,
     "way": 1,
     "strokeLdu": 1076.7,
+    "straight": {
+      "asked": 797.1,
+      "went": 816.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 274.6,
+    "travel": 816.1,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": [],
     "back": {
       "part": 495,
       "way": -1,
       "strokeLdu": 1076.7,
+      "straight": {
+        "asked": 1573,
+        "went": 1618.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1493.5,
+      "travel": 1618.3,
       "least": 538.4,
       "standingBody": 0,
       "behind": [],
@@ -52,7 +68,7 @@
     "part": 202,
     "wheelTurned": 22.4,
     "caughtUp": true,
-    "travel": 1920.9,
+    "travel": 1919,
     "least": 538.4,
     "standingBody": 0,
     "behind": [],
@@ -66,10 +82,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 202,
-    "rolled": 574,
+    "rolled": 574.1,
     "turn": 538.4,
-    "travel": 574,
-    "least": 430.5,
+    "travel": 574.1,
+    "least": 430.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -81,23 +97,29 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
+    },
+    {
+      "name": "Hinge: hitch",
+      "drives": false,
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Turntable: crane",
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: outer arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Worm drive: grab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
@@ -105,10 +127,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 202,
-      "rolled": 281,
+      "rolled": 276.2,
       "halfTurn": 269.2,
-      "travel": 281,
-      "least": 210.7,
+      "travel": 276.2,
+      "least": 207.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -118,9 +140,7 @@
       "passes": true
     }
   ],
-  "seconds": 38.1,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 74.2,
+  "passes": true,
+  "fails": []
 }

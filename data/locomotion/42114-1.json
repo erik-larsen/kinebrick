@@ -1,11 +1,11 @@
 {
   "set": "42114-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:33:08.636Z",
-  "load": 12.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:09:15.052Z",
+  "load": 6.2,
   "model": "42114-1 6x6 Volvo Articulated Hauler",
   "opened": "file",
-  "loadSeconds": 3.7,
+  "loadSeconds": 2.5,
   "ground": {
     "wheels": [
       4620,
@@ -17,29 +17,45 @@
     "radius": 118.2,
     "least": 742.4,
     "standingPart": 428,
-    "notMeasured": 19
+    "notMeasured": 9
   },
   "push": {
     "part": 3302,
     "way": 1,
     "strokeLdu": 1484.9,
+    "straight": {
+      "asked": 2566.6,
+      "went": 36.8,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 37.1,
+    "travel": 36.8,
     "least": 742.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p2151 60483.dat / p2562 32523.dat ×121",
+      "p2151 60483.dat / p2562 32523.dat ×120",
       "p2151 60483.dat / p2561 18651.dat ×1"
     ],
     "back": {
       "part": 3302,
       "way": -1,
       "strokeLdu": 1484.9,
+      "straight": {
+        "asked": 1038.3,
+        "went": 10,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 10.3,
+      "travel": 10,
       "least": 742.4,
       "standingBody": 0,
       "behind": [],
@@ -54,62 +70,85 @@
     "part": 4620,
     "wheelTurned": 0.3,
     "caughtUp": true,
-    "travel": 36.8,
+    "travel": 37.1,
     "least": 742.4,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p2151 60483.dat / p2562 32523.dat ×106"
+      "p2151 60483.dat / p2562 32523.dat ×93"
     ]
   },
   "motor": {
     "part": 4620,
     "started": true,
-    "seconds": 120.5,
+    "seconds": 120,
     "verdict": "not judged",
     "tread": 4618,
-    "rolled": 34.8,
+    "rolled": 33.9,
     "turn": 742.4,
-    "travel": 34.8,
-    "least": 26.1,
+    "travel": 33.9,
+    "least": 25.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 34.8 of a turn, 742.4 LDU, in 120.5 s",
+    "why": "rolled 33.9 of a turn, 742.4 LDU, in 120 s",
     "passes": false,
     "stops": [
-      "p2151 60483.dat / p2562 32523.dat ×2303",
-      "p2154 60483.dat / p2553 32523.dat ×1758",
-      "p2153 60483.dat / p2553 32523.dat ×588"
+      "p2151 60483.dat / p2562 32523.dat ×3036",
+      "p2154 60483.dat / p2553 32523.dat ×2497",
+      "p2153 60483.dat / p2553 32523.dat ×900"
     ]
   },
   "rows": [
     {
       "name": "Differential: centre",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": true,
+      "seconds": 9.9,
+      "verdict": "passes",
+      "tread": 4619,
+      "rolled": 29.3,
+      "halfTurn": 371.2,
+      "thereAndBack": 37.2,
+      "travel": 29.2,
+      "least": 22,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [
+        "p2151 60483.dat / p2562 32523.dat ×45",
+        "p2154 60483.dat / p2553 32523.dat ×37",
+        "p2153 60483.dat / p2553 32523.dat ×12"
+      ],
+      "passes": true
     },
     {
       "name": "Sequential gearbox: 3 speeds and reverse",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Linear actuator: dump body",
+      "drives": false
     },
     {
       "name": "Oscillating chassis suspension",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Crank and link: hub switch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Hinge: hood",
+      "drives": false
     }
   ],
-  "seconds": 162.8,
+  "seconds": 192.3,
   "passes": false,
   "fails": [
     "push",

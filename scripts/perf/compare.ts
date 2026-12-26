@@ -4,7 +4,8 @@
 //
 //   node --max-old-space-size=16384 --import tsx --import ./scripts/perf/compare.ts scripts/check-functions.ts 42100-1
 //
-// (run it through the machine's pool: npx tsx scripts/check-pool.ts run --mb 8000 --what "…" -- node …)
+// (run it through the machine's pool: npx tsx scripts/check-pool.ts run --mb 2500 --what "…" -- node …;
+// one function of the 42100 takes at most about 1,900 MB)
 //
 // What it compares:
 //   watch   the groups Collisions.watch makes (groupsOf) against the loop over every pair of parts

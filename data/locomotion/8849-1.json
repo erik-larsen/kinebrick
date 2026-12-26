@@ -1,8 +1,8 @@
 {
   "set": "8849-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:03:35.313Z",
-  "load": 6.8,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:43:20.684Z",
+  "load": 3,
   "model": "8849-Tractor",
   "opened": "model",
   "loadSeconds": 0.5,
@@ -22,8 +22,16 @@
     "part": 228,
     "way": 1,
     "strokeLdu": 1011.2,
+    "straight": {
+      "asked": 1922.2,
+      "went": 2044.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 1984.6,
+    "travel": 2041.1,
     "least": 505.6,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 228,
       "way": -1,
       "strokeLdu": 1011.2,
+      "straight": {
+        "asked": 670.6,
+        "went": 686.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 686.3,
+      "travel": 686.6,
       "least": 505.6,
       "standingBody": 0,
       "behind": [],
@@ -48,7 +64,7 @@
     "part": 260,
     "wheelTurned": 26.6,
     "caughtUp": true,
-    "travel": 2737.3,
+    "travel": 2737.1,
     "least": 645.4,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.5,
     "verdict": "passes",
     "tread": 260,
-    "rolled": 682.7,
+    "rolled": 682.2,
     "turn": 645.4,
-    "travel": 682.7,
-    "least": 512,
+    "travel": 682.2,
+    "least": 511.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,8 +93,7 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Driven detail: exhaust stack",
@@ -93,9 +108,8 @@
       "note": "turns a wheel, not held to rolling"
     },
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Worm drive: rear hitch",
+      "drives": false
     },
     {
       "name": "Free wheels",
@@ -103,10 +117,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 262,
-      "rolled": 328.3,
+      "rolled": 325.8,
       "halfTurn": 322.7,
-      "travel": 328.3,
-      "least": 246.2,
+      "travel": 325.8,
+      "least": 244.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -116,7 +130,7 @@
       "passes": true
     }
   ],
-  "seconds": 26.7,
+  "seconds": 29,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "42076-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:25:51.016Z",
-  "load": 10.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:59:00.333Z",
+  "load": 6,
   "model": "42076-1 Hovercraft",
   "opened": "file",
-  "loadSeconds": 1.5,
+  "loadSeconds": 1.3,
   "ground": {
     "wheels": [
       196,
@@ -18,11 +18,19 @@
     "notMeasured": 0
   },
   "push": {
-    "part": 294,
+    "part": 997,
     "way": 1,
     "strokeLdu": 477.5,
+    "straight": {
+      "asked": 418.7,
+      "went": 421.4,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 411.1,
+    "travel": 421.4,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -30,11 +38,19 @@
     "passes": true,
     "stops": [],
     "back": {
-      "part": 294,
+      "part": 997,
       "way": -1,
       "strokeLdu": 477.5,
+      "straight": {
+        "asked": 594,
+        "went": 597.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 544.1,
+      "travel": 597.9,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -45,48 +61,33 @@
   },
   "wheel": {
     "part": 194,
-    "wheelTurned": 0,
+    "wheelTurned": 13.1,
     "caughtUp": true,
-    "travel": 7.8,
+    "travel": 288,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p177 32123a.dat / p189 32449.dat ×9"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 194,
     "started": true,
-    "seconds": 120.6,
-    "verdict": "not judged",
-    "tread": 33,
-    "rolled": 8.1,
+    "seconds": 7.6,
+    "verdict": "passes",
+    "tread": 43,
+    "rolled": 246.9,
     "turn": 238.8,
-    "travel": 8.1,
-    "least": 6.1,
+    "travel": 246.9,
+    "least": 185.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
-    "behind": [
-      "p180 32073.dat b21 went 7.6, 5 off",
-      "p181 60483.dat b21 went 7.4, 15.7 off",
-      "p182 32449.dat b21 went 7.4, 9.5 off",
-      "p183 32449.dat b21 went 7.5, 6.4 off",
-      "p184 3713.dat b21 went 7.6, 5 off",
-      "p185 4519.dat b21 went 18.9, 14 off",
-      "p186 6558.dat b21 went 12.8, 7 off",
-      "p187 42003.dat b21 went 12.8, 7 off"
-    ],
-    "behindCount": 17,
-    "why": "rolled 8.1 of a turn, 238.8 LDU, in 120.6 s",
-    "passes": false,
-    "stops": [
-      "p177 32123a.dat / p183 32449.dat ×287",
-      "p177 32123a.dat / p189 32449.dat ×281"
-    ]
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
@@ -95,10 +96,10 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 33,
-      "rolled": 128.5,
+      "rolled": 124.4,
       "halfTurn": 119.4,
-      "travel": 128.5,
-      "least": 96.4,
+      "travel": 124.4,
+      "least": 93.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -109,29 +110,34 @@
     },
     {
       "name": "Swivelling axle steering: propeller pods and wheels",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Linear actuator: ramp",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Rack and pinion: rack",
+      "drives": false
+    },
+    {
+      "name": "Slide: bridge",
+      "drives": false
+    },
+    {
+      "name": "Linkage steering: front wheels",
+      "steering": true
     },
     {
       "name": "Free wheels",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels: fans",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 150.4,
-  "passes": false,
-  "fails": [
-    "wheel",
-    "motor"
-  ]
+  "seconds": 107.4,
+  "passes": true,
+  "fails": []
 }

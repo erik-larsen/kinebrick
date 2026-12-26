@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 59 works, 17 partly, 2 no, 2 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 60 works, 16 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | stabiliser legs | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 1 |
 | loader bucket | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 2 |
 | forearm level | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
-| jib | 1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1) | 2 |
+| jib | 1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) | 2 |
 | hoist arm | 1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1) | 1 |
 | saw | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 1 |
 | boom | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 6 |
@@ -96,15 +96,15 @@ Each detail by the set it first appears in.
 
 - *loader arms:* The handwheel low on the right, in front of the cab, raises and lowers the loader arms: a bevel pair and a worm turn a crown gear on a cross-shaft, whose cranks push the arms up through short links. The bucket stays roughly level. (works)
 - *loader bucket:* The handwheel low on the left, in front of the cab, tips the loader bucket: a bevel pair and a worm turn a crown gear on a second cross-shaft, whose cranks work rods along the arms to a three-armed rocker on each arm and on to the bucket. (works)
-- *bucket:* The cylinder on the dipper arm curls and opens the backhoe bucket through a short linkage. (partly)
+- *bucket:* The top valve works the cylinder on the dipper arm, which curls and opens the backhoe bucket through a short linkage. (works)
 
 **1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
 
 - *forearm level:* As the arm rises and falls, the grey links and support rod on its far side keep the forearm hanging the same way, so the gripper stays level. (not checked)
 
-**1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
+**1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System)**
 
-- *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (partly)
+- *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
 
 **1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
 
@@ -308,7 +308,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (works)
+- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (partly)
 
 **2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader)**
 

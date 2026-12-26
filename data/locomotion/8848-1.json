@@ -1,11 +1,11 @@
 {
   "set": "8848-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:48:28.072Z",
-  "load": 13.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:25:52.075Z",
+  "load": 7.1,
   "model": "8848-Power Truck",
   "opened": "model",
-  "loadSeconds": 0.9,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       388,
@@ -22,85 +22,139 @@
     "part": 292,
     "way": 1,
     "strokeLdu": 933.9,
+    "straight": {
+      "asked": 1789.4,
+      "went": 1720,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 41.4,
+    "travel": 1720,
     "least": 467,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p1 4143.dat / p47 3707.dat ×120"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 292,
       "way": -1,
       "strokeLdu": 933.9,
+      "straight": {
+        "asked": 639.3,
+        "went": 626.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 67.4,
+      "travel": 625.6,
       "least": 467,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "p0 73071.dat / p47 3707.dat ×115"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
     "part": 388,
-    "wheelTurned": 0.5,
+    "wheelTurned": 28.6,
     "caughtUp": true,
-    "travel": 41.2,
+    "travel": 2285,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p1 4143.dat / p47 3707.dat ×5"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 388,
     "started": true,
-    "seconds": 120.4,
-    "verdict": "not judged",
+    "seconds": 4.5,
+    "verdict": "passes",
     "tread": 391,
-    "rolled": 22.7,
+    "rolled": 532,
     "turn": 502.7,
-    "travel": 22.7,
-    "least": 17,
+    "travel": 532,
+    "least": 399,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 22.7 of a turn, 502.7 LDU, in 120.4 s",
-    "passes": false,
-    "stops": [
-      "p1 4143.dat / p47 3707.dat ×656",
-      "p0 73071.dat / p47 3707.dat ×654"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
+    },
+    {
+      "name": "Differential: rear wheels",
+      "drives": true,
+      "seconds": 1.7,
+      "verdict": "passes",
+      "tread": 389,
+      "rolled": 251.5,
+      "halfTurn": 251.3,
+      "travel": 251.5,
+      "least": 188.6,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Differential: drive shaft",
+      "drives": true,
+      "seconds": 1.7,
+      "verdict": "passes",
+      "tread": 388,
+      "rolled": 251.8,
+      "halfTurn": 251.3,
+      "travel": 251.8,
+      "least": 188.8,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Rack and pinion: tipping body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 1.7,
+      "verdict": "passes",
+      "tread": 392,
+      "rolled": 253.7,
+      "halfTurn": 251.3,
+      "travel": 253.7,
+      "least": 190.3,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 137.8,
-  "passes": false,
-  "fails": [
-    "push",
-    "wheel",
-    "motor"
-  ]
+  "seconds": 33.9,
+  "passes": true,
+  "fails": []
 }

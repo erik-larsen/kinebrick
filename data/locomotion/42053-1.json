@@ -1,11 +1,11 @@
 {
   "set": "42053-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:17:48.986Z",
-  "load": 9.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:51:28.329Z",
+  "load": 6.8,
   "model": "42053-1 Volvo EW160E",
   "opened": "model",
-  "loadSeconds": 1.6,
+  "loadSeconds": 1.5,
   "ground": {
     "wheels": [
       2694,
@@ -16,12 +16,20 @@
     "radius": 71,
     "least": 446.1,
     "standingPart": 0,
-    "notMeasured": 89
+    "notMeasured": 146
   },
   "push": {
     "part": 267,
     "way": 1,
     "strokeLdu": 892.2,
+    "straight": {
+      "asked": 1128.5,
+      "went": 1103.5,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1103.5,
     "least": 446.1,
@@ -34,6 +42,14 @@
       "part": 267,
       "way": -1,
       "strokeLdu": 892.2,
+      "straight": {
+        "asked": 700.8,
+        "went": 685.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 685.3,
       "least": 446.1,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 2694,
-    "wheelTurned": 16.6,
+    "wheelTurned": 16.5,
     "caughtUp": true,
-    "travel": 1181.7,
+    "travel": 1170.2,
     "least": 446.1,
     "standingBody": 1,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 2697,
-    "rolled": 492.7,
+    "rolled": 481.2,
     "turn": 446.1,
-    "travel": 492.7,
-    "least": 369.5,
+    "travel": 481.2,
+    "least": 360.9,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -76,35 +92,43 @@
   },
   "rows": [
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: stick",
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: grab",
+      "drives": false
+    },
+    {
+      "name": "Worm drive: cab",
+      "drives": false
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Turntable: upper body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Hinge: outriggers",
-      "drives": false,
-      "said": "Control 1 of 2: p154 32316"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 2696,
-      "rolled": 248,
+      "tread": 2694,
+      "rolled": 224.6,
       "halfTurn": 223.1,
-      "travel": 248,
-      "least": 186,
+      "travel": 224.6,
+      "least": 168.5,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -114,7 +138,7 @@
       "passes": true
     }
   ],
-  "seconds": 36.9,
+  "seconds": 56.5,
   "passes": true,
   "fails": []
 }

@@ -1,8 +1,8 @@
 {
   "set": "42004-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:10:22.243Z",
-  "load": 11.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:42:14.593Z",
+  "load": 4.2,
   "model": "42004-1 Mini Backhoe",
   "opened": "model",
   "loadSeconds": 0.6,
@@ -22,8 +22,16 @@
     "part": 87,
     "way": 1,
     "strokeLdu": 678.6,
+    "straight": {
+      "asked": 509.6,
+      "went": 511.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 512,
+    "travel": 511.6,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 87,
       "way": -1,
       "strokeLdu": 678.6,
+      "straight": {
+        "asked": 1008.1,
+        "went": 992.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1027.8,
+      "travel": 992.5,
       "least": 339.3,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 235,
-    "wheelTurned": 28.1,
+    "wheelTurned": 28.7,
     "caughtUp": true,
-    "travel": 1519.8,
+    "travel": 1547.2,
     "least": 339.3,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 235,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 235,
-    "rolled": 359.2,
+    "rolled": 357.4,
     "turn": 339.3,
-    "travel": 359.2,
-    "least": 269.4,
+    "travel": 357.4,
+    "least": 268,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,44 +93,38 @@
   "rows": [
     {
       "name": "Articulated steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Worm drive: loader arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Crank and link: loader bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Worm drive: backhoe boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Hinge: stick",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Posable joint: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 235,
-      "rolled": 194.5,
+      "rolled": 178.4,
       "halfTurn": 169.7,
-      "travel": 194.5,
-      "least": 145.8,
+      "travel": 178.4,
+      "least": 133.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -125,16 +135,14 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
       "name": "Hinge: backhoe swing",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 25.3,
+  "seconds": 71.5,
   "passes": true,
   "fails": []
 }

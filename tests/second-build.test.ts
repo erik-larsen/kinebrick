@@ -27,14 +27,16 @@ describe('a build with racks guided, started from the build before it', () => {
   });
 
   // The 42037's steering rack; the 42000's, whose stuck actuators' pins are freed first; the 8848's, whose
-  // guide comes before that of a second rack, guided in the first build already.
-  for (const [set, saved] of [['42037-1', 1], ['42000-1', 1], ['8848-1', 1]] as const) {
+  // guide comes before that of a second rack, guided in the first build already. How many whole builds are saved,
+  // as built and turned: turned, the 8848's first build finds its guides itself (its racks were 0.002 LDU off
+  // before they were kept by place), so there's none to save.
+  for (const [set, saved] of [['42037-1', [1, 1]], ['42000-1', [1, 1]], ['8848-1', [1, 0]]] as const) {
     it.skipIf(missing(set))(`reads the ${set} the same as with every build made whole, as built and with a part turned`, async () => {
       const m = await loadModel(`omr/${file(set)}`, true);
       const rack = m.mech.meshes.find((ms) => ms.kind === 'rack')!;
       m.kin.turnJoint(m.kin.parentLink(m.mech.gears[rack.gearA].body)!.joint, 0.3);
       const at = placements()(m.kin.poses, m.mech.bodyOf, m.parts.map((p) => p.matrix));
-      for (const matrices of [m.parts.map((p) => p.matrix), at]) {
+      for (const [i, matrices] of [m.parts.map((p) => p.matrix), at].entries()) {
         const read = (reuse: string) => {
           process.env.KINEBRICK_REUSE_BUILD = reuse;
           whole = 0;
@@ -42,7 +44,7 @@ describe('a build with racks guided, started from the build before it', () => {
           return { mech, whole };
         };
         const [again, afresh] = [read('1'), read('0')];
-        expect(afresh.whole - again.whole).toBe(saved);
+        expect(afresh.whole - again.whole).toBe(saved[i]);
         expect(again.mech).toEqual(afresh.mech);
         expect(JSON.stringify(again.mech)).toBe(JSON.stringify(afresh.mech));
       }

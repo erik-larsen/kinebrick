@@ -1,25 +1,25 @@
 {
   "set": "42075-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T14:30:55.030Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T18:23:23.224Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
-      "freezeMs": 191,
-      "load": 5,
+      "freezeMs": 121,
+      "load": 3.7,
       "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 8,
-        "steps": 504,
-        "frames": 316,
+        "median": 55,
+        "worst": 54,
+        "longestMs": 50,
+        "pressMs": 10,
+        "steps": 475,
+        "frames": 295,
         "seconds": 5.3,
         "calib": 1,
-        "load": 4.9,
+        "load": 3.6,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,95 +27,7 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 40.2,
-          "moves": [
-            [
-              95,
-              8.5
-            ],
-            [
-              508,
-              15.6
-            ],
-            [
-              504,
-              15.6
-            ]
-          ],
-          "stays": [
-            [
-              174,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 191,
-          "load": 5,
-          "fps": {
-            "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 29,
-            "steps": 500,
-            "frames": 313,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 40.4,
-          "moves": [
-            [
-              95,
-              10.2
-            ],
-            [
-              508,
-              18.7
-            ],
-            [
-              504,
-              18.7
-            ]
-          ],
-          "stays": [
-            [
-              174,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 64,
-          "load": 4.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 8,
-            "steps": 504,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 4.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 40.1,
+          "controlMoved": 40.3,
           "moves": [
             [
               95,
@@ -123,11 +35,11 @@
             ],
             [
               508,
-              19.5
+              19.4
             ],
             [
               504,
-              19.5
+              19.4
             ]
           ],
           "stays": [
@@ -140,18 +52,133 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 56,
-          "load": 5.5,
+          "eachFrame": [
+            [
+              174,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 121,
+          "load": 3.7,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 12,
-            "steps": 503,
-            "frames": 315,
+            "median": 55,
+            "worst": 53,
+            "longestMs": 50,
+            "pressMs": 29,
+            "steps": 485,
+            "frames": 297,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 40.3,
+          "moves": [
+            [
+              95,
+              9.8
+            ],
+            [
+              508,
+              19.6
+            ],
+            [
+              504,
+              16.7
+            ]
+          ],
+          "stays": [
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              174,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 64,
+          "load": 3.6,
+          "fps": {
+            "median": 55,
+            "worst": 54,
+            "longestMs": 50,
+            "pressMs": 10,
+            "steps": 475,
+            "frames": 295,
             "seconds": 5.3,
             "calib": 1,
-            "load": 5,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 40.3,
+          "moves": [
+            [
+              95,
+              8.1
+            ],
+            [
+              508,
+              14
+            ],
+            [
+              504,
+              14
+            ]
+          ],
+          "stays": [
+            [
+              174,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "putBack": [
+            [
+              174,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              174,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 3.2,
+          "fps": {
+            "median": 55,
+            "worst": 53,
+            "longestMs": 50,
+            "pressMs": 15,
+            "steps": 489,
+            "frames": 297,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 3.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -164,42 +191,42 @@
       "function": 2,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
-      "freezeMs": 54,
-      "load": 5.5,
+      "freezeMs": 56,
+      "load": 3.2,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 17,
-        "pressMs": 13,
-        "steps": 317,
-        "frames": 317,
+        "longestMs": 18,
+        "pressMs": 15,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.3,
         "calib": 1,
-        "load": 5.5,
+        "load": 3.1,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 173.7,
           "moves": [
             [
               116,
-              173.9
+              173.7
             ],
             [
               349,
-              102
+              118.2
             ],
             [
               352,
-              10.9
+              13.8
             ],
             [
               353,
-              13.3
+              15.7
             ]
           ],
           "stays": [
@@ -216,18 +243,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 54,
-          "load": 5.5,
+          "eachFrame": [
+            [
+              50,
+              0,
+              0
+            ],
+            [
+              95,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 56,
+          "load": 3.2,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 13,
-            "steps": 317,
-            "frames": 317,
+            "longestMs": 18,
+            "pressMs": 15,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
             "calib": 1,
-            "load": 5.5,
+            "load": 3.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -235,23 +274,23 @@
           "reason": null
         },
         {
-          "controlMoved": 169.2,
+          "controlMoved": 172.7,
           "moves": [
             [
               116,
-              169.2
+              172.7
             ],
             [
               349,
-              84.3
+              113.9
             ],
             [
               352,
-              7.8
+              13
             ],
             [
               353,
-              10.3
+              15.1
             ]
           ],
           "stays": [
@@ -268,18 +307,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 51,
-          "load": 6,
+          "eachFrame": [
+            [
+              50,
+              0,
+              0
+            ],
+            [
+              95,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 53,
+          "load": 3.1,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 13,
-            "steps": 318,
-            "frames": 318,
+            "worst": 59,
+            "longestMs": 34,
+            "pressMs": 14,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.3,
             "calib": 1,
-            "load": 5.3,
+            "load": 3.1,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -292,70 +343,24 @@
       "function": 3,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
-      "freezeMs": 56,
-      "load": 6.3,
+      "freezeMs": 54,
+      "load": 3.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 0,
+        "pressMs": 4,
         "steps": 313,
-        "frames": 314,
+        "frames": 313,
         "seconds": 5.2,
         "calib": 1,
-        "load": 6.4,
+        "load": 3.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
       "seconds": 14,
       "runs": [
-        {
-          "controlMoved": 166.7,
-          "moves": [],
-          "stays": [
-            [
-              349,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 504,
-                "moved": 166.7,
-                "shows": [
-                  [
-                    504,
-                    166.7
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 51,
-          "load": 6.4,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 0,
-            "steps": 313,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 6.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
         {
           "controlMoved": 166.5,
           "moves": [],
@@ -384,18 +389,78 @@
             ],
             "all": true
           },
-          "freezeMs": 56,
-          "load": 6.3,
+          "eachFrame": [
+            [
+              349,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 3.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 4,
+            "steps": 313,
+            "frames": 313,
             "seconds": 5.2,
             "calib": 1,
-            "load": 6.3,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.4,
+          "moves": [],
+          "stays": [
+            [
+              349,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 504,
+                "moved": 166.4,
+                "shows": [
+                  [
+                    504,
+                    166.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              349,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 43,
+          "load": 3.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 5,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 3.2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -408,18 +473,18 @@
       "function": 4,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
-      "freezeMs": 57,
-      "load": 6.5,
+      "freezeMs": 93,
+      "load": 2.9,
       "fps": {
-        "median": 56,
-        "worst": 55,
-        "longestMs": 33,
-        "pressMs": 12,
-        "steps": 486,
-        "frames": 302,
+        "median": 47,
+        "worst": 42,
+        "longestMs": 100,
+        "pressMs": 9,
+        "steps": 468,
+        "frames": 248,
         "seconds": 5.4,
         "calib": 1,
-        "load": 6.5,
+        "load": 3.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -427,81 +492,11 @@
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 55.4,
+          "controlMoved": 30.8,
           "moves": [
             [
               324,
-              52.5
-            ],
-            [
-              331,
-              8.5
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 47,
-          "load": 6.5,
-          "fps": {
-            "median": 56,
-            "worst": 55,
-            "longestMs": 33,
-            "pressMs": 12,
-            "steps": 486,
-            "frames": 302,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 6.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 55.4,
-          "moves": [
-            [
-              324,
-              55.4
-            ],
-            [
-              331,
-              8.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 47,
-          "load": 6.6,
-          "fps": {
-            "median": 56,
-            "worst": 54,
-            "longestMs": 50,
-            "pressMs": 9,
-            "steps": 483,
-            "frames": 295,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 6.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 55.4,
-          "moves": [
-            [
-              324,
-              46.3
+              25.8
             ],
             [
               331,
@@ -513,18 +508,190 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 57,
-          "load": 6.5,
+          "freezeMs": 74,
+          "load": 3.2,
           "fps": {
-            "median": 56,
-            "worst": 54,
-            "longestMs": 50,
-            "pressMs": 12,
-            "steps": 499,
-            "frames": 298,
-            "seconds": 5.3,
+            "median": 47,
+            "worst": 42,
+            "longestMs": 100,
+            "pressMs": 9,
+            "steps": 468,
+            "frames": 248,
+            "seconds": 5.4,
             "calib": 1,
-            "load": 6.5,
+            "load": 3.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30.8,
+          "moves": [
+            [
+              324,
+              30.7
+            ],
+            [
+              331,
+              6.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 50,
+          "load": 3,
+          "fps": {
+            "median": 43,
+            "worst": 42,
+            "longestMs": 100,
+            "pressMs": 10,
+            "steps": 458,
+            "frames": 238,
+            "seconds": 5.4,
+            "calib": 1,
+            "load": 3.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 23.8,
+          "moves": [
+            [
+              324,
+              23.8
+            ],
+            [
+              331,
+              6.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 93,
+          "load": 2.9,
+          "fps": {
+            "median": 44,
+            "worst": 41,
+            "longestMs": 150,
+            "pressMs": 12,
+            "steps": 467,
+            "frames": 240,
+            "seconds": 5.6,
+            "calib": 1,
+            "load": 3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42075-1 First Responder.mpd",
+      "verdict": "plays",
+      "freezeMs": 364,
+      "load": 2.8,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 16,
+        "steps": 312,
+        "frames": 312,
+        "seconds": 5.2,
+        "calib": 1,
+        "load": 2.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 30.8,
+          "moves": [
+            [
+              506,
+              30.8
+            ],
+            [
+              510,
+              30.8
+            ],
+            [
+              163,
+              22.2
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 55,
+          "load": 2.7,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 16,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30.1,
+          "moves": [
+            [
+              506,
+              30.1
+            ],
+            [
+              510,
+              30.1
+            ],
+            [
+              163,
+              21.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 364,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -537,35 +704,35 @@
       "function": 7,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "does not play",
-      "reason": "the control did not move",
-      "freezeMs": 59,
-      "load": 6.3,
+      "reason": "a listed part did not move (p409)",
+      "freezeMs": 350,
+      "load": 3,
       "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 10,
-        "steps": 2,
-        "frames": 313,
-        "seconds": 5.2,
+        "median": 27,
+        "worst": 25,
+        "longestMs": 50,
+        "pressMs": 1,
+        "steps": 524,
+        "frames": 189,
+        "seconds": 7.1,
         "calib": 1,
-        "load": 6.6,
+        "load": 3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "seconds": 15,
+      "seconds": 19,
       "runs": [
         {
-          "controlMoved": 0,
+          "controlMoved": 4,
           "moves": [
             [
               401,
-              0
+              5.8
             ],
             [
               409,
-              0
+              0.3
             ]
           ],
           "stays": [
@@ -574,40 +741,45 @@
               0
             ]
           ],
-          "paused": 0.32,
-          "kept": false,
+          "paused": 0,
+          "kept": true,
           "alone": true,
-          "notes": [
-            "Stopped: it ran into something, both ways"
+          "notes": [],
+          "eachFrame": [
+            [
+              349,
+              0,
+              0
+            ]
           ],
-          "freezeMs": 58,
-          "load": 6.5,
+          "freezeMs": 350,
+          "load": 3,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 10,
-            "steps": 2,
-            "frames": 313,
-            "seconds": 5.2,
+            "median": 27,
+            "worst": 25,
+            "longestMs": 50,
+            "pressMs": 1,
+            "steps": 524,
+            "frames": 189,
+            "seconds": 7.1,
             "calib": 1,
-            "load": 6.6,
+            "load": 3,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "the control did not move"
+          "reason": "a listed part did not move (p409)"
         },
         {
-          "controlMoved": 0,
+          "controlMoved": 1.7,
           "moves": [
             [
               401,
-              0
+              3.3
             ],
             [
               409,
-              0
+              0.3
             ]
           ],
           "stays": [
@@ -616,29 +788,34 @@
               0
             ]
           ],
-          "paused": 3.13,
-          "kept": false,
+          "paused": 0,
+          "kept": true,
           "alone": true,
-          "notes": [
-            "Stopped: it ran into something, both ways"
+          "notes": [],
+          "eachFrame": [
+            [
+              349,
+              0,
+              0
+            ]
           ],
-          "freezeMs": 59,
-          "load": 6.3,
+          "freezeMs": 56,
+          "load": 2.8,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
-            "steps": 2,
-            "frames": 312,
-            "seconds": 5.2,
+            "median": 26,
+            "worst": 24,
+            "longestMs": 67,
+            "pressMs": 16,
+            "steps": 513,
+            "frames": 183,
+            "seconds": 7.1,
             "calib": 1,
-            "load": 6.3,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
           },
-          "reason": "the control did not move"
+          "reason": "a listed part did not move (p409)"
         }
       ]
     },
@@ -646,18 +823,18 @@
       "function": 8,
       "model": "omr/42075-1 First Responder.mpd",
       "verdict": "plays",
-      "freezeMs": 60,
-      "load": 6.5,
+      "freezeMs": 57,
+      "load": 2.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 309,
-        "frames": 313,
+        "pressMs": 16,
+        "steps": 308,
+        "frames": 312,
         "seconds": 5.2,
         "calib": 1,
-        "load": 6.3,
+        "load": 2.7,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -666,13 +843,18 @@
       "runs": [
         {
           "controlMoved": 10.3,
-          "moves": [],
+          "moves": [
+            [
+              239,
+              10.3
+            ]
+          ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [
-            "Control 1 of 2: p239 24116"
+            "1 of 2"
           ],
           "controls": {
             "played": [
@@ -688,29 +870,87 @@
               },
               {
                 "part": 240,
-                "moved": 83.3,
+                "moved": 84.8,
                 "shows": [
                   [
                     240,
-                    83.3
+                    84.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 46,
-          "load": 6.5,
+          "freezeMs": 53,
+          "load": 2.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
+            "pressMs": 16,
+            "steps": 308,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1,
+            "load": 2.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 10.3,
+          "moves": [
+            [
+              239,
+              10.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 239,
+                "moved": 10.3,
+                "shows": [
+                  [
+                    239,
+                    10.3
+                  ]
+                ]
+              },
+              {
+                "part": 240,
+                "moved": 83.4,
+                "shows": [
+                  [
+                    240,
+                    83.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 57,
+          "load": 2.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
             "steps": 309,
             "frames": 313,
             "seconds": 5.2,
             "calib": 1,
-            "load": 6.3,
+            "load": 2.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -719,13 +959,18 @@
         },
         {
           "controlMoved": 8.8,
-          "moves": [],
+          "moves": [
+            [
+              239,
+              8.8
+            ]
+          ],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [
-            "Control 1 of 2: p239 24116"
+            "1 of 2"
           ],
           "controls": {
             "played": [
@@ -752,71 +997,18 @@
             ],
             "all": true
           },
-          "freezeMs": 55,
-          "load": 6.4,
+          "freezeMs": 54,
+          "load": 2.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 310,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1,
-            "load": 6.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 10.3,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "Control 1 of 2: p239 24116"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 239,
-                "moved": 10.3,
-                "shows": [
-                  [
-                    239,
-                    10.3
-                  ]
-                ]
-              },
-              {
-                "part": 240,
-                "moved": 83.3,
-                "shows": [
-                  [
-                    240,
-                    83.3
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 60,
-          "load": 6.5,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 12,
+            "pressMs": 4,
             "steps": 309,
             "frames": 313,
             "seconds": 5.2,
             "calib": 1,
-            "load": 6.1,
+            "load": 2.6,
             "cores": 12,
             "pages": 1,
             "loaded": false

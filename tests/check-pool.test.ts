@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
-import { alive, estimateMb, partCounts, Pool } from '../scripts/check-pool.ts';
+import { alive, booking, commandKey, estimateMb, LEAST_MB, partCounts, Peaks, Pool } from '../scripts/check-pool.ts';
 
 // The machine's check pool (see scripts/check-pool.ts): a check starts a child only while the
 // live entries and this one stay within the budget, or alone; entries of processes that are gone
@@ -16,7 +16,7 @@ describe('the check pool', () => {
     return new Pool(dir, budget);
   };
   afterEach(() => {
-    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+    for (const d of dirs.splice(0)) for (const f of [d, `${d}-peaks.json`]) rmSync(f, { recursive: true, force: true });
   });
   // A process id that has ended.
   const dead = () => spawnSync('true').pid!;
@@ -64,24 +64,43 @@ describe('the check pool', () => {
     expect(pool.tryReserve(5000, 'big')).toBeNull();
   });
 
-  // The oldest waiter goes first: a request that waits holds back every younger one, though the
-  // younger would fit, until it has its room; a waiter whose process is gone holds back no one.
-  it('lets an older large waiter go before a younger small one', () => {
+  // A waiter's file, as if it had begun to wait `ago` ms ago.
+  const waitedFor = (pool: Pool, ticket: string, ago: number) => {
+    const file = join(pool.dir, ticket);
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, 'utf-8')), since: Date.now() - ago }));
+  };
+
+  it('lets a younger request that fits pass an older one that does not, which starts as soon as it fits', () => {
     const pool = fresh(1000);
     const a = pool.tryReserve(800, 'a')!;
     const big = pool.enqueue(500, 'big');
-    // 800 + 100 would fit, but the older waiter comes first.
-    expect(pool.tryReserve(100, 'small')).toBeNull();
     const small = pool.enqueue(100, 'small');
-    expect(pool.tryReserve(100, 'small', small)).toBeNull();
     expect(pool.tryReserve(500, 'big', big)).toBeNull();
+    expect(pool.tryReserve(100, 'small', small)).not.toBeNull();
+    // One that has only just come passes it too.
+    expect(pool.tryReserve(100, 'new')).not.toBeNull();
+    expect(pool.waiters().map(([name]) => name)).toEqual([big]);
+    // Room for the large one: no younger one takes it first.
+    pool.release(a);
+    expect(pool.tryReserve(100, 'newer')).toBeNull();
+    expect(pool.tryReserve(500, 'big', big)).not.toBeNull();
+    expect(pool.waiters()).toEqual([]);
+    expect(pool.tryReserve(100, 'newer')).not.toBeNull();
+    expect(pool.used()).toBe(800);
+  });
+
+  it('lets no younger request pass one that has waited longer than its patience', () => {
+    const pool = fresh(1000);
+    const a = pool.tryReserve(800, 'a')!;
+    const big = pool.enqueue(500, 'big');
+    const small = pool.enqueue(100, 'small');
+    waitedFor(pool, big, pool.patience + 1000);
+    expect(pool.tryReserve(100, 'small', small)).toBeNull();
+    expect(pool.tryReserve(100, 'new')).toBeNull();
     pool.release(a);
     expect(pool.tryReserve(100, 'small', small)).toBeNull();
     expect(pool.tryReserve(500, 'big', big)).not.toBeNull();
-    expect(pool.waiters().map(([name]) => name)).toEqual([small]);
     expect(pool.tryReserve(100, 'small', small)).not.toBeNull();
-    expect(pool.waiters()).toEqual([]);
-    expect(pool.used()).toBe(600);
   });
 
   it('lets no dead waiter hold anyone back', () => {
@@ -214,6 +233,58 @@ describe('the check pool', () => {
     expect(alive(grandchild(dir))).toBe(false);
     expect(readdirSync(dir).filter((f) => f.endsWith('.json'))).toEqual([]);
   }, 20_000);
+
+  it('measures a command that is over in less than a second', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'check-pool-'));
+    dirs.push(dir);
+    const quick = ['-e', 'const b = Buffer.alloc(100 * 2 ** 20, 1); setTimeout(() => b[0], 300)'];
+    const wrapper = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-pool.ts', 'run', '--mb', '50', '--what', 'a quick command', '--', process.execPath, ...quick], { env: { ...process.env, KINEBRICK_POOL_DIR: dir }, encoding: 'utf-8' });
+    expect(Number(/peak (\d+) MB/.exec(wrapper.stderr)![1])).toBeGreaterThan(100);
+  });
+
+  it('books the last peak and a quarter where more than twice that peak is asked, unless it is meant', () => {
+    expect(booking(8500, undefined, false)).toEqual({ mb: 8500, say: null });
+    expect(booking(1500, 1000, false).mb).toBe(1500);
+    expect(booking(1500, 1000, false).say).toContain('1500 MB asked; the last runs of this command peaked at 1000');
+    expect(booking(900, 1000, false).mb).toBe(900);
+    expect(booking(8500, 1000, false).mb).toBe(1250);
+    expect(booking(8500, 1000, false).say).toContain('booked at 1250 MB instead');
+    expect(booking(8500, 1000, true).mb).toBe(8500);
+    // Never lowered under the least, nor raised to it.
+    expect(booking(8500, 40, false).mb).toBe(LEAST_MB);
+    expect(booking(300, 40, false).mb).toBe(300);
+  });
+
+  it('knows a command again from another folder and with another port', () => {
+    expect(commandKey(['npx', 'tsx', '/a/b/scripts/x.ts', 'http://localhost:5191', '--one', '8110-1'], '/a/b')).toBe(commandKey(['npx', 'tsx', 'scripts/x.ts', 'http://localhost:5173', '--one', '8110-1'], '/c'));
+    expect(commandKey(['npm', 'run', 'pins'], '/a')).not.toBe(commandKey(['npm', 'run', 'pivots'], '/a'));
+  });
+
+  it('keeps the highest of the last peaks of a command, beside the folder', () => {
+    const pool = fresh(1000);
+    const peaks = new Peaks(pool);
+    expect(peaks.of('x')).toBeUndefined();
+    for (const mb of [900, 100, 200, 300, 200]) peaks.keep('x', mb);
+    expect(peaks.of('x')).toBe(900);
+    peaks.keep('x', 250); // the 900 is the sixth from the last now
+    expect(new Peaks(pool).of('x')).toBe(300);
+    expect(peaks.of('y')).toBeUndefined();
+    expect(readdirSync(pool.dir)).toEqual([]);
+  });
+
+  it("books a command by its last peak at its second run, and says both figures", () => {
+    const dir = mkdtempSync(join(tmpdir(), 'check-pool-'));
+    dirs.push(dir);
+    const seen = join(dir, 'seen.txt');
+    const command = ['sh', '-c', `cat ${dir}/*-0.json > ${seen}; sleep 0.3`];
+    const go = (...more: string[]) => spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-pool.ts', 'run', '--mb', '8500', ...more, '--what', 'a stale booking', '--', ...command], { env: { ...process.env, KINEBRICK_POOL_DIR: dir }, encoding: 'utf-8' }).stderr;
+    expect(go()).not.toContain('MB asked');
+    expect(readFileSync(seen, 'utf-8')).toContain('"mb":8500');
+    expect(go()).toMatch(/a stale booking: 8500 MB asked; the last runs of this command peaked at \d+\. .*booked at 500 MB instead/);
+    expect(readFileSync(seen, 'utf-8')).toContain('"mb":500');
+    expect(go('--meant')).toContain('booked as asked (--meant)');
+    expect(readFileSync(seen, 'utf-8')).toContain('"mb":8500');
+  });
 
   it('estimates from the part count, and reads part counts past quoted commas', () => {
     expect(estimateMb(4079)).toBe(4059);

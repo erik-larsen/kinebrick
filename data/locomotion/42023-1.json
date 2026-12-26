@@ -1,11 +1,11 @@
 {
   "set": "42023-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:11:25.089Z",
-  "load": 9.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:42:53.607Z",
+  "load": 4,
   "model": "42023-1 Construction Crew",
   "opened": "file",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       114,
@@ -22,8 +22,16 @@
     "part": 180,
     "way": 1,
     "strokeLdu": 477.5,
+    "straight": {
+      "asked": 772.5,
+      "went": 782.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 782.5,
+    "travel": 782.6,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 180,
       "way": -1,
       "strokeLdu": 477.5,
+      "straight": {
+        "asked": 353.5,
+        "went": 348.7,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 347.9,
+      "travel": 348.7,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -45,10 +61,11 @@
     }
   },
   "wheel": {
-    "part": 115,
-    "wheelTurned": 63.8,
+    "part": 110,
+    "looked": "30 degrees round from its axle, 5 above level",
+    "wheelTurned": 50.8,
     "caughtUp": true,
-    "travel": 2425,
+    "travel": 1931.1,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -57,15 +74,16 @@
     "stops": []
   },
   "motor": {
-    "part": 115,
+    "part": 110,
+    "looked": "30 degrees round from its axle, 5 above level",
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 127,
-    "rolled": 253.9,
+    "tread": 114,
+    "rolled": 251.5,
     "turn": 238.8,
-    "travel": 253.9,
-    "least": 190.4,
+    "travel": 251.5,
+    "least": 188.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +95,22 @@
   "rows": [
     {
       "name": "Linear actuator: dump body",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Hangs free: tailgate",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 115,
-      "rolled": 124.5,
+      "tread": 114,
+      "rolled": 125.4,
       "halfTurn": 119.4,
-      "travel": 124.5,
-      "least": 93.4,
+      "travel": 125.4,
+      "least": 94.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +120,7 @@
       "passes": true
     }
   ],
-  "seconds": 29.3,
+  "seconds": 35,
   "passes": true,
   "fails": []
 }

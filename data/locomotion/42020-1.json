@@ -1,11 +1,11 @@
 {
   "set": "42020-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:10:55.638Z",
-  "load": 10.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:42:18.527Z",
+  "load": 4.2,
   "model": "42020-1 Twin-rotor Helicopter",
   "opened": "model",
-  "loadSeconds": 0.5,
+  "loadSeconds": 0.4,
   "ground": {
     "wheels": [
       56,
@@ -22,8 +22,16 @@
     "part": 116,
     "way": 1,
     "strokeLdu": 238.8,
+    "straight": {
+      "asked": 205.5,
+      "went": 205,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 144,
+    "travel": 205,
     "least": 119.4,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 116,
       "way": -1,
       "strokeLdu": 238.8,
+      "straight": {
+        "asked": 290.9,
+        "went": 290.1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 300.1,
+      "travel": 290.1,
       "least": 119.4,
       "standingBody": 0,
       "behind": [],
@@ -48,7 +64,7 @@
     "part": 53,
     "wheelTurned": 13.8,
     "caughtUp": true,
-    "travel": 261.5,
+    "travel": 261.4,
     "least": 119.4,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.5,
     "verdict": "passes",
     "tread": 56,
-    "rolled": 126.1,
+    "rolled": 125.3,
     "turn": 119.4,
-    "travel": 126.1,
-    "least": 94.6,
+    "travel": 125.3,
+    "least": 94,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,19 +93,18 @@
   "rows": [
     {
       "name": "Driven rotor: twin rotors",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
-      "tread": 58,
-      "rolled": 68.4,
+      "tread": 56,
+      "rolled": 62.7,
       "halfTurn": 59.7,
-      "travel": 68.4,
-      "least": 51.3,
+      "travel": 62.7,
+      "least": 47.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -106,11 +121,10 @@
     },
     {
       "name": "Hangs free",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 24.4,
+  "seconds": 30.2,
   "passes": true,
   "fails": []
 }

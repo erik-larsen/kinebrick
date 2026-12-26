@@ -6,8 +6,8 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { type PanelRow, panelsOf } from '../src/panel-rows.ts';
-import { areWheels, controlsInTurn, homeAgain, legOver, newRound, reachOf, room } from '../src/row-controls.ts';
+import { type PanelRow, panelsOf, type RowControl } from '../src/panel-rows.ts';
+import { areWheels, controlsInTurn, homeAgain, legOver, newRound, reachOf, room, toEnd } from '../src/row-controls.ts';
 
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
@@ -57,6 +57,22 @@ describe('one control there and back', () => {
   it('built at one end of its travel, goes to the other and back', () => {
     expect(play([0, 1.5], 0.4)).toEqual([1.5, 0, 0]);
   });
+  // A push has no angle to ask room for: which way its joint goes is known once it has moved. Refused at
+  // once, as it stands at its end, it moves in its second leg (the 8865's p21).
+  it('refused at once, goes the other way to its end, and home', () => {
+    for (const way of [1, -1]) {
+      const round = newRound(way > 0 ? [-0.02, 0.43] : [-0.43, 0.02]);
+      expect(toEnd(round, 0)).toBe(Infinity);
+      expect(legOver(round, 0, true)).toBe(true);
+      expect(toEnd(round, way * 0.1)).toBeCloseTo(0.33, 9);
+      expect(legOver(round, way * 0.4, false)).toBe(false);
+      expect(legOver(round, way * 0.01, true)).toBe(true); // it runs into something a little before its end
+      expect(toEnd(round, way * -0.4)).toBeCloseTo(0.01, 9);
+      expect(legOver(round, way * -0.4, false)).toBe(false);
+      expect(legOver(round, way * -0.01, false)).toBe(true);
+      expect([round.leg, Math.abs(round.at) < 1e-9]).toEqual([3, true]);
+    }
+  });
   // A way the check was not stopped: on until it stops, or until all it shows is back where it began.
   const control = (open?: [boolean, boolean]) => ({ part: 1, ref: 'p1', reach: [-0.3, 1.5] as [number, number], open, shows: [[1, -1]] as [number, number][] });
   it('goes on past where the check gave up, to where it stops, and as far as the check where that was stopped', () => {
@@ -78,6 +94,19 @@ describe('one control there and back', () => {
     }
     expect(round.leg).toBe(3);
     expect(at).toBeCloseTo(turns * 2 * Math.PI, 6);
+  });
+});
+
+describe('the account of a row played in turn', () => {
+  it('keeps how far from where it began each control ended', () => {
+    const control = (part: number): RowControl => ({ part, ref: `p${part}`, reach: [0, 1], shows: [[part, -1]] });
+    const inTurn = controlsInTurn([control(7), control(9)], () => 0, () => 0);
+    inTurn.ended(0);
+    inTurn.next();
+    inTurn.ended(58.5);
+    inTurn.next();
+    inTurn.ended(0.2);
+    expect(inTurn.account()).toEqual({ played: [7, 9], now: 7, rounds: 1, home: [[7, 0], [9, 58.5], [7, 0.2]] });
   });
 });
 

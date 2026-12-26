@@ -40,7 +40,7 @@ describe('854 Go-Kart', () => {
     expect(Math.max(...offsets) - Math.min(...offsets)).toBeCloseTo(28, 0); // twice the crank's throw
   });
 
-  it("at full lock either way, about 33 degrees where a knuckle meets its chassis, a turn of a rear wheel still takes it round, its tyres scrubbing sideways by 4.2% of how far they roll, within the usual 10%; at 4% they couldn't", () => {
+  it("at full lock either way, about 33 degrees where a knuckle meets its chassis, a turn of a rear wheel still takes it round, its tyres scrubbing sideways by 4.25% of how far they roll, within the usual 10%; at 4% they couldn't", () => {
     // Until decision 428 its file allowed 16%, what this needed then: its steering column's
     // universal joint, its ends built a hair apart, broke whenever the whole kart turned as one.
     expect(kin.scrub).toBe(0.1);
@@ -51,7 +51,8 @@ describe('854 Go-Kart', () => {
       const start = kin.snapshot();
       kin.scrub = 0.04;
       expect(motor(bodyOf('3634.dat', 2), 24)).toBeLessThan(0.1);
-      expect(kin.scrubNeeded).toBeCloseTo(0.042, 3);
+      // 0.0424 while the steering rack slipped a little each step: finer steps came up to 0.0425.
+      expect(kin.scrubNeeded).toBeCloseTo(0.0425, 3);
       kin.restore(start);
       kin.scrub = 0.1;
       expect(motor(bodyOf('3634.dat', 2), 24)).toBeCloseTo(2 * Math.PI, 6); // a turn of the wheel

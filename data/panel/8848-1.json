@@ -1,25 +1,25 @@
 {
   "set": "8848-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T18:01:43.942Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T21:52:34.810Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "models/8848-Power Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 199,
-      "load": 1.7,
+      "freezeMs": 153,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 18,
-        "pressMs": 14,
-        "steps": 487,
-        "frames": 315,
-        "seconds": 5.3,
+        "longestMs": 17,
+        "pressMs": 18,
+        "steps": 478,
+        "frames": 313,
+        "seconds": 5.2,
         "calib": 0.97,
-        "load": 1.7,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,7 +27,67 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 127.5,
+          "controlMoved": 121.6,
+          "moves": [
+            [
+              386,
+              36.1
+            ],
+            [
+              393,
+              36.3
+            ],
+            [
+              77,
+              22.1
+            ]
+          ],
+          "stays": [
+            [
+              387,
+              0
+            ],
+            [
+              328,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              387,
+              0,
+              0
+            ],
+            [
+              328,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 153,
+          "load": 1.5,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 18,
+            "steps": 478,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 127,
           "moves": [
             [
               386,
@@ -39,7 +99,7 @@
             ],
             [
               77,
-              23.1
+              23.2
             ]
           ],
           "stays": [
@@ -56,15 +116,281 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 199,
+          "eachFrame": [
+            [
+              387,
+              0,
+              0
+            ],
+            [
+              328,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 46,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 481,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "models/8848-Power Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 51,
+      "load": 1.6,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 163.6,
+          "moves": [
+            [
+              0,
+              163.6
+            ]
+          ],
+          "stays": [
+            [
+              221,
+              0
+            ],
+            [
+              177,
+              0
+            ],
+            [
+              239,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 387,
+                "moved": 163.6,
+                "shows": [
+                  [
+                    0,
+                    163.6
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              221,
+              0,
+              0
+            ],
+            [
+              177,
+              0,
+              0
+            ],
+            [
+              239,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 51,
+          "load": 1.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.3,
+          "moves": [
+            [
+              0,
+              164.3
+            ]
+          ],
+          "stays": [
+            [
+              221,
+              0
+            ],
+            [
+              177,
+              0
+            ],
+            [
+              239,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 387,
+                "moved": 164.3,
+                "shows": [
+                  [
+                    0,
+                    164.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              221,
+              0,
+              0
+            ],
+            [
+              177,
+              0,
+              0
+            ],
+            [
+              239,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 37,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 318,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "models/8848-Power Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 47,
+      "load": 1.7,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 163.3,
+          "moves": [
+            [
+              40,
+              168.3
+            ],
+            [
+              86,
+              168.3
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 387,
+                "moved": 163.3,
+                "shows": [
+                  [
+                    40,
+                    168.3
+                  ],
+                  [
+                    86,
+                    168.3
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 47,
           "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 14,
-            "steps": 487,
-            "frames": 315,
+            "longestMs": 17,
+            "pressMs": 12,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
             "calib": 0.97,
             "load": 1.7,
@@ -75,47 +401,53 @@
           "reason": null
         },
         {
-          "controlMoved": 139.9,
+          "controlMoved": 163.6,
           "moves": [
             [
-              386,
-              39.9
+              40,
+              169.2
             ],
             [
-              393,
-              40.1
-            ],
-            [
-              77,
-              24.5
+              86,
+              169.2
             ]
           ],
-          "stays": [
-            [
-              387,
-              0
-            ],
-            [
-              328,
-              0
-            ]
-          ],
+          "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 48,
-          "load": 1.6,
+          "controls": {
+            "played": [
+              {
+                "part": 387,
+                "moved": 163.6,
+                "shows": [
+                  [
+                    40,
+                    169.2
+                  ],
+                  [
+                    86,
+                    169.2
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 47,
+          "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 11,
-            "steps": 494,
-            "frames": 318,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
             "calib": 0.97,
-            "load": 1.5,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -128,18 +460,18 @@
       "function": 4,
       "model": "models/8848-Power Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 57,
-      "load": 1.6,
+      "freezeMs": 50,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 509,
-        "frames": 315,
+        "pressMs": 0,
+        "steps": 510,
+        "frames": 316,
         "seconds": 5.3,
         "calib": 0.97,
-        "load": 1.6,
+        "load": 1.5,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -147,23 +479,23 @@
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 30.2,
+          "controlMoved": 31.5,
           "moves": [
             [
               328,
-              108.8
+              87
             ],
             [
               114,
-              39.1
+              30.9
             ],
             [
               121,
-              39.1
+              30.9
             ],
             [
               127,
-              177.5
+              176.6
             ]
           ],
           "stays": [
@@ -180,18 +512,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 57,
-          "load": 1.6,
+          "eachFrame": [
+            [
+              387,
+              0,
+              0
+            ],
+            [
+              359,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 48,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 509,
-            "frames": 315,
+            "pressMs": 0,
+            "steps": 510,
+            "frames": 316,
             "seconds": 5.3,
             "calib": 0.97,
-            "load": 1.6,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -203,19 +547,19 @@
           "moves": [
             [
               328,
-              87.1
+              102.8
             ],
             [
               114,
-              30.9
+              41.4
             ],
             [
               121,
-              30.9
+              36.5
             ],
             [
               127,
-              176.7
+              178
             ]
           ],
           "stays": [
@@ -232,6 +576,18 @@
           "kept": true,
           "alone": true,
           "notes": [],
+          "eachFrame": [
+            [
+              387,
+              0,
+              0
+            ],
+            [
+              359,
+              0,
+              0
+            ]
+          ],
           "freezeMs": 50,
           "load": 1.5,
           "fps": {
@@ -239,11 +595,117 @@
             "worst": 60,
             "longestMs": 17,
             "pressMs": 13,
-            "steps": 502,
-            "frames": 315,
+            "steps": 507,
+            "frames": 320,
             "seconds": 5.3,
             "calib": 0.97,
             "load": 1.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 7,
+      "model": "models/8848-Power Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 51,
+      "load": 1.3,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 10,
+        "steps": 317,
+        "frames": 317,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.3,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 165,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 386,
+                "moved": 163.4,
+                "shows": [
+                  [
+                    386,
+                    165
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 51,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 10,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 164.9,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 386,
+                "moved": 163.4,
+                "shows": [
+                  [
+                    386,
+                    164.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 41,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.3,
             "cores": 12,
             "pages": 1,
             "loaded": false

@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
-import { Matrix4 } from 'three';
+import { Box3, type BufferAttribute, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel, readParts } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
-import { keptFileName } from '../src/collisions.ts';
+import { Collisions, keptFileName } from '../src/collisions.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import { hangOn, weightStop } from '../src/weigh.ts';
+import { hangOn, weigh, weightStop } from '../src/weigh.ts';
 
 // Stage 2 of dynamics (decision 755): named parts settle under their weight (Kinematics.weightStep),
 // every other body held, friction holding, the collision test and the pairs that touch as built
@@ -32,6 +32,30 @@ const setUp = async (set: string, bodies: number[] | null, alone = false) => {
 };
 
 describe('weight on named parts', () => {
+  // A collision test shrinks the shapes where they lie, 0.25 LDU at each face (see shrink in collisions.ts). A part
+  // weighed from them as they lay weighed less after the first one, so what the check found of the 8273's fork and
+  // the 42031's basket hung on whether another function had been checked before.
+  it.skipIf(!ready)("the 8273's parts weigh the same before a collision test and after", async () => {
+    const model: string = JSON.parse(readFileSync('data/sets/8273-1.json', 'utf8')).curated.model;
+    const read = readParts(model, true);
+    const shapes = (await partShapes(model, read.text, read.parts)).map((s) => s.shape);
+    const { mech, parts } = await loadModel(model, true);
+    // Function 7's hanging parts, measured here from the shapes just read.
+    const hung = [492, 493, 494];
+    const size = (p: number) => {
+      const box = new Box3();
+      for (const m of shapes[p]) box.union(new Box3().setFromBufferAttribute(m.geometry.getAttribute('position') as BufferAttribute).applyMatrix4(m.matrix));
+      const s = box.getSize(new Vector3());
+      return s.x * s.y * s.z;
+    };
+    const asRead = hung.map(size);
+    new Collisions(shapes.slice(0, parts.length), mech.bodyOf, new Set(), parts.map((p) => p.matrix), true).check(parts.map((p) => p.matrix));
+    // (The shapes are smaller now.)
+    hung.forEach((p, k) => expect(size(p)).toBeLessThan(0.99 * asRead[k]));
+    const after = weigh(parts, shapes);
+    hung.forEach((p, k) => expect(after[p].weight).toBeCloseTo(asRead[k], 3));
+  }, 60_000);
+
   it.skipIf(!ready)("the 42088 Cherry Picker's bucket, released on its hanger, settles a little to where it hangs and stops", async () => {
     // The hanger b22 on its pin across the boom's tip, b24 and the bucket b23 on its upright friction pins.
     const { kin, settle } = await setUp('42088-1', [22, 24, 23]);

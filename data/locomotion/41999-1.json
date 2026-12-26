@@ -1,11 +1,11 @@
 {
   "set": "41999-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:32:01.278Z",
-  "load": 11.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:42:10.653Z",
+  "load": 4.3,
   "model": "41999-1 4 x 4 Crawler Exclusive Edition",
   "opened": "file",
-  "loadSeconds": 2.1,
+  "loadSeconds": 2,
   "ground": {
     "wheels": [
       1540,
@@ -16,12 +16,20 @@
     "radius": 118.4,
     "least": 743.7,
     "standingPart": 4,
-    "notMeasured": 25
+    "notMeasured": 23
   },
   "push": {
     "part": 1241,
     "way": 1,
     "strokeLdu": 1216.4,
+    "straight": {
+      "asked": 2395.7,
+      "went": 2458.2,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 2458.2,
     "least": 608.2,
@@ -34,6 +42,14 @@
       "part": 1241,
       "way": -1,
       "strokeLdu": 1216.4,
+      "straight": {
+        "asked": 836.7,
+        "went": 858.4,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 858.4,
       "least": 608.2,
@@ -46,58 +62,63 @@
   },
   "wheel": {
     "part": 1540,
-    "wheelTurned": 14.2,
+    "wheelTurned": 19.2,
     "caughtUp": true,
-    "travel": 1679.4,
+    "travel": 2267.8,
     "least": 743.7,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
-    "stops": [
-      "p351 32054.dat / p362 2780.dat ×32618",
-      "p424 32054.dat / p435 2780.dat ×27854",
-      "p123 94925.dat / p364 32523.dat ×1759"
-    ]
+    "stops": []
   },
   "motor": {
     "part": 1540,
     "started": true,
-    "seconds": 121.1,
-    "verdict": "not judged",
-    "tread": 1540,
-    "rolled": 653.2,
+    "seconds": 4.7,
+    "verdict": "passes",
+    "tread": 1546,
+    "rolled": 828.7,
     "turn": 743.7,
-    "travel": 653.2,
-    "least": 489.9,
+    "travel": 828.7,
+    "least": 621.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 653.2 of a turn, 743.7 LDU, in 121.1 s",
-    "passes": false,
-    "stops": [
-      "p342 32054.dat / p363 2780.dat ×22189",
-      "p415 32054.dat / p436 2780.dat ×20619",
-      "p123 94925.dat / p364 32523.dat ×231"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
+      "name": "Differential",
+      "drives": true,
+      "seconds": 8.5,
+      "verdict": "passes",
+      "tread": 1540,
+      "rolled": 377.5,
+      "halfTurn": 371.9,
+      "travel": 377.5,
+      "least": 283.2,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
       "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Hinge: doors",
-      "drives": false,
-      "said": "Control 1 of 2: p1190 43093"
+      "drives": false
     }
   ],
-  "seconds": 1348.6,
-  "passes": false,
-  "fails": [
-    "motor"
-  ]
+  "seconds": 91.3,
+  "passes": true,
+  "fails": []
 }

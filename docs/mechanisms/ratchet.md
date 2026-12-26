@@ -32,7 +32,7 @@ Each detail by the set it first appears in.
 
 - *winch:* A ratchet holds the hook up: a pawl on a toothed toggle joint rests on the 24-tooth gear on the winch drum. (skipped)
 
-**1991, [8074 Universal Set with Flex System](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8074-1)**
+**1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System)**
 
 - *winch:* A pawl on the tower, a 4-long axle hanging from a pin, rests on the 16-tooth gear on the winch's axle so the hook can't run down by itself; lifting it lets the winch unwind. (skipped)
 

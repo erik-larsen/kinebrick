@@ -1,25 +1,25 @@
 {
   "set": "42073-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T14:28:00.482Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T18:20:09.423Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42073-1 BASH!.mpd",
       "verdict": "plays",
-      "freezeMs": 45,
-      "load": 6,
+      "freezeMs": 41,
+      "load": 3.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 6.2,
+        "pressMs": 13,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.02,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -27,19 +27,19 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 165.1,
+          "controlMoved": 165.3,
           "moves": [
             [
               61,
-              165.1
+              165.3
             ],
             [
               117,
-              165.1
+              165.3
             ],
             [
               120,
-              165.1
+              165.3
             ]
           ],
           "stays": [
@@ -56,37 +56,44 @@
             "played": [
               {
                 "part": 117,
-                "moved": 165.1,
+                "moved": 165.3,
                 "shows": [
                   [
                     61,
-                    165.1
+                    165.3
                   ],
                   [
                     117,
-                    165.1
+                    165.3
                   ],
                   [
                     120,
-                    165.1
+                    165.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 45,
-          "load": 6,
+          "eachFrame": [
+            [
+              6,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 41,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 6.2,
+            "pressMs": 13,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -94,19 +101,19 @@
           "reason": null
         },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 165.2,
           "moves": [
             [
               61,
-              166.6
+              165.2
             ],
             [
               117,
-              166.6
+              165.2
             ],
             [
               120,
-              166.6
+              165.2
             ]
           ],
           "stays": [
@@ -123,37 +130,44 @@
             "played": [
               {
                 "part": 117,
-                "moved": 166.6,
+                "moved": 165.2,
                 "shows": [
                   [
                     61,
-                    166.6
+                    165.2
                   ],
                   [
                     117,
-                    166.6
+                    165.2
                   ],
                   [
                     120,
-                    166.6
+                    165.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 29,
-          "load": 5.9,
+          "eachFrame": [
+            [
+              6,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 33,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 5.9,
+            "pressMs": 3,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -166,70 +180,24 @@
       "function": 2,
       "model": "omr/42073-1 BASH!.mpd",
       "verdict": "plays",
-      "freezeMs": 40,
-      "load": 5.9,
+      "freezeMs": 33,
+      "load": 3.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 4,
-        "steps": 314,
-        "frames": 314,
+        "pressMs": 7,
+        "steps": 313,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 5.9,
+        "calib": 1.02,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
       "seconds": 14,
       "runs": [
-        {
-          "controlMoved": 164.8,
-          "moves": [
-            [
-              62,
-              164.8
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 123,
-                "moved": 164.8,
-                "shows": [
-                  [
-                    62,
-                    164.8
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 40,
-          "load": 5.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 4,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.01,
-            "load": 5.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
         {
           "controlMoved": 166.4,
           "moves": [
@@ -258,8 +226,54 @@
             ],
             "all": true
           },
+          "freezeMs": 33,
+          "load": 3.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 166.6,
+          "moves": [
+            [
+              62,
+              166.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 123,
+                "moved": 166.6,
+                "shows": [
+                  [
+                    62,
+                    166.6
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
           "freezeMs": 26,
-          "load": 6.3,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
@@ -268,8 +282,8 @@
             "steps": 313,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 6.3,
+            "calib": 1.02,
+            "load": 4,
             "cores": 12,
             "pages": 1,
             "loaded": false

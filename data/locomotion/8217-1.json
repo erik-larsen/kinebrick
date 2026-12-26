@@ -1,11 +1,11 @@
 {
   "set": "8217-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:55:06.227Z",
-  "load": 13,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:33:32.446Z",
+  "load": 5.8,
   "model": "8217-1 The Wasp",
   "opened": "model",
-  "loadSeconds": 0.4,
+  "loadSeconds": 0.3,
   "ground": {
     "wheels": [
       1
@@ -19,37 +19,49 @@
     "part": 24,
     "way": 1,
     "strokeLdu": 314.2,
+    "straight": {
+      "asked": 403.3,
+      "went": 419.6,
+      "sideways": 0.1,
+      "turned": 2.9,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 13.7,
+    "travel": 417.4,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "ground p50 ×234"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 24,
       "way": -1,
       "strokeLdu": 314.2,
+      "straight": {
+        "asked": 263.9,
+        "went": 332.2,
+        "sideways": 2.2,
+        "turned": 175.5,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 78.4,
+      "travel": 316.1,
       "least": 157.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
-      "stops": [
-        "ground p50 ×168"
-      ]
+      "passes": true,
+      "stops": []
     }
   },
   "wheel": {
     "part": 1,
     "wheelTurned": 14.6,
     "caughtUp": true,
-    "travel": 365,
+    "travel": 364.7,
     "least": 157.1,
     "standingBody": 0,
     "behind": [],
@@ -60,13 +72,13 @@
   "motor": {
     "part": 1,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 1,
-    "rolled": 166.9,
+    "rolled": 165.6,
     "turn": 157.1,
-    "travel": 166.9,
-    "least": 125.2,
+    "travel": 165.6,
+    "least": 124.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -79,13 +91,13 @@
     {
       "name": "Driven rotor: main rotor",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.8,
       "verdict": "passes",
       "tread": 1,
-      "rolled": 90.3,
+      "rolled": 83.2,
       "halfTurn": 78.5,
-      "travel": 90.3,
-      "least": 67.7,
+      "travel": 83.2,
+      "least": 62.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -96,13 +108,10 @@
     },
     {
       "name": "Free wheels: tail rotor",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 23.8,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 26.2,
+  "passes": true,
+  "fails": []
 }

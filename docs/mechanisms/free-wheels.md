@@ -291,7 +291,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there's no drive. (works)
 
-**2010, [8049 Tractor with Log Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8049-1)**
+**2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader)**
 
 - The tractor's four wheels and the trailer's four wheels roll freely. (works)
 
@@ -319,7 +319,7 @@ Each detail by the set it first appears in.
 
 - All six wheels roll; the front pair steer. (works)
 
-**2013, [42000 Grand Prix Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42000-1)**
+**2013, [42000 Grand Prix Racer](https://erik-larsen.github.io/kinebrick/?model=42000-1%20Grand%20Prix%20Racer)**
 
 - The front wheels roll freely. (works)
 
@@ -351,7 +351,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, each on its own pin; there's no steering. (works)
 
-**2015, [42033 Record Breaker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42033-1)**
+**2015, [42033 Record Breaker](https://erik-larsen.github.io/kinebrick/?model=42033-1%20Record%20Breaker)**
 
 - The two small front wheels roll freely on their axle. (works)
 
@@ -496,7 +496,7 @@ Each detail by the set it first appears in.
 
 - The rear wheels roll freely; they aren't driven. (works)
 
-**2018, [42080 Forest Machine](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42080-1)**
+**2018, [42080 Forest Machine](https://erik-larsen.github.io/kinebrick/?model=42080-1%20Forest%20Machine)**
 
 - *saw blade:* The circular saw blade under the harvester head spins freely. (works)
 - All eight wheels roll freely; none is driven. (works)
@@ -504,7 +504,7 @@ Each detail by the set it first appears in.
 **2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX)**
 
 - The four wheels roll freely; there's no drive to them. (works)
-- *propellers:* The drone's four three-bladed propellers spin, and the drone lifts off its pad on top of the rear body to be played with on its own. (works)
+- *propellers:* The drone's four three-bladed propellers spin. The drone itself is parked on top of the rear body and is taken off by hand. (works)
 - *fans:* The two seven-bladed fans set into the top of the rear body spin. (skipped)
 
 **2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1)**

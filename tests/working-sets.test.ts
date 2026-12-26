@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, MOST_LOAD, omrToPack, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -31,9 +31,9 @@ describe('the Working sets menu', () => {
     expect(s.bucket).toBe(3);
   });
 
-  it('leaves out a set with a function that does not work in full (the 8865), and keeps one that works (the 852)', () => {
-    expect(statusOfSet('8865-1').share).toBeLessThan(1);
-    expect(working).not.toContain('8865-Test Car');
+  it('leaves out a set with a function that does not work in full (the 8855), and keeps one that works (the 852)', () => {
+    expect(statusOfSet('8855-1').share).toBeLessThan(1);
+    expect(working).not.toContain('8855-Prop Plane');
     expect(statusOfSet('852-1').bucket).toBe(4);
     expect(working).toContain('852-Helicopter');
   });
@@ -72,11 +72,31 @@ describe('the Working sets menu', () => {
     expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
   });
 
+  it('holds a set back for a function that works in the check and was never shown in the viewer, or has no frame figure', () => {
+    // Function 1 is shown at 58 frames; function 2 is what each line below says of it.
+    const fn = (second: object) => ({ set: 'x-1', curated: { model: 'x', functions: [{ control: 'p1 3705' }, { control: 'p2 3705', ...second }] }, generated: { functions: [{ result: 'works' }, { result: 'works' }] } });
+    const sweep = (second: object | null) => ({ functions: [{ function: 1, verdict: 'shown', fps: frames(58) }, ...(second ? [{ function: 2, ...second }] : [])], date: '', commit: '' });
+    const says = (s: ReturnType<typeof statusOf>) => [s.bucket, s.notProven];
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown', fps: frames(58) }), null))).toEqual([4, []]);
+    expect(says(statusOf(fn({}), sweep(null), null))).toEqual([3, ['never shown: function 2']]);
+    expect(says(statusOf(fn({}), sweep({ verdict: 'not shown', fps: frames(58) }), null))).toEqual([3, ['never shown: function 2']]);
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown' }), null))).toEqual([3, ['no frame figure: function 2']]);
+    // The card's figure counts where its row plays, and does not stand in for the sweep's "shown".
+    const card = (verdict: string) => ({ functions: [{ function: 2, verdict, fps: frames(58) }] });
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown' }), card('plays')))).toEqual([4, []]);
+    expect(says(statusOf(fn({}), sweep({ verdict: 'shown' }), card('does not play')))).toEqual([3, ['no frame figure: function 2']]);
+    expect(says(statusOf(fn({}), sweep(null), card('plays')))).toEqual([3, ['never shown: function 2']]);
+    // Not asked: a row with no control (parts that stay rigid), nor a spring row while springs don't count.
+    expect(says(statusOf(fn({ control: undefined }), sweep(null), null))).toEqual([4, []]);
+    expect(says(statusOf(fn({ springBack: true }), sweep(null), null))).toEqual([4, []]);
+    expect(statusOf(fn({ springBack: true }), sweep(null), null, undefined, undefined, undefined, true).notProven).toEqual(['never shown: function 2']);
+  });
+
   it('does not count spring functions towards green until the springs stage is finished (Erik, 21 December 2026)', () => {
     expect(SPRINGS_COUNT_TOWARDS_GREEN).toBe(false);
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
     const set = (spring: string, other: string) => ({ set: 'x-1', curated: { model: 'x', functions: [{}, { springBack: true }] }, generated: { functions: [{ result: other }, { result: spring }] } });
-    const bucket = (r: ReturnType<typeof set>, springsCount?: boolean) => statusOf(r, sweep, null, undefined, undefined, springsCount).bucket;
+    const bucket = (r: ReturnType<typeof set>, springsCount?: boolean) => statusOf(r, sweep, null, undefined, undefined, undefined, springsCount).bucket;
     // Its only function that does not work is a spring row: green, and not once springs count.
     for (const spring of ['partly', 'no']) {
       expect(bucket(set(spring, 'works'))).toBe(4);
@@ -118,6 +138,25 @@ describe('the Working sets menu', () => {
     expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [], error: 'the page did not open' }] }).bucket).toBe(3);
     // A model whose card has no row passes: there is nothing to press.
     expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [] }] }).bucket).toBe(4);
+  });
+
+  it('holds a set back whose card has a row that fails after another row (gate 759)', () => {
+    const two = { set: 'x-1', curated: { model: 'x', functions: [{}, {}] }, generated: { functions: [{ result: 'works' }, { result: 'works' }] } };
+    const sweep = { functions: [1, 2].map((n) => ({ function: n, fps: frames(58) })), date: '', commit: '' };
+    const card = { functions: [1, 2].map((n) => ({ function: n, verdict: 'plays', fps: frames(58) })) };
+    const tested = (rows: number[], fails: Pairs['models'][number]['fails'] = [], error?: string): Pairs => ({ models: [{ model: 'x', rows, pairs: 2, fails, error }] });
+    const says = (pairs?: Pairs | null) => { const s = statusOf(two, sweep, card, undefined, undefined, pairs); return [s.bucket, s.pairs]; };
+    // Not asked; and not tested, which holds a set back since the first run over all sets was stored (gate 760).
+    expect(says()).toEqual([4, null]);
+    expect(says(null)).toEqual([3, ['pairs of rows not tested']]);
+    expect(pairFaults(two, card, null, true)).toBeNull();
+    expect(pairFaults(two, card, null, false)).toEqual(['pairs of rows not tested']);
+    expect(pairFaults(two, { functions: card.functions.slice(0, 1) }, null, false)).toBeNull();
+    expect(says(tested([1, 2]))).toEqual([4, null]);
+    expect(says(tested([1, 2], [{ from: 1, to: 2, why: 'the wheel did not turn', load: 7 }]))).toEqual([3, ['function 2 after function 1: the wheel did not turn']]);
+    expect(says(tested([1, 2], [], 'the page did not open'))).toEqual([3, ['x: the page did not open']]);
+    // A row whose hold was lifted after the test: its pairs were never played.
+    expect(says(tested([1]))).toEqual([3, ['function 2 not in the test of the pairs']]);
   });
 
   it("has a passing record of the menu's test for every model under Working sets", () => {

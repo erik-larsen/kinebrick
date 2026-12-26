@@ -1,11 +1,11 @@
 {
   "set": "8862-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:08:54.339Z",
-  "load": 10,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:24:58.104Z",
+  "load": 7.8,
   "model": "8862-Backhoe",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       369,
@@ -22,6 +22,14 @@
     "part": 513,
     "way": 1,
     "strokeLdu": 1290.8,
+    "straight": {
+      "asked": 1023.2,
+      "went": 1028.3,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 1028.3,
     "least": 645.4,
@@ -34,8 +42,16 @@
       "part": 513,
       "way": -1,
       "strokeLdu": 1290.8,
+      "straight": {
+        "asked": 1767.8,
+        "went": 1776.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 1794.5,
+      "travel": 1776.9,
       "least": 645.4,
       "standingBody": 0,
       "behind": [],
@@ -48,7 +64,7 @@
     "part": 369,
     "wheelTurned": 17.5,
     "caughtUp": true,
-    "travel": 1401.8,
+    "travel": 1403.4,
     "least": 502.7,
     "standingBody": 0,
     "behind": [],
@@ -61,11 +77,11 @@
     "started": true,
     "seconds": 5.6,
     "verdict": "passes",
-    "tread": 654,
-    "rolled": 653.5,
+    "tread": 655,
+    "rolled": 656.1,
     "turn": 645.4,
-    "travel": 653.5,
-    "least": 490.1,
+    "travel": 656.1,
+    "least": 492.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,49 +93,46 @@
   "rows": [
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "steering": true
     },
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Worm drive: loader arms",
+      "drives": false
     },
     {
       "name": "Worm drive: loader bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Worm drive: outriggers",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Posable joint: outrigger feet",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Worm drive: backhoe slew",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Pneumatic cylinder: boom",
+      "drives": false
     },
     {
       "name": "Hinge: bonnet",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.5,
+      "seconds": 2.3,
       "verdict": "passes",
       "tread": 654,
-      "rolled": 354.8,
+      "rolled": 326.6,
       "halfTurn": 322.7,
-      "travel": 354.8,
-      "least": 266.1,
+      "travel": 326.6,
+      "least": 245,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -129,7 +142,7 @@
       "passes": true
     }
   ],
-  "seconds": 27.7,
+  "seconds": 52.2,
   "passes": true,
   "fails": []
 }

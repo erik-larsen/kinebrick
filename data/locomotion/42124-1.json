@@ -1,11 +1,11 @@
 {
   "set": "42124-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:41:39.237Z",
-  "load": 13.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:16:58.654Z",
+  "load": 9.8,
   "model": "42124-1 Off-Road Buggy",
   "opened": "file",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.3,
   "ground": {
     "wheels": [
       971,
@@ -22,8 +22,16 @@
     "part": 744,
     "way": 1,
     "strokeLdu": 1137.7,
+    "straight": {
+      "asked": 2185.7,
+      "went": 2218.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 2226.5,
+    "travel": 2218.8,
     "least": 568.9,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 744,
       "way": -1,
       "strokeLdu": 1137.7,
+      "straight": {
+        "asked": 759.3,
+        "went": 758.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 764.2,
+      "travel": 758.6,
       "least": 568.9,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 971,
-    "wheelTurned": 32.1,
+    "wheelTurned": 31.5,
     "caughtUp": true,
-    "travel": 3023,
+    "travel": 2958,
     "least": 590.9,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 4.6,
     "verdict": "passes",
     "tread": 971,
-    "rolled": 633.1,
+    "rolled": 628.1,
     "turn": 590.9,
-    "travel": 633.1,
-    "least": 474.8,
+    "travel": 628.1,
+    "least": 471.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,13 +94,13 @@
     {
       "name": "Differential: driven by the motor",
       "drives": true,
-      "seconds": 1.5,
+      "seconds": 1.6,
       "verdict": "passes",
-      "tread": 971,
-      "rolled": 308.5,
+      "tread": 977,
+      "rolled": 313.6,
       "halfTurn": 295.4,
-      "travel": 308.5,
-      "least": 231.3,
+      "travel": 313.6,
+      "least": 235.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -95,8 +111,7 @@
     },
     {
       "name": "Differential: one wheel against the other",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Double wishbone suspension",
@@ -104,19 +119,22 @@
     },
     {
       "name": "Swing arm suspension: rear unit",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
+    },
+    {
+      "name": "Spring: suspension",
+      "lifted": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 975,
-      "rolled": 348.6,
+      "tread": 973,
+      "rolled": 304.4,
       "halfTurn": 295.4,
-      "travel": 348.6,
-      "least": 261.5,
+      "travel": 304.4,
+      "least": 228.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -126,7 +144,7 @@
       "passes": true
     }
   ],
-  "seconds": 33.8,
+  "seconds": 34.4,
   "passes": true,
   "fails": []
 }

@@ -1,11 +1,11 @@
 {
   "set": "42037-1",
-  "commit": "b205d5034",
-  "date": "2026-12-23T21:01:11.297Z",
-  "load": 5.3,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:44:39.400Z",
+  "load": 3.3,
   "model": "42037-1 Formula Off-Roader",
   "opened": "model",
-  "loadSeconds": 1.1,
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       489,
@@ -22,37 +22,49 @@
     "part": 418,
     "way": 1,
     "strokeLdu": 1048.6,
+    "straight": {
+      "asked": 705,
+      "went": 686.4,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 413,
+    "travel": 686.4,
     "least": 524.3,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p76 11949.dat / p85 11478.dat ×46"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 418,
       "way": -1,
       "strokeLdu": 1048.6,
+      "straight": {
+        "asked": 2020.3,
+        "went": 1967.3,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 573.6,
+      "travel": 1967.3,
       "least": 524.3,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": true,
-      "stops": [
-        "p76 11949.dat / p84 11478.dat ×23"
-      ]
+      "stops": []
     }
   },
   "wheel": {
     "part": 489,
     "wheelTurned": 16.6,
     "caughtUp": true,
-    "travel": 1702.7,
+    "travel": 1702.9,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
@@ -63,13 +75,13 @@
   "motor": {
     "part": 489,
     "started": true,
-    "seconds": 4.2,
+    "seconds": 4.7,
     "verdict": "passes",
-    "tread": 489,
-    "rolled": 651.5,
+    "tread": 493,
+    "rolled": 710.8,
     "turn": 642.9,
-    "travel": 651.5,
-    "least": 488.7,
+    "travel": 710.8,
+    "least": 533.1,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -82,13 +94,13 @@
     {
       "name": "Piston engine: inline 4",
       "drives": true,
-      "seconds": 3.1,
+      "seconds": 2.8,
       "verdict": "passes",
-      "tread": 495,
-      "rolled": 369,
+      "tread": 493,
+      "rolled": 333,
       "halfTurn": 321.4,
-      "travel": 369,
-      "least": 276.8,
+      "travel": 333,
+      "least": 249.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -99,23 +111,19 @@
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Rack and pinion steering",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     },
     {
       "name": "Double wishbone suspension: front",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Double wishbone suspension: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Spring: suspension",
@@ -123,13 +131,10 @@
     },
     {
       "name": "For show: steering wheel",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
     }
   ],
-  "seconds": 51.4,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 47.1,
+  "passes": true,
+  "fails": []
 }

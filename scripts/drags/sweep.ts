@@ -79,18 +79,10 @@ import { partCounts } from '../check-pool.ts';
 import { AGAIN_FPS, betterFigures, frameFigures, frames, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
+import { judgedByHand, MOVED, slowlyMoved } from './by-hand.ts';
 import { ENDLESS_WORDS, endlessKinds, endlessPart } from '../endless.ts';
 
-const MOVED = 1; // LDU or degrees, as the check's MOVED
 const PLAY_CAP = 2; // LDU: a rigid row's part moved on play only is noted under this, counted from it (decision 732)
-// Two rules of the sweep's judgement (ordered on 2026-11-25), each named in the record where it decided:
-// - RATE_RULE, in A: where the check's rate for a listed part predicts less than MOVED degrees for the
-//   turn made (a slow gearing, as the 42054's function 3 at 0.008), the part counts as moved when it
-//   turned at least half of that prediction.
-// - TENTH_RULE, by hand: a part listed to stay counts as moved by hand only if it moved at least a
-//   tenth as far as the least-moved listed part (each part's motion its larger figure, LDU or degrees).
-const RATE_RULE = 'rate: under 1 degree predicted by the check\'s rate, half of it counts as moved';
-const TENTH_RULE = 'tenth: a part listed to stay counts as moved by hand only at a tenth of the least-moved listed part';
 const MAX_STEP = 0.035; // radians: the solver's largest turn step (MAX_TURN_STEP in kinematics.ts)
 const MOTOR_MOST_MS = 60_000;
 const B_MOTOR_MS = 10_000; // the most part B leaves a motor running (see isMotor below)
@@ -216,13 +208,14 @@ if (args[0] === '--judge') {
   // The records judged again (after a change to judge() or to judged.json), with no browser.
   for (const f of readdirSync('data/viewer').filter((f) => /^\d.*\.json$/.test(f))) {
     const rec = JSON.parse(readFileSync(`data/viewer/${f}`, 'utf-8'));
-    const fns = JSON.parse(readFileSync(setFile(rec.set), 'utf-8')).curated.functions;
+    const data = JSON.parse(readFileSync(setFile(rec.set), 'utf-8'));
+    const [fns, generated] = [data.curated.functions, data.generated?.functions ?? []];
     rec.functions = rec.functions.map((line: any) => {
       if (!line.A) return line;
       const { stopsJudged, stopVerdict, byHand, moved, ...rest } = line;
       const base = moved ? { ...rest, verdict: moved.verdict, why: moved.why } : rest;
       if (!base.why) delete base.why;
-      const out = judge(`${rec.set} ${line.function}`, fns[line.function - 1], judgedByHand(fns[line.function - 1], base));
+      const out = judge(`${rec.set} ${line.function}`, fns[line.function - 1], judgedByHand(fns[line.function - 1], base, foundOf(generated[line.function - 1])?.rates));
       // The keys in the order the record had them, new ones after, so that a judgment that changes
       // nothing leaves the record as it was.
       return Object.fromEntries([...Object.keys(line).filter((k) => k in out), ...Object.keys(out).filter((k) => !(k in line))].map((k) => [k, out[k]]));
@@ -260,7 +253,7 @@ if (args[0] === '--judge') {
   for (const set of sets) {
     const started = Date.now();
     const code = await new Promise<number>((done) => {
-      const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', '16000', '--what', `quiet pass ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, '--a', '--quiet'], { stdio: ['ignore', 'inherit', 'inherit'] });
+      const child = spawn('npx', ['tsx', 'scripts/check-pool.ts', 'run', '--mb', '16000', '--meant', '--what', `quiet pass ${set}`, '--', 'npx', 'tsx', 'scripts/drags/sweep.ts', base, '--one', set, '--a', '--quiet'], { stdio: ['ignore', 'inherit', 'inherit'] });
       child.on('close', (c) => done(c ?? 1));
     });
     console.log(`${set}: ${code === 0 ? 'done' : `failed (${code})`} in ${Math.round((Date.now() - started) / 1000)} s`);
@@ -413,7 +406,7 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`)));
+      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates));
       if (aOnly) {
         const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
@@ -770,6 +763,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const moves = (fn.moves ?? []).map(refOf);
   const stays = (fn.stays ?? []).map(refOf);
   const limits: string[] = [];
+  // Whether a first step went under 0.9 of its figure in the set's list, and no catch's ring shifted: the model is
+  // then not set up as the function asks, whatever its parts do after (the check's rule, decision 264).
+  let firstShort = false;
   // Where the function's time goes, in seconds: opening the model, the wait for the collision test,
   // the list's first steps, the camera's reach, A's turns and B's presses and pushes.
   const time: Record<string, number> = { open: 0, collisions: 0, first: 0, reach: 0, A: 0, B: 0 };
@@ -795,12 +791,13 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const prepare = async (ref: string, noteLimits: boolean) => {
     const v = viewerFor ? await timed('open', viewerFor(file)) : own(await timed('open', open(file, settings)));
     if (!viewerFor) await timed('collisions', collisionsReady(v));
-    const notDone = await timed('first', firstSteps(v, fn.first ?? [], [fn.control ?? []].flat()));
+    const { notDone, failed } = await timed('first', firstSteps(v, fn.first ?? [], [fn.control ?? []].flat()));
     // KB_FREE_PINS (decision 304): {"set fn": [pins]}, the pins the viewer's Shift frees on a listed
     // part (setup.pinsToShift on it), freed before the turn, as a user's Shift press on that part.
     const freeAsked = process.env.KB_FREE_PINS ? (JSON.parse(process.env.KB_FREE_PINS) as Record<string, number[]>)[fnKey] : undefined;
     if (freeAsked?.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), freeAsked);
     if (noteLimits) limits.push(...notDone);
+    if (failed) firstShort = true;
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     return v;
   };
@@ -1068,11 +1065,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         moves.forEach((m: Ref, k: number) => {
           if (moved[k][0] >= MOVED || moved[k][1] >= MOVED) return void movedByA.add(m.ref);
           // RATE_RULE: a slow part, judged against what the check's rate predicts for this turn.
-          const rate = g.rates?.[ci]?.[m.ref];
-          const predicted = rate ? (Math.abs(rate[0]) * Math.abs(went) * 180) / Math.PI : 0;
-          if (predicted > 0 && predicted < MOVED && moved[k][1] >= predicted / 2) {
+          const slow = slowlyMoved(m.ref, g.rates?.[ci]?.[m.ref], (went * 180) / Math.PI, moved[k][1]);
+          if (slow) {
             movedByA.add(m.ref);
-            decidedBy.push(`${RATE_RULE}: ${m.ref} turned ${moved[k][1]} degrees, ${round(predicted)} predicted (rate ${rate[0]}, turn ${round(went)})`);
+            decidedBy.push(slow);
           }
         });
         stays.forEach((m: Ref, k: number) => { const x = moved[moves.length + k]; if (x[0] >= MOVED || x[1] >= MOVED) staysMovedByA.add(m.ref); });
@@ -1317,7 +1313,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const stop = stopped ? { control: stopped.control, way: stopped.way, went: stopped.went, asked: stopped.asked, by: stopped.stops } : null;
   // The function's frames: its slowest control's, by the worst second (see FrameFigures).
   const fps = slowestFigures((B as any[]).map((b) => b.fps));
-  return { verdict: aShows && bShows ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  return { verdict: aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The list's first steps, as a user does them: a catch or lever turned by its joint's angle (turned
@@ -1367,8 +1363,9 @@ async function turnsPlain(v: Viewer, control: number): Promise<boolean> {
   }, control);
 }
 
-async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[], controls: string[] = []): Promise<string[]> {
+async function firstSteps(v: Viewer, first: { control: string; by?: number; place?: string; slide?: boolean }[], controls: string[] = []): Promise<{ notDone: string[]; failed: boolean }> {
   const notDone: string[] = [];
+  let failed = false;
   for (const step of first) {
     const part = refOf(step.control).part;
     const by = step.by ?? 0;
@@ -1390,6 +1387,7 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       }, { part, by, onControl });
       if (went === null) notDone.push(`first step not done by the sweep: ${step.control} slid ${by} (it can't slide on its axle in the viewer)`);
       else if (went < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} slid ${Math.round(went * 10) / 10} of ${Math.abs(by)} LDU`);
+      if (went === null || went < 0.9 * Math.abs(by)) failed = true;
       // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
       // collision test ready for it, where a fixed 2 s stood.)
       await frames(v.page);
@@ -1404,52 +1402,29 @@ async function firstSteps(v: Viewer, first: { control: string; by?: number; plac
       return k.firstSteps.heldByPins(k, part);
     }, part);
     if (held && (await v.reach(part)) >= 0 && (await v.aim(part))) await v.press({ shift: true, release: true });
-    // (src/first-steps.ts: shiftOrTurnFirst, the same for the Mechanisms card's Play.)
-    // A turned step (not a ring set by place or slid) is measured too, as the check notes it: how far
-    // its joint went, and the pair the collision stop met, if it went less than 0.9 of `by` (the
-    // 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam p604).
-    const { done, went, met } = await v.page.evaluate(({ part, by, target }) => {
+    // (src/first-steps.ts: workFirst, the same for the Mechanisms card's Play.)
+    // Measured as the check measures it: how far its joint went, the pair that stopped it if it went less than
+    // 0.9 of `by` (the 42108's boom knob, asked -16 rad, stopped at -3.5 with the hook against the bumper beam
+    // p604), and the ring its catch shifted, which makes a lever that stopped short right (see stoppedShort).
+    const { done, went, asked, short, met, shifted } = await v.page.evaluate(({ part, by, target }) => {
       const k = (window as any).kinebrick;
-      const slide = !!k.setup.slideOf?.(part);
-      // The joint the step works: its own, or a motor's output's (firstSteps.stepBody), as the card's.
-      const link = k.kin.parentLink(k.firstSteps.stepBody(k, part));
-      // The joint's turn; or, where a ring the step shifted worked the mechanism out afresh at the
-      // drag's end (the joint read after it is another joint, at 0), the part's own turn from its
-      // pose before and after (under half a turn, as a catch's lever goes).
-      // A part of the body the step works (a motor's output turns, not the motor), for that turn.
-      const turned = k.mech.bodyOf.indexOf(k.firstSteps.stepBody(k, part));
-      const m0 = k.matrices()[turned].clone();
-      const mech0 = k.mech;
-      const a0 = link ? k.kin.jointAngles[link.joint] : null;
-      const blockedBy = k.setup.blockedBy;
-      let met: number[] | null = null;
-      k.setup.blockedBy = () => {
-        const hit = blockedBy();
-        if (hit && !met) met = hit;
-        return hit;
-      };
-      let done: boolean;
-      try {
-        done = k.firstSteps.shiftOrTurnFirst(k, part, by, target);
-      } finally {
-        k.setup.blockedBy = blockedBy;
-      }
-      const turnOf = (a: any, b: any) => {
-        const e = a.clone().invert().multiply(b).elements;
-        return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
-      };
-      const went = slide || target !== null || !link || a0 === null ? null : k.mech === mech0 ? k.kin.jointAngles[link.joint] - a0 : Math.sign(by) * turnOf(m0, k.matrices()[turned]);
+      const step = k.firstSteps.workFirst(k, part, by, target);
       const name = (p: number) => `p${p} ${k.parts[p].name}`;
-      return { done, went, met: met ? `${name(met[0])} against ${name(met[1])}` : null };
+      return { ...step, short: k.firstSteps.stoppedShort(step), met: step.met ? (step.met[0] === step.met[1] ? `${name(step.met[0])} against the ground` : `${name(step.met[0])} against ${name(step.met[1])}`) : null, shifted: step.shifted.map(name) };
     }, { part, by, target });
     if (!done) notDone.push(`first step not done by the sweep: ${step.control} by ${by} (it has no joint to turn, or didn't turn)`);
-    else if (went !== null && Math.abs(went) < 0.9 * Math.abs(by)) notDone.push(`first step short: ${step.control} turned ${Math.round(went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}`);
+    else if (went < 0.9 * asked) notDone.push(`first step short: ${step.control} turned ${Math.round(Math.sign(by) * went * 100) / 100} of ${by}${met ? `, stopped by ${met}` : ''}${shifted.length ? `; its catch shifted ${shifted.join(', ')}` : ''}`);
+    if (short) failed = true;
+    // A step that turns a valve's lever: its air waited for, as the check runs it to its stop. Not waited
+    // for, the cylinder it drives still ran as the row was measured: the 8862's boom (function 8) and the
+    // 42043's (function 7), raised first, went on rising, and took the parts listed to stay with them (gate 760).
+    await waitAirDrive(v.page, AIR_WAIT_MS);
     // (A drag's end works the mechanism out at once: two frames for the page to show it, and the
     // collision test ready for it, where a fixed 2 s stood.)
     await frames(v.page);
     await collisionsReady(v);
   }
-  return notDone;
+  return { notDone, failed };
 }
 
 // A motor run by the viewer's own motor until its output has turned `asked` radians or a minute has
@@ -1623,52 +1598,6 @@ async function opens(file: string): Promise<string | null> {
   } finally {
     await browser.close();
   }
-}
-
-// A control the viewer's turn does not turn (decision 329, and the orchestrator's of 2026-11-25):
-// turnPart turns only a part that turns like a knob, so a lid, a lever, a backrest or a crank goes 0
-// each way in A with no collision stopping it, though the hand (B) moves it. Where every control
-// worked is such, A, which cannot turn it, does not judge the listed parts: the hand does. The
-// function is shown if B moved every listed part and none listed to stay; the record says so. A
-// function whose A turned a control is judged as before. Records swept before B measured the parts
-// listed to stay (staysMoved) can't be judged so where the list has stays: they keep their verdict
-// and say why (byHandOpen), for a new sweep.
-function judgedByHand(fn: any, line: Record<string, any>): Record<string, any> {
-  const BY_HAND = "judged by hand: the viewer's turn does not turn this control";
-  if (line.verdict !== 'not shown' || !Array.isArray(line.A) || !Array.isArray(line.B) || fn.together) return line;
-  const controls: string[] = [fn.control].flat();
-  const Bs = controls.map((ref) => (line.B as any[]).find((b) => b.control === ref && b.seen));
-  const byHand = controls.every((ref, k) => {
-    const As = (line.A as any[]).filter((a) => a.control === ref);
-    const c = Bs[k]?.controlWent ?? [0, 0];
-    return As.length > 0 && As.every((a) => Math.abs(a.went) < 0.01 && !a.stops.length) && (c[0] >= MOVED || c[1] >= MOVED);
-  });
-  if (!byHand) return line;
-  const moves: string[] = (fn.moves ?? []).map((r: string) => refOf(r).ref);
-  const stays: string[] = (fn.stays ?? []).map((r: string) => refOf(r).ref);
-  if (stays.length && Bs.some((b) => !Array.isArray(b.staysMoved))) return { ...line, byHandOpen: `${BY_HAND}, but the parts listed to stay were not measured by hand in this record: sweep it again` };
-  const movedByB = new Set(Bs.flatMap((b) => b.moved as string[]));
-  // TENTH_RULE: a stay counts as moved by hand only at a tenth of the least-moved listed part.
-  const size = (x: number[] | undefined) => Math.max(x?.[0] ?? 0, x?.[1] ?? 0);
-  const mostOf = (key: 'went' | 'staysWent', ref: string) => Math.max(0, ...Bs.map((b) => size(b[key]?.[ref])));
-  const least = moves.length ? Math.min(...moves.map((m) => mostOf('went', m))) : 0;
-  const staysMovedByB = new Set<string>();
-  const decidedBy: string[] = (line.decidedBy ?? []).filter((d: string) => !d.startsWith(TENTH_RULE));
-  for (const s of stays) {
-    const went = mostOf('staysWent', s);
-    if (went < MOVED) continue;
-    if (moves.length && went < least / 10) decidedBy.push(`${TENTH_RULE}: ${s} moved ${went}, the least-moved listed part ${least}`);
-    else staysMovedByB.add(s);
-  }
-  const notMoved = moves.filter((m) => !movedByB.has(m));
-  const rest = String(line.why ?? '').split('; ').filter((w) => w && !w.startsWith('A: ') && !w.startsWith('by hand: ') && !w.endsWith('listed to stay moved'));
-  const bFails = rest.some((w) => w.startsWith('B: '));
-  const shown = !bFails && notMoved.length === 0 && staysMovedByB.size === 0;
-  const handWhy = [...(notMoved.length ? [`by hand: ${notMoved.join(', ')} not moved`] : []), ...(staysMovedByB.size ? [`by hand: ${[...staysMovedByB].join(', ')} listed to stay moved`] : [])];
-  const why = [...handWhy, ...rest].join('; ');
-  const { why: _, ...out } = line;
-  const { decidedBy: __, ...rest2 } = out;
-  return { ...rest2, verdict: shown ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy } : {}), judgedByHand: BY_HAND };
 }
 
 // The collision stops judged (decision 252): for each control a collision stopped, whether the real

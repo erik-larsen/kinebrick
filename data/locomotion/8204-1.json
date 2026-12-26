@@ -1,8 +1,8 @@
 {
   "set": "8204-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:54:42.285Z",
-  "load": 12.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:33:06.154Z",
+  "load": 6,
   "model": "8204-1 Sky Flyer 1",
   "opened": "file",
   "loadSeconds": 0.5,
@@ -19,22 +19,36 @@
     "part": 5,
     "way": 1,
     "strokeLdu": 226.2,
+    "straight": {
+      "asked": 193.5,
+      "went": 193.7,
+      "sideways": 0,
+      "turned": 0.4,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 19.8,
+    "travel": 193.7,
     "least": 113.1,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "ground p5 ×104"
-    ],
+    "passes": true,
+    "stops": [],
     "back": {
       "part": 5,
       "way": -1,
       "strokeLdu": 226.2,
+      "straight": {
+        "asked": 282.9,
+        "went": 280.6,
+        "sideways": 0,
+        "turned": 0.5,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 215.1,
+      "travel": 280.6,
       "least": 113.1,
       "standingBody": 0,
       "behind": [],
@@ -58,13 +72,13 @@
   "motor": {
     "part": 16,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 16,
-    "rolled": 119.8,
+    "rolled": 119.1,
     "turn": 113.1,
-    "travel": 119.8,
-    "least": 89.9,
+    "travel": 119.1,
+    "least": 89.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -76,13 +90,10 @@
   "rows": [
     {
       "name": "Driven rotor: propeller",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 20.7,
-  "passes": false,
-  "fails": [
-    "push"
-  ]
+  "seconds": 51,
+  "passes": true,
+  "fails": []
 }

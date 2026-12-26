@@ -93,6 +93,9 @@ export function connectedPairs(mech: Mechanism): Set<string> {
   // of track in turn.
   const rails = mech.roles.flatMap((r, i) => (r === 'rail' ? [i] : []));
   for (const t of mech.treads) for (const r of rails) connected.add(pairKey(t.part, r));
+  // Nor a wheel that runs round on a ring built of pieces, and the ring's pieces: it reaches each of
+  // them in turn (see onRings).
+  for (const [part, piece] of onRings(mech)) connected.add(pairKey(part, piece));
   // Nor the parts of train couplings with each other: two cars' magnets, casings and holders
   // meet face to face, and with one holder of each coupling fixed (see magnetCouplings) they
   // run into each other a little as the cars take a curve, where the real ones swivel clear.
@@ -104,17 +107,32 @@ export function connectedPairs(mech: Mechanism): Set<string> {
 // The lists of meshes shrunk already (see shrink): a list several parts share (every copy of one
 // part, see part-shapes.ts), or one a second Collisions is given, is shrunk once only.
 const shrunk = new WeakSet<PartMesh[]>();
+// The box round each such list as it was read, before it was shrunk (see boxAsRead).
+const asRead = new WeakMap<PartMesh[], Box3>();
+
+// The box round a part's meshes as they were read, in its own coordinates, the same whether or not a
+// collision test has shrunk them since (see shrink, which moves them where they lie): what a part
+// weighs is measured from it (see weigh in weigh.ts). Measured from the shapes as they lay, the 8273
+// Off-Road Truck's fork weighed 9 % less once any collision test had been made, and the check's
+// function 7 came back 0.22 LDU out after the set's other functions, and 0.06 alone.
+export function boxAsRead(list: PartMesh[]): Box3 {
+  let box = asRead.get(list);
+  if (box) return box;
+  box = new Box3();
+  for (const m of list) {
+    m.geometry.computeBoundingBox();
+    box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
+  }
+  asRead.set(list, box);
+  return box;
+}
 
 // Pulls a part's meshes in towards the middle of their box, by INSET at each face. It depends on
 // the part's own meshes alone, not on where the part is, so copies of a part may share one list.
 function shrink(list: PartMesh[]) {
   if (shrunk.has(list)) return;
+  const box = boxAsRead(list);
   shrunk.add(list);
-  const box = new Box3();
-  for (const m of list) {
-    m.geometry.computeBoundingBox();
-    box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
-  }
   const middle = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3());
   const scale = new Vector3(1, 1, 1);
@@ -423,20 +441,38 @@ const FRAME_SLACK = 1e-3;
 // A pair of parts as one number, the lower first (see Collisions).
 export const pairNumber = (a: number, b: number, count: number) => (a < b ? a * count + b : b * count + a);
 
+// Whether a mesh's tree of boxes is one box with all its triangles in it.
+const oneBox = (bvh: MeshBVH) => {
+  let one = false;
+  bvh.traverse((_depth: number, isLeaf: boolean) => {
+    one = isLeaf;
+    return true; // no further than the first
+  });
+  return one;
+};
+
 // Whether two parts' shapes (their shrunken meshes and trees of boxes) are within NEAR of each
 // other, b placed relative to a as `bToA` says. Used on the page and beside it (collisionWorker.ts).
-export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH; matrix: Matrix4 }[] }, b: { meshes: { geometry: BufferGeometry; matrix: Matrix4 }[] }, bToA: Matrix4): boolean {
+export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH; matrix: Matrix4 }[] }, b: { meshes: { geometry: BufferGeometry; bvh: MeshBVH; matrix: Matrix4 }[] }, bToA: Matrix4): boolean {
+  const hit = () => ({ point: new Vector3(), distance: 0, faceIndex: 0 });
   for (const ma of a.meshes) {
     const aMeshInverse = ma.matrix.clone().invert();
     for (const mb of b.meshes) {
       const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
       if (ma.bvh.intersectsGeometry(mb.geometry, toA)) return true;
-      const hit = () => ({ point: new Vector3(), distance: 0, faceIndex: 0 });
+      // Asked of the mesh whose tree has more than one box, if either has. The library (0.9.16, and
+      // still its newest source of 24 December 2026) skips the other mesh's boxes by their distance
+      // from the box it is in, but sets that box only on its way down the tree: in a tree of one box
+      // it still holds the box of whatever was asked before. So a pair could be near or not by what
+      // was tested before it (the 10001's 5306 and 3817, 0.5 LDU apart). Where both have one box,
+      // nothing is skipped.
+      const turned = oneBox(ma.bvh);
       // The closest points found, if any: the search skips boxes further than NEAR, but within a
       // box it keeps the closest triangles it meets, however far (on the 8838, two parts 5.3 LDU
-      // apart, or not, by which boxes it happened to enter, so the answer hung on what was tested
-      // before). So the distance is what says.
-      const closest = ma.bvh.closestPointToGeometry(mb.geometry, toA, hit(), hit(), 0, NEAR);
+      // apart, or not, by which boxes it happened to enter). So the distance is what says. The first
+      // NEAR is where it stops: at the first two triangles nearer than that the answer is yes,
+      // however near the nearest two are.
+      const closest = turned ? mb.bvh.closestPointToGeometry(ma.geometry, toA.clone().invert(), hit(), hit(), NEAR, NEAR) : ma.bvh.closestPointToGeometry(mb.geometry, toA, hit(), hit(), NEAR, NEAR);
       if (closest && closest.distance <= NEAR) return true;
     }
   }
@@ -468,19 +504,25 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // what the result depends on, and nothing of the reading. The model's parts as the viewer has
 // them, in their order (each part's name, its placement to a hundredth of an LDU, and whether an
 // erratum removed it): so a change in the model's file, its errata, or how a part is cut into
-// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. And
-// the parts library's release (LDConfig.ldr's update line, which a release changes; a part
+// pieces (roles.json's "pieces" and "split") changes the key, and the kept file goes stale. Which
+// parts have no collision shape too: those on a path, and the flexible ones, by the connection
+// table's list (markFlexible comes first). Part by part and not the list itself, so that a change to
+// the list makes only the models with such parts stale. (Until 24 December 2026 the key left this
+// out: when a hose's loose pieces became flexible, six kept files stood stale with keys that
+// matched.) And the parts library's release (LDConfig.ldr's update line, which a release changes; a part
 // changed between releases isn't caught), INSET and NEAR, and PASS (below). A SHA-256 in hex.
 
 // The test of the first pass, by number: raised whenever what makes two parts near changes, so
 // that the files kept by an older test go stale. 2 since decision 246 of 2026-11-20 (faces in one
 // plane don't cross), which the files kept before it on 2026-11-18 didn't know: the 9397's had 3
 // near pairs fewer than the test finds now. 3 since 23 December 2026 (the distance between two boxes
-// mended, see libraryDistanceToBox), which left about 1 near pair in 100 out.
+// mended, see libraryDistanceToBox), which left about 1 near pair in 100 out. Still 3
+// with a mesh of one box asked the other way round (24 December 2026, see shapesNear): all 190 kept
+// files were made again with it, and not one pair changed.
 export const PASS = 3;
-export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean }[], libraryRelease: string): Promise<string> {
+export async function collisionKey(parts: { name: string; matrix: Matrix4; removed?: boolean; path?: unknown; flexible?: boolean }[], libraryRelease: string): Promise<string> {
   const placement = (m: Matrix4) => [0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14].map((k) => Math.round(m.elements[k] * 100) / 100 || 0).join(' ');
-  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}`);
+  const lines = parts.map((p) => `${p.name} ${placement(p.matrix)}${p.removed ? ' removed' : ''}${p.path || p.flexible ? ' no shape' : ''}`);
   const bytes = new TextEncoder().encode(JSON.stringify([lines, libraryRelease, INSET, NEAR, PASS]));
   const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -725,6 +767,47 @@ export function nearPairsOf(meshes: PartMesh[][], partMatrices: Matrix4[]): { te
   return { tested, near: tested.filter(([a, b]) => c.nearNow(a, b, partMatrices)) };
 }
 
+// How far a wheel's axle, where it holds the wheel, may be from the ring's pitch circle, in LDU: across the
+// ring's axis (a stud), and along it (half the ring's width and the wheel's radius: 10 and 10, and a little).
+const RING_ACROSS = 20;
+const RING_ALONG = 24;
+
+// The wheels that run round on a ring built of pieces, each with each of the ring's pieces, as pairs of
+// parts. A ring: internal gears on one body about one center (four quarters 24121). A wheel on it: a body
+// joined to one other and no more, on which it turns about an axis that meets the ring's own at a right
+// angle, held there at the ring's pitch circle. As built it touches one or two of the pieces, and those pairs aren't watched (see
+// Collisions); the next piece, as like as the one before, it would seem to run into: the 42082 Rough
+// Terrain Crane's upper body, on eight small wheels (50254) between two such rings, stopped 43 degrees
+// round either way as the wheel p1627 came from the quarter p1682 onto p1679.
+export function onRings(mech: Mechanism): [number, number][] {
+  const rings: Mechanism['gears'][] = [];
+  for (const g of mech.gears) {
+    if (!g.internal) continue;
+    const ring = rings.find(([f]) => f.body === g.body && f.center.distanceTo(g.center) < 0.5 && Math.abs(f.axis.dot(g.axis)) > 0.9999 && Math.abs(f.radius - g.radius) < 0.5);
+    if (ring) ring.push(g);
+    else rings.push([g]);
+  }
+  if (!rings.length) return [];
+  const joined = mech.bodies.map(() => 0);
+  for (const j of mech.joints) for (const b of [j.bodyA, j.bodyB]) joined[b]++;
+  const out: [number, number][] = [];
+  for (const ring of rings) {
+    if (new Set(ring.map((g) => g.part)).size < 2) continue;
+    const { body, center, axis, radius } = ring[0];
+    for (const j of mech.joints) {
+      if (j.kind !== 'revolute' || j.bodyA === body || j.bodyB === body) continue;
+      const along = j.to.clone().sub(j.from).normalize();
+      const across = new Vector3().crossVectors(along, axis);
+      if (Math.abs(along.dot(axis)) > 0.01 || Math.abs(center.clone().sub(j.from).dot(across)) > 0.5) continue;
+      // How far out along its axis the joint begins and ends, and where along the ring's axis it lies.
+      const [r1, r2] = [j.from, j.to].map((p) => Math.abs(p.clone().sub(center).dot(along)));
+      if (Math.min(r1, r2) > radius + RING_ACROSS || Math.max(r1, r2) < radius - RING_ACROSS || Math.abs(j.from.clone().sub(center).dot(axis)) > RING_ALONG) continue;
+      for (const b of [j.bodyA, j.bodyB]) if (joined[b] === 1) for (const part of mech.bodies[b].parts) for (const g of ring) out.push([part, g.part]);
+    }
+  }
+  return out;
+}
+
 export class Collisions {
   private shapes: Shape[];
   private groups: Group[] = [];
@@ -765,13 +848,23 @@ export class Collisions {
   // 42083 Bugatti Chiron's start key, lying beside the car, rode on a rear wheel and stopped the
   // car rolling by going below the ground). Set by whoever reads the mechanism.
   ignored = new Set<number>();
+  // The parts of things that stand in the model's way, each with where it was built (LDraw
+  // coordinates): only what the set's list names (its `obstacles`, see obstacles.ts), on Erik's word of
+  // 25 December 2026, "name the wall". They are loose parts, so in `ignored` too, and the ground
+  // leaves them out; but whatever of the model isn't ignored is stopped by them. For this test they are
+  // one body of their own, which stays as built wherever the mechanism has them: of the 120 parts of
+  // the 42082 Rough Terrain Crane's wall frames, 54 are read as riding on the crane's own chassis,
+  // and would have gone along with it. So every method here that is told where the parts are puts these
+  // where they stand first. None for any other model, and then nothing here differs.
+  private obstacles: Map<number, Matrix4>;
 
   // `meshes[i]` are part i's meshes; `bodyOf[i]` its body; `connected` holds "i,j" (i < j)
   // for parts that are directly connected; `partMatrices` gives each part's current
   // placement (part -> model coordinates). With `later`, the pairs near at the start aren't
   // found here: `nearPairs` then says which they are (see setNear), and the page goes on
-  // meanwhile.
-  constructor(meshes: PartMesh[][], bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], later = false) {
+  // meanwhile. `obstacles`: the parts that stand in the model's way (see above).
+  constructor(meshes: PartMesh[][], bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], later = false, obstacles: Map<number, Matrix4> = new Map()) {
+    this.obstacles = obstacles;
     this.shapes = meshes.map(shapeOf);
     this.waiting = later;
     this.watch(bodyOf, connected, partMatrices);
@@ -782,13 +875,48 @@ export class Collisions {
     return this.shapes.map((s) => s.box);
   }
 
-  // The pairs to test for nearness: on different bodies, not connected, their boxes meeting.
+  // The parts' placements and bodies as this test has them: the obstacles where they were built, on a
+  // body of their own (see obstacles). `movedBy`: how far the solver has the model moved as it asks
+  // (see Kinematics.movedBy), and the obstacles with it.
+  private stood(partMatrices: Matrix4[], movedBy: Vector3 | null = null): Matrix4[] {
+    if (!this.obstacles.size) return partMatrices;
+    const by = movedBy && new Matrix4().makeTranslation(movedBy);
+    return partMatrices.map((m, i) => {
+      const built = this.obstacles.get(i);
+      return built ? (by ? by.clone().multiply(built) : built) : m;
+    });
+  }
+  private apart(bodyOf: number[]): number[] {
+    return this.obstacles.size ? bodyOf.map((b, i) => (this.obstacles.has(i) ? OBSTACLE : b)) : bodyOf;
+  }
+
+  // The pairs to test for nearness: on different bodies, not connected, their boxes meeting. An obstacle
+  // is connected to nothing of the model: what the callers list goes by the mechanism's bodies, which may
+  // have it on the chassis (see faceToFace, whose pairs are listed as connected).
   candidates(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf): [number, number][] {
+    partMatrices = this.stood(partMatrices);
+    whole = this.apart(whole);
     return meetingPairs(
       this.shapes.map((s) => s.box),
       partMatrices,
-      (a, b) => whole[a] !== whole[b] && !connected.has(`${a},${b}`),
+      (a, b) => whole[a] !== whole[b] && (this.atObstacle(a, b) || !connected.has(`${a},${b}`)),
     );
+  }
+  private atObstacle(a: number, b: number): boolean {
+    return this.obstacles.has(a) || this.obstacles.has(b);
+  }
+
+  // Lets the parts of the model that overlap an obstacle where they now stand pass it, until the pairs are
+  // next worked out: the stop must never trap the model. For whoever read the mechanism afresh, once the
+  // model is posed again: `watch` comes before that (see readWhereItIs and poseAsBefore in main.ts), and
+  // asked there, a crane far off could count as standing in the wall, which would then be open to it.
+  passWhereItOverlaps(partMatrices: Matrix4[]) {
+    if (!this.obstacles.size || this.waiting) return;
+    const n = this.shapes.length;
+    const now = this.stood(partMatrices);
+    for (const [a, b] of meetingPairs(this.shapeBoxes(), now, (a, b) => this.obstacles.has(a) !== this.obstacles.has(b))) {
+      if (this.overlap(a, b, now)) this.skip.add(pairNumber(a, b, n));
+    }
   }
 
   // The answer to `candidates`, found elsewhere: which of `tested` (placed as `partMatrices`
@@ -799,10 +927,12 @@ export class Collisions {
   // isn't watched, as if built touching).
   setNear(tested: [number, number][], near: Set<number>, partMatrices: Matrix4[], now = partMatrices) {
     const n = this.shapes.length;
+    partMatrices = this.stood(partMatrices);
     for (const [a, b] of tested) this.known.set(pairNumber(a, b, n), { near: near.has(pairNumber(a, b, n)), relative: partMatrices[a].clone().invert().multiply(partMatrices[b]) });
     this.waiting = false;
     this.nearAsLoaded = near;
     if (this.last) this.watch(this.last.bodyOf, this.last.connected, now, this.last.whole);
+    this.passWhereItOverlaps(now);
   }
 
   // The shapes, as plain arrays, for finding the near pairs beside the page (collisionWorker.ts).
@@ -843,6 +973,9 @@ export class Collisions {
   watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf) {
     this.last = { bodyOf, connected, partMatrices, whole };
     if (this.waiting) return;
+    partMatrices = this.stood(partMatrices);
+    bodyOf = this.apart(bodyOf);
+    whole = this.apart(whole);
     // What the groups watched until now have built, kept (see built).
     const satBefore = this.satNow();
     const before = new Map<string, Kept[]>();
@@ -854,8 +987,12 @@ export class Collisions {
     else before.get(key)!.push(list[0]);
     this.built = before;
     const n = this.shapes.length;
-    const joined = new Set([...connected].map((key) => key.split(',').map(Number)).map(([a, b]) => pairNumber(a, b, n)));
-    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => this.isNear(a, b, partMatrices)).map(([a, b]) => pairNumber(a, b, n)));
+    const joined = new Set([...connected].map((key) => key.split(',').map(Number)).filter(([a, b]) => !this.atObstacle(a, b)).map(([a, b]) => pairNumber(a, b, n)));
+    // A part of the model near an obstacle is still stopped by it, unless they were near as loaded: the
+    // model may stand at the obstacle where the mechanism is read afresh (a pin freed, a gear shifted),
+    // and would go through it from there (see passWhereItOverlaps too).
+    const leftOut = (a: number, b: number) => (this.nearAsLoaded && this.atObstacle(a, b) ? this.nearAsLoaded.has(pairNumber(a, b, n)) : this.isNear(a, b, partMatrices));
+    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => leftOut(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     this.nearAsLoaded ??= near;
     this.skip = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
     this.groups = groupsOf(bodyOf, this.skip, n).filter((g) => whole[g.a] !== whole[g.b]);
@@ -1083,7 +1220,10 @@ export class Collisions {
   // that moved together since a check last found nothing are passed over without working out how
   // they sit to each other: a drag moves few of a big model's bodies apart (a push on the 8110's axle,
   // some 40 joints of 728), and working that out for all its 231,000 pairs was most of a check.
-  check(partMatrices: Matrix4[]): [number, number] | null {
+  // `movedBy`: see stood.
+  check(partMatrices: Matrix4[], movedBy: Vector3 | null = null): [number, number] | null {
+    partMatrices = this.stood(partMatrices, movedBy);
+    const passes = (i: number) => this.ignored.has(i) && !this.obstacles.has(i);
     const together = this.movedTogether(partMatrices);
     // Each part's box in model coordinates, worked out when first needed.
     const boxes: (Box3 | undefined)[] = [];
@@ -1112,7 +1252,7 @@ export class Collisions {
           group.tree!.query(box.clone().applyMatrix4(toTree), met);
           for (const t of met) {
             const [a, b] = group.treeOnA ? [t, q] : [q, t];
-            if (b <= a || this.skip.has(a * n + b) || this.ignored.has(a) || this.ignored.has(b)) continue;
+            if (b <= a || this.skip.has(a * n + b) || passes(a) || passes(b)) continue;
             found.push(a * n + b);
           }
         }
@@ -1145,6 +1285,9 @@ export class Collisions {
     return false;
   }
 }
+
+// The number of the obstacles' own body (see Collisions.obstacles): no body of a mechanism has it.
+const OBSTACLE = -1;
 
 // How alike the movements of two bodies are that moved together (see Collisions.movedTogether). Finer
 // than sameMatrix's own measure, as each check without contact starts from where the last one ended.

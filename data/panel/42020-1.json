@@ -1,31 +1,114 @@
 {
   "set": "42020-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T12:51:45.289Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T16:42:54.428Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42020-1 Twin-rotor Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 79,
-      "load": 10.6,
+      "freezeMs": 55,
+      "load": 2.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
-        "steps": 319,
-        "frames": 319,
-        "seconds": 5.3,
-        "calib": 1.04,
-        "load": 10.6,
+        "pressMs": 1,
+        "steps": 323,
+        "frames": 324,
+        "seconds": 5.4,
+        "calib": 0.97,
+        "load": 2.2,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
       "seconds": 15,
       "runs": [
+        {
+          "controlMoved": 166,
+          "moves": [
+            [
+              100,
+              166
+            ],
+            [
+              137,
+              166
+            ],
+            [
+              89,
+              166
+            ]
+          ],
+          "stays": [
+            [
+              53,
+              0
+            ],
+            [
+              52,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 100,
+                "moved": 166,
+                "shows": [
+                  [
+                    100,
+                    166
+                  ],
+                  [
+                    137,
+                    166
+                  ],
+                  [
+                    89,
+                    166
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              53,
+              0,
+              0
+            ],
+            [
+              52,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 55,
+          "load": 2.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 1,
+            "steps": 323,
+            "frames": 324,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
         {
           "controlMoved": 164.5,
           "moves": [
@@ -60,7 +143,7 @@
             "played": [
               {
                 "part": 100,
-                "moved": 164.5,
+                "moved": 165.9,
                 "shows": [
                   [
                     100,
@@ -79,89 +162,30 @@
             ],
             "all": true
           },
-          "freezeMs": 79,
-          "load": 10.6,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 9,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 1.04,
-            "load": 10.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.3,
-          "moves": [
-            [
-              100,
-              164.3
-            ],
-            [
-              137,
-              164.3
-            ],
-            [
-              89,
-              164.3
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               53,
+              0,
               0
             ],
             [
               52,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 100,
-                "moved": 164.3,
-                "shows": [
-                  [
-                    100,
-                    164.3
-                  ],
-                  [
-                    137,
-                    164.3
-                  ],
-                  [
-                    89,
-                    164.3
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 42,
-          "load": 10.6,
+          "freezeMs": 50,
+          "load": 2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 1.04,
-            "load": 10.6,
+            "pressMs": 10,
+            "steps": 323,
+            "frames": 323,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 2,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -174,26 +198,26 @@
       "function": 2,
       "model": "omr/42020-1 Twin-rotor Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 44,
-      "load": 11,
+      "freezeMs": 54,
+      "load": 1.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 317,
-        "frames": 317,
+        "pressMs": 13,
+        "steps": 319,
+        "frames": 319,
         "seconds": 5.3,
-        "calib": 1.04,
-        "load": 11.4,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165,
+          "controlMoved": 163.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -204,7 +228,48 @@
             "played": [
               {
                 "part": 52,
-                "moved": 165,
+                "moved": 163.7,
+                "shows": [
+                  [
+                    52,
+                    163.7
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 54,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 163.6,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 52,
+                "moved": 163.6,
                 "shows": [
                   [
                     52,
@@ -216,61 +281,20 @@
             "all": true
           },
           "freezeMs": 41,
-          "load": 11.4,
+          "load": 1.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.04,
-            "load": 11.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 165.1,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 52,
-                "moved": 165.1,
-                "shows": [
-                  [
-                    52,
-                    165.1
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 44,
-          "load": 11,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 17,
+            "pressMs": 14,
             "steps": 319,
             "frames": 319,
             "seconds": 5.3,
-            "calib": 1.04,
-            "load": 11.3,
+            "calib": 0.97,
+            "load": 1.9,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         }
@@ -280,34 +304,34 @@
       "function": 3,
       "model": "omr/42020-1 Twin-rotor Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 36,
-      "load": 11.1,
+      "freezeMs": 53,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
-        "steps": 313,
-        "frames": 313,
-        "seconds": 5.2,
-        "calib": 1.04,
-        "load": 11.1,
+        "pressMs": 7,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 166.3,
+          "controlMoved": 161.6,
           "moves": [
             [
               53,
-              179
+              175.6
             ],
             [
               54,
-              179
+              175.6
             ]
           ],
           "stays": [
@@ -324,34 +348,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 36,
-          "load": 11.1,
+          "eachFrame": [
+            [
+              52,
+              0,
+              0
+            ],
+            [
+              55,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 53,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 313,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1.04,
-            "load": 11.1,
+            "pressMs": 7,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 155.3,
           "moves": [
             [
               53,
-              177.4
+              175.9
             ],
             [
               54,
-              177.4
+              175.9
             ]
           ],
           "stays": [
@@ -368,18 +404,30 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 36,
-          "load": 10.7,
+          "eachFrame": [
+            [
+              52,
+              0,
+              0
+            ],
+            [
+              55,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 52,
+          "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.2,
-            "calib": 1.04,
-            "load": 10.9,
+            "pressMs": 13,
+            "steps": 317,
+            "frames": 317,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -392,18 +440,18 @@
       "function": 4,
       "model": "omr/42020-1 Twin-rotor Helicopter.mpd",
       "verdict": "plays",
-      "freezeMs": 39,
-      "load": 10.1,
+      "freezeMs": 71,
+      "load": 1.6,
       "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 12,
-        "steps": 500,
-        "frames": 312,
+        "median": 59,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 13,
+        "steps": 492,
+        "frames": 308,
         "seconds": 5.2,
-        "calib": 1.04,
-        "load": 10.3,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
         "loaded": false
@@ -411,25 +459,25 @@
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 36,
+          "controlMoved": 42.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 36,
-          "load": 10.3,
+          "freezeMs": 71,
+          "load": 1.6,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 12,
-            "steps": 500,
-            "frames": 312,
+            "median": 59,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 13,
+            "steps": 492,
+            "frames": 308,
             "seconds": 5.2,
-            "calib": 1.04,
-            "load": 10.3,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -437,25 +485,25 @@
           "reason": null
         },
         {
-          "controlMoved": 42.3,
+          "controlMoved": 35.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 39,
-          "load": 10.1,
+          "freezeMs": 58,
+          "load": 1.8,
           "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
+            "median": 59,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 2,
             "steps": 499,
-            "frames": 311,
+            "frames": 310,
             "seconds": 5.2,
-            "calib": 1.04,
-            "load": 10.1,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
             "loaded": false

@@ -1,11 +1,11 @@
 {
   "set": "8464-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:04:11.710Z",
-  "load": 9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:19:01.858Z",
+  "load": 8,
   "model": "8464-1 Pneumatic Front End Loader",
-  "opened": "file",
-  "loadSeconds": 1,
+  "opened": "model",
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       565,
@@ -22,8 +22,16 @@
     "part": 138,
     "way": 1,
     "strokeLdu": 1068.2,
+    "straight": {
+      "asked": 759,
+      "went": 744.9,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 749.5,
+    "travel": 744.9,
     "least": 534.1,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 138,
       "way": -1,
       "strokeLdu": 1068.2,
+      "straight": {
+        "asked": 2089,
+        "went": 2057.3,
+        "sideways": 0.1,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 2056.8,
+      "travel": 2057.3,
       "least": 534.1,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 566,
-    "wheelTurned": 32.7,
+    "wheelTurned": 27,
     "caughtUp": true,
-    "travel": 2782.3,
+    "travel": 2297.5,
     "least": 534.1,
     "standingBody": 0,
     "behind": [],
@@ -61,11 +77,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 569,
-    "rolled": 568,
+    "tread": 567,
+    "rolled": 571.5,
     "turn": 534.1,
-    "travel": 568,
-    "least": 426,
+    "travel": 571.5,
+    "least": 428.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -76,27 +92,49 @@
   },
   "rows": [
     {
+      "name": "Articulated steering: steering wheel",
+      "steering": true
+    },
+    {
+      "name": "Articulated steering: yellow knob",
+      "steering": true
+    },
+    {
+      "name": "Piston engine: V6",
+      "drives": true,
+      "seconds": 1.9,
+      "verdict": "passes",
+      "tread": 569,
+      "rolled": 271.7,
+      "halfTurn": 267,
+      "travel": 271.7,
+      "least": 203.8,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
       "name": "Differential: rear",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Differential: front",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "lifted": true
     },
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 28.8,
+  "seconds": 47.6,
   "passes": true,
   "fails": []
 }

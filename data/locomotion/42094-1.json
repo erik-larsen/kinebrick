@@ -1,16 +1,15 @@
 {
   "set": "42094-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:25:54.551Z",
-  "load": 10.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:02:44.818Z",
+  "load": 6.7,
   "model": "42094-1 Tracked Loader",
   "opened": "model",
-  "loadSeconds": 1.4,
+  "loadSeconds": 1.1,
   "ground": {
     "wheels": [
       1310,
       1285,
-      1142,
       1345,
       1207
     ],
@@ -23,8 +22,16 @@
     "part": 1112,
     "way": 1,
     "strokeLdu": 628.3,
+    "straight": {
+      "asked": 503.9,
+      "went": 504.2,
+      "sideways": 0,
+      "turned": 0.4,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 503.7,
+    "travel": 504.6,
     "least": 314.2,
     "standingBody": 0,
     "behind": [],
@@ -35,8 +42,16 @@
       "part": 1112,
       "way": -1,
       "strokeLdu": 628.3,
+      "straight": {
+        "asked": 862.2,
+        "went": 862.4,
+        "sideways": 2.4,
+        "turned": 19.9,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 428.2,
+      "travel": 873.2,
       "least": 314.2,
       "standingBody": 0,
       "behind": [],
@@ -49,7 +64,7 @@
     "part": 1290,
     "wheelTurned": 15.1,
     "caughtUp": true,
-    "travel": 752.6,
+    "travel": 752.8,
     "least": 314.2,
     "standingBody": 0,
     "behind": [],
@@ -62,11 +77,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 1310,
-    "rolled": 341.3,
+    "tread": 1285,
+    "rolled": 336,
     "turn": 314.2,
-    "travel": 341.3,
-    "least": 256,
+    "travel": 336,
+    "least": 252,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -78,44 +93,38 @@
   "rows": [
     {
       "name": "Linear actuator: arm",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Turntable: cab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Winch: hook",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Driving-ring gearbox: fast and slow, free",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Hinge: grab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
-      "name": "Hinge: armrest consoles",
-      "drives": false,
-      "said": "Control 1 of 2: p934 2853"
+      "name": "Hinge: cab doors",
+      "drives": false
     },
     {
       "name": "Crawler tracks",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 1285,
-      "rolled": 174.3,
+      "tread": 1207,
+      "rolled": 167.7,
       "halfTurn": 157.1,
-      "travel": 174.3,
-      "least": 130.7,
+      "travel": 167.7,
+      "least": 125.8,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -125,7 +134,7 @@
       "passes": true
     }
   ],
-  "seconds": 40.5,
+  "seconds": 50.4,
   "passes": true,
   "fails": []
 }

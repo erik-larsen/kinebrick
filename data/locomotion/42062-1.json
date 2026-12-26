@@ -1,11 +1,11 @@
 {
   "set": "42062-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:20:14.216Z",
-  "load": 9.9,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:54:24.817Z",
+  "load": 8.1,
   "model": "42062-1 Container Yard",
   "opened": "file",
-  "loadSeconds": 1.3,
+  "loadSeconds": 1,
   "ground": {
     "wheels": [
       178,
@@ -28,6 +28,14 @@
     "part": 11,
     "way": 1,
     "strokeLdu": 578.1,
+    "straight": {
+      "asked": 673.9,
+      "went": 28,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 28,
     "least": 289,
@@ -42,19 +50,27 @@
       "part": 11,
       "way": -1,
       "strokeLdu": 578.1,
+      "straight": {
+        "asked": 502.2,
+        "went": 508,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 499.9,
+      "travel": 508,
       "least": 289,
       "standingBody": 0,
       "behind": [
-        "p610 43093.dat b106 went 0, 499.9 off",
-        "p611 43093.dat b107 went 0, 499.9 off",
-        "p612 43093.dat b108 went 0, 499.9 off",
-        "p613 43093.dat b109 went 0, 499.9 off",
-        "p624 64782.dat b110 went 0, 499.9 off",
-        "p625 64782.dat b111 went 0, 499.9 off",
-        "p627 43093.dat b112 went 0, 499.9 off",
-        "p628 43093.dat b113 went 0, 499.9 off"
+        "p610 43093.dat b106 went 0, 508 off",
+        "p611 43093.dat b107 went 0, 508 off",
+        "p612 43093.dat b108 went 0, 508 off",
+        "p613 43093.dat b109 went 0, 508 off",
+        "p624 64782.dat b110 went 0, 508 off",
+        "p625 64782.dat b111 went 0, 508 off",
+        "p627 43093.dat b112 went 0, 508 off",
+        "p628 43093.dat b113 went 0, 508 off"
       ],
       "behindCount": 10,
       "passes": false,
@@ -72,8 +88,7 @@
     "behindCount": 0,
     "passes": false,
     "stops": [
-      "p309 2780.dat / p623 2780.dat ×3",
-      "p315 64179.dat / p623 2780.dat ×2"
+      "p309 2780.dat / p623 2780.dat ×15"
     ]
   },
   "motor": {
@@ -82,22 +97,22 @@
     "seconds": 4.6,
     "verdict": "fails",
     "tread": 294,
-    "rolled": 259.4,
+    "rolled": 255.3,
     "turn": 238.8,
-    "travel": 258.6,
-    "least": 194.6,
+    "travel": 254.4,
+    "least": 191.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [
-      "p610 43093.dat b106 went 0, 258.6 off",
-      "p611 43093.dat b107 went 0, 258.6 off",
-      "p612 43093.dat b108 went 0, 258.6 off",
-      "p613 43093.dat b109 went 0, 258.6 off",
-      "p624 64782.dat b110 went 0, 258.6 off",
-      "p625 64782.dat b111 went 0, 258.6 off",
-      "p627 43093.dat b112 went 0, 258.6 off",
-      "p628 43093.dat b113 went 0, 258.6 off"
+      "p610 43093.dat b106 went 0, 254.4 off",
+      "p611 43093.dat b107 went 0, 254.4 off",
+      "p612 43093.dat b108 went 0, 254.4 off",
+      "p613 43093.dat b109 went 0, 254.4 off",
+      "p624 64782.dat b110 went 0, 254.4 off",
+      "p625 64782.dat b111 went 0, 254.4 off",
+      "p627 43093.dat b112 went 0, 254.4 off",
+      "p628 43093.dat b113 went 0, 254.4 off"
     ],
     "behindCount": 10,
     "passes": false,
@@ -105,30 +120,41 @@
   },
   "rows": [
     {
-      "name": "Worm drive",
+      "name": "Linkage steering",
+      "steering": true
+    },
+    {
+      "name": "Hinge: semi-trailer coupling",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Linkage steering: rear wheels",
+      "steering": true
+    },
+    {
+      "name": "Worm drive",
+      "drives": false
     },
     {
       "name": "Rack and pinion: boom extension",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Hinge: spreader",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 2,
       "verdict": "passes",
-      "tread": 604,
-      "rolled": 154.1,
+      "tread": 598,
+      "rolled": 150.7,
       "halfTurn": 144.5,
-      "travel": 154.1,
-      "least": 115.6,
+      "travel": 150.7,
+      "least": 113,
       "share": 1,
       "seen": true,
       "standingBody": 61,
@@ -138,7 +164,7 @@
       "passes": true
     }
   ],
-  "seconds": 26,
+  "seconds": 36.6,
   "passes": false,
   "fails": [
     "push",

@@ -1,11 +1,11 @@
 {
   "set": "42042-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:16:05.596Z",
-  "load": 10.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:48:18.759Z",
+  "load": 7.9,
   "model": "42042-1 Crawler Crane",
   "opened": "file",
-  "loadSeconds": 2.7,
+  "loadSeconds": 2.4,
   "ground": {
     "wheels": [
       245,
@@ -17,14 +17,22 @@
     "radius": 15,
     "least": 94.2,
     "standingPart": 0,
-    "notMeasured": 93
+    "notMeasured": 92
   },
   "push": {
-    "part": 428,
+    "part": 334,
     "way": 1,
     "strokeLdu": 188.5,
+    "straight": {
+      "asked": 194.6,
+      "went": 193.8,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 187.7,
+    "travel": 193.8,
     "least": 94.2,
     "standingBody": 1,
     "behind": [],
@@ -32,11 +40,19 @@
     "passes": true,
     "stops": [],
     "back": {
-      "part": 428,
+      "part": 334,
       "way": -1,
       "strokeLdu": 188.5,
+      "straight": {
+        "asked": 182.8,
+        "went": 182,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 107,
+      "travel": 182,
       "least": 94.2,
       "standingBody": 1,
       "behind": [],
@@ -60,13 +76,13 @@
   "motor": {
     "part": 245,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.8,
     "verdict": "passes",
-    "tread": 252,
-    "rolled": 103.7,
+    "tread": 245,
+    "rolled": 106,
     "turn": 94.2,
-    "travel": 103.7,
-    "least": 77.8,
+    "travel": 106,
+    "least": 79.5,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -78,19 +94,18 @@
   "rows": [
     {
       "name": "Electric motor: PF L",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Crawler tracks: driven by the motor",
       "drives": true,
-      "seconds": 14.2,
+      "seconds": 3.8,
       "verdict": "passes",
-      "tread": 277,
-      "rolled": 48.4,
+      "tread": 270,
+      "rolled": 47.7,
       "halfTurn": 47.1,
-      "travel": 48.4,
-      "least": 36.3,
+      "travel": 47.7,
+      "least": 35.8,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -100,25 +115,31 @@
       "passes": true
     },
     {
-      "name": "Worm drive",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Worm drive: boom winch",
+      "drives": false
+    },
+    {
+      "name": "Worm drive: grab winch",
+      "drives": false
+    },
+    {
+      "name": "Function selector: boom and slewing, two H gates",
+      "drives": false
     },
     {
       "name": "Linear actuator: claws",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Crawler tracks: free",
       "drives": true,
       "seconds": 0.6,
       "verdict": "passes",
-      "tread": 252,
-      "rolled": 73.8,
+      "tread": 270,
+      "rolled": 49.6,
       "halfTurn": 47.1,
-      "travel": 73.8,
-      "least": 55.4,
+      "travel": 49.6,
+      "least": 37.2,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -126,9 +147,13 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
+    },
+    {
+      "name": "Function selector: tracks and hoist, two H gates",
+      "drives": false
     }
   ],
-  "seconds": 89.5,
+  "seconds": 114.2,
   "passes": true,
   "fails": []
 }

@@ -5,7 +5,8 @@ import { Vector3 } from 'three';
 import { PlacedPart } from '../ldr.ts';
 import type { Connection } from '../mechanism.ts';
 import type { ConnectionTable } from '../connections.ts';
-import { isSpringPart, springOf } from '../springs.ts';
+import { hasNoSpring, isSpringPart, springOf } from '../springs.ts';
+import { AIR_CYLINDERS } from './airCylinders.ts';
 import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, LOOSE_ALIGN_TOLERANCE, rigidGroups, type WorldCylinder } from './shared.ts';
 
 // A shock absorber in two parts: its rod slides in its cylinder along their shared axis, and
@@ -13,7 +14,7 @@ import { ALIGN_TOLERANCE, ANGLE_TOLERANCE, AXIS_TOLERANCE, axialOverlap, LOOSE_A
 // elsewhere). It moves as far as what it's fixed to is moved, between its end stops, rod fully in
 // and fully out, and its spring brings it back to where it was built when let go (decision 755, see
 // Kinematics.settleStep; its spring and class from data/springs.json, see springOf: a pump's base
-// has none). Its end stops are what the
+// has none, and the drag doesn't hold it at its length: a crank works it). Its end stops are what the
 // cylinder's part data gives (see ConnectionTable.shocks). A rod is in its cylinder when its
 // origin lies on the cylinder's axis, the rod placed the same way round, within those stops.
 // On the axis is within ALIGN_TOLERANCE of it. A rod and a cylinder that have no other so near get a
@@ -57,22 +58,44 @@ export function shockAbsorbers(parts: PlacedPart[], table: ConnectionTable, name
         const [inward, outward] = [Math.max(0, along - shock.from) + ALIGN_TOLERANCE, Math.max(0, shock.to - along) + ALIGN_TOLERANCE];
         // Its spring (decision 755, see springOf): the spring parts on its axis, nearest first, within
         // its length of the cylinder's origin either way, and the submodels it is in.
-        const beside = parts
-          .map((p, i) => ({ i, name: nameOf(p.name) }))
-          .filter(({ i, name }) => i !== c && i !== r && isSpringPart(name))
-          .map(({ i, name }) => {
-            const o = at(i).sub(at(c));
-            const a = o.dot(out);
-            return { name, a, off: o.addScaledVector(out, -a).length() };
-          })
-          .filter(({ a, off }) => off <= ALIGN_TOLERANCE && Math.abs(a) <= shock.to + ALIGN_TOLERANCE)
-          .sort((x, y) => Math.abs(x.a) - Math.abs(y.a))
-          .map(({ name }) => name);
+        const beside = springPartsOn(parts, nameOf, at(c), out, shock.to).map((i) => nameOf(parts[i].name));
         const spring = springOf(nameOf(cylinder.name), beside, [cylinder.submodel, ...(cylinder.within ?? [])].filter((x): x is string => !!x));
-        result.push({ male: r, female: c, kind: 'slide', turns: true, springHeld: true, ...(spring ? { spring } : {}), from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
+        result.push({ male: r, female: c, kind: 'slide', turns: true, ...(hasNoSpring(nameOf(cylinder.name)) ? {} : { springHeld: true }), ...(spring ? { spring } : {}), from, to: from.clone().sub(out), extents: { male: [0, 0], female: [-outward, inward], overlap: 0 } });
       });
     }
   });
+  return result;
+}
+
+// The spring parts on the axis `out` (a unit vector) of a cylinder whose origin is `from`, nearest it first, within
+// `reach` of it either way.
+function springPartsOn(parts: PlacedPart[], nameOf: (name: string) => string, from: Vector3, out: Vector3, reach: number): number[] {
+  return parts
+    .map((p, i) => {
+      const o = new Vector3().setFromMatrixPosition(p.matrix).sub(from);
+      const a = o.dot(out);
+      return { i, a, off: o.addScaledVector(out, -a).length(), name: nameOf(p.name) };
+    })
+    .filter(({ a, off, name }) => off <= ALIGN_TOLERANCE && Math.abs(a) <= reach + ALIGN_TOLERANCE && isSpringPart(name))
+    .sort((x, y) => Math.abs(x.a) - Math.abs(y.a))
+    .map(({ i }) => i);
+}
+
+// The coils drawn round shock absorbers, each with the rod it rides with. No connection data places a coil, so
+// each rode with whatever was nearest it: of the 62 in the 20 sets that have them, 58 with neither half of their
+// shock absorber, and the 8865 Test Car's front arms met one of those after a quarter of their travel. With
+// the rod, as all 16 coils drawn in a shock absorber pressed in lie at the rod's seat, the cylinder's seat
+// inside them; the others, drawn full out, touch both. A coil keeps its length: the cylinder's seat slides
+// into it as the rod goes in.
+export function coilsOnRods(parts: PlacedPart[], shocks: Connection[], nameOf: (name: string) => string): Map<number, number> {
+  const result = new Map<number, number>();
+  for (const s of shocks) {
+    const cylinder = new Vector3().setFromMatrixPosition(parts[s.female].matrix);
+    const out = s.from.clone().sub(s.to).normalize();
+    // A coil lies between the cylinder's origin and the rod's.
+    const reach = s.from.clone().sub(cylinder).dot(out);
+    for (const i of springPartsOn(parts, nameOf, cylinder, out, reach)) result.set(i, s.male);
+  }
   return result;
 }
 
@@ -127,4 +150,14 @@ export function guidedPistons(parts: PlacedPart[], roles: string[], cyls: WorldC
     guided.push({ male: piston, female: nearest.part, kind: 'slide', from: at, to: at.clone().add(axis) });
   });
   return guided;
+}
+
+// Whether two parts are a piston rod and its cylinder, by the table's pairs (shock absorbers and pumps, and
+// air cylinders), but the rod was not found to slide in it. The function check never counts such a rod as
+// moved against its cylinder: the 42043's pump rod could go round with its crank, beside its cylinder, and pass.
+export function rodApart(parts: PlacedPart[], connections: Connection[], table: ConnectionTable, nameOf: (name: string) => string, rod: number, cylinder: number): boolean {
+  const rodName = nameOf(parts[rod].name);
+  const cylinderName = nameOf(parts[cylinder].name);
+  const pair = table.shocks?.[cylinderName]?.some((s) => s.rod === rodName) || AIR_CYLINDERS[cylinderName]?.pistons.includes(rodName);
+  return !!pair && !connections.some((c) => c.kind === 'slide' && c.male === rod && c.female === cylinder);
 }

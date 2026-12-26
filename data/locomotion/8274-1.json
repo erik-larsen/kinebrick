@@ -1,11 +1,11 @@
 {
   "set": "8274-1",
-  "commit": "b205d5034",
-  "date": "2026-12-23T21:07:28.441Z",
-  "load": 3.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:35:36.275Z",
+  "load": 3.7,
   "model": "8274-1 Combine Harvester",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       965,
@@ -16,14 +16,22 @@
     "radius": 102.3,
     "least": 642.9,
     "standingPart": 0,
-    "notMeasured": 178
+    "notMeasured": 22
   },
   "push": {
     "part": 557,
     "way": 1,
     "strokeLdu": 1285.7,
+    "straight": {
+      "asked": 961,
+      "went": 956.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 960.2,
+    "travel": 956.1,
     "least": 642.9,
     "standingBody": 0,
     "behind": [],
@@ -34,6 +42,14 @@
       "part": 557,
       "way": -1,
       "strokeLdu": 1285.7,
+      "straight": {
+        "asked": 1985.5,
+        "went": 1975.6,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 1975.6,
       "least": 642.9,
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 965,
-    "wheelTurned": 20.8,
+    "wheelTurned": 20,
     "caughtUp": true,
-    "travel": 1475.5,
+    "travel": 1421.7,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 6.6,
     "verdict": "passes",
     "tread": 969,
-    "rolled": 690.6,
+    "rolled": 691.7,
     "turn": 642.9,
-    "travel": 690.6,
-    "least": 517.9,
+    "travel": 691.7,
+    "least": 518.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,44 @@
   "rows": [
     {
       "name": "Rack and pinion steering: rear wheels",
-      "steering": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "steering": true
+    },
+    {
+      "name": "Worm drive",
+      "drives": false
+    },
+    {
+      "name": "Power take-off: header reel",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 969,
+      "rolled": 330,
+      "halfTurn": 321.4,
+      "travel": 330,
+      "least": 247.5,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Differential",
-      "lifted": true,
-      "notPlayed": "turned no ground wheel at 5e3287dda"
+      "lifted": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 3,
+      "seconds": 2.6,
       "verdict": "passes",
-      "tread": 969,
-      "rolled": 343,
+      "tread": 971,
+      "rolled": 325.5,
       "halfTurn": 321.4,
-      "travel": 343,
-      "least": 257.3,
+      "travel": 325.5,
+      "least": 244.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +140,7 @@
       "passes": true
     }
   ],
-  "seconds": 33.2,
+  "seconds": 41.6,
   "passes": true,
   "fails": []
 }

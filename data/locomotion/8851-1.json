@@ -1,8 +1,8 @@
 {
   "set": "8851-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:50:51.278Z",
-  "load": 17.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:26:30.816Z",
+  "load": 6.9,
   "model": "8851-Excavator",
   "opened": "model",
   "loadSeconds": 0.8,
@@ -23,8 +23,16 @@
     "part": 867,
     "way": 1,
     "strokeLdu": 643.4,
+    "straight": {
+      "asked": 815.7,
+      "went": 818.1,
+      "sideways": 9.5,
+      "turned": 179.3,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 742.3,
+    "travel": 744,
     "least": 321.7,
     "standingBody": 9,
     "behind": [],
@@ -35,8 +43,16 @@
       "part": 867,
       "way": -1,
       "strokeLdu": 643.4,
+      "straight": {
+        "asked": 527.9,
+        "went": 538.5,
+        "sideways": 0.1,
+        "turned": 0.9,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 529.1,
+      "travel": 537.2,
       "least": 321.7,
       "standingBody": 9,
       "behind": [],
@@ -47,66 +63,71 @@
   },
   "wheel": {
     "part": 920,
-    "wheelTurned": 0.1,
+    "wheelTurned": 15.4,
     "caughtUp": true,
-    "travel": 6.4,
+    "travel": 790.2,
     "least": 321.7,
     "standingBody": 9,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
-    "stops": [
-      "p891 3703.dat / p893 3702.dat ×5"
-    ]
+    "passes": true,
+    "stops": []
   },
   "motor": {
     "part": 920,
     "started": true,
-    "seconds": 120.4,
-    "verdict": "not judged",
-    "tread": 898,
-    "rolled": 3.8,
+    "seconds": 4.6,
+    "verdict": "passes",
+    "tread": 919,
+    "rolled": 341.7,
     "turn": 321.7,
-    "travel": 3.8,
-    "least": 2.8,
+    "travel": 341.7,
+    "least": 256.3,
     "share": 1,
     "seen": true,
     "standingBody": 9,
     "behind": [],
     "behindCount": 0,
-    "why": "rolled 3.8 of a turn, 321.7 LDU, in 120.4 s",
-    "passes": false,
-    "stops": [
-      "p891 3703.dat / p893 3702.dat ×6711"
-    ]
+    "passes": true,
+    "stops": []
   },
   "rows": [
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: stick",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Pneumatic cylinder: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Turntable: cab",
-      "drives": false,
-      "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "drives": false
+    },
+    {
+      "name": "Crawler tracks",
+      "drives": true,
+      "seconds": 1.7,
+      "verdict": "passes",
+      "tread": 974,
+      "rolled": 163.6,
+      "halfTurn": 160.8,
+      "travel": 163.6,
+      "least": 122.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 9,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     }
   ],
-  "seconds": 143.1,
-  "passes": false,
-  "fails": [
-    "wheel",
-    "motor"
-  ]
+  "seconds": 38.6,
+  "passes": true,
+  "fails": []
 }

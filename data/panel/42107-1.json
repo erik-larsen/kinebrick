@@ -1,37 +1,37 @@
 {
   "set": "42107-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T15:32:54.597Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T19:14:14.990Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
       "function": 1,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 147,
-      "load": 13.4,
+      "freezeMs": 842,
+      "load": 1.3,
       "fps": {
         "median": 58,
-        "worst": 58,
+        "worst": 57,
         "longestMs": 33,
-        "pressMs": 8,
-        "steps": 476,
+        "pressMs": 15,
+        "steps": 484,
         "frames": 312,
-        "seconds": 5.4,
-        "calib": 1,
-        "load": 15.8,
+        "seconds": 5.3,
+        "calib": 0.97,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
-      "seconds": 24,
+      "seconds": 25,
       "runs": [
         {
           "controlMoved": 133.6,
           "moves": [
             [
               137,
-              133.7
+              122.7
             ],
             [
               127,
@@ -52,74 +52,42 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 147,
-          "load": 13.4,
-          "fps": {
-            "median": 57,
-            "worst": 51,
-            "longestMs": 83,
-            "pressMs": 31,
-            "steps": 499,
-            "frames": 318,
-            "seconds": 5.7,
-            "calib": 1,
-            "load": 13.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 125.6,
-          "moves": [
-            [
-              137,
-              125.6
-            ],
-            [
-              127,
-              10
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               185,
+              0,
               0
             ],
             [
               247,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 79,
-          "load": 15.5,
+          "freezeMs": 172,
+          "load": 1.4,
           "fps": {
             "median": 58,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 8,
-            "steps": 476,
-            "frames": 312,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 15.8,
+            "worst": 52,
+            "longestMs": 50,
+            "pressMs": 30,
+            "steps": 465,
+            "frames": 300,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 126.3,
+          "controlMoved": 121.7,
           "moves": [
             [
               137,
-              126.3
+              121.7
             ],
             [
               127,
@@ -140,21 +108,233 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 76,
-          "load": 15.2,
+          "eachFrame": [
+            [
+              185,
+              0,
+              0
+            ],
+            [
+              247,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 60,
+          "load": 1.4,
           "fps": {
             "median": 58,
             "worst": 57,
             "longestMs": 33,
-            "pressMs": 3,
-            "steps": 491,
-            "frames": 314,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 15.3,
+            "pressMs": 15,
+            "steps": 484,
+            "frames": 312,
+            "seconds": 5.3,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 162.4,
+          "moves": [
+            [
+              137,
+              152.1
+            ],
+            [
+              127,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              185,
+              0
+            ],
+            [
+              247,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "putBack": [
+            [
+              185,
+              0
+            ],
+            [
+              247,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              185,
+              0,
+              0
+            ],
+            [
+              247,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 842,
+          "load": 1.3,
+          "fps": {
+            "median": 58,
+            "worst": 39,
+            "longestMs": 67,
+            "pressMs": 2,
+            "steps": 555,
+            "frames": 336,
+            "seconds": 6.1,
+            "calib": 0.97,
+            "load": 1.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 2,
+      "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
+      "verdict": "plays",
+      "freezeMs": 152,
+      "load": 1.2,
+      "fps": {
+        "median": 60,
+        "worst": 51,
+        "longestMs": 83,
+        "pressMs": 12,
+        "steps": 325,
+        "frames": 305,
+        "seconds": 5.2,
+        "calib": 0.97,
+        "load": 1.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 170.2,
+          "moves": [
+            [
+              288,
+              165.1
+            ],
+            [
+              289,
+              165.1
+            ],
+            [
+              185,
+              165.1
+            ],
+            [
+              190,
+              18.5
+            ],
+            [
+              191,
+              17
+            ],
+            [
+              192,
+              17.6
+            ],
+            [
+              193,
+              17.6
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 60,
+          "load": 1.3,
+          "fps": {
+            "median": 60,
+            "worst": 51,
+            "longestMs": 83,
+            "pressMs": 12,
+            "steps": 325,
+            "frames": 305,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 171.1,
+          "moves": [
+            [
+              288,
+              166.1
+            ],
+            [
+              289,
+              166.1
+            ],
+            [
+              185,
+              166.1
+            ],
+            [
+              190,
+              18.5
+            ],
+            [
+              191,
+              17.1
+            ],
+            [
+              192,
+              17.6
+            ],
+            [
+              193,
+              17.7
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 152,
+          "load": 1.2,
+          "fps": {
+            "median": 60,
+            "worst": 51,
+            "longestMs": 67,
+            "pressMs": 12,
+            "steps": 325,
+            "frames": 304,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
           },
           "reason": null
         }
@@ -164,34 +344,34 @@
       "function": 3,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 72,
-      "load": 15.1,
+      "freezeMs": 145,
+      "load": 1.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
-        "steps": 647,
-        "frames": 324,
-        "seconds": 5.4,
-        "calib": 1,
-        "load": 15.1,
+        "pressMs": 17,
+        "steps": 623,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 0.97,
+        "load": 1.4,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 25,
+          "controlMoved": 23.2,
           "moves": [
             [
               247,
-              61.1
+              56.6
             ],
             [
               284,
-              21.9
+              20.3
             ]
           ],
           "stays": [
@@ -208,34 +388,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 72,
-          "load": 15.1,
+          "eachFrame": [
+            [
+              379,
+              0,
+              0
+            ],
+            [
+              185,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 145,
+          "load": 1.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 647,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 15.1,
+            "pressMs": 17,
+            "steps": 623,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 22.2,
+          "controlMoved": 25.1,
           "moves": [
             [
               247,
-              54.2
+              61.2
             ],
             [
               284,
-              19.5
+              22
             ]
           ],
           "stays": [
@@ -252,21 +444,33 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 64,
-          "load": 15.7,
+          "eachFrame": [
+            [
+              379,
+              0,
+              0
+            ],
+            [
+              185,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 69,
+          "load": 1.8,
           "fps": {
             "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 637,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 16.1,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 15,
+            "steps": 620,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         }
@@ -276,30 +480,30 @@
       "function": 4,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 128,
-      "load": 15.5,
+      "freezeMs": 90,
+      "load": 1.7,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 18,
-        "pressMs": 5,
+        "longestMs": 17,
+        "pressMs": 0,
         "steps": 112,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 1,
-        "load": 15.3,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.97,
+        "load": 1.7,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 10.7,
+          "controlMoved": 12,
           "moves": [
             [
               284,
-              8.6
+              9.7
             ]
           ],
           "stays": [],
@@ -307,52 +511,52 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 86,
-          "load": 15.3,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 18,
-            "pressMs": 5,
-            "steps": 112,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 15.3,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 10.7,
-          "moves": [
-            [
-              284,
-              8.1
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 128,
-          "load": 15.5,
+          "freezeMs": 90,
+          "load": 1.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
+            "pressMs": 0,
             "steps": 112,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1,
-            "load": 15.5,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.7,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 14,
+          "moves": [
+            [
+              284,
+              11.4
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 82,
+          "load": 1.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 112,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
           },
           "reason": null
         }
@@ -362,21 +566,21 @@
       "function": 5,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 117,
-      "load": 15.6,
+      "freezeMs": 92,
+      "load": 1.8,
       "fps": {
         "median": 60,
         "worst": 57,
         "longestMs": 67,
-        "pressMs": 70,
-        "steps": 510,
-        "frames": 323,
+        "pressMs": 71,
+        "steps": 512,
+        "frames": 319,
         "seconds": 5.4,
-        "calib": 1,
-        "load": 15.5,
+        "calib": 0.97,
+        "load": 1.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
@@ -385,15 +589,15 @@
           "moves": [
             [
               351,
-              26.2
+              28.3
             ],
             [
               372,
-              26.2
+              26
             ],
             [
               379,
-              26.2
+              26
             ]
           ],
           "stays": [
@@ -410,69 +614,93 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 102,
-          "load": 15.5,
-          "fps": {
-            "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 70,
-            "steps": 510,
-            "frames": 323,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 15.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 28.3,
-          "moves": [
-            [
-              351,
-              26.6
-            ],
-            [
-              372,
-              28.4
-            ],
-            [
-              379,
-              26.6
-            ]
-          ],
-          "stays": [
+          "eachFrame": [
             [
               247,
+              0,
               0
             ],
             [
               129,
+              0,
               0
             ]
           ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 117,
-          "load": 15.6,
+          "freezeMs": 81,
+          "load": 1.8,
           "fps": {
             "median": 60,
             "worst": 57,
             "longestMs": 67,
             "pressMs": 71,
             "steps": 512,
-            "frames": 325,
-            "seconds": 5.5,
-            "calib": 1,
-            "load": 15.6,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 28.5,
+          "moves": [
+            [
+              351,
+              26.1
+            ],
+            [
+              372,
+              26.1
+            ],
+            [
+              379,
+              28.4
+            ]
+          ],
+          "stays": [
+            [
+              247,
+              0
+            ],
+            [
+              129,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              247,
+              0,
+              0
+            ],
+            [
+              129,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 92,
+          "load": 1.8,
+          "fps": {
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 74,
+            "steps": 517,
+            "frames": 318,
+            "seconds": 5.4,
+            "calib": 0.97,
+            "load": 1.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
           },
           "reason": null
         }
@@ -482,34 +710,34 @@
       "function": 6,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 101,
-      "load": 19.1,
+      "freezeMs": 87,
+      "load": 1.6,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
-        "steps": 648,
-        "frames": 325,
-        "seconds": 5.4,
-        "calib": 1,
-        "load": 19.1,
+        "pressMs": 7,
+        "steps": 624,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 40.7,
+          "controlMoved": 38.3,
           "moves": [
             [
               372,
-              40.7
+              38.3
             ],
             [
               379,
-              40.7
+              38.3
             ]
           ],
           "stays": [
@@ -526,34 +754,46 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 101,
-          "load": 19.1,
+          "eachFrame": [
+            [
+              340,
+              0,
+              0
+            ],
+            [
+              247,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 86,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 648,
-            "frames": 325,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 19.1,
+            "pressMs": 7,
+            "steps": 624,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 40.9,
+          "controlMoved": 38.1,
           "moves": [
             [
               372,
-              40.9
+              38.1
             ],
             [
               379,
-              40.9
+              38.1
             ]
           ],
           "stays": [
@@ -570,21 +810,33 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 85,
-          "load": 20.3,
+          "eachFrame": [
+            [
+              340,
+              0,
+              0
+            ],
+            [
+              247,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 87,
+          "load": 1.6,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 634,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 1,
-            "load": 20.3,
+            "pressMs": 9,
+            "steps": 617,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         }
@@ -594,99 +846,99 @@
       "function": 7,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 522,
-      "load": 18.9,
+      "freezeMs": 871,
+      "load": 1.6,
       "fps": {
-        "median": 37,
-        "worst": 26,
-        "longestMs": 550,
-        "pressMs": 10,
-        "steps": 446,
-        "frames": 272,
-        "seconds": 7.7,
-        "calib": 1,
-        "load": 19.4,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 0,
+        "steps": 312,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.97,
+        "load": 1.6,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
-      "seconds": 31,
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 175.8,
+          "controlMoved": 169.7,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 506,
-          "load": 19.4,
+          "freezeMs": 52,
+          "load": 1.6,
           "fps": {
-            "median": 37,
-            "worst": 26,
-            "longestMs": 550,
-            "pressMs": 10,
-            "steps": 446,
-            "frames": 272,
-            "seconds": 7.7,
-            "calib": 1,
-            "load": 19.4,
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 312,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.6,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 175.8,
+          "controlMoved": 171,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 522,
-          "load": 18.9,
+          "freezeMs": 56,
+          "load": 1.5,
           "fps": {
-            "median": 32,
-            "worst": 25,
-            "longestMs": 567,
-            "pressMs": 10,
-            "steps": 467,
-            "frames": 279,
-            "seconds": 7.8,
-            "calib": 1,
-            "load": 18.9,
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 23,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 175.8,
+          "controlMoved": 175.2,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 512,
-          "load": 18.4,
+          "freezeMs": 871,
+          "load": 1.6,
           "fps": {
-            "median": 39,
-            "worst": 25,
-            "longestMs": 567,
-            "pressMs": 15,
-            "steps": 438,
-            "frames": 271,
-            "seconds": 7.5,
-            "calib": 1,
-            "load": 18.5,
+            "median": 60,
+            "worst": 38,
+            "longestMs": 67,
+            "pressMs": 3,
+            "steps": 394,
+            "frames": 342,
+            "seconds": 6.1,
+            "calib": 0.97,
+            "load": 1.5,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         }

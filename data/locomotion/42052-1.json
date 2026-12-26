@@ -1,11 +1,11 @@
 {
   "set": "42052-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:37:32.098Z",
-  "load": 16,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:50:30.799Z",
+  "load": 7.3,
   "model": "42052-1 Heavy Lift Helicopter",
   "opened": "file",
-  "loadSeconds": 1.9,
+  "loadSeconds": 1.7,
   "ground": {
     "wheels": [
       1187,
@@ -22,6 +22,14 @@
     "part": 81,
     "way": 1,
     "strokeLdu": 477.5,
+    "straight": {
+      "asked": 530.1,
+      "went": 526.1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 526.1,
     "least": 238.8,
@@ -34,6 +42,14 @@
       "part": 81,
       "way": -1,
       "strokeLdu": 477.5,
+      "straight": {
+        "asked": 429.9,
+        "went": 426.7,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 426.7,
       "least": 238.8,
@@ -48,7 +64,7 @@
     "part": 1185,
     "wheelTurned": 12.9,
     "caughtUp": true,
-    "travel": 381.5,
+    "travel": 381.6,
     "least": 186.5,
     "standingBody": 0,
     "behind": [],
@@ -62,10 +78,10 @@
     "seconds": 5.6,
     "verdict": "passes",
     "tread": 1180,
-    "rolled": 249.5,
+    "rolled": 244.5,
     "turn": 238.8,
-    "travel": 249.5,
-    "least": 187.1,
+    "travel": 244.5,
+    "least": 183.3,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,30 @@
   "rows": [
     {
       "name": "Electric motor: PF M",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
+    },
+    {
+      "name": "Driven rotor: coaxial rotors",
+      "drives": false
+    },
+    {
+      "name": "Worm drive: rear ramp",
+      "drives": false
     },
     {
       "name": "Worm drive: winch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.5,
+      "seconds": 2.6,
       "verdict": "passes",
       "tread": 1180,
-      "rolled": 124.9,
+      "rolled": 125.4,
       "halfTurn": 119.4,
-      "travel": 124.9,
-      "least": 93.7,
+      "travel": 125.4,
+      "least": 94.1,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +126,7 @@
       "passes": true
     }
   ],
-  "seconds": 33,
+  "seconds": 71,
   "passes": true,
   "fails": []
 }

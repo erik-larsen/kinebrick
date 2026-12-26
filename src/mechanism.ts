@@ -6,7 +6,7 @@
 import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
 import { Vector3 } from 'three';
-import { ConnectionTable } from './connections.ts';
+import { ConnectionTable, currentName } from './connections.ts';
 import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
 import { PlacedPart, PlacedPath } from './ldr.ts';
@@ -31,12 +31,12 @@ import { joinedByHand, markMeshes } from './inference/byHand.ts';
 import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
-import { onePinLinks } from './inference/onePin.ts';
+import { holdingAgain, onePinLinks } from './inference/onePin.ts';
 import { looseFits, onAxleTips } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { steeredPins } from './inference/steeredPins.ts';
-import { guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
+import { coilsOnRods, guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
 import { onBeams } from './inference/clasps.ts';
 import { guidedRacks, guidedRings, racksOnAxles, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
@@ -52,6 +52,7 @@ import { bushesOnFourStuds, onFourStuds, platesOnEdge } from './inference/studs.
 import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
 import { anchorsOf, findRails, findRiders, magnetCouplings, railJoins, smallGroups, stiffMagnetHinges } from './inference/trains.ts';
+import { findSliders, type Slider } from './inference/sliders.ts';
 import { findTreads, trackTreads } from './inference/treads.ts';
 export { axesCrossing, closestPoints, findMeshes, meshesChanged } from './inference/gears.ts';
 export { jointLeftOpen, withoutSlidesOnCouplers } from './inference/joints.ts';
@@ -275,6 +276,7 @@ export interface Mechanism {
   joints: Joint[];
   connections: Connection[];
   treads: Tread[];
+  sliders?: Slider[]; // parts made to slide on the ground (the 42045 Hydroplane Racer's two dishes under its hull)
   gears: Gear[];
   meshes: Mesh[];
   // Racks kept on their gear by their mesh alone (see infer and Kinematics' gear rows): the rack parts.
@@ -504,6 +506,7 @@ interface Solved {
 }
 
 function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null): { mech: Mechanism; pivots: number[] } {
+  const asked = freed; // the pins the caller freed, before this reading adds its own
   parts = parts.map((p) => ({ ...p, name: libraryName(p.name, table) }));
   // Friction pins hold what they join in place, unless they're the only way the model can
   // move (a linkage built on friction pins). So first try them as rigid: if the model can
@@ -551,11 +554,15 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   // Friction pins that turn, stiffly, though nothing about the pin itself says so: a link's one pin,
   // where holding it locks a triangle (see onePinLinks), and an upright pin that alone joins two
   // halves of the model, each standing on wheels (see steeredPins). Both are asked of this same
-  // reading, every such pin held, so what one finds doesn't depend on the other.
+  // reading, every such pin held, so what one finds doesn't depend on the other. Where the caller freed
+  // pins, the links are looked for a second time with those holding (see holdingAgain): a link that
+  // turns on its one pin in the model as loaded does so whatever else is freed.
   if (FRICTION_RIGID && !allFree) {
     const { gears } = mech;
+    const again = asked.size ? holdingAgain(mech.connections, new Set([...asked].filter((pin) => !pivots.includes(pin)))) : null;
     const turning = [
       ...onePinLinks(mech.connections, mech.bodyOf),
+      ...(again ? onePinLinks(again, groupIntoBodies(parts.length, mech.roles, again)) : []),
       ...steeredPins(mech.connections, mech.treads, mech.rails ?? [], mech.roles, mech.meshes.map((m) => [gears[m.gearA].part, gears[m.gearB].part])),
     ];
     if (turning.length) {
@@ -682,7 +689,7 @@ export function motorOutput(mech: Mechanism, motor: number): number {
 // the library's, if Kinebrick knows nothing of its own name.
 export function libraryName(name: string, table: ConnectionTable): string {
   // "42078 - 209b.dat", and the one-space form "42057 -32523p01.dat" (decision 461).
-  const part = /(?: - | -)([^ /][^/]*)$/.exec(name)?.[1];
+  const part = currentName(/(?: - | -)([^ /][^/]*)$/.exec(name)?.[1] ?? '');
   return !table.parts[name] && part && table.parts[part] ? part : name;
 }
 
@@ -806,7 +813,15 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   const air = findAirLines(parts, roles, roleList, table, cyls, paths, new Map(airPairs.map((a) => [a.cylinder, a.piston])));
   const toFrame = new Set([...air.rides].flatMap(([i, on]) => (on < 0 ? [i] : [])));
   const findLoose = (n: number, conns: Connection[], anchors: Set<number>) => findLooseParts(n, conns, anchors).filter((i) => !toFrame.has(i));
-  connections.push(...decorations(parts, roles, cyls, air.rides));
+  // A shock absorber's coil rides with its rod (see coilsOnRods), not with what is nearest it.
+  const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
+  const coils = coilsOnRods(parts, shocks, (name) => libraryName(name, table));
+  connections.push(...decorations(parts, roles, cyls, new Map([...air.rides, ...coils])));
+  for (const [coil, rod] of coils) {
+    if (roles[coil] === 'decoration') continue; // connected by decorations
+    const from = new Vector3().setFromMatrixPosition(parts[coil].matrix);
+    connections.push({ male: coil, female: rod, kind: 'rigid', from, to: from.clone() });
+  }
   // Each air junction rides with the part at the other end of the hose that leads back toward
   // its valve's outlet (decision 513, applied by decision 558): a T-piece hangs on its hoses, and
   // would otherwise ride, as a loose part, with whatever is nearest. Only a junction that nothing
@@ -837,7 +852,6 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
     connections.push({ male: junction, female: on, kind: 'rigid', from: at, to: at.clone() });
   }
   connections.push(...guidedPistons(parts, roles, cyls, connections));
-  const shocks = shockAbsorbers(parts, table, (name) => libraryName(name, table));
   connections.push(...shocks, ...squareRodsInBores(cyls, shocks));
   // After the slides above: a group hung by one hinge on a slider, kept in line by its guide.
   const found = new Set<Connection>([...beforeGuides, ...guides]);
@@ -904,7 +918,7 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   const loose = (rails.length ? smallGroups(parts.length, connections, riding) : riding).filter((i) => !figures.has(parts[i].submodel ?? ''));
   const scenery = new Set(riding.filter((i) => !loose.includes(i)));
   // What the loose parts touch as built (decision 259): asked here, where they are known.
-  const touches = touching && loose.length ? touching(parts.map((p) => p.matrix), loose) : null;
+  const touches = touching && loose.length ? touching(parts.map((p) => p.matrix), loose, true) : null;
   // The bodies so far, to tell whether what a loose group touches is all of one body, and which body
   // of a loose group is its largest.
   const bodiesSoFar = loose.length ? groupIntoBodies(parts.length, frameRoles, connections) : null;
@@ -1117,7 +1131,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // A valve's lever stops at its down and up places and is left in one of its three (see leverStops).
   leverStops(parts, bodyOf, joints);
   moveExactly(parts, joints, gears);
+  const sliders = findSliders(parts, baseName, bodyOf);
   // Found only for the last of a reading's builds (see infer).
   const mayCatch = () => mayBeCaught(parts, cyls, bodyOf, joints, loose);
-  return { roles, bodyOf, bodies, joints, connections, treads, gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), ...(selectors.length ? { selectors } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, mayCatch, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, ...(asked.pulled.length ? { pulled: asked.pulled } : {}), slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, ...(sliders.length ? { sliders } : {}), gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), ...(selectors.length ? { selectors } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, screws, rests, mayCatch, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, ...(asked.pulled.length ? { pulled: asked.pulled } : {}), slideWhy: Object.fromEntries(asked.why) } : {}) };
 }

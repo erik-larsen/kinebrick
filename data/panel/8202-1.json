@@ -1,15 +1,15 @@
 {
   "set": "8202-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T16:57:19.575Z",
-  "mode": "rpm=60, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "commit": "42b00e5e8",
+  "date": "2026-12-25T20:38:09.569Z",
+  "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
   "functions": [
     {
-      "function": 4,
+      "function": 1,
       "model": "omr/8202-1 Bungee Chopper.mpd",
       "verdict": "plays",
-      "freezeMs": 70,
-      "load": 16.1,
+      "freezeMs": 41,
+      "load": 4,
       "fps": {
         "median": 60,
         "worst": 60,
@@ -18,37 +18,80 @@
         "steps": 316,
         "frames": 316,
         "seconds": 5.3,
-        "calib": 1.01,
-        "load": 16.1,
+        "calib": 1.07,
+        "load": 4,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false
       },
-      "seconds": 14,
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 155.5,
+          "controlMoved": 165,
           "moves": [
             [
-              62,
-              155.5
+              40,
+              165
             ],
             [
-              63,
-              155.5
+              51,
+              165
             ],
             [
-              64,
-              155.5
+              34,
+              165
+            ],
+            [
+              24,
+              165
             ]
           ],
-          "stays": [],
+          "stays": [
+            [
+              45,
+              0
+            ]
+          ],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 70,
-          "load": 16.1,
+          "controls": {
+            "played": [
+              {
+                "part": 65,
+                "moved": 163.5,
+                "shows": [
+                  [
+                    40,
+                    165
+                  ],
+                  [
+                    51,
+                    163.5
+                  ],
+                  [
+                    34,
+                    163.5
+                  ],
+                  [
+                    24,
+                    163.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              45,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 41,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
@@ -57,28 +100,134 @@
             "steps": 316,
             "frames": 316,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 16.1,
+            "calib": 1.07,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
           },
           "reason": null
         },
         {
-          "controlMoved": 166.6,
+          "controlMoved": 163.4,
+          "moves": [
+            [
+              40,
+              163.4
+            ],
+            [
+              51,
+              163.4
+            ],
+            [
+              34,
+              163.4
+            ],
+            [
+              24,
+              163.4
+            ]
+          ],
+          "stays": [
+            [
+              45,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 65,
+                "moved": 164.5,
+                "shows": [
+                  [
+                    40,
+                    163.4
+                  ],
+                  [
+                    51,
+                    163.4
+                  ],
+                  [
+                    34,
+                    163.4
+                  ],
+                  [
+                    24,
+                    163.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "eachFrame": [
+            [
+              45,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 37,
+          "load": 4.4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 0,
+            "steps": 318,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 1.07,
+            "load": 4.4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 4,
+      "model": "omr/8202-1 Bungee Chopper.mpd",
+      "verdict": "plays",
+      "freezeMs": 39,
+      "load": 4,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 7,
+        "steps": 312,
+        "frames": 312,
+        "seconds": 5.2,
+        "calib": 1.07,
+        "load": 4.4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "seconds": 14,
+      "runs": [
+        {
+          "controlMoved": 173.2,
           "moves": [
             [
               62,
-              166.6
+              167.9
             ],
             [
               63,
-              166.6
+              167.9
             ],
             [
               64,
-              160.6
+              167.9
             ]
           ],
           "stays": [],
@@ -86,21 +235,60 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 49,
-          "load": 15.9,
+          "freezeMs": 24,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 15.9,
+            "pressMs": 7,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1.07,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 165.8,
+          "moves": [
+            [
+              62,
+              165.8
+            ],
+            [
+              63,
+              165.8
+            ],
+            [
+              64,
+              165.8
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 39,
+          "load": 4,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 7,
+            "steps": 312,
+            "frames": 312,
+            "seconds": 5.2,
+            "calib": 1.07,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
           },
           "reason": null
         }

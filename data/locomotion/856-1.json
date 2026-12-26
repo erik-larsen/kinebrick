@@ -1,11 +1,11 @@
 {
   "set": "856-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:05:04.986Z",
-  "load": 10.6,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:20:06.429Z",
+  "load": 6.8,
   "model": "856-Bulldozer",
   "opened": "model",
-  "loadSeconds": 0.7,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       260,
@@ -22,8 +22,16 @@
     "part": 185,
     "way": 1,
     "strokeLdu": 643.4,
+    "straight": {
+      "asked": 469.6,
+      "went": 478.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 478.4,
+    "travel": 478.6,
     "least": 321.7,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 185,
       "way": -1,
       "strokeLdu": 643.4,
+      "straight": {
+        "asked": 1033.2,
+        "went": 1080.9,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 954.3,
+      "travel": 1080.9,
       "least": 321.7,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 12,
-    "wheelTurned": 21,
+    "wheelTurned": 21.1,
     "caughtUp": true,
-    "travel": 1072.8,
+    "travel": 1082.1,
     "least": 321.7,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 12,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
     "tread": 260,
-    "rolled": 342.2,
+    "rolled": 341.1,
     "turn": 321.7,
-    "travel": 342.2,
-    "least": 256.7,
+    "travel": 341.1,
+    "least": 255.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,24 +93,22 @@
   "rows": [
     {
       "name": "Rack and pinion: loader arms",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Rack and pinion: bucket",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
-      "tread": 9,
-      "rolled": 186.9,
+      "tread": 310,
+      "rolled": 160.9,
       "halfTurn": 160.8,
-      "travel": 186.9,
-      "least": 140.1,
+      "travel": 160.9,
+      "least": 120.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -104,7 +118,7 @@
       "passes": true
     }
   ],
-  "seconds": 25.8,
+  "seconds": 36.7,
   "passes": true,
   "fails": []
 }

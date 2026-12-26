@@ -1,80 +1,135 @@
 {
   "set": "42120-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:33:31.125Z",
-  "load": 11.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:10:28.350Z",
+  "load": 5.8,
   "model": "42120-1 Rescue Hovercraft",
   "opened": "file",
-  "loadSeconds": 1.1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       115,
-      116
+      116,
+      53
     ],
-    "radius": 19,
-    "least": 119.4,
+    "radius": 38,
+    "least": 238.8,
     "standingPart": 0,
     "notMeasured": 5
   },
   "push": {
     "part": 237,
     "way": 1,
-    "strokeLdu": 238.8,
+    "strokeLdu": 477.5,
+    "straight": {
+      "asked": 379.5,
+      "went": 1,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 1.7,
+      "tracks": false
+    },
     "caughtUp": true,
-    "travel": 21.8,
-    "least": 119.4,
+    "travel": 1,
+    "least": 238.8,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": false,
-    "stops": [
-      "ground p190 ×111"
-    ],
+    "stops": [],
     "back": {
       "part": 237,
       "way": -1,
-      "strokeLdu": 238.8,
+      "strokeLdu": 477.5,
+      "straight": {
+        "asked": 661,
+        "went": 1,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 1.7,
+        "tracks": false
+      },
       "caughtUp": true,
-      "travel": 2,
-      "least": 119.4,
+      "travel": 1,
+      "least": 238.8,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": false,
-      "stops": [
-        "ground p53 ×119"
-      ]
+      "stops": []
     }
   },
   "wheel": {
-    "error": "no ground wheel found on the screen",
+    "part": 115,
+    "looked": "120 degrees round from its axle, 5 above level",
+    "wheelTurned": 13.9,
+    "caughtUp": true,
+    "travel": 264.5,
+    "least": 119.4,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "motor": {
-    "error": "no ground wheel found on the screen",
+    "part": 115,
+    "looked": "120 degrees round from its axle, 5 above level",
+    "started": true,
+    "seconds": 8.6,
+    "verdict": "passes",
+    "tread": 53,
+    "rolled": 241.7,
+    "turn": 238.8,
+    "travel": 241.7,
+    "least": 181.2,
+    "share": 1,
+    "seen": true,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
     {
       "name": "Driven rotor: fans",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 54,
+      "rolled": 123.6,
+      "halfTurn": 119.4,
+      "travel": 123.6,
+      "least": 92.7,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
     },
     {
       "name": "Driven detail: beacon",
       "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "turnsWheel": true,
+      "note": "turns a wheel, not held to rolling"
+    },
+    {
+      "name": "Linkage steering: fans and front wheels",
+      "steering": true
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 3.9,
       "verdict": "passes",
-      "tread": 116,
-      "rolled": 62.8,
-      "halfTurn": 59.7,
-      "travel": 62.8,
-      "least": 47.1,
+      "tread": 53,
+      "rolled": 122.1,
+      "halfTurn": 119.4,
+      "travel": 122.1,
+      "least": 91.6,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -85,15 +140,12 @@
     },
     {
       "name": "Free wheels: fan",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     }
   ],
-  "seconds": 22.4,
+  "seconds": 73.2,
   "passes": false,
   "fails": [
-    "push",
-    "wheel",
-    "motor"
+    "push"
   ]
 }

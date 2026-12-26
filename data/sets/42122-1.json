@@ -72,7 +72,7 @@
         "skip": "only matters under force; the axle's swing is modelled without it"
       },
       {
-        "does": "The 16 tooth gear on the front bumper winds the winch drum, reeling the string in or out to raise or lower the tow hook.",
+        "does": "The 16 tooth gear on the front bumper winds the winch drum, which reels in the tow hook's string; the string is pulled out by hand.",
         "mechanisms": [
           "winch: tow hook"
         ],
@@ -81,7 +81,7 @@
         "moves": [
           "p235 61510"
         ],
-        "note": "The hook (p242 30395) hangs on the string, which the file draws as a fixed rope."
+        "note": "The hook (p242 30395) is drawn wound fully in, lying at the bumper; page 118 shows it pulled out level by hand. A string only pulls, so the gear moves no hook outwards, and the row asks for the drum."
       },
       {
         "does": "The bonnet lifts open, hinged at its back edge by the windscreen, showing the engine.",
@@ -107,6 +107,10 @@
         "control": [
           "p378 32524",
           "p421 32524"
+        ],
+        "moves": [
+          "p391 32013",
+          "p434 32013"
         ]
       },
       {
@@ -141,15 +145,15 @@
     ]
   },
   "generated": {
-    "commit": "af48ef64b",
+    "commit": "1ed09f290",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 13,
+    "date": "2026-12-25",
+    "seconds": 12,
     "counts": {
-      "works": 6,
+      "partly": 2,
+      "works": 5,
       "no": 1,
-      "skipped": 1,
-      "partly": 1
+      "skipped": 1
     },
     "loose": [
       "p195 22977",
@@ -173,95 +177,102 @@
     ],
     "functions": [
       {
-        "result": "works",
-        "turned": [
-          [
-            0.3,
-            -0.3
-          ]
-        ],
-        "rates": [
-          {
-            "p145 40490 against p70 99009": [
-              0.0127,
-              38.3
-            ],
-            "p130 42122 - 65489 against p70 99009": [
-              0.963,
-              19.3
-            ],
-            "p131 42122 - 65489 against p70 99009": [
-              0.944,
-              18.9
-            ],
-            "p157 32524": [
-              0.0000918,
-              0.00189
+        "result": "partly",
+        "hold": {
+          "reason": "Works in the check, but in the viewer no listed part moves by hand (gate 759's sweep). Held until the steering is shown by hand.",
+          "date": "2026-12-24"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              0.3,
+              -0.3
             ]
-          }
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "ownBack": [
-          [
-            [
-              4.55,
-              3.52
-            ],
-            [
-              7.81,
-              13.43
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "collisionStops": [
-          [
-            0,
-            1,
-            5,
-            186,
-            0.3,
-            0.3
           ],
-          [
-            0,
-            -1,
-            5,
-            190,
-            0.3,
-            0.3
-          ]
-        ],
-        "onPlay": 1.13,
-        "seconds": 2
+          "rates": [
+            {
+              "p145 40490 against p70 99009": [
+                0.0127,
+                38.3
+              ],
+              "p130 42122 - 65489 against p70 99009": [
+                0.963,
+                19.3
+              ],
+              "p131 42122 - 65489 against p70 99009": [
+                0.944,
+                18.9
+              ],
+              "p157 32524": [
+                0.0000918,
+                0.00189
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "ownBack": [
+            [
+              [
+                4.55,
+                3.52
+              ],
+              [
+                7.81,
+                13.43
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              1,
+              5,
+              186,
+              0.3,
+              0.3
+            ],
+            [
+              0,
+              -1,
+              5,
+              190,
+              0.3,
+              0.3
+            ]
+          ],
+          "onPlay": 1.13,
+          "seconds": 1.8
+        }
       },
       {
         "result": "works",
@@ -331,7 +342,7 @@
             0.16
           ]
         ],
-        "seconds": 0.4
+        "seconds": 0.3
       },
       {
         "result": "no",
@@ -419,7 +430,7 @@
             0
           ]
         ],
-        "seconds": 0.6
+        "seconds": 0.5
       },
       {
         "result": "skipped",
@@ -465,7 +476,7 @@
             ]
           ]
         ],
-        "seconds": 0.5
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -556,7 +567,7 @@
               "for": "p457 32524"
             }
           ],
-          "seconds": 0.8
+          "seconds": 0.9
         }
       },
       {
@@ -572,8 +583,26 @@
           ]
         ],
         "rates": [
-          {},
-          {}
+          {
+            "p391 32013": [
+              1,
+              122
+            ],
+            "p434 32013": [
+              0,
+              0
+            ]
+          },
+          {
+            "p391 32013": [
+              0,
+              0
+            ],
+            "p434 32013": [
+              1,
+              122
+            ]
+          }
         ],
         "back": [
           [
@@ -629,10 +658,14 @@
             null
           ]
         ],
-        "freed": 2,
+        "freed": 4,
         "movedBy": [
-          [],
-          []
+          [
+            "p391 32013"
+          ],
+          [
+            "p434 32013"
+          ]
         ],
         "collisionStops": [
           [
@@ -659,18 +692,18 @@
           },
           {
             "pin": "p430 2780",
-            "for": "p421 32524"
+            "for": "p434 32013"
           },
           {
             "pin": "p592 6558",
-            "for": "p421 32524"
+            "for": "p434 32013"
           },
           {
             "pin": "p594 6558",
             "for": "p378 32524"
           }
         ],
-        "seconds": 1.2
+        "seconds": 1.8
       },
       {
         "result": "works",
@@ -731,7 +764,7 @@
             0.12
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -849,16 +882,16 @@
           [],
           []
         ],
-        "seconds": 5.1
+        "seconds": 4
       }
     ],
-    "peak": 688,
+    "peak": 1168,
     "replay": {
-      "code": "b40d2d677b89c5c186267df04b5aed0d52bb7249097ec897c27fb63cf471d2d3",
+      "code": "0a8ff3b0c147d1b13c198a87bc15a1113450a13b07ce74c6b7ccf5ba055a389a",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "f6beea51e7c4336d15e49ff695ab89b10acda3c1eb62230f8e4f56482bbbd7de",
+      "holds": "082ff6f93cef8424225077d58bc69fa8c384a353d8ff2dbc32d34c34f1ee0e5e",
       "plan": "one",
-      "readings": "0984406bebfa22d3e5a887bfa48e1626ede1bfedabecbb548a30f5ade5311846"
+      "readings": "2fa341b199c1e8d079b742d953459b39cd3f5848ea4b75e9596e059ab12de571"
     }
   }
 }

@@ -46,7 +46,9 @@ export type Viewer = {
   calibMs: number;
   turn(part: number, turn: number): Promise<void>;
   // Where the parts are now, to compare with later (see moved).
-  where(parts: number[]): Promise<number[][]>;
+  // Where parts are now; or, with `atStart`, where they were as the last row's motor started, where the
+  // page has kept that (see keepStart in panel.ts).
+  where(parts: number[], atStart?: boolean): Promise<number[][]>;
   // How far each part went, in LDU, and turned, in degrees, against `against` (a part of the
   // frame if -1; else one of `parts`), since `before` (from where(parts)).
   moved(parts: number[], before: number[][], against?: number): Promise<{ part: number; ldu: number; degrees: number; moved: boolean }[]>;
@@ -176,10 +178,11 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       const r = k.setup.renderer.domElement.getBoundingClientRect();
       return [r.left + ((v.x + 1) / 2) * r.width, r.top + ((1 - v.y) / 2) * r.height] as [number, number];
     }, part);
+  // What is on the page, but not what the Mechanisms card says of a row (Play Hints), which may name pins too.
   const label = () =>
-    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && getComputedStyle(d).display !== 'none').map((d) => d.textContent ?? '').find((t) => t.includes(' · ') && !/ parts · /.test(t)) ?? '');
+    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name, #label .does')).map((d) => d.textContent ?? '').find((t) => t.includes(' · ') && !/ parts · /.test(t)) ?? '');
   const messages = () =>
-    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && getComputedStyle(d).display !== 'none').map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /pins|can't|jammed|Finding/i.test(t)));
+    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name, #label .does')).map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /pins|can't|jammed|Finding/i.test(t)));
   const freedNow = () => page.evaluate(() => (new URLSearchParams(location.search).get('free') ?? '').split(',').filter((s) => s).map(Number));
   // Waits until no part moves for a second, or `most` milliseconds. Asked every SETTLE_POLL ms, so
   // that it ends a second after the last motion, not up to two (it asked once a second, and ended
@@ -352,12 +355,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       if (down) await page.mouse.up();
       down = false;
     },
-    async where(parts) {
+    async where(parts, atStart = false) {
       const all = [...parts, framePart];
-      const m = await page.evaluate((ps) => {
-        const every = (window as any).kinebrick.matrices();
-        return ps.map((p: number) => every[p].elements.slice());
-      }, all);
+      const m = await page.evaluate(([ps, start]) => {
+        const every = (start && (window as any).placesAtStart) || (window as any).kinebrick.matrices();
+        return (ps as number[]).map((p) => every[p].elements.slice());
+      }, [all, atStart] as const);
       return m;
     },
     async moved(parts, before, against = -1) {
@@ -440,7 +443,8 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
 export const FRAME_HOOK = `(() => {
   const w = window;
   if (w.kbFrames) return;
-  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0 };
+  // onFrame: called once for each frame drawn (see each-frame.ts), or null.
+  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null };
   w.kbFrames = fw;
   fw.openWindow = (press) => {
     if (fw.open) fw.closeWindow();
@@ -488,6 +492,8 @@ export const FRAME_HOOK = `(() => {
           fw.pressAt = null;
         }
       }
+      // An error in it must not stop the page's own frames.
+      try { if (fw.onFrame) fw.onFrame(); } catch (e) { fw.onFrame = null; console.error(e); }
     }
     cb(t);
   });

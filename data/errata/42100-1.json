@@ -145,6 +145,35 @@
         "date": "2026-12-23",
         "words": "Accepted under decision 424, on my own check of the file and the booklet. In 42100 - arm1.ldr each small bucket actuator is one line, 92693c01-f2 at -120 480 -520 and at 120 480 -520, drawn fully out and lying straight along the stick, with its 12 tooth gear at z -540. Step 641 on page 127 of book 2, rendered from the PDF on disk, shows the two actuators at the stick's end running to the bucket's levers, where the step's pins join them. Drawn straight and fully out, the rod's hole misses the lever's pin (by 22.4 LDU, as measured by the second worker), so the rod is joined to nothing. The line is replaced by the actuator's three parts turned 6.7 degrees about its own pivot (cos 0.99315, sin 0.11684) with the rod's hole 171.17 LDU from the pivot, which puts it at y 460, z -690 by my own arithmetic on the added lines, and the gear on its input turns with it."
       }
+    },
+    {
+      "id": "bucket-actuator-right-gear-on-its-axle",
+      "what": "move",
+      "file": "42100 - linac2a.ldr",
+      "line": "1 19 0 0 -23 -1 0 0 0 1 0 0 0 -1 6589.dat",
+      "part": "p3787 6589",
+      "position": [
+        0,
+        -27,
+        -50
+      ],
+      "orientation": [
+        -1,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "evidence": "Book 2, step 663, sub-step 2, page 139 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=139), and step 664, sub-step 2, page 142 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6324716.pdf#page=142): the tan 12 tooth bevel gear goes onto the axle 3 in the end of each of the two actuators that tilt the bucket. In the file it is there on one of them (42100 - linac2b.ldr, at 0 -27 -50), and on the other (42100 - linac2a.ldr) it lies a quarter turn round the 20 tooth gear, at 0 0 -23, on no axle: that actuator's input is driven by nothing. Moved to its twin's place it is on the axle 4519 (0 -40 -50) and meshes with the 20 tooth gear 87407 (-20 0 -50), as its twin does.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-24",
+        "words": "In `42100 - linac2a.ldr` the 12 tooth bevel gear 6589 lies at 0 0 -23, on no axle; in its twin `42100 - linac2b.ldr` it sits at 0 -27 -50 on the axle in the actuator's end. LEGO's step 663, sub-step 2 (book 2, page 139) puts the gear on that axle on each of the two actuators. The gear is moved to its twin's place. Checked against the two sub-models' lines and the page by the orchestrator."
+      }
     }
   ]
 }

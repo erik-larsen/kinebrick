@@ -1,11 +1,11 @@
 {
   "set": "42121-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:41:05.242Z",
-  "load": 14.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:16:24.195Z",
+  "load": 8.6,
   "model": "42121-1 Heavy Duty Excavator",
-  "opened": "file",
-  "loadSeconds": 1.2,
+  "opened": "model",
+  "loadSeconds": 0.8,
   "ground": {
     "wheels": [
       332,
@@ -23,8 +23,16 @@
     "part": 520,
     "way": 1,
     "strokeLdu": 261.4,
+    "straight": {
+      "asked": 291.6,
+      "went": 292.8,
+      "sideways": 0.2,
+      "turned": 0.7,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 289.8,
+    "travel": 293.8,
     "least": 130.7,
     "standingBody": 0,
     "behind": [],
@@ -35,8 +43,16 @@
       "part": 520,
       "way": -1,
       "strokeLdu": 261.4,
+      "straight": {
+        "asked": 237.1,
+        "went": 210.9,
+        "sideways": 1.5,
+        "turned": 78.8,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 417.3,
+      "travel": 364.3,
       "least": 130.7,
       "standingBody": 0,
       "behind": [],
@@ -49,7 +65,7 @@
     "part": 325,
     "wheelTurned": 13,
     "caughtUp": true,
-    "travel": 270.5,
+    "travel": 270.2,
     "least": 130.7,
     "standingBody": 0,
     "behind": [],
@@ -62,11 +78,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 332,
-    "rolled": 139.8,
+    "tread": 322,
+    "rolled": 138.9,
     "turn": 130.7,
-    "travel": 139.8,
-    "least": 104.8,
+    "travel": 138.9,
+    "least": 104.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -77,6 +93,10 @@
   },
   "rows": [
     {
+      "name": "Linear actuator: stick",
+      "drives": false
+    },
+    {
       "name": "Turntable: superstructure",
       "drives": false,
       "turnsWheel": true,
@@ -85,13 +105,13 @@
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.7,
       "verdict": "passes",
       "tread": 322,
-      "rolled": 76.5,
+      "rolled": 66.5,
       "halfTurn": 65.3,
-      "travel": 76.5,
-      "least": 57.4,
+      "travel": 66.5,
+      "least": 49.9,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -101,7 +121,7 @@
       "passes": true
     }
   ],
-  "seconds": 38.7,
+  "seconds": 35.5,
   "passes": true,
   "fails": []
 }

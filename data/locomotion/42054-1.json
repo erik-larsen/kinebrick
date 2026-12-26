@@ -1,11 +1,11 @@
 {
   "set": "42054-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T06:17:58.234Z",
-  "load": 10.1,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T00:50:33.132Z",
+  "load": 7.3,
   "model": "42054-1 CLAAS XERION 5000 TRAC VC",
   "opened": "file",
-  "loadSeconds": 2.5,
+  "loadSeconds": 2.1,
   "ground": {
     "wheels": [
       1443,
@@ -22,6 +22,14 @@
     "part": 989,
     "way": 1,
     "strokeLdu": 1682.5,
+    "straight": {
+      "asked": 2712.9,
+      "went": 46.6,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": false
+    },
     "caughtUp": true,
     "travel": 46.6,
     "least": 841.3,
@@ -36,6 +44,14 @@
       "part": 989,
       "way": -1,
       "strokeLdu": 1682.5,
+      "straight": {
+        "asked": 1217.9,
+        "went": 46.8,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": false
+      },
       "caughtUp": true,
       "travel": 46.8,
       "least": 841.3,
@@ -50,9 +66,9 @@
   },
   "wheel": {
     "part": 1438,
-    "wheelTurned": 20.8,
+    "wheelTurned": 20.9,
     "caughtUp": true,
-    "travel": 2790.8,
+    "travel": 2802.4,
     "least": 841.3,
     "standingBody": 0,
     "behind": [],
@@ -65,11 +81,11 @@
     "started": true,
     "seconds": 4.4,
     "verdict": "passes",
-    "tread": 1443,
-    "rolled": 885.7,
+    "tread": 1455,
+    "rolled": 861,
     "turn": 841.3,
-    "travel": 885.7,
-    "least": 664.3,
+    "travel": 861,
+    "least": 645.7,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -80,50 +96,47 @@
   },
   "rows": [
     {
+      "name": "Electric motor: PF M",
+      "drives": false
+    },
+    {
       "name": "Turntable: cab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Turntable: crane",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Rack and pinion: jib",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Worm drive: grab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Turntable: grab",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Linear actuator: crane lift",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "drives": false
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.1,
+      "seconds": 2,
       "verdict": "passes",
       "tread": 1443,
-      "rolled": 504.7,
+      "rolled": 450.9,
       "halfTurn": 420.6,
-      "travel": 504.7,
-      "least": 378.5,
+      "travel": 450.9,
+      "least": 338.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -131,9 +144,13 @@
       "behindCount": 0,
       "stops": [],
       "passes": true
+    },
+    {
+      "name": "Hinge: bonnet",
+      "drives": false
     }
   ],
-  "seconds": 49.6,
+  "seconds": 113.4,
   "passes": false,
   "fails": [
     "push"

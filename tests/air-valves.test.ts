@@ -22,7 +22,7 @@ describe("each valve's nozzles are the library's (data/valves.json)", () => {
 
 // The lever's places from the library's complete valves (their -f1, -f2 and -f3 files), which
 // a checkout on GitHub does not have (ldraw/ is not in the repository): there these are skipped.
-const COMPLETE: Record<string, string> = { '4694c04.dat': '4694c01', '47222ac01.dat': '47223a', 'u9417c01.dat': '19474' };
+const COMPLETE: Record<string, string> = { '4694c04.dat': '4694c01', '47222ac01.dat': '47223a', '47222b.dat': '47223d', 'u9417c01.dat': '19474' };
 if (existsSync('ldraw/parts/4694c01-f2.dat')) {
   describe("each valve's lever places are the library's (data/valves.json)", () => {
     for (const [casing, v] of Object.entries(valves)) {
@@ -110,3 +110,24 @@ if (existsSync(TOW)) {
     });
   });
 } else describe.skip('a hose end a little off its nozzle joins it within the reach (the 8285)', () => it('needs the OMR files', () => {}));
+
+// The 42053 and the 42043 carry their own copy of the valve, under an older name of the library's:
+// read as the library's, every port of their seven cylinders is traced by the file's own hoses.
+const COPIES: Record<string, { file: string; traced: string[] }> = {
+  42053: {
+    file: 'omr/42053-1 Volvo EW160E.mpd',
+    traced: ['p2003 base p520 outlet 1', 'p2003 rod p520 outlet 0', 'p792 base p522 outlet 0', 'p792 rod p522 outlet 1', 'p809 base p521 outlet 1', 'p809 rod p521 outlet 0'],
+  },
+  42043: {
+    file: 'omr/42043-1 Mercedes-Benz Arocs 3245.mpd',
+    traced: ['p2622 base p2366 outlet 0', 'p2622 rod p2366 outlet 1', 'p4519 base p2365 outlet 1', 'p4519 rod p2365 outlet 0', 'p5204 base p2387 outlet 1', 'p5204 rod p2387 outlet 0', 'p6171 base p2386 outlet 0', 'p6171 rod p2386 outlet 1'],
+  },
+};
+for (const [set, { file, traced }] of Object.entries(COPIES)) {
+  if (existsSync(file) && existsSync('ldraw/parts/47223d-f1.dat')) {
+    it(`the ${set}'s hoses tie every cylinder to a valve, its own copy of the valve read as the library's`, async () => {
+      const { mech } = await loadModel(file, true);
+      expect((mech.airTraces ?? []).map((t) => `p${t.cylinder} ${t.port} p${t.valve} ${t.nozzle}`).sort()).toEqual(traced);
+    });
+  } else it.skip(`the ${set}'s hoses tie every cylinder to a valve`, () => {});
+}

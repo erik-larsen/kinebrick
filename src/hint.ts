@@ -8,7 +8,7 @@ import { Matrix4, Vector3 } from 'three';
 import type { Kinematics, KinematicsState, Options } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
 import type { PanelRow } from './panel-rows.ts';
-import { pointDirections } from './push.ts';
+import { pointDirections, pushDirections } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { holdPawls, stepsWorked } from './steps.ts';
 
@@ -56,7 +56,7 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<num
     if (kin.turnsLikeAKnob(body)) kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
     else {
       if (kin.hingeStuck(body, [grab])) return new Set();
-      const directions = pointDirections(kin, body, now());
+      const directions = pushDirections(kin, body, now());
       if (!directions) return new Set();
       kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
     }
@@ -132,8 +132,8 @@ export function rowParts(mech: Mechanism, row: Pick<PanelRow, 'control' | 'contr
   return lit;
 }
 
-// Which rows of the Mechanisms card a part belongs to, by their names, as the label under the pointer
-// shows them with Play Hints on: the rows that light the part (see rowParts), first those it works, the
+// Which rows of the Mechanisms card a part belongs to, as the label under the pointer shows them with
+// Play Hints on: the rows that light the part (see rowParts), first those it works, the
 // rest in the card's order. A part of none (a gear between a row's control and what it moves) belongs to
 // the rows whose control a drag of it would move (`carried`, once that is known). The parts of every row are
 // worked out once for each mechanism read.
@@ -145,7 +145,7 @@ export class RowsAt {
     this.rows = rows;
   }
 
-  names(kin: Kinematics, part: number, carried: Set<number> | null): string[] {
+  of(kin: Kinematics, part: number, carried: Set<number> | null): PanelRow[] {
     const { mech } = kin;
     let parts = this.known.get(mech);
     if (!parts) this.known.set(mech, (parts = this.rows.map((row) => rowParts(mech, row))));
@@ -155,7 +155,7 @@ export class RowsAt {
       const works = (row: PanelRow) => bodyAt(row.control) === bodyAt(part);
       rows = [...rows.filter(works), ...rows.filter((row) => !works(row))];
     } else if (carried) rows = this.rows.filter((row) => carried.has(bodyAt(row.control)));
-    return [...new Set(rows.map((row) => row.name))];
+    return rows;
   }
 }
 

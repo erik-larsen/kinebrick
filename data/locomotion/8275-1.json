@@ -1,11 +1,11 @@
 {
   "set": "8275-1",
-  "commit": "5e3287dda",
-  "date": "2026-12-23T07:02:20.734Z",
-  "load": 8.5,
+  "commit": "4fa1087f0",
+  "date": "2026-12-26T01:15:44.313Z",
+  "load": 8.3,
   "model": "8275-1 Motorized Bulldozer",
   "opened": "file",
-  "loadSeconds": 2.6,
+  "loadSeconds": 2.8,
   "ground": {
     "wheels": [
       2615,
@@ -22,8 +22,16 @@
     "part": 1516,
     "way": 1,
     "strokeLdu": 596.9,
+    "straight": {
+      "asked": 499.8,
+      "went": 487.8,
+      "sideways": 0.1,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
     "caughtUp": true,
-    "travel": 487.7,
+    "travel": 487.8,
     "least": 298.5,
     "standingBody": 0,
     "behind": [],
@@ -34,8 +42,16 @@
       "part": 1516,
       "way": -1,
       "strokeLdu": 596.9,
+      "straight": {
+        "asked": 722.3,
+        "went": 705.2,
+        "sideways": 0.1,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
       "caughtUp": true,
-      "travel": 1203.7,
+      "travel": 705.1,
       "least": 298.5,
       "standingBody": 0,
       "behind": [],
@@ -46,9 +62,9 @@
   },
   "wheel": {
     "part": 2612,
-    "wheelTurned": 25.4,
+    "wheelTurned": 25.3,
     "caughtUp": true,
-    "travel": 676.6,
+    "travel": 678.3,
     "least": 298.5,
     "standingBody": 0,
     "behind": [],
@@ -59,13 +75,13 @@
   "motor": {
     "part": 2612,
     "started": true,
-    "seconds": 4.2,
+    "seconds": 4.3,
     "verdict": "passes",
     "tread": 2615,
-    "rolled": 301.2,
+    "rolled": 303.7,
     "turn": 298.5,
-    "travel": 362.8,
-    "least": 225.9,
+    "travel": 365.5,
+    "least": 227.7,
     "share": 1.2,
     "seen": true,
     "standingBody": 0,
@@ -76,19 +92,15 @@
   },
   "rows": [
     {
-      "name": "Skid steering",
-      "steering": true
-    },
-    {
-      "name": "Piston engine: V6",
+      "name": "Crawler track: left",
       "drives": true,
-      "seconds": 3.6,
+      "seconds": 3.2,
       "verdict": "passes",
       "tread": 2615,
-      "rolled": 168.8,
+      "rolled": 149.7,
       "halfTurn": 149.2,
-      "travel": 208.5,
-      "least": 126.6,
+      "travel": 185.4,
+      "least": 112.2,
       "share": 1.24,
       "seen": true,
       "standingBody": 0,
@@ -98,16 +110,75 @@
       "passes": true
     },
     {
-      "name": "Slip clutch",
-      "drives": false,
-      "notPlayed": "turned no ground wheel at a26bbaf7f"
+      "name": "Crawler track: right",
+      "drives": true,
+      "seconds": 3,
+      "verdict": "passes",
+      "tread": 2658,
+      "rolled": 151.2,
+      "halfTurn": 149.2,
+      "travel": 187.3,
+      "least": 113.4,
+      "share": 1.24,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "slips": [
+        {
+          "part": 0,
+          "rolled": 151.2,
+          "travel": 105.3
+        },
+        {
+          "part": 0,
+          "rolled": 151.2,
+          "travel": 105.3
+        }
+      ],
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Skid steering",
+      "steering": true
+    },
+    {
+      "name": "Piston engine: V6",
+      "drives": true,
+      "seconds": 3.3,
+      "verdict": "passes",
+      "tread": 2615,
+      "rolled": 154.9,
+      "halfTurn": 149.2,
+      "travel": 191.7,
+      "least": 116.1,
+      "share": 1.24,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true
+    },
+    {
+      "name": "Worm drive: blade",
+      "drives": false
+    },
+    {
+      "name": "Worm drive: ripper",
+      "drives": false
     },
     {
       "name": "Slip clutch: blade",
       "drives": false
+    },
+    {
+      "name": "Slip clutch: ripper",
+      "drives": false
     }
   ],
-  "seconds": 67.9,
+  "seconds": 76.6,
   "passes": true,
   "fails": []
 }
