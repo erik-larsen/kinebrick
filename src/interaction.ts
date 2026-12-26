@@ -53,8 +53,9 @@ import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
 import { knobTurn } from './turn.ts';
 import { cursorFor } from './cursor.ts';
+import type { PanelRow } from './panel-rows.ts';
 import type { RowText } from './mechanisms-panel.ts';
-import { Carried, HintAsker, wentAlong } from './hint.ts';
+import { Carried, RowAsker, type RowsAt, wentAlong } from './hint.ts';
 import { coastKind, coasts, coastStep, ENDLESS_ROLES, pullShare, rampSpeed, releaseSpeed, restFloor, REST_TIME } from './feel.ts';
 
 const HANDLE_COLOUR = 0x1d6fe0;
@@ -271,9 +272,8 @@ export interface InteractionSetup {
   kin: Kinematics;
   appearance: Appearance;
   partTitle: (name: string) => Promise<string>;
-  // What the Mechanisms card says of the rows a part belongs to (see RowsAt in src/hint.ts, and rowText);
-  // `carried`: the bodies a drag of it would move, where known. None where the model has no card.
-  rowsAt?: (part: number, carried: Set<number> | null) => RowText[];
+  rowsAt?: RowsAt; // which of the Mechanisms card's rows move a part (see src/hint.ts); none where the model has no card
+  rowText?: (row: PanelRow) => RowText; // what the card says of a row (see rowText in src/mechanisms-panel.ts)
   onMoved: () => void; // called after the mechanism moves
   onFreezeChanged: () => void; // called after a part is frozen or unfrozen
   onMotorChanged: () => void; // called after a part starts or stops being kept turning
@@ -303,7 +303,8 @@ export interface InteractionSetup {
   weight?: () => (() => boolean) | null; // with the Weight option on and parts that hang by their weight (Kinematics.weights), what lets a weight step stand (see weighFrame); else null
   feel?: boolean; // the feel of decision 632 (on unless option=plain or the browser's reduced motion; decision 695): the pull's lag, the coast on release, the motor's ramp (see src/feel.ts)
   airDriving?: () => boolean; // whether the air is still driving a cylinder (see AirPlay.driving)
-  startHintHelper?: () => Worker; // starts the helper that finds what a drag would move (see src/hint.ts); without it, only a drag shows what it carries
+  startHintHelper?: () => Worker; // starts the helper that finds what the card's rows move (see src/hint.ts); without it, a row is known by its list and by what it has moved
+  builtAt?: (part: number) => Vector3; // where a part is as built, for the helper
   steeringGiven?: () => number[] | null; // the steering bodies' parts the solver was given, for the helper's (see HintQuestion)
   clicks?: (part: number) => boolean; // whether a part clicks into set places (a slider's ring or rider, a gear lever's stick): a look-up, for the pointer's look on hover (see cursorFor)
 }
@@ -555,15 +556,16 @@ export function setUpInteraction(s: InteractionSetup) {
   // again, the one it moves with (see Kinematics.whole).
   const bodyAt = (part: number) => s.kin.whole(s.mech.bodyOf[part]);
   // What a drag of each body carries (decision 632, the glow), kept so that a second hover shows it
-  // at once: with the feel on, the bodies a drag's first step moved; with Play Hints on, found beside
-  // the page before any drag (see src/hint.ts), as on a large model that takes a second.
+  // at once: with the feel on, the bodies a drag's first step moved.
   const carried = new Carried();
-  const asker = s.startHintHelper
-    ? new HintAsker(s.startHintHelper, () => ({ kin: s.kin, steering: s.steeringGiven?.() ?? null }), carried, () => {
-        const now = carriedOf(s.appearance.hoveredPart);
-        if (!now || now === s.appearance.carried) return;
-        s.appearance.carried = now;
-        if (s.appearance.hints) s.appearance.update();
+  // Finds what the card's rows move, for the names at the pointer.
+  const rowsAt = s.rowsAt;
+  const asker = rowsAt && s.startHintHelper
+    ? new RowAsker(rowsAt.rows, s.startHintHelper, () => {
+        const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
+        return moving ? null : { kin: s.kin, steering: s.steeringGiven?.() ?? null, at: s.builtAt! };
+      }, (row, parts) => {
+        rowsAt.add(row, parts);
         if (!drag && !showingMessage) nameHovered();
       })
     : null;
@@ -912,30 +914,18 @@ export function setUpInteraction(s: InteractionSetup) {
     if (canvas.style.cursor !== look) canvas.style.cursor = look;
   }
 
-  // How long the pointer rests on a body before what a drag of it would move is asked for, in ms.
+  // How long the pointer rests on a part before what the card's rows move is asked for, in ms.
   const REST_MS = 120;
-  let resting: { body: number; timer: ReturnType<typeof setTimeout> } | null = null;
+  let resting: { part: number; timer: ReturnType<typeof setTimeout> } | null = null;
 
-  // With Play Hints on: asks what a drag of the part under the pointer would move, once the pointer
-  // has rested on its body. Not while something moves, nor for a part that jumps from place to place
-  // (a gearbox's ring, a lever), which isn't dragged.
-  function askSoon(hit: { part: number; point: Vector3 } | null) {
-    const onWheel = hit && linkOnWheel(hit.part, hit.point);
-    const body = hit ? bodyAt(onWheel ? onWheel.part : hit.part) : -1;
-    // (A press ends the rest: after it, the mechanism may have been read afresh.)
-    if (resting?.body === body && s.appearance.hovering) return;
+  // With Play Hints on: finds, beside the page, what the card's rows move, from the first time the pointer
+  // rests on a part (see RowAsker). A question waits for the next rest while something moves.
+  function askSoon(part: number) {
+    if (resting?.part === part && s.appearance.hovering) return;
     clearTimeout(resting?.timer);
-    asker?.forget();
     resting = null;
-    if (!hit || !s.appearance.playHints || !s.appearance.hovering) return;
-    // Only for the names of the card's rows, where the part is in no row's own parts.
-    if (!s.rowsAt || s.rowsAt(hit.part, null).length) return;
-    const timer = setTimeout(() => {
-      const moving = drag || shifting || movingView || (motorPart >= 0 && !motorPaused);
-      if (moving || !s.kin.parentLink(body) || s.kin.isFrozen(body) || s.clicks?.(hit.part)) return;
-      asker?.ask(body, (onWheel ? onWheel.grab : hit.point).clone().applyMatrix4(s.kin.poses[body].clone().invert()));
-    }, REST_MS);
-    resting = { body, timer };
+    if (part < 0 || !s.appearance.playHints || !s.appearance.hovering) return;
+    resting = { part, timer: setTimeout(() => asker?.ask(), REST_MS) };
   }
 
   function hover(e: PointerEvent) {
@@ -949,11 +939,11 @@ export function setUpInteraction(s: InteractionSetup) {
     s.appearance.hovering = hovering;
     if (part !== s.appearance.hoveredPart) {
       s.appearance.hoveredPart = part;
-      if (s.feel || s.appearance.playHints) s.appearance.carried = carriedOf(part);
+      if (s.feel) s.appearance.carried = carriedOf(part);
       if (s.appearance.hints) s.appearance.update();
     }
     hoverAt = { x: clientX, y: clientY };
-    askSoon(hit);
+    askSoon(part);
     if (showingMessage) {
       const recent = performance.now() - messageTime < MESSAGE_TIME;
       const near = Math.hypot(clientX - messageX, clientY - messageY) < MESSAGE_MOVE;
@@ -963,7 +953,7 @@ export function setUpInteraction(s: InteractionSetup) {
     nameHovered();
   }
 
-  // The label at the pointer: with Play Hints on, what the card says of the rows the part belongs to, name
+  // The label at the pointer: with Play Hints on, what the card says of its rows that move the part, name
   // and sentence, while the hints show (see Appearance.hovering and playing); with Tech Hints on, the
   // part's own number, name, role and body. With both, one label holds them, the rows above and the
   // part's own line below, so that neither covers the other. With neither, none.
@@ -972,7 +962,7 @@ export function setUpInteraction(s: InteractionSetup) {
   function nameHovered() {
     const part = s.appearance.hoveredPart;
     const showing = s.appearance.playHints && s.appearance.hovering && !s.appearance.playing;
-    const rows = part >= 0 && showing ? (s.rowsAt?.(part, s.appearance.carried) ?? []) : [];
+    const rows = part >= 0 && showing && rowsAt && s.rowText ? rowsAt.of(s.kin, part).map(s.rowText) : [];
     const show = (own: string[]) => (rows.length + own.length ? showLabel(own.join('\n'), hoverAt.x, hoverAt.y, rows) : hideLabel());
     if (part < 0 || !s.appearance.hints) return show([]);
     const name = s.partNames[part];
@@ -2837,7 +2827,7 @@ export function setUpInteraction(s: InteractionSetup) {
     setCursor(-1);
     s.appearance.hoveredPart = -1;
     if (s.appearance.hints) s.appearance.update();
-    askSoon(null);
+    askSoon(-1);
     hideLabel();
   });
 

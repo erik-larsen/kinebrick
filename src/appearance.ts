@@ -78,7 +78,7 @@ export class Appearance {
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
   carried: Set<number> | null = null;
-  // The Play Hints option (see src/hint.ts): the label at the pointer names the card's rows a part belongs to,
+  // The Play Hints option (see src/hint.ts): the label at the pointer names the card's rows that move a part,
   // while a mouse or pen is over the model with no button pressed (hovering) and no part is kept turning
   // (playing). It lights nothing.
   playHints = false;
