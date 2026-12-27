@@ -85,7 +85,7 @@ Each detail by the set it first appears in.
 - *PF servo:* Steering (remote, other stick): the Power Functions servo turns a shaft running front and back under the chassis; through universal joints it turns a gear on each axle's steering rack, so the front and rear wheels steer together, the rear the opposite way (four-wheel steering, crab-free). (partly)
 - *PF M:* The front winch: a Power Functions M motor, switched by hand with the pole-reverser switch behind the cab, turns a worm that drives a 24-tooth clutch gear on the winch reel, winding the hook's rope in or out; the clutch gear slips when the hook is all the way in. (works)
 
-**2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
+**2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck)**
 
 - *PF:* The optional Power Functions motor and battery box (not in the set) can be fitted under the chassis to drive the gearbox instead of the black side gear. (not checked)
 

@@ -307,7 +307,7 @@ Each detail by the set it first appears in.
 
 - The three landing gear wheels roll freely. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - The four wheels roll freely, the rear ones turning the engine as they go; the front ones steer. (works)
 
@@ -339,7 +339,7 @@ Each detail by the set it first appears in.
 
 - The two front wheels and the four wheels on the two rear axles roll freely. (works)
 
-**2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
+**2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck)**
 
 - The front wheels and the four wheels on the two rear axles roll freely; nothing is driven from them. (works)
 

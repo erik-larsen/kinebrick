@@ -155,7 +155,7 @@ Each detail by the set it first appears in.
 - *1 cylinder:* Rolling the quad works the engine: the rear axle's sprocket drives a chain forward to a cross shaft, whose gear turns the crankshaft, and the yellow piston pumps up and down in its cylinder. (works)
 - The engine can also be turned from its crankshaft, turning the rear wheels through the gears and chain. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - Rolling the truck turns the engine at the front: the rear wheels drive the differential, a long shaft carries the drive forward, and its 16-tooth gear turns the crankshaft, so the yellow pistons pump up and down. (works)
 

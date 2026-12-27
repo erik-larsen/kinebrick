@@ -101,7 +101,7 @@ Each detail by the set it first appears in.
 - *front:* The front axle's differential lets its two wheels turn at different speeds round corners. (works)
 - *rear:* The rear axle's differential lets its two wheels turn at different speeds round corners. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - Rolling the truck turns the engine at the front: the rear wheels drive the differential, a long shaft carries the drive forward, and its 16-tooth gear turns the crankshaft, so the yellow pistons pump up and down. (works)
 
