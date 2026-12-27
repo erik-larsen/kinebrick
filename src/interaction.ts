@@ -1144,16 +1144,18 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         continue;
       }
-      // A step refused because two parts met is tried again with those that only swung there held back, once at each
-      // stop as nothing gives way twice there (noteNoWay).
+      // A step refused because two parts met is tried again with those that only swung there held back, but not where
+      // that found nothing already (noWayHere: this drag, this way, every joint as it stood). There the same step
+      // would meet the same two parts, and the hand that rests at a stop asks at every frame: on the 8110's axles
+      // one search is 0.4 s. It is asked again as soon as a joint has moved or the hand pulls another way.
       const askedHere = noWayHere(s.kin, d.body, way);
       const step = (most: number, search: boolean) => stepHoldingBack(s.kin, d.body, () => grabPoint(d), d.heldBack, (parts, must) => {
         [back, mustHold, met] = [parts, must, null];
         return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, (ok) => take(ok, most), allowed, (h) => h === 'moved') : take(allowed, most);
       }, () => met, search);
       let how = step(MAX_STEP, !askedHere);
-      // Refused by the end of a slide's travel alone, and no push of the whole model: as far as that end, and the next step goes on from there. The function
-      // check's own push (pushStep in push.ts) doesn't do this: it stops up to a step short of the end.
+      // Refused by the end of a slide's travel alone (no spring's, and no push of the whole model): as far as that end,
+      // and the next step goes on from there. The function check's own push (pushStep in push.ts) doesn't do this: it stops up to a step short of the end.
       let short = false;
       if (PUSH_ENDS && how === 'blocked' && toEnd > 0 && !askedHere) {
         short = stepToEnd(toEnd, (share) => {

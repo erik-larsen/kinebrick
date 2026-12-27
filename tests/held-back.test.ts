@@ -1,7 +1,8 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import { noteNoWay, noWayHere } from '../src/givesWay.ts';
 import { heldBack, type HeldPair, stepHoldingBack } from '../src/heldBack.ts';
-import { Kinematics } from '../src/kinematics.ts';
+import { Drag, Kinematics } from '../src/kinematics.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
 
 // What only swings into a hand's push is held back, and what the push itself drives is not (src/heldBack.ts).
@@ -93,6 +94,25 @@ describe('a part that swings into a push', () => {
     expect(step(-1)).toBe('moved');
     expect(step(-1)).toBe('moved'); // back where it began: let go
     expect(held).toHaveLength(0);
+  });
+
+  it('is looked for once at a stop that nothing helps, until a joint moves or the hand pulls another way', () => {
+    const kin = new Kinematics(barWithFlap());
+    // One frame of a hand that pulls `way` against a stop, as pushTowards takes it: how many tries it made.
+    const frame = (way: number[]) => {
+      let tries = 0;
+      expect(stepHoldingBack(kin, 0, () => new Vector3(), [], () => (tries++, 'blocked'), () => [FLAP, 0], !noWayHere(kin, 0, way))).toBe('blocked');
+      noteNoWay(kin, 0, way);
+      return tries;
+    };
+    expect(frame([1, 0])).toBe(2); // refused, and once more with the flap held
+    expect([frame([1, 0]), frame([1, 0])]).toEqual([1, 1]); // the hand rests there
+    expect(frame([0, 1])).toBe(2);
+    expect(frame([0, 1])).toBe(1);
+    kin.jointAngles[0] += 0.01;
+    expect(frame([0, 1])).toBe(2);
+    kin.drag = new Drag();
+    expect(frame([0, 1])).toBe(2);
   });
 
   it('stops the push where holding it does not help', () => {
