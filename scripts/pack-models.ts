@@ -49,7 +49,7 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const keep = (file: string) => existsSync(file) && only.length ? JSON.parse(readFileSync(file, 'utf-8')) : {};
 const titles: Record<string, string> = keep(join(OUT_DIR, 'titles.json'));
 
-const models: Record<string, { primitives: string[]; pieces: Record<string, string[]> }> = keep(join(OUT_DIR, 'models.json'));
+const models: Record<string, { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] }> = keep(join(OUT_DIR, 'models.json'));
 
 // An LDraw primitive (a piece of shape, such as a cylinder), rather than a part; and a subpart
 // (a file under parts/s/, a piece of a part's shape), which a model file may place directly (a
@@ -87,7 +87,8 @@ for (const { file, path, base } of sources.filter((s) => only.length === 0 || on
   }
   if (packed.missing.length) throw new Error(`${file}: ${packed.missing.join(', ')} not in the LDraw library (${LDRAW_DIR}/) or the model file`);
   Object.assign(titles, packed.titles);
-  models[base] = { primitives: packed.primitives, pieces: packed.pieces };
+  // The parts drawn without their print, only where there are any: the viewer's Warnings name them.
+  models[base] = { primitives: packed.primitives, pieces: packed.pieces, ...(packed.unprinted.length ? { unprinted: packed.unprinted } : {}) };
   writeFileSync(join(OUT_DIR, `${base}.mpd`), packed.text);
   const shapeNote = packed.shapes.length ? `, ${packed.shapes.length} shapes` : '';
   console.log(`${base}.mpd: ${packed.parts.length} parts${shapeNote}, ${packed.files} files, ${(packed.text.length / 1024).toFixed(0)} KB`);
