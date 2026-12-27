@@ -60,7 +60,12 @@ export type Viewer = {
   stops(): Promise<string[]>;
   // Puts the pointer on `part`, turning the camera round the model first if it can't be seen, as a
   // user would (up to 12 times): how many turns that took, or -1 if it still can't be seen.
-  reach(part: number): Promise<number>;
+  // With `close`: where no such view shows it, the camera is put close to the part (see CLOSE_VIEWS), and
+  // `closeView` says from where; null where a usual view did.
+  reach(part: number, close?: boolean): Promise<number>;
+  closeView: CloseView | null;
+  // reach()'s usual views alone.
+  reachRound(part: number): Promise<number>;
   // Turns the camera round the model by dragging the pointer `dx` pixels across where no part is,
   // as a user orbits it. False if there was a part under every place tried.
   orbit(dx: number, dy?: number): Promise<boolean>;
@@ -74,6 +79,15 @@ export type Viewer = {
 // KINEBRICK_WEB_LIBRARY=1 to test with the web copy all the same.
 // How long reach() may look for a view of a part before it gives up, in ms (KB_REACH_S seconds): every control the full sweep of 2026-11-25 found took 416 s or less (the 42110's fn8), and the three it never found 861 to 1,104 s.
 export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
+// The views from close by that reach() tries where every usual one fails: `from` LDU off the part's middle, `up`
+// degrees above level, `round` degrees about the upright. From within a wagon the camera sees the 7722's chair
+// under the roof, which no view from outside does. The viewer lets a person zoom in and pan as near. The farther
+// first, and those from a little above before the level and the steep ones; the one that shows the most of the
+// part's points (its middle and grab points) is taken, the first of equals.
+export type CloseView = { from: number; up: number; round: number };
+export const CLOSE_VIEWS: CloseView[] = [500, 260, 120].flatMap((from) => [30, 45, 15, 60, 0, 75].flatMap((up) => Array.from({ length: 24 }, (_, k) => ({ from, up, round: 15 * k }))));
+// And for how long, in ms, besides REACH_MS.
+export const CLOSE_MS = 120_000;
 
 export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw/';
 // More settings put on every viewer address the scripts open (KB_VIEWER_SETTINGS, e.g. freeparts=off to sweep with the free-parts rule off), or none.
@@ -292,9 +306,56 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     down = false;
   };
 
+  // The camera put at a close view of `part`, looking at its middle.
+  const lookFrom = async (part: number, view: CloseView) => {
+    await page.evaluate(([p, from, up, round]) => {
+      const { setup, matrices } = (window as any).kinebrick;
+      const { camera, controls, ldrawSpace } = setup;
+      const middle = camera.position.clone().setFromMatrixPosition(matrices()[p]).applyMatrix4(ldrawSpace.matrixWorld);
+      const scale = camera.position.clone().setFromMatrixScale(ldrawSpace.matrixWorld).y;
+      const [u, r] = [(up * Math.PI) / 180, (round * Math.PI) / 180];
+      camera.position.set(Math.cos(u) * Math.cos(r), Math.sin(u), Math.cos(u) * Math.sin(r)).multiplyScalar(from * scale).add(middle);
+      controls.target.copy(middle);
+      controls.update();
+      camera.updateMatrixWorld();
+    }, [part, view.from, view.up, view.round]);
+  };
+  // How many of the part's points the pointer finds it at, as the camera stands.
+  const pointsSeen = async (part: number) => {
+    const points = [await middle(part), ...(await grabPoints(part))];
+    return page.evaluate(({ p, points }) => {
+      const { renderer, appearance } = (window as any).kinebrick.setup;
+      let seen = 0;
+      for (const [clientX, clientY] of points) {
+        renderer.domElement.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
+        if (appearance.hoveredPart === p) seen++;
+      }
+      return seen;
+    }, { p: part, points });
+  };
+  const reachClose = async (part: number): Promise<boolean> => {
+    const until = Date.now() + CLOSE_MS;
+    let [best, most]: [CloseView | null, number] = [null, 0];
+    for (const view of CLOSE_VIEWS) {
+      if (Date.now() > until) break;
+      await lookFrom(part, view);
+      const seen = await pointsSeen(part);
+      if (seen > most) [best, most] = [view, seen];
+      if (seen === 7) break;
+    }
+    if (!best) return false;
+    await lookFrom(part, best);
+    await frames(page);
+    found.delete(part);
+    if (!(await viewer.aim(part))) return false;
+    viewer.closeView = best;
+    return true;
+  };
+
   const viewer: Viewer = {
     page,
     browser,
+    closeView: null,
     moveSettle: null,
     movesLimited: 0,
     airWait: 0,
@@ -425,7 +486,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         return seen;
       });
     },
-    async reach(part) {
+    async reach(part, close = false) {
+      viewer.closeView = null;
+      const turns = await viewer.reachRound(part);
+      return turns >= 0 || !close ? turns : (await reachClose(part)) ? 0 : -1;
+    },
+    async reachRound(part) {
       // Round the model at the height the camera starts at, then from above and from below
       // (decision 279, item 4: the 8285's, 42078's and 42080's controls were seen from no point of
       // the first circle), each a turn of 12 steps; and from each, closer in (the mouse wheel).

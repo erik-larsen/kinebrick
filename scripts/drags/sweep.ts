@@ -1106,8 +1106,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (freeAskedB?.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), freeAskedB);
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const shiftedOthersB = g.freed ? await shiftOthers(v, freedForOthers(g, control)) : [];
-    const turns = await timed('reach', v.reach(control));
-    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen after ${turns} camera steps`}`);
+    const turns = await timed('reach', v.reach(control, true));
+    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
     const tB = Date.now();
     if (turns < 0) {
       B.push({ control: ref, seen: false });
@@ -1115,6 +1115,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       await v.close();
       continue;
     }
+    // Seen only from close by, within the model it may be: the record says from where (see CLOSE_VIEWS in drag.ts).
+    const { closeView } = v;
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     // The frame measure counts this control's strokes only (not the first steps' or the Shift presses').
     await v.takeFrames();
@@ -1288,7 +1290,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     moved.forEach((m: string) => movedByB.add(m));
     if (controlMoved) controlsMovedByB.add(ref);
     const fps = frameFigures(await v.takeFrames(), v.calibMs);
-    B.push({ control: ref, seen: true, cameraTurns: turns, motor: isMotor, ...(fps ? { fps } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops: await v.stops() });
+    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops: await v.stops() });
     time.B += (Date.now() - tB) / 1000;
     await v.close();
   }
