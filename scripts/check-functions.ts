@@ -289,7 +289,7 @@ interface Checked {
   returnOpens?: number; // a spring row: how far the springs' return on play opened the loops at most, in LDU for each LDU of slide (Kinematics.returnOnPlay); absent where every step was exact
   onPlayLoop?: { shock: string; opening: number; joint: string }[]; // a spring row: each named shock absorber no control's exact motion slides but a control's drag on play does (shock-on-play), how far that drag leaves its loop open (LDU), and the two parts of the joint most open
   settled?: number; // a spring row: the steps of settling (1/30 s each) until every spring was at rest, or SETTLE_STEPS where one was not
-  slipped?: { way: number; end: boolean; to?: number; on?: number; stood?: number; again?: boolean; clutch?: string[] }[]; // a slip row (see checkSlip): for each way, whether it met an end, how far the control turned to it (rad), how far on past it (rad), how far the driven side moved meanwhile (LDU or degrees, the more), whether turned back it drove again, and the clutches freed
+  slipped?: { way: number; end: boolean; said?: string; to?: number; on?: number; stood?: number; again?: boolean; clutch?: string[] }[]; // a slip row (see checkSlip): for each way, whether it met an end (`said`: that it met none within the limit, and so isn't judged), how far the control turned to it (rad), how far on past it (rad), how far the driven side moved meanwhile (LDU or degrees, the more), whether turned back it drove again, and the clutches freed
   movedBy?: string[][]; // for a function with several controls not worked together: for each control, the parts in `moves` it moved
   collisionStops?: [number, number, number, number, number, number][]; // with --stops: for each way a collision would have stopped, its control (by place), way (1 or -1), the two parts that met, how far the control had turned then, and how far in all (see stopsReport)
   shiftPressed?: number[]; // the friction pins a press with Shift freed for the control, where the function came out better so than as read (see pinsForShift)
@@ -448,7 +448,7 @@ const PLAY_PROBE = 0.05;
 const slipRow = (fn: Fn) => fn.slips === true && !!fn.control && !fn.skip;
 // How far a slip row's control is run to find its stop, at most (rad), in steps of SLIP_STEP; and
 // how far on past the stop it must turn (the orchestrator's rule: at least 1 rad).
-const SLIP_REACH = 40;
+const SLIP_REACH = Number(process.env.KINEBRICK_SLIP_REACH ?? 200); // the variable is for tests/slip-row.test.ts only
 const SLIP_STEP = 0.05;
 const SLIP_ON = 1;
 const rigidRow = (fn: Fn) => !fn.control && !!fn.stays?.length && !!fn.mechanisms?.length && fn.mechanisms.every((m) => /^rigid\b/.test(m));
@@ -1919,6 +1919,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // Signed by the orchestrator (decision 424), 2026-12-27: "The check's rule for clutch rows asks for pins
   // as its other rows do, where the control has no exact motion; else a slip is measured where friction pins
   // hold the part, and not at the end of its travel (the 8275's blade, 1.83 radians where 11.61)."
+  // Signed by the orchestrator (decision 424), 2026-12-27: SLIP_REACH is 200 rad, where it was 40. The 8275's
+  // blade stops at 158.53 rad of its motor's gear one way and at 11.61 the other, and the clutch slips at both.
   const checkSlip = (fn: Fn): Checked => {
     const t0 = Date.now();
     const why: string[] = [];
@@ -1973,7 +1975,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       kin.letGoAfterDrag();
       if (!stopped) {
-        ways.push({ way, end: false, to: round(went) });
+        ways.push({ way, end: false, said: `no end within the limit (${SLIP_REACH} rad)` });
         continue;
       }
       const clutches = slipClutchParts(kin, mech, names(), body);
