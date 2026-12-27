@@ -79,7 +79,7 @@ export interface Status {
   threads: number;
   load: number; // its load now, over the last minute
   busy: string | null; // why it can't take a job now
-  libraries: string; // digest of the names and sizes of the parts library's and the models' files
+  libraries: Libraries; // what is in its parts library and its models
 }
 
 export type Message =
@@ -116,13 +116,19 @@ export function wrongWith(job: Job): string | null {
 // The folders of the parts library and of the models, which are not in the repository.
 const LIBRARIES = ['ldraw', 'omr'];
 
-// The names and sizes of all files of ldraw/ and omr/ in a checkout, as one digest: the check reads them,
-// and they are not in the repository, so two machines may have other ones. Booklets aren't read, and links
-// in them are left out, as they may lead nowhere on the other machine.
-export function librariesOf(checkout: string): string {
-  const hash = createHash('sha256');
-  for (const name of libraryFiles(checkout)) hash.update(`${name} ${statSync(join(checkout, name)).size}\n`);
-  return hash.digest('hex').slice(0, 16);
+// One digest of each folder: of the names of all its files and what is in them.
+export interface Libraries {
+  ldraw: string;
+  omr: string;
+}
+
+// The digests of a checkout's ldraw/ and omr/. The check reads these files, and they are not in the repository,
+// so two machines may have other ones. Booklets aren't read, and links in them are left out, as they may lead
+// nowhere on the other machine.
+export function librariesOf(checkout: string): Libraries {
+  const hashes = { ldraw: createHash('sha256'), omr: createHash('sha256') };
+  for (const name of libraryFiles(checkout)) hashes[name.startsWith('ldraw/') ? 'ldraw' : 'omr'].update(`${name} ${digestOf(readFileSync(join(checkout, name)))}\n`);
+  return { ldraw: hashes.ldraw.digest('hex').slice(0, 16), omr: hashes.omr.digest('hex').slice(0, 16) };
 }
 
 // The names of those files, such as "ldraw/parts/3001.dat".
@@ -463,7 +469,10 @@ async function takeFiles(lines: AsyncIterator<string>): Promise<string | null> {
   await say({ type: 'files', files: libraryFiles(CLONE).map((name) => [name, digestOf(readFileSync(join(CLONE, name)))]) });
   for (let next = await lines.next(); !next.done; next = await lines.next()) {
     const line: { put?: string; data?: string; drop?: string; done?: boolean } = JSON.parse(next.value);
-    if (line.done) return null;
+    if (line.done) {
+      await say({ type: 'libraries', libraries: librariesOf(CLONE) });
+      return null;
+    }
     const name = line.put ?? line.drop ?? '';
     const wrong = wrongName(CLONE, name);
     if (wrong) return `refused: ${wrong}`;

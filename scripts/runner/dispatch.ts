@@ -43,7 +43,7 @@
 // reported with both results. The records of a runner with this machine's chip are stored as if made here.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { once } from 'node:events';
 import { availableParallelism, homedir, hostname, loadavg, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -52,7 +52,7 @@ import { fileURLToPath } from 'node:url';
 import { figureList, type Work } from '../branch-check.ts';
 import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, storedAt, toLookAt } from './compare.ts';
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
-import { digestOf, type Job, type Message, PROTOCOL, librariesOf, libraryFiles, runCommand, type Status, type Took } from './runner.ts';
+import { digestOf, type Job, type Message, PROTOCOL, type Libraries, librariesOf, libraryFiles, runCommand, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
@@ -209,11 +209,12 @@ export async function askStatus(r: Runner, wait = STATUS_WAIT): Promise<Status> 
 }
 
 // Why a runner can't be used now, or null.
-export function unfit(r: Runner, status: Status, libraries: string): string | null {
+export function unfit(r: Runner, status: Status, libraries: Libraries): string | null {
   if (status.protocol !== PROTOCOL) return `its runner.ts is of another version (${status.protocol}, not ${PROTOCOL}): renew it (dispatch.ts renew)`;
   if (status.chip !== r.chip) return `its chip is ${status.chip}, and the list says ${r.chip}`;
   if (status.node !== process.version) return `its Node is ${status.node}, and this machine's ${process.version}`;
-  if (status.libraries !== libraries) return "its ldraw/ or omr/ has other files than this machine's: bring them there (dispatch.ts files)";
+  const other = (['ldraw', 'omr'] as const).filter((folder) => status.libraries[folder] !== libraries[folder]);
+  if (other.length) return `its ${other.map((folder) => `${folder}/`).join(' and ')} has other files than this machine's: bring them there (dispatch.ts files)`;
   return status.busy;
 }
 
@@ -509,13 +510,18 @@ export function proofOf(o: { checkout: string; commit: string; sets: string[]; r
     againstBase = { commit: base, comparison: compare(before, made), changed: figures(before, made) };
     writeFileSync(join(o.out, 'figures.txt'), figureList(againstBase.changed));
   }
-  let text = comparisonReport({ stored: againstStored, base: againstBase, runner: o.runner, sameChip: o.chip === process.arch });
+  // Which files the records were made with, as checkBranch wrote it beside them.
+  const madeWith = (c: string) => (existsSync(join(folder, c, 'libraries.txt')) ? readFileSync(join(folder, c, 'libraries.txt'), 'utf-8').trim() : null);
+  const libraries = madeWith(commit);
+  let text = `Made on ${o.runner} with ${libraries ?? 'files of ldraw/ and omr/ that were not noted'}.\n\n`;
+  if (base && madeWith(base) !== libraries) text += `**The records of ${base.slice(0, 9)} were made with ${madeWith(base) ?? 'files that were not noted'}: a difference from them can come from that.**\n\n`;
+  text += comparisonReport({ stored: againstStored, base: againstBase, runner: o.runner, sameChip: o.chip === process.arch });
   if (base) text += `\n\nEvery figure that moved: ${join(o.out, 'figures.txt')}`;
   if (missing.length) text += `\n\n**No whole record of ${missing.length} sets: ${missing.join(', ')}.**`;
   return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
 }
 
-export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; kept: string; out: string; minutes: number; base?: string; say: Say }): Promise<Proof> {
+export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; libraries: Libraries; kept: string; out: string; minutes: number; base?: string; say: Say }): Promise<Proof> {
   const { checkout, commit, machine, out } = o;
   const seconds = (file: { generated?: object }) => (file.generated as { seconds?: number } | undefined)?.seconds ?? 60;
   const stored = storedAt(checkout, commit, o.sets);
@@ -525,6 +531,7 @@ export async function checkBranch(o: { checkout: string; commit: string; sets: s
   const share = await runShare(machine, { commit, kind: 'functions', sets, processes: machine.processes, watch: true, minutes: o.minutes }, out, o.say);
   const folder = join(o.kept, machine.name, commit);
   mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'libraries.txt'), `parts library ${o.libraries.ldraw}, model files ${o.libraries.omr}\n`);
   for (const [set, text] of share.records) writeFileSync(join(folder, `${set}.json`), text);
   const proof = proofOf({ ...o, runner: machine.name, chip: machine.chip });
   const head = `${share.records.size} of ${sets.length} sets in ${minutesOf(share.seconds)}${share.took ? `, ${share.took.peakMb} MB at the most` : ''}.${share.problem ? `\n\n**${machine.name} did not finish: ${share.problem}.**` : ''}`;
@@ -618,7 +625,7 @@ export async function renewRunner(r: Runner, checkout: string, commit: string): 
 
 // Brings a runner's library files to this checkout's: sends those it lacks or has otherwise, and has it take away
 // those that are not here.
-export async function bringFiles(r: Runner, checkout: string): Promise<{ sent: number; dropped: number; problem: string | null }> {
+export async function bringFiles(r: Runner, checkout: string): Promise<{ sent: number; dropped: number; libraries?: Libraries; problem: string | null }> {
   const here = libraryFiles(checkout);
   // An empty folder here would have the runner take away all it has.
   for (const folder of ['ldraw/', 'omr/']) if (!here.some((name) => name.startsWith(folder))) throw new Error(`this checkout has no files in ${folder}`);
@@ -637,9 +644,10 @@ export async function bringFiles(r: Runner, checkout: string): Promise<{ sent: n
   }
   for (const name of there.keys()) await runner.send(JSON.stringify({ drop: name }));
   await runner.send('{"done":true}');
-  const end = await runner.hear();
+  const last = await runner.hear();
+  const end = last.type === 'libraries' ? await runner.hear() : last;
   runner.close();
-  return { sent, dropped: there.size, problem: end.problem ?? null };
+  return { sent, dropped: there.size, libraries: last.libraries, problem: end.problem ?? null };
 }
 
 // ---------------------------------------------------------------------------
@@ -805,7 +813,7 @@ async function main() {
     if (what === 'renew' && execFileSync('git', ['status', '--porcelain', '--', 'scripts/runner/runner.ts'], { encoding: 'utf-8' })) throw new Error('commit first: a runner takes its runner.ts out of a commit');
     for (const r of wanted) {
       const { problem, ...did } = what === 'renew' ? { problem: await renewRunner(r, checkout, commit) } : await bringFiles(r, checkout);
-      say(`${r.name}: ${problem ? `not done: ${problem}` : 'sent' in did ? `${did.sent} files sent, ${did.dropped} taken away` : `runner.ts is that of ${commit.slice(0, 9)}`}`);
+      say(`${r.name}: ${problem ? `not done: ${problem}` : 'sent' in did ? `${did.sent} files sent, ${did.dropped} taken away; its parts library is now ${did.libraries?.ldraw}, its model files ${did.libraries?.omr}` : `runner.ts is that of ${commit.slice(0, 9)}`}`);
       if (problem) process.exitCode = 1;
     }
     return;
@@ -837,7 +845,7 @@ async function main() {
       const settings = value('--with');
       return finish(await timeFunctions({ ...one, timed: timedOf(named.slice(1)), ways: settings ? [settingsOf(settings), {}] : [{}], rounds: Number(value('--rounds') ?? 1), wait: Number(value('--wait') ?? 10) }));
     }
-    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, sets: named.slice(1), kept, base })));
+    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base })));
   }
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();

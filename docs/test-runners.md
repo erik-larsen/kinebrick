@@ -53,6 +53,7 @@ It takes a branch as it stands on GitHub, or a commit's id. Set names after it c
 - **Against the stored records:** a verdict or count near a limit can still differ for a digit alone. It can also differ because the branch changed its code after it stored its records.
 - **Against the runner's own records:** both were made on the same chip, so what differs comes from the code or the data. This is the sharper of the two comparisons. It takes the nearest earlier commit of the branch whose records the runner has for all these sets. `--base <commit>` names another one. So check a gate's join first, and its branches after it have something to be compared with.
 - **The records** are kept in `~/.cache/kinebrick/records/<runner>/<commit>/` on the main machine. `compare claude/some-branch --on imac` writes the report again from them, without the runner.
+- **The parts library and the model files** must be the same on both machines, file by file and by what is in them; otherwise the check does not start. The report names a digest of each beside the commit, and says so if the earlier records were made with other files.
 - **The command fails** (exit code 1) if a verdict or count differs, if something is worse, or if a set has no whole record. That means that the branch's owner has to look, not that the branch is wrong. Every figure that moved is in `figures.txt`, beside `report.md`.
 
 All the tests at a branch's commit, on one runner:
@@ -216,7 +217,7 @@ npx tsx scripts/runner/dispatch.ts files --on imac
 ```
 
 - **`renew`** pushes this checkout's commit to the runner, which takes `scripts/runner/runner.ts` out of it. The runner puts it in place of its old one only once the new one has started and said who it is.
-- **`files`** makes the runner's `ldraw/` and `omr/` the same as this checkout's. These files are not in the repository, so no commit can bring them. The runner says which files it has, with a digest of each, and is sent only those that differ; files that are not in this checkout are deleted there. It writes nowhere but in those two folders, follows no link, and leaves `omr/instructions` alone.
+- **`files`** makes the runner's `ldraw/` and `omr/` the same as this checkout's. These files are not in the repository, so no commit can bring them. The runner says which files it has, with a digest of each, and is sent only those that differ; files that are not in this checkout are deleted there. At the end it says the digest of each folder. It writes nowhere but in those two folders, follows no link, and leaves `omr/instructions` alone.
 
 ## Not built yet
 

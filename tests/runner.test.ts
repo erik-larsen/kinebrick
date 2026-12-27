@@ -340,14 +340,25 @@ describe('the proof of a branch', () => {
     writeFileSync(join(w.runner.folder, 'digits'), '2-1');
     const { stdout, status } = start(w, 'check', w.commit);
     expect(stdout).toMatch(/3 of 3 sets/);
+    const { ldraw, omr } = librariesOf(w.checkout);
+    expect(stdout).toContain(`Made on second with parts library ${ldraw}, model files ${omr}.`);
     expect(stdout).toMatch(/2 verdicts differ; no count differs; 2 worse/);
     expect(status).toBe(1);
     expect(git(w.checkout, 'status', '--porcelain')).toBe('');
-    expect(readdirSync(join(w.runner.folder, '..', 'kept', 'second', w.commit)).sort()).toEqual(['1-1.json', '2-1.json', '3-1.json']);
+    expect(readdirSync(join(w.runner.folder, '..', 'kept', 'second', w.commit)).sort()).toEqual(['1-1.json', '2-1.json', '3-1.json', 'libraries.txt']);
     // A set whose check fails has no record, and the report says so.
     writeFileSync(join(w.runner.folder, 'fail'), '3-1');
     rmSync(join(w.runner.folder, '..', 'kept'), { recursive: true });
     expect(start(w, 'check', w.commit, '3-1', '1-1').stdout).toMatch(/No whole record of 1 sets: 3-1/);
+    // A part's file with other text of the same length: proven against another library, it would prove nothing.
+    for (const [top, text] of [[w.checkout, 'one'], [join(w.runner.folder, 'kinebrick'), 'two']]) {
+      mkdirSync(join(top, 'ldraw'));
+      writeFileSync(join(top, 'ldraw/1.dat'), text);
+    }
+    const refused = start(w, 'check', w.commit);
+    expect(refused.stdout).toMatch(/left out: its ldraw\/ has other files/);
+    expect(refused.stderr).toMatch(/no runner can take it now/);
+    expect(refused.status).not.toBe(0);
   });
 
   it.concurrent('runs the tests of a commit there, and names those that fail without running them here', () => {
@@ -423,12 +434,12 @@ describe('a runner brought up to date', () => {
     await expect(bringFiles(overSsh(w), w.checkout)).rejects.toThrow(/no files in omr/);
     // Of the same size as the runner's: told apart by what is in them.
     put(w.checkout, { 'ldraw/parts/2.dat': 'new!', 'omr/1-1 A Car.mpd': 'x'.repeat(300_000), 'omr/instructions/book.pdf': 'other' });
-    expect(await bringFiles(overSsh(w), w.checkout)).toEqual({ sent: 2, dropped: 1, problem: null });
+    expect(await bringFiles(overSsh(w), w.checkout)).toEqual({ sent: 2, dropped: 1, libraries: librariesOf(w.checkout), problem: null });
     expect(libraryFiles(clone)).toEqual(['ldraw/parts/1.dat', 'ldraw/parts/2.dat', 'omr/1-1 A Car.mpd']);
     expect(readFileSync(join(clone, 'ldraw/parts/2.dat'), 'utf-8')).toBe('new!');
     expect(readFileSync(join(clone, 'omr/instructions/book.pdf'), 'utf-8')).toBe('kept');
-    expect((await askStatus(overSsh(w))).libraries).toBe(librariesOf(w.checkout));
-    expect(await bringFiles(overSsh(w), w.checkout)).toEqual({ sent: 0, dropped: 0, problem: null });
+    expect((await askStatus(overSsh(w))).libraries).toEqual(librariesOf(w.checkout));
+    expect(await bringFiles(overSsh(w), w.checkout)).toMatchObject({ sent: 0, dropped: 0, problem: null });
   });
 
   it.concurrent('writes nowhere but in those two folders, and follows no link', () => {
@@ -455,7 +466,8 @@ describe('the runner itself', () => {
     expect([undefined, 10, 19].map((processes) => processesOf({ ...w.runner, processes }, { ...status, threads: 20 }))).toEqual([18, 10, 19]);
     expect(unfit({ ...w.runner, chip: 'another' }, status, status.libraries)).toMatch(/its chip is/);
     expect(unfit(w.runner, { ...status, node: 'v1.0.0' }, status.libraries)).toMatch(/its Node is/);
-    expect(unfit(w.runner, status, 'others')).toMatch(/other files/);
+    expect(unfit(w.runner, status, { ...status.libraries, omr: 'others' })).toMatch(/^its omr\/ has other files/);
+    expect(unfit(w.runner, status, { ...status.libraries, ldraw: 'others' })).toMatch(/^its ldraw\/ has other files/);
     writeFileSync(join(w.runner.folder, 'job.json'), JSON.stringify({ pids: [process.pid], what: 'the tests' }));
     expect(unfit(w.runner, await askStatus(w.runner), status.libraries)).toMatch(/the tests/);
   });
