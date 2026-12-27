@@ -8,7 +8,7 @@
 import { readFileSync, writeSync } from 'node:fs';
 import { type Mechanism, type StuckAsked, stuckWatch } from '../src/mechanism.ts';
 
-export const COUNT_STUCK = process.env.KINEBRICK_COUNT_STUCK === '1';
+export const COUNT_STUCK = true; // for one run on the iMac; never to be merged
 
 // Readings of one function that came to the same, counted together.
 export interface StuckRow {
