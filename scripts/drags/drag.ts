@@ -12,6 +12,7 @@
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
+import { type Beside, besideEnd, besideStart, type Look } from '../beside.ts';
 
 const MOVED = 1;
 
@@ -41,7 +42,8 @@ export type Viewer = {
   airWait: number;
   // The frame measure (see FRAME_HOOK): a press without `release` opens a window, and push or turn
   // closes it once the viewer has worked off the stroke (see endStroke); framesOpen and framesClose do so by hand (a
-  // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them.
+  // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them. The last
+  // one says what else ran on the machine from the first one's opening until then (see beside.ts).
   framesOpen(press?: boolean): Promise<void>;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
@@ -66,7 +68,12 @@ export type Viewer = {
   stops(): Promise<string[]>;
   // Puts the pointer on `part`, turning the camera round the model first if it can't be seen, as a
   // user would (up to 12 times): how many turns that took, or -1 if it still can't be seen.
-  reach(part: number): Promise<number>;
+  // With `close`: where no such view shows it, the camera is put close to the part (see CLOSE_VIEWS), and
+  // `closeView` says from where; null where a usual view did.
+  reach(part: number, close?: boolean): Promise<number>;
+  closeView: CloseView | null;
+  // reach()'s usual views alone.
+  reachRound(part: number): Promise<number>;
   // Turns the camera round the model by dragging the pointer `dx` pixels across where no part is,
   // as a user orbits it. False if there was a part under every place tried.
   orbit(dx: number, dy?: number): Promise<boolean>;
@@ -80,6 +87,19 @@ export type Viewer = {
 // KINEBRICK_WEB_LIBRARY=1 to test with the web copy all the same.
 // How long reach() may look for a view of a part before it gives up, in ms (KB_REACH_S seconds): every control the full sweep of 2026-11-25 found took 416 s or less (the 42110's fn8), and the three it never found 861 to 1,104 s.
 export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
+// The views from close by that reach() tries where every usual one fails: `from` LDU off the part's middle, `up`
+// degrees above level, `round` degrees about the upright. From within a wagon the camera sees the 7722's chair
+// under the roof, which no view from outside does. The viewer lets a person zoom in and pan as near. All views
+// at one distance before a nearer one is tried: a stroke is so many pixels, and from close by it asks for less of
+// the part (100 pixels are some 45 LDU from 500 off, 11 from 120). At the first distance that shows it, the view
+// that shows the most of the part's points (its middle and grab points) is taken, the first of equals. Those from
+// a little above come before the level, the steep and those from below.
+// The three nearest are for parts deep in a model, in sight only from between the parts round them: the 42131's p3168
+// from 80, the 41999's p0 and the 8868's p2093 from 50, the 42078's p1326 from 30 (2026-12-27).
+export type CloseView = { from: number; up: number; round: number };
+export const CLOSE_VIEWS: CloseView[] = [500, 260, 120, 80, 50, 30].flatMap((from) => [30, 45, 15, 60, 0, 75, -30, -60].flatMap((up) => Array.from({ length: 24 }, (_, k) => ({ from, up, round: 15 * k }))));
+// And for how long, in ms: a limit of their own, since the usual views may use up all of REACH_MS on a big model.
+export const CLOSE_MS = 120_000;
 
 export const LIBRARY = process.env.KINEBRICK_WEB_LIBRARY ? '' : '&library=/ldraw/';
 // More settings put on every viewer address the scripts open (KB_VIEWER_SETTINGS, e.g. freeparts=off to sweep with the free-parts rule off), or none.
@@ -316,14 +336,88 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     down = false;
   };
 
+  // The camera put at a close view of `part`, looking at its middle.
+  const lookFrom = async (part: number, view: CloseView) => {
+    await page.evaluate(([p, from, up, round]) => {
+      const { setup, matrices } = (window as any).kinebrick;
+      const { camera, controls, ldrawSpace } = setup;
+      const middle = camera.position.clone().setFromMatrixPosition(matrices()[p]).applyMatrix4(ldrawSpace.matrixWorld);
+      const scale = camera.position.clone().setFromMatrixScale(ldrawSpace.matrixWorld).y;
+      const [u, r] = [(up * Math.PI) / 180, (round * Math.PI) / 180];
+      camera.position.set(Math.cos(u) * Math.cos(r), Math.sin(u), Math.cos(u) * Math.sin(r)).multiplyScalar(from * scale).add(middle);
+      controls.target.copy(middle);
+      controls.update();
+      camera.updateMatrixWorld();
+    }, [part, view.from, view.up, view.round]);
+  };
+  // How many of the part's points the pointer finds it at, as the camera stands.
+  const pointsSeen = async (part: number) => {
+    const points = [await middle(part), ...(await grabPoints(part))];
+    return page.evaluate(({ p, points }) => {
+      const { renderer, appearance } = (window as any).kinebrick.setup;
+      let seen = 0;
+      for (const [clientX, clientY] of points) {
+        renderer.domElement.dispatchEvent(new PointerEvent('pointermove', { clientX, clientY, pointerId: 1, bubbles: true, pointerType: 'mouse', isPrimary: true }));
+        if (appearance.hoveredPart === p) seen++;
+      }
+      return seen;
+    }, { p: part, points });
+  };
+  // Where the camera stood before the close views: put back where they fail too, and before the next reach(), whose
+  // usual views else went round from within the model.
+  let kept: number[] | null = null;
+  const putBack = async () => {
+    if (!kept) return;
+    await page.evaluate((at) => {
+      const { camera, controls } = (window as any).kinebrick.setup;
+      camera.position.fromArray(at, 0);
+      controls.target.fromArray(at, 3);
+      controls.update();
+      camera.updateMatrixWorld();
+    }, kept);
+    await frames(page);
+    kept = null;
+    viewer.closeView = null;
+    found.clear();
+  };
+  const reachClose = async (part: number): Promise<boolean> => {
+    const until = Date.now() + CLOSE_MS;
+    kept = await page.evaluate(() => {
+      const { camera, controls } = (window as any).kinebrick.setup;
+      return [...camera.position.toArray(), ...controls.target.toArray()];
+    });
+    for (const from of new Set(CLOSE_VIEWS.map((v) => v.from))) {
+      let [best, most]: [CloseView | null, number] = [null, 0];
+      for (const view of CLOSE_VIEWS.filter((v) => v.from === from)) {
+        if (Date.now() > until || most === 7) break;
+        await lookFrom(part, view);
+        const seen = await pointsSeen(part);
+        if (seen > most) [best, most] = [view, seen];
+      }
+      if (!best) continue;
+      await lookFrom(part, best);
+      await frames(page);
+      found.delete(part);
+      if (!(await viewer.aim(part))) continue;
+      viewer.closeView = best;
+      return true;
+    }
+    await putBack();
+    return false;
+  };
+
+  // The machine as the frame windows' first one opened (see takeFrames).
+  let measuring: Look | null = null;
   const viewer: Viewer = {
     page,
     browser,
+    closeView: null,
     moveSettle: null,
     movesLimited: 0,
     airWait: 0,
     calibMs,
     async framesOpen(press = false) {
+      measuring ??= besideStart();
       await page.evaluate(`window.kbFrames.openWindow(${press})`);
     },
     async framesClose(stroke = false) {
@@ -339,7 +433,11 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
     },
     async takeFrames() {
-      return page.evaluate('window.kbFrames.take()') as Promise<FrameWindow[]>;
+      const windows = (await page.evaluate('window.kbFrames.take()')) as FrameWindow[];
+      const beside = besideEnd(measuring);
+      measuring = null;
+      if (windows.length && beside) windows[windows.length - 1].beside = beside;
+      return windows;
     },
     async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
@@ -464,7 +562,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
         return seen;
       });
     },
-    async reach(part) {
+    async reach(part, close = false) {
+      await putBack();
+      const turns = await viewer.reachRound(part);
+      return turns >= 0 || !close ? turns : (await reachClose(part)) ? 0 : -1;
+    },
+    async reachRound(part) {
       // Round the model at the height the camera starts at, then from above and from below
       // (decision 279, item 4: the 8285's, 42078's and 42080's controls were seen from no point of
       // the first circle), each a turn of 12 steps; and from each, closer in (the mouse wheel).
@@ -608,7 +711,7 @@ export const FRAME_HOOK = `(() => {
 
 // `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go;
 // `limited`: the next stroke, or the end of the wait, came before the page had nothing left to do.
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; letGo?: boolean; released?: number; limited?: boolean };
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -628,6 +731,7 @@ export const NEAR_FPS = 15;
 export const AGAIN_FPS = 12;
 
 export type FrameFigures = {
+  closeFrom?: number; // drawn from a close view, this many LDU off the control (see CLOSE_VIEWS): a view few people look from
   window?: 2; // a stroke's figures, its window open to its end (see endStroke) and its last second counted; without it, from before gate 761, closed at the last move, or a motor's run or a Play
   median: number; // frames a second: the median of the whole seconds of all the windows
   // The fewest frames in any whole second, counted from a window's opening (a window under a second:
@@ -645,10 +749,15 @@ export type FrameFigures = {
   cores: number;
   pages: number; // the sweep's pages at once (KB_SWEEP_PAGES), 1 for panel.ts
   loaded: boolean; // calib over 1.5, or load over cores less pages. Only a mark: what counts goes by `load` (noProof in green.ts)
+  // What else ran on the machine from just before the first window's opening until just after the windows were
+  // taken: not this script nor its browser, which are the measure (see beside.ts). None in older records.
+  beside?: Beside;
 };
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
+  // On whichever window has it: takeFrames puts it on the last, which a let-go's may be, so it is read before those are taken out.
+  const beside = windows.find((w) => w.beside)?.beside;
   windows = windows.filter((w) => !w.letGo); // measured apart (see letGoFigures)
   if (!windows.length) return null;
   const perSecond: number[] = [];
@@ -693,6 +802,7 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
     cores,
     pages,
     loaded: calib > 1.5 || load > cores - pages,
+    ...(beside ? { beside } : {}),
   };
 }
 
