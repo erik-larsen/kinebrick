@@ -135,7 +135,7 @@ Each detail by the set it first appears in.
 
 **2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
 
-- *mast tilt:* The levers at the front edge of the cab roof tilt the mast: they turn a crank on the roof, whose two red suspension arms push and pull the top of the mast, and the mast pivots on two pins at the front axle. (partly)
+- *mast tilt:* The levers at the front edge of the cab roof tilt the mast: they turn a crank on the roof, whose two red suspension arms push and pull the top of the mast, and the mast pivots on two pins at the front axle. (works)
 
 **2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator)**
 
