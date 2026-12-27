@@ -117,6 +117,15 @@ describe('a part kept moving by a push', () => {
     }, 60_000);
   }
 
+  // The same said of a pushed part that goes there and back once.
+  it.skipIf(missing(CAFE_RACER))('says that it ran into something where every step of its push meets a part (the 8810)', async () => {
+    const v = await viewer(CAFE_RACER);
+    v.s.blockedBy = () => [0, 32];
+    expect(v.interaction.startMotor(32, v.seenFrom, false, undefined, false, -1, [], true, false, { reach: [-1, 1], done: () => {} })).toBeNull();
+    await v.run(20);
+    expect(v.interaction.motorEnded()).toBe('Stopped: it ran into something, both ways');
+  }, 60_000);
+
   // The 42063's handlebars (p418), on ball joints, with its front suspension (p157's arm, the shock
   // absorber's rod p164) left part of the way in: steered, they pumped the suspension too.
   it.skipIf(missing(BMW))('works no spring where it can go without (the 42063)', async () => {
@@ -220,6 +229,22 @@ describe('a part kept turning from a stop', () => {
     expect(v.interaction.motorRunning()).toBe(false);
     expect(v.interaction.motorEnded()).toContain('both ways');
   }, 60_000);
+
+  // A row's control goes there and back once: one that never moves says what stopped it. It said "it's jammed"
+  // where it met something too, which sent whoever read it to the wrong cause (27 December 2026).
+  for (const meets of [true, false]) {
+    it.skipIf(missing(TOW_TRUCK))(`says that it ${meets ? 'ran into something' : 'is jammed'} where it can go neither way there and back`, async () => {
+      const v = await viewer(TOW_TRUCK);
+      const { part, joint } = turning(v, 1);
+      if (meets) v.s.blockedBy = () => (Math.abs(v.s.kin.jointAngles[joint]) > 1e-9 ? [0, part] : null);
+      let done = 0;
+      expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1, [], false, false, { reach: [-1, 1], done: () => done++ })).toBeNull();
+      if (!meets) vi.spyOn(v.s.kin, 'turnJoint').mockReturnValue(0);
+      await v.run(20);
+      expect(done).toBe(0);
+      expect(v.interaction.motorEnded()).toBe(meets ? 'Stopped: it ran into something, both ways' : "Stopped: it's jammed");
+    }, 60_000);
+  }
 
   // The check's way is the joint's own: four bonnets and lids, the first body of their joint (the 42056's
   // p2132), started the other way, into the stop they stand at.

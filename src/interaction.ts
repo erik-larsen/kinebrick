@@ -671,7 +671,8 @@ export function setUpInteraction(s: InteractionSetup) {
   type AirRun = { valve: Valve; target: 'down' | 'up'; waitingSince: number | null; reached: string[]; strokes: number[]; timedOut: boolean };
   type SpringRun = { controls: number[]; shocks: { part: number; joint: number; way: number; length: number; rest: number; end: number; most: number }[]; k: number; phase: 'push' | 'settle'; push: { grab: Vector3; dir: Vector3; mine: number[] } | null; pushed: number; idle: number; rounds: number; settled: number; once: boolean };
   // A control turned there and back, once (see Round in row-controls.ts), and what is called when it is back.
-  type MotorRound = { round: Round; done: () => void };
+  // `ranInto`: whether something stood in its way, for what is said where it never moved.
+  type MotorRound = { round: Round; done: () => void; ranInto?: boolean };
   let motorRound: MotorRound | null = null;
   let motorAir: AirRun | null = null;
   // A spring row being played (see startSpring), and the last one's account, for the panel test.
@@ -2307,6 +2308,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (!atKnown && motorMoved && !grounded) motorEnds.note(s.kin, link.joint, way);
     };
     let done: (() => void) | null = null;
+    if (motorRound && blocked) motorRound.ranInto = true;
     if (motorRound && legOver(motorRound.round, turned, short && !looksOn && (atKnown || blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null))) {
       if (short) remember();
       done = roundTurns(motorRound);
@@ -2372,7 +2374,7 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // A leg of a control's round is over (see Round): it turns back for the next one, or, back where it
   // began, what is to be called then. One that could not move at all stops, and says why.
-  function roundTurns({ round, done }: MotorRound): (() => void) | null {
+  function roundTurns({ round, done, ranInto }: MotorRound): (() => void) | null {
     if (round.leg < 3) {
       reverseMotor();
       motorReversed = false;
@@ -2381,7 +2383,7 @@ export function setUpInteraction(s: InteractionSetup) {
       return null;
     }
     if (round.way !== 0 && round.furthest > 1e-6) return done;
-    endMotor(`Stopped: ${whyStuck()}`);
+    endMotor(`Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`);
     return null;
   }
 
@@ -2458,6 +2460,7 @@ export function setUpInteraction(s: InteractionSetup) {
       }
     }
     let done: (() => void) | null = null;
+    if (motorRound && ranInto) motorRound.ranInto = true;
     if (motorRound && legOver(motorRound.round, jointAt() - from, stuck && (ranInto || s.kin.scrubNeeded === null))) {
       done = roundTurns(motorRound);
     } else if (stuck) {
