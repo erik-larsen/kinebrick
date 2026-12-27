@@ -36,7 +36,7 @@ Each detail by the set it first appears in.
 
 - *winch:* A pawl on the tower, a 4-long axle hanging from a pin, rests on the 16-tooth gear on the winch's axle so the hook can't run down by itself; lifting it lets the winch unwind. (skipped)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - *winch:* A pawl rests on the winch crank's 16-tooth gear, so the hook stays where it is wound to. (skipped)
 

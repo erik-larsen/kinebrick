@@ -6,7 +6,7 @@ import type { Kinematics } from '../kinematics.ts';
 import { BodyRow, addPointVelocity, axisOf, DRIVE_WEIGHT, type Equations } from './equations.ts';
 
 export function gears(solver: Kinematics, eq: Equations) {
-  const { n, add, gaps } = eq;
+  const { n, add, gaps, racks } = eq;
   // Meshing gears: where their teeth touch (the pitch point), both gears' teeth move at the
   // same speed across the mesh. (Moving the other ways would pull the teeth apart, which the
   // joints already prevent.) A rack has its own gap: how far it has gone short of what its gear
@@ -29,6 +29,7 @@ export function gears(solver: Kinematics, eq: Equations) {
       const places = new Set([...ra.entries(), ...rb.entries()].map(([i]) => i));
       for (const i of [...places].sort((x, y) => x - y)) row.add(i, across.getComponent(k) * (ra.get(i) + rb.get(i)));
     }
+    if (mesh.kind === 'rack') racks?.add(row);
     add(row, gaps && mesh.kind === 'rack' ? -rackSlip(solver, contact) : 0, DRIVE_WEIGHT);
     // A rack kept on its gear by its mesh alone (see Mechanism.racksOnGear): at the pitch point it moves
     // neither towards the gear's axle nor away from it, whatever else it does. Its gap: how much nearer

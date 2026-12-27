@@ -92,7 +92,7 @@ describe("the gate's report", () => {
   it('tells a slow figure from one that is no proof', () => {
     const lines = framesSection(now, then);
     expect(under(lines, 'Under 10 at a load of 12 or less, and not so at the ref')).toEqual(['2-1 fn 2: 8 (middle second 60), by the Play test at load 12; at the ref 60']);
-    expect(under(lines, 'Under 10 at a load over 12, which is no proof')).toEqual(['2-1 fn 2: 4 (middle second 60), by the sweep at load 15; at the ref 30']);
+    expect(under(lines, 'Under 10 at a load over 12, or after another row and not yet played twice, which is no proof')).toEqual(['2-1 fn 2: 4 (middle second 60), by the sweep at load 15; at the ref 30']);
     // The 3-1's 10 frames at a load of 40 are proof: nothing of it is measured again.
     expect(lines).toContain('Sets to sweep again on a quiet machine for these (1): 2-1');
     expect(lines.join()).not.toContain('3-1');
@@ -113,10 +113,54 @@ describe("the gate's report", () => {
 
   it('has a row that failed under load played again, and not one that played or failed on a quiet machine', () => {
     const lines = (functions: Parameters<typeof played>[1]) => playSection(records({ 'panel/6-1.json': played('6-1', functions) }), then, []);
-    const [title, sets] = ['Rows that failed at a load over 12, which is no proof', "Sets to play again on a quiet machine, for these rows and for the Play test's figures without proof in section 3"];
+    const [title, sets] = ['Rows that failed at a load over 12, which is no proof', "Sets to play again on a quiet machine, with KB_PANEL_REPLAY=1, for these rows and for the Play test's figures without proof in section 3"];
     expect(under(playSection(now, then, []), title)).toEqual(['2-1 fn 1, at load 13: the control did not move']);
     expect(lines([['plays', fps(10, 40)], ['does not play', fps(60, 12), 'it said no']])).toContain(`${sets} (0): `);
     expect(lines([['plays', fps(9, 40)]])).toContain(`${sets} (1): 6-1`);
+  });
+
+  it('has a row under the bar after another row played twice, and counts it only then', () => {
+    const files = (after: object) => records({
+      'sets/6-1.json': set('6-1', [works, works]),
+      'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: fps(60), afterAnother: { ...after, after: 2 } }] },
+      'menu/6-1.json': menu('6-1'),
+    });
+    const listed = (after: object) => under(playSection(files(after), then, []), 'Rows under 10 after another row, to be played twice more after it (KB_PANEL_REPLAY=1)');
+    // Once, on a quiet machine too: named for the replay, and neither green nor under the bar.
+    expect(listed(fps(4))).toEqual(['6-1 fn 1 after fn 2: 4 frames in the worst second at load 3']);
+    expect(lacksOf(files(fps(4)), '6-1')).toMatchObject({ set: [], again: ['fn 1 after fn 2 4 frames in the worst second (at load 3)'] });
+    expect([...lacksOf(files(fps(4)), '6-1')!.functions]).toEqual([]);
+    // Twice: the better of the two is under the bar, so the row is.
+    expect(listed({ ...fps(4), twice: true })).toEqual([]);
+    expect([...lacksOf(files({ ...fps(4), twice: true }), '6-1')!.functions]).toEqual([[1, ['4 frames in the worst second (at load 3) after fn 2']]]);
+    // Twice under load is no proof still; over the bar, once is enough.
+    expect(listed({ ...fps(4, 15), twice: true })).toHaveLength(1);
+    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
+  });
+
+  it('has such a row played again only where it decides green', () => {
+    const section = (second: object, more: Record<string, unknown>, first = fps(60)) => playSection(records({
+      'sets/6-1.json': set('6-1', [works, second]),
+      'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: first, afterAnother: { ...fps(4), after: 2 } }, { function: 2, verdict: 'plays', load: 3, fps: fps(60) }] },
+      ...more,
+    }), then, []);
+    const [replay, left] = ['Rows under 10 after another row, to be played twice more after it (KB_PANEL_REPLAY=1)', 'Rows under 10 after another row, not replayed: the set is not green for other reasons'];
+    const row = ['6-1 fn 1 after fn 2: 4 frames in the worst second at load 3'];
+    const sets = (lines: string[]) => lines.at(-1)!.split('section 3 ')[1];
+    // Nothing else against the set; one not yet tested from the menu, and its pairs of rows not, counts so too.
+    const pairs = { 'pairs/1-1.json': { set: '1-1', models: [] } };
+    for (const more of [{ 'menu/6-1.json': menu('6-1') }, {}, pairs]) {
+      const lines = section(works, more);
+      expect([under(lines, replay), under(lines, left), sets(lines)]).toEqual([row, [], '(1): 6-1']);
+    }
+    // Another function that does not work, or a menu test that failed: named, and not played again.
+    for (const lines of [section({ result: 'no' }, { 'menu/6-1.json': menu('6-1') }), section(works, { 'menu/6-1.json': menu('6-1', false) })]) {
+      expect([under(lines, replay), under(lines, left), sets(lines)]).toEqual([[], row, '(0): ']);
+    }
+    // A figure of its first runs taken under load still has the set played again.
+    expect(sets(section({ result: 'no' }, {}, fps(4, 15)))).toBe('(1): 6-1');
   });
 
   it("reads the menu's records, and the pairs of rows from their log", () => {

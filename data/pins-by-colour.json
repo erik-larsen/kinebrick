@@ -1,0 +1,7 @@
+{
+  "about": "Pins that model files draw as the wrong kind, told by their colour: a file draws a pin with friction as the one without, in the colour LEGO makes only the one with friction in. Such a pin is read with the role of the part named in readAs (data/roles.json), so it holds what it joins; it keeps its own number everywhere else. The colour is LDraw's code. Read by readAs in src/pinColours.ts. Found on 26 December 2026: 104 of our sets have a booklet with a parts list that can be read as text, and none lists a black 3673 or a blue 32556. The blue 3749 (for 43093) is left out: the 43093 is read as turning freely too (UNREAD_FRICTION in src/inference/pins.ts), so it would change nothing. The black 3749 is not one of these: in the 8464 it stands for a light grey one, without friction (booklet page 27).",
+  "pins": [
+    { "part": "3673.dat", "colour": 0, "readAs": "2780.dat", "why": "A black 3673 is a 2780: 9 of our sets' files, 959 pins (8110, 8464, 9390, 9391, 9392, 9394, 9395, 9396, 9397)." },
+    { "part": "32556.dat", "colour": 1, "readAs": "6558.dat", "why": "A blue 32556 is a 6558: 10 of our sets' files, 453 pins (8110, 9390, 9391, 9392, 9394, 9395, 9396, 9397, 42034, 42079)." }
+  ]
+}

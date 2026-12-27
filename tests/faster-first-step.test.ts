@@ -2,8 +2,8 @@
 // pressed and rolled a step, took 3.1 and 9.8 s, and now takes 1.9 and 5.6 (each the mean of two, by turns, on a busy machine), and stands where it stood.
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
 import { choleskySolve, symmetricEigen } from '../src/linalg.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // The eigen-solve as it was, its matrix kept row after row.
 function oldSymmetricEigen(matrix: number[][]): { values: number[]; vectors: number[][] } {
@@ -192,7 +192,7 @@ describe('the kernels of the first step', () => {
 const FILE = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
 describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a step", () => {
   it('asks nothing twice and nothing in vain', { timeout: 120_000 }, async () => {
-    const { mech, kin } = await loadModel(FILE, true);
+    const { mech, kin } = await loadPinsAsDrawn(FILE);
     const wheel = mech.bodyOf[648];
     const { joint } = kin.parentLink(wheel)!;
     const inside = kin as unknown as { playMotion: (...a: unknown[]) => unknown; scrubTrial: boolean; scrubNeeded: number | null };
@@ -204,11 +204,12 @@ describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a 
     };
     const before = { ...kin.searchStats };
     kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
-    // With nothing of the steering held, with its input held, and with its bodies held too. It searched six
-    // times: again for more scrub each time the roll could not go (it needs 0.61, and 0.3 is the most the
-    // page allows), and again with nothing held. The fourth asks whether the roll would take a gear selector
-    // along (see holdSelectors).
-    expect(kin.searchStats.worked - before.worked).toBe(4);
+    // It searched six times: again for more scrub each time the roll could not go (it needs 0.61, and 0.3 is the
+    // most the page allows), and again with nothing held; then four. What the differentials turn is now known to
+    // turn with the wheels (see rolledBodies), so only the steering is held, its input (p1080) and what hangs on
+    // it, and the roll goes at the second search. (Before the loose pins were held in a drag only the input stayed
+    // held, and one more answer was used again.)
+    expect(kin.searchStats.worked - before.worked).toBe(2);
     expect(kin.searchStats.reused - before.reused).toBe(1);
     expect(kin.turnJoint(joint, 0.035)).toBeCloseTo(0.035, 9);
     // Of the joints held, four let go for the scrub (470 to 473: see letGoForScrub), each tried without a motion on

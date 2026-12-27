@@ -1,11 +1,11 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
 import { airDriveByLever } from '../src/airDrive.ts';
 import { pairTraces } from '../src/inference/air.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { valveLevers } from '../src/valves.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // The air's drive (decision 513, B2b's second piece): Kinematics.driveSlides slides the cylinders a
 // valve's place drives, together, the cylinders it closes held by their air, each driven one
@@ -15,7 +15,7 @@ const ready = (file: string) => existsSync(file) && existsSync('ldraw/parts/4694
 
 async function load(set: string) {
   const d = JSON.parse(readFileSync(`data/sets/${set}.json`, 'utf-8'));
-  const { parts, mech } = await loadModel(d.curated.model, true);
+  const { parts, mech } = await loadPinsAsDrawn(d.curated.model);
   const traces = pairTraces(mech.airTraces ?? [], d.curated.airPairings, parts);
   const byLever = airDriveByLever(mech, parts, traces, valveLevers(parts).map((v) => v.casing));
   // The drive for one valve's place, from the model as built: how far each driven slide went, why
@@ -308,4 +308,17 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     for (const way of [1, -1] as const) expect(stroke(way)[1]).toBeGreaterThan(1);
     expect([stroke(1), stroke(-1), stroke(1)]).toEqual([[4, 0], [4, 0], [4, 0]]);
   }, 120_000);
+});
+
+// The backhoe's arm swings free on its slew (p224), and no cylinder of the arm turns it. The last billionth of an LDU
+// that rounding leaves between the arm's loops swung it at random in each step, up to 0.0135 radian in a whole drive.
+describe.skipIf(!ready('models/8862-Backhoe.mpd'))("the 8862's dipper arm driven", () => {
+  it('leaves the slew where it was, driven down and then up', async () => {
+    const { mech, drive } = await load('8862-1');
+    const { kin, result } = drive(513, 'down', 100);
+    const up = kin.driveSlides(drive(513, 'up', 1).r.drives, 200);
+    for (const { went } of [result, up]) expect(went.every((w) => Math.abs(w) > 10)).toBe(true);
+    const slew = kin.parentLink(mech.bodyOf[224])!.joint;
+    expect(Math.abs(kin.jointAngles[slew])).toBeLessThan(1e-5);
+  }, 60_000);
 });
