@@ -17,7 +17,7 @@ import { slidersOnRods, slidingOnAxles, slidingOnParallelAxles } from './inferen
 import { type BeforeGuides, copyOf, guidesNow } from './inference/attached.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
-import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
+import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints, bentCables } from './inference/couplings.ts';
 import { heldOnShafts, stiffBearings } from './inference/drivenPins.ts';
 import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
