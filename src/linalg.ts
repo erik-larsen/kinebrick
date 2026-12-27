@@ -107,6 +107,7 @@ export interface LeastSum {
   took: Map<number[], { start: 'today' | 'equal'; today?: number; equal?: number; bound?: number; rounds: number; second: boolean; m: number; c: number }>; // what each answer came from
 }
 const SUM_FLOOR = 0.0001; // of the largest size: the least a size counts as, in its weight
+const PLAIN_PIVOT = 1e-6; // of the largest: a problem whose pivots are all above this needs no search for free directions
 const SUM_STILL = 1e-4; // a round that takes less than this off the sum is the last
 
 // Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
@@ -311,6 +312,8 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     const rows: Float64Array[] = []; // the sizes each changes
     const left: number[][] = [];
     const narrow = lives < m;
+    let whole: number[][] = [];
+    let plain: number[][] | null = null; // the directions' dot products, where they are taken as they are
     if (narrow) {
       const solved = scaledEigen(gramOfTight(live.map((_, q) => Float64Array.from(columns, (col) => col[q]))));
       if (!solved) return;
@@ -320,8 +323,15 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         costly.push(columns.map((col) => dotTight(col, u) / solved.values[e]));
         rows.push(Float64Array.from(u));
       });
+    } else if (leastPivot((whole = gramOfTight(columns))) > PLAIN_PIVOT) {
+      // Every direction changes the sizes, and by far more than the cut: the directions as they are will do.
+      plain = whole;
+      for (let f = 0; f < m; f++) {
+        costly.push(Array.from({ length: m }, (_, i) => (i === f ? 1 : 0)));
+        rows.push(columns[f]);
+      }
     } else {
-      const solved = scaledEigen(gramOfTight(columns));
+      const solved = scaledEigen(whole);
       if (!solved) return;
       const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
       solved.vectors.forEach((v, e) => {
@@ -381,7 +391,10 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       }
       return { y, r, sum, bound };
     };
-    const equalStart = () => mixed(rows.map((row) => -dotTight(row, here)));
+    const equalStart = () => {
+      const back = rows.map((row) => -dotTight(row, here));
+      return mixed(plain ? choleskySolve(plain, back)! : back);
+    };
     const todayStart = () => {
       const was = { a, free };
       for (const t of later) if (free.length) oneTier(t);
@@ -739,6 +752,29 @@ export function gramOf(rows: number[][], columns: number[][]): number[][] {
     }
   }
   return out;
+}
+
+// The least pivot of Cholesky's method on a matrix of dot products, as a fraction of its largest entry; 0 where it is not positive.
+function leastPivot(a: number[][]): number {
+  const n = a.length;
+  const low = a.map((_, i) => new Float64Array(i + 1));
+  const unit = a.reduce((q, row, i) => Math.max(q, row[i]), 0);
+  let least = Infinity;
+  for (let i = 0; i < n; i++) {
+    const x = low[i];
+    for (let j = 0; j <= i; j++) {
+      const y = low[j];
+      let sum = a[i][j];
+      for (let k = 0; k < j; k++) sum -= x[k] * y[k];
+      if (j < i) x[j] = sum / y[j];
+      else {
+        if (!(sum > 0)) return 0;
+        least = Math.min(least, sum);
+        x[i] = Math.sqrt(sum);
+      }
+    }
+  }
+  return unit > 0 ? least / unit : 0;
 }
 
 function dotTight(x: ArrayLike<number>, y: ArrayLike<number>): number {
