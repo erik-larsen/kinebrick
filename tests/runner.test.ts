@@ -349,7 +349,13 @@ describe('the proof of a branch', () => {
     // With a setting: the check has it, what the check says on the side is in the log, and the report names it.
     const log = () => readFileSync(join(w.runner.folder, '..', 'out', 'second/log.txt'), 'utf-8');
     expect(log()).not.toMatch(/a count/);
-    expect(start(w, 'check', w.commit, '--with', 'KINEBRICK_OLD=1').stdout).toContain(`model files ${omr}, settings KINEBRICK_OLD=1.`);
+    const kept = () => readFileSync(join(w.runner.folder, '..', 'kept', 'second', w.commit, 'libraries.txt'), 'utf-8');
+    // It does not take the place of kept records unasked.
+    const unasked = start(w, 'check', w.commit, '--with', 'KINEBRICK_OLD=1');
+    expect(unasked.stderr).toMatch(/are kept already.*--replace/);
+    expect(unasked.status).not.toBe(0);
+    expect(kept()).not.toMatch(/settings/);
+    expect(start(w, 'check', w.commit, '--with', 'KINEBRICK_OLD=1', '--replace').stdout).toContain(`model files ${omr}, settings KINEBRICK_OLD=1.`);
     expect(log()).toMatch(/^a count, with 1$/m);
     // A set whose check fails has no record, and the report says so.
     writeFileSync(join(w.runner.folder, 'fail'), '3-1');
