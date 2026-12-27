@@ -27,7 +27,7 @@ export function carriedAlong(kin: Kinematics, body: number, motion: number[], fr
   for (const b of new Set([0, kin.standingBody(0), body])) for (let k = 0; k < 6; k++) rows.push(scaled.map((m) => m[6 * b + k]));
   const loose = mixes(scaled, nullSpace(rows, scaled.length));
   if (!loose.length) return motion;
-  const places = jointedBodies(kin);
+  const places = placesOf(kin);
   const seen = loose.map((m) => against(kin, body, m, places));
   let out = motion;
   let left = against(kin, body, motion, places);
@@ -56,17 +56,19 @@ export function carriedAlong(kin: Kinematics, body: number, motion: number[], fr
 const dot = (u: number[], v: number[]) => u.reduce((sum, x, i) => sum + x * v[i], 0);
 const less = (u: number[], v: number[], amount: number) => u.map((x, i) => x - amount * v[i]);
 
-// Each body with joints, and the middle of them where they now stand. A part joined to nothing isn't carried.
-function jointedBodies(kin: Kinematics): { body: number; at: Vector3 }[] {
-  const { bodies, joints } = kin.mech;
+// Each body, and the middle of what holds it where it now stands: its joints, and its couplings, as the cross of
+// a universal joint has no joint of its own (left out here, the 42078's and the 8845's stayed behind). A body
+// with neither is taken at the model's origin: carried along, it goes as the model does wherever it is taken.
+function placesOf(kin: Kinematics): { body: number; at: Vector3 }[] {
+  const { bodies, joints, couplings } = kin.mech;
   const sums = bodies.map(() => ({ at: new Vector3(), count: 0 }));
-  for (const j of joints) {
-    for (const b of [j.bodyA, j.bodyB]) {
-      sums[b].at.add(j.from).add(j.to);
-      sums[b].count += 2;
-    }
-  }
-  return sums.flatMap(({ at, count }, body) => (count ? [{ body, at: at.divideScalar(count).applyMatrix4(kin.poses[body]) }] : []));
+  const count = (body: number, point: Vector3) => {
+    sums[body].at.add(point);
+    sums[body].count++;
+  };
+  for (const j of joints) for (const b of [j.bodyA, j.bodyB]) for (const end of [j.from, j.to]) count(b, end);
+  for (const c of couplings) for (const b of [c.bodyA, c.bodyB]) count(b, c.center);
+  return sums.map(({ at, count }, body) => ({ body, at: at.divideScalar(Math.max(1, count)).applyMatrix4(kin.poses[body]) }));
 }
 
 // How each of the bodies `places` moves in `motion` against `body`: how its middle goes, and how it turns.

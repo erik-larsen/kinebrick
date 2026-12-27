@@ -72,6 +72,7 @@ describe('a model pushed along the ground', () => {
     ['8815', 58, "its engine's cylinder, on two hinges in a row", [32, null]],
     ['42099', 1149, 'its rear tie rod, on two ball joints', [11, 12]],
     ['42054', 989, 'its steering links', [46, 47]],
+    ['8845', 123, "the cross of its universal joint, which has no joint of its own", [37, 56]],
   ] as const) {
     it(`carries what hangs loosely along: the ${set}, ${why}`, async () => {
       const push = await rolled(set, part);
