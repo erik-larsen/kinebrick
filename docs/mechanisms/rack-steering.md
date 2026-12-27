@@ -4,7 +4,7 @@ A pinion slides a toothed rack across, and the rack pushes the steering arms. (S
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) and [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The steering wheel steers the back wheels: its upright axle turns a crown gear, which drives a 24-tooth gear on a lengthwise axle, whose 8-tooth gear at the back slides the steering rack between the two wheel turntables.
 
-Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 73 works, 2 partly, 1 no.
+Used in 74 of the 186 surveyed sets, by 76 functions. Kinebrick: 74 works, 2 partly.
 
 ## By decade
 
@@ -49,7 +49,7 @@ Each detail by the set it first appears in.
 
 **1981, [8845 Dune Buggy](https://erik-larsen.github.io/kinebrick/?model=8845-Dune%20Buggy)**
 
-- The steering wheel steers the front wheels: its column bends through a universal joint to a 16 tooth gear, which turns a second 16 tooth gear on the pinion's axle; its 8 tooth gear drives a rack on the tie bar, which swings both steering arms the same way. (no)
+- The steering wheel steers the front wheels: its column bends through a universal joint to a 16 tooth gear, which turns a second 16 tooth gear on the pinion's axle; its 8 tooth gear drives a rack on the tie bar, which swings both steering arms the same way. (works)
 
 **1981, [8848 Power Truck](https://erik-larsen.github.io/kinebrick/?model=8848-Power%20Truck)**
 
@@ -99,7 +99,7 @@ Each detail by the set it first appears in.
 
 - The round yellow knob on the cab roof steers the front wheels: its shaft runs down through the cab to a bevel pair, and a shaft with a universal joint runs forward to an 8-tooth gear on the steering rack. (works)
 
-**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
+**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy))**
 
 - The handwheel on the roof steers the front and rear wheels together, the middle pair staying straight: its shaft's 24 tooth gear drives a crown gear on a shaft along the chassis, whose two 8 tooth gears slide the front and rear steering racks the same way; as the front tie rods sit behind their pivots and the rear ones in front of theirs, the front and rear wheels turn opposite ways for a tight turn. (works)
 
@@ -149,7 +149,7 @@ Each detail by the set it first appears in.
 - The steering wheel steers the front wheels: its column, through two universal joints, turns the second from the right of a row of four 8-tooth gears behind the front axle; the row turns the rack, and the rack's two links turn the front hubs. (works)
 - The black knob on top of the roof also steers the front wheels: its long upright shaft has a 12-tooth bevel gear at the foot, which turns a long shaft running forward under the floor to the row of 8-tooth gears at the steering rack. The steering wheel turns with it. (works)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
 - *rear wheels:* The beacon on the cab roof is a knob that steers the rear wheels: its axle runs down through the cab to a pair of bevel gears, and two 8-tooth gears slide a rack sideways between the rear steering knuckles. (works)
 
@@ -193,7 +193,7 @@ Each detail by the set it first appears in.
 
 - The black gear on the cab roof steers the front wheels: its upright axle comes down through the cab to a knob gear, which turns a long axle running forward under the bonnet to a gear that slides the steering rack across the front axle. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - The black gear on the cab roof steers the front wheels: its upright axle comes down to a knob gear, which turns a long axle forward to a small gear that slides the steering rack across the front axle. (works)
 
@@ -209,7 +209,7 @@ Each detail by the set it first appears in.
 
 - The steering wheel in the cockpit steers the front wheels: its column runs forward under the nose through bevel gears to a gear on the steering rack, which pushes the track rods out to both front uprights. (works)
 
-**2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
+**2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck)**
 
 - The black gear on top of the upright axle behind the cab steers the front wheels: knob gears at the axle's foot turn a lengthwise axle whose 12-tooth gear drives the steering rack between the front wheels. (works)
 
@@ -233,7 +233,7 @@ Each detail by the set it first appears in.
 
 - The black gear on top of the roof steers the front wheels (hand of god steering): its vertical shaft drives, through bevel gears, a long shaft running forward to a 12 tooth gear on the steering rack, whose links turn both front hubs. (works)
 
-**2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
+**2015, [42041 Race Truck {Reissue}](https://erik-larsen.github.io/kinebrick/?model=42041-1%20Race%20Truck%20%7BReissue%7D)**
 
 - The gear on top of the cab's roof steers the front wheels (hand of god steering): a long vertical shaft runs down behind the seat, two knob wheels turn the drive forward, and a 12 tooth gear drives the steering rack, whose links turn both front wheels. (works)
 
@@ -281,7 +281,7 @@ Each detail by the set it first appears in.
 
 - The steering wheel steers the front wheels: its column runs forward along the cockpit's left side to bevel gears under the nose, and a shaft down the middle turns the pinion on the steering rack. (works)
 
-**2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
+**2019, [42096 Porsche 911 RSR](https://erik-larsen.github.io/kinebrick/?model=42096-1%20Porsche%20911%20RSR)**
 
 - The steering wheel steers the front wheels: its column runs forward through two universal joints to a 12 tooth gear, which turns a 20 tooth gear beside it; a pair of 16 tooth gears takes the turn down to a 12 tooth pinion on the steering rack between the front wheels. (works)
 
@@ -313,7 +313,7 @@ Each detail by the set it first appears in.
 
 - The 12 tooth gear on top of the roof steers the front wheels: its upright shaft drives a pair of 12 tooth bevel gears under the cockpit, and a long shaft forward to a 12 tooth gear at the front slides the steering rack across, turning both front hubs. (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
 - The steering wheel steers the front wheels: its column runs forward through two universal joints to a pair of 16 tooth gears, then a pair of 8 tooth gears to a 12 tooth gear that slides the steering rack across, turning both front hubs. (works)
 

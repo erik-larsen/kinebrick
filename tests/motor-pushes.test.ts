@@ -302,6 +302,81 @@ describe('the ends a part kept turning finds', () => {
     expect(Math.abs(ends[3].at)).toBeGreaterThan(0.7);
   }, 120_000);
 
+  // A contact that is clear again within 0.05 radians is only brushed (see Kinematics.brushesPast), and one the
+  // motor's frame has spent its tries on is no end either: it goes on past it. Judged only from beside it: a frame that gave up 0.02 radians before one
+  // that never comes clear had it let by, as the look past it found the two clear before it had come to them.
+  const past = async (from: number, to: number, seconds: number, deep: (into: number) => number, rpm = 15, endless?: boolean) => {
+    const v = await viewer(TOW_TRUCK);
+    const { kin } = v.s;
+    const { part, joint } = turning(v, 1);
+    kin.hookDrops = () => []; // the truck's own hook left out, which has the first frame taken in pieces (see hookRoom)
+    const meets = () => kin.jointAngles[joint] > from && kin.jointAngles[joint] < to;
+    const depth = () => (meets() ? deep(kin.jointAngles[joint] - from) : 0); // LDU
+    let letBy = false;
+    let limited = false; // whether a look past the contact had only so many tries
+    v.s.blockedBy = () => {
+      const met: [number, number] | null = depth() > (letBy ? 0.1 : 0) ? [0, part] : null;
+      kin.met = () => met;
+      return met;
+    };
+    kin.grazes = {
+      let: () => (letBy = true),
+      hold: () => (letBy = false),
+      isLet: () => letBy,
+      overlap: meets,
+      deeper: (by: number) => depth() > by,
+      stands: () => {
+        limited ||= kin.triesLeft !== null;
+        return depth() <= (letBy ? 0.1 : 0);
+      },
+      forgetClear: () => (letBy &&= meets()),
+    } as unknown as NonNullable<typeof kin.grazes>;
+    // How far each frame asks the joint to turn at first: less where it looks for an end.
+    const asked: number[] = [];
+    let first = true;
+    const turnJoint = kin.turnJoint;
+    kin.turnJoint = function (this: typeof kin, ...args) {
+      if (first) asked.push(Math.abs(args[1]));
+      first = false;
+      return turnJoint.apply(this, args);
+    };
+    let most = 0;
+    let back = false;
+    let after: number | null = null; // what the frame after the one that brushed past asked
+    v.interaction.setMotorRpm(rpm);
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1, [], false, endless)).toBeNull();
+    for (let frame = 0; frame < 200 && most < 1 && !back; frame++) {
+      const brushed = kin.grazesPast > 0;
+      first = true;
+      await v.run(1, () => {}, seconds);
+      if (brushed) after ??= asked.at(-1)!;
+      const now = kin.jointAngles[joint];
+      back = now < most - 1e-9;
+      most = Math.max(most, now);
+    }
+    return { back, most, grazed: kin.grazesPast, limited, slower: after !== null && after < asked[0] - 1e-9 };
+  };
+
+  for (const seconds of [1 / 120, 1 / 40]) {
+    it.skipIf(missing(TOW_TRUCK))(`are not what it only brushes, in frames of ${Math.round(seconds * 1000)} ms`, async () => {
+      // Never deeper than 0.05 LDU: brushed where it is clear again after 0.04 radians, a stop where it goes on.
+      for (const from of [0.3, 0.32]) expect(await past(from, from + 0.04, seconds, () => 0.05)).toMatchObject({ back: false, grazed: 1, limited: false, slower: false });
+      for (const from of [0.3, 0.32]) {
+        // And one deeper with every radian, as a part that comes up against another 20 LDU out.
+        for (const deep of [() => 0.05, (into: number) => 20 * into]) {
+          const stopped = await past(from, from + 0.3, seconds, deep);
+          expect.soft(stopped, `from ${from}, ${deep}`).toMatchObject({ back: true });
+          expect.soft(stopped.most, `from ${from}, ${deep}`).toBeLessThanOrEqual(from);
+        }
+      }
+    }, 120_000);
+  }
+
+  // Nor does it take its frames in pieces from there on (see MOTOR_PIECE), as after an end.
+  it.skipIf(missing(TOW_TRUCK))('are not what one that has none brushes: its frames stay whole', async () => {
+    for (const from of [0.29, 0.3]) expect(await past(from, from + 0.04, 1 / 40, () => 0.05, 57, true)).toMatchObject({ back: false, grazed: 1, limited: false, slower: false });
+  }, 120_000);
+
   // A part kept turning on the page's own small sets of moving parts: where it turned back, and the most closings
   // of the loops one of its frames asked for.
   const played = async (model: string, part: number, seconds: number) => {
@@ -466,4 +541,33 @@ describe('a part kept turning in a model with a worm', () => {
     expect(v.interaction.startMotor(driven, v.seenFrom, false)).toMatch(/a worm gear can only be turned from the worm/);
     expect(v.s.kin.scrub).toBe(0.1);
   }, 60_000);
+});
+
+// An outrigger of the 855 Mobile Crane goes two ways: out on its own slide, and along with the crane as that
+// rolls. A card row pushes it on its slide; by hand it takes the crane along too, as before.
+describe("a pushed card row's aim", () => {
+  const crane = 'models/855-Mobile Crane.mpd';
+  const outriggers = [99, 106, 113, 120];
+  const play = async (part: number, row: boolean) => {
+    const v = await viewer(crane, false);
+    const at = v.s.kin.poses[0].clone();
+    const from = v.pose(part);
+    expect(row ? v.interaction.startMotor(part, v.seenFrom, false, undefined, false, undefined, [], false, true) : v.interaction.startMotor(part, v.seenFrom, false)).toBeNull();
+    let slid = 0;
+    let rolled = 0;
+    await v.run(30, () => {
+      slid = Math.max(slid, v.moved(from, v.pose(part)));
+      rolled = Math.max(rolled, v.moved(at.elements.slice(), v.s.kin.poses[0].elements.slice()));
+    });
+    return { slid, rolled };
+  };
+  for (const part of outriggers)
+    it.skipIf(!existsSync('ldraw/parts'))(`slides the 855's outrigger p${part} and leaves the crane standing`, async () => {
+      const { slid, rolled } = await play(part, true);
+      expect(slid).toBeGreaterThan(5);
+      expect(rolled).toBeLessThan(0.01);
+    });
+  it.skipIf(!existsSync('ldraw/parts'))('takes the crane along by hand', async () => {
+    expect((await play(99, false)).rolled).toBeGreaterThan(1);
+  });
 });

@@ -67,9 +67,11 @@ export function tyres(solver: Kinematics, eq: Equations) {
       if (!by) return row;
       const j = solver.mech.joints[by.joint];
       const c = new Vector3().crossVectors(by.axis, at.clone().sub(by.at)).dot(dir);
+      // The joint's other side: the wheel's may be either of its two bodies.
+      const other = j.bodyA === by.body ? j.bodyB : j.bodyA;
       for (let k = 0; k < 3; k++) {
-        row.sub(6 * j.bodyB + k, c * by.axis.getComponent(k));
-        row.add(6 * j.bodyA + k, c * by.axis.getComponent(k));
+        row.sub(6 * by.body + k, c * by.axis.getComponent(k));
+        row.add(6 * other + k, c * by.axis.getComponent(k));
       }
       return row;
     };

@@ -149,6 +149,7 @@
         ]
       },
       {
+        "name": "Double wishbone: front wheels",
         "does": "Each front wheel has independent suspension: its steering knuckle rides between a lower and an upper suspension arm, with two shock absorbers, so the wheel can rise and fall.",
         "mechanisms": [
           "double-wishbone"
@@ -160,11 +161,18 @@
         ],
         "lifted": true,
         "moves": [
-          "p1046 42083 - 23801"
+          "p1046 42083 - 23801",
+          "p1039 42083 - 23801"
         ],
-        "note": "lifted: the text has the wheel or arm moved (\"so the wheel can rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "lifted: the text has the wheel or arm moved (\"so the wheel can rise and fall\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the list named two controls and one side's parts; both sides named, as the booklet builds both; the mechanism is unchanged"
+        }
       },
       {
+        "name": "Double wishbone: rear wheels",
         "does": "Each rear wheel has independent suspension in the same way: its upright rides between two arms, with two shock absorbers.",
         "mechanisms": [
           "double-wishbone"
@@ -174,9 +182,17 @@
           "p137 32316",
           "p187 32316"
         ],
+        "lifted": true,
         "moves": [
-          "p3525 42083 - 37383p01"
-        ]
+          "p3525 42083 - 37383p01",
+          "p3522 42083 - 37383p01"
+        ],
+        "note": "lifted, as the front wheels' function: each wheel is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the list named two controls and one side's parts; both sides named, as the booklet builds both; the mechanism is unchanged"
+        }
       },
       {
         "does": "The shock absorbers' springs hold the car up and spring back.",
@@ -214,17 +230,16 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "8f9a56a01",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 463,
+    "date": "2026-12-27",
+    "seconds": 237,
     "counts": {
-      "works": 6,
+      "works": 8,
       "not back": 1,
       "free-turned": 1,
       "skipped": 2,
-      "partly": 2,
-      "no": 1,
+      "partly": 1,
       "not checked": 1
     },
     "loose": [
@@ -361,7 +376,7 @@
             1.5
           ]
         ],
-        "seconds": 101.3
+        "seconds": 48.1
       },
       {
         "result": "works",
@@ -527,7 +542,7 @@
             0.06
           ]
         ],
-        "seconds": 65.3
+        "seconds": 38.8
       },
       {
         "result": "skipped",
@@ -609,7 +624,7 @@
             ]
           ]
         ],
-        "seconds": 89.6
+        "seconds": 39.5
       },
       {
         "result": "works",
@@ -713,7 +728,7 @@
             "p3516 42083 - 37383p01"
           ]
         ],
-        "seconds": 30.1
+        "seconds": 13.2
       },
       {
         "result": "partly",
@@ -789,7 +804,7 @@
               0.05
             ]
           ],
-          "seconds": 3.9
+          "seconds": 1.6
         }
       },
       {
@@ -906,10 +921,10 @@
             0.08
           ]
         ],
-        "seconds": 11.2
+        "seconds": 4.6
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.08,
@@ -925,12 +940,20 @@
             "p1046 42083 - 23801": [
               0.0241,
               80
+            ],
+            "p1039 42083 - 23801": [
+              0,
+              3.55e-12
             ]
           },
           {
             "p1046 42083 - 23801": [
               0,
               3.55e-12
+            ],
+            "p1039 42083 - 23801": [
+              0.0241,
+              80
             ]
           }
         ],
@@ -1003,14 +1026,10 @@
           [
             "p1046 42083 - 23801"
           ],
-          []
+          [
+            "p1039 42083 - 23801"
+          ]
         ],
-        "judged": [
-          1,
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p1046 42083 - 23801",
         "collisionStops": [
           [
             0,
@@ -1071,26 +1090,27 @@
             "for": "p1051 15459"
           }
         ],
-        "seconds": 60.5
+        "seconds": 26.7
       },
       {
-        "result": "no",
+        "result": "works",
         "turned": [
           [
-            0,
-            0
+            0.08,
+            -0.1
           ],
           [
-            0,
-            0
+            0.08,
+            -0.32
           ]
-        ],
-        "still": [
-          "p3525 42083 - 37383p01"
         ],
         "rates": [
           {
             "p3525 42083 - 37383p01": [
+              0,
+              80
+            ],
+            "p3522 42083 - 37383p01": [
               0,
               0
             ]
@@ -1099,6 +1119,10 @@
             "p3525 42083 - 37383p01": [
               0,
               0
+            ],
+            "p3522 42083 - 37383p01": [
+              0,
+              80
             ]
           }
         ],
@@ -1122,6 +1146,16 @@
               0,
               0
             ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            0
           ]
         ],
         "torn": [
@@ -1148,29 +1182,83 @@
         ],
         "stop": [
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ],
           [
-            "no motion",
-            "no motion"
+            "limit",
+            "limit"
           ]
         ],
         "pushed": [
           true,
           true
         ],
+        "freed": 3,
         "movedBy": [
-          [],
-          []
+          [
+            "p3525 42083 - 37383p01"
+          ],
+          [
+            "p3522 42083 - 37383p01"
+          ]
         ],
-        "judged": [
-          0,
-          0
+        "collisionStops": [
+          [
+            0,
+            1,
+            2084,
+            3526,
+            0.08,
+            0.08
+          ],
+          [
+            0,
+            -1,
+            3526,
+            3532,
+            0.1,
+            0.1
+          ],
+          [
+            1,
+            1,
+            2110,
+            3523,
+            0.08,
+            0.08
+          ]
         ],
-        "cause": "not-driven",
-        "detail": "p3525 42083 - 37383p01",
-        "seconds": 83
+        "freedFor": [
+          {
+            "pin": "p146 6558",
+            "for": "p137 32316"
+          },
+          {
+            "pin": "p196 6558",
+            "for": "p187 32316"
+          },
+          {
+            "pin": "p796 2780",
+            "for": "p137 32316"
+          },
+          {
+            "pin": "p797 2780",
+            "for": "p137 32316"
+          },
+          {
+            "pin": "p806 2780",
+            "for": "p187 32316"
+          },
+          {
+            "pin": "p807 2780",
+            "for": "p187 32316"
+          }
+        ],
+        "plungedPast": {
+          "p199 32494": 5.02
+        },
+        "seconds": 57.2
       },
       {
         "result": "skipped",
@@ -1244,16 +1332,16 @@
             0.51
           ]
         ],
-        "seconds": 8.7
+        "seconds": 3.1
       }
     ],
-    "peak": 3908,
+    "peak": 3657,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "2e8babd2a6663bbf38087b77cdc4e2f5c7950803cb268b8b3014e87dc31fa4b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "69b251d62091c16240369afdf1da95d6bd823875b063a749dfd42ee280f4cdd9",
       "plan": "one",
-      "readings": "6ed95b665f2a4bbf163b2bc9fa1d1957253d48bb4fdffbb8812db9ca43498da9"
+      "readings": "7c5f1858fa39ed32fa73312cda894a7f48390f174cdbcac9ea7a2fb0a66a48a1"
     }
   }
 }

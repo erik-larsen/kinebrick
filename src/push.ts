@@ -165,6 +165,16 @@ function movesOnFrame(kin: Kinematics, body: number, g: Vector3): boolean {
   return kin.freeMotionsOfBody(body).some((e, i) => at(e).distanceTo(frame[i]) > 1e-6);
 }
 
+// The ways the point `g` (where it is now) on a body goes against what the model stands on (its frame, or
+// a ground body, decision 717), one for each free motion that moves it there; none for a point that only
+// goes with it. A card row aims its push by these alone (see startPush in interaction.ts): the 855's
+// outriggers slide out on the crane, and aimed away from the camera, which was partly the way the crane
+// rolls, the push rolled the crane along too.
+export function waysOnFrame(kin: Kinematics, body: number, g: Vector3): Vector3[] {
+  const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
+  return kin.freeMotions().map((m) => kin.pointVelocity(m, body, g).sub(kin.pointVelocity(m, against, g))).filter((v) => v.length() > 1e-6);
+}
+
 // The way the point `g` (where it is now) on a body goes as the body's own joint turns, against
 // the frame, or null if the joint can't turn or the point doesn't move that way. A hand pushing a
 // door follows it round its hinge: the function check aims each step of a push this way, rather

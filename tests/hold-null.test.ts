@@ -23,7 +23,7 @@ describe('the holds from the last null space', () => {
       const holds = (on: boolean) => {
         Kinematics.holdNull = on;
         Kinematics.nullCheck = on;
-        Kinematics.nullCounts = { grown: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
+        Kinematics.nullCounts = { grown: 0, nested: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
         holdForPush(kin, body, grab);
         const out = `${order(k.drag.held)} / ${order(k.drag.heldToFrame)}`;
         kin.letGoAfterDrag();

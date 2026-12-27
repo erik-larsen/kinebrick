@@ -39,7 +39,7 @@ import { Appearance } from './appearance.ts';
 import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
 import { alongTheGround } from './along-the-ground.ts';
-import { Collisions, connectedPairs, keptTouching, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
+import { Collisions, connectedPairs, keptTouching, packedFileName, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom } from './collisions.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushDirections, pushStep } from './push.ts';
 import { keptPivots } from './keptPivots.ts';
@@ -51,7 +51,7 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -313,11 +313,12 @@ function whole(text: string | null): number | null {
 const modelUrls: Record<string, string> = import.meta.glob('../models/*.{ldr,mpd}', { query: '?url', import: 'default', eager: true });
 const packedUrls: Record<string, string> = import.meta.glob('../packed/*.mpd', { query: '?url', import: 'default', eager: true });
 // A set packed from the OMR's own file (scripts/pack-models.ts) has that file, corrected, in packed/omr/.
+// Both by packedFileName, as the build can't take every sign in a file's name.
 const omrUrls: Record<string, string> = import.meta.glob('../packed/omr/*.mpd', { query: '?url', import: 'default', eager: true });
-const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${MODEL}.mpd`];
-const PACKED_URL = packedUrls[`../packed/${MODEL}.mpd`];
+const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${packedFileName(MODEL)}.mpd`];
+const PACKED_URL = packedUrls[`../packed/${packedFileName(MODEL)}.mpd`];
 // Whether the model is a set packed from the OMR's own file, not one of the models in models/.
-const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${MODEL}.mpd`];
+const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${packedFileName(MODEL)}.mpd`];
 
 // ---------------------------------------------------------------------------
 // Scene
@@ -537,7 +538,7 @@ async function start() {
   // model, loaded. One of Kinebrick's own models comes packed (npm run pack); one opened from
   // your own computer is packed here and now, with the parts it uses fetched from the library.
   let modelText: string;
-  let packed: { primitives: string[]; pieces: Record<string, string[]> } | undefined;
+  let packed: { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] } | undefined;
   let table: ConnectionTable;
   let load: (onProgress: (event: ProgressEvent) => void) => Promise<Group>;
   let missingFiles: string[] = [];
@@ -586,7 +587,7 @@ async function start() {
     load = () => new Promise((resolve, reject) => loader.parse(result.text, resolve, reject));
   } else {
     modelText = await modelFile(MODEL_URL);
-    packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
+    packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] }>)[MODEL];
     // A set packed from the OMR's own file is read with the table of the whole library, as its file
     // is read above and by every check and test: data/connections.json holds only the parts of the
     // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
@@ -1233,7 +1234,7 @@ async function start() {
     shapeObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
     hoses.read(mech.bodyOf);
     // Where each chain's or track's links go as it moves round (see paths.ts).
-    placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined) : null));
+    placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined, loop.path.middle) : null));
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
@@ -1273,6 +1274,7 @@ async function start() {
     for (const c of catches) for (const ring of c.ring.riders ?? [c.ring.part]) connected.add(c.part < ring ? `${c.part},${ring}` : `${ring},${c.part}`);
     if (collisions) {
       collisions.ignored = neverStops(mech);
+      collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)));
@@ -1288,6 +1290,7 @@ async function start() {
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = neverStops(mech);
+      collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       const tested = collisions.candidates(mech.bodyOf, connected, placedAt);
       const n = shapes.length;
       const done = (near: [number, number][]) => {
@@ -1881,6 +1884,11 @@ async function start() {
       const met = collisions!.check(now, kin.movedBy);
       // What only hangs gives way there (see mayStand).
       kin.met = () => met;
+      // And a contact a turn only brushes is let by (see Kinematics.brushesPast).
+      kin.grazes ??= {
+        ...collisions!.grazes(() => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix)), () => kin.movedBy),
+        stands: () => setup.blockedBy() === null,
+      };
       return met ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
     },
     slideOf,
@@ -1917,7 +1925,7 @@ async function start() {
   // holds still; on an actuator it turns.
   const inputs = new Set(mech.screws.flatMap((screw) => mech.bodies[screw.input].parts.map((i) => libraryName(startParts[i].name, table))));
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
-  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
+  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, packed?.unprinted ?? [], (mech.airCylinders ?? []).filter((a) => a.past));
   // The camera as it was always first pointed, unless the user has moved it while the model was
   // being read (see aimAtShown); the grid on the ground either way. Unmoved within a millionth of an
   // LDU: the camera's controls work its place out afresh each frame, which changes its last digits
@@ -2758,10 +2766,10 @@ function unconnected(parts: PlacedPart[], table: ConnectionTable, roles: Record<
 // Lists, if there are any, the parts that aren't attached to the rest of the model (outlined red
 // and marked ⚠ with the Warnings option on), the parts Kinebrick can't connect, the moving parts it can't move yet (from
 // data/not-moving-yet.json, each with what it doesn't do), the files that couldn't be found,
-// so aren't drawn, and each pneumatic piston built past its cylinder's stroke (decision 514: its
+// so aren't drawn, the parts drawn without their print (see plainPart in src/pack.ts), and each pneumatic piston built past its cylinder's stroke (decision 514: its
 // slide's end is where it is built; an erratum candidate): under Warnings, which counts each kind,
 // and opens to the list.
-async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
+async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], unprinted: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
   const warnings = document.getElementById('warnings') as HTMLDetailsElement;
   const warning = document.getElementById('warning')!;
   const list = async (parts: string[], count: number, note: (name: string) => string = () => '') => {
@@ -2785,6 +2793,10 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     const what = missing.length === 1 ? "1 file isn't" : `${missing.length} files aren't`;
     lines.push(`${what} in the LDraw library or the model file, so not drawn: ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? `, and ${missing.length - 8} more` : ''}`);
   }
+  if (unprinted.length) {
+    const what = unprinted.length === 1 ? "1 part isn't" : `${unprinted.length} parts aren't`;
+    lines.push(`${what} in the LDraw library or the model file: ${await list(unprinted, 8, () => ' (drawn without its print)')}`);
+  }
   for (const a of past) lines.push(`A pneumatic piston is built ${Math.round(a.past! * 100) / 100} LDU past its cylinder's stroke: ${await list([names[a.piston]], 1)} in ${await list([names[a.cylinder]], 1)}`);
   if (!lines.length) return;
   warning.replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
@@ -2793,6 +2805,7 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     [unconnected.length, 'unknown'],
     [stuck.length, 'not moving yet'],
     [missing.length, 'missing'],
+    [unprinted.length, 'without print'],
     [past.length, 'past its stroke'],
   ].filter(([count]) => count);
   warnings.querySelector('summary')!.textContent = `Warnings: ${counts.map(([count, what]) => `${count} ${what}`).join(' · ')}`;

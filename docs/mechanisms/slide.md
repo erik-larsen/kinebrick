@@ -20,12 +20,12 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | outriggers | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 1 |
-| gravity chute | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
+| gravity chute | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
 | hip rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
-| inner boom | 2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1) | 1 |
+| inner boom | 2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane) | 1 |
 | tool tray | 2017, [42068 Airport Rescue Vehicle](https://erik-larsen.github.io/kinebrick/?model=42068-1%20Airport%20Rescue%20Vehicle) | 1 |
 | tray | 2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1) | 1 |
-| bridge | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 1 |
+| bridge | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 1 |
 | king pin latch | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 | crane legs | 2018, [42078 Mack Anthem](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42078-1) | 1 |
 
@@ -35,7 +35,7 @@ Each detail by the set it first appears in.
 
 - *outriggers:* The four outriggers slide out on tiles and stand on their feet. (works)
 
-**1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1)**
+**1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center)**
 
 - *gravity chute:* Pieces set on the sloping chute slide down to the stop at its foot, where the gripper picks them up and drops them in the box. (skipped)
 
@@ -43,7 +43,7 @@ Each detail by the set it first appears in.
 
 - *hip rods:* A grey rod hangs from each hip's round plate down the front of the thigh, sliding through a guide above the knee as the leg bends. (not checked)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - *inner boom:* The black inner boom slides in and out of the yellow outer boom by hand, carrying the pulley at its tip. (works)
 
@@ -55,7 +55,7 @@ Each detail by the set it first appears in.
 
 - *tray:* The rear door, with the spare wheel on it, swings open, and the white tray inside slides out. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
 - *bridge:* The bridge, on its carriage, slides from side to side along the gantry's black top beam. (works)
 

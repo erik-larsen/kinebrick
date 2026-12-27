@@ -362,6 +362,10 @@ const NULL_STILL = 1e-8;
 const NULL_MOVED = 1e-4;
 type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[][] };
 
+// Rows as their places that are not 0, and whether every one of the motions leaves every row still.
+const sparse = (rows: number[][]) => rows.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
+const stays = (motions: number[][], rows: (readonly [number, number])[][]) => rows.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
+
 // Whether null spaces taken apart afresh may be grown from (see grownNull): each of their motions
 // leaves every row it came from still to within NULL_STILL. One that moves a row by more, though less
 // than RANK_TOLERANCE, is a motion the rows barely allow, which the same rows with a few holds more,
@@ -369,8 +373,6 @@ type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[]
 // along its curve: a motion that moved one row by 2.8e-7 was kept through the holds, two bodies more
 // (48 and 49) were held on its word, and the car went no further (2026-12-20).
 export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number[][], frameStill: number[][]): boolean {
-  const sparse = (list: number[][]) => list.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
-  const stays = (motions: number[][], list: (readonly [number, number])[][]) => list.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
   const all = sparse(rows);
   const onSprings = spaces.onSprings === spaces.motions && spaces.parked === spaces.motions ? null : sparse(springs);
   if (!stays(spaces.motions, all)) return false;
@@ -438,6 +440,12 @@ function grownNull(n: number[][], h: number[][]): number[][] | null {
 }
 // How far apart a loop's joints may drift before closeLoops pulls them back, in LDU (or radians).
 const LOOP_TOLERANCE = 1e-11;
+// A gap this small (LDU) between rows that rounding alone sets against each other, closed by a motion this many times
+// as big, is no gap to close (see drivingSlides).
+const ROUNDED_GAP = 1e-7;
+const ROUNDED_REACH = 1e5;
+// How far apart a rack and its gear may stay where racks alone stood open (LDU; see closeLoops).
+const RACK_CLOSED = 1e-8;
 // How far off its axle's axis a gear's or tyre's centre may be and still be taken on it (see
 // onAxis), in LDU: a part placed a hair off, not one on another axle.
 const ON_AXIS = 1;
@@ -541,6 +549,13 @@ export interface Options {
   // One problem: whether closing the loops keeps the tiers' correction over rounds while it
   // keeps the tree's basis (see closeLoops); off, it's worked out afresh every round.
   keepCorrection: boolean;
+  // Whether a closing where only racks stand open is done the quick way: the answer for one lone open
+  // rack kept from step to step, and the end at RACK_CLOSED (see closeLoops).
+  quickRacks: boolean;
+  // The three null spaces of a model on the ground (see freeMotionsOf) worked one from another: the springs held
+  // and then the frame kept still only add rows to what the first was taken apart for, so each is the one before
+  // it cut down by its own rows (see grownNull). False: each taken apart afresh, as before.
+  nestNulls: boolean;
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
@@ -604,6 +619,8 @@ export const experiments: Options = {
   reuseSearch: setting('KINEBRICK_REUSE_SEARCH') !== '0',
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
+  quickRacks: setting('KINEBRICK_QUICK_RACKS') !== '0',
+  nestNulls: setting('KINEBRICK_NEST_NULLS') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
@@ -710,6 +727,23 @@ interface SearchInputs {
   searched: Set<number> | null; // the set's columns searched: wide or narrow (see searchNarrow)
 }
 
+// What tells a contact a turn only brushes from one that stops it (see Kinematics.brushesPast, Collisions.grazes).
+export interface Grazes {
+  let(a: number, b: number): void; // two parts are let by, as long as they are no deeper into each other than GRAZE_DEEP
+  hold(a: number, b: number): void; // and no longer
+  isLet(a: number, b: number): boolean;
+  overlap(a: number, b: number): boolean; // whether they overlap where the parts are now
+  deeper(by: number, a: number, b: number): boolean; // whether they are more than `by` LDU into each other there
+  forgetClear(): void; // those let by that no longer overlap are held again
+  stands(): boolean; // whether the parts may stand where they are now, asked by the look past a contact alone: a refusal then is no stop the turn made
+}
+// A contact that comes clear within this turn of the control (radians) is one it only brushes, looked for in steps of GRAZE_STEP.
+const GRAZE_REACH = 0.05;
+const GRAZE_STEP = 0.01;
+// Two parts that the motion alone takes this far into each other (LDU) in the look's first step are not only brushed:
+// half as deep again as GRAZE_DEEP (0.1), as the motion alone is not quite where the step would take them.
+const PLAINLY_DEEP = 0.15;
+
 // A drag's state: what it holds still and what it has found out, made when the drag starts
 // (holdWhatTheDragDoesntNeed) and dropped when it ends (letGoAfterDrag). Between drags the solver
 // has an empty one, which holds nothing.
@@ -762,6 +796,9 @@ export class Drag {
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
   springsFrom: number[] | null = null; // where the springs' slides stood before its first step (see playPastJump)
+  // The closing's answer for one lone open rack, for a gap of 1 LDU in the basis's coordinates, with what it
+  // holds for: the joint kept, and the row among how many (see closeLoopsHeld).
+  rackAnswer: { keep: number; row: number; rows: number; answer: number[] } | null = null;
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
   // how far each free joint has moved over the drag, and how far the control has.
@@ -4686,6 +4723,7 @@ export class Kinematics {
   // A drag ends: what it held and found is dropped.
   letGoAfterDrag() {
     this.moving = null;
+    this.contactsHeld.clear();
     if (FREE_COUNT()) this.countFreeDrag();
     // The free-parts rule's choice as the drag left it, given way where it had to, for the next drag
     // of the same control (see lastFreeChoice).
@@ -5103,7 +5141,8 @@ export class Kinematics {
   // `weights`, if given, gets how much each row counts in closing loops (see DRIVE_WEIGHT).
   // `play`, if given, gets for each row of a joint that closes a loop how much it counts in
   // taking up play (1, or STUD for a turning row), and 0 for every other row (see playMotion).
-  private buildEquations(gaps: number[] | null, slip: Slip<BodyRow> | null, skipTree = false, weights: number[] | null = null, play: number[] | null = null): BodyRow[] {
+  // `racks`, if given, gets the rows of the gears that mesh with a rack.
+  private buildEquations(gaps: number[] | null, slip: Slip<BodyRow> | null, skipTree = false, weights: number[] | null = null, play: number[] | null = null, racks: Set<BodyRow> | null = null): BodyRow[] {
     const rows: BodyRow[] = [];
     // What a drag can't reach is held where it is on the frame (see holds), so a row on nothing
     // but those bodies and the frame has nothing left to say, but its rounding: left out, so that
@@ -5128,6 +5167,7 @@ export class Kinematics {
       n: 6 * this.bodyCount,
       gaps: gaps !== null,
       skipTree,
+      racks,
       slip,
       add: (row: BodyRow, gap = 0, weight = 1, playScale = 0) => {
         if (!all && onlyHeld(row)) return;
@@ -5362,6 +5402,11 @@ export class Kinematics {
     return combine(free, c);
   }
 
+  // Whether the air drives slides now. Its steps close the loops with no tier to choose among free motions, and a
+  // round that chases the last of a gap that is only rounding moves what is nearly free at random: the 8862 Backhoe's
+  // arm, its loops closed to 1.2e-9 LDU, was swung on its slew by up to 6e-4 radian in each step, 0.0135 in all.
+  private drivingSlides = false;
+
   // The air's drive (decision 513, B2b's second piece): slides each of `drives` (airDrive's, a
   // slide joint and its way) up to `step` LDU its way, together and at the same rate, the rest of
   // the mechanism following as little as it can (see slideDriveMotion), in steps of MAX_SLIDE_STEP
@@ -5409,6 +5454,7 @@ export class Kinematics {
     const driven = new Set(drives.map((d) => d.joint));
     // A step that the working set couldn't take (see DriveSet) is worked again in full.
     let inFull = false;
+    this.drivingSlides = true;
     try {
       while (left > 1e-9 && active.length) {
         // A slide at its end already stops there.
@@ -5523,6 +5569,7 @@ export class Kinematics {
       this.refuseNotFinite(err);
       for (const i of [...active]) drop(i, 'stuck');
     } finally {
+      this.drivingSlides = false;
       this.endHeld = endWas;
     }
     return { went, stopped };
@@ -5874,11 +5921,23 @@ export class Kinematics {
     let movedRetrying = false;
     let opened = Infinity; // how far apart the step left them
     let nearest = Infinity; // and the nearest a round brought them
+    // Racks alone standing open (Options.quickRacks). A rack's gap is only what a step left by its second
+    // order, and steps after one another leave the same one, so its answer, for a gap of 1, is kept for the
+    // drag (Drag.rackAnswer) and only scaled; the next round measures what it left, and one that didn't close the
+    // gap to a tenth is worked out afresh. And the closing ends at RACK_CLOSED: from there to LOOP_TOLERANCE
+    // is one more round, worked out in full. Together they halve the closing of the 57 rows of controls
+    // that racks slowed (the 9397 Logging Truck's row 4, 69 ms a closing to 34).
+    // Only where nothing but racks stood open as the closing began: ended at RACK_CLOSED, the 42000
+    // Grand Prix Racer's third function, which goes its last 1.7 radians on a ball joint's play, stopped 0.33 radians
+    // sooner, as so small a difference tips where that play runs out.
+    let racksAlone = false;
+    let scaledFrom = 0; // the gap the kept answer was used on in the last round, or 0
     for (let round = 0; round < 12; round++) {
       let gaps: number[] = [];
       let weights: number[] = [];
       const play: number[] = [];
-      let rows = this.buildEquations(gaps, null, true, weights, play);
+      const racks: Set<BodyRow> | null = this.options.quickRacks && keep >= 0 && (round === 0 || racksAlone) ? new Set<BodyRow>() : null;
+      let rows = this.buildEquations(gaps, null, true, weights, play, racks);
       // The second closing after a step on play (see turnJoint): only the rows that take no play
       // (gears, universal joints, tyres, holds), the loops left as the first closing left them.
       if (this.closingFirmOnly) {
@@ -5904,6 +5963,17 @@ export class Kinematics {
       // (the 8448 Super Street Sensation's front wheels, spun 3.5 radians on their hubs by a step
       // that opened the loops 1,200 LDU, as the suspension took up its play).
       if (round === 0 && this.options.oneProblem && keep >= 0 && this.drag.turning?.joint === keep && this.stepByTiers && biggest > STUD) return last;
+      let lone = -1; // the row of the one rack that stands open, if no other row does
+      if (racks) {
+        const open = gaps.flatMap((g, i) => (Math.abs(g) > RACK_CLOSED ? [i] : []));
+        if (round === 0) racksAlone = open.length > 0 && open.every((i) => racks.has(rows[i]));
+        if (racksAlone) {
+          if (scaledFrom && biggest > scaledFrom / 10) this.drag.rackAnswer = null;
+          scaledFrom = 0;
+          if (!open.length) return last;
+          if (open.length === 1 && racks.has(rows[open[0]])) lone = open[0];
+        }
+      }
       if (biggest > previous / 2) {
         // A round that opened the gaps up, rather than closing them, is undone.
         if (before && biggest > previous && !past.state && !past.off && keep >= 0 && this.options.loopPlay && !this.closingFirmOnly && !this.closingQuietly && previous > DEAD_POINT_GAP && biggest <= previous * PAST_WIDER) {
@@ -5987,8 +6057,18 @@ export class Kinematics {
           weights.push(this.closingQuietly ? QUIET_CLOSE : this.options.closeStill);
         }
       }
+      if (!one || plain || this.closingRollsLeast) lone = -1;
+      const kept = this.drag.rackAnswer;
+      if (lone >= 0 && kept?.keep === keep && kept.row === lone && kept.rows === rows.length && kept.answer.length === basis[0].length) {
+        scaledFrom = Math.abs(gaps[lone]);
+        this.move(fromBasis(kept.answer.map((x) => x * gaps[lone]), basis), 1);
+        previous = Infinity; // what it left is judged above, not by halves
+        fresh = false;
+        continue;
+      }
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
       if (!solution) return last;
+      if (this.drivingSlides && keep < 0 && biggest < ROUNDED_GAP && solution.some((x) => Math.abs(x) > ROUNDED_REACH * biggest)) return last;
       mixedFresh = one && !plain && fresh;
       if (one && !plain && (fresh || !correction || madeIn === 0 || !this.options.keepCorrection)) {
         madeIn = round;
@@ -6044,6 +6124,7 @@ export class Kinematics {
         correction = !motions.length ? () => null : (preparedTurning(motions, rate, corrections) ?? ((offset) => leastTurning(motions, rate, corrections, offset, 0)));
       }
       if (one && !plain) solution = correction!(solution) ?? solution;
+      if (lone >= 0 && Math.abs(gaps[lone]) > 10 * RACK_CLOSED) this.drag.rackAnswer = { keep, row: lone, rows: rows.length, answer: solution.map((x) => x / gaps[lone]) };
       this.move(fromBasis(solution, basis), 1);
       fresh = false;
       movedRetrying = retrying;
@@ -6391,7 +6472,7 @@ export class Kinematics {
   // How many questions were worked from a kept answer, taken apart afresh, or taken apart afresh
   // because a rank there was too near the tolerance to tell (see grownNull); with nullCheck, the
   // most a grown null space was off the one taken apart afresh (its motions' distance from it).
-  static nullCounts = { grown: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
+  static nullCounts = { grown: 0, nested: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
   static nullCheck = false;
 
   // What a question's rows turn on besides the drag's holds: the drag, what is frozen or held some
@@ -6510,10 +6591,20 @@ export class Kinematics {
     // the motion that scrubs least, and with its suspension free it mixed in the car sinking and
     // tipping to scrub a hair less (the 8880 Super Car, pushed along on sliding shock absorbers,
     // didn't come back). Moving on its suspension is left to the suspension's own motions, below.
-    const onSprings = known ? known.onSprings : springs.length ? space([...rows, ...springs]) : motions;
-    const parked = known ? known.parked : space([...rows, ...springs, ...frameStill]);
+    // Each of the two is the one before it with a few rows more, and is worked from it (see grownNull), where
+    // that one may be grown from (see cleanNulls) and no rank is unclear; else from all its rows, as with a
+    // coarser cut (the null spaces were 47 in 100 of the 8110 Unimog U400's turns, these two most of the search's).
+    const nests = this.options.nestNulls && !known && cut === undefined && still.length === 0 && stays(motions, sparse(rows));
+    const further = (from: number[][], more: number[][], all: () => number[][]) => {
+      const grown = nests ? grownNull(from, more) : null;
+      if (nests) Kinematics.nullCounts[grown ? 'nested' : 'unclear']++;
+      return grown ?? space(all());
+    };
+    const onSprings = known ? known.onSprings : springs.length ? further(motions, springs, () => [...rows, ...springs]) : motions;
+    const parked = known ? known.parked : further(onSprings, frameStill, () => [...rows, ...springs, ...frameStill]);
     raw.onSprings = onSprings;
     raw.parked = parked;
+    if (nests && Kinematics.nullCheck) this.nullCompare({ motions, onSprings, parked }, rows, springs, frameStill, true, q);
     const judgedLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
     // Of those it drops, the ones that lift no tyre by more than the cut-off are put back, however
     // little their tyres travel. Judged by its share alone, such a motion was kept while its travel
@@ -7484,7 +7575,7 @@ export class Kinematics {
     if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
     const from = this.snapshot();
     const onPlay = this.onPlay;
-    const turned = this.turnJointAsked(joint, angle - back, allowed, maxStep);
+    const turned = this.turnPastGrazes(joint, angle - back, allowed, maxStep);
     this.noteTrail(joint, turned, from, this.onPlay - onPlay);
     return back + turned;
   }
@@ -7607,6 +7698,82 @@ export class Kinematics {
     return to - start;
   }
 
+  // A turn (see turnJointAsked) that goes on past the contacts it only brushes (see brushesPast).
+  private turnPastGrazes(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
+    if (!allowed) return this.turnJointAsked(joint, angle, allowed, maxStep);
+    let stop: [number, number] | null = null;
+    const asked = () => {
+      if (allowed()) return true;
+      stop = this.met?.() ?? null;
+      return false;
+    };
+    const tries = this.triesLeft;
+    let turned = this.turnJointAsked(joint, angle, asked, maxStep);
+    // A motor's frame out of its tries (see triesLeft) may have ended further from the contact than the look's first
+    // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks.
+    const near = () => this.triesLeft === null || this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP;
+    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop)) {
+      stop = null;
+      this.triesLeft = tries; // no end, so what follows has its tries again: else the motor would look for one here
+      this.grazesPast++;
+      turned += this.turnJointAsked(joint, angle - turned, asked, maxStep);
+    }
+    this.grazes?.forgetClear();
+    return turned;
+  }
+
+  // Whether the contact that stopped a turn is one it only brushes: turned on, neither part goes more than
+  // GRAZE_DEEP into the other, and within GRAZE_REACH they are clear of each other again (Erik's rule for the
+  // 42112 Concrete Mixer Truck's function 5 and the 8859 Tractor's 4, which a corner 0.05 and 0.02 LDU deep stopped,
+  // or not, by where the steps fell). It is found by turning there, in steps of GRAZE_STEP, and all of that is
+  // undone: brushed, the two are let by until they are clear, and the turn goes on as it was asked to. A
+  // contact at the end of the travel never comes clear: it gets deeper, or the turn ends before it does. A
+  // look at one costs a step or two, as most are deeper by the first, and is not repeated until the control
+  // is let go.
+  private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number]): boolean {
+    if (a === b || this.mech.joints[joint].kind !== 'revolute') return false;
+    const key = [joint, way, a, b].join();
+    const at = this.jointAngles[joint];
+    const held = this.contactsHeld.get(key);
+    if (held !== undefined && Math.abs(held - at) < GRAZE_REACH) return false;
+    let clear = false;
+    // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
+    if (!grazes.isLet(a, b)) {
+      const [before, ws, met, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
+      // The whole drag, as what gives way on the look (see turnJointGivingWay) is to be held again.
+      const drag = Object.fromEntries(Object.entries(this.drag).map(([k, v]) => [k, v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : v]));
+      grazes.let(a, b);
+      this.noWay = null; // what could not give way here may, with these two let by
+      this.triesLeft = null; // judged as the function check does, in a motor's frame too
+      this.stepping++;
+      try {
+        // A real stop most often shows without the look, whose first step may cost all of the mechanism's work anew
+        // (half a second on the 42115, 1.8 s on the 9396's fifth function): moved on by the motion that ran
+        // into it, with no loop closed, the two are deep in each other already.
+        const last = this.refusedMotion;
+        if (last?.joint === joint && last.way === way) this.move(last.motion, way * GRAZE_STEP);
+        const deep = last !== null && grazes.deeper(PLAINLY_DEEP, a, b);
+        this.restoreStepState(before);
+        for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
+          this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
+          if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
+          clear = !grazes.overlap(a, b);
+        }
+      } finally {
+        this.stepping--;
+        Object.assign(this.drag, drag);
+        this.restoreStepState(before);
+        this.syncHeldColumns();
+        [this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt] = [ws, met, given, clear ? null : noWay, tries, refusedAt];
+        this.lastSearch = null;
+      }
+    }
+    if (clear) return true;
+    grazes.hold(a, b);
+    this.contactsHeld.set(key, at);
+    return false;
+  }
+
   private turnJointAsked(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     // The classification is made in the first step's own search for a motion (see jointMotionNearOrigin),
     // from the free motions it works out or reuses; here only if that search didn't run.
@@ -7660,6 +7827,14 @@ export class Kinematics {
   // The two parts that the last `allowed` found meeting, or null: set by whoever tests the collisions (the
   // viewer, the function check). Without it nothing gives way (see mayStand).
   met: (() => [number, number] | null) | null = null;
+  // Lets two parts by that a turn only brushes past (see brushesPast): set by whoever tests the collisions, with
+  // `met`. Without it every contact stops a turn.
+  grazes: Grazes | null = null;
+  // The motion of the last step that `allowed` refused (see brushesPast).
+  private refusedMotion: { joint: number; way: number; motion: number[] } | null = null;
+  grazesPast = 0; // how many contacts turns have brushed past
+  // Where a turn has looked past a contact and found it holds, by the joint, the way and the pair: not looked past again there.
+  private contactsHeld = new Map<string, number>();
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
   noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)
@@ -9114,6 +9289,7 @@ export class Kinematics {
         continue;
       }
       if (allowed && !allowed()) {
+        this.refusedMotion = { joint, way: Math.sign(angle), motion };
         // A step refused by `allowed` for a collision, once the drag has moved, closes on what it met:
         // undone and tried again at half the size, then half that (see `closing`), down to
         // LEAST_TURN_STEP, so that a part stops at what it meets and not up to a step short of it (a

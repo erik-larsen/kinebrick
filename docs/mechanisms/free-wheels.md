@@ -26,7 +26,7 @@ Each detail by the set it first appears in.
 | tail rotor | 1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp) | 1 |
 | shell | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | hose reels | 2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1) | 1 |
-| fans | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 2 |
+| fans | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 2 |
 | propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 | container rollers | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
 | front | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
@@ -129,7 +129,7 @@ Each detail by the set it first appears in.
 
 - *light:* The round white light on the nose turns freely on its pin. (works)
 
-**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
+**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy))**
 
 - Pushed along, the six wheels roll freely on their axle pins. (works)
 
@@ -233,7 +233,7 @@ Each detail by the set it first appears in.
 
 - *shell:* In the wheel shape the droid rolls along the floor on the rim of its shell. (skipped)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
 - The four wheels roll freely; nothing drives them. (works)
 
@@ -258,7 +258,7 @@ Each detail by the set it first appears in.
 - The four wheels roll freely; there's no drivetrain. (works)
 - *hose reels:* The hose reels at the back, three wheel hubs on a cross axle, turn. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - The four wheels roll freely on their pins; there's no steering. (works)
 
@@ -307,7 +307,7 @@ Each detail by the set it first appears in.
 
 - The three landing gear wheels roll freely. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - The four wheels roll freely, the rear ones turning the engine as they go; the front ones steer. (works)
 
@@ -339,7 +339,7 @@ Each detail by the set it first appears in.
 
 - The two front wheels and the four wheels on the two rear axles roll freely. (works)
 
-**2014, [42024 Container Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42024-1)**
+**2014, [42024 Container Truck](https://erik-larsen.github.io/kinebrick/?model=42024-1%20Container%20Truck)**
 
 - The front wheels and the four wheels on the two rear axles roll freely; nothing is driven from them. (works)
 
@@ -372,7 +372,7 @@ Each detail by the set it first appears in.
 
 - The wheels under the floats roll. (works)
 
-**2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
+**2015, [42041 Race Truck {Reissue}](https://erik-larsen.github.io/kinebrick/?model=42041-1%20Race%20Truck%20%7BReissue%7D)**
 
 - The front wheels roll freely, and the four wheels together let the truck be pushed along. (works)
 
@@ -478,7 +478,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely; only the rear ones are driven. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
 - The truck's four wheels roll; it can drive up the ramp onto the deck. (works)
 - *fans:* The rotors in the two red fans on deck spin freely. (works)
@@ -579,7 +579,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely. (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
 - The front wheels roll freely. (works)
 

@@ -79,10 +79,10 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
-import { experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
+import { experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
-import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops } from '../src/mechanism.ts';
+import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { type Obstacle, obstacleParts } from '../src/obstacles.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
@@ -99,7 +99,7 @@ import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, Par
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
-import { Catch, catchShifts, findCatches, findSliders, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { Catch, catchShifts, findCatches, findSliders, inLastPlace, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
@@ -175,7 +175,7 @@ const LOCK = 4 * Math.PI;
 const LEVEL = Math.PI / 6;
 // A track's links (LDraw's Technic Chain Tread parts), by a path's skin (see trackRead), placed in
 // a set's file as their own part ("42069 - 88323.dat") too.
-const TRACK_SKIN = /(^|[ \/])(3873|15379|57518(c\d+)?|88323(c\d+)?|69900|69910)\.dat$/;
+const TRACK_SKIN = /(^|[ \/])(3873|15379|57518(c\d+)?|88323(c\d+)?|69900|69910|71372k0\d|68[012])\.dat$/;
 const STEERING = ['rack-steering', 'linkage-steering', 'multi-axle-steering', 'fork-steering', 'articulated-steering', 'swivel-axle-steering'];
 const locks = process.env.KINEBRICK_CHECK_LOCK === '1';
 // With --stops, each way of each control also notes where the viewer's collision stop would first
@@ -584,7 +584,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // wheelie bar turned 0.73 rad in the check and stopped at the floor in the viewer).
   // The limit that last refused a step (see mayGo): what checkByLever says stopped a drive.
   let limitBy: [number, number] | null = null;
-  const mayGo = () => {
+  // What a turn asks to look past a contact (see Kinematics.brushesPast), for this mechanism and test: what
+  // refuses a step of the look is not noted, as it stopped nothing.
+  let grazesOf: { kin: Kinematics; stopping: Collisions; grazes: Grazes } | null = null;
+  const stands = () => {
+    const [by, limit] = [stoppedBy, limitBy];
+    const may = mayGo();
+    [stoppedBy, limitBy] = [by, limit];
+    return may;
+  };
+  const mayGo = (): boolean => {
     kin.met = null;
     const limit = kin.atLimit();
     if (limit !== null) {
@@ -593,6 +602,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     }
     if (!stopping) return true;
     const now = matricesNow();
+    if (grazesOf?.kin !== kin || grazesOf.stopping !== stopping) grazesOf = { kin, stopping, grazes: { ...stopping.grazes(matricesNow, () => kin.movedBy), stands } };
+    kin.grazes = grazesOf.grazes;
     const hit = stopping.check(now, kin.movedBy) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
     // What only hangs gives way there (see mayStand), as in the viewer.
@@ -645,6 +656,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     } else stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
     stopWatch.ignored = neverStops(mech);
+    stopWatch.turning = turnsWithAWheel(mech, parts.map((p) => p.matrix));
     stopWatch.passWhereItOverlaps(matrices);
     return stopWatch;
   };
@@ -851,12 +863,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     };
     while (Math.abs(turned) < Math.abs(amount) - 1e-9) {
       const piece = Math.sign(amount) * Math.min(PIECE, Math.abs(amount) - Math.abs(turned));
-      const gaveWay = kin.stopsGivenWay;
+      const [gaveWay, brushed] = [kin.stopsGivenWay, kin.grazesPast];
       const step = kin.turnJoint(joint, piece * scale, allowed) / scale;
       turned += step;
       // A stop the free-parts rule's holds gave way to, and the step went its whole way: in the viewer
-      // the drag goes on (it ends only on a short step), so it isn't noted.
-      if (kin.stopsGivenWay > gaveWay && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
+      // the drag goes on (it ends only on a short step), so it isn't noted. Nor a contact it only brushed.
+      if ((kin.stopsGivenWay > gaveWay || kin.grazesPast > brushed) && Math.abs(step) >= Math.abs(piece) - 1e-9) [stoppedBy, limited] = [null, false];
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -2669,7 +2681,14 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // the loop only through gears, a worm, a chain or a motor turns on in the real set past
         // where the loop stops (a winch knob slips, a crank goes over its dead point, a motor
         // stalls), so its stop stays a dead point (decision 115).
-        const endOfTravel = DEAD_POINT_TRAVEL && measured.halt === 'dead point' && moves.some((_, k) => went[k][0] >= half) && mech.roles[control] !== 'motor' && onALoop(mech, link.joint);
+        // A lever that slides a driving ring by its catch has done all it does once the ring is in its
+        // last place that way: 5 LDU for a 6539, a twelfth of a radian of the catch, far under half the
+        // reach. So a dead point past that is the end of its travel too (the 42024's yellow handle, whose
+        // link stops it at 0.3 radian with the catch's fork 16 LDU along, and the 9395's red lever).
+        // Signed by the orchestrator (decision 424, 2026-12-26): "a selector's lever has done its work when its
+        // ring is in its last place".
+        const ringHome = moves.some((m) => shifted.has(m.part) && inLastPlace(catches, m.part, shifted.get(m.part)!));
+        const endOfTravel = DEAD_POINT_TRAVEL && measured.halt === 'dead point' && (ringHome || moves.some((_, k) => went[k][0] >= half)) && mech.roles[control] !== 'motor' && onALoop(mech, link.joint);
         const halt: Halt | null = endOfTravel ? 'end of travel' : measured.halt;
         const farEnough = Math.abs(turned) >= half || endOfTravel || (measured.halt === 'limit' && Math.abs(turned) > 1e-3);
         const share = farEnough && !wrong.length && (!moves.length || still.length < moves.length);
@@ -2763,6 +2782,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
             const allowed = () => {
               if (kin.atLimit() !== null) return false;
               met = collisions !== null && collisions.check(matricesNow(), kin.movedBy) !== null;
+              kin.grazes = null; // its own collisions, which no contact is looked past in
               return !met;
             };
             kin.holdWhatTheDragDoesntNeed(b, () => kin.jointMotion(link.joint) !== null, link.joint);

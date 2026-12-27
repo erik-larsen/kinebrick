@@ -5,7 +5,7 @@
 
 import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
-import { Vector3 } from 'three';
+import { Vector3, type Matrix4 } from 'three';
 import { ConnectionTable, currentName } from './connections.ts';
 import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
@@ -18,7 +18,7 @@ import { type BeforeGuides, copyOf, guidesNow } from './inference/attached.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
-import { heldOnShafts } from './inference/drivenPins.ts';
+import { heldOnShafts, stiffBearings } from './inference/drivenPins.ts';
 import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
@@ -32,7 +32,7 @@ import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { holdingAgain, onePinLinks } from './inference/onePin.ts';
-import { looseFits, onAxleTips } from './inference/looseFits.ts';
+import { looseFits, onAxleTips, tyresOnBushes } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { steeredPins } from './inference/steeredPins.ts';
@@ -254,6 +254,21 @@ export interface Mesh {
 // The parts that never stop a motion (see Collisions.ignored): the loose parts, and those that ride
 // on a part hanging on a string (Mechanism.riding).
 export const neverStops = (mech: { loose: number[]; riding?: number[] }): Set<number> => new Set([...mech.loose, ...(mech.riding ?? [])]);
+
+// The parts that turn with a wheel that rolls (see Collisions.turning), each with the wheel's axle in
+// the part's own coordinates: a point on it and its way. `placed`: the parts as `mech` was read from them.
+export function turnsWithAWheel(mech: Pick<Mechanism, 'treads' | 'bodies'>, placed: Matrix4[]): Map<number, { at: Vector3; way: Vector3 }> {
+  const turning = new Map<number, { at: Vector3; way: Vector3 }>();
+  for (const t of mech.treads) {
+    if (t.fixed || t.track !== undefined || t.roll) continue;
+    for (const part of mech.bodies[t.body].parts) {
+      if (turning.has(part)) continue;
+      const own = placed[part].clone().invert();
+      turning.set(part, { at: t.center.clone().applyMatrix4(own), way: t.axis.clone().transformDirection(own) });
+    }
+  }
+  return turning;
+}
 
 // A rubber band stretched between two points, each on a body (given on the body as built): a spring
 // in tension only (decision 755, stage 1), its rest the length it is built at, its class as a shock
@@ -871,6 +886,7 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   // universal joint's cross the arms universalJoints left it).
   connections.push(...bushesOnFourStuds(roles, cyls, connections));
   connections.push(...onAxleTips(roles, cyls, connections));
+  connections.push(...tyresOnBushes(roles, cyls, connections));
   connections.push(...looseFits(roles, cyls, connections, frictionRigid, freed));
   // A loose group that clasps a beam slides along it; and then a rack still loose on the teeth of a
   // gear the group carries slides past that gear (the 42076's crane), as guidedRacks has it above.
@@ -1081,6 +1097,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const allMeshes = findMeshes(gears);
   const differentials = findDifferentials(allMeshes, gears, joints, roles, bodyOf);
   const meshes = satelliteMeshesKept(allMeshes, gears, joints, roles, bodyOf);
+  stiffBearings(parts.map((p) => p.name), connections, joints, gears, meshes, bodyOf);
   // After lineUpBalls: dropBallsInBearings and findCouplings find a nudged ball's joint where
   // lineUpBalls has put it.
   dropBallsInBearings(joints, joined, roles, bodyOf);

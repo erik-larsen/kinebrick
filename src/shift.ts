@@ -209,6 +209,12 @@ export function catchShifts(parts: PlacedPart[], table: ConnectionTable, catches
   return shifts;
 }
 
+// Whether `position` is the first or the last place the ring `ring` clicks into, and a catch slides it
+// there: its lever has done all it does that way. Not a rotary catch's: its cam turns on and round.
+export function inLastPlace(catches: Catch[], ring: number, position: number): boolean {
+  return catches.some((c) => c.ring.part === ring && !c.rotary && (position === Math.min(...c.ring.positions) || position === Math.max(...c.ring.positions)));
+}
+
 // The click-in position a catch's fork now stands nearest.
 function forkPlace(parts: PlacedPart[], table: ConnectionTable, c: Catch): number {
   let fork = c.fork.clone().applyMatrix4(parts[c.part].matrix);

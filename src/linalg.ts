@@ -14,6 +14,13 @@ export const EPSILON = 1e-9;
 // joints' equations repeat each other, and a tiny misalignment would make them look
 // independent, jamming it.
 export const RANK_TOLERANCE = 1e-6;
+// Taking a pivot row (its largest entry 1) from another row this many times or fewer changes no place of
+// it by more than rounding does: the entry that says so is what rounding left where a row came to 0, as
+// most rows do that others already imply, and is put to 0 instead. 7 in 10 of a big model's row
+// updates were such, each filling its row with more of them (the null spaces of the 8110 Unimog U400,
+// 2,281 rows of 734 places: 60 ms each, and 19 without; the 9396 Helicopter's 24 and 7).
+// KINEBRICK_NULL_NOISE=0 is the old way.
+export const ROUNDED = Number((typeof process !== 'undefined' ? process.env?.KINEBRICK_NULL_NOISE : undefined) ?? 1e-14);
 // A tier's motions count as costing nothing (see leastTurning) below this, as a fraction of the
 // most a free motion of unit size costs there, both squared (the eigenvalues of the tier's Gram
 // matrix); and the free ones must be set apart from the rest by at least as much (see freeCut).
@@ -1307,6 +1314,10 @@ export function nullSpace(rows: Row[], n: number, cut = RANK_TOLERANCE): number[
       const other = line.x;
       if (line === pivotLine || other[c] === 0) continue;
       const factor = other[c];
+      if (Math.abs(factor) < ROUNDED) {
+        other[c] = 0;
+        continue;
+      }
       const { mark, list } = line;
       for (const k of nonzero) {
         other[k] -= factor * row[k];

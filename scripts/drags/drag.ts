@@ -45,6 +45,12 @@ export type Viewer = {
   framesOpen(press?: boolean): Promise<void>;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
+  // The window round the let-go: endStroke opens it, and the page closes it by itself once it has drawn
+  // STILL_FRAMES frames with nothing left to do, so that nothing waits for it between two strokes: a
+  // wait there moved where the next stroke began on a set that rides on its springs (the 8466's
+  // function 8). letGoDone waits for it, after a control's last stroke. Does nothing where none is open.
+  letGoOpen(): Promise<void>;
+  letGoDone(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
@@ -138,17 +144,26 @@ export const STILL_FRAMES = 2;
 // nothing left to do; for a valve's lever (`airWait`) until its cylinders have stopped, after the
 // let-go too, as a Play's does. Not the settle's still second, where the lever is no valve's.
 // `caught`: whether the last move was worked off; where it was not, no frames are waited for.
+// What the page does as the pointer lets go (above all reading the mechanism afresh) is measured in a
+// window of its own, where the lever is no valve's: from the settle's still second until the page
+// closes it (see Viewer, FRAME_HOOK and letGoFigures). Opened only: how far the parts went is measured first, as the
+// pointer lets go, since in the frames waited for the springs settle and a sprung control goes back.
+// Not with moveSettle null, where there is no still second.
 export async function endStroke(
-  v: { moveSettle: number | null; airWait: number; framesClose: (stroke?: boolean) => Promise<void> },
+  v: { moveSettle: number | null; airWait: number; framesClose: (stroke?: boolean) => Promise<void>; letGoOpen: () => Promise<void> },
   page: Parameters<typeof waitAirDrive>[0],
   does: { caughtUp: (frames?: number) => Promise<boolean>; settle: () => Promise<void>; letGo: () => Promise<void> },
   caught: boolean,
 ): Promise<void> {
   if (caught) await does.caughtUp(STILL_FRAMES);
-  if (v.moveSettle !== null && !v.airWait) await v.framesClose(true);
+  const alone = v.moveSettle !== null && !v.airWait;
+  if (alone) {
+    await v.framesClose(true);
+    await v.letGoOpen();
+  }
   await does.settle();
   await does.caughtUp();
-  if (!v.airWait) await v.framesClose(true);
+  if (!v.airWait && !alone) await v.framesClose(true);
   await does.letGo();
   if (!v.airWait) return;
   await waitAirDrive(page, v.airWait);
@@ -304,6 +319,15 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     },
     async framesClose(stroke = false) {
       await page.evaluate(`window.kbFrames.closeWindow(${stroke})`);
+    },
+    async letGoOpen() {
+      await page.evaluate('window.kbFrames.openLetGo()');
+    },
+    async letGoDone() {
+      if (viewer.moveSettle === null || !(await page.evaluate('window.kbFrames.letGoIsOpen()'))) return;
+      // Not by caughtUp: a let-go that takes longer than moveSettle is no move that wasn't worked off.
+      const done = (await page.evaluate(workedOff(viewer.moveSettle, STILL_FRAMES))) as boolean;
+      await page.evaluate(`window.kbFrames.closeLetGo(${!done})`);
     },
     async takeFrames() {
       return page.evaluate('window.kbFrames.take()') as Promise<FrameWindow[]>;
@@ -486,12 +510,28 @@ export const FRAME_HOOK = `(() => {
   const w = window;
   if (w.kbFrames) return;
   // onFrame: called once for each frame drawn (see each-frame.ts), or null.
-  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null };
+  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null, still: 0 };
   w.kbFrames = fw;
   fw.openWindow = (press) => {
+    // A let-go's window still open: cut off by the next stroke, and kept, with no frame since the let-go
+    // too (so looks a freeze that the next stroke's press came into). With no let-go in it, dropped.
+    if (fw.letGoIsOpen()) {
+      if (fw.open.released !== undefined) fw.closeLetGo(true);
+      else fw.open = null;
+    }
     if (fw.open) fw.closeWindow();
     fw.open = { at: performance.now(), end: 0, t: [], press: [], steps: 0 };
     fw.pressAt = press ? performance.now() : null;
+  };
+  fw.openLetGo = () => {
+    fw.openWindow(false);
+    fw.open.letGo = true;
+  };
+  fw.letGoIsOpen = () => !!fw.open && !!fw.open.letGo;
+  fw.closeLetGo = (limited) => {
+    if (!fw.letGoIsOpen()) return;
+    if (limited) fw.open.limited = true;
+    fw.closeWindow(false);
   };
   fw.closeWindow = (stroke) => {
     if (!fw.open) return;
@@ -507,6 +547,8 @@ export const FRAME_HOOK = `(() => {
     return out;
   };
   addEventListener('pointerdown', () => { if (fw.open) fw.pressAt = performance.now(); }, true);
+  // Before the page's own answer to it: capturing, on the window.
+  addEventListener('pointerup', () => { if (fw.open && fw.open.letGo) { fw.open.released = performance.now(); fw.still = 0; } }, true);
   const counted = (kin, name) => {
     const f = kin[name];
     if (typeof f !== 'function') return;
@@ -528,6 +570,13 @@ export const FRAME_HOOK = `(() => {
       last = t;
       if (fw.open) {
         fw.open.t.push(t);
+        if (fw.open.released !== undefined) {
+          const k = w.kinebrick;
+          if (k.interaction.dragBusy() || k.setup.pinSearches > 0) fw.still = 0;
+          else if (fw.still++ >= ${STILL_FRAMES}) fw.closeLetGo(false);
+        }
+      }
+      if (fw.open) {
         // The freeze from the time the frame's callbacks run: the frame's own time (t) is when it
         // began, which may come before a press handled within it.
         if (fw.pressAt !== null) {
@@ -542,7 +591,9 @@ export const FRAME_HOOK = `(() => {
   });
 })()`;
 
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean };
+// `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go;
+// `limited`: the next stroke, or the end of the wait, came before the page had nothing left to do.
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; letGo?: boolean; released?: number; limited?: boolean };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -583,6 +634,7 @@ export type FrameFigures = {
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
+  windows = windows.filter((w) => !w.letGo); // measured apart (see letGoFigures)
   if (!windows.length) return null;
   const perSecond: number[] = [];
   const last: number[] = []; // the frames of each stroke's last second
@@ -627,6 +679,33 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
     pages,
     loaded: calib > 1.5 || load > cores - pages,
   };
+}
+
+// What the page did as the pointer let go, over a control's strokes: the longest gap between frames
+// from the let-go on, how long the page took until nothing was left to do, and the fewest frames in
+// any whole second from the let-go and in the last second, which begins before a let-go that took
+// less (`worst`, null where no whole second was measured). `limited`: at how many let-gos the wait for
+// the page gave up. The time the sweep takes to measure the parts is in `ms`.
+// Work that begins later than the page's first frames with nothing left to do (a reading made by a
+// worker, springs still settling) is not in it: with no drag, the viewer is not busy at once.
+// Its own figure beside the row's: it does not count under the bar (the orchestrator, 26 December
+// 2026: printed for one gate first). Null where no let-go was measured.
+export type LetGoFigures = { worst: number | null; longestMs: number; ms: number; limited?: number };
+export function letGoFigures(windows: FrameWindow[]): LetGoFigures | null {
+  const all = windows.filter((w) => w.letGo && w.released !== undefined);
+  if (!all.length) return null;
+  let [worst, longest, ms] = [Infinity, 0, 0];
+  for (const w of all) {
+    const from = w.released!;
+    ms = Math.max(ms, w.end - from);
+    const times = [from, ...w.t.filter((t) => t >= from && t <= w.end), w.end];
+    for (let i = 1; i < times.length; i++) longest = Math.max(longest, times[i] - times[i - 1]);
+    const inSecond = (start: number) => w.t.filter((t) => t > start && t <= start + 1000).length;
+    for (let k = 0; k < Math.floor((w.end - from) / 1000); k++) worst = Math.min(worst, inSecond(from + k * 1000));
+    if (w.end - w.at >= 1000) worst = Math.min(worst, inSecond(w.end - 1000));
+  }
+  const limited = all.filter((w) => w.limited).length;
+  return { worst: worst === Infinity ? null : worst, longestMs: Math.round(longest), ms: Math.round(ms), ...(limited ? { limited } : {}) };
 }
 
 // The slowest of several figures (the fewest frames in a worst second), or null.

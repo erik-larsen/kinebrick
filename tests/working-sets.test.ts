@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
 // models of the sets that are green on the status page (scripts/green.ts). It is written with the
@@ -173,8 +174,8 @@ describe('the Working sets menu', () => {
     const omr: string[] = JSON.parse(readFileSync('data/packed-omr.json', 'utf-8'));
     expect(omr).toEqual(omrToPack());
     for (const file of omr) {
-      expect(existsSync(`packed/${modelName(file)}.mpd`)).toBe(true);
-      expect(existsSync(`packed/omr/${modelName(file)}.mpd`)).toBe(true);
+      expect(existsSync(`packed/${packedFileName(modelName(file))}.mpd`)).toBe(true);
+      expect(existsSync(`packed/omr/${packedFileName(modelName(file))}.mpd`)).toBe(true);
     }
   });
 });

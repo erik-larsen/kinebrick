@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
-import { BodyRow, combine, dotsWith, EPSILON, inBasis, gramOf, kernelSpy, mixes, nullSpace, orthonormalize, RANK_TOLERANCE, Row, rowsTimes, supportOf } from '../src/linalg.ts';
+import { BodyRow, combine, dotsWith, EPSILON, inBasis, gramOf, kernelSpy, mixes, ROUNDED, nullSpace, orthonormalize, RANK_TOLERANCE, Row, rowsTimes, supportOf } from '../src/linalg.ts';
 
 // The solver's kernels made cheaper with the same arithmetic (decision 263 of 2026-11-20): each new
 // kernel gives the very numbers the old one gave, to the last bit (Object.is, so +0 and −0 differ
@@ -51,7 +51,8 @@ function oldOrthonormalize(vectors: number[][], tiny = EPSILON): number[][] {
   return result;
 }
 
-function oldNullSpace(rows: Row[], n: number): number[][] {
+// (But for ROUNDED, of 2026-12-26: `noise` 0 is the elimination as it was.)
+function oldNullSpace(rows: Row[], n: number, noise = ROUNDED): number[][] {
   const a = rows.map((r) => Float64Array.from(r));
   const pivotColumns: number[] = [];
   const used = new Array(n).fill(false);
@@ -110,6 +111,10 @@ function oldNullSpace(rows: Row[], n: number): number[][] {
       const other = a[i];
       if (i === r || other[c] === 0) continue;
       const factor = other[c];
+      if (Math.abs(factor) < noise) {
+        other[c] = 0;
+        continue;
+      }
       for (const k of nonzero) other[k] -= factor * row[k];
       tiny.delete(other);
     }
@@ -250,6 +255,39 @@ describe('the solver kernels, made cheaper, give the same numbers', () => {
     calls.push({ kernel: 'gramOf', args: [odd, odd.map((r) => r.slice())] }, { kernel: 'combine', args: [odd, [0, 0, 1, 0]] }, { kernel: 'mixes', args: [odd, [[0, 0, 1, 0], [1, -0, 0, 2]]] }, { kernel: 'mixes', args: [vectors(3, 5), [[Infinity, 0, 1], [NaN, 0, 0]]] });
     expect(firstDifference(gramOf(odd, odd), oldGramOf(odd, odd))).toBeNull();
     sameOnAll(calls);
+  });
+
+  // ROUNDED: what rounding left of a row that others imply is put to 0, not carried through the elimination.
+  it('a null space without its rounding noise is the one with it: as many motions, in the same span', () => {
+    let seed = 777;
+    const random = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    let noisy = 0;
+    for (let t2 = 0; t2 < 30; t2++) {
+      const n = 60;
+      const own = Array.from({ length: 35 }, () => {
+        const row = new Array<number>(n).fill(0);
+        for (let e = 0; e < 5; e++) row[Math.floor(random() * n)] = (random() - 0.5) * (random() < 0.3 ? 200 : 2);
+        return row;
+      });
+      // Three rows in four are mixes of others, as a loop's joints repeat each other.
+      const mixed = Array.from({ length: 105 }, () => {
+        const [a, b, c] = [0, 1, 2].map(() => own[Math.floor(random() * own.length)]);
+        const [f, g, h] = [random(), random(), random()];
+        return a.map((x, i) => f * x + g * b[i] - h * c[i]);
+      });
+      const rows = [...mixed, ...own];
+      const now = nullSpace(rows, n);
+      const before = oldNullSpace(rows, n, 0);
+      if (firstDifference(now, before) !== null) noisy++;
+      expect(now.length).toBe(before.length);
+      const span = orthonormalize(before);
+      for (const z of orthonormalize(now)) {
+        const inside = span.reduce((sum, s) => sum + oldDot(s, z) ** 2, 0);
+        expect(Math.abs(1 - inside)).toBeLessThan(1e-12);
+        for (const row of rows) expect(Math.abs(oldDot(row, z))).toBeLessThan(1e-9);
+      }
+    }
+    expect(noisy).toBeGreaterThan(0); // (else the noise rule had nothing to do here)
   });
 
   it('a row kept as its places (BodyRow) reads as the list it was written as, and inBasis gives the same numbers', () => {
