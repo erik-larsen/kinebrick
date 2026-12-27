@@ -356,16 +356,17 @@ sup{font-size:.72em;line-height:0}
 <section class="band" id="code"><div class="in">
 <h2>Where each idea lives in the code</h2>
 <table class="stack"><thead><tr><th>Path</th><th>What it holds</th><th>Lines</th></tr></thead><tbody>
-<tr><td><code>src/ldr.ts</code></td><td>Reads LDraw files into placed parts</td><td>722</td></tr>
-<tr><td><code>src/inference/</code></td><td>The reading rules, one file for each kind: gears, pins, studs, loops, strings</td><td>5,560</td></tr>
-<tr><td><code>src/mechanism.ts</code></td><td>The mechanism's data types, and the order in which the rules run</td><td>844</td></tr>
-<tr><td><code>src/constraints/</code></td><td>The matrix rows, one file for each kind of connection</td><td>920</td></tr>
-<tr><td><code>src/linalg.ts</code></td><td>Null space, tiers of least squares, loop-closing solve. Knows nothing about LEGO</td><td>1,291</td></tr>
-<tr><td><code>src/kinematics.ts</code></td><td>The solver: tree, choice of motion, steps, dead points, play</td><td>7,778</td></tr>
-<tr><td><code>src/collisions.ts</code></td><td>Contact tests</td><td>1,012</td></tr>
-<tr><td><code>src/interaction.ts</code>, <code>src/main.ts</code></td><td>Pointer, drag, motor, camera, panels</td><td>4,698</td></tr>
+<tr><td><code>src/ldr.ts</code></td><td>Reads LDraw files into placed parts</td><td>800</td></tr>
+<tr><td><code>src/inference/</code></td><td>The reading rules, one file for each kind: gears, pins, studs, loops, strings</td><td>8,000</td></tr>
+<tr><td><code>src/mechanism.ts</code></td><td>The mechanism's data types, and the order in which the rules run</td><td>1,100</td></tr>
+<tr><td><code>src/constraints/</code></td><td>The matrix rows, one file for each kind of connection</td><td>1,300</td></tr>
+<tr><td><code>src/linalg.ts</code></td><td>Null space, tiers of least squares, loop-closing solve. Knows nothing about LEGO</td><td>1,300</td></tr>
+<tr><td><code>src/kinematics.ts</code></td><td>The solver: tree, choice of motion, steps, dead points, play</td><td>11,600</td></tr>
+<tr><td><code>src/collisions.ts</code></td><td>Contact tests</td><td>1,300</td></tr>
+<tr><td><code>src/interaction.ts</code>, <code>src/main.ts</code></td><td>Pointer, drag, motor, camera, panels</td><td>6,000</td></tr>
 </tbody></table>
-<p style="margin-top:16px">A good order for a first read: <code>src/constraints/equations.ts</code> and <code>joints.ts</code> (135 lines together, and the heart of the maths), then <code>gears.ts</code>, then <code>nullSpace</code> in <code>src/linalg.ts</code>. </p>
+<p class="note">Line counts are to the nearest hundred, on the preview branch on 26 December 2026.</p>
+<p style="margin-top:16px">A good order for a first read: <code>src/constraints/equations.ts</code> and <code>joints.ts</code> (about 150 lines together, and the heart of the maths), then <code>gears.ts</code>, then <code>nullSpace</code> in <code>src/linalg.ts</code>. </p>
 </div></section>
 
 <section class="band" id="details" style="padding-top:0"><div class="in">

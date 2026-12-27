@@ -28,6 +28,28 @@ export const AIR_RATE = 20;
 // 8110's speed is worked on, when its air rows are measured again.
 export const AIR_WAIT_MS = 54_000;
 
+// The note under a card row that waits for the air after its first steps.
+export const AIR_WAIT_NOTE = 'Waiting for the air to finish its work…';
+
+// Waits till the air that a card row's first steps set going is done (see prepareRow in main.ts): a first
+// step on a valve's lever starts a cylinder, which goes on for seconds, and the row started meanwhile (the
+// 8862's function 8: its boom still rose while the dipper arm played), where the check lets the cylinders
+// stop first (airOfFirst in scripts/check-functions.ts). Asked after each frame, as each frame drives the
+// air. `tell` shows the note, where there is anything to wait for. Gives true when no cylinder is driven any
+// longer, false when `stopped` (Reset, or Play on another row), and past AIR_WAIT_MS why the row does not start.
+export async function airDone(driving: () => boolean, nextFrame: () => Promise<void>, stopped: () => boolean, tell: (text: string) => void, now = () => performance.now()): Promise<boolean | string> {
+  const since = now();
+  let told = false;
+  for (;;) {
+    await nextFrame();
+    if (stopped()) return false;
+    if (!driving()) return true;
+    if (now() - since > AIR_WAIT_MS) return `Not started: the air had not finished its work after ${AIR_WAIT_MS / 1000} seconds`;
+    if (!told) tell(AIR_WAIT_NOTE);
+    told = true;
+  }
+}
+
 export class AirPlay {
   readonly levers: ValveLever[];
   readonly traces;

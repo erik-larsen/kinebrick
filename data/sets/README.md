@@ -5,7 +5,7 @@ Everything Kinebrick knows about a real LEGO set that's too long or nested for i
 | Section | What | Written by |
 |---|---|---|
 | `imported` | `instructions`: the set's building instructions as downloaded into `omr/instructions/`, each LEGO PDF (`url`, `file`, in the order LEGO's site lists them) or a folder of scans (`url`, `folder`, `pages`). Empty where neither was found. | `npm run instructions` |
-| `curated` | `model`, `instructions`, `functions` (below), `questions` for someone who knows the set, `airPairings` where the file draws no hoses, and `settings`: Kinebrick's own lines for a set in `models/`, by its file name there, which `npm run import` puts into that file | People, or agents' drafts that people review |
+| `curated` | `model`, `instructions`, `functions` (below), `questions` for someone who knows the set, `airPairings` where the file draws no hoses, `obstacles` where something stands in the model's way, and `settings`: Kinebrick's own lines for a set in `models/`, by its file name there, which `npm run import` puts into that file | People, or agents' drafts that people review |
 | `generated` | What Kinebrick does with each of the set's functions today, its model's loose parts, and the commit and date they were measured at (see [The function check](../../ARCHITECTURE.md#the-function-check)) | `npm run functions`, afresh each time |
 
 ```json
@@ -42,6 +42,7 @@ The set's name, year and links are in the CSV, not here.
 | `functions` | What each of the set's controls is supposed to do: drafted from its building instructions and checked by someone who knows the set. They're the reference the joints probe lacks: it can tell that a control moved, but not whether it moved the right thing. |
 | `questions` | What the instructions leave open, each a `question`, with its `answer` once someone gives one. |
 | `airPairings` | For a set whose file draws no hoses: which valve's outlet feeds which cylinder's port, each with the booklet's page as its `source`. `data/air-pairings.json` is made from them. |
+| `obstacles` | For a set with something beside the model that is to stop it: its `parts`, each by its number and name, and a `note` with the booklet's page. The model passes through any other loose thing on the ground. Only the 42082 has one, its three wall frames. `data/obstacles.json` is made from them (`npm run obstacles`). |
 | `settings` | Kinebrick's own LDraw lines for a set in `models/`, by its file name there (`"854-Go Kart": ["0 !KINEBRICK SCRUB [percent=16]"]`; `"10001-Metroliner": ["0 !KINEBRICK SQUARE"]`, which also has `npm run import` square up the main file's rounded rotations, see [ARCHITECTURE.md](../../ARCHITECTURE.md#trains)). |
 
 ## Functions

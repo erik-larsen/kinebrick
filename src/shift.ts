@@ -203,18 +203,31 @@ export function catchShiftDue(parts: PlacedPart[], placeOf: (i: number) => Matri
 export function catchShifts(parts: PlacedPart[], table: ConnectionTable, catches: Catch[]): Map<number, number> {
   const shifts = new Map<number, number>();
   for (const c of catches) {
-    let fork = c.fork.clone().applyMatrix4(parts[c.part].matrix);
-    if (c.rotary) {
-      // Where the catch now faces the ring's middle, and how far along its axis its cam holds
-      // the ring there.
-      const local = new Vector3().setFromMatrixPosition(parts[c.ring.part].matrix).applyMatrix4(parts[c.part].matrix.clone().invert());
-      fork = new Vector3(local.x, local.y, camAt((Math.atan2(local.y, local.x) * 180) / Math.PI)).applyMatrix4(parts[c.part].matrix);
-    }
-    const base = c.ring.origin ?? new Vector3().setFromMatrixPosition(parts[c.ring.base].matrix);
-    const to = nearestPosition(c.ring, fork.sub(base).dot(slideDirection(parts, table, c.ring)));
+    const to = forkPlace(parts, table, c);
     if (to !== nearestPosition(c.ring, sliderPosition(parts, table, c.ring))) shifts.set(c.ring.part, to);
   }
   return shifts;
+}
+
+// The click-in position a catch's fork now stands nearest.
+function forkPlace(parts: PlacedPart[], table: ConnectionTable, c: Catch): number {
+  let fork = c.fork.clone().applyMatrix4(parts[c.part].matrix);
+  if (c.rotary) {
+    // Where the catch now faces the ring's middle, and how far along its axis its cam holds
+    // the ring there.
+    const local = new Vector3().setFromMatrixPosition(parts[c.ring.part].matrix).applyMatrix4(parts[c.part].matrix.clone().invert());
+    fork = new Vector3(local.x, local.y, camAt((Math.atan2(local.y, local.x) * 180) / Math.PI)).applyMatrix4(parts[c.part].matrix);
+  }
+  const base = c.ring.origin ?? new Vector3().setFromMatrixPosition(parts[c.ring.base].matrix);
+  return nearestPosition(c.ring, fork.sub(base).dot(slideDirection(parts, table, c.ring)));
+}
+
+// The catches whose fork stands at another click-in position than its ring had in the model as loaded
+// (`loaded`): each with its ring, and its fork's place on it.
+export function catchesOff(parts: PlacedPart[], loaded: PlacedPart[], table: ConnectionTable, catches: Catch[]): { part: number; ring: number; fork: Vector3 }[] {
+  return catches
+    .filter((c) => forkPlace(parts, table, c) !== nearestPosition(c.ring, sliderPosition(loaded, table, c.ring)))
+    .map((c) => ({ part: c.part, ring: c.ring.part, fork: c.fork }));
 }
 
 // A gear lever (role `shift lever`, the 6549 Technic 4 Speed Shift Lever): a stick on a ball,
