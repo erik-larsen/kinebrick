@@ -1218,7 +1218,10 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         const { kin, mech } = (window as any).kinebrick;
         const up: [number, number][] = [];
         for (let link = kin.parentLink(mech.bodyOf[control]); link; link = kin.parentLink(link.parent)) up.push([link.joint, kin.jointAngles[link.joint]]);
-        return up;
+        // Hinges only, and where its own joint is a slide that one alone: a slide's angle is always 0, and a
+        // hinge further up says nothing of how far the control slid (as in src/heldBack.ts).
+        const isHinge = ([joint]: [number, number]) => mech.joints[joint].kind === 'revolute';
+        return up.length && isHinge(up[0]) ? up.filter(isHinge) : up.slice(0, 1);
       }, control);
       // How far the control has turned by that joint since `start` was read; null where it turns on none.
       const turnedSince = async (start: [number, number][]) => {
