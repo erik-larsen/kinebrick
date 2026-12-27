@@ -251,7 +251,7 @@ Each detail by the set it first appears in.
 - *suspension:* The front shock absorbers' springs hold the front of the buggy up. (partly)
 - *suspension:* The rear shock absorbers' springs hold the back of the buggy up. (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
 - *suspension:* The front shock absorbers' springs hold the front of the car up. (skipped)
 
