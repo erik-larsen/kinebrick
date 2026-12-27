@@ -140,6 +140,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   // Each tier's costs, worked out once: the least sum works through the later tiers twice, and its own sizes are the last tier's.
   const known = new Map<Tier['cost'], number[][]>();
   const costsOf = (tier: Tier) => {
+    if (!tiers.some((t) => t.sum)) return motions.map(tier.cost); // TRIAL: today's order as it is, for the times
     let costs = known.get(tier.cost);
     if (!costs) known.set(tier.cost, (costs = motions.map(tier.cost)));
     return costs;
