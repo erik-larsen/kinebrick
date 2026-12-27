@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection } from '../scripts/gate-close.ts';
+import { checkSection, framesSection, greenSection, lacksOf, locomotionSection, menuSection, playSection, readRecords, sweepSection, turnAlong } from '../scripts/gate-close.ts';
 
 const folders: string[] = [];
 function records(files: Record<string, unknown>) {
@@ -169,5 +169,23 @@ describe("the gate's report", () => {
     const stands = greenSection(at(9, 12), at(60, 3));
     expect(under(stands, 'Green but for figures without proof')).toEqual([]);
     expect(under(stands, 'No longer green')).toEqual(['5-1: fn 1 9 frames in the worst second (at load 12)']);
+  });
+});
+
+describe('parts that turn along where the list has them stay', () => {
+  const crank = (more: object) => ({ result: 'works', turned: [[1.5, -1.5]], rates: [{ 'p2 3001': [0.5, 1], 'p3 3002': [0.00512, 0] }], stop: [[null, null]], ...more });
+  const lists = [list({ stays: ['p3 3002'] })];
+  const lines = (result: object, runs?: object[]) =>
+    turnAlong(records({ 'sets/1-1.json': set('1-1', [result], lists), ...(runs ? { 'panel/1-1.json': { set: '1-1', functions: [{ function: 1, verdict: 'plays', runs }] } } : {}) }), '1-1');
+  it('are told by their rate over what Play turned the control', () => {
+    expect(lines(crank({}), [{ turned: [[1, 26.2]], stays: [[3, 7.7]] }, { turned: [[1, 20]], stays: [[3, 6]] }])).toEqual(['fn 1: p3 3002 would turn 7.7 degrees, 0.00512 a radian of p1 3000, which turns 26.2 radians; it went 7.7 in Play, and the row plays']);
+    expect(lines(crank({}), [{ turned: [[1, 1.5]], stays: [[3, 0.4]] }])).toEqual([]);
+  });
+  it('are told by the most it can be where Play kept no turn, and not where the control stopped short of it', () => {
+    expect(lines(crank({}))[0]).toMatch(/9\.1 degrees.* at most 31 radians; no Play record/);
+    expect(lines(crank({ stop: [['limit', 'limit']] }))).toEqual([]);
+  });
+  it('are not told of a row that does not work', () => {
+    expect(lines(crank({ result: 'partly' }))).toEqual([]);
   });
 });

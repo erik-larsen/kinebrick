@@ -113,6 +113,8 @@ export function stepHoldingBack(kin: Kinematics, body: number, grab: () => Vecto
     pairs.push(pair);
     parts.push(...pair);
     if (take(parts, true) !== 'moved') continue;
+    // The joint further up is proven by a built case alone (tests/held-back.test.ts, the 42065's body with its
+    // axle held): dragged in the viewer, that body's own hinge turns, and no model is known to need another.
     const joint = whichTells(hinges, (j) => Math.abs(kin.jointAngles[j] - before[j]));
     const angle = before[joint] ?? 0;
     const turned = joint >= 0 ? kin.jointAngles[joint] - angle : 0;
