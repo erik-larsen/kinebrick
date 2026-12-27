@@ -9365,8 +9365,11 @@ export class Kinematics {
     const first = !this.seenPush.has(this.drag);
     this.lastStart = null;
     const start = performance.now();
+    const cpu0 = (process as any).threadCpuUsage?.() ?? process.cpuUsage();
     const how = this.pushStepByTiersNow(body, grab, dir, step, allowed);
     const ms = performance.now() - start;
+    const cpu1 = (process as any).threadCpuUsage?.() ?? process.cpuUsage();
+    const cpu = Math.round((cpu1.user + cpu1.system - cpu0.user - cpu0.system) / 100) / 10;
     const moved = this.poses.map((p, i) => p.clone().multiply(was[i]));
     const turns = this.mech.joints.map((k) => {
       const e = moved[k.bodyA].clone().invert().multiply(moved[k.bodyB]).elements;
@@ -9394,7 +9397,7 @@ export class Kinematics {
         if (turned > 1e-4 || went > 0.01) movers[`p${this.mech.bodies[i].parts[0]}`] = [Math.round(turned * 1e5) / 1e5, Math.round(went * 1000) / 1000];
       }
     }
-    const line = { first, chassis: chassisWent, ...(first ? { movers } : {}), body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ...(this.lastStart ?? {}), ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
+    const line = { first, chassis: chassisWent, ...(first ? { movers } : {}), body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ...(this.lastStart ?? {}), cpu, ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
     (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
     return how;
   }
