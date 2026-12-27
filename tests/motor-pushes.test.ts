@@ -1,10 +1,10 @@
 import { existsSync } from 'node:fs';
-import { BoxGeometry, Group, Mesh, PerspectiveCamera, Vector3 } from 'three';
+import { BoxGeometry, Group, Matrix4, Mesh, PerspectiveCamera, Vector3 } from 'three';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { AirPlay } from '../src/airPlay.ts';
 import { setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
-import { Kinematics } from '../src/kinematics.ts';
+import { Kinematics, LEAST_TURN_STEP } from '../src/kinematics.ts';
 import { pointDirections, sparingDirections } from '../src/push.ts';
 
 // Parts the viewer's motor keeps moving by pushing them (startPush and runPush in src/interaction.ts), on
@@ -90,6 +90,9 @@ async function viewer(file: string, lifted = true) {
 
 const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
+const CRANE_TRUCK = 'omr/8258-1 Crane Truck.mpd';
+const GRAND_PRIX = 'omr/42000-1 Grand Prix Racer.mpd';
+const CRUISER = 'omr/8081-1 Extreme Cruiser.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
 const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
 const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
@@ -168,29 +171,29 @@ describe('a spring row', () => {
   }, 60_000);
 });
 
+// A part that turns both ways on a joint of its own, as the joint's second body (`sign` 1) or its first, and the joint.
+const turning = (v: Awaited<ReturnType<typeof viewer>>, sign: 1 | -1) => {
+  const { kin, mech } = v.s;
+  for (let part = 0; part < mech.bodyOf.length; part++) {
+    const body = mech.bodyOf[part];
+    const link = kin.parentLink(body);
+    if (!link || mech.bodies[body].parts[0] !== part || mech.joints[link.joint].kind !== 'revolute' || !kin.turnsLikeAKnob(body)) continue;
+    if ((mech.joints[link.joint].bodyB === body ? 1 : -1) !== sign) continue;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
+    const start = kin.snapshot();
+    const free = [0.05, -0.05].every((by) => {
+      const went = kin.turnJoint(link.joint, by, () => kin.atLimit() === null);
+      kin.restore(start);
+      return Math.abs(went - by) < 1e-6;
+    });
+    kin.letGoAfterDrag();
+    if (free) return { part, joint: link.joint };
+  }
+  throw new Error(`no part turns with sign ${sign}`);
+};
+
 // A part kept turning on its joint (runMotorFrame), its stop a stand-in: the 8285's parts turn freely here.
 describe('a part kept turning from a stop', () => {
-  // A part that turns both ways on a joint of its own, as the joint's second body (`sign` 1) or its first, and the joint.
-  const turning = (v: Awaited<ReturnType<typeof viewer>>, sign: 1 | -1) => {
-    const { kin, mech } = v.s;
-    for (let part = 0; part < mech.bodyOf.length; part++) {
-      const body = mech.bodyOf[part];
-      const link = kin.parentLink(body);
-      if (!link || mech.bodies[body].parts[0] !== part || mech.joints[link.joint].kind !== 'revolute' || !kin.turnsLikeAKnob(body)) continue;
-      if ((mech.joints[link.joint].bodyB === body ? 1 : -1) !== sign) continue;
-      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(link.joint) !== null, link.joint);
-      const start = kin.snapshot();
-      const free = [0.05, -0.05].every((by) => {
-        const went = kin.turnJoint(link.joint, by, () => kin.atLimit() === null);
-        kin.restore(start);
-        return Math.abs(went - by) < 1e-6;
-      });
-      kin.letGoAfterDrag();
-      if (free) return { part, joint: link.joint };
-    }
-    throw new Error(`no part turns with sign ${sign}`);
-  };
-
   // The 42043's motor, left at its end by row 3 of the card, stopped at once when row 1 played ("it ran
   // into something, both ways"), where its other way was free.
   for (const free of [1, -1]) {
@@ -230,6 +233,183 @@ describe('a part kept turning from a stop', () => {
       }, 60_000);
     }
   }
+});
+
+// Finding an end is the dearest thing a motor's frame does: the 8258's winch took 0.5 to 2.5 s in each frame it
+// came to its end, up to 48 tries (see MotorEnds and MOTOR_TRIES).
+describe('the ends a part kept turning finds', () => {
+  // The tow truck's motor between stops of the test's own, 0.5 radians either way: how often each arrival
+  // was refused, and where it turned back.
+  const between = async (change: (v: Awaited<ReturnType<typeof viewer>>, stood: Matrix4[]) => void = () => {}) => {
+    const v = await viewer(TOW_TRUCK);
+    const { part, joint } = turning(v, 1);
+    let stop = 0.5;
+    const stood = v.s.kin.poses.map((pose) => pose.clone());
+    let refused = 0;
+    let inFrame = 0;
+    let most = 0;
+    v.s.blockedBy = () => {
+      if (Math.abs(v.s.kin.jointAngles[joint]) <= stop) return null;
+      refused++;
+      inFrame++;
+      return [0, part];
+    };
+    const ends: { at: number; refused: number; most: number }[] = [];
+    let last = 0;
+    let way = 1;
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    await v.run(600, () => {
+      const now = v.s.kin.jointAngles[joint];
+      [most, inFrame] = [Math.max(most, inFrame), 0];
+      if (Math.abs(now - last) > 1e-9 && Math.sign(now - last) !== way) {
+        ends.push({ at: last, refused, most });
+        [way, refused, most] = [-way, 0, 0];
+        if (ends.length === 2) {
+          change(v, stood);
+          stop = 0.8;
+        }
+      }
+      last = now;
+    });
+    return ends;
+  };
+
+  it.skipIf(missing(TOW_TRUCK))('are found in few tries a frame, and kept: the next time it turns back there without a try', async () => {
+    const ends = await between();
+    expect(ends.length).toBeGreaterThanOrEqual(4);
+    for (const end of ends.slice(0, 2)) {
+      expect(Math.abs(end.at)).toBeLessThanOrEqual(0.5);
+      expect(Math.abs(end.at)).toBeGreaterThan(0.5 - 2 * LEAST_TURN_STEP);
+      expect(end.most).toBeLessThanOrEqual(5);
+      expect(end.refused).toBeLessThanOrEqual(10);
+    }
+    for (const k of [2, 3]) {
+      expect(ends[k].refused).toBe(0);
+      expect(ends[k].at).toBeCloseTo(ends[k - 2].at, 6);
+    }
+  }, 120_000);
+
+  it.skipIf(missing(TOW_TRUCK))('are looked for again once another part is frozen', async () => {
+    const ends = await between((v, stood) => {
+      // One that the motor does not turn, so that it can go on to where the stop now is.
+      const still = v.s.mech.bodies.findIndex((_, b) => b !== 0 && !v.s.kin.isFrozen(b) && v.s.kin.poses[b].elements.every((x, k) => Math.abs(x - stood[b].elements[k]) < 1e-9));
+      expect(still).toBeGreaterThan(0);
+      v.s.kin.frozen.add(still);
+    });
+    expect(ends.length).toBeGreaterThanOrEqual(4);
+    expect(Math.abs(ends[2].at)).toBeGreaterThan(0.7);
+    expect(Math.abs(ends[3].at)).toBeGreaterThan(0.7);
+  }, 120_000);
+
+  // A contact that is clear again within 0.05 radians is only brushed (see Kinematics.brushesPast), and one the
+  // motor's frame has spent its tries on is no end either: it goes on past it. Judged only from beside it: a frame that gave up 0.02 radians before one
+  // that never comes clear had it let by, as the look past it found the two clear before it had come to them.
+  const past = async (from: number, to: number, seconds: number, deep: (into: number) => number) => {
+    const v = await viewer(TOW_TRUCK);
+    const { kin } = v.s;
+    const { part, joint } = turning(v, 1);
+    const meets = () => kin.jointAngles[joint] > from && kin.jointAngles[joint] < to;
+    const depth = () => (meets() ? deep(kin.jointAngles[joint] - from) : 0); // LDU
+    let letBy = false;
+    v.s.blockedBy = () => {
+      const met: [number, number] | null = depth() > (letBy ? 0.1 : 0) ? [0, part] : null;
+      kin.met = () => met;
+      return met;
+    };
+    kin.grazes = {
+      let: () => (letBy = true),
+      hold: () => (letBy = false),
+      isLet: () => letBy,
+      overlap: meets,
+      deeper: (by: number) => depth() > by,
+      stands: () => depth() <= (letBy ? 0.1 : 0),
+      forgetClear: () => (letBy &&= meets()),
+    } as unknown as NonNullable<typeof kin.grazes>;
+    let most = 0;
+    let back = false;
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    for (let frame = 0; frame < 200 && most < 1 && !back; frame++) {
+      await v.run(1, () => {}, seconds);
+      const now = kin.jointAngles[joint];
+      back = now < most - 1e-9;
+      most = Math.max(most, now);
+    }
+    return { most, back };
+  };
+
+  for (const seconds of [1 / 60, 1 / 40]) {
+    it.skipIf(missing(TOW_TRUCK))(`are not what it only brushes, in frames of ${Math.round(seconds * 1000)} ms`, async () => {
+      // Never deeper than 0.05 LDU: brushed where it is clear again after 0.04 radians, a stop where it goes on.
+      for (const from of [0.3, 0.32]) expect(await past(from, from + 0.04, seconds, () => 0.05)).toMatchObject({ back: false });
+      for (const from of [0.3, 0.32]) {
+        // And one deeper with every radian, as a part that comes up against another 20 LDU out.
+        for (const deep of [() => 0.05, (into: number) => 20 * into]) {
+          const stopped = await past(from, from + 0.3, seconds, deep);
+          expect.soft(stopped, `from ${from}, ${deep}`).toMatchObject({ back: true });
+          expect.soft(stopped.most, `from ${from}, ${deep}`).toBeLessThanOrEqual(from);
+        }
+      }
+    }, 120_000);
+  }
+
+  // A part kept turning on the page's own small sets of moving parts: where it turned back, and the most closings
+  // of the loops one of its frames asked for, but for the one that turns back.
+  const played = async (model: string, part: number, seconds: number) => {
+    const v = await viewer(model);
+    const { kin } = v.s;
+    Object.assign(kin.options, { keepAhead: true, workingSet: true });
+    const { joint } = kin.parentLink(v.mech.bodyOf[part])!;
+    const inner = kin as unknown as { closeLoopsRounds: (...args: unknown[]) => unknown };
+    const rounds = inner.closeLoopsRounds;
+    let closings = 0;
+    inner.closeLoopsRounds = function (...args) {
+      closings++;
+      return rounds.apply(this, args);
+    };
+    const ends: number[] = [];
+    let most = 0;
+    let last = kin.jointAngles[joint];
+    let way = 1;
+    let turnsBack = false;
+    v.interaction.setMotorRpm(57);
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    await v.run(seconds * 60, () => {
+      const now = kin.jointAngles[joint];
+      if (Math.abs(now - last) > 1e-9 && Math.sign(now - last) !== way) {
+        ends.push(last);
+        way = -way;
+        turnsBack = true;
+      }
+      if (!turnsBack) most = Math.max(most, closings);
+      [closings, last, turnsBack] = [0, now, false];
+    });
+    return { ends, most, running: v.interaction.motorRunning() };
+  };
+
+  // Each step past the end left its loops open and was refused: up to 102 closings in one frame.
+  it.skipIf(missing(CRANE_TRUCK))("costs no frame more than a dozen closings of the loops (the 8258's winch)", async () => {
+    const { ends, most, running } = await played(CRANE_TRUCK, 3966, 3);
+    expect(ends).toHaveLength(1);
+    expect(ends[0]).toBeCloseTo(9.8, 1);
+    expect(most).toBeLessThanOrEqual(12);
+    expect(running).toBe(true);
+  }, 120_000);
+
+  // A slide's end is not closed on by halves (see Kinematics.atLimit): the creep up to it is a drag's.
+  it.skipIf(missing(GRAND_PRIX))("is no step short where a slide's end stops it (the 42000's steering)", async () => {
+    const { ends } = await played(GRAND_PRIX, 706, 2);
+    expect(ends.length).toBeGreaterThanOrEqual(2);
+    for (const end of ends) expect(Math.abs(end)).toBeGreaterThan(1.56);
+  }, 120_000);
+
+  // Its ends are dead points, which it leaves from where its last whole frame began: a frame of the search
+  // begins right beside one. Said to be stuck by the scrub of its tyres, it stopped at its third end.
+  it.skipIf(missing(CRUISER))("never stops it for good (the 8081's steering)", async () => {
+    const { ends, running } = await played(CRUISER, 410, 5);
+    expect(ends.length).toBeGreaterThanOrEqual(6);
+    for (const end of ends) expect(Math.abs(end)).toBeGreaterThan(1.7);
+    expect(running).toBe(true);
+  }, 120_000);
 });
 
 // The 42069's track units (p1799, p1834) stand on a pin that their loop locks, and turn on a joint above it.
