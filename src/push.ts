@@ -483,3 +483,62 @@ function tracePushStuck(kin: Kinematics, body: number, g: Vector3, dir: Vector3,
   const still = free.length ? orthonormalize(nullSpace([0, 1, 2, 3, 4, 5].map((k) => free.map((m) => m[k])), free.length).map((a) => combine(free, a))) : [];
   trace({ event: 'push stuck', body, held: heldCount(kin), withHolds: best(motions), free: best(free), frameStill: best(still) });
 }
+
+// ---------------------------------------------------------------------------
+// A push as far as a slide's end
+
+// The most tries at one stop to bring a slide to its end (see stepToEnd), and how near the end a slide rests
+// on it (LDU; Kinematics.pushStepHoldingEnds holds one that near).
+export const END_TRIES = 4;
+const RESTS_AT_END = 0.01;
+// The shortest step worth taking (a share of a step).
+const LEAST_SHARE = 0.002;
+
+// Before a step: how far along each slide with an end to its travel stands, by joint, and where the body the
+// model stands on is.
+export interface BeforeStep {
+  slides: number[];
+  stands: number[];
+}
+export function beforeStep(kin: Kinematics): BeforeStep {
+  return { slides: kin.mech.joints.map((j, i) => (j.kind === 'slide' && j.range && j.sliding ? kin.slideOffset(i) : 0)), stands: kin.poses[kin.standingBody(0)].toArray() };
+}
+
+// The share of the step just tried, from `before`, that brings the first slide it took past an end of its travel
+// exactly to that end. Null if it took none past, but for one that rested at its end already; and null for a step that
+// moves the whole model, by the body it stands on: the 42077 pushed by its chassis then went on down onto its shock
+// absorbers, 27 LDU, and stuck on the way back 18 LDU from home. Null too where a shock absorber is what ends the step:
+// that is an end the hand feels, not play to take up. Brought to it, the 8110's axle (p951) went on sideways, and as
+// the springs came back and that did not, it ended 19 LDU from home, another part 82.
+export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
+  let share: number | null = null;
+  let sprung = false;
+  const stands = kin.poses[kin.standingBody(0)].elements;
+  if (before.stands.some((x, k) => Math.abs(stands[k] - x) > (k < 12 ? 1e-5 : 1e-3))) return null;
+  kin.mech.joints.forEach((j, i) => {
+    if (j.kind !== 'slide' || !j.range || !j.sliding) return;
+    const went = kin.slideOffset(i) - before.slides[i];
+    if (Math.abs(went) < 1e-9) return;
+    const room = (went > 0 ? j.range[1] : j.range[0]) - before.slides[i];
+    if (Math.abs(room) < RESTS_AT_END || (went - room) * Math.sign(went) <= 0) return;
+    share = Math.min(share ?? 1, Math.max(0, room / went));
+    sprung ||= j.spring !== undefined;
+  });
+  return sprung ? null : share;
+}
+
+// A push's step that an end of a slide's travel refused, taken again as long as brings the slide to that end: it
+// rests there then, and the next step holds it (Kinematics.pushStepHoldingEnds holds only one that rests at its
+// end), where the whole step was refused for ever with the slide less than a step off (the 8855's stick, whose
+// axle has 1 LDU of play in its bush). `share` is shareToEnd of the refused step; `take` takes a step of the
+// given share, and gives null where it stood, else the share of it that would reach an end (0: refused for another
+// reason). At most END_TRIES tries, as a slide in a linkage doesn't move in step with the push; after them the push stops, as before.
+export function stepToEnd(share: number, take: (share: number) => number | null): boolean {
+  let length = share;
+  for (let tries = 0; tries < END_TRIES && length > LEAST_SHARE; tries++) {
+    const left = take(length);
+    if (left === null) return true;
+    length *= left;
+  }
+  return false;
+}

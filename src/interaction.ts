@@ -46,7 +46,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
@@ -1071,6 +1071,9 @@ export function setUpInteraction(s: InteractionSetup) {
       let mustHold = false;
       // The two parts this try met first, before anything that hangs was turned out of the way (see mayStand).
       let met: [number, number] | null = null;
+      // The share of the step refused last that brings a slide to the end it went past (0: that isn't why; see stepToEnd).
+      const start = beforeStep(s.kin);
+      let toEnd = 0;
       const take = (allowed: () => boolean, most = MAX_STEP) => {
         const stands = handStands(s.kin, d.body, way, allowed);
         let motions = all;
@@ -1126,7 +1129,9 @@ export function setUpInteraction(s: InteractionSetup) {
       };
       const allowed = () => {
         const pair = s.blockedBy();
-        met ??= s.kin.met?.() ?? null;
+        const here = s.kin.met?.() ?? null;
+        met ??= here;
+        toEnd = pair && !here ? shareToEnd(s.kin, start) ?? 0 : 0;
         pairs.push(pair);
         return pair === null;
       };
@@ -1161,13 +1166,25 @@ export function setUpInteraction(s: InteractionSetup) {
       // that found nothing already (noWayHere: this drag, this way, every joint as it stood). There the same step
       // would meet the same two parts, and the hand that rests at a stop asks at every frame: on the 8110's axles
       // one search is 0.4 s. It is asked again as soon as a joint has moved or the hand pulls another way.
-      const how = stepHoldingBack(s.kin, d.body, () => grabPoint(d), d.heldBack, (parts, must) => {
+      const askedHere = noWayHere(s.kin, d.body, way);
+      const step = (most: number, search: boolean) => stepHoldingBack(s.kin, d.body, () => grabPoint(d), d.heldBack, (parts, must) => {
         [back, mustHold, met] = [parts, must, null];
-        return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
-      }, () => met, !noWayHere(s.kin, d.body, way));
+        return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, (ok) => take(ok, most), allowed, (h) => h === 'moved') : take(allowed, most);
+      }, () => met, search);
+      let how = step(MAX_STEP, !askedHere);
+      // Refused by the end of a slide's travel alone (no spring's, and no push of the whole model): as far as that end,
+      // and the next step goes on from there. The function check's own push (pushStep in push.ts) doesn't do this: it stops up to a step short of the end.
+      let short = false;
+      if (PUSH_ENDS && how === 'blocked' && toEnd > 0 && !askedHere) {
+        short = stepToEnd(toEnd, (share) => {
+          toEnd = 0;
+          return step(share * MAX_STEP, false) === 'moved' ? null : toEnd;
+        });
+        if (short) how = 'moved';
+      }
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
-      if (how === 'moved') d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
+      if (how === 'moved' && !short) d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
       if (how === 'blocked') noteNoWay(s.kin, d.body, way);
       const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
