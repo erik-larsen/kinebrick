@@ -149,7 +149,7 @@ Each detail by the set it first appears in.
 - The steering wheel steers the front wheels: its column, through two universal joints, turns the second from the right of a row of four 8-tooth gears behind the front axle; the row turns the rack, and the rack's two links turn the front hubs. (works)
 - The black knob on top of the roof also steers the front wheels: its long upright shaft has a 12-tooth bevel gear at the foot, which turns a long shaft running forward under the floor to the row of 8-tooth gears at the steering rack. The steering wheel turns with it. (works)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
 - *rear wheels:* The beacon on the cab roof is a knob that steers the rear wheels: its axle runs down through the cab to a pair of bevel gears, and two 8-tooth gears slide a rack sideways between the rear steering knuckles. (works)
 

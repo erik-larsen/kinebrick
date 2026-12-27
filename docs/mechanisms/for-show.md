@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 
 - *rods:* A long grey rod runs from each arm's blaster frame up the arm to beside the shoulder. (not checked)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on an axle pin and turns, but isn't linked to the wheels. (works)
 

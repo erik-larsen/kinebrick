@@ -233,7 +233,7 @@ Each detail by the set it first appears in.
 
 - *shell:* In the wheel shape the droid rolls along the floor on the rim of its shell. (skipped)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
 - The four wheels roll freely; nothing drives them. (works)
 
