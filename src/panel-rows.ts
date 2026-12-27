@@ -53,6 +53,9 @@ export type RowControl = {
   // How far the check turned it each way: the least (0 or less) and the most (0 or more), in radians, or
   // LDU for a slide.
   reach: [number, number];
+  // The ways nothing stopped the check, which turned it only as far as it tries (the least, the most): Play
+  // goes on that way until it stops (see row-controls.ts).
+  open?: [boolean, boolean];
   pushed?: boolean; // as PanelRow.pushed
   endless?: boolean; // as PanelRow.endless
   rpm?: number; // as PanelRow.rpm
@@ -146,7 +149,9 @@ export type PanelGrey = { n: number; name: string; does: string; why: string; ha
 // record, or "does not play"), listed only for the test itself (option=paneltest).
 // `hangs`: the parts of the model that hang by their weight, every function's `hangs` together,
 // whether its row is listed or not (the Weight option: see hangingParts in src/main.ts).
-export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[] };
+// `drivePins`: the friction pins the check freed so that a valve's lever could drive a cylinder, by the
+// cylinder's part, every function's together, listed or not (its record's `freedFor`; see DrivePins).
+export type Panel = { set: string; rows: PanelRow[]; cannot: PanelGrey[]; trial: PanelRow[]; hangs?: number[]; drivePins?: Record<number, number[]> };
 // The panel test's record of a set (data/panel/<set>.json), written by scripts/drags/panel.ts only.
 export type PanelRecord = { set: string; commit: string; date: string; mode: string; functions: { function: number; model: string; verdict: 'plays' | 'does not play'; reason?: string; freezeMs?: number; load?: number; runs: unknown[] }[] };
 
@@ -228,6 +233,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     const panel = panels.get(model)!;
     // What hangs by its weight in the model (decision 755, stage 2): every function's, listed on the card or not.
     if (fn.hangs?.length) panel.hangs = [...new Set([...(panel.hangs ?? []), ...fn.hangs.map(partOf)])];
+    for (const f of results[i]?.freedFor ?? []) {
+      if (!f.for.includes(', driven at ')) continue;
+      const pins = ((panel.drivePins ??= {})[partOf(f.for)] ??= []);
+      if (!pins.includes(partOf(f.pin))) pins.push(partOf(f.pin));
+    }
     // An air row's name skips the pump, which only says where its air comes from (the 8049's two
     // functions on the trailer's pump were both "Pneumatic pump").
     const pumpless = fn.air ? fn.mechanisms.filter((k) => !k.startsWith('pneumatic-pump')) : fn.mechanisms;
@@ -308,7 +318,9 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
         const turned = results[i]?.turned?.[k] ?? [-REACH, REACH];
         const moves = fn.moves?.length ? (results[i]?.movedBy?.[k] ?? fn.moves).map(measured) : [[part, -1] as [number, number]];
         const holds = heldFor(fn, k);
-        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...pace(k), ...(holds.length ? { held: holds } : {}), shows: moves };
+        const stopped = (way: number) => turned.some((t, w) => Math.sign(t) === way && results[i]?.stop?.[k]?.[w]) || (results[i]?.collisionStops ?? []).some((stop) => stop[0] === k && stop[1] === way);
+        const open = [-1, 1].map((way) => turned.some((t) => t * way >= REACHED) && !stopped(way)) as [boolean, boolean];
+        return { part, ref: refs[k], ...(wayOf(k) ? { way: wayOf(k) } : {}), reach: [Math.min(0, ...turned), Math.max(0, ...turned)], ...(open.some((o) => o) ? { open } : {}), ...(isPushed(k) ? { pushed: true } : {}), ...(isEndless(k) ? { endless: true } : {}), ...pace(k), ...(holds.length ? { held: holds } : {}), shows: moves };
       });
     }
     if (fn.springBack) {

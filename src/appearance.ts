@@ -6,7 +6,7 @@
 //                body glows evenly, as one piece, and what a drag of it carries (carried) more
 //                faintly; and the parts of the Mechanisms card's row under the pointer (rowParts). With
 //                Tech Hints off, no part changes colour or brightness for the pointer, a drag or the
-//                card, with Play Hints on (playHints) neither: a label names the mechanisms instead
+//                card, with Play Hints on (playHints) neither: a label gives the mechanisms instead
 //                (Erik, 23 December 2026). On a yellow part the glow is white, and a white part turns
 //                yellowish (see glowOn)
 //   outline      with Tech Hints on: frozen (cyan), the part kept turning (green), and for a moment
@@ -78,7 +78,7 @@ export class Appearance {
   // src/interaction.ts) glow faintly, 'carried'.
   evenGlow = false;
   carried: Set<number> | null = null;
-  // The Play Hints option (see src/hint.ts): the label at the pointer names the card's rows a part belongs to,
+  // The Play Hints option (see src/hint.ts): the label at the pointer names the card's rows that move a part,
   // while a mouse or pen is over the model with no button pressed (hovering) and no part is kept turning
   // (playing). It lights nothing.
   playHints = false;

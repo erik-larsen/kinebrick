@@ -1,7 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { Box3 } from 'three';
+import { Box3, Matrix4 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { collisionKey, Collisions, connectedPairs, libraryRelease, NEAR, shapesNear } from '../src/collisions.ts';
+import { markFlexible } from '../src/connections.ts';
 import { DIR, keptModels, keptName, modelParts, modelText, RELEASE_FILE } from '../scripts/collision-pairs.ts';
 import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
@@ -31,8 +32,33 @@ describe('the kept collision pass', () => {
       // A second guard: a pair naming a part beyond the model's parts is for some other cut of
       // the model into parts (a part since read as its pieces).
       expect((kept.near as [number, number][]).filter(([a, b]) => Math.max(a, b) >= parts.length)).toEqual([]);
+      // A third: a path's part and a flexible one have no shape in the pass, so none is near another.
+      const noShape = (i: number) => !!parts[i].path || !!parts[i].flexible;
+      expect((kept.near as [number, number][]).filter(([a, b]) => noShape(a) || noShape(b))).toEqual([]);
     });
   }
+});
+
+// A flexible part, or one on a path, has no collision shape, so what is near depends on which parts
+// those are: a change to the connection table's list of flexible parts makes the kept files of the
+// models that use them stale, and no others.
+describe('the key of a kept collision file', () => {
+  const place = new Matrix4();
+  const parts = (...names: string[]) => names.map((name) => ({ name, matrix: place }) as { name: string; matrix: Matrix4; path?: unknown; flexible?: boolean });
+  const keyWith = (flexible: string[], ...names: string[]) => collisionKey(markFlexible(parts(...names), { flexible } as never), 'release');
+
+  it('changes with the list of flexible parts, for a model that uses the part', async () => {
+    const before = await keyWith([], '80.dat', '3705.dat');
+    expect(await keyWith(['80.dat'], '80.dat', '3705.dat')).not.toBe(before);
+    expect(await keyWith(['3705.dat'], '80.dat', '3705.dat')).not.toBe(await keyWith(['80.dat'], '80.dat', '3705.dat'));
+    expect(await keyWith(['72504.dat'], '80.dat', '3705.dat')).toBe(before);
+  });
+
+  it('changes with which parts are on a path', async () => {
+    const on = parts('3711.dat', '3705.dat');
+    on[0].path = {};
+    expect(await collisionKey(on, 'release')).not.toBe(await collisionKey(parts('3711.dat', '3705.dat'), 'release'));
+  });
 });
 
 // The pass finds the pairs whose boxes meet by sorting them (see meetingPairs), not by trying

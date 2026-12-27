@@ -28,6 +28,14 @@ describe('a shock absorber in two parts', () => {
     expect(Math.max(Math.abs(lo), Math.abs(hi))).toBeCloseTo(21, 6);
   });
 
+  // The coil as the complete part places it, 56 above the cylinder, with a brick nearer it than the rod.
+  it.each(['70038.dat', '22977.dat'])('takes its coil (%s) along with the rod, not with what is nearest it', (coil) => {
+    const all = inferMechanism([placed('4255.dat', 0, 0, 0), placed('4254.dat', 0, 110, 0), placed(coil, 0, 56, 0), placed('3701.dat', 20, 56, 0)], table, roles, []);
+    expect(all.bodyOf[2]).toBe(all.bodyOf[1]);
+    expect(all.bodyOf[2]).not.toBe(all.bodyOf[0]);
+    expect(all.loose).not.toContain(2);
+  });
+
   it('is held by its spring at rest: its slide and its joint say so', () => {
     expect(mech.connections.some((c) => c.kind === 'slide' && c.springHeld === true)).toBe(true);
     expect(slide!.springHeld).toBe(true);

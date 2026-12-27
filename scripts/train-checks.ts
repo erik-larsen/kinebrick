@@ -403,7 +403,7 @@ function blocker(mech: Mechanism, kin: Awaited<ReturnType<typeof loadModel>>['ki
   const now = () => parts.map((p, i) => poses[mech.bodyOf[i]].clone().multiply(p.matrix));
   // (The pairs on two cars, or with the track and its scenery, or on a car's running gear, as a
   // layout's: see layoutPairs.)
-  const collisions = new Collisions(shapeOf, mech.bodyOf, connectedPairs(mech), now(), false, INSET, NEAR, layoutPairs(mech));
+  const collisions = new Collisions(shapeOf, mech.bodyOf, connectedPairs(mech), now(), false, undefined, INSET, NEAR, layoutPairs(mech));
   const starts = parts.map((p) => p.matrix);
   const name = (i: number) => `p${i} ${parts[i].name.replace(/\.dat$/, '')}`;
   return (): string | null => {

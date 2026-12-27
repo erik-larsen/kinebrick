@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { mechanismsPanel, type PanelHooks } from '../src/mechanisms-panel.ts';
-import type { PanelRow } from '../src/panel-rows.ts';
+import { panelsOf, type PanelRow } from '../src/panel-rows.ts';
 
 // Under a row, the card shows how the row gets on ("Wheel 1 of 4", a wait) or a message (why it can't
 // play, why it stopped), marked apart: the menu's test (scripts/drags/menu.ts) fails a row for a message only.
@@ -32,7 +33,7 @@ describe('the notes under the rows of the Mechanisms card', () => {
     const hooks = { start, pause() {}, stop() { state.running = false; }, running: () => state.running, ended: () => state.ended, paused: () => false, motorPart: () => 1, aim() {}, hover() {}, playing() {}, warnings: () => false, techHints: () => state.techHints };
     const update = mechanismsPanel(element as unknown as HTMLElement, { set: '1-1', rows, cannot: [], trial: [] }, hooks);
     const [button, , note] = [0, 1, 2].map((k) => (i: number) => element.children[0].children[i].children[k]);
-    return { state, update, play: (i: number) => button(i).onclick(), marked: (i: number) => button(i).textContent, note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title, about: (i: number) => element.children[0].children[i].children[1].title };
+    return { state, update, play: (i: number) => button(i).onclick(), marked: (i: number) => button(i).textContent, note: (i: number) => [note(i).className, note(i).textContent, note(i).hidden], tip: (i: number) => note(i).title, about: (i: number) => element.children[0].children[i].children[1].title, name: (i: number) => element.children[0].children[i].children[1].textContent };
   };
 
   it("marks a row's progress and a refusal apart", () => {
@@ -91,6 +92,16 @@ describe('the notes under the rows of the Mechanisms card', () => {
     c.update();
     expect(c.about(0)).toContain('The doors open.\n\nWorked by p1 or p2 3739');
     expect(c.about(1)).toBe('It steers.');
+  });
+
+  // The label at the pointer gives a row's `name` alone (see nameHovered in src/interaction.ts, and tests/hover-label.test.ts).
+  it.each(['8258-1', '8880-1', '42082-1', '42043-1'])("each row of the %s is listed by its name, the line the label at the pointer gives too", (set) => {
+    const read = (file: string) => JSON.parse(readFileSync(file, 'utf8'));
+    const rows = [...panelsOf(set, read(`data/sets/${set}.json`), read(`data/viewer/${set}.json`), read('data/holds.json'), read('data/mechanisms.json').kinds, 'all').values()].flatMap((p) => p.rows);
+    expect(rows.length).toBeGreaterThan(3);
+    const c = card(rows, () => null);
+    expect(rows.map((_, i) => c.name(i))).toEqual(rows.map((r) => r.name));
+    expect(rows.map((_, i) => c.about(i))).toEqual(rows.map((r) => r.does));
   });
 
   it('why a row stopped by itself is a message', () => {

@@ -1,6 +1,8 @@
 // The viewer as far as a row's first steps need it (src/first-steps.ts), in Node: for the tests, and for
 // scripts/perf/first-steps-time.ts. It does what main.ts does round the steps (readAsBuilt, readWhereItIs,
-// meshAfresh, afterSlide, slideOnAxle), without the drawing.
+// meshAfresh, afterSlide, slideOnAxle), without the drawing. What a set's list names as standing in the model's
+// way (src/obstacles.ts) stops nothing here, unlike on the page: read again, the model is not carried back to
+// where it had come (see readWhereItIs), so such a thing would stand elsewhere before it.
 
 import { existsSync, readFileSync } from 'node:fs';
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
@@ -12,8 +14,8 @@ import { inferMechanism, jointLeftOpen, meshesChanged, neverStops } from '../src
 import { NextSlide } from '../src/next-slide.ts';
 import { turnFar } from '../src/pieces.ts';
 import { placements } from '../src/placed.ts';
-import { pointDirections, pushStep } from '../src/push.ts';
-import { catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
+import { catchesOff, catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
 import { turnedBefore } from '../src/turned-before.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
@@ -70,7 +72,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   const shapes = await (whole ? partShapes(file, text, start) : partShapes(file.replace(/\.(ldr|mpd)$/i, ', a few parts.$1'), start.map(line).join('\n'), start));
 
   const spent: Record<string, number> = { read: 0, collide: 0, watch: 0 };
-  const count: Record<string, number> = { read: 0, collide: 0, watch: 0 };
+  // `holes`: the readings at a hole's end, on the way of a slide (setup.slidOut); not in `read`.
+  const count: Record<string, number> = { read: 0, collide: 0, watch: 0, holes: 0 };
   const timed = <T>(what: string, f: () => T): T => {
     const t = clock();
     try {
@@ -195,6 +198,12 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       readAsBuilt(new Map());
       return !!mech.slid?.includes(part);
     },
+    slidOut: () => {
+      const reads = count.read;
+      afterSlide(-1);
+      count.holes += count.read - reads;
+      count.read = reads;
+    },
     blockedBy: () => timed('collide', () => collisions.check(matrices())) ?? kin.atLimit(),
     // As main.ts's shift.
     shift: (part: number, position: number) => {
@@ -227,7 +236,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       nextSlide.wants(early && next?.slide ? next.part : -1);
       if (f.slide) {
         yield* uprightSteps(k, f.part, 0.035);
-        did(f, yield* slideFirstSteps(k, f.part, f.by, controls, true));
+        did(f, yield* slideFirstSteps(k, f.part, f.by, controls));
       } else did(f, yield* shiftOrTurnFirstSteps(k, f.part, f.by, f.place ?? null, 0.035));
       nextSlide.wants(-1);
     }
@@ -235,8 +244,11 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   const k = {
     get mech() { return mech; },
     get kin() { return kin; },
-    matrices, setup, interaction, pushStep, pointDirections,
+    matrices, setup, interaction, pushStep, pointDirections, pushDirections,
     turnsBefore: (joint: number) => before[joint] ?? 0,
+    catchOf: (ring: number) => catches.find((c) => c.ring.part === ring || c.ring.riders?.includes(ring))?.part ?? null,
+    catchShiftsNow: () => [...catchShifts(partsNow(), table, catches)],
+    catchesOff: () => catchesOff(partsNow(), start, table, catches),
     steps, controls, kept, spent, count, slid, nextSlide, run,
   };
   return k;
