@@ -8221,11 +8221,13 @@ export class Kinematics {
   // 10233 Horizon Express, kept running by the viewer's motor, let the pivots of its cars go one after another as they came to the curves, and
   // each time all of its run since Play was taken again within one frame, up to 80 radians and 2.1 s. From here it
   // takes 0.1 s, and the train stands where it did, to 0.001 LDU over 20 seconds.
+  // What was taken again in vain (drag.noneFreer) stays noted: forgotten with each new place, the 8275's blade, turned
+  // 158.53 radians to its end, was taken again in vain at nearly every step: ten minutes instead of one.
   private beginLater(joint: number) {
     const { drag } = this;
     if (!drag.begun || drag.loosened) return;
     if (Math.abs(this.jointAngles[joint] - (drag.later ?? drag.begun).state.jointAngles[joint]) < TAKEN_AGAIN_REACH) return;
-    if (drag.later) [drag.begun, drag.noneFreer] = [drag.later, new Map()];
+    if (drag.later) drag.begun = drag.later;
     drag.later = this.stepState();
   }
 
