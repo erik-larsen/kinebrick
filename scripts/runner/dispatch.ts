@@ -9,6 +9,13 @@
 //       --limit <n>    stop a process of the check after so many minutes (the check's own --limit)
 //   npx tsx scripts/runner/dispatch.ts tests                       all the tests, an equal share to each machine
 //       --shard 1/3    only this share of them, on one machine
+//   npx tsx scripts/runner/dispatch.ts tests <branch or commit>    all the tests there, on one runner, nothing here
+//   npx tsx scripts/runner/dispatch.ts check <branch or commit>    the proof of a branch: see compare.ts
+//       All sets at that commit (or only the sets named after it) on one runner, compared with what the
+//       commit stores and with the runner's own records of an earlier commit. Nothing is stored in the
+//       checkout, and nothing runs here.
+//       --base <commit> compare with the runner's records of this commit (default: the nearest earlier one)
+//   npx tsx scripts/runner/dispatch.ts compare <branch or commit>  the same report again, from the records kept
 //   npx tsx scripts/runner/dispatch.ts knee --on <machine>         finds how many processes a machine should run
 //       The same sets at a rising number of processes, with the time and the memory of each, and the figure
 //       it proposes: the smallest beyond which they get no faster. Nothing else may run there meanwhile.
@@ -18,6 +25,7 @@
 //       --minutes <n>  give a runner's share up after so long (default: 180)
 //       --out <folder> where the logs, the results and report.md go (default: ~/.cache/kinebrick/runs/<time>)
 //       --list <file>  another list of runners
+//       --kept <folder> where check keeps a runner's records (default: ~/.cache/kinebrick/records)
 //
 // The checkout it is started in must have nothing uncommitted, as a runner sees only the commit.
 //
@@ -33,7 +41,8 @@ import { availableParallelism, homedir, hostname, loadavg, tmpdir } from 'node:o
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
-import type { Work } from '../branch-check.ts';
+import { figureList, type Work } from '../branch-check.ts';
+import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, storedAt, toLookAt } from './compare.ts';
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
 import { type Job, type Message, PROTOCOL, librariesOf, runCommand, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
@@ -447,6 +456,78 @@ export function testsReport(o: TestsOutcome, here: Machine): string {
 }
 
 // ---------------------------------------------------------------------------
+// The proof of a branch: all sets at its commit on one runner, and nothing here
+
+// The commit that a branch's name, as it stands on GitHub, or a commit's id stands for.
+export function commitOf(checkout: string, name: string): string {
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: checkout, encoding: 'utf-8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  if (!/^[\w][\w./-]*$/.test(name)) throw new Error(`"${name}" is no branch or commit`);
+  const id = /^[0-9a-f]{7,40}$/.test(name);
+  if (!id) git('fetch', '-q', 'origin');
+  for (const ref of id ? [name] : [`refs/remotes/origin/${name}`, `refs/heads/${name}`]) {
+    try {
+      return git('rev-parse', '--verify', '--quiet', `${ref}^{commit}`);
+    } catch {
+      // Not that one.
+    }
+  }
+  throw new Error(`"${name}" is no branch on GitHub or here, and no commit`);
+}
+
+interface Proof {
+  text: string;
+  toLookAt: boolean; // something differs, or a set has no record
+}
+
+// Compares the records kept of a commit. `sets` are the names asked for, or none for all.
+export function proofOf(o: { checkout: string; commit: string; sets: string[]; runner: string; chip: string; kept: string; out: string; base?: string }): Proof {
+  const { checkout, commit } = o;
+  const folder = join(o.kept, o.runner);
+  const stored = storedAt(checkout, commit, o.sets);
+  const made = keptAt(folder, commit, stored.keys());
+  const missing = [...stored.keys()].filter((set) => !made.has(set));
+  const base = o.base ?? baseOf(checkout, folder, commit, [...made.keys()]);
+  const againstStored = compare(stored, made);
+  let againstBase: { commit: string; comparison: Comparison; changed: ReturnType<typeof figures> } | null = null;
+  if (base) {
+    const before = keptAt(folder, base, made.keys());
+    againstBase = { commit: base, comparison: compare(before, made), changed: figures(before, made) };
+    writeFileSync(join(o.out, 'figures.txt'), figureList(againstBase.changed));
+  }
+  let text = comparisonReport({ stored: againstStored, base: againstBase, runner: o.runner, sameChip: o.chip === process.arch });
+  if (base) text += `\n\nEvery figure that moved: ${join(o.out, 'figures.txt')}`;
+  if (missing.length) text += `\n\n**No whole record of ${missing.length} sets: ${missing.join(', ')}.**`;
+  return { text: `${text}\n\nThe records: ${join(folder, commit)}`, toLookAt: missing.length > 0 || toLookAt(againstStored) || (!!againstBase && toLookAt(againstBase.comparison)) };
+}
+
+export async function checkBranch(o: { checkout: string; commit: string; sets: string[]; machine: Machine; kept: string; out: string; minutes: number; base?: string; say: Say }): Promise<Proof> {
+  const { checkout, commit, machine, out } = o;
+  const seconds = (file: { generated?: object }) => (file.generated as { seconds?: number } | undefined)?.seconds ?? 60;
+  const stored = storedAt(checkout, commit, o.sets);
+  // The slowest set first, so that none is left alone at the end.
+  const sets = [...stored].sort((a, b) => seconds(b[1]) - seconds(a[1])).map(([set]) => set);
+  o.say(`${machine.name}: ${sets.length} sets at ${commit.slice(0, 9)}`);
+  const share = await runShare(machine, { commit, kind: 'functions', sets, processes: machine.processes, watch: true, minutes: o.minutes }, out, o.say);
+  const folder = join(o.kept, machine.name, commit);
+  mkdirSync(folder, { recursive: true });
+  for (const [set, text] of share.records) writeFileSync(join(folder, `${set}.json`), text);
+  const proof = proofOf({ ...o, runner: machine.name, chip: machine.chip });
+  const head = `${share.records.size} of ${sets.length} sets in ${minutesOf(share.seconds)}${share.took ? `, ${share.took.peakMb} MB at the most` : ''}.${share.problem ? `\n\n**${machine.name} did not finish: ${share.problem}.**` : ''}`;
+  return { text: `${head}\n\n${proof.text}`, toLookAt: proof.toLookAt || !!share.problem };
+}
+
+// All the tests at a commit on one runner. A file that fails is not run again here.
+export async function testBranch(o: { commit: string; machine: Machine; shard: string | null; out: string; minutes: number; say: Say }): Promise<Proof> {
+  const share = await runShare(o.machine, { commit: o.commit, kind: 'tests', processes: o.machine.processes, minutes: o.minutes, ...(o.shard ? { shard: o.shard } : {}) }, o.out, o.say);
+  const t = share.tests;
+  if (!t) return { text: `**No summary of the tests came back: ${share.problem ?? 'the runner did not say why'}.**`, toLookAt: true };
+  const lines = [`${t.passed} tests passed, ${t.failed} failed and ${t.skipped} were skipped, in ${minutesOf(share.seconds)}.`];
+  if (share.problem) lines.push('', `**${share.problem}**`);
+  if (t.failures.length) lines.push('', ...t.failures.map((f) => `- ${f.file}: ${f.tests.join('; ') || 'the file as a whole'}`), '', "Not run again here. On another chip than this machine's a test can fail for its digits alone.");
+  return { text: lines.join('\n'), toLookAt: t.failures.length > 0 || !!share.problem };
+}
+
+// ---------------------------------------------------------------------------
 // The knee: how many processes a machine should run at once
 
 export interface Measured extends Took {
@@ -567,13 +648,13 @@ export function setsOf(checkout: string, named: string[]): Work[] {
 
 async function main() {
   const [what, ...args] = process.argv.slice(2);
-  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at'];
+  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
   const known = [...valued, '--all', '--skip'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
-  if (strange || !['status', 'functions', 'tests', 'knee'].includes(what) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [--shard 1/3] | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'knee'].includes(what) || ((what === 'check' || what === 'compare') && !named.length) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] | compare <branch or commit> [set …] [--base commit] | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
@@ -584,10 +665,30 @@ async function main() {
   if (unlisted.length) throw new Error(`not on the list of runners: ${unlisted.join(', ')}`);
   const wanted = list.runners.filter((r) => (on ? on.includes(r.name) : true));
 
+  // The kind of job that the request is: what a runner's entry must allow.
+  const use = what === 'tests' ? 'tests' : 'functions';
+  // A branch or commit to prove, on one runner and with nothing run here. The records kept need no runner at all.
+  const proven = what === 'check' || what === 'compare' || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
+  const kept = value('--kept') ?? join(homedir(), '.cache', 'kinebrick', 'records');
+  const base = value('--base') ? commitOf(checkout, value('--base')!) : undefined;
+  const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
+  const finish = (proof: Proof) => {
+    const text = `${named[0]} at ${proven}\n\n${proof.text}\n`;
+    writeFileSync(join(out, 'report.md'), text);
+    console.log(`\n${text}\nLogs and results: ${out}`);
+    process.exitCode = proof.toLookAt ? 1 : 0;
+  };
+  if (what === 'compare') {
+    const r = wanted[0];
+    if (wanted.length !== 1) throw new Error('compare takes the records of one runner: name it with --on');
+    mkdirSync(out, { recursive: true });
+    return finish(proofOf({ checkout, commit: proven!, sets: named.slice(1), runner: r.name, chip: r.chip, kept, out, base }));
+  }
+
   const libraries = librariesOf(checkout);
   const asked = await Promise.all(
     wanted.map(async (r) => {
-      if (what !== 'status' && !r.uses.includes(what === 'knee' ? 'functions' : what)) return { r, why: `it may not be used for the ${what}` };
+      if (what !== 'status' && !r.uses.includes(use)) return { r, why: `it may not be used for the ${use}` };
       try {
         const status = await askStatus(r);
         return { r, status, why: unfit(r, status, libraries) };
@@ -598,6 +699,16 @@ async function main() {
   );
   for (const { r, status, why } of asked) say(`${r.name}: ${status ? `${status.machine}, ${status.chip}${status.chip === process.arch ? '' : ' (another chip: verdicts and tests only)'}, Node ${status.node}, ${processesOf(r, status)} processes${r.processes ? '' : ' (a start value: not measured yet)'}, load ${status.load}; ` : ''}${why ? `left out: ${why}` : 'ready'}`);
   if (what === 'status') return;
+  const minutes = Number(value('--minutes') ?? 180);
+  const ready = asked.flatMap((a) => (a.status && !a.why ? [runnerMachine(a.r, processesOf(a.r, a.status), checkout)] : []));
+  // Stopped: each machine's own exit handler stops its share.
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(1));
+  if (proven) {
+    if (!ready.length) throw new Error('no runner can take it now');
+    mkdirSync(out, { recursive: true });
+    const one = { commit: proven, machine: ready[0], out, minutes, say };
+    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, sets: named.slice(1), kept, base })));
+  }
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();
   const changed = git('status', '--porcelain', '--untracked-files=no');
@@ -605,14 +716,10 @@ async function main() {
   const own = Object.keys(process.env).filter((k) => k.startsWith('KINEBRICK_'));
   if (own.length) throw new Error(`${own.join(', ')} would count here and not on a runner: take it out of the environment`);
   const commit = git('rev-parse', 'HEAD');
-  const minutes = Number(value('--minutes') ?? 180);
-  const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
   mkdirSync(out, { recursive: true });
   const here = hereMachine(checkout, list.here?.processes ?? 6, list.here?.testsMb ?? 11000);
-  const machines = asked.flatMap((a) => (a.status && !a.why ? [runnerMachine(a.r, processesOf(a.r, a.status), checkout)] : []));
+  const machines = [...ready];
   if (!on || on.includes('here') || !machines.length) machines.push(here);
-  // Stopped: each machine's own exit handler stops its share.
-  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) process.on(signal, () => process.exit(1));
 
   if (what === 'knee') {
     const sets = setsToMeasure(setsOf(checkout, []));

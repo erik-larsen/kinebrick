@@ -1,7 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { askStatus, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, splitSets, stepsFor, summaryOf, testsReport, unfit } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
@@ -269,6 +269,85 @@ describe('a runner with another chip', () => {
     expect(testsReport(o, here)).toMatch(/turns far enough\. Here, run again: passes/);
     writeFileSync(join(other, 'summary.json'), summary('failed'));
     expect(realFailures(await run(), here)).toEqual(['tests/turns.test.ts: turns far enough']);
+  });
+});
+
+describe('the proof of a branch', () => {
+  // The records of two sets as the commit stores them and as a runner makes them: one verdict, one count and one
+  // worse line differ, and a third set has another last digit.
+  const stored = {
+    '1-1': [{ result: 'no' }, { result: 'works' }],
+    '2-1': [{ result: 'works', strayed: ['p1 a'] }, { result: 'works', turned: [[1, -1]] }],
+    '3-1': [{ result: 'works', turned: [[1.5, -1.5]] }, { result: 'works' }],
+  };
+  const made = {
+    '1-1': [{ result: 'works' }, { result: 'works' }],
+    '2-1': [{ result: 'works', strayed: ['p1 a', 'p2 b'] }, { result: 'works', turned: [[0.2, -1]] }],
+    '3-1': [{ result: 'works', turned: [[1.501, -1.5]] }, { result: 'works' }],
+  };
+  type Sets = Record<string, object[]>;
+  const write = (folder: string, sets: Sets) => {
+    mkdirSync(folder, { recursive: true });
+    for (const [set, functions] of Object.entries(sets)) writeFileSync(join(folder, `${set}.json`), JSON.stringify({ set, curated: { functions: [{ does: 'lifts' }, { does: 'turns' }] }, generated: { seconds: 1, functions } }));
+  };
+  // The command itself, started in the made-up project.
+  const start = (w: World, ...args: string[]) => {
+    const list = join(w.runner.folder, '..', 'runners.json');
+    writeFileSync(list, JSON.stringify({ runners: [w.runner] }));
+    return spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/runner/dispatch.ts'), ...args, '--on', 'second', '--list', list, '--kept', join(w.runner.folder, '..', 'kept'), '--out', join(w.runner.folder, '..', 'out')], { cwd: w.checkout, encoding: 'utf-8' });
+  };
+
+  it.concurrent('names each verdict, count and worse line that differs, and a figure only against the same chip', () => {
+    const w = world();
+    write(join(w.checkout, 'data/sets'), stored);
+    git(w.checkout, 'commit', '-qam', 'other records');
+    const commit = git(w.checkout, 'rev-parse', 'HEAD');
+    const kept = join(w.runner.folder, '..', 'kept', 'second');
+    write(join(kept, commit), stored);
+    const same = start(w, 'compare', commit);
+    expect(same.stdout).toMatch(/6 functions in 3 sets: every verdict as the commit stores it; no count differs; 0 worse/);
+    expect(same.stdout).toMatch(/Of no earlier commit/);
+    expect(same.status).toBe(0);
+
+    write(join(kept, commit), made);
+    write(join(kept, w.commit), stored);
+    const { stdout, status } = start(w, 'compare', commit);
+    const [againstStored, againstOwn] = stdout.split("#### Against second's own records");
+    for (const part of [againstStored, againstOwn]) {
+      expect(part).toMatch(/1 verdict differs; 1 count differs; 1 worse/);
+      expect(part).toMatch(/\| 1-1 \| 1 \| no \| works \|/);
+      expect(part).toMatch(/\| 2-1 \| 1 \| strayed parts \| 1 \| 2 \|/);
+      expect(part.match(/^- Worse: .*$/gm)).toEqual(['- Worse: 2-1 function 2 (turns): the control goes 0.2 one way, went 1']);
+    }
+    expect(againstStored).not.toMatch(/3-1/);
+    expect(againstOwn).toMatch(/figures moved in 3 of 3 sets/);
+    expect(againstOwn).toMatch(/\| 3-1 \| 1 \|/);
+    expect(readFileSync(join(w.runner.folder, '..', 'out', 'figures.txt'), 'utf-8')).toMatch(/3-1\t1\t0.001\tturned.0.0 1.5 -> 1.501/);
+    expect(status).toBe(1);
+  });
+
+  it.concurrent('checks a commit on the runner alone, keeps its records, and stores nothing here', () => {
+    const w = world();
+    writeFileSync(join(w.runner.folder, 'digits'), '2-1');
+    const { stdout, status } = start(w, 'check', w.commit);
+    expect(stdout).toMatch(/3 of 3 sets/);
+    expect(stdout).toMatch(/2 verdicts differ; no count differs; 2 worse/);
+    expect(status).toBe(1);
+    expect(git(w.checkout, 'status', '--porcelain')).toBe('');
+    expect(readdirSync(join(w.runner.folder, '..', 'kept', 'second', w.commit)).sort()).toEqual(['1-1.json', '2-1.json', '3-1.json']);
+    // A set whose check fails has no record, and the report says so.
+    writeFileSync(join(w.runner.folder, 'fail'), '3-1');
+    rmSync(join(w.runner.folder, '..', 'kept'), { recursive: true });
+    expect(start(w, 'check', w.commit, '3-1', '1-1').stdout).toMatch(/No whole record of 1 sets: 3-1/);
+  });
+
+  it.concurrent('runs the tests of a commit there, and names those that fail without running them here', () => {
+    const w = world();
+    writeFileSync(join(w.runner.folder, 'summary.json'), summary('failed'));
+    const { stdout, status } = start(w, 'tests', w.commit);
+    expect(stdout).toMatch(/1 tests passed, 1 failed and 1 were skipped/);
+    expect(stdout).toMatch(/- tests\/turns.test.ts: turns far enough/);
+    expect(status).toBe(1);
   });
 });
 
