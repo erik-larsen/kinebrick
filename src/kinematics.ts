@@ -9633,7 +9633,7 @@ export class Kinematics {
               if (!z) break;
               const turns = size(z).map(Math.abs);
               const most = Math.max(...turns, 1e-12);
-              this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + 0.01));
+              this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + Number(process.env.KINEBRICK_SPARSE_FLOOR ?? 0.01)));
             }
           } finally {
             this.sparse = null;
