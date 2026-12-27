@@ -1,8 +1,8 @@
 {
   "set": "42044-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T00:47:23.629Z",
-  "load": 5,
+  "commit": "1c94226c2",
+  "date": "2026-12-26T09:07:38.496Z",
+  "load": 5.5,
   "model": "42044-1 Display Team Jet",
   "opened": "model",
   "loadSeconds": 0.5,
@@ -94,21 +94,23 @@
       "name": "Crank and link: landing gear",
       "drives": false,
       "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "note": "carries a ground wheel, not held to rolling: p107 carried 330.9, rolled 4.1; p108 carried 330.9, rolled 4.1; p109 carried 1080.6, rolled 44",
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Hinge: canopy",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 1.8,
       "verdict": "passes",
-      "tread": 107,
-      "rolled": 73.3,
+      "tread": 108,
+      "rolled": 73.2,
       "halfTurn": 69.1,
-      "travel": 73.3,
+      "travel": 73.2,
       "least": 54.9,
       "share": 1,
       "seen": true,
@@ -116,10 +118,11 @@
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "1c94226c2"
     }
   ],
-  "seconds": 28.1,
+  "seconds": 48.1,
   "passes": true,
   "fails": []
 }
