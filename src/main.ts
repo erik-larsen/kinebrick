@@ -2701,7 +2701,7 @@ async function start() {
         // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
-        if (!asksForPins(row, goesAsRead)) return go();
+        if (!asksForPins(row, goesAsRead, (part) => goesOnPlay(mech, kin, part))) return go();
         return later(pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),

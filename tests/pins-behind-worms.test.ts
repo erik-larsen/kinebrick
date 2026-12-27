@@ -65,9 +65,9 @@ describe('the pins Play frees for a control that goes on play', () => {
 });
 
 // The 42111's rear axle, held by friction pins as read, is the control of its function 6, which swings it, and
-// of its spring row, function 7, for which the check frees none. That one works only partly, so the card doesn't
+// of its spring row, function 7, for which the check frees none, as it goes on play. That one works only partly, so the card doesn't
 // list it: here both are said to work and to be shown.
-it('Play looks for the pins of a control that does not go as read, but on a spring row', () => {
+it('Play looks for the pins of a control that does not go as read, on a spring row only where it does not go on play either', () => {
   const read = (path: string) => JSON.parse(readFileSync(path, 'utf-8'));
   const record = read('data/sets/42111-1.json');
   record.generated.functions[6].result = 'works';
@@ -75,6 +75,8 @@ it('Play looks for the pins of a control that does not go as read, but on a spri
   const rows = [...panelsOf('42111-1', record, viewer as any, [], read('data/mechanisms.json').kinds, 'all').values()].flatMap((p) => p.rows);
   const [axle, springs] = [6, 7].map((n) => rows.find((r) => r.n === n)!);
   expect(springs.control).toBe(axle.control);
-  expect([axle, springs].map((row) => asksForPins(row, () => false))).toEqual([true, false]);
-  expect(asksForPins(axle, () => true)).toBe(false);
+  const asks = (asRead: boolean, onPlay: boolean) => [axle, springs].map((row) => asksForPins(row, () => asRead, () => onPlay));
+  expect(asks(false, true)).toEqual([true, false]);
+  expect(asks(false, false)).toEqual([true, true]);
+  expect(asks(true, true)).toEqual([false, false]);
 });
