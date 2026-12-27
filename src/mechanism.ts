@@ -548,12 +548,16 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   // model couldn't move otherwise. Once per reading, with only the friction pins near the
   // actuator freed to find them (see pivotsOfStuckSlides).
   if (!useKept && FRICTION_RIGID && !allFree && mech.connections.some((c) => c.held)) {
-    const found = pivotsOfStuckSlides(mech, parts, table, (pins) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...pins]), slid, touching, new Set(), lastBuild), solvedOf(mech));
+    const asking: StuckAsked | null = stuckWatch.tell ? { ms: 0, builds: 0, stuck: [], pins: [] } : null;
+    const began = asking ? performance.now() : 0;
+    const found = pivotsOfStuckSlides(mech, parts, table, (pins) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...pins]), slid, touching, new Set(), lastBuild), solvedOf(mech), asking);
     if (found) {
       pivots = found.pins;
       freed = new Set([...freed, ...found.pins]);
+      if (asking && !found.mech) asking.builds++;
       mech = found.mech ?? build(new Set());
     }
+    if (asking) stuckWatch.tell!({ ...asking, ms: performance.now() - began, pins: pivots });
   }
   // Friction pins that turn, stiffly, though nothing about the pin itself says so: a link's one pin,
   // where holding it locks a triangle (see onePinLinks), and an upright pin that alone joins two
@@ -590,6 +594,17 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   return { mech: caught.length ? { ...read, caught } : read, pivots };
 }
 
+// What the rule below was asked in one reading, for a script that counts it (scripts/stuck-count.ts): how long
+// it took, the whole builds it made, the stuck slides (by the two parts that slide), and the pins it found.
+// `tell` is null else, as in the viewer, and nothing is measured.
+export interface StuckAsked {
+  ms: number;
+  builds: number;
+  stuck: [number, number][];
+  pins: number[];
+}
+export const stuckWatch: { tell: ((asked: StuckAsked) => void) | null } = { tell: null };
+
 // The friction pins that hold a linear actuator's slide still (see inferMechanism), with the
 // mechanism built with them freed when that build is already at hand; null if there are none.
 // For each actuator slide that no free motion slides, the pins are looked for near it only, as
@@ -606,7 +621,7 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
 // ramp's hinge (p1255).
 const NEAR = 1;
 const FAR = 6;
-function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, withFreed: (pins: Set<number>) => Mechanism, solved: Solved | null): { pins: number[]; mech: Mechanism | null } | null {
+function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, withFreed: (pins: Set<number>) => Mechanism, solved: Solved | null, asking: StuckAsked | null = null): { pins: number[]; mech: Mechanism | null } | null {
   // Shock absorbers are left out for now: freeing their arms' pins made the drag far slower in
   // the 42039 and the 42125 (decision 103). KINEBRICK_SHOCK_PIVOTS=1 takes them in again, for a trial.
   const shockParts = new Set(SHOCK_PIVOTS ? Object.entries(table.shocks ?? {}).flatMap(([cylinder, list]) => [cylinder, ...list.map((s) => s.rod)]) : []);
@@ -618,6 +633,7 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   const motions = (solved?.motions ?? kin.freeMotions()).map((m) => Array.from(m));
   const stuck = slides.filter((j) => !motions.some((m) => Math.abs(kin.pointVelocity(m, j.bodyA, j.from).sub(kin.pointVelocity(m, j.bodyB, j.from)).dot(axisOf(j))) > 1e-6));
   if (!stuck.length) return null;
+  if (asking) asking.stuck = stuck.map((j) => j.sliding!);
 
   // The pieces: each part's piece, by the first part of it (joined through connections that
   // aren't friction pins, within one body; a pin with a hole across its head is one piece with the part
@@ -669,6 +685,7 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
       for (const pin of found) pins.add(pin);
       return !found.length;
     });
+  if (asking && candidates.size) asking.builds++;
   let [free, tried] = [candidates, candidates.size ? withFreed(candidates) : null];
   const left = tried ? search(stuck, tried) : stuck;
   if (left.length) {
@@ -684,6 +701,7 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
     const farther = new Set(candidates);
     for (const c of mech.connections) if (c.held && !c.seat && (reached.has(find(c.male)) || reached.has(find(c.female)))) farther.add(pinOf(c));
     if (farther.size > candidates.size) {
+      if (asking) asking.builds++;
       [free, tried] = [farther, withFreed(farther)];
       search(left, tried);
     }

@@ -103,6 +103,7 @@ import { Catch, catchShifts, findCatches, findSliders, nearestPosition, position
 import { gearRates, line } from './gear-rates.ts';
 import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
+import { countFor } from './stuck-count.ts';
 import { modelsOf, unreadTracks } from './unread-tracks.ts';
 import { applyHolds, foundOf, readHolds } from './holds.ts';
 import { endlessKinds, endlessPart } from './endless.ts';
@@ -2902,6 +2903,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // Each function's entry says how long it took (`seconds`), so a slow set shows which function
   // is slow. KINEBRICK_TIMES=1 says it as the set goes, too.
   const checked = functions.map((fn, i): Checked => {
+    countFor((fn as { does?: string }).does ?? ''); // only where the rule for stuck actuators is counted
     const started = Date.now();
     let found: Checked;
     // The model as loaded too, which the function starts on: the one before may have left another in use,

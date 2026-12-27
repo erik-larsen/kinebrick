@@ -12,6 +12,7 @@ import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
 import { collisionKey, keptFileName, keptTouching, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
 import { partShapes } from './part-shapes.ts';
+import { COUNT_STUCK, countedReading } from './stuck-count.ts';
 import { findLoosePins } from '../src/loosePins.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { isRope } from '../src/inference/ropes.ts';
@@ -69,8 +70,12 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
     const at = placed.map((p, i) => (p.path ? { ...p, path: moved[allPaths.indexOf(parts[i].path!)] } : p));
     return readAt(at, moved.slice(0, paths.length), freed, slid);
   };
-  const readAt = (placed: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>) =>
-    withMechanism(placed, inferMechanism(placed, table, roles, paths, freed, false, placed === parts && !slid.size ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching));
+  const readAt = (placed: PlacedPart[], at: PlacedPath[], freed: Set<number>, slid: Set<number>) => {
+    const asLoaded = placed === parts && !slid.size;
+    const infer = () => inferMechanism(placed, table, roles, at, freed, false, asLoaded ? (freed.size ? (press?.pivots[freedKey(freed)] ?? null) : kept) : null, slid, touching);
+    if (!COUNT_STUCK) return withMechanism(placed, infer());
+    return withMechanism(placed, countedReading(name, !asLoaded, freed, slid, infer, () => inferMechanism(parts, table, roles, paths, freed, false, null, new Set(), touching)));
+  };
   // The mechanism with every friction pin free, for pinsToFree.
   const allFree = (placed: PlacedPart[]) => inferMechanism(placed, table, roles, paths, new Set(), true, null, new Set(), touching);
   const asBuilt = inferMechanism(parts, table, roles, paths, new Set(), false, kept, new Set(), touching);
