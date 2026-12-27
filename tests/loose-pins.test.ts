@@ -1,9 +1,13 @@
+import { existsSync } from 'node:fs';
 import { BufferAttribute, BufferGeometry, Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import type { PartMesh } from '../src/collisions.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { findLoosePins, PIN_REACH } from '../src/loosePins.ts';
 import type { Joint, Mechanism } from '../src/mechanism.ts';
+import { loadModel } from '../scripts/load-model.ts';
+
+const offRoader = 'omr/42037-1 Formula Off-Roader.mpd';
 
 // Two beams on one pin: the frame (body 0), the pin (body 1) through both, and the arm (body 2) that
 // swings on it. The pin turns in each. A second pin (body 3) sits in the frame alone.
@@ -93,6 +97,21 @@ describe('loose pins', () => {
     expect(kin.drag.loosePins).toEqual([]);
     expect(Math.abs(kin.turnJoint(joint, 0.2, () => true))).toBeCloseTo(0.2, 6);
   });
+  // Its arm p0 has no exact motion as built: it goes on the play between its parts.
+  it.skipIf(!existsSync(offRoader))('turn again for the rest of a drag that goes on play', async () => {
+    const { mech, kin } = await loadModel(offRoader, true);
+    const body = mech.bodyOf[0];
+    const joint = kin.parentLink(body)!.joint;
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    expect(kin.drag.loosePins.length).toBeGreaterThan(0);
+    expect(kin.turnJoint(joint, 0.02)).toBeCloseTo(0.02, 6);
+    expect(kin.onPlay).toBeGreaterThan(0);
+    expect(kin.drag.loosePins).toEqual([]);
+    expect(kin.loopOpening().most).toBeLessThan(0.001);
+    // Chosen afresh within the drag, its holds leave the pins free.
+    kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+    expect(kin.drag.loosePins).toEqual([]);
+  }, 60_000);
   it('do not hold the arm where the pin is frozen', () => {
     const mech = hinge();
     mech.loosePins = findLoosePins(mech, parts, shapes);

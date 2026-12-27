@@ -727,6 +727,7 @@ export class Drag {
   carried = new Map<number, number>();
   together: number[]; // bodies turned with the grabbed one (see turnTogether)
   loosePins: number[] = []; // the bodies that can only spin in place (see loosePins.ts), each turning with what it hangs on for the length of the drag
+  pinsLetGo = false; // whether those turn freely again, the drag having come to go on play (see letPinsGo)
   turning: { grabbed: number; joint: number } | null = null; // the part grabbed and the joint it turns, if the drag turns a joint
   steering: Set<number> | null = null; // the steering bodies, worked out once a drag (see leastTiers)
   needsScrub = false; // whether the roll goes with its steering held only once its tyres may scrub more (see withMoreScrub)
@@ -2881,7 +2882,7 @@ export class Kinematics {
 
   private holdWhatTheDragDoesntNeedWhole(grabbed: number, stillPossible: () => boolean, joint: number): boolean {
     // Each loose pin turns with what it hangs on, but one the hand itself has hold of, or one frozen.
-    this.drag.loosePins = (this.options.loosePins ? this.mech.loosePins ?? [] : []).filter((b) => b !== grabbed && !this.drag.together.includes(b) && !this.frozen.has(b));
+    this.drag.loosePins = (this.options.loosePins && !this.drag.pinsLetGo ? this.mech.loosePins ?? [] : []).filter((b) => b !== grabbed && !this.drag.together.includes(b) && !this.frozen.has(b));
     this.syncHeldColumns();
     // Least motion for a push (see Options.leastPush): a push of a part that hangs on a turning
     // joint is held as a drag that turns that joint, and its steps are chosen by the tiers.
@@ -4744,6 +4745,18 @@ export class Kinematics {
     this.basisCloseSmall = null;
     this.basisSearch = null;
     this.lastSearch = null;
+  }
+
+  // Before a drag's step is sought on play, its loose pins turn freely again, for the rest of the drag.
+  // Such a step opens the loops wide before they are closed, and which pins may turn as they close then
+  // decides whether they do: the 42037 Formula Off-Roader's arm p0, its loops 6 LDU open after 0.02 radian,
+  // closed them with its pin p131 free and left them 1.1 LDU open with it held. Whether any was held.
+  private letPinsGo(): boolean {
+    if (!this.drag.loosePins.length) return false;
+    this.drag.loosePins = [];
+    this.drag.pinsLetGo = true;
+    this.syncHeldColumns();
+    return true;
   }
 
   // Whether a held joint is held by its column left out (see droppedColumns), so needs no row.
@@ -7776,7 +7789,7 @@ export class Kinematics {
   private dragAgain() {
     const was = this.drag;
     this.drag = new Drag(was.together);
-    this.drag.loosePins = was.loosePins;
+    [this.drag.loosePins, this.drag.pinsLetGo] = [was.loosePins, was.pinsLetGo];
     if (was.pushCut) [this.drag.cut, this.drag.pushCut] = [was.cut, true];
   }
 
@@ -9552,6 +9565,7 @@ export class Kinematics {
     const g = grab.clone().applyMatrix4(this.poses[body]);
     let played = false;
     let offTheWay = false; // the motion found goes off the way pushed
+    let again = false; // the loose pins were let go for a motion on play: it is sought again
     // On a working set, the step's motion is searched on the set's wider columns, and its loops
     // closed on the set (decision 403; see makeWorkingSet).
     const searching = this.wsSearching;
@@ -9598,6 +9612,10 @@ export class Kinematics {
         if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
         if (!z && this.options.loopPlay && !(this.drag.needsScrub && this.scrubNeeded !== null)) {
+          if (this.letPinsGo()) {
+            again = true;
+            return null;
+          }
           z = this.playMotion(along, size, [body]);
           played = z !== null;
         }
@@ -9617,6 +9635,7 @@ export class Kinematics {
     } finally {
       this.wsSearching = searching;
     }
+    if (again) return this.pushStepByTiersWhole(body, grab, dir, step, allowed);
     if (!motion) return offTheWay ? this.pushByTurning(body, grab, dir, step, allowed) : 'stuck';
     // One problem: the step's loops are closed by the tiers too (see closeLoops).
     this.stepByTiers = this.options.oneProblem;
@@ -10341,6 +10360,7 @@ export class Kinematics {
     // Nor in a trial of which held joints to let go for the scrub (see letGoForScrub): a step that needs more
     // scrub than there is has failed it, whatever play would find.
     if (this.scrubTrial && this.scrubNeeded !== null) return null;
+    if (this.letPinsGo()) return this.jointMotionNearOrigin(joint, play);
     if (TRACE) traceJam(this, joint, rate);
     const played = this.playMotion(rate, size, [this.mech.joints[joint].bodyA, this.mech.joints[joint].bodyB]);
     if (TRACE) trace({ event: 'play', joint, found: played !== null });

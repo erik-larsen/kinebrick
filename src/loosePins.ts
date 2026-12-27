@@ -2,7 +2,8 @@
 // asks how far one has turned, and no one can see it, but each costs the solver a way to move in every
 // question of a drag: 4,859 bodies in our 187 sets, 255 of the 42082's 602 (26 December 2026). So a
 // drag takes each as turning with what it hangs on (see Drag.loosePins in kinematics.ts); a pin that
-// the hand itself takes hold of still turns.
+// the hand itself takes hold of still turns, and so do they all once a drag goes on play (see
+// Kinematics.letPinsGo).
 
 import { Matrix4, Vector3 } from 'three';
 import type { PartMesh } from './collisions.ts';
