@@ -10,6 +10,12 @@
 // The measure is this script and every process it made: the browser with its page and its drawing
 // process, and the two looks themselves. The viewer's server is not among them, as another command
 // started it: what it does counts with the others. It has no work while a loaded model moves.
+// A process of the measure that has ended before the second look can't be seen any more and counts with the
+// others. So take it round one window in which the browser lives on, never round a whole sweep, which closes
+// a browser after each set (four quiet sweeps read 1.8 so).
+// An empty machine does not read 0: on the Mac mini (12 cores) 0.2 to 0.4 with nothing else running, for the
+// system and the programs that stand open, and no more round a frame window of a sweep: 11 of 12 windows read
+// 0.3 to 0.6. The twelfth, of 4 seconds, read 1.5, and what ran then is not known. (27 December 2026, in two quiets.)
 // Neither call may stand inside what is measured: each takes some tens of ms, in which this script does nothing.
 // Nothing is judged by it yet.
 
