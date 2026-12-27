@@ -193,7 +193,7 @@ const MOTOR_REST = 200; // ms
 const MOTOR_MOST_SECONDS = 0.1;
 
 // How much further than its pull went (radians) a paddle played on the card is asked what stops it, and how
-// long it rests after its click: the 42083's pull is 3.4 degrees, and its whole round took a fifth of a second.
+// long it rests at its stop, and again after its click: the 42083's pull is 3.4 degrees, two frames long.
 const PADDLE_REACH = 0.02;
 const PADDLE_REST = 400; // ms
 
@@ -683,6 +683,11 @@ export function setUpInteraction(s: InteractionSetup) {
   // `ranInto`: whether something stood in its way, for what is said where it never moved.
   type MotorRound = { round: Round; done: () => void; ranInto?: boolean };
   let motorRound: MotorRound | null = null;
+  let motorOnCard = false; // the part kept moving is a Mechanisms card row's, not one set going by hand
+  // How far a card row's part turned on its joint has gone from where it began, where it has no round; and the
+  // click a paddle rests at its stop for, in the kinematics it was pulled in (see letGoPaddle).
+  let motorAt = 0;
+  let motorClick: { kin: Kinematics; click: () => void } | null = null;
   let motorAir: AirRun | null = null;
   // A spring row being played (see startSpring), and the last one's account, for the panel test.
   let motorSpring: SpringRun | null = null;
@@ -1579,8 +1584,11 @@ export function setUpInteraction(s: InteractionSetup) {
     motorOwed = 0;
     motorAir = null;
     motorSpring = null;
-    if (motorRound && s.mech.steppers?.length) s.kin.stepHeld = new Set();
+    if (motorOnCard && s.mech.steppers?.length) s.kin.stepHeld = new Set();
     motorRound = null;
+    motorOnCard = false;
+    motorAt = 0;
+    motorClick = null;
     if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
     motorHeldIn = null;
@@ -1738,7 +1746,8 @@ export function setUpInteraction(s: InteractionSetup) {
     motorPush = null;
     setMotor(part);
     motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
-    motorSlips = SLIP_BY_HAND && endless === undefined;
+    motorOnCard = endless !== undefined;
+    motorSlips = SLIP_BY_HAND && !motorOnCard;
     motorTogether = togetherBodies;
     s.onMotionStarted();
     return null;
@@ -1973,6 +1982,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorMoved = false;
     motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent, row, alongSlide: slide >= 0 };
     setMotor(part);
+    motorOnCard = onFrame;
     motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     s.onMotionStarted();
     return null;
@@ -2170,6 +2180,13 @@ export function setUpInteraction(s: InteractionSetup) {
       }
       seconds *= motorPace;
     }
+    if (motorClick) {
+      const { kin, click } = motorClick;
+      motorClick = null;
+      if (kin === s.kin) click();
+      s.onMoved();
+      return false;
+    }
     if (motorPush) {
       runPush(motorPush, seconds);
       return false;
@@ -2330,10 +2347,11 @@ export function setUpInteraction(s: InteractionSetup) {
     // rest of this change). Not where the tyres' scrub is what stops it: that is raised, below.
     const goodStart = motorGoodStart?.kin === s.kin ? motorGoodStart : null;
     // (Nor a frame that looks for an end: it begins right beside it.)
-    if (!search && Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin, at: motorRound?.round.at ?? 0 };
+    if (!search && Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin, at: motorRound?.round.at ?? motorAt };
     if (goodStart && !atKnown && !looksOn && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || s.kin.atDeadPoint(link.joint))) {
       s.kin.restore(goodStart.state);
       if (motorRound) motorRound.round.at = goodStart.at;
+      else motorAt = goodStart.at;
       motorGoodStart = null;
       motorHeldIn = null;
       if (!motorInPieces) s.onMoved();
@@ -2350,6 +2368,7 @@ export function setUpInteraction(s: InteractionSetup) {
     };
     let done: (() => void) | null = null;
     if (motorRound && blocked) motorRound.ranInto = true;
+    if (!motorRound) motorAt += turned;
     if (motorRound && legOver(motorRound.round, turned, short && !looksOn && (atKnown || blocked || s.kin.atDeadPoint(link.joint) || s.kin.scrubNeeded === null))) {
       if (short) remember();
       done = roundTurns(motorRound);
@@ -2376,6 +2395,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (atEnd && (motorMoved || !motorTriedBack)) {
         endSlip();
         remember();
+        if (letGoPaddle(motorAt)) motorAt = 0;
         // What it held on its way into that end is no hold for the way back: chosen afresh.
         if (!motorMoved) motorHeldIn = null;
         motorDirection = -motorDirection;
@@ -2410,55 +2430,62 @@ export function setUpInteraction(s: InteractionSetup) {
       done();
       return false;
     }
-    return !shifted && motorPart >= 0 && Math.abs(turned - angle) <= 1e-9;
+    return !shifted && motorPart >= 0 && !motorClick && Math.abs(turned - angle) <= 1e-9;
   }
 
-  // A round's control that carries a stepper's pawl pushes the wheel round with it, as a drag does.
+  // A card row's control that carries a stepper's pawl pushes the wheel round with it, as a drag does.
   function holdStepper() {
-    if (motorRound && s.mech.steppers?.length) holdPawls(s.kin, stepsWorked(s.kin, bodyAt(motorPart)));
+    if (motorOnCard && s.mech.steppers?.length) holdPawls(s.kin, stepsWorked(s.kin, bodyAt(motorPart)));
   }
 
-  // Where a paddle's pull ends in a round, it is let go, as at the end of a drag (see src/steps.ts): its
-  // wheel clicks a step on and the paddle springs home, from where the round goes on. Turned back at its
-  // stop instead, the paddles of the 42056, the 42083 and the 42115 shifted no gear when played. What stops
-  // it is asked afresh, a little further on: the pull may have ended a hair before it.
-  function letGoPaddle(round: Round) {
+  // Where a card row's paddle has been pulled as far as it goes, `at` radians from where it began, it is let go,
+  // as at the end of a drag (see src/steps.ts): its wheel clicks a step on and the paddle springs home, from
+  // where the row goes on. Turned back at its stop instead, the paddles of the 42056, the 42083 and the 42115
+  // shifted no gear when played. It rests at its stop first, so that the pull is seen. What stops it is asked
+  // afresh, a little further on: the pull may have ended a hair before it. False where it is no paddle.
+  function letGoPaddle(at: number): boolean {
     const { steppers, pinWheels } = s.mech;
-    if ((!steppers?.length && !pinWheels?.length) || Math.abs(round.at) <= 1e-6) return;
+    if (!motorOnCard || (!steppers?.length && !pinWheels?.length) || Math.abs(at) <= 1e-6) return false;
     const body = bodyAt(motorPart);
     const joint = s.kin.parentLink(body)?.joint;
-    if (joint === undefined) return;
-    const home = s.kin.jointAngles[joint] - round.at;
-    const way = Math.sign(round.at);
+    if (joint === undefined) return false;
+    const home = s.kin.jointAngles[joint] - at;
+    const way = Math.sign(at);
     s.kin.letGoAfterDrag();
     motorHeldIn = null;
     const worked = stepsWorked(s.kin, body);
-    if (worked.length) endSteps(s.kin, worked, body, home);
-    else {
+    let strike: ReturnType<typeof pawlStrike> = null;
+    if (!worked.length) {
       let pair: [number, number] | null = null;
       const here = s.kin.snapshot();
       s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(joint) !== null, joint);
       s.kin.turnJoint(joint, way * PADDLE_REACH, () => !(pair = s.blockedBy()));
       s.kin.letGoAfterDrag();
       s.kin.restore(here);
-      const strike = pawlStrike(s.kin, body, pair, way);
-      if (!strike) return;
-      endStrike(s.kin, strike, body, home);
-      s.onClicked?.();
+      strike = pawlStrike(s.kin, body, pair, way);
+      if (!strike) return false;
     }
-    round.at = 0;
+    const click = () => {
+      if (strike) {
+        endStrike(s.kin, strike, body, home);
+        s.onClicked?.();
+      } else endSteps(s.kin, worked, body, home);
+      motorRestUntil = performance.now() + PADDLE_REST;
+      // The catches the wheel turned shift their rings before the row goes on.
+      if (s.shiftDue?.()) motorShiftWaits = true;
+    };
+    motorClick = { kin: s.kin, click };
+    motorRestUntil = performance.now() + PADDLE_REST;
     // The pose before the pull ended is no pose to go back to: the wheel stood a step behind.
     motorGoodStart = null;
-    motorRestUntil = performance.now() + PADDLE_REST;
-    // The catches the wheel turned shift their rings before the round goes on.
-    if (s.shiftDue?.()) motorShiftWaits = true;
+    return true;
   }
 
   // A leg of a control's round is over (see Round): it turns back for the next one, or, back where it
   // began, what is to be called then. One that could not move at all stops, and says why.
   function roundTurns({ round, done, ranInto }: MotorRound): (() => void) | null {
     if (round.leg < 3) {
-      letGoPaddle(round);
+      if (letGoPaddle(round.at)) round.at = 0;
       reverseMotor();
       motorReversed = false;
       motorMoved = false;
@@ -2543,6 +2570,8 @@ export function setUpInteraction(s: InteractionSetup) {
         if (legDone) break;
       }
     }
+    // With no round to say so: one that has moved, or met something, is not grabbed elsewhere (see grabAgain).
+    if (!motorRound && (moved > 0 || ranInto)) push.row = false;
     let done: (() => void) | null = null;
     if (motorRound && ranInto) motorRound.ranInto = true;
     if (motorRound && legOver(motorRound.round, jointAt() - from, stuck && (ranInto || s.kin.scrubNeeded === null))) {
@@ -2568,6 +2597,10 @@ export function setUpInteraction(s: InteractionSetup) {
             motorReversed = false;
             push.triedBack = true;
             s.onMoved();
+            return;
+          }
+          if (grabAgain(push)) {
+            push.triedBack = false;
             return;
           }
           const why = `Stopped: ${ranInto ? 'it ran into something, both ways' : whyStuck()}`;
@@ -3127,7 +3160,10 @@ export function setUpInteraction(s: InteractionSetup) {
     startAir, // (part, valve): see startAir
     // Whether the part kept turning goes there and back once (see Round), and to have it go on without end.
     turningOnce: () => motorRound !== null,
-    dropRound: () => void (motorRound = null),
+    dropRound: () => {
+      if (motorRound) motorAt = motorRound.round.at;
+      motorRound = null;
+    },
     // Whether the row playing is an air row; and the last air row's account: the places its lever
     // reached, each wait for the air (ms), and whether a wait ran past AIR_WAIT_MS.
     airRow: () => motorAir !== null,
