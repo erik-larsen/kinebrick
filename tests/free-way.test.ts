@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { atObstacle, type Corners, foldWay, freeWay, type Hitch } from '../scripts/drags/free-way.ts';
+import { Matrix4, Vector3 } from 'three';
+import { atObstacle, type Corners, foldWay, freeWay, type Hitch, leftByTrailer, trailerPart } from '../scripts/drags/free-way.ts';
 
 // The way free before what stands in the model's way (scripts/drags/free-way.ts), for the locomotion test.
 
@@ -54,6 +55,29 @@ describe('the way to a trailer folded against its model', () => {
     expect(foldWay(box([55, 80], [-300, -200], [-100, 40]), post(30), askew(30), back)).toBeNull();
     expect(foldWay(box([200, 220], [-50, 0], [-100, 40]), post(30), askew(30), back)).toBeNull();
     expect(foldWay(box([10, 80], [-50, 0], [0, 100]), post(30), askew(30), back)).toBeNull();
+  });
+});
+
+describe('a trailer that folds against its truck', () => {
+  // Three parts of the trailer (0 at the hitch, 1 and 2 at its wheels) and the hitch's loose pin (3), the truck
+  // pushed 300 LDU backwards while the trailer, askew from the start, turns 45 degrees round the hitch.
+  const before = [[-19, 0, -8], [-380, 0, -110], [-340, 0, -190], [0, 0, 0]];
+  const carry = new Matrix4().makeTranslation(0, 0, -300).multiply(new Matrix4().makeRotationY(Math.PI / 4));
+  const after = before.map((p) => new Vector3().fromArray(p).applyMatrix4(carry).toArray());
+
+  it('is followed by its largest body, not by the pin of the hitch', () => {
+    expect(trailerPart([3, 0, 1, 2], [7, 7, 7, 5])).toBe(0);
+  });
+
+  it('leaves none of its parts behind where it turns as one piece, though its wheels go less than half the way', () => {
+    for (const i of [1, 2]) expect(new Vector3().fromArray(before[i]).distanceTo(new Vector3().fromArray(after[i]))).toBeLessThan(150);
+    expect(leftByTrailer([0, 1, 2, 3], before, after, carry, 150)).toEqual([]);
+  });
+
+  it('leaves behind a part that comes off it', () => {
+    const [one, two] = [before.map((p, i) => (i === 0 ? p : after[i])), before.map((p, i) => (i === 2 ? [p[0], p[1], p[2] + 200] : after[i]))];
+    expect(leftByTrailer([0, 1, 2, 3], before, one, carry, 150)).toEqual([0]);
+    expect(leftByTrailer([0, 1, 2, 3], before, two, carry, 150)).toEqual([2]);
   });
 });
 

@@ -49,7 +49,7 @@ import { join } from 'node:path';
 import { chromium, type Page } from 'playwright';
 import { Matrix4, Vector3 } from 'three';
 import { LAUNCH, LIBRARY } from './drag.ts';
-import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch } from './free-way.ts';
+import { atObstacle, type Corners, FREE_WAY_SHORT, foldWay, freeWay, type Hitch, leftByTrailer, trailerPart } from './free-way.ts';
 import { type RowRecord, rowsTold, rowStands, sameCodeAs } from './same-code.ts';
 import { type Kept, ROW_SHARE, rowMeasure, type Tread, wasCarried } from './treads.ts';
 import { askedAlong, crooked, slidSideways, steeredBy, turnedBy, wheelTurned, type Straight, type Wheel } from './straight.ts';
@@ -275,7 +275,8 @@ const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], 
 // by at least LEFT_MOST LDU to be left behind, for a row whose body didn't go at all (the 42060's
 // hitch), where rounding put the rest 0.0 off.
 const LEFT_MOST = 1;
-function judge(info: Info, before: Snap, after: Snap, least: number) {
+// `folding`: the move of a trailer that folded against the model (see foldedAt), by which its parts are judged.
+function judge(info: Info, before: Snap, after: Snap, least: number, folding: Matrix4 | null = null) {
   const travel = dist(before.at[info.standingPart], after.at[info.standingPart]);
   const skip = new Set(info.skip);
   const behind: number[] = [];
@@ -290,7 +291,8 @@ function judge(info: Info, before: Snap, after: Snap, least: number) {
   // turntable for a hitch (the 42121), whose lower body rolls rigidly with the rest.
   const towed = new Set(info.towed ?? []);
   const bar = Math.max(travel / 2, LEFT_MOST);
-  const leftBehind = (i: number) => (towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > bar : offOnAxis(i) > bar);
+  const leftOfTrailer = new Set(folding ? leftByTrailer(info.towed, before.at, after.at, folding, bar) : []);
+  const leftBehind = (i: number) => (folding && towed.has(i) ? leftOfTrailer.has(i) : towed.has(i) ? dist(before.at[i], after.at[i]) < travel / 2 && off(i) > bar : offOnAxis(i) > bar);
   if (travel >= least) for (let i = 0; i < before.at.length; i++) if (!skip.has(i) && leftBehind(i)) behind.push(i);
   // Each part left behind with its file and body (in the mechanism as it stands after), and how far it went.
   const named = behind.slice(0, 8).map((i) => `p${i} ${after.names[i]} b${after.bodyOf[i]} went ${round(dist(before.at[i], after.at[i]))}, ${round(towed.has(i) ? off(i) : offOnAxis(i))} off`);
@@ -353,7 +355,9 @@ async function foldedAt(page: Page, info: Info, before: Snap, after: Snap, least
   const [a, b] = [before.at[info.standingPart], after.at[info.standingPart]];
   const free = foldWay(boxes[0], boxes[1], info.hitches[0], [b[0] - a[0], 0, b[2] - a[2]]);
   if (free === null) return null;
-  const upTo = judge(info, before, after, Math.min(least, Math.max(0, free - FREE_WAY_SHORT)));
+  const follow = trailerPart(info.towed, before.bodyOf);
+  const move = (await page.evaluate(`window.kinebrick.matrices()[${follow}].clone().multiply(window.kbBefore[${follow}].clone().invert()).toArray()`)) as number[];
+  const upTo = judge(info, before, after, Math.min(least, Math.max(0, free - FREE_WAY_SHORT)), new Matrix4().fromArray(move));
   const at = atObstacle({ free, least, travel, stopped, leftBehind: upTo.behindCount > 0 }, (p) => towed.has(p));
   return at && { ...upTo, freeWay: round(free), folded: true, stoppedBy: stopped, ...(at.why ? { why: at.why } : {}), passes: at.passes };
 }

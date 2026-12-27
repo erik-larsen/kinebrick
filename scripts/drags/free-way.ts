@@ -2,7 +2,7 @@
 // src/obstacles.ts), for the locomotion test: a model that is stopped there can't go its whole turn of a
 // wheel, and one that goes on past it went through. Measured from the boxes round the parts as they
 // stand before the stroke, never written down.
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 
 // A part's box as it stands: its eight corners, in LDU.
 export type Corners = [number, number, number][];
@@ -29,6 +29,21 @@ export function freeWay(model: Corners[], obstacle: Corners[], dir: [number, num
     }
   }
   return least;
+}
+
+// The part that a folding trailer is followed by: one of the body that holds the most of the towed parts. Not one
+// of the hitch's body, which may be the loose ball or pin between the two, turning as it likes (the 42106's p321).
+export function trailerPart(towed: number[], bodyOf: number[]): number {
+  const held = new Map<number, number[]>();
+  for (const part of towed) held.set(bodyOf[part], [...(held.get(bodyOf[part]) ?? []), part]);
+  return [...held.values()].sort((a, b) => b.length - a.length)[0][0];
+}
+
+// The towed parts that a folding trailer left behind: those more than `bar` LDU off where the trailer's own body
+// carried them (`carry`, its move from before to after). Not by how far each went: a trailer that folds as one
+// piece turns round its hitch, and its wheels go less than half its truck's way (the 42106's: 133 to 151 LDU of 304).
+export function leftByTrailer(towed: number[], before: number[][], after: number[][], carry: Matrix4, bar: number): number[] {
+  return towed.filter((i) => new Vector3().fromArray(before[i]).applyMatrix4(carry).distanceTo(new Vector3().fromArray(after[i])) > bar);
 }
 
 // A trailer on its hitch: the hitch's point and the middle of the trailer's ground wheels, in LDU.
