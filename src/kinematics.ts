@@ -9718,7 +9718,7 @@ export class Kinematics {
             const took = z && this.leastSum.took.get(z);
             if (z && !kept) this.startOf.set(this.drag, took ? took.start : 'today');
             if (z) this.pushedFrom = this.startOf.get(this.drag)!;
-            this.lastStart = { chose: !kept, ...(took || { start: 'none' }) };
+            this.lastStart = { chose: !kept, ...(took || { start: 'none' }), starts: [...new Set([...this.leastSum.took.values()].map((q) => q.start))] };
           } finally {
             this.leastSum = null;
           }

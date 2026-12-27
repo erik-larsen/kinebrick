@@ -103,12 +103,12 @@ export interface LeastSum {
   start?: 'today' | 'equal'; // the start to take, once chosen
   rounds: number;
   margin: number;
-  known: { key: number[]; start: 'today' | 'equal'; sizes: Float64Array }[]; // this step's problems already worked out: the frame's still motions are asked for twice
+  known: { live: number[]; equal: Float64Array; start: 'today' | 'equal'; sizes: Float64Array }[]; // this step's problems already worked out: the frame's still motions are asked for twice
   took: Map<number[], { start: 'today' | 'equal'; today?: number; equal?: number; bound?: number; rounds: number; second: boolean; m: number; c: number }>; // what each answer came from
 }
 const SUM_FLOOR = 0.0001; // of the largest size: the least a size counts as, in its weight
 const PLAIN_PIVOT = 1e-6; // of the largest: a problem whose pivots are all above this needs no search for free directions
-const SUM_STILL = 1e-3; // three rounds in a row that each take less than this off the sum are the last, but never before the sixth
+const SUM_LEAK = 1e-6; // a round's bound counts only where its weighted sizes are this near to across every free direction
 const SUM_LEAST = 1e-5; // a sum this near its lower bound is the least there is
 
 // Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
@@ -352,6 +352,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     // Rounds of least squares, each weighing a size by 1 over what it was. Each round's answer also says how small
     // the sum can be at all: its weighted sizes, scaled to at most 1, are across every free direction.
     let count = 0;
+    let worstLeak = 0;
+    let unused = 0; // rounds whose bound did not count
+    const lengths = rows.map((row) => Math.sqrt(dotTight(row, row)) || 1);
     const total = (r: Float64Array) => r.reduce((sum, x) => sum + Math.abs(x), othersSum);
     const mixed = (y: number[]) => {
       const r = here.slice();
@@ -364,7 +367,6 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       let y: number[] | null = null;
       let sum = total(r);
       let bound = 0;
-      let stillFor = 0;
       const sums: number[] = [sum];
       for (let k = 0; k < rounds; k++) {
         const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
@@ -387,15 +389,21 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
           pull += w[q] * r[q] * r[q];
           strongest = Math.max(strongest, w[q] * Math.abs(r[q]));
         }
-        bound = Math.max(bound, (strongest > 0 ? pull / strongest : 0) + othersSum);
-        const fell = sum - now;
+        // That holds only as far as the weighted sizes really are across the directions, which rounding may spoil.
+        const leak = Math.max(...rows.map((row, e) => {
+          let sum = 0;
+          for (let q = 0; q < lives; q++) sum += row[q] * w[q] * r[q];
+          return Math.abs(sum) / lengths[e];
+        })) / (strongest || 1);
+        worstLeak = Math.max(worstLeak, leak);
+        if (leak <= SUM_LEAK) bound = Math.max(bound, (strongest > 0 ? pull / strongest : 0) + othersSum);
+        else unused++;
         if (process.env.KINEBRICK_SUM_SHOW) console.error('SUM', how.start ?? 'choose', k, 'm', rows.length, 'live', lives, sum.toFixed(6), '->', now.toFixed(6), 'bound', bound.toFixed(6));
         sum = now;
         sums.push(now);
         if (FULL) continue;
-        stillFor = Math.abs(fell) < SUM_STILL * sum ? stillFor + 1 : 0;
         if (bound >= (1 - SUM_LEAST) * sum) break;
-        if (k + 1 >= FEW && (settled(sum, bound) || stillFor >= 3)) break;
+        if (k + 1 >= FEW && settled(sum, bound)) break;
       }
       return { y, r, sum, bound, sums };
     };
@@ -413,8 +421,8 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     // The first round of the trial's count is the start itself.
     // The least squares' own answer is the same for the same motions, however they are written.
     const e0 = equalStart();
-    const key = [rows.length, lives, total(e0), dotTight(e0, e0)];
-    const before = FULL ? undefined : how.known.find((q) => q.key.every((x, i) => Math.abs(x - key[i]) <= 1e-7 * Math.abs(x)));
+    const near = 1e-9 * e0.reduce((q, x) => Math.max(q, Math.abs(x)), 0);
+    const before = FULL ? undefined : how.known.find((q) => q.live.length === lives && q.live.every((j, i) => j === live[i]) && q.equal.every((x, i) => Math.abs(x - e0[i]) <= near));
     let today: ReturnType<typeof work> | null = null;
     let equal: ReturnType<typeof work> | null = null;
     let start: 'today' | 'equal';
@@ -429,8 +437,8 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       start = how.start ?? (equal && equal.sum < how.margin * today!.sum ? 'equal' : 'today');
     }
     const best = (start === 'equal' ? equal : today)!;
-    if (!before && best.y) how.known.push({ key, start, sizes: best.r });
-    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
+    if (!before && best.y) how.known.push({ live, equal: e0, start, sizes: best.r });
+    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, leak: worstLeak, unused, again: !!before, sure: today ? today.bound >= how.margin * today.sum : false, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
     if (!best.y) return;
     const move = combine(costly, best.y);
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
