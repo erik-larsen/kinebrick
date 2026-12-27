@@ -33,6 +33,47 @@ npx tsx scripts/runner/dispatch.ts tests
 
 The sets are split by the seconds that their last check took, the slowest first, each to the machine that would have done it first. A machine counts by its processes times their speed. After a function check, `npm run ratchet` says what got worse, as after any other check.
 
+## Prove a branch
+
+A branch that changes how models are read or solved in general is proven by one runner's check of all sets at its commit (decision 763 of [plan.md](plan.md)). The check needs no checkout of the branch, stores nothing in `data/sets/`, and runs nothing on the main machine.
+
+```bash
+npx tsx scripts/runner/dispatch.ts check claude/some-branch --on imac
+```
+
+It takes a branch as it stands on GitHub, or a commit's id. Set names after it check only those sets. The report compares the runner's new records with two others.
+
+| | The records that the commit itself stores | The runner's own records of an earlier commit |
+| --- | --- | --- |
+| Each function's verdict | compared | compared |
+| Counts: ways not back, ways not back by the solver's own way, torn ways, ways whose loops open as the springs go home, strayed parts, parts moved by the wrong amount | compared | compared |
+| What `npm run ratchet` calls worse | compared | compared |
+| All other figures | **not compared**, as another chip gives other last digits | compared; differences up to a millionth are left out |
+
+- **Against the stored records:** a verdict or count near a limit can still differ for a digit alone. It can also differ because the branch changed its code after it stored its records.
+- **Against the runner's own records:** both were made on the same chip, so what differs comes from the code or the data. This is the sharper of the two comparisons. It takes the nearest earlier commit of the branch whose records the runner has for all these sets. `--base <commit>` names another one. So check a gate's join first, and its branches after it have something to be compared with.
+- **The records** are kept in `~/.cache/kinebrick/records/<runner>/<commit>/` on the main machine. `compare claude/some-branch --on imac` writes the report again from them, without the runner.
+- **The parts library and the model files** must be the same on both machines, file by file and by what is in them; otherwise the check does not start. The report names a digest of each beside the commit, and says so if the earlier records were made with other files.
+- **The command fails** (exit code 1) if a verdict or count differs, if something is worse, or if a set has no whole record. That means that the branch's owner has to look, not that the branch is wrong. Every figure that moved is in `figures.txt`, beside `report.md`.
+
+All the tests at a branch's commit, on one runner:
+
+```bash
+npx tsx scripts/runner/dispatch.ts tests claude/some-branch --on imac
+```
+
+A test that fails there is named and not run again on the main machine. On the Intel iMac one is known to fail for its chip's digits alone: the 8826's handlebars, below.
+
+## Time single functions
+
+The runner times functions one after the other, one process at a time. It first waits until the machine is quiet (a load below 1, for at most 10 minutes; `--wait` changes that).
+
+```bash
+npx tsx scripts/runner/dispatch.ts times claude/some-branch 42115-1:2 8110-1:1 --with KINEBRICK_NEST_NULLS=0 --rounds 2 --on imac
+```
+
+`42115-1:2` is function 2 of that set, counted from 1 as in the reports. `--with` runs each function with these settings and then without them, so that both ways share whatever else happens on the machine. The seconds are the check's own for the function, without loading the model. They hold for that machine only.
+
 ## What happens when a runner fails
 
 A runner sends each set's record as soon as that set is done. If the runner fails, goes silent for 3 minutes, or loses its connection, the records that came back are kept, and the main machine checks the other sets. The same happens for a set whose check failed or ran out of time there. A share of the tests is run again whole. The report names what was taken back, and why.
@@ -70,7 +111,7 @@ A runner needs git, Node of exactly the main machine's version (`node --version`
    cd ~/runner/kinebrick && npm ci
    ```
 
-4. On the main machine, in the main checkout, copy the parts library and the sets' model files. The building instructions (`omr/instructions`, over 6 GB) are not needed. Run both again whenever those files change on the main machine: until then the runner is left out.
+4. On the main machine, in the main checkout, copy the parts library and the sets' model files. The building instructions (`omr/instructions`, over 6 GB) are not needed. When those files change on the main machine, the runner is left out until it has them too: see [Bring a runner up to date](#bring-a-runner-up-to-date).
 
    ```bash
    rsync -a --delete -e 'ssh -i ~/.ssh/kinebrick_runner' ldraw/ runner-account@runner-host:runner/kinebrick/ldraw/
@@ -156,15 +197,30 @@ Everything the dispatcher asks of a runner goes through `runner.ts`, also the pu
 command="/usr/local/bin/node /Users/runner-account/runner/runner.ts",restrict
 ```
 
-The whole line then reads `command="…",restrict ssh-ed25519 AAAA… comment`. From then on, whoever uses the key can only ask for `status`, `receive-pack` (into the runner's own clone, whatever folder is named) or `job`. There is no shell, no file copy and no port forwarding.
+The whole line then reads `command="…",restrict ssh-ed25519 AAAA… comment`. From then on, whoever uses the key can only ask for `status`, `job`, `receive-pack` (into the runner's own clone, whatever folder is named), `renew` or `files`. There is no shell and no port forwarding.
 
 Two things follow:
 
 - **The limit is not a wall around the runner.** A job runs the code of the commit that was pushed, so whoever holds the key can still run code of their own as the runner's account. What protects the rest of that computer is that the account is a standard one, used for nothing else.
-- **The key can no longer copy files.** A new `runner.ts` or new library files then need the owner at the runner, another key, or the limit lifted for that moment. `status` says when either is out of date.
+- **The key can no longer copy files by itself.** New files go through the script too, as the next section says.
+
+## Bring a runner up to date
+
+`status` says when a runner's script or its library files are out of date. Both commands work with a key that is limited to the script, and both refuse while a job is running.
+
+```bash
+npx tsx scripts/runner/dispatch.ts renew --on imac
+```
+
+```bash
+npx tsx scripts/runner/dispatch.ts files --on imac
+```
+
+- **`renew`** pushes this checkout's commit to the runner, which takes `scripts/runner/runner.ts` out of it. The runner puts it in place of its old one only once the new one has started and said who it is.
+- **`files`** makes the runner's `ldraw/` and `omr/` the same as this checkout's. These files are not in the repository, so no commit can bring them. The runner says which files it has, with a digest of each, and is sent only those that differ; files that are not in this checkout are deleted there. At the end it says the digest of each folder. It writes nowhere but in those two folders, follows no link, and leaves `omr/instructions` alone.
 
 ## Not built yet
 
-- **Viewer sweeps and frame rates.** They would be a third kind of job beside `functions` and `tests`: a `kind` in `Job`, its command in `commandOf`, and the files it brings back, all in `runner.ts`. On the runner they need Playwright's test browser (a download of its own, not part of `npm ci`) and an account that is logged in at the screen, as a browser started over SSH does not reach the graphics card. Frame rates must name the machine they were taken on, and nothing else may run there meanwhile.
+- **Viewer sweeps and frame rates.** They would be a fourth kind of job beside `functions`, `tests` and `times`: a `kind` in `Job`, its command in `commandOf`, and the files it brings back, all in `runner.ts`. On the runner they need Playwright's test browser (a download of its own, not part of `npm ci`) and an account that is logged in at the screen, as a browser started over SSH does not reach the graphics card. Frame rates must name the machine they were taken on, and nothing else may run there meanwhile.
 - **Windows.** The runner's script has its Windows cases (how it stops a job, how it starts npm), but they have never been run. The function check itself starts `npx` in a way that fails on Windows, for the mechanism pages at its end; decision 456 lists the rest.
 - **Several runners at once.** The split takes any number of them, but it has only been run with one. What a runner did not finish always goes to the main machine, not to another runner.
