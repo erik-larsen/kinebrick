@@ -2,7 +2,7 @@
 // (Kinematics.otherTrainRolls). It reads the LDraw parts library, which GitHub's small run doesn't have.
 import { existsSync } from 'node:fs';
 import { Matrix4, Vector3 } from 'three';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { trainCars, uncoupled } from '../src/track.ts';
@@ -34,8 +34,16 @@ it.skipIf(!existsSync(layout) || !existsSync('ldraw/parts'))("the test layout's 
   // own rails about 6,390 LDU on, where a curve ends: there its left cars once slid 54 LDU in one step,
   // and it stopped 40 LDU later, about 200 short of them. With both free it doesn't come so near a jam.)
   goes(1180, -0.25);
-  // The other way (nothing here stops it at the cars), about 1,430 LDU on, a motion that rolls the cars
-  // left is found, and another chosen: the count, for the check's records, says the rule still acts.
+  // The other way (nothing here stops it at the cars), about 1,430 LDU on, the train loses its exact motion for a
+  // step. A coarser cut finds one that leaves the cars alone (see motionPastLock). Without it a motion that rolls
+  // them is found, and another chosen: the count, for the check's records, says the rule still acts.
   goes(330, 0.25);
-  expect(Kinematics.othersKeptStill).toBeGreaterThan(0);
+  const pastLock = vi.spyOn(Kinematics.prototype as unknown as { motionPastLock: () => null }, 'motionPastLock').mockReturnValue(null);
+  try {
+    goes(330, 0.25);
+    expect(pastLock).toHaveBeenCalled();
+    expect(Kinematics.othersKeptStill).toBeGreaterThan(0);
+  } finally {
+    pastLock.mockRestore();
+  }
 }, 300_000);
