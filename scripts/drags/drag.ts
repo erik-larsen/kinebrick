@@ -45,9 +45,10 @@ export type Viewer = {
   framesOpen(press?: boolean): Promise<void>;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
-  // The window round the let-go: endStroke opens it, and letGoDone, asked for once the stroke's parts
-  // are measured, waits until the page has nothing left to do and closes it. Does nothing where none is
-  // open. One that is never closed so is dropped at the next stroke.
+  // The window round the let-go: endStroke opens it, and the page closes it by itself once it has drawn
+  // STILL_FRAMES frames with nothing left to do, so that nothing waits for it between two strokes: a
+  // wait there moved where the next stroke began on a set that rides on its springs (the 8466's
+  // function 8). letGoDone waits for it, after a control's last stroke. Does nothing where none is open.
   letGoOpen(): Promise<void>;
   letGoDone(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
@@ -144,8 +145,8 @@ export const STILL_FRAMES = 2;
 // let-go too, as a Play's does. Not the settle's still second, where the lever is no valve's.
 // `caught`: whether the last move was worked off; where it was not, no frames are waited for.
 // What the page does as the pointer lets go (above all reading the mechanism afresh) is measured in a
-// window of its own, where the lever is no valve's: from the settle's still second until letGoDone
-// closes it (see Viewer and letGoFigures). Opened only: how far the parts went is measured first, as the
+// window of its own, where the lever is no valve's: from the settle's still second until the page
+// closes it (see Viewer, FRAME_HOOK and letGoFigures). Opened only: how far the parts went is measured first, as the
 // pointer lets go, since in the frames waited for the springs settle and a sprung control goes back.
 // Not with moveSettle null, where there is no still second.
 export async function endStroke(
@@ -509,10 +510,14 @@ export const FRAME_HOOK = `(() => {
   const w = window;
   if (w.kbFrames) return;
   // onFrame: called once for each frame drawn (see each-frame.ts), or null.
-  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null };
+  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null, still: 0 };
   w.kbFrames = fw;
   fw.openWindow = (press) => {
-    if (fw.letGoIsOpen()) fw.open = null;
+    // A let-go's window still open: cut off by the next stroke, or with no frame since, nothing measured.
+    if (fw.letGoIsOpen()) {
+      if (fw.open.released !== undefined && fw.open.t.some((t) => t > fw.open.released)) fw.closeLetGo(true);
+      else fw.open = null;
+    }
     if (fw.open) fw.closeWindow();
     fw.open = { at: performance.now(), end: 0, t: [], press: [], steps: 0 };
     fw.pressAt = press ? performance.now() : null;
@@ -542,7 +547,7 @@ export const FRAME_HOOK = `(() => {
   };
   addEventListener('pointerdown', () => { if (fw.open) fw.pressAt = performance.now(); }, true);
   // Before the page's own answer to it: capturing, on the window.
-  addEventListener('pointerup', () => { if (fw.open && fw.open.letGo) fw.open.released = performance.now(); }, true);
+  addEventListener('pointerup', () => { if (fw.open && fw.open.letGo) { fw.open.released = performance.now(); fw.still = 0; } }, true);
   const counted = (kin, name) => {
     const f = kin[name];
     if (typeof f !== 'function') return;
@@ -564,6 +569,13 @@ export const FRAME_HOOK = `(() => {
       last = t;
       if (fw.open) {
         fw.open.t.push(t);
+        if (fw.open.released !== undefined) {
+          const k = w.kinebrick;
+          if (k.interaction.dragBusy() || k.setup.pinSearches > 0) fw.still = 0;
+          else if (fw.still++ >= ${STILL_FRAMES}) fw.closeLetGo(false);
+        }
+      }
+      if (fw.open) {
         // The freeze from the time the frame's callbacks run: the frame's own time (t) is when it
         // began, which may come before a press handled within it.
         if (fw.pressAt !== null) {

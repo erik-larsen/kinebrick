@@ -36,7 +36,7 @@ function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late:
   // As the browser runs a script: the hook puts its own requestAnimationFrame on the window, and a
   // script that calls it bare gets that one.
   const run = (script: string) =>
-    new Function('window', 'performance', 'addEventListener', 'console', `const requestAnimationFrame = (cb) => window.requestAnimationFrame(cb); return (${script.trim().replace(/;$/, '')});`)(window, performance, () => {}, console);
+    new Function('window', 'performance', 'addEventListener', 'console', `const requestAnimationFrame = (cb) => window.requestAnimationFrame(cb); return (${script.trim().replace(/;$/, '')});`)(window, performance, window.addEventListener, console);
   run(FRAME_HOOK);
   // The page's own loop: a move owed is worked off after it, as interaction.ts does.
   const loop = () => {
@@ -181,7 +181,18 @@ describe('the frame window round a stroke', () => {
     await stroke({ moves: 40, late: 0 }, 0, true, (a, b) => ([now, released] = [a, b]));
     expect(now).toBe(released);
   });
-  it('drops a let-go window that nobody closed, at the next stroke', async () => {
+  it('closes the let-go’s window by itself, with nothing waiting for it', async () => {
+    const page = madePage({ moves: 0, late: 0, atLetGo: 1500 });
+    await page.evaluate('window.kbFrames.openLetGo()');
+    await page.letGo();
+    for (let i = 0; i < 6; i++) page.frame(); // the sweep at its next stroke's aim
+    expect(await page.evaluate('window.kbFrames.letGoIsOpen()')).toBe(false);
+    const figures = letGoFigures(await page.evaluate('window.kbFrames.take()'))!;
+    expect(figures.longestMs).toBeGreaterThanOrEqual(1500);
+    expect(figures.ms).toBeLessThan(1500 + 5 * FRAME);
+    expect(figures.limited).toBeUndefined();
+  });
+  it('drops a let-go’s window with no frame in it, at the next stroke', async () => {
     const windows = await stroke({ moves: 40, late: 0 }, 0, false);
     expect(windows).toHaveLength(2);
     expect(windows.some((w) => w.letGo)).toBe(false);

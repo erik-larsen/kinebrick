@@ -1266,7 +1266,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const limit = start === null || now === null ? NaN : (askedA.get(ref)?.[now - start >= 0 ? 0 : 1] ?? NaN);
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
           if (!keepTurning) break;
-          await v.letGoDone(); // after all that is measured of the stroke, here and below (see endStroke)
           if (!(await v.aim(control))) break;
         }
         // Whether a hand brings the control back (decision 493: what the next way, begun where this
@@ -1274,7 +1273,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // B began, in LDU and degrees, as `back`; null where the control can't be taken again. With --back
         // only (decision 502); without it, no stroke back and no `back`.
         let back: [number, number] | null = null;
-        if (strokeBack) await v.letGoDone();
         if (strokeBack && (await v.aim(control))) {
           await v.press();
           if (w.kind === 'round') await v.turn(control, -w.amount);
@@ -1286,7 +1284,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
-        await v.letGoDone();
       }
     }
     const moved = moves.filter((m: Ref) => { const x = most.get(m.ref); return !!x && (x[0] >= MOVED || x[1] >= MOVED); }).map((m: Ref) => m.ref);
@@ -1296,10 +1293,12 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const controlMoved = c[0] >= MOVED || c[1] >= MOVED;
     moved.forEach((m: string) => movedByB.add(m));
     if (controlMoved) controlsMovedByB.add(ref);
+    const stops = await v.stops();
+    await v.letGoDone(); // the last stroke's, after all that is measured of it (see Viewer)
     const windows = await v.takeFrames();
     const fps = frameFigures(windows, v.calibMs);
     const letGo = letGoFigures(windows);
-    B.push({ control: ref, seen: true, cameraTurns: turns, motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops: await v.stops() });
+    B.push({ control: ref, seen: true, cameraTurns: turns, motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
     time.B += (Date.now() - tB) / 1000;
     await v.close();
   }
