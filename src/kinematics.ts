@@ -9344,7 +9344,6 @@ export class Kinematics {
     const was = this.poses.map((p) => p.clone().invert());
     const j = this.drag.turning!.joint;
     const first = !this.seenPush.has(this.drag);
-    this.seenPush.add(this.drag);
     this.lastStart = null;
     const start = performance.now();
     const how = this.pushStepByTiersNow(body, grab, dir, step, allowed);
@@ -9365,6 +9364,7 @@ export class Kinematics {
     const chassisWent = [Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))), middle.clone().applyMatrix4(this.poses[chassis]).distanceTo(middle)].map((x) => Math.round(x * 1000) / 1000);
     const movers: Record<string, number[]> = {};
     if (first && how === 'moved') {
+      this.seenPush.add(this.drag);
       const back = this.poses[chassis].clone().invert();
       for (let i = 0; i < this.poses.length; i++) {
         const before = was[chassis].clone().multiply(was[i].clone().invert());
