@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 93 works, 16 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 94 works, 15 partly, 8 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -295,7 +295,7 @@ Each detail by the set it first appears in.
 
 **2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
 
-- *bodywork:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (partly)
+- *bodywork:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (works)
 
 **2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
