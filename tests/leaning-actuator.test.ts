@@ -39,4 +39,4 @@ it.skipIf(!existsSync(MODEL) || !existsSync('ldraw/parts'))('their rods go out b
   }
   for (let n = 0; n < 7; n++) expect(kin.turnJoint(joint, -1)).toBeCloseTo(-1, 6);
   for (const s of [slide, otherSlide]) expect(threadOpening(kin, s)).toBeLessThan(0.001);
-}, 240_000);
+}, 480_000); // 228 s on the iMac runner (an Intel chip of 2017), which the limit of 240 s left no room for
