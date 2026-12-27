@@ -45,7 +45,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, shareToEnd, slidesNow, stepToEnd } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
@@ -1054,7 +1054,7 @@ export function setUpInteraction(s: InteractionSetup) {
       // The two parts this try met first, before anything that hangs was turned out of the way (see mayStand).
       let met: [number, number] | null = null;
       // The share of the step refused last that brings a slide to the end it went past (0: that isn't why; see stepToEnd).
-      const slides = slidesNow(s.kin);
+      const start = beforeStep(s.kin);
       let toEnd = 0;
       const take = (allowed: () => boolean, most = MAX_STEP) => {
         const stands = handStands(s.kin, d.body, way, allowed);
@@ -1113,7 +1113,7 @@ export function setUpInteraction(s: InteractionSetup) {
         const pair = s.blockedBy();
         const here = s.kin.met?.() ?? null;
         met ??= here;
-        toEnd = pair && !here ? shareToEnd(s.kin, slides) ?? 0 : 0;
+        toEnd = pair && !here ? shareToEnd(s.kin, start) ?? 0 : 0;
         pairs.push(pair);
         return pair === null;
       };
@@ -1152,7 +1152,7 @@ export function setUpInteraction(s: InteractionSetup) {
         return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, (ok) => take(ok, most), allowed, (h) => h === 'moved') : take(allowed, most);
       }, () => met, search);
       let how = step(MAX_STEP, !askedHere);
-      // Refused by the end of a slide's travel alone: as far as that end, and the next step goes on from there. The function
+      // Refused by the end of a slide's travel alone, and no push of the whole model: as far as that end, and the next step goes on from there. The function
       // check's own push (pushStep in push.ts) doesn't do this: it stops up to a step short of the end.
       let short = false;
       if (PUSH_ENDS && how === 'blocked' && toEnd > 0 && !askedHere) {

@@ -4,7 +4,7 @@ import { loadModel } from '../scripts/load-model.ts';
 import { freePushStep, takePushStep } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
-import { holdForPush, shareToEnd, slidesNow, stepToEnd } from '../src/push.ts';
+import { beforeStep, holdForPush, shareToEnd, stepToEnd } from '../src/push.ts';
 
 // A hand's push brings a slide on its way to the end of its travel, and goes on from there (stepToEnd in
 // src/push.ts): a step that would take the slide past its end was refused whole, for ever.
@@ -44,11 +44,11 @@ function hand(kin: Kinematics, body: number, grab: Vector3, axes: [Vector3, Vect
   const step = () => {
     const gap = target.clone().sub(flat(at()));
     if (gap.length() < 0.5) return false;
-    const slides = slidesNow(kin);
+    const start = beforeStep(kin);
     let toEnd = 0;
     const allowed = () => {
       const past = kin.atLimit();
-      toEnd = past ? (shareToEnd(kin, slides) ?? 0) : 0;
+      toEnd = past ? (shareToEnd(kin, start) ?? 0) : 0;
       return past === null;
     };
     const take = (most: number) => {
@@ -101,15 +101,19 @@ describe("a push that takes a slide to the end of its travel", () => {
     expect(asked).toBe(1);
   });
 
-  it('is not asked for a slide that rested at its end already', () => {
+  it('is not asked for a slide that rested at its end already, nor where the whole model moves', () => {
     const kin = new Kinematics(tray([0, 3.3]));
-    const before = slidesNow(kin).map((x, i) => (i === 0 ? x + 0.005 : x));
+    const at = (x: number) => ({ stands: kin.poses[0].toArray(), slides: [x, 0] });
+    const near = at(0.005);
+    const further = at(0.5);
+    const elsewhere = { ...further, stands: further.stands.map((x, k) => (k === 12 ? x + 1 : x)) };
     const slides = kin.freeMotions().find((m) => Math.abs(kin.pointVelocity(m, 1, new Vector3()).x) > 1e-6)!;
     const x = kin.pointVelocity(slides, 1, new Vector3()).x;
     kin.advance(slides.map((v) => -v / x), 1);
     expect(kin.slideOffset(0)).toBeCloseTo(-1, 6);
-    expect(shareToEnd(kin, before)).toBeNull();
-    expect(shareToEnd(kin, before.map((b, i) => (i === 0 ? b + 0.5 : b)))).toBeCloseTo(0.505 / 1.505, 6);
+    expect(shareToEnd(kin, near)).toBeNull();
+    expect(shareToEnd(kin, elsewhere)).toBeNull(); // the whole model moved
+    expect(shareToEnd(kin, further)).toBeCloseTo(0.5 / 1.5, 6);
   });
 });
 
