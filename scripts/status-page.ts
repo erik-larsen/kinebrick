@@ -87,6 +87,7 @@ const viewerModels = new Set(Object.keys(JSON.parse(readFileSync('packed/models.
 // On the train sets' page, what a set's card says besides its counts, by set.
 const NOTES: Record<string, string> = {
   '10277-1': 'Its side rods (32293) go round with the wheels: each rides on the towball pins of two wheels as they turn.',
+  '167-1': 'The loading ramp is no function: in this build it does not tip. It is set on hinges (steps 3 to 8), but it rests on a wedge brick on its base at one end and on the ground at the other, so it goes 0.04 rad (2 degrees) before it meets the base. Only step 3 draws its hinge at another slope, steeper, before the ramp itself is on it; step 4 and every page after it, and the cover, show the one slope. The level platform in the photo at the top of the last page stands level on a black base of its own beside the rails, with a separate black ramp: another arrangement, which the file does not build. Until 26 December 2026 the list had it as function 4, tipping to lie level with the wagon.',
 };
 
 // One entry per set that has results: what the page shows for it.
