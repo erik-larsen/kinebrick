@@ -1,7 +1,10 @@
-// Writes the decisions page: everything that waits for Erik (sign-offs, moves of main, sets to
-// look at), what is coming, and what was decided. The orchestrator keeps data/decisions.json
-// current and publishes the page after each change (see docs/plan.md, "What Erik sees").
-// The page is scripts/decisions-page.html with the data put in.
+// Writes the page "Kinebrick Status" (named "Kinebrick Decisions" until 26 December 2026), in
+// three sections: Q&A (each question Erik asked in the chat with its answer, word for word, kept
+// by scripts/qa.ts until he says it is answered), Decisions (everything that waits for Erik:
+// sign-offs, moves of main, sets to look at; and what was decided in the last week), and To do. The orchestrator keeps
+// data/decisions.json current and publishes the page after each change (see docs/plan.md,
+// "What Erik sees"). The page is scripts/decisions-page.html with the data put in.
+// Everything decided, of any age, is on the decision log, the second page written here.
 //
 //   npm run decisions              writes dist/decisions.html
 //   npm run decisions -- some/file writes it there instead
@@ -46,6 +49,8 @@ function servers(): { label: string; url: string }[] {
   return [...found].sort((a, b) => a[0] - b[0]).map(([port, branch]) => ({ label: `Viewer on port ${port} (${branch})`, url: `http://localhost:${port}/` }));
 }
 data.servers = servers();
+// The open questions and their answers (see scripts/qa.ts). A file from before the list has none.
+data.qa = data.qa ?? [];
 // Every numbered decision of docs/plan.md, newest first: the numbers Claude names in the chat
 // ("decision 574"). They are the entries of the plan's last "Decisions, made" section, which
 // runs on from 1; each is its number and its heading sentence.
@@ -63,6 +68,13 @@ const log = numbered();
 const now = new Date();
 const two = (n: number) => String(n).padStart(2, '0');
 data.updated = `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`;
+// What was decided: the decisions page keeps the last week's entries, newest first, and says how
+// many older ones the decision log holds. The log gets them all.
+const decided: { date: string; n?: string; what: string }[] = [...data.done].reverse();
+const weekAgo = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
+const since = `${weekAgo.getFullYear()}-${two(weekAgo.getMonth() + 1)}-${two(weekAgo.getDate())}`;
+data.done = decided.filter((d) => d.date >= since);
+data.older = decided.length - data.done.length;
 const page = readFileSync(join('scripts', 'decisions-page.html'), 'utf-8');
 // "</" is written "<\/" so that no text in the data can end the page's script early.
 const filled = page.replace('/*DATA*/null', () => JSON.stringify(data).replaceAll('</', '<\\/'));
@@ -76,13 +88,30 @@ ${style}
 <div class="page">
   <header>
     <h1>Kinebrick Decision Log</h1>
-    <p class="muted small">Updated ${data.updated}. Every numbered decision of the plan (docs/plan.md), newest first: ${log.length} in all. These are the numbers Claude names in the chat, as in "decision 574".</p>
-    <p class="muted small">Most are Claude's own rulings on design and on the sessions' work, made since you handed design to it on 12 November. Where a decision records your words, its line says so. What waits for you, and what you decided, is on the Decisions page.</p>
+    <p class="muted small">Updated ${data.updated}. Two lists, each newest first. What waits for you now is on the page Kinebrick Status.</p>
   </header>
-  <section><ul class="plain log" id="log"></ul></section>
+  <section>
+    <h2>What you were asked, and what you answered</h2>
+    <p class="muted small">${decided.length} entries: each thing that was put to you or that you ordered, with your words where you gave them, and what was done with it. The last week's are on the page Kinebrick Status too.</p>
+    <ul class="plain log" id="asked"></ul>
+  </section>
+  <section>
+    <h2>The plan's numbered decisions</h2>
+    <p class="muted small">Every numbered decision of the plan (docs/plan.md): ${log.length} in all. These are the numbers Claude names in the chat, as in "decision 574". Most are Claude's own rulings on design and on the sessions' work, made since you handed design to it on 12 November. Where a decision records your words, its line says so.</p>
+    <ul class="plain log" id="log"></ul>
+  </section>
 </div>
 <script>
+const ASKED = ${JSON.stringify(decided).replaceAll('</', '<\\/')};
 const LOG = ${JSON.stringify(log).replaceAll('</', '<\\/')};
+const asked = document.getElementById('asked');
+for (const d of ASKED) {
+  const li = document.createElement('li');
+  const w = document.createElement('time'); w.textContent = d.date;
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = d.n ? 'No. ' + d.n : '';
+  const t = document.createElement('span'); t.textContent = d.what;
+  li.append(w, n, t); asked.appendChild(li);
+}
 const list = document.getElementById('log');
 for (const d of LOG) {
   const li = document.createElement('li');
@@ -93,4 +122,4 @@ for (const d of LOG) {
 </script>
 `;
 writeFileSync(join(dirname(out), 'decision-log.html'), logPage);
-console.log(`${data.waiting.length} waiting, ${data.coming.length} coming, ${data.done.length} decided: written to ${out}`);
+console.log(`${data.qa.length} questions, ${data.waiting.length} waiting, ${data.coming.length} to do, ${decided.length} decided (${data.done.length} of the last week on the page): written to ${out}`);
