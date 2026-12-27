@@ -186,7 +186,8 @@ const MOTOR_FRAME_DEADLINE = 100; // ms
 // all at once does: the part comes to its end slowing down over a few frames, and not in one long one. A
 // count and not a time, so that where a row ends does not depend on the machine.
 const MOTOR_TRIES = 1;
-const SEARCH_STEPS = 4;
+// How many steps a frame takes while it looks for an end so: each costs a step's closings, and the last may be refused.
+const SEARCH_STEPS = 2;
 const MOTOR_SLOW_FRAME = 1000; // ms
 const MOTOR_REST = 200; // ms
 const MOTOR_MOST_SECONDS = 0.1;
@@ -639,7 +640,7 @@ export function setUpInteraction(s: InteractionSetup) {
   const motorEnds = new MotorEnds();
   // The end it is looking for: how big its steps are now (radians), which way, and in which kinematics (see
   // MOTOR_TRIES).
-  let motorSearch: { kin: Kinematics; way: number; size: number } | null = null;
+  let motorSearch: { kin: Kinematics; way: number; size: number; fresh?: boolean } | null = null;
   let motorGoodStart: { state: KinematicsState; kin: Kinematics; at: number } | null = null;
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
@@ -2139,6 +2140,24 @@ export function setUpInteraction(s: InteractionSetup) {
     const turnsBack = !motorMoved && motorTurnedBack;
     if (motorSearch && (motorSearch.kin !== s.kin || motorSearch.way !== Math.sign(asked) || !(motorMoved || turnsBack))) motorSearch = null;
     const search = motorSearch;
+    // What was held as the frame began, read again wherever it chooses its holds afresh.
+    let heldAtStart = new Set(s.kin.drag.held);
+    const freshHolds = () => {
+      if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
+      s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
+      handSlip.hold(s.kin, s.mech, body);
+      if (motorSlips && s.readAhead) handSlip.ahead(s.kin, s.mech, s.partNames.map(clutchName), body, s.readAhead);
+      motorHeldIn = s.kin;
+      heldAtStart = new Set(s.kin.drag.held);
+    };
+    // It was refused with the holds it had, or turns back from an end: fresh ones are chosen in a frame of their own,
+    // before the one that turns with them. In the frame that was refused, they were 55 to 95 ms of the 200 to 275 that
+    // each such frame of the 8258's winch took.
+    if ((search?.fresh || turnsBack) && motorHeldIn !== s.kin) {
+      freshHolds();
+      if (!motorInPieces) s.onMoved();
+      return false;
+    }
     // Looking for an end, a few steps of the size it has come to.
     const some = search ? Math.sign(asked) * Math.min(Math.abs(asked), SEARCH_STEPS * search.size) : asked;
     const angle = known !== null && Math.abs(known) <= Math.abs(some) ? known : some;
@@ -2166,8 +2185,6 @@ export function setUpInteraction(s: InteractionSetup) {
     let turning = 0;
     const start = s.kin.snapshot();
     const brushed = s.kin.grazesPast;
-    // (Read again wherever the frame chooses its holds afresh, below.)
-    let heldAtStart = new Set(s.kin.drag.held);
     // The frame's tries (see MOTOR_TRIES), all its turns together, once the part has moved this way, or on its way
     // back from an end: the 8258's winch, which some frames carry past its dead point, took up to 98 closings, 4 s, to
     // turn back from there. One just started may be at an end and look for a way on, with as many as it takes.
@@ -2184,28 +2201,14 @@ export function setUpInteraction(s: InteractionSetup) {
         turning += performance.now() - t0;
       }
     };
-    const freshHolds = () => {
-      if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
-      s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
-      handSlip.hold(s.kin, s.mech, body);
-      if (motorSlips && s.readAhead) handSlip.ahead(s.kin, s.mech, s.partNames.map(clutchName), body, s.readAhead);
-      motorHeldIn = s.kin;
-      heldAtStart = new Set(s.kin.drag.held);
-    };
+    let holdsDue = false;
     for (let attempt = 0; attempt < 2 && !blocked && Math.abs(turned - angle) > 1e-9; attempt++) {
-      if (motorHeldIn !== s.kin || attempt > 0) freshHolds();
-      // (Not once its tries are spent: the next frame goes on.)
-      if (spent()) break;
-      // With fresh holds, a few steps of the size last refused.
-      if (attempt > 0 && tries !== null && s.kin.refusedAt > 0) {
-        const size = Math.max(LEAST_TURN_STEP, Math.min(largest, s.kin.refusedAt));
-        const rest = angle - turned;
-        const some = Math.sign(rest) * Math.min(Math.abs(rest), SEARCH_STEPS * size);
-        const went = timedTurn(some, size);
-        turned += went;
-        if (Math.abs(went - some) <= 1e-9 && Math.abs(some) < Math.abs(rest) - 1e-9) [tries, s.kin.triesEndedAt] = [-1, 8 * size];
+      if (attempt > 0 && tries !== null) {
+        // Refused: fresh holds in the next frame, if these weren't, and the turn goes on in the one after.
+        holdsDue = !search?.fresh;
         break;
       }
+      if (motorHeldIn !== s.kin || attempt > 0) freshHolds();
       s.kin.refusedAt = 0;
       turned += timedTurn(angle - turned, largest);
     }
@@ -2220,7 +2223,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // Nothing turned, and no end or dead point to say why: the motor would stop here. Never by the limit alone: it
     // asks once more, with fresh holds and as many tries as it takes (the 8081's steering, on its way back from its
     // lock, stopped, saying that its tyres would scrub).
-    if (tries !== null && !blocked && Math.abs(turned) <= 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && !s.kin.atDeadPoint(link.joint) && s.kin.scrubNeeded !== null) {
+    if (tries !== null && !holdsDue && !blocked && Math.abs(turned) <= 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && !s.kin.atDeadPoint(link.joint) && s.kin.scrubNeeded !== null) {
       tries = null;
       freshHolds();
       turned += timedTurn(angle, largest);
@@ -2228,7 +2231,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A contact it only brushed (see Kinematics.brushesPast), and turned all it was asked: it ran into nothing.
     if (blocked && s.kin.grazesPast > brushed && Math.abs(turned - angle) <= 1e-9) blocked = false;
     // Refused as often as a frame may be, and not yet in the least steps there are: it looks on in the next one.
-    const looksOn = spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6);
+    const looksOn = holdsDue || (spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6));
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame
@@ -2276,9 +2279,12 @@ export function setUpInteraction(s: InteractionSetup) {
       if (!motorInPieces) s.onMoved();
       return false;
     }
-    if (looksOn) motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(s.kin.triesEndedAt / 4, LEAST_TURN_STEP) };
+    if (holdsDue) {
+      motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(LEAST_TURN_STEP, spent() ? s.kin.triesEndedAt / 4 : Math.min(largest ?? Infinity, s.kin.refusedAt || Infinity, Math.abs(asked))), fresh: true };
+      motorHeldIn = null;
+    } else if (looksOn) motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(s.kin.triesEndedAt / 4, LEAST_TURN_STEP), fresh: search?.fresh };
     // All it was asked while it looked: nothing there, and it goes on in bigger steps.
-    else if (search) motorSearch = Math.abs(turned - angle) <= 1e-9 && !atKnown && 2 * search.size < MOTOR_PIECE ? { ...search, size: 2 * search.size } : null;
+    else if (search) motorSearch = Math.abs(turned - angle) <= 1e-9 && !atKnown && 2 * search.size < MOTOR_PIECE ? { ...search, size: 2 * search.size, fresh: false } : null;
     const short = atKnown || Math.abs(turned - angle) > 1e-9;
     const way = Math.sign(asked);
     // An end found now, on the way there: remembered.

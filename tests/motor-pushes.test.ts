@@ -290,6 +290,42 @@ describe('the ends a part kept turning finds', () => {
     }
   }, 120_000);
 
+  // Which joints to hold is chosen afresh after a refusal, and as the part turns back: that costs as much as a turn, so
+  // it has a frame to itself. The winch of the 8258 comes to a dead point near 9.8 radians, with nothing in its way: a
+  // contact ends a turn without that choice.
+  it.skipIf(missing(CRANE_TRUCK))('are looked for in frames that turn, or choose what to hold, not both (the 8258)', async () => {
+    const v = await viewer(CRANE_TRUCK, false);
+    const { kin } = v.s;
+    const { joint } = kin.parentLink(v.mech.bodyOf[3966])!;
+    let did = { chose: 0, turned: 0 };
+    const { holdWhatTheDragDoesntNeed, turnJoint } = kin;
+    kin.holdWhatTheDragDoesntNeed = function (this: typeof kin, ...args) {
+      did.chose++;
+      return holdWhatTheDragDoesntNeed.apply(this, args);
+    };
+    kin.turnJoint = function (this: typeof kin, ...args) {
+      did.turned++;
+      return turnJoint.apply(this, args);
+    };
+    expect(v.interaction.startMotor(3966, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    await v.run(5);
+    did = { chose: 0, turned: 0 };
+    const frames: (typeof did)[] = [];
+    let [way, last, back] = [0, kin.jointAngles[joint], 0];
+    for (let i = 0; i < 600 && !(back && Math.abs(kin.jointAngles[joint]) < 9); i++) {
+      await v.run(1);
+      frames.push(did);
+      did = { chose: 0, turned: 0 };
+      const by = Math.sign(kin.jointAngles[joint] - last);
+      if (by && way && by !== way) back++;
+      way = by || way;
+      last = kin.jointAngles[joint];
+    }
+    expect(back).toBe(1);
+    expect(frames.filter((f) => f.chose > 0).length).toBeGreaterThan(0);
+    expect(frames.filter((f) => f.chose > 0 && f.turned > 0)).toEqual([]);
+  }, 120_000);
+
   it.skipIf(missing(TOW_TRUCK))('are looked for again once another part is frozen', async () => {
     const ends = await between((v, stood) => {
       // One that the motor does not turn, so that it can go on to where the stop now is.
