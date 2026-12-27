@@ -26,6 +26,21 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
   return kin.jointMotion(link.joint, false) !== null || kin.dragMoves(body, !exact);
 }
 
+// Whether Play can work `part` on play as the model is read (see Kinematics.dragMoves): then only the pins
+// named for it are freed (see pinsToFree), and none are looked for by trying, as in the function check
+// (decision 139 of 2026-11-17). Looked for, one was found for controls that go without: the 8844's p128,
+// which got its pin p100 freed. A control that goes only against a worm is not worked so.
+export function goesOnPlay(mech: Mechanism, kin: Kinematics, part: number): boolean {
+  const [holds, before] = [kin.drag, kin.snapshot()];
+  kin.letGoAfterDrag();
+  try {
+    return !onlyAgainstWorm(mech, kin, part) && kin.dragMoves(kin.whole(mech.bodyOf[part]), true);
+  } finally {
+    kin.restore(before);
+    kin.drag = holds;
+  }
+}
+
 // The points a press may grab the part by: `at`, and 4 LDU from it along each axis. A point the
 // part's motion doesn't move (on the line it turns about) counts its hinge as stuck there, and no
 // pins were found: asked at the part's middle (npm run pins, the Shift press), which on a gear or an

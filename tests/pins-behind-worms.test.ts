@@ -3,7 +3,7 @@ import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { onlyAgainstWorm, pinsToFree } from '../src/inference/friction.ts';
-import { pinsBehindWorm } from '../src/pinSearch.ts';
+import { goesOnPlay, pinsBehindWorm, pinsForDrag } from '../src/pinSearch.ts';
 
 // Which friction pins must turn for a control is asked with the worms still that it could only turn
 // from their gears' side, which locks (see wormsLocked in src/inference/friction.ts).
@@ -45,5 +45,20 @@ describe('the pins named for a control behind a worm', () => {
     expect(asked(794)).toEqual([921, 925]);
     expect(onlyAgainstWorm(mech, kin, 773)).toBe(true); // the turntable, turned by its worm
     expect(asked(773)).toEqual([]);
+  }, 120_000);
+});
+
+// Which pins Play frees for a control with no exact motion as read (see goesOnPlay).
+describe('the pins Play frees for a control that goes on play', () => {
+  const helicopter = 'omr/8844-1 Helicopter.mpd';
+  it.skipIf(!existsSync(helicopter) || !existsSync('ldraw/parts'))("are none for the 8844's p128, though trying them finds one", async () => {
+    const { mech, kin, parts, read, allFree } = await loadModel(helicopter, true);
+    expect(kin.jointMotion(kin.parentLink(mech.bodyOf[128])!.joint, false)).toBe(null);
+    const before = kin.jointAngles.slice();
+    expect(goesOnPlay(mech, kin, 128)).toBe(true);
+    expect(kin.jointAngles).toEqual(before); // asked, and nothing moved
+    const asked = (search: boolean) => pinsForDrag((freed) => read(parts, freed).mech, allFree(parts), 128, new Vector3().setFromMatrixPosition(parts[128].matrix), new Set(), search);
+    expect(asked(true)).toEqual([100]);
+    expect(asked(false)).toEqual([]);
   }, 120_000);
 });

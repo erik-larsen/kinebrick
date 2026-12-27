@@ -60,7 +60,7 @@ import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { onlyAgainstWorm } from './inference/friction.ts';
-import { pinsForShift } from './pinSearch.ts';
+import { goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
 import { LoopPath, loopLinks } from './paths.ts';
@@ -913,6 +913,9 @@ async function start() {
       kin.drag = holds;
     }
   };
+  // The pins freed for a row's control that does not go as read: looked for by trying only where it can't
+  // move on play either (see goesOnPlay).
+  const pinsForPlay = (part: number) => pinsToFree(part, !goesOnPlay(mech, kin, part));
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
   // 42078's door, which its lock bar held, is free of it only now. Then they are found here,
@@ -2602,7 +2605,7 @@ async function start() {
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
       const ask = interaction.askMotor();
-      pinsToFree(c.part).then((pins) => {
+      pinsForPlay(c.part).then((pins) => {
         if (!interaction.stillAsked(ask)) return;
         if (pins.length) freePins(pins, row.n);
         next(note(), true, tip());
@@ -2699,7 +2702,7 @@ async function start() {
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
         if (goesAsRead(row.control)) return go();
-        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
+        return later(pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       stop: () => interaction.stopMotor(),
