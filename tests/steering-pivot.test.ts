@@ -1,6 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { Kinematics } from '../src/kinematics.ts';
+import type { BodyRow } from '../src/linalg.ts';
 import type { Joint, Mechanism } from '../src/mechanism.ts';
 
 // A frame on three tyres, and a front wheel that steers on an upright kingpin: the frame is body
@@ -49,5 +50,27 @@ describe('a steered tyre pivots on the ground about its kingpin', () => {
   it('a wheel that only turns on its axle has no pivot', () => {
     const kin = new Kinematics(car(5));
     expect(kin.steeringPivot(1, kin.contactPoint(1)!, new Vector3(0, 0, 1))).toBeNull();
+  });
+  it('what the steering carries the contact by counts as no slip, whichever body the kingpin\'s joint names first', () => {
+    // The kingpin leans and stands 20 LDU in from the contact: steered, the contact is carried round it,
+    // sideways and up. Taken out with the wrong sign, that counted double, and a drag that steers moved the
+    // whole car to make it up (the 8110 Unimog, whose hubs come first in their kingpins' joints).
+    for (const turned of [false, true]) {
+      const mech = car(5);
+      const kingpin = mech.joints[0];
+      kingpin.from.x += 2;
+      if (turned) [kingpin.bodyA, kingpin.bodyB] = [kingpin.bodyB, kingpin.bodyA];
+      const kin = new Kinematics(mech);
+      kin.drag.turning = { grabbed: 2, joint: 0 }; // the wheel, held to steer it
+      const slip = { sideways: [] as BodyRow[], travel: [] as BodyRow[], lift: [] as BodyRow[], rise: [] as BodyRow[] };
+      (kin as any).buildEquations(null, slip, true);
+      // The knuckle and its wheel turning together about the kingpin.
+      const axis = kingpin.to.clone().sub(kingpin.from).normalize();
+      const speed = new Vector3().crossVectors(kingpin.from, axis);
+      const steered = [...axis.toArray(), ...speed.toArray()];
+      const slips = (row: BodyRow) => steered.reduce((sum, x, k) => sum + x * (row.get(6 + k) + row.get(12 + k)), 0);
+      expect(slips(slip.sideways[0])).toBeCloseTo(0, 9);
+      expect(slips(slip.lift[0])).toBeCloseTo(0, 9);
+    }
   });
 });
