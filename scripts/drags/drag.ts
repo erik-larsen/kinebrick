@@ -45,6 +45,9 @@ export type Viewer = {
   framesOpen(press?: boolean): Promise<void>;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
+  // The window round the let-go (see endStroke): opened, and closed.
+  letGoOpen(): Promise<void>;
+  letGoClose(): Promise<void>;
   takeFrames(): Promise<FrameWindow[]>;
   // The page's time for the calibration's fixed work when it opened, in ms (see calibrate).
   calibMs: number;
@@ -138,18 +141,30 @@ export const STILL_FRAMES = 2;
 // nothing left to do; for a valve's lever (`airWait`) until its cylinders have stopped, after the
 // let-go too, as a Play's does. Not the settle's still second, where the lever is no valve's.
 // `caught`: whether the last move was worked off; where it was not, no frames are waited for.
+// What the page does as the pointer lets go (above all reading the mechanism afresh) is measured in a
+// window of its own, where the lever is no valve's: from the settle's still second until the page has
+// drawn STILL_FRAMES frames with nothing left to do (see letGoFigures). Not with moveSettle null,
+// where there is no still second.
 export async function endStroke(
-  v: { moveSettle: number | null; airWait: number; framesClose: (stroke?: boolean) => Promise<void> },
+  v: { moveSettle: number | null; airWait: number; framesClose: (stroke?: boolean) => Promise<void>; letGoOpen: () => Promise<void>; letGoClose: () => Promise<void> },
   page: Parameters<typeof waitAirDrive>[0],
   does: { caughtUp: (frames?: number) => Promise<boolean>; settle: () => Promise<void>; letGo: () => Promise<void> },
   caught: boolean,
 ): Promise<void> {
   if (caught) await does.caughtUp(STILL_FRAMES);
-  if (v.moveSettle !== null && !v.airWait) await v.framesClose(true);
+  const alone = v.moveSettle !== null && !v.airWait;
+  if (alone) {
+    await v.framesClose(true);
+    await v.letGoOpen();
+  }
   await does.settle();
   await does.caughtUp();
-  if (!v.airWait) await v.framesClose(true);
+  if (!v.airWait && !alone) await v.framesClose(true);
   await does.letGo();
+  if (alone) {
+    await does.caughtUp(STILL_FRAMES);
+    await v.letGoClose();
+  }
   if (!v.airWait) return;
   await waitAirDrive(page, v.airWait);
   await does.caughtUp(STILL_FRAMES);
@@ -304,6 +319,12 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     },
     async framesClose(stroke = false) {
       await page.evaluate(`window.kbFrames.closeWindow(${stroke})`);
+    },
+    async letGoOpen() {
+      await page.evaluate('window.kbFrames.openLetGo()');
+    },
+    async letGoClose() {
+      await page.evaluate('window.kbFrames.closeWindow(false)');
     },
     async takeFrames() {
       return page.evaluate('window.kbFrames.take()') as Promise<FrameWindow[]>;
@@ -493,6 +514,10 @@ export const FRAME_HOOK = `(() => {
     fw.open = { at: performance.now(), end: 0, t: [], press: [], steps: 0 };
     fw.pressAt = press ? performance.now() : null;
   };
+  fw.openLetGo = () => {
+    fw.openWindow(false);
+    fw.open.letGo = true;
+  };
   fw.closeWindow = (stroke) => {
     if (!fw.open) return;
     if (stroke) fw.open.stroke = true;
@@ -507,6 +532,8 @@ export const FRAME_HOOK = `(() => {
     return out;
   };
   addEventListener('pointerdown', () => { if (fw.open) fw.pressAt = performance.now(); }, true);
+  // Before the page's own answer to it: capturing, on the window.
+  addEventListener('pointerup', () => { if (fw.open && fw.open.letGo) fw.open.released = performance.now(); }, true);
   const counted = (kin, name) => {
     const f = kin[name];
     if (typeof f !== 'function') return;
@@ -542,7 +569,8 @@ export const FRAME_HOOK = `(() => {
   });
 })()`;
 
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean };
+// `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go.
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; letGo?: boolean; released?: number };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -583,6 +611,7 @@ export type FrameFigures = {
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
+  windows = windows.filter((w) => !w.letGo); // measured apart (see letGoFigures)
   if (!windows.length) return null;
   const perSecond: number[] = [];
   const last: number[] = []; // the frames of each stroke's last second
@@ -627,6 +656,28 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
     pages,
     loaded: calib > 1.5 || load > cores - pages,
   };
+}
+
+// What the page did as the pointer let go, over a control's strokes: the longest gap between frames
+// from the let-go on, how long the page took until nothing was left to do, and the fewest frames in
+// any whole second from the let-go and in the last second, which begins before a let-go that took
+// less. Its own figure beside the row's: it does not count under the bar (the orchestrator,
+// 26 December 2026: printed for one gate first). Null where no let-go was measured.
+export type LetGoFigures = { worst: number; longestMs: number; ms: number };
+export function letGoFigures(windows: FrameWindow[]): LetGoFigures | null {
+  const all = windows.filter((w) => w.letGo && w.released !== undefined);
+  if (!all.length) return null;
+  let [worst, longest, ms] = [Infinity, 0, 0];
+  for (const w of all) {
+    const from = w.released!;
+    ms = Math.max(ms, w.end - from);
+    const times = [from, ...w.t.filter((t) => t >= from && t <= w.end), w.end];
+    for (let i = 1; i < times.length; i++) longest = Math.max(longest, times[i] - times[i - 1]);
+    const inSecond = (start: number) => w.t.filter((t) => t > start && t <= start + 1000).length;
+    for (let k = 0; k < Math.floor((w.end - from) / 1000); k++) worst = Math.min(worst, inSecond(from + k * 1000));
+    if (w.end - w.at >= 1000) worst = Math.min(worst, inSecond(w.end - 1000));
+  }
+  return { worst: worst === Infinity ? 0 : worst, longestMs: Math.round(longest), ms: Math.round(ms) };
 }
 
 // The slowest of several figures (the fewest frames in a worst second), or null.

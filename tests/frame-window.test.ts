@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endStroke, FRAME_HOOK, frameFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
+import { endStroke, FRAME_HOOK, frameFigures, letGoFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
 
 // The sweep's frame window round a stroke (see endStroke): open until the page has drawn two frames
 // with nothing left to do, and for a valve's lever until its cylinders have stopped. On a made page
@@ -10,8 +10,9 @@ import { endStroke, FRAME_HOOK, frameFigures, type FrameWindow, workedOff } from
 const FRAME = 1000 / 60;
 
 // The page: `late`, ms of work in the first frame that finds no move owed after `moves` moves;
-// `air`, the work of each frame, in ms, in which the cylinders go once the pointer is let go.
-function madePage({ moves, late, air = [] }: { moves: number; late: number; air?: number[] }) {
+// `air`, the work of each frame, in ms, in which the cylinders go once the pointer is let go;
+// `atLetGo`, ms of work the page does as the pointer lets go (the mechanism read afresh).
+function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late: number; air?: number[]; atLetGo?: number }) {
   let now = 0;
   let drawn = 0; // the last frame's number: frames begin at whole steps of FRAME
   let owed = false;
@@ -20,8 +21,9 @@ function madePage({ moves, late, air = [] }: { moves: number; late: number; air?
   let letGo = false;
   let drives = [...air];
   let callbacks: ((t: number) => void)[] = [];
+  const released: (() => void)[] = []; // what listens for the pointer's letting go
   const window: any = {
-    addEventListener: () => {},
+    addEventListener: (name: string, f: () => void) => name === 'pointerup' && released.push(f),
     requestAnimationFrame: (cb: (t: number) => void) => callbacks.push(cb),
     kinebrick: {
       kin: {},
@@ -84,7 +86,11 @@ function madePage({ moves, late, air = [] }: { moves: number; late: number; air?
       made++;
       owed = true;
     },
-    letGo: async () => void (letGo = true),
+    letGo: async () => {
+      for (const f of released) f();
+      letGo = true;
+      now += atLetGo;
+    },
     frame,
     now: () => now,
   };
@@ -100,15 +106,16 @@ async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0): Promi
     page.move();
     caught = await caughtUp();
   }
-  const v = { moveSettle: 10_000, airWait, framesClose: (toEnd?: boolean) => page.evaluate(`window.kbFrames.closeWindow(${!!toEnd})`) };
+  const v = { moveSettle: 10_000, airWait, framesClose: (toEnd?: boolean) => page.evaluate(`window.kbFrames.closeWindow(${!!toEnd})`), letGoOpen: () => page.evaluate('window.kbFrames.openLetGo()'), letGoClose: () => page.evaluate('window.kbFrames.closeWindow(false)') };
   await endStroke(v, { evaluate: page.evaluate, waitForTimeout: page.waitForTimeout }, { caughtUp, settle: () => page.waitForTimeout(1000), letGo: page.letGo }, caught);
   return page.evaluate('window.kbFrames.take()');
 }
+const strokesOf = (windows: FrameWindow[]) => windows.filter((w) => !w.letGo);
 
 describe('the frame window round a stroke', () => {
   it('counts work the page does a frame after the last move', async () => {
     const windows = await stroke({ moves: 40, late: 900 });
-    expect(windows).toHaveLength(1);
+    expect(strokesOf(windows)).toHaveLength(1);
     expect(frameFigures(windows, 22)!.longestMs).toBeGreaterThanOrEqual(900);
   });
   it('closes two frames after the last move where nothing is left, without the settle’s still second', async () => {
@@ -133,6 +140,26 @@ describe('the frame window round a stroke', () => {
     expect(frameFigures([window], 22)!.window).toBeUndefined();
     expect(frameFigures([{ ...window, stroke: true }], 22)!.window).toBe(2);
     expect(frameFigures([{ ...window, stroke: true }], 22)!.worst).toBeLessThan(10);
+  });
+  it('measures what the page does as the pointer lets go apart, and leaves the row’s own figures alone', async () => {
+    const slow = await stroke({ moves: 40, late: 0, atLetGo: 1500 });
+    const quick = await stroke({ moves: 40, late: 0 });
+    expect(slow.filter((w) => w.letGo)).toHaveLength(1);
+    // The row's own figures: the same with the work and without.
+    const [a, b] = [slow, quick].map((w) => frameFigures(w, 22)!);
+    expect([a.worst, a.longestMs, a.frames]).toEqual([b.worst, b.longestMs, b.frames]);
+    const figures = letGoFigures(slow)!;
+    expect(figures.longestMs).toBeGreaterThanOrEqual(1500);
+    expect(figures.longestMs).toBeLessThan(1500 + 2 * FRAME);
+    expect(figures.worst).toBeLessThan(10);
+    // Nothing done then: no gap to speak of, and the last second full of frames.
+    expect(letGoFigures(quick)!.longestMs).toBeLessThan(2 * FRAME);
+    expect(letGoFigures(quick)!.worst).toBeGreaterThan(50);
+    // A freeze under a second counts by the second it stands in.
+    const half = letGoFigures(await stroke({ moves: 40, late: 0, atLetGo: 900 }))!;
+    expect(half.worst).toBeLessThan(10);
+    // A valve's lever counts its let-go in the row's own window, as before.
+    expect(letGoFigures(await stroke({ moves: 40, late: 0, air: [5] }, 54_000))).toBeNull();
   });
   it('starts its count again where a move is owed in between', async () => {
     const page = madePage({ moves: 99, late: 0 });
