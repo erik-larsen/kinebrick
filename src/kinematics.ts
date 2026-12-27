@@ -7450,7 +7450,7 @@ export class Kinematics {
         const left = orthonormalize(mixes(motions, nullSpace(a, motions.length)));
         if (left.length) {
           const { turning, rateOf, size } = this.measures(-1, basis);
-          if (process.env.KINEBRICK_SPARSE_HOME === '2') this.leastSum = { start: 'today', rounds: 7, margin: 0.95, took: new Map() };
+          if (process.env.KINEBRICK_SPARSE_HOME === '2') this.leastSum = { start: 'today', rounds: 7, margin: 0.95, known: [], took: new Map() };
           const home = () => leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
           try {
             z = home();
@@ -9690,7 +9690,7 @@ export class Kinematics {
         let z: number[] | null = null;
         if (process.env.KINEBRICK_SPARSE === '2') {
           const kept = this.startOf.get(this.drag);
-          this.leastSum = { start: kept, rounds: kept ? 6 : 20, margin: 0.95, took: new Map() };
+          this.leastSum = { start: kept, rounds: kept ? 6 : 20, margin: 0.95, known: [], took: new Map() };
           try {
             z = choose();
             const took = z && this.leastSum.took.get(z);
