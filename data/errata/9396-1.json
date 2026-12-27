@@ -10,7 +10,214 @@
         "1 256 -140 18.2504 398.793 0 0 1 0.0214272 1 0 -1 0.0214272 0 51011.dat"
       ],
       "evidence": "The file has the left main wheel's outer rim and tyre (p1200 42610, p1201 51011, at x -180) on nothing, but not its inner wheel or the tan long pin 32556 that carries both, which the right side has (p1197 at x 160, wheels p1198 and p1224 at x 180 and 140). The parts list on book 3 page 59 has 6 tyres, the file 5 (docs/audits/function-lists-batch-2.md, \"Model file checks the orchestrator asked for\"). Confidence medium-high (the audit). Added as the right side's mirror: the pin at x -160, as the right pin is placed; the inner rim and tyre at x -140, turned as the left outer ones are.",
-      "signedOff": { "by": "Erik", "date": "2026-11-14", "words": "Sign all three" }
+      "signedOff": {
+        "by": "Erik",
+        "date": "2026-11-14",
+        "words": "Sign all three"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-lower-axle",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 71 0 -192.601 962.039 0 0 -1 -0.814115 0.580703 0 0.580703 0.814115 0 4519.dat",
+      "part": "p1324 4519",
+      "position": [
+        0.0,
+        -192.529,
+        962.139
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        -1.0,
+        -0.812326,
+        0.583203,
+        0.0,
+        0.583203,
+        0.812326,
+        0.0
+      ],
+      "evidence": "The slanted shaft to the tail rotor is one straight shaft through both toggle joints: axle 3 (p1324 4519), joiner (p1325 59443) and axle 5.5 with stop (p1332 32209), with a bevel gear at each end, turning in the axle's hole of the two joints (p1326 and p1331, 87408); book 3 page 8, steps 1 to 5 and the drawing from above (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=8). The file draws each joint on its own cross axle, the lower one (p1328) at y -160.036, z 938.811 and the upper one (p1337) at y -316.036, z 1050.81, but slants both halves by 35.50 degrees, where the line between those two axles slants by 35.68. So the two halves stand 0.59 LDU beside each other in one joiner, and one shaft would have to turn on two lines. Squared: each half, with its joint and gear, is turned by 0.176 degrees about its own cross axle on to the line between the two; no part moves more than 0.22 LDU, and the cross axles and the beams stay.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-joiner",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 71 0 -217.024 979.46 1 0 0 0 0.580703 -0.814115 0 0.814115 0.580703 59443.DAT",
+      "part": "p1325 59443",
+      "position": [
+        0.0,
+        -216.899,
+        979.635
+      ],
+      "orientation": [
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.583203,
+        -0.812326,
+        0.0,
+        0.812326,
+        0.583203
+      ],
+      "evidence": "With tail-rotor-shaft-lower-axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-lower-bearing",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 0 0 -200.742 967.847 0 0 1 0.580703 -0.814115 0 0.814115 0.580703 0 87408.dat",
+      "part": "p1326 87408",
+      "position": [
+        0.0,
+        -200.653,
+        967.972
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        1.0,
+        0.583203,
+        -0.812326,
+        0.0,
+        0.812326,
+        0.583203,
+        0.0
+      ],
+      "evidence": "With tail-rotor-shaft-lower-axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-lower-gear",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 19 0 -182.017 954.49 -1 0 0 0 0.580703 0.814115 0 0.814115 -0.580703 6589.dat",
+      "part": "p1327 6589",
+      "position": [
+        0.0,
+        -181.969,
+        954.558
+      ],
+      "orientation": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.583203,
+        0.812326,
+        0.0,
+        0.812326,
+        -0.583203
+      ],
+      "evidence": "With tail-rotor-shaft-lower-axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-upper-bearing",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 0 0 -275.33 1021.78 0 0 1 -0.580703 0.814115 0 -0.814115 -0.580703 0 87408.dat",
+      "part": "p1331 87408",
+      "position": [
+        0.0,
+        -275.419,
+        1021.655
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        1.0,
+        -0.583203,
+        0.812326,
+        0.0,
+        -0.812326,
+        -0.583203,
+        0.0
+      ],
+      "evidence": "With tail-rotor-shaft-lower-axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-upper-axle",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 72 0 -261.49 1011.9 0 0 1 0.814115 0.580703 0 -0.580703 0.814115 0 32209.dat",
+      "part": "p1332 32209",
+      "position": [
+        0.0,
+        -261.61,
+        1011.732
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        1.0,
+        0.812326,
+        0.583203,
+        0.0,
+        -0.583203,
+        0.812326,
+        0.0
+      ],
+      "evidence": "With tail-rotor-shaft-lower-axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
+    },
+    {
+      "id": "tail-rotor-shaft-upper-gear",
+      "what": "move",
+      "file": "9396 - 9396-1.ldr",
+      "line": "1 0 0 -299.754 1039.2 -1 0 0 0 0.580703 0.814115 0 0.814115 -0.580703 32270.dat",
+      "part": "p1333 32270",
+      "position": [
+        0.0,
+        -299.79,
+        1039.15
+      ],
+      "orientation": [
+        -1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.583203,
+        0.812326,
+        0.0,
+        0.812326,
+        -0.583203
+      ],
+      "evidence": "With tail-rotor-shaft-lower-axle.",
+      "signedOff": {
+        "by": "orchestrator (decision 424)",
+        "date": "2026-12-26",
+        "words": "one straight shaft by step 5's drawing from above; the file slants its halves 35.50 degrees where the line between the two cross axles slants 35.68, so they stand 0.59 LDU apart in one joiner; each half turned 0.18 degrees about its own cross axle on to that line"
+      }
     }
   ]
 }
