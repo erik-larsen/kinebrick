@@ -27,11 +27,20 @@ describe('apart', () => {
     expect(outside(left)).toBeLessThan(1e-12);
   });
 
+  // As far off as the 42115 Lamborghini Sián's lay (1.08e-4) and the 42114 Volvo hauler's (0.0097), and far beyond.
+  it.each([1.08e-4, 0.0097, 0.3])('makes none of it however far off the part lies (%s)', (off) => {
+    const left = apart(whole, orthonormalize([unit(0, [[6, off]]), unit(1)]));
+    expect(left.length).toBe(2);
+    expect(outside(left)).toBeLessThan(1e-12);
+  });
+
   it('leaves the rest as it was, to the last digit', () => {
     const exact = [unit(0), unit(1)];
     expect(apart(whole, exact)).toEqual(orthonormalize(whole.map((m) => without(m, exact)), 1e-6));
     // A part that truly is not one of whole's motions is no matter of rounding.
     const other = [unit(6)];
     expect(apart(whole, other)).toEqual(whole);
+    // Nor is the hair of it that rounding leaves in whole's span: no motion of whole's is taken out for it.
+    expect(apart(whole, orthonormalize([unit(6, [[0, 1e-7]])]))).toEqual(whole);
   });
 });

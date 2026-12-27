@@ -395,26 +395,36 @@ export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number
 //
 // The measure is the count: whole's motions less part's are all there can be. Where more are left, one is what `part`
 // lies off whole's span by, however large; so `part` is brought into that span first, and what is left then is of whole's
-// own motions. Elsewhere nothing is changed, not a digit. Nor where `part` lies off by more than INSIDE, a hundred times
-// the cut-off: then the two differ by a motion, and not by rounding.
-const INSIDE = 1e-4;
+// own motions. Elsewhere nothing is changed, not a digit.
+//
+// How far off is no measure. Wherever this is asked, `part` is some of whole's motions by the rows behind them, and how
+// far rounding sets it off grows with how nearly those rows give each other. Over the functions of every set it was at
+// most 1.7e-6 in the 9397, 6.5e-6 in the 8258 Crane Truck, 1.08e-4 in the 42083 Bugatti Chiron and the 42115 Lamborghini
+// Sián, and 0.0097 in the 42114 Volvo hauler (2026-12-27), while a motion whole has not at all would lie 1 off. A limit
+// of 1e-4 cut through the 42115's: the same steps kept a false motion or lost it by the last digits. Should there be a
+// motion that is not whole's, less of it than OWN lies in whole's span; it takes nothing out, and the count is not met.
+const OWN = 0.5;
 // With KINEBRICK_APART_COUNT=1, for the check's log (see check-functions): how often it was asked, how often `part` lay
 // off whole's span within a hundred times the cut-off either way, the motions too many it did away with, those it left
-// (the two differed by a motion), and the furthest off. Else null, and nothing is worked out for it.
+// (a motion of `part` was not whole's), and the furthest off. Else null, and nothing is worked out for it.
 export const apartCount = typeof process !== 'undefined' && process.env?.KINEBRICK_APART_COUNT === '1' ? { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 } : null;
 export function apart(whole: number[][], part: number[][]): number[][] {
-  const left = orthonormalize(whole.map((m) => without(m, part)), 1e-6);
-  const surplus = left.length - (whole.length - part.length);
+  const count = whole.length - part.length;
+  const plain = orthonormalize(whole.map((m) => without(m, part)), 1e-6);
+  let left = plain;
+  if (plain.length > count) {
+    const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }), OWN);
+    left = orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+  }
   if (apartCount) {
     const off = Math.max(0, ...part.map((m) => Math.hypot(...without(m, whole))));
     apartCount.asked++;
-    if (off > 1e-8 && off < INSIDE) apartCount.near++;
-    if (surplus > 0) apartCount[off > INSIDE ? 'differ' : 'surplus'] += surplus;
+    if (off > 1e-8 && off < 1e-4) apartCount.near++;
+    apartCount.surplus += plain.length - left.length;
+    apartCount.differ += Math.max(0, left.length - count);
     apartCount.off = Math.max(apartCount.off, off);
   }
-  if (surplus <= 0 || part.some((m) => Math.hypot(...without(m, whole)) > INSIDE)) return left;
-  const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }));
-  return orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+  return left;
 }
 
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
