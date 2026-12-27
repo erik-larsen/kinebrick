@@ -1599,6 +1599,10 @@ async function start() {
   // Whether a paddle has clicked a pin wheel on since the model was loaded or Reset: from then on the
   // wheel's pins stand in each other's places (see Collisions.watchAgain).
   let clicked = false;
+  const watchWheels = () => {
+    const bodies = new Set((mech.pinWheels ?? []).flatMap((w) => [w.wheel, ...w.lobeBodies]));
+    collisions?.watchAgain(new Set(mech.bodyOf.flatMap((body, part) => (bodies.has(body) ? [part] : []))), partMatrices());
+  };
 
   // The model posed as it stood when it was read as `was`, which may have had other bodies (pins freed or
   // locked since): each body as the one its parts were in then stood, each joint with the turns it had made.
@@ -1606,7 +1610,7 @@ async function start() {
   function poseAsBefore(was: Mechanism, poses: Matrix4[], jointAngles: number[], posedAs = new Map<number, number>()) {
     kin.poseAsRead(was, poses, jointAngles, posedAs);
     // The reading took the parts as built: the 42083's paddle stopped for good after its first gear.
-    if (clicked) collisions?.watchAgain(partMatrices());
+    if (clicked) watchWheels();
     collisions?.passWhereItOverlaps(partMatrices());
     // The air holds each cylinder where it now stands. read() set the air with the parts as built, so with the
     // 8464's boom raised it held the boom's cylinders at their length as built, and no turn went anywhere.
@@ -1884,7 +1888,7 @@ async function start() {
     onClicked: () => {
       clicked = true;
       showPoses();
-      collisions?.watchAgain(partMatrices());
+      watchWheels();
     },
     // Asked after each step of a part kept turning, with the parts placed as partsNow places them.
     shiftDue: () => {
