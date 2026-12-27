@@ -103,10 +103,17 @@ describe('a hand that pushes a part', () => {
     expect(push(1, 200, false).degrees).toBeLessThan(10);
     const tilted = push(1, 90);
     expect(tilted.degrees).toBeGreaterThan(75);
-    // The grille, far aside; else at most the two pins with a stop bush in the bonnet, by a hair.
-    const aside = [...tilted.kin.aside.turns.values()].map(Math.abs);
-    expect(aside.filter((turn) => turn > 1)).toHaveLength(1);
-    expect(aside.filter((turn) => turn > 0.05)).toHaveLength(1);
+    // The grille p1074 stands far aside; besides it only loose pins of the bonnet may, by a hair (p1140 and p1149, 0.02 rad).
+    const { kin } = tilted;
+    const { bodyOf, loosePins } = kin.mech;
+    const grille = kin.hangingParts().get(bodyOf[1074])!;
+    expect(Math.abs(kin.aside.turns.get(grille)!)).toBeGreaterThan(1);
+    const pins = new Set(loosePins!.map((b) => kin.hangingParts().get(b)));
+    for (const [joint, turn] of kin.aside.turns) {
+      if (joint === grille) continue;
+      expect(pins.has(joint)).toBe(true);
+      expect(Math.abs(turn)).toBeLessThan(0.03);
+    }
   });
 
   it("tilts the 42065's body up, its hanging rear panel giving way to the receiver it meets", async () => {
