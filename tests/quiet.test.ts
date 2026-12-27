@@ -179,6 +179,8 @@ describe('a quiet in the check pool', () => {
     quiet.child.kill('SIGTERM');
     await quiet.end;
     expect(quiet.code).toBe(143);
+    expect(quiet.said).toContain('the quiet was stopped at');
+    expect(quiet.said).toContain('min before its time was up');
     expect(readdirSync(dir).filter((f) => f.endsWith('.json'))).toEqual([]);
   }, 30_000);
 

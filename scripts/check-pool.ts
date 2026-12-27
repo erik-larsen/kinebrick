@@ -59,7 +59,8 @@
 // the pool for each of its sets starts them there, and the quiet keeps its room until the measure ends (a
 // booking by `run` is given back at the first such request, see above). That holds for a measure from an
 // older branch too. A measure that another session runs joins the quiet, and gets such a pool, by
-// `run --quiet …`.
+// `run --quiet …`. So does each run of a measure that is given run by run: the quiet is then set without
+// a measure, stands between the runs too, and is stopped (Ctrl-C) after the last.
 // The quiet is a request, and then an entry, for the whole budget, as if it had waited past PATIENCE
 // already. So a worktree whose copy of this file is older obeys it too. A job started outside the pool
 // does not.
@@ -720,12 +721,14 @@ async function quiet(args: string[]) {
     over = true;
     pool.keepQuiet({ what, set: now, end: Date.now() });
   };
+  const early = () => `, ${Math.round((end - Date.now()) / 60_000)} min before its time was up: other jobs may start now`;
   let stopping = false;
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
     process.on(signal, async () => {
       if (stopping) return;
       stopping = true;
       if (child?.pid) await stopTree(child.pid, known, signal);
+      if (!over) say(`the quiet was stopped at ${time(Date.now())} (${signal})${early()}`);
       endQuiet();
       if (entry) pool.release(entry);
       pool.stop();
@@ -794,7 +797,7 @@ async function quiet(args: string[]) {
   lent.drop();
   if (stopping) return;
   if (processTree(root, known).size) await stopTree(root, known, 'SIGTERM');
-  if (!over) say(`the quiet ended at ${time(Date.now())}, with its measure (exit ${code})`);
+  if (!over) say(`the quiet ended at ${time(Date.now())}, with its measure (exit ${code})${early()}`);
   endQuiet();
   pool.release(entry);
   process.exit(code);
