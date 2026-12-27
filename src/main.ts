@@ -60,7 +60,7 @@ import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
 import { onlyAgainstWorm } from './inference/friction.ts';
-import { goesOnPlay, pinsForShift } from './pinSearch.ts';
+import { asksForPins, goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
 import { LoopPath, loopLinks } from './paths.ts';
@@ -2701,9 +2701,7 @@ async function start() {
         // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
-        // Nor for a spring row, for which the function check frees none (see checkSpring): the 42111's rear axle,
-        // whose two pins (p93, p96) its own row needs freed, gives its springs the same result with and without them.
-        if (row.spring || goesAsRead(row.control)) return go();
+        if (!asksForPins(row, goesAsRead)) return go();
         return later(pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),

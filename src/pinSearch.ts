@@ -41,6 +41,12 @@ export function goesOnPlay(mech: Mechanism, kin: Kinematics, part: number): bool
   }
 }
 
+// Whether Play on a row looks for the friction pins that hold its control: where that does not go as the model
+// is read (`goesAsRead`). Not for a spring row, for which the function check frees none (see checkSpring): the
+// 42111's rear axle, whose two pins (p93, p96) its own row needs freed, gives its springs the same result with
+// and without them.
+export const asksForPins = (row: { control: number; spring?: boolean }, goesAsRead: (part: number) => boolean): boolean => !row.spring && !goesAsRead(row.control);
+
 // The points a press may grab the part by: `at`, and 4 LDU from it along each axis. A point the
 // part's motion doesn't move (on the line it turns about) counts its hinge as stuck there, and no
 // pins were found: asked at the part's middle (npm run pins, the Shift press), which on a gear or an
