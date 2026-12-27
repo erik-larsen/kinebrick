@@ -86,8 +86,10 @@ export const REACH_MS = Number(process.env.KB_REACH_S ?? 600) * 1000;
 // the part (100 pixels are some 45 LDU from 500 off, 11 from 120). At the first distance that shows it, the view
 // that shows the most of the part's points (its middle and grab points) is taken, the first of equals. Those from
 // a little above come before the level, the steep and those from below.
+// The three nearest are for parts deep in a model, in sight only from between the parts round them: the 42131's p3168
+// from 80, the 41999's p0 and the 8868's p2093 from 50, the 42078's p1326 from 30 (2026-12-27).
 export type CloseView = { from: number; up: number; round: number };
-export const CLOSE_VIEWS: CloseView[] = [500, 260, 120].flatMap((from) => [30, 45, 15, 60, 0, 75, -30, -60].flatMap((up) => Array.from({ length: 24 }, (_, k) => ({ from, up, round: 15 * k }))));
+export const CLOSE_VIEWS: CloseView[] = [500, 260, 120, 80, 50, 30].flatMap((from) => [30, 45, 15, 60, 0, 75, -30, -60].flatMap((up) => Array.from({ length: 24 }, (_, k) => ({ from, up, round: 15 * k }))));
 // And for how long, in ms: a limit of their own, since the usual views may use up all of REACH_MS on a big model.
 export const CLOSE_MS = 120_000;
 
