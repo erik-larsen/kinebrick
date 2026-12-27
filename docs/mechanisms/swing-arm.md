@@ -75,7 +75,7 @@ Each detail by the set it first appears in.
 
 - *rear axle:* The rear axle is a swinging, sprung unit: it pivots at its front end and a single shock absorber above the differential lets it rise and fall. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
 - *rear axle:* The truck's rear axle swings up and down, sprung by a shock absorber. (works)
 
