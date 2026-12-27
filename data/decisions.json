@@ -5,9 +5,9 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 975,
-      "partly": 92,
-      "no": 26,
+      "works": 981,
+      "partly": 87,
+      "no": 25,
       "functions": 1232
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -44,28 +44,28 @@
     },
     {
       "when": "Now",
-      "title": "Gate 761: its runs, then its close",
-      "what": "Running since 03:42 on 26 December, on a tree where 978 of 1,232 functions work in the check (975 on preview). Done: the tests, locomotion of every set (149 of 176 pass, 147 before), the sweep of every set. Running: the Play test of every card row. Still to come: the menu test, every pair of rows, the kept pins check. The close then writes the records, the green list and the status page, and pushes preview. Until then the figures on this page are gate 760's."
-    },
-    {
-      "when": "Now",
-      "title": "The Play Hints popup: one brief line for each row",
-      "what": "Your correction of 26 December: the popup shows the same brief line as the row on the Mechanisms card, and no sentence. Built and read on GitHub; it goes into gate 761 at its close, so the long text does not reach preview. New pictures of the 8258 and the 8880 follow."
-    },
-    {
-      "when": "Now",
       "title": "Pull request 3: the documents, and hand-over by pull request",
-      "what": "Reviewed and answered on the pull request. Its session makes the listed changes after gate 761 is in; then it is merged, documents only. The pull-request rule goes into CLAUDE.md at gate 761's close, on your \"Yes, both\"."
+      "what": "Reviewed and answered on the pull request. Gate 761 is in, and Claude has written so on the pull request; its session now brings the branch up to preview and makes the listed changes, and then it is merged, documents only. The pull-request rule is in CLAUDE.md, on your \"Yes, both\" (decision 762)."
     },
     {
       "when": "Now",
       "title": "The iMac Pro as a test runner",
-      "what": "Set up on 26 December: it has its own clone, the parts library and the model files. Its check of all 186 sets took 66 minutes, and every one of the 1,232 functions came out with the same verdict as on this Mac. The digits differ in 18 sets, because an Intel chip's sine and cosine differ in their last bits, so its records are not stored. The build of the runner scripts is under way as a session of its own, and now measures how many checks the iMac should run at once; at its end you get one line that limits the runner's key to the runner's script. How many checks a machine runs at once is now its measured knee: 10 for the iMac Pro (the same 88 seconds at 10, 14 and 18). The Mac mini's own knee is a different matter: the 10 measured today is the iMac Pro's. The Mac mini runs 10 by your figure of November, which was never measured; Claude measures it after the gate's viewer runs, when nothing else is running on it."
+      "what": "Set up on 26 December, and at work since that evening as the machine that proves a branch (decision 763): it checks all 186 sets at a branch's head in about an hour, and compares every verdict, every count and the check's own \"worse\" lines; it keeps its own records of each gate's join, so that later branches are compared with those, Intel against Intel. Proven there so far: the five both-sides lists, the kingpin sign mend, the pins by colour. Not proven: the loose pins, with two functions worse. Its build is on claude/test-runners and still to be merged; after that and a first job from the merged scripts, Claude gives you one line to put in front of the runner's key on the iMac, which limits that key to the runner's own program."
+    },
+    {
+      "when": "Now",
+      "title": "The viewer turns after gate 761",
+      "what": "Each session shows its branches on the page, one at a time on a quiet Mac mini, since a frame figure measured beside other jobs is no proof. Done: the third worker (the 8110 with the pins rule: 669 moving bodies to 244, its engine row from 11 to 53 frames a second; and the finding that the pins rule stops four rows that play, mended on a second branch). To come, in this order: the solver owner, the first worker, the train owner, the second worker, then the third worker's second turn."
     },
     {
       "when": "Next gate",
       "title": "Speed: pins read as the set is built, and the steering racks",
-      "what": "Two mends that are built and wait for their gate. The pins: the 8110 goes from 669 bodies to 244 and its check runs seven times faster; two hinges are let turn first so that no function is lost; its first push had faults that the worker's own tests found, and the mended code is being checked. The racks' cheaper closing: proven on GitHub with no result changed; closing takes 79 seconds where 145 on the 57 rows it slows. Both still need their look and frame figures in the viewer."
+      "what": "Two mends that are built and wait for their gate. The pins: the 8110 goes from 669 bodies to 244 and its check runs seven times faster; two hinges are let turn first so that no function is lost; its first push had faults that the worker's own tests found, and the mended code is being checked. The racks' cheaper closing: proven on GitHub with no result changed; closing takes 79 seconds where 145 on the 57 rows it slows. Both still need their look and frame figures in the viewer. 26 December, evening: the pins by colour are proven on the iMac in all 186 sets, with figures moved in nine sets, all named beforehand; but in the viewer the rule stops four rows that play (8110, 9392, 9394), which only the viewer could show. The mend is on a second branch, and the two join together or not at all. The loose pins have two functions worse on the iMac (42056, 42066) and wait for their trace."
+    },
+    {
+      "when": "Next gate",
+      "title": "A motor arrives at an end once",
+      "what": "The 8258 lost green at gate 761 on one frame of 1.5 seconds: the frame in which its winch reaches the end of its way, where one turn tried up to 48 smaller steps. The solver owner's mend, written on two branches and not yet tested: within a frame the motor takes the step asked and at most three halvings, each tried once, and takes the last step whose loops closed as its end; and an end found once is remembered, so that the motor turns back there the next time without searching. The check searches as finely as before, so no stored figure may move. The owner also counts, on twenty rows of green sets, how often the longest frame of a row is the arrival at an end."
     },
     {
       "when": "Next gate",
@@ -2121,6 +2121,11 @@
     {
       "date": "2026-12-26",
       "what": "You said, on the order of work: \"do note any agreement should not be taken as a hint to move things up - your the owner and whatever you think is the best ordering, let's go with that\". So the To do list's order is Claude's own, and an item moves only for a reason Claude gives; your plain order about priority still moves one. The frames item went back from \"Next gate\" to \"After that\" by that judgement; \"Speed: faster opening\" stays under \"After that\" because its first step is a cheap measure that says whether the rest is worth doing."
+    },
+    {
+      "date": "2026-12-26",
+      "n": "761",
+      "what": "Gate 761 closed and merged into preview: 981 of 1,232 functions work as the viewer shows them (975), 96 sets are green (93), 948 of 960 card rows play, 150 of 176 sets pass locomotion, no row fails the menu test and no pair of rows fails twice. Newly green: the 856, 8844, 42053 and 42080. Lost: the 8258, on one frame of 1.5 seconds as its winch reaches its end; traced the same evening, and its mend is written. Fourteen frame figures had come out under 10 beside the sessions' own jobs; ten sets were measured again on a quiet machine, and only the 8258's stayed. The popup at the pointer has one brief line for each row, as you corrected it."
     }
   ],
   "qaNext": 9,
