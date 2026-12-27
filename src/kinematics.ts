@@ -163,6 +163,7 @@ const DEAD_POINT_SAMPLE = (10 * Math.PI) / 180;
 // How far apart a joint may be left after closing the loops, in LDU, before the step counts as
 // past a dead point (see turnJoint). Models' rounded-off positions leave a hundred-thousandth.
 const DEAD_POINT_GAP = 1e-3;
+const CLOSING_ROUNDS = 12; // the most rounds one closing of the loops takes (see closeLoopsRounds)
 // How much a column on the chains of all of a row's bodies may change the row, as a share of its
 // terms, and the row still be read as written between its bodies (see makeWorkingSet): far above
 // rounding (1e-16), far below a row that reaches the column (decision 393).
@@ -598,6 +599,8 @@ export interface Options {
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
+  // And whether it ends where that round would be the very one just undone (see closeLoopsRounds).
+  endRepeated: boolean;
   // A working set's ring by the tree path between a row's bodies, not their whole chains, and a
   // step's motion searched on a wider set than the one its loops are closed on (see makeWorkingSet;
   // decisions 393 and 403); off with KINEBRICK_WS_PATHS=0.
@@ -662,6 +665,7 @@ export const experiments: Options = {
   quickRacks: setting('KINEBRICK_QUICK_RACKS') !== '0',
   nestNulls: setting('KINEBRICK_NEST_NULLS') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
+  endRepeated: setting('KINEBRICK_END_REPEATED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
   wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
@@ -6012,6 +6016,14 @@ export class Kinematics {
     // either, they're as close as they'll come, and the closing ends (see below).
     let retrying = false;
     let movedRetrying = false;
+    // Whether the basis was worked out where the bodies are now, and where they were before the last round moved them.
+    // Where that round is undone, trying it again on a basis worked out afresh is the very same round, on the same
+    // basis, undone again: the closing ends instead. Near a linkage's dead point each round overshoots, and the 42000
+    // Grand Prix Racer's rear flap had the same one tried and undone twice in each closing.
+    // Not in a motor's frame (see triesLeft), which leaves the closing at its fourth round where it stands, nor where the
+    // round tried again is the last there is: both leave that round standing, not undone, and so give another answer.
+    let basisHere = true;
+    let basisBefore = false;
     let opened = Infinity; // how far apart the step left them
     let nearest = Infinity; // and the nearest a round brought them
     // Racks alone standing open (Options.quickRacks). A rack's gap is only what a step left by its second
@@ -6025,7 +6037,7 @@ export class Kinematics {
     // sooner, as so small a difference tips where that play runs out.
     let racksAlone = false;
     let scaledFrom = 0; // the gap the kept answer was used on in the last round, or 0
-    for (let round = 0; round < 12; round++) {
+    for (let round = 0; round < CLOSING_ROUNDS; round++) {
       let gaps: number[] = [];
       let weights: number[] = [];
       const play: number[] = [];
@@ -6073,6 +6085,7 @@ export class Kinematics {
           past.state = before;
           past.gap = previous;
           basis = this.treeBasis();
+          basisHere = true;
           fresh = true;
           retrying = false;
           movedRetrying = false;
@@ -6082,6 +6095,7 @@ export class Kinematics {
         }
         if (before && biggest > previous) {
           this.restore(before);
+          basisHere = basisBefore;
           last = previous;
           // One problem: the free motions are free only to first order, and a mix of them may
           // open the gaps again even from a basis worked out afresh, round after round (the 8002
@@ -6105,8 +6119,9 @@ export class Kinematics {
         // closing went on to its last round, the gaps going between 3 and 12 × 10⁻¹¹ LDU and the
         // basis worked out afresh every other round (the 8110 Unimog U400's wheel, every step;
         // decision 378). `fresh` alone never ended it: it's cleared as the round moves the bodies.
-        if (fresh || (movedRetrying && this.options.endRetried)) return last;
+        if (fresh || (movedRetrying && this.options.endRetried) || (basisHere && this.options.endRepeated && this.triesLeft === null && round !== CLOSING_ROUNDS - 2)) return last;
         basis = this.treeBasis();
+        basisHere = true;
         fresh = true;
         retrying = true;
         previous = Infinity;
@@ -6115,6 +6130,8 @@ export class Kinematics {
       }
       previous = biggest;
       before = this.snapshot();
+      basisBefore = basisHere && lone < 0; // a lone rack's answer is kept, and tried again it is only scaled
+      basisHere = false;
       // One problem (see docs/one-problem.md): the loops are closed as the tiers would have it,
       // by the gaps' least-squares closing plus the mix of free motions (which keep every
       // equation, and the dragged joint where it is) the tiers choose, rather than with what the
