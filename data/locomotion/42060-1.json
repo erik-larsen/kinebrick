@@ -1,11 +1,11 @@
 {
   "set": "42060-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T00:52:19.444Z",
-  "load": 6.6,
+  "commit": "1c94226c2",
+  "date": "2026-12-26T09:12:51.090Z",
+  "load": 6.1,
   "model": "42060-1 Roadwork Crew",
   "opened": "file",
-  "loadSeconds": 1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       226,
@@ -26,14 +26,14 @@
     "strokeLdu": 477.5,
     "straight": {
       "asked": 704.9,
-      "went": 743.9,
+      "went": 718.5,
       "sideways": 0,
       "turned": 0,
       "steered": 0,
       "tracks": false
     },
     "caughtUp": true,
-    "travel": 743.9,
+    "travel": 718.5,
     "least": 238.8,
     "standingBody": 0,
     "behind": [],
@@ -46,14 +46,14 @@
       "strokeLdu": 477.5,
       "straight": {
         "asked": 388.1,
-        "went": 403.1,
+        "went": 403.8,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 403.1,
+      "travel": 403.8,
       "least": 238.8,
       "standingBody": 0,
       "behind": [],
@@ -66,7 +66,7 @@
     "part": 226,
     "wheelTurned": 13.3,
     "caughtUp": true,
-    "travel": 292.9,
+    "travel": 293.1,
     "least": 138.2,
     "standingBody": 0,
     "behind": [],
@@ -79,11 +79,11 @@
     "started": true,
     "seconds": 7.6,
     "verdict": "passes",
-    "tread": 195,
-    "rolled": 246.5,
+    "tread": 201,
+    "rolled": 247.1,
     "turn": 238.8,
-    "travel": 246.5,
-    "least": 184.9,
+    "travel": 247.1,
+    "least": 185.4,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -95,7 +95,8 @@
   "rows": [
     {
       "name": "Crank and link: tipper",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Free wheels",
@@ -103,71 +104,43 @@
       "seconds": 2,
       "verdict": "passes",
       "tread": 197,
-      "rolled": 120.6,
+      "rolled": 121.7,
       "halfTurn": 119.4,
-      "travel": 120.6,
-      "least": 90.4,
+      "travel": 121.7,
+      "least": 91.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Hinge: trailer hitch",
-      "drives": true,
-      "seconds": 0.8,
-      "verdict": "fails",
-      "tread": 227,
-      "rolled": 23.8,
-      "halfTurn": 69.1,
-      "thereAndBack": 19.6,
-      "travel": 0,
-      "least": 17.9,
-      "share": 0,
-      "seen": true,
-      "standingBody": 0,
-      "behind": [
-        "p202 41239.dat b20 went 41.6, 41.6 off",
-        "p203 6558.dat b20 went 23.8, 23.8 off",
-        "p204 6558.dat b20 went 77.2, 77.2 off",
-        "p205 32140.dat b20 went 59.7, 59.7 off",
-        "p206 6558.dat b20 went 71.5, 71.5 off",
-        "p207 42060 - 32523p01.dat b20 went 65.3, 65.3 off",
-        "p208 44294.dat b20 went 59.4, 59.4 off",
-        "p209 32140.dat b20 went 59.7, 59.7 off"
-      ],
-      "behindCount": 115,
-      "slips": [
-        {
-          "part": 226,
-          "rolled": 23.8,
-          "travel": 0
-        }
-      ],
-      "stops": [
-        "p159 32525.dat / p294 30394.dat ×7"
-      ],
-      "passes": false
+      "drives": false,
+      "turnsWheel": true,
+      "note": "carries a ground wheel, not held to rolling: p226 carried 5279.7, rolled 25.1; p227 carried 5279.7, rolled 25.1; p195 carried 0, rolled 0; p197 carried 0, rolled 0; p199 carried 0, rolled 0; p201 carried 0, rolled 0",
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Crawler tracks",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Posable joint: bucket",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     }
   ],
-  "seconds": 69.4,
-  "passes": false,
-  "fails": [
-    "row: Hinge: trailer hitch"
-  ]
+  "seconds": 88.7,
+  "passes": true,
+  "fails": []
 }
