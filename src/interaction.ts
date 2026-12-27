@@ -49,6 +49,7 @@ import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, a
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
+import { heldBack, type HeldPair, stepHoldingBack } from './heldBack.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
 import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
@@ -349,6 +350,7 @@ interface Drag {
   target: Vector2 | null; // where the pointer is, if the grabbed point hasn't got there (push only)
   pushSteps: number; // steps taken towards the target so far (push only)
   pushMost: number; // the push's next step at most, in LDU: MAX_STEP, or more where its steps have gone (see pushTowards)
+  heldBack: HeldPair[]; // the parts that swung into the push and are held back (push only; see heldBack.ts)
   pinsAsked: boolean; // whether this drag, stopped on play, has asked for pins (see turnOwed)
   endedWay: number; // the way (1 or -1) a step of this drag was cut by a limit or a stop, else 0 (see turnOwed)
   most: number; // the largest step a turn of the drag tries now: TURN_STEP, or less while the nudge closes on a contact (see turnOwed)
@@ -1051,6 +1053,11 @@ export function setUpInteraction(s: InteractionSetup) {
       const way = gap.clone().normalize().toArray();
       const pairs: ([number, number] | null)[] = [];
       const stills: boolean[] = [];
+      // The parts this try holds back, and whether it must hold one (see stepHoldingBack).
+      let back: number[] = [];
+      let mustHold = false;
+      // The two parts this try met first, before anything that hangs was turned out of the way (see mayStand).
+      let met: [number, number] | null = null;
       const take = (allowed: () => boolean, most = MAX_STEP) => {
         const stands = handStands(s.kin, d.body, way, allowed);
         let motions = all;
@@ -1059,7 +1066,12 @@ export function setUpInteraction(s: InteractionSetup) {
           const ownNow = s.kin.ownMotions(freeNow, d.body, g);
           motions = ownNow.length ? ownNow : freeNow;
         }
-        const stepOf = (whole: boolean) => freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, whole, heading);
+        const stepOf = (whole: boolean) => {
+          const step = freePushStep(s.kin, d.body, g, motions, gap, screenSpeed, d.still!, mode, most, whole, heading);
+          if (!step || !back.length) return step;
+          const motion = heldBack(s.kin, d.body, step.motion, motions, back);
+          return motion ? { ...step, motion } : mustHold ? null : step;
+        };
         const before = s.kin.snapshot();
         let step: ReturnType<typeof freePushStep>;
         let want: Vector3 | null = null;
@@ -1101,6 +1113,7 @@ export function setUpInteraction(s: InteractionSetup) {
       };
       const allowed = () => {
         const pair = s.blockedBy();
+        met ??= s.kin.met?.() ?? null;
         pairs.push(pair);
         return pair === null;
       };
@@ -1113,7 +1126,7 @@ export function setUpInteraction(s: InteractionSetup) {
         s.longStep = true;
         let tried: ReturnType<typeof take>;
         try {
-          tried = take(allowed, d.pushMost);
+          tried = stepHoldingBack(s.kin, d.body, () => grabPoint(d), d.heldBack, (parts) => ((back = parts), take(allowed, d.pushMost)), () => null, false);
         } finally {
           s.longStep = false;
         }
@@ -1131,7 +1144,14 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         continue;
       }
-      const how = PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
+      // A step refused because two parts met is tried again with those that only swung there held back, but not where
+      // that found nothing already (noWayHere: this drag, this way, every joint as it stood). There the same step
+      // would meet the same two parts, and the hand that rests at a stop asks at every frame: on the 8110's axles
+      // one search is 0.4 s. It is asked again as soon as a joint has moved or the hand pulls another way.
+      const how = stepHoldingBack(s.kin, d.body, () => grabPoint(d), d.heldBack, (parts, must) => {
+        [back, mustHold, met] = [parts, must, null];
+        return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);
+      }, () => met, !noWayHere(s.kin, d.body, way));
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
       if (how === 'moved') d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
@@ -2566,7 +2586,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // A part asked to slide on its axle (Shift, see slidesOnAxle) is pushed with its own slides
     // let go, for the length of the drag, as a hand overcomes the friction on its axle (see
     // letGoOwnSlides): held, the 42078's lock bar could not be lifted, where the check lifts it.
-    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
+    drag = { pointerId, part: hit.part, body, grabStart, joint, startAngle: joint >= 0 ? s.kin.jointAngles[joint] : 0, arc: null, lastX: x, lastY: y, owed: 0, target: null, pushSteps: 0, pushMost: MAX_STEP, heldBack: [], pinsAsked: false, most: TURN_STEP, endedWay: 0, endState: null, startState: s.kin.snapshot(), still: null, stillMode: null, straight: false, tow: null, sideOn: false, putSlidesBack: letGoOwnSlides(s.mech, body), steps: { steppers: stepsWorked(s.kin, body), from: link ? s.kin.jointAngles[link.joint] : 0 }, struck: null, samples: [], wormLocked: false, lastWork: performance.now(), startPoses: s.feel ? s.kin.poses.map((p) => p.clone()) : null };
     if (onWheel && joint >= 0) drag.rayShift = onWheel.shift;
     setCursor(hit.part);
     // A stepper's pawl the drag carries pushes its wheel round (see src/steps.ts).
