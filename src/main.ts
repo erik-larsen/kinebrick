@@ -893,9 +893,26 @@ async function start() {
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
       pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, worm, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
-  // Whether Play works a row's control as the model is read: it hangs on a joint, and needs not turn a worm
-  // from its gear's side. Else the pins that hold it are asked for first.
-  const goesAsRead = (part: number) => !!kin.parentLink(bodyAt(motorRunPart(mech, part))) && !againstWorm(part);
+  // Whether Play works a row's control as the model is read: it hangs on a joint, needs not turn a worm from
+  // its gear's side, and has an exact motion. Else the pins that hold it are asked for first, as the function
+  // check does: the 8110's stabiliser legs, whose gear p2102 turns on its axle, but whose links friction pins
+  // hold. Not for a motor, whose own start asks (see startMotor), one that goes with the scrub Play may allow,
+  // or one that the air in a cylinder holds.
+  const goesAsRead = (part: number) => {
+    const link = kin.parentLink(bodyAt(motorRunPart(mech, part)));
+    if (!link || againstWorm(part)) return false;
+    if (motorRunPart(mech, part) !== part) return true;
+    const holds = kin.drag;
+    kin.letGoAfterDrag();
+    try {
+      const goes = () => kin.jointMotion(link.joint, false) !== null;
+      if (goes()) return true;
+      const needed = kin.scrubNeeded;
+      return (needed !== null && needed <= MAX_SCRUB / 100) || kin.airWhy(goes).length > 0;
+    } finally {
+      kin.drag = holds;
+    }
+  };
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
   // 42078's door, which its lock bar held, is free of it only now. Then they are found here,
