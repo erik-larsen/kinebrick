@@ -9671,13 +9671,20 @@ export class Kinematics {
         let z: number[] | null = null;
         if (process.env.KINEBRICK_SPARSE === '1') {
           // From both starts; the equal start's answer only where its sum is smaller by the margin. KINEBRICK_SPARSE_ONCE=1: which start is chosen at the push's first step and kept.
-          const solve = (from: 'today' | 'equal', rounds = 6) => {
+          const once = process.env.KINEBRICK_SPARSE_ONCE === '1';
+          const kept = once ? this.startOf.get(this.drag) : undefined;
+          // Where the start is chosen once a push, it is chosen on 20 rounds; every other step takes 6.
+          const rounds = once && !kept ? 20 : 6;
+          const sums: Record<string, number> = {};
+          const sum = (m: number[]) => size(m).reduce((s, v) => s + Math.abs(v), 0);
+          const solve = (from: 'today' | 'equal') => {
             let m: number[] | null = null;
             try {
               this.sparse = from === 'today' ? null : [];
-              for (let k = 0; k < rounds; k++) {
+              for (let k = 1; k <= rounds; k++) {
                 m = choose() ?? m;
                 if (!m) break;
+                if (k === 6 || k === 15 || k === 20) sums[from + k] = sum(m);
                 const turns = size(m).map(Math.abs);
                 const most = Math.max(...turns, 1e-12);
                 this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + 0.0001));
@@ -9687,18 +9694,11 @@ export class Kinematics {
             }
             return m;
           };
-          const sum = (m: number[]) => size(m).reduce((s, v) => s + Math.abs(v), 0);
-          const kept = process.env.KINEBRICK_SPARSE_ONCE === '1' ? this.startOf.get(this.drag) : undefined;
           const today = kept === 'equal' ? null : solve('today');
           const equal = kept === 'today' ? null : solve('equal');
           const start = kept ?? (equal && (!today || sum(equal) < 0.95 * sum(today)) ? 'equal' : 'today');
           this.startOf.set(this.drag, start);
-          this.lastStart = { start, today: today && sum(today), equal: equal && sum(equal) };
-          // Once a push, the same sums after 20 rounds: is the choice made on settled sums?
-          if (!kept && process.env.KINEBRICK_SPARSE_ONCE === '1') {
-            const [today20, equal20] = [solve('today', 20), solve('equal', 20)];
-            this.lastStart = { ...this.lastStart, today20: today20 && sum(today20), equal20: equal20 && sum(equal20) };
-          }
+          this.lastStart = { start, chose: !kept, ...sums };
           z = (start === 'equal' ? equal : today) ?? today ?? equal;
         } else z = choose();
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
