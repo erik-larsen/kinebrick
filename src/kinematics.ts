@@ -3784,6 +3784,31 @@ export class Kinematics {
     return steering;
   }
 
+  // The bodies that turn on a joint and carry the axis of a gear that meshes with a gear neither on them nor turning on
+  // them (see chooseHolds). Only in the drive of a wheel on the ground: the gears that mesh with its gear, theirs,
+  // and so on.
+  private gearArms(): Set<number> {
+    const { gears, meshes, treads } = this.mech;
+    const driven = new Set(this.contactTreads.map((t) => treads[t].body));
+    for (let before = -1; before !== driven.size; ) {
+      before = driven.size;
+      for (const { gearA, gearB } of meshes) {
+        const [a, b] = [gears[gearA].body, gears[gearB].body];
+        if (driven.has(a) || driven.has(b)) driven.add(a).add(b);
+      }
+    }
+    const on = (gear: number) => this.parentLink(gears[gear].body)?.parent ?? -1;
+    const arms = new Set<number>();
+    for (const { gearA, gearB } of meshes) {
+      if (!driven.has(gears[gearA].body)) continue;
+      for (const [gear, other] of [[gearA, gearB], [gearB, gearA]]) {
+        const arm = on(gear);
+        if (arm > 0 && this.parentJoint[arm] >= 0 && gears[other].body !== arm && on(other) !== arm) arms.add(arm);
+      }
+    }
+    return arms;
+  }
+
   // The holds for a drag (see holdWhatTheDragDoesntNeed), on top of any already there. Returns
   // the bodies it tried, in the order it tried them.
   private chooseHolds(grabbed: number, stillPossible: () => boolean): number[] {
@@ -3836,7 +3861,13 @@ export class Kinematics {
     const stiff = (body: number) => (this.mech.joints[this.parentJoint[body]].stiff ? 1 : 0);
     const driven = this.drag.drivenLast && this.drag.turning ? this.gearedTo(grabbed) : new Set<number>();
     const free = (body: number) => (driven.has(body) ? 0 : 1);
-    candidates.sort((a, b) => steers(b) - steers(a) || stiff(b) - stiff(a) || free(b) - free(a) || depth(b) - depth(a) || a - b);
+    // In a push that rolls the model, an arm that carries a gear meshing with gears that aren't on it comes before
+    // them: with the arm held the gear passes the drive on, with the arm free it rolls round the one that is held
+    // and takes the arm along. The 8202's arm (p45) carries the gear between its rear axle's and its reel's; the reel
+    // came first, by its number, and the arm walked round it into the frame after 33 LDU of the push.
+    const arms = this.pushedToRoll ? this.gearArms() : new Set<number>();
+    const arm = (body: number) => (arms.has(body) ? 1 : 0);
+    candidates.sort((a, b) => steers(b) - steers(a) || stiff(b) - stiff(a) || free(b) - free(a) || arm(b) - arm(a) || depth(b) - depth(a) || a - b);
     const alone = this.standingAlone(grabbed);
     // A body standing alone on what's still is held without asking: it can't be needed.
     const aloneOnStill = (body: number) => {
