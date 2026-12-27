@@ -12,6 +12,7 @@
 import { cpus, loadavg } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright';
 import { Matrix4 } from 'three';
+import { type Beside, besideEnd, besideStart, type Look } from '../beside.ts';
 
 const MOVED = 1;
 
@@ -41,7 +42,8 @@ export type Viewer = {
   airWait: number;
   // The frame measure (see FRAME_HOOK): a press without `release` opens a window, and push or turn
   // closes it once the viewer has worked off the stroke (see endStroke); framesOpen and framesClose do so by hand (a
-  // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them.
+  // motor's run, a Play). takeFrames gives the windows since it was last called, and forgets them. The last
+  // one says what else ran on the machine from the first one's opening until then (see beside.ts).
   framesOpen(press?: boolean): Promise<void>;
   // `stroke`: the window's last second counts too (see frameFigures).
   framesClose(stroke?: boolean): Promise<void>;
@@ -292,6 +294,8 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     down = false;
   };
 
+  // The machine as the frame windows' first one opened (see takeFrames).
+  let measuring: Look | null = null;
   const viewer: Viewer = {
     page,
     browser,
@@ -300,13 +304,18 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     airWait: 0,
     calibMs,
     async framesOpen(press = false) {
+      measuring ??= besideStart();
       await page.evaluate(`window.kbFrames.openWindow(${press})`);
     },
     async framesClose(stroke = false) {
       await page.evaluate(`window.kbFrames.closeWindow(${stroke})`);
     },
     async takeFrames() {
-      return page.evaluate('window.kbFrames.take()') as Promise<FrameWindow[]>;
+      const windows = (await page.evaluate('window.kbFrames.take()')) as FrameWindow[];
+      const beside = besideEnd(measuring);
+      measuring = null;
+      if (windows.length && beside) windows[windows.length - 1].beside = beside;
+      return windows;
     },
     async aim(part, until = null) {
       // The rings are tried in the page, with hover events only (the viewer marks the part under
@@ -542,7 +551,7 @@ export const FRAME_HOOK = `(() => {
   });
 })()`;
 
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean };
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; beside?: Beside };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -579,11 +588,16 @@ export type FrameFigures = {
   cores: number;
   pages: number; // the sweep's pages at once (KB_SWEEP_PAGES), 1 for panel.ts
   loaded: boolean; // calib over 1.5, or load over cores less pages. Only a mark: what counts goes by `load` (noProof in green.ts)
+  // What else ran on the machine from just before the first window's opening until just after the windows were
+  // taken: not this script nor its browser, which are the measure (see beside.ts). None in older records.
+  beside?: Beside;
 };
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
   if (!windows.length) return null;
+  // On whichever window has it: takeFrames puts it on the last.
+  const beside = windows.find((w) => w.beside)?.beside;
   const perSecond: number[] = [];
   const last: number[] = []; // the frames of each stroke's last second
   let longest = 0;
@@ -626,6 +640,7 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
     cores,
     pages,
     loaded: calib > 1.5 || load > cores - pages,
+    ...(beside ? { beside } : {}),
   };
 }
 
