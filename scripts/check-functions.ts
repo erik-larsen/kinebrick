@@ -2097,7 +2097,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // Locked with an exact motion: the drag has one too, and goes nowhere on it. Asked by the motion,
         // with what the function's text says is held, never by the result the function had.
         const locked = asHeld(() => !!l && !kin.frames.includes(worked(c)) && !noGrab() && kin.jointMotion(l.joint, false) !== null && locksAtOnce(l.joint));
-        if (process.env.KB_LOCK_TRIAL) console.error(`LOCK ${model} | ${ref} | fn ${functions.indexOf(fn) + 1} | ${locked ? 'locks at once' : 'does not lock'}`);
+        if (process.env.KB_LOCK_TRIAL) console.error(`LOCK ${model} | ${ref} | fn ${functions.indexOf(fn) + 1} | ${locked ? 'locks at once' : 'does not lock'} | ${locked ? (asHeld(() => dragGoes(c, true)) ? 'goes on play' : 'does not go') : ''}`);
         if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
           const forControl = pinsToFree(allFree, c, heldParts);
