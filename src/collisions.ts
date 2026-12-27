@@ -17,7 +17,7 @@
 // little towards its middle (by INSET at each face of its box), so parts that only touch,
 // face to face, don't count.
 
-import { Box3, BufferAttribute, BufferGeometry, Line3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Line3, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { Grazes } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
@@ -32,6 +32,13 @@ export const NEAR = 1;
 // How deep (LDU) a part may go into another that a turn only brushes past: with the shapes drawn in by
 // INSET, a corner that passes 0.1 deep is one that real parts, with their play, pass (see Kinematics.brushesPast).
 export const GRAZE_DEEP = 0.1;
+// How deep (LDU) a part that touches one of two like parts may go into either as they turn round under it
+// (see Collisions.goesRound). It stands in a wide gap of the 187 set files: of the 23 pairs
+// that touch at every angle and overlap at some, the two of the 42112 Concrete Mixer Truck's drum go 0.12 deep at
+// most, and the other 21, solid parts through each other, 8 and more (looked at every 4 degrees).
+export const ROUND_DEEP = 0.4;
+// How finely that turn is looked at, in radians: 4 degrees.
+const ROUND_STEP = Math.PI / 45;
 
 // A copy of a mesh's geometry for collision checks: its positions and its index.
 export function collisionGeometry(source: BufferGeometry): BufferGeometry {
@@ -881,6 +888,12 @@ export class Collisions {
   // The pairs, by number, let by for now, though they overlap, as long as neither is more than GRAZE_DEEP
   // into the other: a turn only brushes past them (see grazes, and Kinematics.brushesPast).
   private letBy = new Set<number>();
+  // Which parts are the same part, by name, the lines the joints turn on, and where the parts stood, all as
+  // loaded (see likeParts in mechanism.ts): for goesRound, which finds nothing without them. Set once, by
+  // whoever loads the model.
+  like: { names: string[]; lines: { at: Vector3; way: Vector3 }[]; built: Matrix4[] } | null = null;
+  // What goesRound found, by pair: asked once for each.
+  private round = new Map<number, boolean>();
 
   // `meshes[i]` are part i's meshes; `bodyOf[i]` its body; `connected` holds "i,j" (i < j)
   // for parts that are directly connected; `partMatrices` gives each part's current
@@ -1315,7 +1328,7 @@ export class Collisions {
           group.tree!.query(box.clone().applyMatrix4(toTree), met);
           for (const t of met) {
             const [a, b] = group.treeOnA ? [t, q] : [q, t];
-            if (b <= a || this.skip.has(a * n + b) || passes(a) || passes(b)) continue;
+            if (b <= a || this.skip.has(a * n + b) || this.round.get(a * n + b) || passes(a) || passes(b)) continue;
             found.push(a * n + b);
           }
         }
@@ -1324,8 +1337,8 @@ export class Collisions {
           const a = Math.floor(key / n);
           const b = key % n;
           if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
-          if (!this.letBy.has(key) || this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) return [a, b];
-          brushed = true;
+          if (this.letBy.has(key) && !this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) brushed = true;
+          else if (!this.goesRound(a, b)) return [a, b];
         }
       }
       group.lastClear = brushed ? null : relative;
@@ -1355,6 +1368,62 @@ export class Collisions {
         for (const key of this.letBy) if (!overlaps(Math.floor(key / n), key % n, at)) this.letBy.delete(key);
       },
     };
+  }
+
+  // Whether two parts that overlap touch as a ring in pieces turns under what runs on it: one of them touches,
+  // as built, a part like the other, a turn about a joint's line brings that one to where the other is, and at
+  // every angle between the contact holds, never more than ROUND_DEEP deep. Then the other may be touched as
+  // well as the one that was built there. The 42112 Concrete Mixer Truck's drum runs on four rollers, and
+  // its ring is two like halves: each roller touches one as built, and stopped the drum where the other came
+  // round, a hair further in. Both conditions are needed. A blade or a tooth comes round to the same place with
+  // nothing touched on the way, and solid beams may go through each other all the way. Asked only of a
+  // contact that would stop a turn, and once: the answer is about the parts as built.
+  private goesRound(a: number, b: number): boolean {
+    const key = pairNumber(a, b, this.shapes.length);
+    let known = this.round.get(key);
+    if (known === undefined) this.round.set(key, (known = !this.atObstacle(a, b) && (this.runsOn(a, b) || this.runsOn(b, a))));
+    return known;
+  }
+  private runsOn(a: number, c: number): boolean {
+    if (!this.like || !this.nearAsLoaded) return false;
+    const { names, lines, built } = this.like;
+    for (let b = 0; b < names.length; b++) {
+      if (b === a || b === c || names[b] !== names[c] || !this.nearAsLoaded.has(pairNumber(a, b, names.length))) continue;
+      const turn = built[c].clone().multiply(built[b].clone().invert());
+      if (turn.determinant() < 0) continue;
+      const q = new Quaternion().setFromRotationMatrix(turn);
+      const angle = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
+      if (angle < ROUND_STEP) continue;
+      const way = new Vector3(q.x, q.y, q.z).normalize().multiplyScalar(q.w < 0 ? -1 : 1);
+      const line = lines.find((l) => Math.abs(l.way.dot(way)) > 0.9998 && l.at.clone().applyMatrix4(turn).distanceTo(l.at) < 0.5);
+      if (!line) continue;
+      // Turned back until c stands where b was built, or on the other way round to there.
+      const back = -angle * Math.sign(line.way.dot(way));
+      if (this.holdsAlong(a, [b, c], line, back) || this.holdsAlong(a, [b, c], line, back - Math.sign(back) * 2 * Math.PI)) return true;
+    }
+    return false;
+  }
+  // Whether part a touches one of `like` at every angle as they turn `by` radians about `line` from as built,
+  // and is never more than ROUND_DEEP into either.
+  private holdsAlong(a: number, like: number[], line: { at: Vector3; way: Vector3 }, by: number): boolean {
+    const { built } = this.like!;
+    const steps = Math.ceil(Math.abs(by) / ROUND_STEP);
+    const there = new Matrix4().makeTranslation(line.at);
+    const back = new Matrix4().makeTranslation(line.at.clone().negate());
+    for (let k = 0; k <= steps; k++) {
+      const turned = there.clone().multiply(new Matrix4().makeRotationAxis(line.way, (by * k) / steps)).multiply(back);
+      const at = built.slice();
+      for (const x of like) at[x] = turned.clone().multiply(built[x]);
+      let touches = false;
+      for (const x of like) {
+        if (this.overlap(a, x, at)) {
+          if (this.deeperThan(ROUND_DEEP, a, x, at)) return false;
+          touches = true;
+        } else touches ||= this.nearNow(a, x, at);
+      }
+      if (!touches) return false;
+    }
+    return true;
   }
 
   // Whether two parts that overlap are more than `by` LDU into each other: whether they still overlap with the

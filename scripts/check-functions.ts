@@ -82,7 +82,7 @@ import { runSteps, turnFar } from '../src/pieces.ts';
 import { experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
-import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import { Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { type Obstacle, obstacleParts } from '../src/obstacles.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
@@ -651,6 +651,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // The pairs that touch as built, from the kept file, as the viewer has them.
       const built = loaded.parts.map((p) => p.matrix);
       stopWatch = new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, built, true, inTheWay);
+      stopWatch.like = likeParts(loaded.mech, loaded.parts);
       faceToFace(stopWatch, connected);
       const n = parts.length;
       stopWatch.setNear(stopWatch.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, n))), built, matrices);

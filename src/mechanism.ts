@@ -270,6 +270,13 @@ export function turnsWithAWheel(mech: Pick<Mechanism, 'treads' | 'bodies'>, plac
   return turning;
 }
 
+// What says which parts are like halves of one ring (see Collisions.like): the parts' names, the lines the joints
+// turn on, and where the parts stood, all as `mech` was read from them.
+export function likeParts(mech: Pick<Mechanism, 'joints'>, parts: { name: string; matrix: Matrix4 }[]): { names: string[]; lines: { at: Vector3; way: Vector3 }[]; built: Matrix4[] } {
+  const lines = mech.joints.filter((j) => j.kind === 'revolute').map((j) => ({ at: j.from.clone(), way: j.to.clone().sub(j.from).normalize() }));
+  return { names: parts.map((p) => p.name), lines, built: parts.map((p) => p.matrix) };
+}
+
 // A rubber band stretched between two points, each on a body (given on the body as built): a spring
 // in tension only (decision 755, stage 1), its rest the length it is built at, its class as a shock
 // absorber's (see SPRING_CLASSES). Longer than its rest, settling brings it back (see
