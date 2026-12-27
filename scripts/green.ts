@@ -22,7 +22,9 @@ export const NEAR = 15;
 // is no proof either way: it keeps its set from green until it is measured again on a quiet machine.
 // The same for Play: a row that plays under load plays, one that fails under load is played again.
 export const MOST_LOAD = 12;
-export const noProof = (f: { worst: number; load: number }) => f.worst < BAR && f.load > MOST_LOAD;
+// Nor is one of a row played after another row (`after`: see Played) under BAR, until it was played twice on a
+// quiet machine (`twice`; the orchestrator, 27 December 2026): under BAR in both, the row is under the bar.
+export const noProof = (f: { worst: number; load: number; after?: number; twice?: true }) => f.worst < BAR && (f.load > MOST_LOAD || (f.after !== undefined && !f.twice));
 // Whether a set that works in full but has no frame figure yet counts as green (decision 730): it
 // did until the all-set frame sweep was stored (11 December 2026, decision 738); it no longer does.
 export const UNMEASURED_COUNTS_GREEN = false;
@@ -43,7 +45,10 @@ export const UNTESTED_PAIRS_COUNT_GREEN = false;
 export type Frames = { median: number; worst: number; pressMs: number | null; load: number; beside?: Beside };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
-export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
+// `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
+// `fps`, which is the better of two plays from Reset; in records from gate 762 on.
+export type AfterAnother = Frames & { after: number; twice?: true };
+export type Played = { functions: { function: number; verdict?: string; fps?: Frames; afterAnother?: AfterAnother }[] };
 // The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
 // of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
 // message shows and something moves; `error` where the model did not open or the page failed.
@@ -129,7 +134,7 @@ export type Status = {
   share: number | null;
   // 4 all work (that count, see bucketOf), 3 75% to 99% (or all work but held back), 2 50% to 74%, 1 1% to 49%, 0 none, 5 nothing checked.
   bucket: number;
-  // The functions (by number, and "roll" for the model pushed along the ground) below the bar, near
+  // The functions (by number, "fn 5 after fn 2" for one played after another row, and "roll" for the model pushed along the ground) below the bar, near
   // it, and `loaded`: below it at a load that makes it no proof; each as [what, worst second, press ms].
   slow: { below: [string, number, number | null][]; near: [string, number, number | null][]; loaded: [string, number, number | null][] };
   // Whether anything of it has frame figures.
@@ -164,6 +169,11 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   for (const f of sweep?.functions ?? []) {
     const x = framesOf(f.fps, playFrames.get(f.function));
     if (x) all.push([`fn ${f.function}`, ...x]);
+  }
+  // And after another row, on its own: it may be under the bar where the row from Reset is not.
+  for (const f of panel?.functions ?? []) {
+    const x = f.verdict?.startsWith('plays') ? f.afterAnother : undefined;
+    if (x) all.push([`fn ${f.function} after fn ${x.after}`, x.worst, x.median, x.pressMs, noProof(x)]);
   }
   const roll = sweep?.roll && 'worst' in sweep.roll ? sweep.roll : null;
   if (roll) all.push(['roll', roll.worst, roll.median, roll.pressMs, noProof(roll)]);
