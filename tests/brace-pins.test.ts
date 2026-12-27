@@ -59,12 +59,12 @@ describe('braces that miss their pin by a hair', () => {
 });
 
 // What the limit for long braces adds (BRACE_SHARE), in all the sets: a new name here is a brace joined by its length
-// alone, to be looked at before it is taken. It reads every set, over two minutes' work, so it runs on GitHub, and here
-// with KINEBRICK_ALL_SETS=1.
+// alone, to be looked at before it is taken. It reads every set, two minutes' work, wherever the model files are (not on
+// GitHub, which has none).
 describe('long braces that miss their pin by a share of their length', () => {
   const sets = readdirSync('data/sets').filter((f) => /^\d.*-\d+\.json$/.test(f));
   const models = sets.map((f) => JSON.parse(readFileSync(`data/sets/${f}`, 'utf-8')).curated.model as string | null).filter((m): m is string => !!m);
-  it.skipIf(!(process.env.CI || process.env.KINEBRICK_ALL_SETS === '1') || !existsSync('ldraw/parts') || !models.every((m) => existsSync(m)))("are the 8289's ladder rod, and no other", async () => {
+  it.skipIf(!existsSync('ldraw/parts') || !models.every((m) => existsSync(m)))("are the 8289's ladder rod, and no other", async () => {
     const found: string[] = [];
     for (const model of models) {
       const { mech, parts } = await loadModel(model, true);
