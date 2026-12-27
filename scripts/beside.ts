@@ -7,12 +7,15 @@
 // pool doesn't know, and one that began and ended in between. The load average that the records have
 // besides is a mean over a minute and holds the measure too. `jobs` gives names, of the pool's jobs that
 // ran at the start or at the end; no other program is named, as the records are public.
+// The measure is this script and every process it made: the browser with its page and its drawing
+// process, and the two looks themselves. The viewer's server is not among them, as another command
+// started it: what it does counts with the others. It has no work while a loaded model moves.
+// Neither call may stand inside what is measured: each takes some tens of ms, in which this script does nothing.
 // Nothing is judged by it yet.
 
 import { execFileSync } from 'node:child_process';
 import { cpus, loadavg } from 'node:os';
-import { basename } from 'node:path';
-import { Pool, poolDir } from './check-pool.ts';
+import { IN_QUIET, Pool, poolDir } from './check-pool.ts';
 import { cpuSeconds } from './pool-watch.ts';
 
 export interface Beside {
@@ -49,10 +52,15 @@ function look(): Look {
   }
   let busy = 0;
   for (const { times } of cpus()) busy += (times.user + times.nice + times.sys + times.irq) / 1000;
-  // The measure's own entry, where the pool's wrapper started it, is no other job, nor is a quiet.
-  const mine = basename(process.env.KINEBRICK_POOL_ENTRY ?? '');
+  // An entry of this process or of one that started it is the measure's own, and no other job; nor is a
+  // quiet. In a quiet the measure has a pool of its own; the others' jobs are in the one that keeps the quiet.
+  const parents = new Map(rows.map(([id, parent]) => [Number(id), Number(parent)]));
+  const mine = new Set<number>();
+  for (let pid = process.pid; pid > 1 && !mine.has(pid); pid = parents.get(pid) ?? 0) mine.add(pid);
   const jobs: string[] = [];
-  for (const [name, entry] of new Pool(poolDir()).entries()) if (name !== mine && !entry.quiet) jobs.push(entry.what);
+  for (const entry of new Pool(process.env[IN_QUIET] ?? poolDir()).entries().values()) {
+    if (!entry.quiet && !mine.has(entry.child ?? entry.owner)) jobs.push(entry.what);
+  }
   return { at: Date.now(), load: Math.round(loadavg()[0] * 10) / 10, busy, own, jobs };
 }
 

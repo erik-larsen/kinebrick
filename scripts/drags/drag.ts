@@ -588,12 +588,16 @@ export type FrameFigures = {
   cores: number;
   pages: number; // the sweep's pages at once (KB_SWEEP_PAGES), 1 for panel.ts
   loaded: boolean; // calib over 1.5, or load over cores less pages. Only a mark: what counts goes by `load` (noProof in green.ts)
-  beside?: Beside; // what else ran on the machine from the first window's opening to the last one's end; none in older records
+  // What else ran on the machine from just before the first window's opening until just after the windows were
+  // taken: not this script nor its browser, which are the measure (see beside.ts). None in older records.
+  beside?: Beside;
 };
 
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
   if (!windows.length) return null;
+  // On whichever window has it: takeFrames puts it on the last.
+  const beside = windows.find((w) => w.beside)?.beside;
   const perSecond: number[] = [];
   const last: number[] = []; // the frames of each stroke's last second
   let longest = 0;
@@ -621,7 +625,6 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
   const round1 = (x: number) => Math.round(x * 10) / 10;
   const load = round1(loadavg()[0]);
   const cores = cpus().length;
-  const beside = windows[windows.length - 1].beside;
   const calib = Math.round((calibMs / CALIB_IDLE_MS) * 100) / 100;
   return {
     ...(windows.some((w) => w.stroke) ? { window: 2 as const } : {}),

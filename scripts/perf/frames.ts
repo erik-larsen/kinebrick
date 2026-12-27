@@ -66,7 +66,6 @@ const record = async (ms: number) => {
   const start = besideStart();
   await page.evaluate(() => { (window as any).frames = []; (window as any).recording = true; });
   await page.waitForTimeout(ms);
-  const beside = besideEnd(start);
   const figures = await page.evaluate(() => {
     const w = window as any;
     w.recording = false;
@@ -76,7 +75,7 @@ const record = async (ms: number) => {
     const gaps = f.map((x) => x.gap).sort((a, b) => a - b);
     return { frames: f.length, fps: r(1000 / mean(gaps)), gapMedian: r(gaps[Math.floor(gaps.length / 2)] ?? 0), gapWorst: r(gaps[gaps.length - 1] ?? 0), work: r(mean(f.map((x) => x.work))), solve: r(mean(f.map((x) => x.solve))), collide: r(mean(f.map((x) => x.collide))), draw: r(mean(f.map((x) => x.draw))) };
   });
-  return { ...figures, beside };
+  return { ...figures, beside: besideEnd(start) };
 };
 const rest = await record(5000);
 // Auto spin of the part, as the viewer's own address option does it.

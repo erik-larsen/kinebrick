@@ -55,15 +55,18 @@
 // and at most QUIET_MOST minutes away, so that no forgotten quiet holds the machine: where the pool is
 // not empty by then, the measure is not run, and the exit code is 1. A measure still going at the end
 // goes on, as an ordinary job, and other jobs may start beside it.
-// What the measure itself starts through the pool may start in the quiet, one at a time. So may a
-// measure that another session runs: `run --quiet …`.
+// The measure is given an empty pool of its own, which lets one process run at a time: a sweep that asks
+// the pool for each of its sets starts them there, and the quiet keeps its room until the measure ends (a
+// booking by `run` is given back at the first such request, see above). That holds for a measure from an
+// older branch too. A measure that another session runs joins the quiet, and gets such a pool, by
+// `run --quiet …`.
 // The quiet is a request, and then an entry, for the whole budget, as if it had waited past PATIENCE
 // already. So a worktree whose copy of this file is older obeys it too. A job started outside the pool
 // does not.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism, totalmem } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, tmpdir, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -154,8 +157,9 @@ interface Waiter {
 const WAITING = 'wait-';
 // Set by the wrapper for its command: the file of the wrapper's entry (see the top of this file).
 const WRAPPER_ENTRY = 'KINEBRICK_POOL_ENTRY';
-// Set for a measure and all it starts: it may start in a quiet (see the top of this file).
-const IN_QUIET = 'KINEBRICK_QUIET';
+// Set for a measure and all it starts, to the folder of the pool that keeps the quiet (see the top of this
+// file; beside.ts looks there for other jobs). The wrapper of one that joins a quiet has it too.
+export const IN_QUIET = 'KINEBRICK_QUIET';
 // How far away a quiet's end may be when it is set, in minutes.
 export const QUIET_MOST = 60;
 
@@ -313,15 +317,15 @@ export class Pool {
   // entries are live, and it may go before every older request that waits (none of them fits, and none
   // has waited longer than `patience`): the entry's name, or null if there is no room yet. With
   // `ticket` (its waiting entry, from enqueue), only the waiters older than it count, and the waiting
-  // entry is dropped once there is room; without, it is younger than every waiter. In a quiet, what
-  // belongs to its measure starts when nothing but the quiet is live, whatever waits.
+  // entry is dropped once there is room; without, it is younger than every waiter. A measure that joins
+  // a quiet starts when nothing but the quiet is live, whatever waits.
   tryReserve(mb: number, what: string, ticket?: string): string | null {
     this.giveBackWrapper();
     return this.locked(() => {
       const waiters = this.waiters();
       const mine = ticket === undefined ? -1 : waiters.findIndex(([name]) => name === ticket);
       const live = [...this.entries().values()];
-      if (process.env[IN_QUIET] && live.some((e) => e.quiet)) {
+      if (process.env[IN_QUIET] === this.dir && live.some((e) => e.quiet)) {
         if (live.length > 1) return null;
         return this.enter(mb, what, ticket);
       }
@@ -578,7 +582,8 @@ async function run(args: string[]) {
   const peaks = new Peaks(pool);
   const key = commandKey(command);
   const { mb, say } = booking(asked, peaks.of(key), args.slice(0, dash).includes('--meant'));
-  if (args.slice(0, dash).includes('--quiet')) process.env[IN_QUIET] = '1';
+  const joins = args.slice(0, dash).includes('--quiet');
+  if (joins) process.env[IN_QUIET] = dir;
   if (say) console.error(`check-pool: ${what}: ${say}`);
   pool.sayStart();
   let entry: string | null = null;
@@ -610,7 +615,8 @@ async function run(args: string[]) {
   // In a process group of its own, so that a signal to the group reaches its own children. It is
   // measured and stopped with every process it makes, whatever their group (see processTree).
   // The command is told which entry is the wrapper's, to give it back if it asks for room itself.
-  child = spawn(command[0], command.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, [WRAPPER_ENTRY]: join(dir, entry) } });
+  const lent = joins ? ownPool(dir) : null;
+  child = spawn(command[0], command.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, ...lent?.env, [WRAPPER_ENTRY]: join(dir, entry) } });
   let peak = 0;
   if (child.pid) pool.started(entry, child.pid);
   const root = child.pid ?? 0;
@@ -634,6 +640,7 @@ async function run(args: string[]) {
     child!.on('exit', (c, signal) => resolve(c ?? (signal ? 128 + (({ SIGINT: 2, SIGKILL: 9, SIGTERM: 15 } as Record<string, number>)[signal] ?? 1) : 1)));
   });
   clearTimeout(timer!);
+  lent?.drop();
   sample();
   // Stopped: the signal's handler stops the rest, drops the entry and ends the process.
   if (stopping) return;
@@ -663,6 +670,17 @@ export function clock(text: string | undefined, now = Date.now()): number | null
   at.setHours(Number(m[1]), Number(m[2]), Number(m[3] ?? 0), 0);
   if (at.getTime() < now - 60_000) at.setDate(at.getDate() + 1);
   return Math.max(now, at.getTime());
+}
+
+// An empty pool for a measure in the quiet of the pool at `dir` (see the top of this file): what to set for
+// the measure, and what removes the pool once it has ended.
+function ownPool(dir: string): { env: Record<string, string>; drop: () => void } {
+  const own = mkdtempSync(join(tmpdir(), 'measure-pool-'));
+  writeFileSync(limitsFile(own), JSON.stringify({ processes: 1, mb: limitsOf(dir).mb }));
+  const drop = () => {
+    for (const file of [limitsFile(own), `${own}-peaks.json`, own]) rmSync(file, { recursive: true, force: true });
+  };
+  return { env: { KINEBRICK_POOL_DIR: own, [IN_QUIET]: dir }, drop };
 }
 
 // A quiet (see the top of this file).
@@ -754,10 +772,8 @@ async function quiet(args: string[]) {
     say(`the quiet ended at ${time(Date.now())}`);
     process.exit(0);
   }
-  // It is not told of an entry to give back: what it starts through the pool starts beside the quiet's.
-  const env: NodeJS.ProcessEnv = { ...process.env, [IN_QUIET]: '1' };
-  delete env[WRAPPER_ENTRY];
-  child = spawn(command[0], command.slice(1), { stdio: 'inherit', detached: true, env });
+  const lent = ownPool(dir);
+  child = spawn(command[0], command.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, ...lent.env, [WRAPPER_ENTRY]: join(dir, entry) } });
   const root = child.pid ?? 0;
   const sample = setInterval(() => processTree(root, known), 5000);
   const late = setTimeout(() => {
@@ -775,6 +791,7 @@ async function quiet(args: string[]) {
   });
   clearTimeout(late);
   clearInterval(sample);
+  lent.drop();
   if (stopping) return;
   if (processTree(root, known).size) await stopTree(root, known, 'SIGTERM');
   if (!over) say(`the quiet ended at ${time(Date.now())}, with its measure (exit ${code})`);

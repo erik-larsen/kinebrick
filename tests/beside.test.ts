@@ -1,8 +1,8 @@
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
 import { besideEnd, besideStart, between, type Look } from '../scripts/beside.ts';
 import { frameFigures, type FrameWindow } from '../scripts/drags/drag.ts';
 
@@ -12,7 +12,7 @@ describe('what else ran beside a measure', () => {
   let folder = '';
   afterEach(() => {
     delete process.env.KINEBRICK_POOL_DIR;
-    delete process.env.KINEBRICK_POOL_ENTRY;
+    delete process.env.KINEBRICK_QUIET;
     if (folder) rmSync(folder, { recursive: true, force: true });
     folder = '';
   });
@@ -30,11 +30,19 @@ describe('what else ran beside a measure', () => {
     expect(said.jobs).toEqual(['a', 'b', 'c']);
   });
 
-  it("names the pool's other jobs, not the measure's own entry", () => {
+  it("names the pool's other jobs, not the measure's own entry nor its parent's", () => {
     folder = mkdtempSync(join(tmpdir(), 'beside-'));
     process.env.KINEBRICK_POOL_DIR = folder;
-    process.env.KINEBRICK_POOL_ENTRY = join(folder, 'mine.json');
-    for (const what of ['mine', 'the 8110']) writeFileSync(join(folder, `${what}.json`), JSON.stringify({ owner: process.pid, child: null, mb: 100, what }));
+    const other = spawn('sleep', ['20']);
+    onTestFinished(() => void other.kill());
+    const entry = (what: string, child: number | undefined) => writeFileSync(join(folder, `${what}.json`), JSON.stringify({ owner: process.pid, child, mb: 100, what }));
+    entry('mine', process.pid);
+    entry('the wrapper of mine', process.ppid);
+    entry('the 8110', other.pid);
+    expect(besideEnd(besideStart())!.jobs).toEqual(['the 8110']);
+    // In a quiet the measure has a pool of its own: the others' jobs are in the one that keeps the quiet.
+    process.env.KINEBRICK_QUIET = folder;
+    process.env.KINEBRICK_POOL_DIR = join(folder, 'own');
     expect(besideEnd(besideStart())!.jobs).toEqual(['the 8110']);
   });
 
@@ -55,5 +63,7 @@ describe('what else ran beside a measure', () => {
     const beside = between(look(0, 0, []), look(1000, 3, []));
     expect(frameFigures([window, { ...window, beside }], 22)!.beside).toEqual(beside);
     expect('beside' in frameFigures([window], 22)!).toBe(false);
+    // On any window: the sweep's last one is round the pointer's letting go, whose frames are not in the figures.
+    expect(frameFigures([{ ...window, beside }, window], 22)!.beside).toEqual(beside);
   });
 });

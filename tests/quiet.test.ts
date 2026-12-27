@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -63,11 +63,11 @@ describe('a quiet in the check pool', () => {
     expect(pool.tryReserve(1000, 'frames', ticket)).not.toBeNull();
   });
 
-  it('lets what its measure starts through the pool start, one at a time and only once it has begun', () => {
+  it('lets a measure that joins it start, one at a time and only once it has begun', () => {
     const pool = new Pool(fresh());
     const job = pool.tryReserve(100, 'a job')!;
     const ticket = pool.setQuiet('frames', Date.now() + 10 * MIN)!;
-    process.env.KINEBRICK_QUIET = '1';
+    process.env.KINEBRICK_QUIET = pool.dir;
     expect(pool.tryReserve(100, 'its browser')).toBeNull();
     pool.release(job);
     expect(pool.tryReserve(100, 'its browser')).toBeNull();
@@ -126,6 +126,26 @@ describe('a quiet in the check pool', () => {
     expect(younger.code).toBe(0);
     expect(lastQuiet(dir)!.end).toBeLessThanOrEqual(Date.now());
   }, 60_000);
+
+  // As a sweep asks the pool for the browser of each of its sets: by `run` the booking is gone at the first.
+  for (const [how, joined] of [['that it runs', false], ['that joins it', true]] as const) {
+    it(`keeps its room while a measure ${how} asks the pool for room itself`, async () => {
+      const dir = fresh();
+      const log = join(dir, 'log.txt');
+      const set = (name: string) => `"${process.execPath}" --import tsx scripts/check-pool.ts run --mb 100 --what "${name}" -- sh -c "echo ${name} >> ${log}; sleep 1.5"`;
+      const sweep = ['sh', '-c', `${set('set1')}; ${set('set2')}; echo swept >> ${log}`];
+      const quiet = command(dir, 'quiet', '--end', later(joined ? 14 : 50), '--what', 'frames', ...(joined ? [] : ['--', ...sweep]));
+      await until(() => quiet.said.includes('the quiet began'));
+      const measure = joined ? command(dir, 'run', '--quiet', '--mb', '300', '--what', 'a sweep', '--', ...sweep) : quiet;
+      await until(() => existsSync(log));
+      const younger = command(dir, 'run', '--mb', '1', '--what', 'a second session', '--', 'sh', '-c', `echo other >> ${log}`);
+      await measure.end;
+      expect(measure.code).toBe(0);
+      await younger.end;
+      expect(readFileSync(log, 'utf-8').split('\n')).toEqual(['set1', 'set2', 'swept', 'other', '']);
+      await quiet.end;
+    }, 60_000);
+  }
 
   it('gives up at its end where a job still runs, and says which', async () => {
     const dir = fresh();
