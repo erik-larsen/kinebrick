@@ -94,7 +94,19 @@ export interface Tier {
   bodies?: number; // its first 3 × bodies components are bodies' turning, which `stillness` may hold still
   stillness?: number; // a body this tier leaves turning less than this fraction of the most is held still (see Options.stillness in kinematics.ts)
   joints?: boolean; // every joint's turning: what judges whether a motion turns the joint at all
+  sum?: LeastSum; // TRIAL: the least sum of sizes, worked out here (see leastSum)
 }
+
+// TRIAL: a tier's least sum of sizes: from the answer the later tiers would give without it ('today'), and from its own
+// least squares ('equal') only where the first start's figures leave room for a sum smaller by `margin`.
+export interface LeastSum {
+  start?: 'today' | 'equal'; // the start to take, once chosen
+  rounds: number;
+  margin: number;
+  took: Map<number[], { start: 'today' | 'equal'; today?: number; equal?: number; bound?: number; rounds: number; second: boolean; m: number; c: number }>; // what each answer came from
+}
+const SUM_FLOOR = 0.0001; // of the largest size: the least a size counts as, in its weight
+const SUM_STILL = 1e-4; // a round that takes less than this off the sum is the last
 
 // Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
 function applyCosts(costs: number[][], v: number[]): number[] {
@@ -262,8 +274,107 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + y[j] * f[i], 0));
     free = orthonormalize(left);
   };
-  for (const tier of tiers) {
+  let sumTook: any = null;
+  // TRIAL: see LeastSum.
+  const leastSum = (tier: Tier, later: Tier[]) => {
+    const how = tier.sum!;
+    const costs = motions.map(tier.cost);
+    const c = costs[0].length;
+    if (c === 0) return;
+    const tierScale = Math.max(...costs.map((s) => s.reduce((sum, x) => sum + x * x, 0)));
+    if (!(tierScale > NOISE * scale)) return;
+    const tiny = tolerance * tierScale;
+    const base = offset ? tier.cost(offset) : null;
+    const sizesOf = (v: number[]) => applyCosts(costs, v).map((x, j) => x + (base ? base[j] : 0));
+    const total = (r: number[]) => r.reduce((sum, x) => sum + Math.abs(x), 0);
+    const b = sizesOf(a);
+    const columns = free.map((f) => applyCosts(costs, f));
+    // The directions that change a size (of length 1 there), and those that change none.
+    const m = free.length;
+    const costly: number[][] = []; // in the free directions
+    const rows: number[][] = []; // the sizes each changes
+    let left: number[][] = [];
+    if (c < m) {
+      const solved = scaledEigen(Array.from({ length: c }, (_, i) => Array.from({ length: c }, (_, j) => columns.reduce((sum, col) => sum + col[i] * col[j], 0))));
+      if (!solved) return;
+      const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
+      solved.vectors.forEach((u, e) => {
+        if (solved.values[e] <= cut) return;
+        const s = Math.sqrt(solved.values[e]);
+        costly.push(columns.map((col) => dot(col, u) / solved.values[e]));
+        rows.push(u.slice());
+        if (!(s > 0)) throw new Error('no size');
+      });
+    } else {
+      const solved = scaledEigen(gramOf(columns, columns));
+      if (!solved) return;
+      const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
+      solved.vectors.forEach((v, e) => {
+        if (solved.values[e] <= cut) {
+          left.push(combine(free, v));
+          return;
+        }
+        const s = Math.sqrt(solved.values[e]);
+        costly.push(v.map((x) => x / s));
+        rows.push(combine(columns, v).map((x) => x / s));
+      });
+    }
+    if (!rows.length) return;
+    // Rounds of least squares, each weighing a size by 1 over what it was. Each round's answer also says how small
+    // the sum can be at all: its weighted sizes, scaled to at most 1, are across every free direction.
+    let count = 0;
+    const work = (r: number[], rounds: number) => {
+      let y: number[] | null = null;
+      let sum = total(r);
+      let bound = 0;
+      for (let k = 0; k < rounds; k++) {
+        const most = Math.max(...r.map(Math.abs));
+        if (!(most > 0)) break;
+        const w = r.map((x) => 1 / (Math.abs(x) / most + SUM_FLOOR));
+        const weighed = rows.map((row) => row.map((x, j) => x * w[j]));
+        const next = choleskySolve(gramOf(weighed, rows), weighed.map((row) => -dot(row, b)));
+        if (!next) break;
+        count++;
+        r = b.map((x, j) => x + rows.reduce((q, row, e) => q + row[j] * next[e], 0));
+        y = next;
+        const now = total(r);
+        const pull = r.map((x, j) => x * w[j]);
+        bound = Math.max(bound, dot(pull, r) / Math.max(...pull.map(Math.abs)));
+        const fell = sum - now;
+        sum = now;
+        if (k > 0 && Math.abs(fell) < SUM_STILL * sum) break;
+      }
+      return { y, r, sum, bound };
+    };
+    const equalStart = () => {
+      const y = rows.map((row) => -dot(row, b));
+      return b.map((x, j) => x + rows.reduce((q, row, e) => q + row[j] * y[e], 0));
+    };
+    const todayStart = () => {
+      const was = { a, free };
+      for (const t of later) if (free.length) keepStill(t);
+      const r = sizesOf(a);
+      ({ a, free } = was);
+      return r;
+    };
+    // The first round of the trial's count is the start itself.
+    const today = how.start === 'equal' ? null : work(todayStart(), how.rounds - 1);
+    const second = how.start === 'equal' || (!how.start && !(today!.bound >= how.margin * today!.sum));
+    const equal = second ? work(equalStart(), how.rounds - 1) : null;
+    const start = how.start ?? (equal && equal.sum < how.margin * today!.sum ? 'equal' : 'today');
+    const best = (start === 'equal' ? equal : today)!;
+    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second, m: rows.length, c };
+    if (!best.y) return;
+    const move = combine(costly, best.y);
+    a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
+    free = c < m ? withoutDirections(free, orthonormalize(costly)) : orthonormalize(left);
+  };
+  for (const [at, tier] of tiers.entries()) {
     if (free.length === 0) break;
+    if (tier.sum) {
+      leastSum(tier, tiers.slice(at + 1));
+      continue;
+    }
     const stillness = tier.stillness ?? 0;
     if (!(stillness > 0 && tier.bodies)) {
       keepStill(tier);
@@ -297,7 +408,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     }
   }
   const mix = combine(motions, a);
-  return offset ? mix.map((x, i) => x + offset[i]) : mix;
+  const answer = offset ? mix.map((x, i) => x + offset[i]) : mix;
+  if (sumTook) tiers.find((t) => t.sum)!.sum!.took.set(answer, sumTook);
+  return answer;
 }
 
 // leastTurning for one problem's closing of the loops (see Kinematics.closeLoops): an offset

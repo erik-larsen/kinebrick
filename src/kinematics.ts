@@ -39,7 +39,7 @@ import { screws, threadOpening } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
-import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, type LeastSum, without } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
 import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere } from './givesWay.ts';
@@ -7450,8 +7450,13 @@ export class Kinematics {
         const left = orthonormalize(mixes(motions, nullSpace(a, motions.length)));
         if (left.length) {
           const { turning, rateOf, size } = this.measures(-1, basis);
+          if (process.env.KINEBRICK_SPARSE_HOME === '2') this.leastSum = { start: 'today', rounds: 7, margin: 0.95, took: new Map() };
           const home = () => leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
-          z = home();
+          try {
+            z = home();
+          } finally {
+            this.leastSum = null;
+          }
           // TRIAL, KINEBRICK_SPARSE_HOME=1: the springs' way home by the push's rule, the sum of the joints' turning, from today's answer, six rounds.
           if (process.env.KINEBRICK_SPARSE_HOME === '1') {
             try {
@@ -9683,7 +9688,18 @@ export class Kinematics {
           (process as any).getBuiltinModule('node:fs').appendFileSync(process.env.KINEBRICK_SPARSE_SUMS, JSON.stringify(line) + '\n');
         }
         let z: number[] | null = null;
-        if (process.env.KINEBRICK_SPARSE === '1') {
+        if (process.env.KINEBRICK_SPARSE === '2') {
+          const kept = this.startOf.get(this.drag);
+          this.leastSum = { start: kept, rounds: kept ? 6 : 20, margin: 0.95, took: new Map() };
+          try {
+            z = choose();
+            const took = z && this.leastSum.took.get(z);
+            if (z && !kept) this.startOf.set(this.drag, took ? took.start : 'today');
+            this.lastStart = { chose: !kept, ...(took || { start: 'none' }) };
+          } finally {
+            this.leastSum = null;
+          }
+        } else if (process.env.KINEBRICK_SPARSE === '1') {
           // From both starts; the equal start's answer only where its sum is smaller by the margin. KINEBRICK_SPARSE_ONCE=1: which start is chosen at the push's first step and kept.
           const once = process.env.KINEBRICK_SPARSE_ONCE === '1';
           const kept = once ? this.startOf.get(this.drag) : undefined;
@@ -10695,6 +10711,7 @@ export class Kinematics {
   private startOf = new WeakMap<object, 'today' | 'equal'>(); // TRIAL: the start each push chose
   private lastStart: any = null;
   private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
+  private leastSum: LeastSum | null = null; // TRIAL: the cheap form of the sum of sizes (KINEBRICK_SPARSE=2)
   private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
   private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
@@ -11156,7 +11173,7 @@ export class Kinematics {
     const ownFrame = joint < 0 ? -1 : this.frameOf[this.mech.joints[joint].bodyA];
     const others = this.frames.filter((f) => f !== ownFrame);
     const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
-    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, ...(this.sparse ? [{ cost: (z: number[]) => sizeHere(z).map((v, i) => v * (this.sparse![i] ?? 1)) }] : []), turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, ...(this.sparse ? [{ cost: (z: number[]) => sizeHere(z).map((v, i) => v * (this.sparse![i] ?? 1)) }] : []), ...(this.leastSum ? [{ cost: sizeHere, sum: this.leastSum }] : []), turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // For each two spur gears in mesh whose middles can come apart, how fast they do, as a row in the tree
