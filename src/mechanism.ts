@@ -38,7 +38,7 @@ import { throughOutputs } from './inference/motors.ts';
 import { steeredPins } from './inference/steeredPins.ts';
 import { coilsOnRods, guidedPistons, shockAbsorbers, squareRodsInBores } from './inference/pistons.ts';
 import { hungOnSliders } from './inference/guides.ts';
-import { onBeams } from './inference/clasps.ts';
+import { beamsInTracks, onBeams } from './inference/clasps.ts';
 import { guidedRacks, guidedRings, racksOnAxles, racksToGuide, racksWithNoExactSlide } from './inference/racks.ts';
 import { caughtArms, mayBeCaught } from './inference/caught.ts';
 import { restingParts } from './inference/rests.ts';
@@ -1014,6 +1014,8 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // 3. Bodies, from every connection above: first, a part riding on parallel axles that a
   // linkage slides along them, which two hinges would otherwise hold fast.
   slidingOnParallelAxles(roles, frameRoles, cyls, connections, parts.length);
+  // And a beam hung on ball joints alone, which the track it lies in keeps straight.
+  connections.push(...beamsInTracks(parts.length, frameRoles, cyls, connections));
   // Then the slides asked for (see slidesAsked), for the same reason.
   const asked = slidesAsked(parts.map((p) => p.name), roles, cyls, connections, slid, parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix)));
   // The links of a track placed link by link (see chainPaths in ldr.ts) were structure, joined to
