@@ -64,7 +64,10 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
 // its own: the 42065 Tracked Racer's body hangs on an axle that turns with it, so by its own joint it stood where it
 // was through a whole tilt of 21.6 degrees, and none of the 95 steps home followed the way kept, where 92 do. Not
 // by the body's own turn: one carried in parallel, on two arms, has none.
-const HARDLY = 0.1; // of the most any of those joints turned
+// The joint that the way kept is told by stays the one for as long as it turns at all: with another the way
+// begins anew, at a place where parts stand aside already, and on the way home they are taken to hang there.
+const HARDLY = 0.1; // of the most any of those joints turned, for a way that begins
+const AT_ALL = 0.001; // the same, for the joint that the way kept is told by
 export function pushMayStand(kin: Kinematics, body: number, allowed: () => boolean): (gives: boolean) => boolean {
   const before = kin.jointAngles.slice();
   const up: number[] = [];
@@ -74,9 +77,8 @@ export function pushMayStand(kin: Kinematics, body: number, allowed: () => boole
     const turned = (joint: number) => Math.abs(kin.jointAngles[joint] - before[joint]);
     const most = Math.max(0, ...up.map(turned));
     const { way, dragged } = kin.aside;
-    // The joint that the way kept is told by goes first, or the way would begin anew.
-    const kept = way.length && up.includes(dragged) ? [dragged] : [];
-    const joint = [...kept, own].find((j) => j >= 0 && turned(j) >= HARDLY * most) ?? up.find((j) => turned(j) === most) ?? own;
+    const kept = way.length > 0 && up.includes(dragged) && turned(dragged) >= AT_ALL * most;
+    const joint = kept ? dragged : own < 0 || turned(own) >= HARDLY * most ? own : up.find((j) => turned(j) === most)!;
     return mayStand(kin, allowed, joint, before[joint] ?? 0, gives, own);
   };
 }
