@@ -46,7 +46,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, grabRoundOrigin, holdForPush, jointsToStanding, leastSquares, ownSlide, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
@@ -647,8 +647,10 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
   // A part kept moving rather than turning: the point moved (in its body's starting position),
   // the way it's going now (LDraw coordinates, a unit vector), and how fast, in LDU per second; in a
-  // round, how far its joint went for each LDU of its last step.
-  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; triedBack?: boolean; aim?: number; jointEach?: number } | null = null;
+  // round, how far its joint went for each LDU of its last step. `row`: a card row whose check pushed its
+  // control, which may be grabbed elsewhere once (see grabAgain). `alongSlide`: it goes along its own
+  // slide, a spring's or not, so no spring is held still for it (see ownSlide).
+  let motorPush: { grabStart: Vector3; dir: Vector3; speed: number; row: boolean; alongSlide: boolean; triedBack?: boolean; aim?: number; jointEach?: number } | null = null;
   // The kinematics the motor's holds were worked out for, or null if they need working out
   // again (after a drag, a freeze, a shift).
   let motorHeldIn: Kinematics | null = null;
@@ -1899,27 +1901,29 @@ export function setUpInteraction(s: InteractionSetup) {
   // axle, rolled the whole machine and stood still itself (function 1, gate 760).
   // `onFrame`: any Mechanisms card row: of the ways the part goes against what the model stands on, where it
   // has one (see waysOnFrame), so that the 855's outrigger slides and the crane stands. By hand a push may
-  // take the model along, as the pointer's does.
+  // take the model along, as the pointer's does. One that slides is pushed along its slide, as the check
+  // pushes it (see ownSlide): the 8838's p225, half a front shock absorber, pushed away from the camera with
+  // the shocks held still, steered the fork 68 degrees and never slid (function 2, gate 761).
   function startPush(part: number, seenFrom: Vector3, back: boolean, row = false, once?: { reach: [number, number]; home?: () => boolean; done: () => void }, onFrame = false): string | null {
     const body = bodyAt(part);
     const g = s.ldrawSpace.worldToLocal(new Box3().setFromObject(s.model.children[part]).getCenter(new Vector3()));
     let rowWay: Vector3 | null = null;
     const link = s.kin.parentLink(body);
     if (row || (link && s.mech.joints[link.joint].motor)) {
-      const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
-      const off = grabOffAxle(s.kin, body, g, [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize()));
+      const off = grabOffAxle(s.kin, body, g, partAxes(part));
       if (off) {
         g.copy(off.grab);
         rowWay = off.dir;
       }
     }
+    const slide = onFrame ? ownSlide(s.kin, body) : -1;
     const at = onScreen(part);
     let directions = 0;
     let wormLocked = false;
     let speeds: Vector3[] = [];
     let ways: Vector3[] = [];
     const goes = () => {
-      directions = sparingDirections(s.kin, body, g);
+      directions = slide >= 0 ? pushDirections(s.kin, body, g) : sparingDirections(s.kin, body, g);
       wormLocked = directions > 0 && s.kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(body, g) === directions);
       speeds = s.kin.freeMotions().map((m) => s.kin.pointVelocity(m, body, g));
       ways = onFrame ? waysOnFrame(s.kin, body, g) : [];
@@ -1947,6 +1951,10 @@ export function setUpInteraction(s: InteractionSetup) {
     if (amounts) amounts.forEach((a, i) => dir.addScaledVector(ways[i], a));
     if (dir.length() < 1e-6) dir.copy(ways.reduce((a, b) => (b.length() > a.length() ? b : a)));
     if (rowWay) dir.copy(rowWay);
+    if (slide >= 0) {
+      const along = s.kin.jointAxisNow(slide).dir;
+      dir.copy(along.dot(dir) >= 0 ? along : along.clone().negate());
+    }
     dir.normalize();
     // The model's size along that way.
     const size = new Box3().setFromObject(s.model).getSize(new Vector3());
@@ -1955,11 +1963,33 @@ export function setUpInteraction(s: InteractionSetup) {
     if (back) dir.negate();
     motorReversed = false;
     motorMoved = false;
-    motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent };
+    motorPush = { grabStart: g.applyMatrix4(s.kin.poses[body].clone().invert()), dir, speed: MOVE_SPEED * extent, row, alongSlide: slide >= 0 };
     setMotor(part);
     motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
     s.onMotionStarted();
     return null;
+  }
+
+  // A part's own axes as it now stands, in the model's coordinates.
+  function partAxes(part: number): Vector3[] {
+    const placed = s.ldrawSpace.matrixWorld.clone().invert().multiply(s.model.children[part].matrixWorld);
+    return [0, 1, 2].map((k) => new Vector3().setFromMatrixColumn(placed, k).normalize());
+  }
+
+  // A card row's push that moved nothing, either way, is tried once more from where the check grabs its
+  // control (see grabRoundOrigin). Whether there is such a place.
+  function grabAgain(push: NonNullable<typeof motorPush>): boolean {
+    if (!push.row) return false;
+    push.row = false;
+    const body = bodyAt(motorPart);
+    s.kin.letGoAfterDrag();
+    motorHeldIn = null;
+    const origin = s.ldrawSpace.worldToLocal(new Vector3().setFromMatrixPosition(s.model.children[motorPart].matrixWorld));
+    const found = grabRoundOrigin(s.kin, body, origin, partAxes(motorPart));
+    if (!found) return false;
+    push.grabStart = found.grab.applyMatrix4(s.kin.poses[body].clone().invert());
+    push.dir = found.dir;
+    return true;
   }
 
   // The motor direction that turns a part counter-clockwise as seen from `seenFrom` (world
@@ -2400,7 +2430,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // follows that round, as the check does (see aimJoint): the 42069's track units (p1799, p1834) turn on
     // a joint above them, and measured on their own, which never turned, were said to be jammed.
     if (motorRound && motorHeldIn !== s.kin) {
-      holdForPush(s.kin, body, push.grabStart, true);
+      holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
       motorHeldIn = s.kin;
       const own = s.kin.parentLink(body);
       push.aim = own && s.kin.jointMotion(own.joint, false) === null ? aimJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body])) : -1;
@@ -2424,7 +2454,7 @@ export function setUpInteraction(s: InteractionSetup) {
     for (let attempt = 0; attempt < 2 && !legDone && moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET); attempt++) {
       if (motorHeldIn !== s.kin || attempt > 0) {
         // Held afresh where it stands now, the holds it had let go first (see holdForPush).
-        holdForPush(s.kin, body, push.grabStart, true);
+        holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
         motorHeldIn = s.kin;
       }
       stuck = false;
@@ -2462,7 +2492,9 @@ export function setUpInteraction(s: InteractionSetup) {
     let done: (() => void) | null = null;
     if (motorRound && ranInto) motorRound.ranInto = true;
     if (motorRound && legOver(motorRound.round, jointAt() - from, stuck && (ranInto || s.kin.scrubNeeded === null))) {
-      done = roundTurns(motorRound);
+      const { round } = motorRound;
+      if (round.leg === 3 && round.furthest <= 1e-6 && !motorRound.ranInto && grabAgain(push)) motorRound.round = newRound(round.reach, round.home);
+      else done = roundTurns(motorRound);
     } else if (stuck) {
       if (motorMoved) {
         reverseMotor();

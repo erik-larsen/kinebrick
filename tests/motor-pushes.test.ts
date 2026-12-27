@@ -21,8 +21,12 @@ afterAll(() => {
   Object.assign(page, was);
 });
 
-async function viewer(file: string, lifted = true) {
-  const { mech, parts } = await loadModel(file, true);
+// `freed`: loose pins pulled first, as a row pulls them. `middles`: where a part's middle lies, by its own
+// axes, for one whose origin is elsewhere (each part here is a cube round its origin).
+async function viewer(file: string, lifted = true, freed: number[] = [], middles: Record<number, Vector3> = {}) {
+  const loaded = await loadModel(file, true);
+  const { parts } = loaded;
+  const mech = freed.length ? loaded.read(parts, new Set(freed)).mech : loaded.mech;
   const element = () => ({ addEventListener: () => {}, style: {}, offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) });
   page.document = { getElementById: element };
   page.window = { addEventListener: () => {}, innerWidth: 800, innerHeight: 600 };
@@ -30,8 +34,10 @@ async function viewer(file: string, lifted = true) {
   const ldrawSpace = new Group();
   ldrawSpace.rotation.x = Math.PI;
   const model = new Group();
-  for (const _ of parts) {
-    const object = new Group().add(new Mesh(new BoxGeometry(1, 1, 1)));
+  for (const i of parts.keys()) {
+    const cube = new Mesh(new BoxGeometry(1, 1, 1));
+    if (middles[i]) cube.position.copy(middles[i]);
+    const object = new Group().add(cube);
     object.matrixAutoUpdate = false;
     model.add(object);
   }
@@ -99,6 +105,7 @@ const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
 const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
 const TEST_CAR = 'omr/8865-1 Test Car.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
+const CHARGER = "omr/42111-1 Dom's Dodge Charger.mpd";
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
 describe('a part kept moving by a push', () => {
@@ -124,6 +131,43 @@ describe('a part kept moving by a push', () => {
     expect(v.interaction.startMotor(32, v.seenFrom, false, undefined, false, -1, [], true, false, { reach: [-1, 1], done: () => {} })).toBeNull();
     await v.run(20);
     expect(v.interaction.motorEnded()).toBe('Stopped: it ran into something, both ways');
+  }, 60_000);
+
+  // The 42111's rear axle (p0, function 6) ends in a ball: its box's middle, 49 LDU from the ball's
+  // centre, is no place to push it from. Its loose pins p93 and p96 are pulled, as its row pulls them.
+  it.skipIf(missing(CHARGER))('is grabbed as the check grabs it where no push from its middle moves it (the 42111)', async () => {
+    const v = await viewer(CHARGER, true, [93, 96], { 0: new Vector3(0, 0, 49) });
+    const axle = v.pose(471);
+    let most = 0;
+    let done = 0;
+    expect(v.interaction.startMotor(0, v.seenFrom, false, undefined, false, -1, [], true, false, { reach: [-0.05, 0.05], done: () => done++ })).toBeNull();
+    for (let i = 0; i < 400 && !done && v.interaction.motorRunning(); i++) await v.run(1, () => (most = Math.max(most, v.moved(axle, v.pose(471)))));
+    expect(v.interaction.motorEnded()).toBeNull();
+    expect(done).toBe(1);
+    // (About 5 degrees each way.)
+    expect(most).toBeGreaterThan(1.5);
+    expect(v.moved(axle, v.pose(471))).toBeLessThan(0.1);
+  }, 60_000);
+
+  // The 8838's p225, half a front shock absorber (function 2): pushed away from the camera with the shocks
+  // held still, it steered the fork.
+  it.skipIf(missing(SHOCK_CYCLE))("goes along its slide where it slides, and turns nothing aside (the 8838's front wheel)", async () => {
+    const v = await viewer(SHOCK_CYCLE);
+    const [wheel, fork] = [v.pose(219), v.pose(224)];
+    const [slid, turned] = [[] as number[], [] as number[]];
+    let done = 0;
+    expect(v.interaction.startMotor(225, v.seenFrom, false, undefined, false, undefined, [], false, false, { reach: [-1, 20], done: () => done++ })).toBeNull();
+    for (let i = 0; i < 600 && !done && v.interaction.motorRunning(); i++) {
+      await v.run(1, () => {
+        slid.push(v.moved(wheel, v.pose(219)));
+        turned.push(v.moved(fork, v.pose(224)));
+      });
+    }
+    expect(v.interaction.motorEnded()).toBeNull();
+    expect(done).toBe(1);
+    expect(Math.max(...slid)).toBeGreaterThan(10);
+    expect(Math.max(...turned)).toBeLessThan(0.05);
+    expect(slid.at(-1)).toBeLessThan(0.5);
   }, 60_000);
 
   // The 42063's handlebars (p418), on ball joints, with its front suspension (p157's arm, the shock
