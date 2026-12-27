@@ -11,6 +11,7 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Beside } from './beside.ts';
 
 // Erik's bar (2026-12-10): BAR frames a second in the worst second; NEAR and under is near it.
 export const BAR = 10;
@@ -37,8 +38,9 @@ export const SPRINGS_COUNT_TOWARDS_GREEN = false;
 // first run over all sets is stored (data/pairs); then this is to be false.
 export const UNTESTED_PAIRS_COUNT_GREEN = false;
 
-// The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them.
-export type Frames = { median: number; worst: number; pressMs: number | null; load: number };
+// The frame figures (FrameFigures in scripts/drags/drag.ts), as far as the bar needs them. `beside`: what else
+// ran on the machine meanwhile (scripts/beside.ts), in records from 27 December 2026 on; nothing is judged by it yet.
+export type Frames = { median: number; worst: number; pressMs: number | null; load: number; beside?: Beside };
 type SetRecord = { set: string; curated: { model: string; functions: { model?: string; control?: unknown; springBack?: boolean }[] }; generated?: { functions?: { result?: string }[]; unreadTracks?: unknown } };
 export type Swept = { functions: { function: number; msOneCall?: number; msPerStep?: number; verdict?: string; fps?: Frames }[]; roll?: (Frames & { part: number; moved: number }) | { error: string } | null; date: string; commit: string };
 export type Played = { functions: { function: number; verdict?: string; fps?: Frames }[] };
