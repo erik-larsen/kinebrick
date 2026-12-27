@@ -1,8 +1,8 @@
 {
   "set": "42080-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T00:59:14.696Z",
-  "load": 6.3,
+  "commit": "1c94226c2",
+  "date": "2026-12-26T09:19:53.487Z",
+  "load": 5.6,
   "model": "42080-1 Forest Machine",
   "opened": "model",
   "loadSeconds": 1.2,
@@ -68,7 +68,7 @@
     "part": 1074,
     "wheelTurned": 15.5,
     "caughtUp": true,
-    "travel": 1097.7,
+    "travel": 1103.5,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -81,11 +81,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 1078,
-    "rolled": 477.4,
+    "tread": 1076,
+    "rolled": 478.2,
     "turn": 446.1,
-    "travel": 477.4,
-    "least": 358.1,
+    "travel": 478.2,
+    "least": 358.6,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -97,17 +97,20 @@
   "rows": [
     {
       "name": "Pneumatic cylinder: boom",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Pneumatic cylinder: gripper arms",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Turntable: cab and boom",
       "drives": false,
       "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "note": "carries a ground wheel, not held to rolling: p1074 carried 5260.1, rolled 330.8; p1076 carried 4257, rolled 330.8; p1078 carried 11380.1, rolled 330.8; p1080 carried 15936.5, rolled 330.8; p1082 carried 5260.1, rolled 330.8; p1084 carried 4257, rolled 330.8; p1086 carried 11380.1, rolled 330.8; p1088 carried 15936.5, rolled 330.8",
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Articulated steering",
@@ -115,32 +118,35 @@
     },
     {
       "name": "Turntable: harvester head",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Free wheels: saw blade",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 1.9,
       "verdict": "passes",
-      "tread": 1082,
-      "rolled": 225.5,
+      "tread": 1080,
+      "rolled": 224,
       "halfTurn": 223.1,
-      "travel": 225.5,
-      "least": 169.1,
+      "travel": 224,
+      "least": 168,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "1c94226c2"
     }
   ],
-  "seconds": 76.8,
+  "seconds": 96.3,
   "passes": true,
   "fails": []
 }
