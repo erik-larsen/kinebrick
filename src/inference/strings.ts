@@ -54,8 +54,12 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
   // that loop hung the hook on two lengths, and the reel raised it half as fast.
   const blockAlone = (body: number, drum: LoopWheel | null, end: number): boolean => {
     const group = new Set([body]);
-    for (const b of group) for (const j of joints) if (j.bodyA === b || j.bodyB === b) group.add(j.bodyA).add(j.bodyB);
-    return group.size <= HOOK_BLOCK && !group.has(0) && !group.has(end) && !(drum && group.has(drum.body));
+    // Given up as soon as they are too many, else a whole truck is gone through.
+    for (const b of group) {
+      for (const j of joints) if (j.bodyA === b || j.bodyB === b) group.add(j.bodyA).add(j.bodyB);
+      if (group.size > HOOK_BLOCK) return false;
+    }
+    return !group.has(0) && !group.has(end) && !(drum && group.has(drum.body));
   };
   const wound = shapes
     ? ropes.flatMap((rope): StringLine[] => {
@@ -198,10 +202,13 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
           const endBody = bodyOf[nearest(path.points[path.points.length - 1].center, true)];
           for (const c of cyls) {
             const body = bodyOf[c.part];
-            if (body === 0 || (jointed.has(body) && !blockAlone(body, drum, endBody)) || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
+            if (body === 0 || roles[c.part] === 'path' || Math.abs(c.dir.dot(point.axis)) < 0.95) continue;
             const o = point.center.clone().sub(c.start);
             const off = o.addScaledVector(c.dir, -o.dot(c.dir)).length();
-            if (off <= point.radius + GUIDE_REACH && (!best || off < best.off)) best = { body, off };
+            if (off > point.radius + GUIDE_REACH || (best && off >= best.off)) continue;
+            // Asked last, of the few points there: asked of every connection point of the 8258 Crane Truck, it took
+            // 5 of the 5.6 seconds its mechanism took to read, and to read again as each lever of it was set.
+            if (!jointed.has(body) || blockAlone(body, drum, endBody)) best = { body, off };
           }
           if (!best) return null;
           hookBlocks.add(index);

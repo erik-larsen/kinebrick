@@ -44,6 +44,8 @@ export function judgedByHand(fn: any, given: Record<string, any>, rates: Rates):
   const controls: string[] = [fn.control ?? []].flat();
   const [moves, stays] = [refs(fn.moves), refs(fn.stays)];
   if (given.verdict !== 'not shown' || !Array.isArray(given.A) || !Array.isArray(given.B) || fn.together) return given;
+  // A first step stopped short: whatever the hand moves after it, the model was not set up as the function asks.
+  if (given.firstShort) return given;
   const Bs = controls.map((ref) => (given.B as any[]).find((b) => b.control === ref && b.seen));
   // The listed parts the hand moved on control k, with RATE_RULE: only where the hand turned the control
   // itself by MOVED degrees, or every part of a control that sticks at once would pass for a slow one (the 8855's stick,

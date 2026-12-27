@@ -185,13 +185,12 @@
     ]
   },
   "generated": {
-    "commit": "d3e3f463d",
+    "commit": "3ce68eb83",
     "freeParts": "wheels",
-    "date": "2026-12-26",
-    "seconds": 347,
+    "date": "2026-12-27",
+    "seconds": 404,
     "counts": {
-      "works": 7,
-      "partly": 2
+      "works": 9
     },
     "loose": [
       "p128 42100 - 23816c02",
@@ -400,8 +399,8 @@
             ]
           ]
         ],
-        "seconds": 7.5,
-        "peak": 1389
+        "seconds": 9.4,
+        "peak": 1361
       },
       {
         "result": "works",
@@ -455,8 +454,8 @@
             ]
           ]
         ],
-        "seconds": 7.9,
-        "peak": 1345
+        "seconds": 9.8,
+        "peak": 1403
       },
       {
         "result": "works",
@@ -502,8 +501,8 @@
             ]
           ]
         ],
-        "seconds": 8,
-        "peak": 1381
+        "seconds": 10.7,
+        "peak": 1417
       },
       {
         "result": "works",
@@ -553,8 +552,8 @@
             ]
           ]
         ],
-        "seconds": 9.1,
-        "peak": 1547
+        "seconds": 12.1,
+        "peak": 1524
       },
       {
         "result": "works",
@@ -621,222 +620,208 @@
           ]
         ],
         "onPlay": 30,
-        "seconds": 90.7,
-        "peak": 1707
+        "seconds": 101.5,
+        "peak": 1713
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check (the stick), but in the viewer a press on its parts is refused with 'a linear actuator can only be worked from its input': since the right bucket actuator's gear is on its axle (erratum of 24 December) both actuators close a loop, only a motion on play is left, and the press refuses before it tries that motion (gate 760's sweep; the second worker's cause, mended on claude/press-as-the-row for the next gate). Held until that mend is in.",
-          "date": "2026-12-25"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
+        "result": "works",
+        "turned": [
+          [
+            1.9,
+            -1.9
+          ],
+          [
+            1.9,
+            -1.9
+          ]
+        ],
+        "rates": [
+          {
+            "p3322 42003 against p2971 42003": [
+              0.00302,
+              0.547
+            ],
+            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
+              8.87e-8,
+              0.582
+            ],
+            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
+              8.87e-8,
+              0.582
+            ],
+            "p2971 42003 against p1927 42003": [
+              0,
+              2.24e-14
+            ]
+          },
+          {
+            "p3322 42003 against p2971 42003": [
+              0.00302,
+              0.547
+            ],
+            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
+              8.87e-8,
+              0.582
+            ],
+            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
+              8.87e-8,
+              0.582
+            ],
+            "p2971 42003 against p1927 42003": [
+              0,
+              3.74e-14
+            ]
+          }
+        ],
+        "back": [
+          [
             [
-              1.9,
-              -1.9
+              0,
+              0
             ],
             [
-              1.9,
-              -1.9
+              0,
+              0
             ]
           ],
-          "rates": [
-            {
-              "p3322 42003 against p2971 42003": [
-                0.00302,
-                0.547
-              ],
-              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
-                8.87e-8,
-                0.582
-              ],
-              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
-                8.87e-8,
-                0.582
-              ],
-              "p2971 42003 against p1927 42003": [
-                0,
-                2.24e-14
-              ]
-            },
-            {
-              "p3322 42003 against p2971 42003": [
-                0.00302,
-                0.547
-              ],
-              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01": [
-                8.87e-8,
-                0.582
-              ],
-              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01": [
-                8.87e-8,
-                0.582
-              ],
-              "p2971 42003 against p1927 42003": [
-                0,
-                3.74e-14
-              ]
-            }
-          ],
-          "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "ownBack": [
+          ]
+        ],
+        "ownBack": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
           ],
-          "torn": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "movedBy": [
+          ]
+        ],
+        "torn": [
+          [
             [
-              "p3322 42003 against p2971 42003",
-              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
-              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
+              0,
+              0
             ],
             [
-              "p3322 42003 against p2971 42003",
-              "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
-              "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
+              0,
+              0
             ]
           ],
-          "onPlay": 27.2,
-          "seconds": 89.7,
-          "peak": 1794
-        }
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "movedBy": [
+          [
+            "p3322 42003 against p2971 42003",
+            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
+            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
+          ],
+          [
+            "p3322 42003 against p2971 42003",
+            "p3845 42100 - 62274c02 against p3844 42100 - u9487c01",
+            "p3851 42100 - 62274c02 against p3850 42100 - u9487c01"
+          ]
+        ],
+        "onPlay": 27.2,
+        "seconds": 99,
+        "peak": 1784
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "Works in the check (the bucket's tilt), but in the viewer no listed part moves by hand (gate 759's sweep). One of the two bucket actuators is driven by nothing in the model file (the gear p3787 lies on no axle; erratum signed on 24 December, on a branch for the next gate). Held until the row is shown with it.",
-          "date": "2026-12-24"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              5,
-              -5.1
+        "result": "works",
+        "turned": [
+          [
+            5,
+            -5.1
+          ]
+        ],
+        "rates": [
+          {
+            "p3600 15458 against p3322 42003": [
+              0.00348,
+              0.197
+            ],
+            "p3784 42100 - 62274c02 against p3783 42100 - u9487c01": [
+              0.0000015,
+              0.349
+            ],
+            "p3801 42100 - 62274c02 against p3800 42100 - u9487c01": [
+              0.00000137,
+              0.349
+            ],
+            "p3322 42003 against p2971 42003": [
+              0,
+              0.00000226
             ]
-          ],
-          "rates": [
-            {
-              "p3600 15458 against p3322 42003": [
-                0.00348,
-                0.197
-              ],
-              "p3784 42100 - 62274c02 against p3783 42100 - u9487c01": [
-                0.0000015,
-                0.349
-              ],
-              "p3801 42100 - 62274c02 against p3800 42100 - u9487c01": [
-                0.00000137,
-                0.349
-              ],
-              "p3322 42003 against p2971 42003": [
-                0,
-                0.00000226
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "ownBack": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "torn": [
+          ]
+        ],
+        "ownBack": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
+            ],
+            [
+              0,
+              0
             ]
-          ],
-          "onPlay": 26.2,
-          "seconds": 71.7,
-          "peak": 1881
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "onPlay": 26.2,
+        "seconds": 83.5,
+        "peak": 1697
       },
       {
         "result": "works",
@@ -910,8 +895,8 @@
             1.47
           ]
         ],
-        "seconds": 22.2,
-        "peak": 1702
+        "seconds": 28.1,
+        "peak": 1679
       },
       {
         "result": "works",
@@ -976,14 +961,14 @@
             "for": "p4686 40490"
           }
         ],
-        "seconds": 10.6,
-        "peak": 1356
+        "seconds": 13.8,
+        "peak": 1327
       }
     ],
     "replay": {
-      "code": "8acbaa3d83da451855e54d41c7ae975e7243ff6ba3386597c496d892b4c09e2e",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "368f7416084da5ccbbe999e7414cb88d2fab55937eeff5b7f5f71c32fd07c80a",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "functions",
       "readings": "62b8c3b2ac8646515f7eecac02b54eba24f691aaffd47ead1c6c09ea7b910f6e"
     }

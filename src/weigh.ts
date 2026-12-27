@@ -1,5 +1,5 @@
 // What a part weighs (decision 755, stage 2; the gravity trial's measure, scripts/gravity-fall.ts):
-// the volume of the box round its collision shape, at that box's middle, one density for all. A part
+// the volume of the box round its shape as read (see boxAsRead), at that box's middle, one density for all. A part
 // with no shape weighs nothing. Good enough for the named groups that hang (a bucket, a grab, a
 // stretcher), where only where the weight acts and which part is heavier matter. Not good enough for
 // the frame's weight on its springs: a wheel or a hollow part weighs far less than its box, and that
@@ -7,7 +7,7 @@
 
 import { Box3, type Matrix4, Vector3 } from 'three';
 import type { MeshBVH } from 'three-mesh-bvh';
-import { Collisions, connectedPairs, pairNumber, type PartMesh } from './collisions.ts';
+import { boxAsRead, Collisions, connectedPairs, pairNumber, type PartMesh } from './collisions.ts';
 import { UNREAD_FRICTION } from './inference/pins.ts';
 import type { Kinematics } from './kinematics.ts';
 import type { Mechanism } from './mechanism.ts';
@@ -20,11 +20,7 @@ export const HANG_RELEASE = 300;
 export function weigh(parts: { matrix: Matrix4 }[], shapes: PartMesh[][] | null): { weight: number; at: Vector3; reach: number }[] {
   return parts.map((p, i) => {
     if (!shapes) return { weight: 1, at: new Vector3().setFromMatrixPosition(p.matrix), reach: 10 };
-    const box = new Box3();
-    for (const m of shapes[i] ?? []) {
-      m.geometry.computeBoundingBox();
-      box.union(m.geometry.boundingBox!.clone().applyMatrix4(m.matrix));
-    }
+    const box = shapes[i] ? boxAsRead(shapes[i]) : new Box3();
     if (box.isEmpty()) return { weight: 0, at: new Vector3().setFromMatrixPosition(p.matrix), reach: 0 };
     const size = box.getSize(new Vector3());
     return { weight: size.x * size.y * size.z, at: box.getCenter(new Vector3()).applyMatrix4(p.matrix), reach: size.length() / 2 };
@@ -81,7 +77,9 @@ export function hangOn(kin: Kinematics, parts: { name: string; matrix: Matrix4 }
 // test given the parts placed now and the hanging parts: the first pair that meets, or null.
 // `only`: the hanging bodies, where nothing else moves while the test is used (the viewer settling at
 // once, as loaded and at Reset): the rest is then taken as one body, so that only pairs with a hanging
-// part are looked at, which is quick with no kept file too.
+// part are looked at, which is quick with no kept file too. What stands in the model's way (see
+// Collisions.obstacles) isn't in this test, which finds where a part comes to rest; the page's weight step
+// asks its own stop test too (weightAllowed in main.ts), and there a hanging part meets it.
 export function weightStop(mech: Mechanism, parts: { matrix: Matrix4 }[], meshes: PartMesh[][], built: Matrix4[], near: [number, number][] | null, loose: Set<number>, only?: Set<number>): (now: Matrix4[], group: number[]) => [number, number] | null {
   const connected = connectedPairs(mech);
   const rest = only ? mech.bodies.findIndex((_, b) => !only.has(b)) : -1;

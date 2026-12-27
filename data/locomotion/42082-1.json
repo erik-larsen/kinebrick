@@ -1,11 +1,11 @@
 {
   "set": "42082-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T01:04:11.410Z",
-  "load": 6.2,
+  "commit": "1c94226c2",
+  "date": "2026-12-26T09:25:12.932Z",
+  "load": 6.6,
   "model": "42082-1 Rough Terrain Crane",
   "opened": "file",
-  "loadSeconds": 4.9,
+  "loadSeconds": 4.3,
   "ground": {
     "wheels": [
       2284,
@@ -44,20 +44,27 @@
       "strokeLdu": 1484.9,
       "straight": {
         "asked": 1223,
-        "went": 1198.1,
-        "sideways": 0.1,
+        "went": 346.8,
+        "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 1198.1,
-      "least": 742.4,
+      "travel": 346.8,
+      "least": 294.9,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "passes": true,
-      "stops": []
+      "freeWay": 295.9,
+      "stoppedBy": [
+        1456,
+        3967
+      ],
+      "stops": [
+        "p1456 64683.dat / p3967 64782.dat ×76"
+      ]
     }
   },
   "wheel": {
@@ -75,20 +82,23 @@
   "motor": {
     "part": 2284,
     "started": true,
-    "seconds": 5.3,
+    "seconds": 25.6,
     "verdict": "passes",
-    "tread": 2284,
-    "rolled": 801.2,
+    "tread": 2288,
+    "rolled": 814.6,
     "turn": 742.4,
-    "travel": 801.2,
-    "least": 600.9,
+    "travel": 814.6,
+    "least": 611,
     "share": 1,
     "seen": true,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
     "passes": true,
-    "stops": []
+    "stops": [
+      "p1456 64683.dat / p3967 64782.dat ×17",
+      "p1422 32192.dat / p3996 32524.dat ×7"
+    ]
   },
   "rows": [
     {
@@ -98,46 +108,54 @@
     {
       "name": "Piston engine: V8",
       "drives": true,
-      "seconds": 1.6,
+      "seconds": 19.1,
       "verdict": "passes",
-      "tread": 2290,
-      "rolled": 402.9,
+      "tread": 2284,
+      "rolled": 345.7,
       "halfTurn": 371.2,
-      "travel": 402.9,
-      "least": 302.2,
+      "thereAndBack": 346.4,
+      "travel": 345.7,
+      "least": 259.3,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [
+        "p1456 64683.dat / p3967 64782.dat ×22",
         "p856 92696.dat / p854 92693c01.dat ×4",
         "p824 92696.dat / p822 92693c01.dat ×2"
       ],
-      "passes": true
+      "passes": true,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Differential",
-      "lifted": true
+      "lifted": true,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Linear actuator: outriggers",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Turntable: superstructure",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Rack and pinion: boom extension",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Winch: hook",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     }
   ],
-  "seconds": 267.9,
+  "seconds": 293,
   "passes": true,
   "fails": []
 }
