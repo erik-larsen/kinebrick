@@ -9337,7 +9337,28 @@ export class Kinematics {
   // turned well off where the step had them going. Returns 'stuck', with nothing moved, if the
   // point has nowhere to go, or only well off `dir`, or the step was undone; and 'blocked', with
   // the step undone, if `allowed` says no to where it left the model.
+  // TRIAL: a push step, and with KINEBRICK_PUSH_LOG a line of it: the joint's angle, the time, and the joints that turned at least a tenth as far as the one that turned most.
   pushStepByTiers(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
+    const log = process.env.KINEBRICK_PUSH_LOG;
+    if (!log) return this.pushStepByTiersNow(body, grab, dir, step, allowed);
+    const was = this.poses.map((p) => p.clone().invert());
+    const j = this.drag.turning!.joint;
+    const start = performance.now();
+    const how = this.pushStepByTiersNow(body, grab, dir, step, allowed);
+    const ms = performance.now() - start;
+    const moved = this.poses.map((p, i) => p.clone().multiply(was[i]));
+    const turns = this.mech.joints.map((k) => {
+      const e = moved[k.bodyA].clone().invert().multiply(moved[k.bodyB]).elements;
+      return Math.hypot(e[6] - e[9], e[8] - e[2], e[1] - e[4]) / 2;
+    });
+    const most = Math.max(1e-6, ...turns);
+    const set = how === 'moved' ? turns.flatMap((x, i) => (x > most / 10 ? [i] : [])) : null;
+    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], stands: !this.options.lifted && this.contactTreads.length > 0, how, ms: Math.round(ms * 10) / 10, turn: set };
+    (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
+    return how;
+  }
+
+  private pushStepByTiersNow(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
     this.stepping++;
     try {
       if (!this.options.workingSet || !this.options.wsPush) return this.pushStepByTiersWhole(body, grab, dir, step, allowed);
@@ -9572,17 +9593,42 @@ export class Kinematics {
         const across = new Vector3(1, 0, 0).cross(dir).lengthSq() > 0.1 ? new Vector3(1, 0, 0).cross(dir).normalize() : new Vector3(0, 1, 0).cross(dir).normalize();
         const across2 = new Vector3().crossVectors(dir, across);
         const sideways: Tier = { cost: (z: number[]) => [velocity(z).dot(across), velocity(z).dot(across2)] };
-        const tiers = [sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
-        const plain = this.chooseMotion(joint, usual, along, size, tiers);
-        const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
-        const length = (z: number[]) => Math.hypot(...size(z));
-        let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
-        // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
-        // turns the joint, before the tiers choose: for a push, that may leave the point going well
-        // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
-        // the tiers choose from every motion.
-        const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
-        if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
+        // TRIAL, KINEBRICK_SPARSE=1: before the bodies' turning, the joints' turning by the sum of its sizes, so that as
+        // few joints turn as may be: the squares, weighted afresh from the last answer, six times over.
+        const choose = () => {
+          const jointsOf = this.mech.bodies.map(() => 0);
+          for (const j of this.mech.joints) for (const b of [j.bodyA, j.bodyB]) jointsOf[b]++;
+          const standing = jointsOf.indexOf(Math.max(...jointsOf));
+          const stands: Tier = { cost: (z: number[]) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * standing + k], z) * (k < 3 ? 30 : 1)) };
+          const holds = process.env.KINEBRICK_STAND_STILL === '1' && (this.options.lifted || !this.contactTreads.length);
+          const tiers = [...(holds ? [stands] : []), sideways, ...this.leastTiers(joint, turning, rateOf, size, basis)];
+          const plain = this.chooseMotion(joint, usual, along, size, tiers);
+          const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
+          const length = (z: number[]) => Math.hypot(...size(z));
+          let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
+          // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
+          // turns the joint, before the tiers choose: for a push, that may leave the point going well
+          // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
+          // the tiers choose from every motion.
+          const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
+          if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
+          return z;
+        };
+        let z: number[] | null = null;
+        if (process.env.KINEBRICK_SPARSE === '1') {
+          try {
+            this.sparse = [];
+            for (let k = 0; k < 6; k++) {
+              z = choose() ?? z;
+              if (!z) break;
+              const turns = size(z).map(Math.abs);
+              const most = Math.max(...turns, 1e-12);
+              this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + 0.01));
+            }
+          } finally {
+            this.sparse = null;
+          }
+        } else z = choose();
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
         if (!z && this.options.loopPlay && !(this.drag.needsScrub && this.scrubNeeded !== null)) {
           z = this.playMotion(along, size, [body]);
@@ -10560,6 +10606,7 @@ export class Kinematics {
   // at most PLAY_RATE. Null if there's none. (A loop that fits only as built moves exactly for a
   // step, to first order, and not after: its rows, which repeat each other there, don't a hair
   // further on.)
+  private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
   private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
     const slip: Slip<BodyRow> = { sideways: [], travel: [], lift: [], rise: [] };
@@ -11020,7 +11067,7 @@ export class Kinematics {
     const ownFrame = joint < 0 ? -1 : this.frameOf[this.mech.joints[joint].bodyA];
     const others = this.frames.filter((f) => f !== ownFrame);
     const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
-    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, ...(this.sparse ? [{ cost: (z: number[]) => sizeHere(z).map((v, i) => v * (this.sparse![i] ?? 1)) }] : []), turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // For each two spur gears in mesh whose middles can come apart, how fast they do, as a row in the tree
