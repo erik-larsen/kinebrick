@@ -304,13 +304,14 @@ describe('the ends a part kept turning finds', () => {
   // A contact that is clear again within 0.05 radians is only brushed (see Kinematics.brushesPast), and one the
   // motor's frame has spent its tries on is no end either: it goes on past it. Judged only from beside it: a frame that gave up 0.02 radians before one
   // that never comes clear had it let by, as the look past it found the two clear before it had come to them.
-  const past = async (from: number, to: number, seconds: number, deep: (into: number) => number) => {
+  const past = async (from: number, to: number, seconds: number, deep: (into: number) => number, rpm = 15, endless?: boolean) => {
     const v = await viewer(TOW_TRUCK);
     const { kin } = v.s;
     const { part, joint } = turning(v, 1);
     const meets = () => kin.jointAngles[joint] > from && kin.jointAngles[joint] < to;
     const depth = () => (meets() ? deep(kin.jointAngles[joint] - from) : 0); // LDU
     let letBy = false;
+    let limited = false; // whether a look past the contact had only so many tries
     v.s.blockedBy = () => {
       const met: [number, number] | null = depth() > (letBy ? 0.1 : 0) ? [0, part] : null;
       kin.met = () => met;
@@ -322,25 +323,42 @@ describe('the ends a part kept turning finds', () => {
       isLet: () => letBy,
       overlap: meets,
       deeper: (by: number) => depth() > by,
-      stands: () => depth() <= (letBy ? 0.1 : 0),
+      stands: () => {
+        limited ||= kin.triesLeft !== null;
+        return depth() <= (letBy ? 0.1 : 0);
+      },
       forgetClear: () => (letBy &&= meets()),
     } as unknown as NonNullable<typeof kin.grazes>;
+    // How far each frame asks the joint to turn at first: less where it looks for an end.
+    const asked: number[] = [];
+    let first = true;
+    const turnJoint = kin.turnJoint;
+    kin.turnJoint = function (this: typeof kin, ...args) {
+      if (first) asked.push(Math.abs(args[1]));
+      first = false;
+      return turnJoint.apply(this, args);
+    };
     let most = 0;
     let back = false;
-    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
+    let after: number | null = null; // what the frame after the one that brushed past asked
+    v.interaction.setMotorRpm(rpm);
+    expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1, [], false, endless)).toBeNull();
     for (let frame = 0; frame < 200 && most < 1 && !back; frame++) {
+      const brushed = kin.grazesPast > 0;
+      first = true;
       await v.run(1, () => {}, seconds);
+      if (brushed) after ??= asked.at(-1)!;
       const now = kin.jointAngles[joint];
       back = now < most - 1e-9;
       most = Math.max(most, now);
     }
-    return { most, back };
+    return { back, most, grazed: kin.grazesPast, limited, slower: after !== null && after < asked[0] - 1e-9 };
   };
 
-  for (const seconds of [1 / 60, 1 / 40]) {
+  for (const seconds of [1 / 120, 1 / 40]) {
     it.skipIf(missing(TOW_TRUCK))(`are not what it only brushes, in frames of ${Math.round(seconds * 1000)} ms`, async () => {
       // Never deeper than 0.05 LDU: brushed where it is clear again after 0.04 radians, a stop where it goes on.
-      for (const from of [0.3, 0.32]) expect(await past(from, from + 0.04, seconds, () => 0.05)).toMatchObject({ back: false });
+      for (const from of [0.3, 0.32]) expect(await past(from, from + 0.04, seconds, () => 0.05)).toMatchObject({ back: false, grazed: 1, limited: false, slower: false });
       for (const from of [0.3, 0.32]) {
         // And one deeper with every radian, as a part that comes up against another 20 LDU out.
         for (const deep of [() => 0.05, (into: number) => 20 * into]) {
@@ -351,6 +369,11 @@ describe('the ends a part kept turning finds', () => {
       }
     }, 120_000);
   }
+
+  // Nor does it take its frames in pieces from there on (see MOTOR_PIECE), as after an end.
+  it.skipIf(missing(TOW_TRUCK))('are not what one that has none brushes: its frames stay whole', async () => {
+    for (const from of [0.29, 0.3]) expect(await past(from, from + 0.04, 1 / 40, () => 0.05, 57, true)).toMatchObject({ back: false, grazed: 1, limited: false, slower: false });
+  }, 120_000);
 
   // A part kept turning on the page's own small sets of moving parts: where it turned back, and the most closings
   // of the loops one of its frames asked for, but for the one that turns back.

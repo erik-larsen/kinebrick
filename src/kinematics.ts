@@ -7698,12 +7698,14 @@ export class Kinematics {
       stop = this.met?.() ?? null;
       return false;
     };
+    const tries = this.triesLeft;
     let turned = this.turnJointAsked(joint, angle, asked, maxStep);
     // A motor's frame out of its tries (see triesLeft) may have ended further from the contact than the look's first
     // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks.
     const near = () => this.triesLeft === null || this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP;
     while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop)) {
       stop = null;
+      this.triesLeft = tries; // no end, so what follows has its tries again: else the motor would look for one here
       this.grazesPast++;
       turned += this.turnJointAsked(joint, angle - turned, asked, maxStep);
     }
@@ -7728,11 +7730,12 @@ export class Kinematics {
     let clear = false;
     // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
     if (!grazes.isLet(a, b)) {
-      const [before, ws, met, given, noWay] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay];
+      const [before, ws, met, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
       // The whole drag, as what gives way on the look (see turnJointGivingWay) is to be held again.
       const drag = Object.fromEntries(Object.entries(this.drag).map(([k, v]) => [k, v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : v]));
       grazes.let(a, b);
       this.noWay = null; // what could not give way here may, with these two let by
+      this.triesLeft = null; // judged as the function check does, in a motor's frame too
       this.stepping++;
       try {
         // A real stop most often shows without the look, whose first step may cost all of the mechanism's work anew
@@ -7752,7 +7755,7 @@ export class Kinematics {
         Object.assign(this.drag, drag);
         this.restoreStepState(before);
         this.syncHeldColumns();
-        [this.ws, this.met, this.stopsGivenWay, this.noWay] = [ws, met, given, clear ? null : noWay];
+        [this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt] = [ws, met, given, clear ? null : noWay, tries, refusedAt];
         this.lastSearch = null;
       }
     }
