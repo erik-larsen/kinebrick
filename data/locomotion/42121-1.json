@@ -1,11 +1,11 @@
 {
   "set": "42121-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T01:16:24.195Z",
-  "load": 8.6,
+  "commit": "e69214278",
+  "date": "2026-12-27T01:20:49.039Z",
+  "load": 2.1,
   "model": "42121-1 Heavy Duty Excavator",
   "opened": "model",
-  "loadSeconds": 0.8,
+  "loadSeconds": 0.6,
   "ground": {
     "wheels": [
       332,
@@ -25,14 +25,14 @@
     "strokeLdu": 261.4,
     "straight": {
       "asked": 291.6,
-      "went": 292.8,
-      "sideways": 0.2,
-      "turned": 0.7,
+      "went": 290.8,
+      "sideways": 0,
+      "turned": 0,
       "steered": 0,
       "tracks": true
     },
     "caughtUp": true,
-    "travel": 293.8,
+    "travel": 290.8,
     "least": 130.7,
     "standingBody": 0,
     "behind": [],
@@ -45,14 +45,14 @@
       "strokeLdu": 261.4,
       "straight": {
         "asked": 237.1,
-        "went": 210.9,
-        "sideways": 1.5,
-        "turned": 78.8,
+        "went": 236.4,
+        "sideways": 0,
+        "turned": 0,
         "steered": 0,
         "tracks": true
       },
       "caughtUp": true,
-      "travel": 364.3,
+      "travel": 236.4,
       "least": 130.7,
       "standingBody": 0,
       "behind": [],
@@ -65,7 +65,7 @@
     "part": 325,
     "wheelTurned": 13,
     "caughtUp": true,
-    "travel": 270.2,
+    "travel": 270,
     "least": 130.7,
     "standingBody": 0,
     "behind": [],
@@ -78,11 +78,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 322,
-    "rolled": 138.9,
+    "tread": 332,
+    "rolled": 137.6,
     "turn": 130.7,
-    "travel": 138.9,
-    "least": 104.2,
+    "travel": 137.6,
+    "least": 103.2,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -94,34 +94,37 @@
   "rows": [
     {
       "name": "Linear actuator: stick",
-      "drives": false
+      "drives": false,
+      "playedAt": "e69214278"
     },
     {
       "name": "Turntable: superstructure",
       "drives": false,
       "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "note": "carries a ground wheel, not held to rolling: p332 carried 5487.4, rolled 0; p322 carried 5487.4, rolled 0; p271 carried 5323.2, rolled 0; p271 carried 5489.1, rolled 0; p404 carried 5487.4, rolled 0; p394 carried 5487.4, rolled 0; p271 carried 5323.2, rolled 0; p271 carried 5489.1, rolled 0",
+      "playedAt": "e69214278"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
       "seconds": 1.7,
       "verdict": "passes",
-      "tread": 322,
-      "rolled": 66.5,
+      "tread": 332,
+      "rolled": 65.9,
       "halfTurn": 65.3,
-      "travel": 66.5,
-      "least": 49.9,
+      "travel": 65.9,
+      "least": 49.4,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "e69214278"
     }
   ],
-  "seconds": 35.5,
+  "seconds": 48.3,
   "passes": true,
   "fails": []
 }
