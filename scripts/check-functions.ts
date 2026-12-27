@@ -79,7 +79,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Line3, Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
-import { experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
+import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
 import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -3011,6 +3011,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (process.env.KINEBRICK_FREE_COUNT === '1') {
       console.error(`free-count function ${i + 1}: ${JSON.stringify(Kinematics.freeCounts)}`);
       Kinematics.freeCounts = [];
+    }
+    if (apartCount) {
+      // (`i` counts within the functions asked for of this model.)
+      const only = args.indexOf('--only');
+      console.error(`apart-count ${basename(String(args[one + 1] ?? ''))} function ${only >= 0 ? Number(args[only + 1]) + 1 : i + 1} of ${basename(model)}: ${JSON.stringify(apartCount)}`);
+      Object.assign(apartCount, { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 });
     }
     if (process.env.KINEBRICK_REUSE_SEARCH === 'check') {
       console.error(`search-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify(Kinematics.searchShared)}`);

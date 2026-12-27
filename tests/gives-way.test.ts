@@ -2,9 +2,11 @@ import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { libraryConnections } from '../src/connections.ts';
+import { pushMayStand } from '../src/givesWay.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { parseLdr } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
+import { holdForPush, pushStep } from '../src/push.ts';
 
 // A part that only hangs gives way where it is met (see mayStand). A small model laid out flat: an arm
 // that turns on a frame, and on the arm's end a beam that hangs on one pin, along z as the arm is. It
@@ -25,9 +27,16 @@ const lines = [
   pin('3673', 0, -30, 80),
 ];
 const [ARM, HANGS] = [lines.indexOf(beam('32316', 0, -20, 40, alongZ)), lines.indexOf(beam('32523', 0, -40, 100, alongZ))];
-const mech = inferMechanism(parseLdr(lines.join('\n')), table, roles);
+const onPin = inferMechanism(parseLdr(lines.join('\n')), table, roles);
+// The same with a second arm on the first, on two axles that turn freely in both, and the beam hangs on that:
+// so the second arm goes round with the first, and neither it nor the axles need turn in one another.
+const twoArms = [...lines.slice(0, HANGS), beam('32523', 0, -60, 100, alongZ), pin('3673', 0, -50, 80), pin('4519', 0, -30, 20), pin('4519', 0, -30, 60), beam('32316', 0, -40, 40, alongZ)];
+const SECOND = twoArms.length - 1;
+const onAxles = inferMechanism(parseLdr(twoArms.join('\n')), table, roles);
+// The second arm on one pin instead, on the line that the first turns on: each turns by itself.
+const onOneLine = inferMechanism(parseLdr([...twoArms.slice(0, -3), pin('3673', 0, -30, 0), twoArms[SECOND]].join('\n')), table, roles);
 
-const setUp = (posts: Vector3[], tellsPair = true) => {
+const setUp = (posts: Vector3[], tellsPair = true, mech = onPin) => {
   const kin = new Kinematics(mech);
   const joint = kin.parentLink(mech.bodyOf[ARM])!.joint;
   const hanging = kin.parentLink(mech.bodyOf[HANGS])!.joint;
@@ -60,14 +69,14 @@ const setUp = (posts: Vector3[], tellsPair = true) => {
     const place = kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[HANGS]]);
     return new Vector3(0, 0, 1).transformDirection(place).angleTo(new Vector3(0, 0, 1));
   };
-  return { kin, joint, hanging, turn, aside };
+  return { kin, joint, hanging, allowed, turn, aside };
 };
 
 // The way the arm's end goes along x as it turns the positive way.
 const side = (() => {
   const { kin, joint } = setUp([]);
   kin.turnJoint(joint, 0.1);
-  const place = kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[ARM]]);
+  const place = kin.poses[0].clone().invert().multiply(kin.poses[onPin.bodyOf[ARM]]);
   return Math.sign(new Vector3(0, 0, 80).applyMatrix4(place).x);
 })();
 const post = (way: number, x: number, z: number) => new Vector3(way * side * x, 0, z);
@@ -75,7 +84,7 @@ const post = (way: number, x: number, z: number) => new Vector3(way * side * x, 
 describe('a part that only hangs gives way where it is met', () => {
   it('is a body on one free joint, tied to nothing else', () => {
     const { kin, hanging } = setUp([]);
-    expect([...kin.hangingParts()]).toEqual([[mech.bodyOf[HANGS], hanging]]);
+    expect([...kin.hangingParts()]).toEqual([[onPin.bodyOf[HANGS], hanging]]);
   });
 
   it('stops the turn where nobody says which two parts meet', () => {
@@ -98,7 +107,7 @@ describe('a part that only hangs gives way where it is met', () => {
   it('ends where it began, to 1e-6 LDU, after a drag past the post and back', () => {
     for (const most of [0.4, 1.4]) {
       const { kin, turn } = setUp([post(1, 40, 110)]);
-      const ends = () => [80, 120].map((z) => new Vector3(0, -40, z).applyMatrix4(kin.poses[0].clone().invert().multiply(kin.poses[mech.bodyOf[HANGS]])));
+      const ends = () => [80, 120].map((z) => new Vector3(0, -40, z).applyMatrix4(kin.poses[0].clone().invert().multiply(kin.poses[onPin.bodyOf[HANGS]])));
       const built = ends();
       expect(turn(most)).toBeCloseTo(most, 9);
       expect(ends()[1].distanceTo(built[1])).toBeGreaterThan(20);
@@ -157,6 +166,50 @@ describe('a part that only hangs gives way where it is met', () => {
     expect(turn(1.4)).toBeCloseTo(1.4, 6);
     // In steps of another size than on the way out.
     for (let i = 0; i < 100; i++) expect(turn(-0.014)).toBeCloseTo(-0.014, 6);
+    expect(aside()).toBeLessThan(1e-6);
+  });
+
+  it('goes back the way it came over the post where what is pushed turns with the axle it is on', () => {
+    // Pushed over the top of what it met, as the 8848's lever is: without the way back it goes home the wrong way round.
+    for (const together of [false, true]) {
+      const { kin, allowed, aside } = setUp([post(1, 40, 110)], true, onAxles);
+      const arm = onAxles.bodyOf[SECOND];
+      const own = kin.parentLink(arm)!;
+      const grab = new Vector3(0, -40, 80);
+      holdForPush(kin, arm, grab);
+      if (together) kin.drag.heldJoints.add(kin.parentLink(own.parent)!.joint);
+      const at = () => grab.clone().applyMatrix4(kin.poses[arm]);
+      // Along the circle the arm's end goes round on, 2 LDU a step.
+      const push = (way: number) => pushStep(kin, arm, grab, new Vector3(at().z, 0, -at().x).normalize().multiplyScalar(way * side), 2, allowed);
+      let steps = 0;
+      while (steps < 55 && push(1) === 'moved') steps++;
+      expect(steps).toBe(55);
+      expect(aside()).toBeGreaterThan(1);
+      if (together) expect(Math.abs(kin.jointAngles[own.joint])).toBeLessThan(1e-9);
+      for (let i = 0; i < steps; i++) expect(push(-1)).toBe('moved');
+      expect(at().distanceTo(grab)).toBeLessThan(0.1);
+      expect(aside()).toBeLessThan(1e-3);
+    }
+  });
+
+  it('keeps the way where the joint that tells it slows down in the middle of a push', () => {
+    const { kin, joint, allowed, aside } = setUp([post(1, 40, 110)], true, onOneLine);
+    const arm = onOneLine.bodyOf[SECOND - 1];
+    const own = kin.parentLink(arm)!.joint;
+    const sign = (j: number) => (onOneLine.joints[j].bodyB === 0 || (j === own && onOneLine.joints[j].bodyA === arm) ? -1 : 1);
+    // A step of 0.025 rad of the second arm: half of it its own turn on the first, but in the middle a twentieth.
+    const step = (i: number, way: number) => {
+      const stands = pushMayStand(kin, arm, allowed);
+      const share = i >= 25 && i < 30 ? 0.05 : 0.5;
+      kin.jointAngles[own] += way * sign(own) * 0.025 * share;
+      kin.jointAngles[joint] += way * sign(joint) * 0.025 * (1 - share);
+      kin.updatePoses();
+      expect(stands(true)).toBe(true);
+    };
+    for (let i = 0; i < 56; i++) step(i, 1);
+    expect(aside()).toBeGreaterThan(1);
+    expect(kin.aside.dragged).toBe(own);
+    for (let i = 55; i >= 0; i--) step(i, -1);
     expect(aside()).toBeLessThan(1e-6);
   });
 
