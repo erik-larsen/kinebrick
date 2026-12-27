@@ -2,7 +2,7 @@
 // slidesAsked): pushed along its slide by the viewer's own push steps (see pushStep) until it has
 // gone as far as asked, or something stops it.
 
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import type { Kinematics } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
 import { runSteps } from './pieces.ts';
@@ -40,6 +40,51 @@ export function letGoOwnSlides(mech: Mechanism, body: number): () => void {
   return () => {
     for (const j of own) j.springHeld = true;
   };
+}
+
+// Where the parts asked to slide now are, for a fresh reading that takes every other part as built (see
+// afterSlide and readAsBuilt in main.ts): `moves`, for each part that has slid, its move as the frame sees
+// it, and `posedAs`, the body it slid on, by whose pose it is then posed.
+//
+// What rides on one of them and hangs on nothing else goes with it: the 8270's wheels, on the long pins
+// that lock its outriggers. Left as built, with the pin read 20 LDU out, a wheel stood 20 LDU off its pin,
+// which the next reading took for a slide of the pin's and put it back in: of its four pins pulled one
+// after another, the first and the third were in again as the legs were to turn (27 December 2026).
+export function whereSlid(mech: Mechanism, kin: Kinematics): { moves: Map<number, Matrix4>; posedAs: Map<number, number> } {
+  const moves = new Map<number, Matrix4>();
+  const posedAs = new Map<number, number>();
+  // The bodies of the parts asked to slide, and those that turn with one (the 42078's tan pin,
+  // on its lock bar), as slidePart lets them go.
+  const sliding = new Set((mech.slid ?? []).map((p) => mech.bodyOf[p]));
+  for (const j of mech.joints) {
+    if (j.asked) continue;
+    for (const [body, next] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
+      if (sliding.has(body) && mech.joints.some((k) => k.asked && (k.bodyA === next || k.bodyB === next))) sliding.add(next);
+    }
+  }
+  const joined = (body: number) => mech.joints.flatMap((j) => (j.bodyA === body ? [j.bodyB] : j.bodyB === body ? [j.bodyA] : []));
+  const frames = mech.frames ?? [0];
+  const rides = (body: number) => !sliding.has(body) && !frames.includes(body) && joined(body).every((b) => sliding.has(b));
+  const back = kin.poses[0].clone().invert();
+  const move = (body: number, other: number) => {
+    const against = kin.poses[other].clone().invert().multiply(kin.poses[body]);
+    if (new Vector3().setFromMatrixPosition(against).length() < 0.5) return;
+    // The move as the frame sees it that puts the body's parts where they now are on `other`.
+    const onFrame = back.clone().multiply(kin.poses[body]);
+    for (const i of mech.bodies[body].parts) {
+      moves.set(i, onFrame.clone().multiply(against).multiply(onFrame.clone().invert()));
+      posedAs.set(i, other);
+    }
+  };
+  for (const j of mech.joints) {
+    if (j.kind !== 'slide' || !j.asked) continue;
+    for (const [body, other] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
+      if (!sliding.has(body) || sliding.has(other) || rides(other)) continue;
+      move(body, other);
+      for (const b of new Set(joined(body))) if (rides(b)) move(b, other);
+    }
+  }
+  return { moves, posedAs };
 }
 
 // Whether a part a first step slid is read where it now stands and no longer asked to slide: one on

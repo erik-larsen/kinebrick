@@ -83,6 +83,7 @@ import { drawnDirectly, packModel, REMOVED_FILE, shapeName } from './pack.ts';
 import { loadedLines } from './loadedLines.ts';
 import { studioModel, studioParts } from './studio.ts';
 import { type Obstacle, obstacleParts } from './obstacles.ts';
+import { whereSlid } from './slide.ts';
 import { staysPut } from './stays-put.ts';
 import { thumbnail } from './thumbnail.ts';
 import connectionsUrl from '../data/connections.json?url';
@@ -1050,32 +1051,7 @@ async function start() {
   // staysWhereSlid): the 8837's knob, pulled up and then turned, turns on its axle where it stands. Unlike
   // unslideOnAxle, nothing goes back to where it was built. The pointer's Shift asks for none.
   const afterSlide = (stays = -1) => {
-    const moves = new Map<number, Matrix4>();
-    const posedAs = new Map<number, number>();
-    const back = kin.poses[0].clone().invert();
-    // The bodies of the parts asked to slide, and those that turn with one (the 42078's tan pin,
-    // on its lock bar), as slidePart lets them go.
-    const sliding = new Set((mech.slid ?? []).map((p) => mech.bodyOf[p]));
-    for (const j of mech.joints) {
-      if (j.asked) continue;
-      for (const [body, next] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-        if (sliding.has(body) && mech.joints.some((k) => k.asked && (k.bodyA === next || k.bodyB === next))) sliding.add(next);
-      }
-    }
-    for (const j of mech.joints) {
-      if (j.kind !== 'slide' || !j.asked) continue;
-      for (const [body, other] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-        if (!sliding.has(body) || sliding.has(other)) continue;
-        const against = kin.poses[other].clone().invert().multiply(kin.poses[body]);
-        if (new Vector3().setFromMatrixPosition(against).length() < 0.5) continue;
-        // The move as the frame sees it that puts the body's parts where they now are on `other`.
-        const onFrame = back.clone().multiply(kin.poses[body]);
-        for (const i of mech.bodies[body].parts) {
-          moves.set(i, onFrame.clone().multiply(against).multiply(onFrame.clone().invert()));
-          posedAs.set(i, other);
-        }
-      }
-    }
+    const { moves, posedAs } = whereSlid(mech, kin);
     if (stays >= 0) {
       slid.delete(stays);
       keptReadings.clear();

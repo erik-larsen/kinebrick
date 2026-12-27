@@ -16,6 +16,7 @@ import { turnFar } from '../src/pieces.ts';
 import { placements } from '../src/placed.ts';
 import { pointDirections, pushDirections, pushStep } from '../src/push.ts';
 import { catchesOff, catchShifts, findCatches, findSliders, sliderMovedTo, sliderPosition } from '../src/shift.ts';
+import { whereSlid } from '../src/slide.ts';
 import { turnedBefore } from '../src/turned-before.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { partShapes } from './part-shapes.ts';
@@ -145,29 +146,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   };
   // As main.ts's afterSlide.
   const afterSlide = (stays: number) => {
-    const moves = new Map<number, Matrix4>();
-    const posedAs = new Map<number, number>();
-    const back = kin.poses[0].clone().invert();
-    const sliding = new Set<number>((mech.slid ?? []).map((p: number) => mech.bodyOf[p]));
-    for (const j of mech.joints) {
-      if (j.asked) continue;
-      for (const [body, next] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-        if (sliding.has(body) && mech.joints.some((k: any) => k.asked && (k.bodyA === next || k.bodyB === next))) sliding.add(next);
-      }
-    }
-    for (const j of mech.joints) {
-      if (j.kind !== 'slide' || !j.asked) continue;
-      for (const [body, other] of [[j.bodyA, j.bodyB], [j.bodyB, j.bodyA]]) {
-        if (!sliding.has(body) || sliding.has(other)) continue;
-        const against = kin.poses[other].clone().invert().multiply(kin.poses[body]);
-        if (new Vector3().setFromMatrixPosition(against).length() < 0.5) continue;
-        const onFrame = back.clone().multiply(kin.poses[body]);
-        for (const i of mech.bodies[body].parts) {
-          moves.set(i, onFrame.clone().multiply(against).multiply(onFrame.clone().invert()));
-          posedAs.set(i, other);
-        }
-      }
-    }
+    const { moves, posedAs } = whereSlid(mech, kin);
     if (stays >= 0) slid.delete(stays);
     if (stays >= 0 || moves.size) readAsBuilt(moves, posedAs);
   };
