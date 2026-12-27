@@ -104,9 +104,10 @@ const omrTableNow = await omrTable(library, omr.map(modelName).filter((m) => m i
 writeFileSync(OMR_TABLE, tableText(omrTableNow));
 console.log(`Wrote ${OMR_TABLE}: ${Object.keys(omrTableNow.parts).length} parts`);
 // Packed files of models no longer in models/ or the OMR's list (renamed or removed) go too.
+const named = new Set(Object.keys(models).map((m) => `${packedFileName(m)}.mpd`));
 for (const dir of [OUT_DIR, join(OUT_DIR, 'omr')]) {
   for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.mpd')) : []) {
-    if (!only.length && !(file.replace(/\.mpd$/, '') in models)) {
+    if (!only.length && !named.has(file)) {
       rmSync(join(dir, file));
       console.log(`Removed ${join(dir, file)}: no such model`);
     }
