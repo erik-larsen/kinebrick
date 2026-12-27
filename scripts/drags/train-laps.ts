@@ -6,12 +6,14 @@
 //   test-1: its first coupling (p69 to p170) opened, then the train turned by its wheel p74 both
 //          ways at four speeds, each time from the start, up to the cars it left.
 // Each frame is watched: how far the track moved from where it stood, how far the loops stand open,
-// the cut in use, how far each wheelset is off its rail, and how far the cars left moved.
+// the cut in use, how far each wheelset is off its rail, and how far the cars left moved. How far a
+// loop may stand open: see openLimit in laps-limit.ts.
 //
 //   npx tsx scripts/drags/train-laps.ts http://localhost:5183 [10194 | test-1] [--short] [--rpm=24,60]
 import { loadavg } from 'node:os';
 import { chromium, type Page } from 'playwright';
 import { answer, LAUNCH, LIBRARY } from './drag.ts';
+import { openLimit, ownPlay } from './laps-limit.ts';
 
 const base = process.argv[2];
 const only = process.argv.slice(3).find((a) => !a.startsWith('--'));
@@ -31,7 +33,7 @@ const open = async (file: string) => {
   // (As a string: a function here would be given esbuild's __name, which the page lacks.)
   // run: the motor on `part` until `until` LDU are gone, the solver is made anew (two cars
   // coupled) or the motor stops; `left`: a part of the cars left standing, or -1.
-  await page.evaluate(`window.kbRun = async ({ part, clockwise, rpm, until, left }) => {
+  await page.evaluate(`const openLimit = ${openLimit.toString()}, ownPlay = ${ownPlay.toString()}; window.kbRun = async ({ part, clockwise, rpm, until, left }) => {
     const K = window.kinebrick, kin = K.kin, mech = K.mech, body = mech.bodyOf[part];
     const joint = mech.joints.findIndex((j) => j.kind === 'revolute' && (j.bodyA === body || j.bodyB === body));
     const lead = mech.bodies.map((_, i) => i), find = (i) => (lead[i] === i ? i : (lead[i] = find(lead[i])));
@@ -42,7 +44,7 @@ const open = async (file: string) => {
     const wheel = own.find(({ r }) => r.body === body).r;
     const ground = kin.poses[0].clone(), stood = stay.map((b) => kin.poses[b].clone());
     const most = (a, b) => Math.max(...a.elements.map((x, i) => Math.abs(x - b.elements[i])));
-    const out = { went: 0, turned: 0, frames: 0, track: 0, open: 0, openAt: '', off: 0, left: 0, cut: 0, coarse: 0, coarseFrom: -1, longest: 0, coupled: false, why: null };
+    const out = { went: 0, turned: 0, frames: 0, track: 0, open: 0, openAt: 'none', used: 0, usedAt: '', off: 0, left: 0, cut: 0, coarse: 0, coarseFrom: -1, longest: 0, coupled: false, why: null };
     K.interaction.setMotorRpm(rpm);
     out.why = K.interaction.startMotor(part, K.setup.camera.position, clockwise);
     const from = performance.now();
@@ -57,11 +59,15 @@ const open = async (file: string) => {
         out.went += at.distanceTo(last); last = at;
         out.turned += Math.abs(kin.jointAngles[joint] - angle); angle = kin.jointAngles[joint];
         out.track = Math.max(out.track, most(kin.poses[0], ground));
-        const opening = kin.loopOpening();
-        if (opening.most > out.open) {
-          out.open = opening.most;
-          const j = mech.joints[opening.joint], who = (b) => mech.bodies[b].parts.slice(0, 2).map((p) => 'p' + p).join('+');
-          out.openAt = (j ? j.kind + ' joint ' + opening.joint + ' of ' + who(j.bodyA) + ' and ' + who(j.bodyB) + ', ' + (kin.loopBudgets().get(opening.joint) ?? 0).toFixed(2) + ' LDU of play' : 'no joint') + ', ' + (kin.played ? 'on play' : 'exact') + ', ' + out.went.toFixed(0) + ' LDU on';
+        // Each loop by itself (loopOpening asked with that one alone), as each has its own limit: the largest opening, and the one furthest towards its limit.
+        for (const [k, play] of kin.loopBudgets()) {
+          const { most } = kin.loopOpening.call(Object.create(kin, { loopBudgets: { value: () => new Map([[k, play]]) } }));
+          const own = ownPlay(mech.joints[k].kind), limit = openLimit(own, kin.lastTurnPlayed), who = (b) => mech.bodies[b].parts.slice(0, 2).map((p) => 'p' + p).join('+');
+          if (most > out.open || most / limit > out.used) {
+            const at = most.toExponential(1) + ' LDU at the ' + mech.joints[k].kind + ' joint ' + k + ' of ' + who(mech.joints[k].bodyA) + ' and ' + who(mech.joints[k].bodyB) + ', whose own play is ' + own + ' (of its whole loop ' + play.toFixed(2) + '), ' + (kin.lastTurnPlayed ? 'on play' : 'exact') + ', limit ' + limit + ', ' + out.went.toFixed(0) + ' LDU on';
+            if (most > out.open) [out.open, out.openAt] = [most, at];
+            if (most / limit > out.used) [out.used, out.usedAt] = [most / limit, at];
+          }
         }
         stay.forEach((b, i) => (out.left = Math.max(out.left, most(kin.poses[b], stood[i]))));
         for (const { r, i } of own) { const n = kin.nearestRail(middle(r), i); if (n) out.off = Math.max(out.off, Math.abs(n.offset)); }
@@ -80,12 +86,11 @@ const open = async (file: string) => {
   }`);
   return page;
 };
-type Lap = { went: number; turned: number; frames: number; track: number; open: number; openAt: string; off: number; left: number; cut: number; coarse: number; coarseFrom: number; longest: number; coupled: boolean; why: string | null; running: boolean; seconds: number; said: string };
+type Lap = { went: number; turned: number; frames: number; track: number; open: number; openAt: string; used: number; usedAt: string; off: number; left: number; cut: number; coarse: number; coarseFrom: number; longest: number; coupled: boolean; why: string | null; running: boolean; seconds: number; said: string };
 const run = (page: Page, o: { part: number; clockwise: boolean; rpm: number; until: number; left: number }) => page.evaluate(`window.kbRun(${JSON.stringify(o)})`) as Promise<Lap>;
 const say = (what: string, l: Lap) => {
-  seen.push(`${what}: went ${l.went.toFixed(0)} LDU, turned ${l.turned.toFixed(1)} rad in ${l.seconds.toFixed(0)} s, ${(l.frames / l.seconds).toFixed(0)} frames a second, the longest ${l.longest.toFixed(0)} ms, load ${loadavg()[0].toFixed(1)}; the track moved ${l.track.toExponential(1)}, loops open ${l.open.toExponential(1)} at most (${l.openAt}), wheels ${l.off.toFixed(2)} off the rails, the cars left moved ${l.left.toExponential(1)}; coarser cut ${l.cut ? `${l.cut} in ${l.coarse} of ${l.frames} frames, from ${l.coarseFrom.toFixed(0)} LDU on` : 'never'}${l.coupled ? '; coupled' : ''}${!l.running && !l.coupled ? `; the motor stopped: ${l.why ?? l.said}` : ''}`);
-  // (The largest opening is named with its joint and the play the solver allows it: the limit stays below any play until it is known which joint opens.)
-  if (l.track > 1e-6 || l.open > 1e-3 || l.left > 0.1) ok = false;
+  seen.push(`${what}: went ${l.went.toFixed(0)} LDU, turned ${l.turned.toFixed(1)} rad in ${l.seconds.toFixed(0)} s, ${(l.frames / l.seconds).toFixed(0)} frames a second, the longest ${l.longest.toFixed(0)} ms, load ${loadavg()[0].toFixed(1)}; the track moved ${l.track.toExponential(1)}, loops open at most ${l.openAt}${l.usedAt && l.usedAt !== l.openAt ? ` (nearest its limit: ${l.usedAt})` : ''}, wheels ${l.off.toFixed(2)} off the rails, the cars left moved ${l.left.toExponential(1)}; coarser cut ${l.cut ? `${l.cut} in ${l.coarse} of ${l.frames} frames, from ${l.coarseFrom.toFixed(0)} LDU on` : 'never'}${l.coupled ? '; coupled' : ''}${!l.running && !l.coupled ? `; the motor stopped: ${l.why ?? l.said}` : ''}`);
+  if (l.track > 1e-6 || l.used > 1 || l.left > 0.1) ok = false;
 };
 const far = (ldu: number) => (short ? ldu / 10 : ldu);
 
