@@ -16,6 +16,13 @@
 //       checkout, and nothing runs here.
 //       --base <commit> compare with the runner's records of this commit (default: the nearest earlier one)
 //   npx tsx scripts/runner/dispatch.ts compare <branch or commit>  the same report again, from the records kept
+//   npx tsx scripts/runner/dispatch.ts times <branch or commit> 42115-1:2 …    times single functions, one by one
+//       By set and number. Nothing else may run on the runner meanwhile, and it waits for a quiet moment first.
+//       --with KINEBRICK_A=0,KINEBRICK_B=0   each function with these settings and without them, taking turns
+//       --rounds <n>   all of it so many times (default: 1)
+//       --wait <n>     so many minutes at most for the quiet moment (default: 10)
+//   npx tsx scripts/runner/dispatch.ts renew      gives the runners the runner.ts of this checkout's commit
+//   npx tsx scripts/runner/dispatch.ts files      gives them this checkout's ldraw/ and omr/, what differs only
 //   npx tsx scripts/runner/dispatch.ts knee --on <machine>         finds how many processes a machine should run
 //       The same sets at a rising number of processes, with the time and the memory of each, and the figure
 //       it proposes: the smallest beyond which they get no faster. Nothing else may run there meanwhile.
@@ -37,6 +44,7 @@
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { once } from 'node:events';
 import { availableParallelism, homedir, hostname, loadavg, tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -44,7 +52,7 @@ import { fileURLToPath } from 'node:url';
 import { figureList, type Work } from '../branch-check.ts';
 import { baseOf, compare, type Comparison, comparisonReport, figures, keptAt, storedAt, toLookAt } from './compare.ts';
 import { limitsFile, Pool, poolDir, startProcesses } from '../check-pool.ts';
-import { type Job, type Message, PROTOCOL, librariesOf, runCommand, type Status, type Took } from './runner.ts';
+import { digestOf, type Job, type Message, PROTOCOL, librariesOf, libraryFiles, runCommand, type Status, type Took } from './runner.ts';
 import { LIST, readList, type Runner, transportOf } from './transport.ts';
 
 // A runner from which nothing was heard for so long, not even that it is alive, counts as gone (ms).
@@ -76,10 +84,13 @@ export interface Share {
   records: Map<string, string>;
   skipped: string[];
   tests: TestSummary | null;
+  times: Time[];
   seconds: number;
   problem?: string;
   took?: Took;
 }
+
+type Time = Extract<Message, { type: 'time' }>;
 
 export interface TestSummary {
   passed: number;
@@ -199,10 +210,10 @@ export async function askStatus(r: Runner, wait = STATUS_WAIT): Promise<Status> 
 
 // Why a runner can't be used now, or null.
 export function unfit(r: Runner, status: Status, libraries: string): string | null {
-  if (status.protocol !== PROTOCOL) return `its runner.ts is of another version (${status.protocol}, not ${PROTOCOL}): copy the new one there`;
+  if (status.protocol !== PROTOCOL) return `its runner.ts is of another version (${status.protocol}, not ${PROTOCOL}): renew it (dispatch.ts renew)`;
   if (status.chip !== r.chip) return `its chip is ${status.chip}, and the list says ${r.chip}`;
   if (status.node !== process.version) return `its Node is ${status.node}, and this machine's ${process.version}`;
-  if (status.libraries !== libraries) return "its ldraw/ or omr/ has other files than this machine's: copy them again";
+  if (status.libraries !== libraries) return "its ldraw/ or omr/ has other files than this machine's: bring them there (dispatch.ts files)";
   return status.busy;
 }
 
@@ -266,12 +277,16 @@ type Say = (line: string) => void;
 async function runShare(machine: Machine, job: Job, out: string, say: Say): Promise<Share> {
   const folder = join(out, machine.name);
   mkdirSync(folder, { recursive: true });
-  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, seconds: 0 };
+  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], seconds: 0 };
   const log: string[] = [];
   const result = await machine.run(job, (message) => {
     if (message.type === 'log') {
       log.push(message.text);
       writeFileSync(join(folder, 'log.txt'), message.text + '\n', { flag: 'a' });
+    }
+    if (message.type === 'time') {
+      share.times.push(message);
+      say(`${machine.name}: ${message.set} function ${message.number}, setting ${message.way + 1}, round ${message.round}: ${message.seconds ?? 'no'} s, ${message.result}`);
     }
     if (message.type === 'skipped' && share.sets.includes(message.set)) share.skipped.push(message.set);
     if (message.type !== 'file') return;
@@ -528,6 +543,106 @@ export async function testBranch(o: { commit: string; machine: Machine; shard: s
 }
 
 // ---------------------------------------------------------------------------
+// Single functions, timed
+
+// "42115-1:2" is the set's function 2.
+export function timedOf(words: string[]): { set: string; number: number }[] {
+  return words.map((word) => {
+    const [, set, number] = /^(\w+-\w+):([1-9]\d*)$/.exec(word) ?? [];
+    if (!set) throw new Error(`"${word}" is no function: name it by its set and number, such as 42115-1:2`);
+    return { set, number: Number(number) };
+  });
+}
+
+// "KINEBRICK_A=0,KINEBRICK_B=0"
+export function settingsOf(words: string): Record<string, string> {
+  return Object.fromEntries(words.split(',').map((word) => {
+    const [, name, value] = /^(KINEBRICK_[A-Z_]+)=([\w.-]*)$/.exec(word) ?? [];
+    if (!name) throw new Error(`"${word}" is no setting such as KINEBRICK_NEST_NULLS=0`);
+    return [name, value];
+  }));
+}
+
+export async function timeFunctions(o: { commit: string; machine: Machine; timed: { set: string; number: number }[]; ways: Record<string, string>[]; rounds: number; wait: number; out: string; minutes: number; say: Say }): Promise<Proof> {
+  const { timed, ways, rounds } = o;
+  const share = await runShare(o.machine, { commit: o.commit, kind: 'times', timed, ways, rounds, wait: o.wait, processes: 1, minutes: o.minutes }, o.out, o.say);
+  const names = ways.map((way) => Object.entries(way).map(([name, value]) => `${name}=${value}`).join(' ') || 'As it is');
+  const at = (set: string, number: number, way: number) => share.times.filter((t) => t.set === set && t.number === number && t.way === way);
+  const lines = [`| Set | Function | ${names.join(' | ')} | Result |`, `| --- | --- |${' --- |'.repeat(ways.length + 1)}`];
+  for (const { set, number } of timed) {
+    const each = ways.map((_, way) => at(set, number, way));
+    lines.push(`| ${set} | ${number} | ${each.map((times) => times.map((t) => (t.seconds === null ? 'none' : `${t.seconds} s`)).join(', ') || 'none').join(' | ')} | ${[...new Set(each.flat().map((t) => t.result))].join(', ')} |`);
+  }
+  const sum = (way: number) => Math.round(share.times.filter((t) => t.way === way).reduce((all, t) => all + (t.seconds ?? 0), 0) * 10) / 10;
+  lines.push(`| All together | | ${ways.map((_, way) => `${sum(way)} s`).join(' | ')} | |`);
+  const whole = share.times.length === timed.length * ways.length * rounds && share.times.every((t) => t.seconds !== null);
+  lines.push('', `Seconds as the check gives them for the function alone, without loading the model${rounds > 1 ? `; ${rounds} rounds, one after the other` : ''}. One process at a time on ${o.machine.name} (${o.machine.chip}).`);
+  if (share.problem || !whole) lines.push('', `**Not whole: ${share.problem ?? 'some have no time'}.**`);
+  return { text: lines.join('\n'), toLookAt: !!share.problem || !whole };
+}
+
+// ---------------------------------------------------------------------------
+// Bringing a runner up to date, also with a key that may start its script only
+
+// Starts a request that takes lines, and gives a way to send them and to hear the runner's next message.
+function talk(r: Runner, request: 'renew' | 'files') {
+  const child = transportOf(r).start(request);
+  let said = '';
+  child.stderr!.on('data', (d) => (said = (said + d).slice(-2000)));
+  child.stdin!.on('error', () => {}); // it went: hear() says so
+  child.on('error', (err) => (said += err.message));
+  let gone = false;
+  const closed = once(child, 'close').catch(() => {}).then(() => (gone = true));
+  const lines = createInterface({ input: child.stdout! })[Symbol.asyncIterator]();
+  return {
+    send: async (line: string) => {
+      if (!gone && !child.stdin!.write(`${line}\n`)) await Promise.race([once(child.stdin!, 'drain').catch(() => {}), closed]);
+    },
+    hear: async () => {
+      for (let next = await lines.next(); !next.done; next = await lines.next()) if (next.value.startsWith('{')) return JSON.parse(next.value);
+      return { type: 'end', code: 1, problem: said.trim() || 'its connection ended' };
+    },
+    close: () => child.stdin!.end(),
+  };
+}
+
+// Has a runner take its runner.ts out of a commit. Says what went wrong, or null.
+export async function renewRunner(r: Runner, checkout: string, commit: string): Promise<string | null> {
+  await transportOf(r).push(checkout, commit);
+  const runner = talk(r, 'renew');
+  await runner.send(commit);
+  const end = await runner.hear();
+  runner.close();
+  return end.problem ?? null;
+}
+
+// Brings a runner's library files to this checkout's: sends those it lacks or has otherwise, and has it take away
+// those that are not here.
+export async function bringFiles(r: Runner, checkout: string): Promise<{ sent: number; dropped: number; problem: string | null }> {
+  const here = libraryFiles(checkout);
+  // An empty folder here would have the runner take away all it has.
+  for (const folder of ['ldraw/', 'omr/']) if (!here.some((name) => name.startsWith(folder))) throw new Error(`this checkout has no files in ${folder}`);
+  const runner = talk(r, 'files');
+  const first = await runner.hear();
+  if (first.type !== 'files') return { sent: 0, dropped: 0, problem: first.problem ?? 'it did not say which files it has' };
+  const there = new Map<string, string>(first.files);
+  let sent = 0;
+  for (const name of here) {
+    const data = readFileSync(join(checkout, name));
+    if (there.get(name) !== digestOf(data)) {
+      await runner.send(JSON.stringify({ put: name, data: data.toString('base64') }));
+      sent++;
+    }
+    there.delete(name);
+  }
+  for (const name of there.keys()) await runner.send(JSON.stringify({ drop: name }));
+  await runner.send('{"done":true}');
+  const end = await runner.hear();
+  runner.close();
+  return { sent, dropped: there.size, problem: end.problem ?? null };
+}
+
+// ---------------------------------------------------------------------------
 // The knee: how many processes a machine should run at once
 
 export interface Measured extends Took {
@@ -648,13 +763,13 @@ export function setsOf(checkout: string, named: string[]): Work[] {
 
 async function main() {
   const [what, ...args] = process.argv.slice(2);
-  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept'];
+  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
   const known = [...valued, '--all', '--skip'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
-  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'knee'].includes(what) || ((what === 'check' || what === 'compare') && !named.length) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] | compare <branch or commit> [set …] [--base commit] | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (what === 'times' && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
@@ -668,7 +783,7 @@ async function main() {
   // The kind of job that the request is: what a runner's entry must allow.
   const use = what === 'tests' ? 'tests' : 'functions';
   // A branch or commit to prove, on one runner and with nothing run here. The records kept need no runner at all.
-  const proven = what === 'check' || what === 'compare' || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
+  const proven = ['check', 'compare', 'times'].includes(what) || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
   const kept = value('--kept') ?? join(homedir(), '.cache', 'kinebrick', 'records');
   const base = value('--base') ? commitOf(checkout, value('--base')!) : undefined;
   const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
@@ -683,6 +798,17 @@ async function main() {
     if (wanted.length !== 1) throw new Error('compare takes the records of one runner: name it with --on');
     mkdirSync(out, { recursive: true });
     return finish(proofOf({ checkout, commit: proven!, sets: named.slice(1), runner: r.name, chip: r.chip, kept, out, base }));
+  }
+
+  if (what === 'renew' || what === 'files') {
+    const commit = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf-8' }).trim();
+    if (what === 'renew' && execFileSync('git', ['status', '--porcelain', '--', 'scripts/runner/runner.ts'], { encoding: 'utf-8' })) throw new Error('commit first: a runner takes its runner.ts out of a commit');
+    for (const r of wanted) {
+      const { problem, ...did } = what === 'renew' ? { problem: await renewRunner(r, checkout, commit) } : await bringFiles(r, checkout);
+      say(`${r.name}: ${problem ? `not done: ${problem}` : 'sent' in did ? `${did.sent} files sent, ${did.dropped} taken away` : `runner.ts is that of ${commit.slice(0, 9)}`}`);
+      if (problem) process.exitCode = 1;
+    }
+    return;
   }
 
   const libraries = librariesOf(checkout);
@@ -707,6 +833,10 @@ async function main() {
     if (!ready.length) throw new Error('no runner can take it now');
     mkdirSync(out, { recursive: true });
     const one = { commit: proven, machine: ready[0], out, minutes, say };
+    if (what === 'times') {
+      const settings = value('--with');
+      return finish(await timeFunctions({ ...one, timed: timedOf(named.slice(1)), ways: settings ? [settingsOf(settings), {}] : [{}], rounds: Number(value('--rounds') ?? 1), wait: Number(value('--wait') ?? 10) }));
+    }
     return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, sets: named.slice(1), kept, base })));
   }
 

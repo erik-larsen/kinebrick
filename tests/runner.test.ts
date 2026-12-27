@@ -1,11 +1,11 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { delimiter, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { askStatus, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, splitSets, stepsFor, summaryOf, testsReport, unfit } from '../scripts/runner/dispatch.ts';
+import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
-import { commandOf, type Job, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
+import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
 import { readList, type Runner } from '../scripts/runner/transport.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
@@ -34,6 +34,15 @@ afterAll(() => {
 const CHECK = `
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const said = (name) => (existsSync('../' + name) ? readFileSync('../' + name, 'utf-8') : '');
+const at = process.argv.indexOf('--only');
+if (at > 0) {
+  console.error('reading the model');
+  const number = Number(process.argv[at + 1]) + 1;
+  const functions = Array(number).fill(null);
+  functions[number - 1] = { result: 'works', seconds: process.env.KINEBRICK_OLD === '0' ? number * 2 : number };
+  console.log(JSON.stringify({ counts: {}, functions }));
+  process.exit(0);
+}
 const sets = process.argv.slice(2).filter((a) => /^\\w+-\\w+$/.test(a));
 for (const set of sets) {
   const file = 'data/sets/' + set + '.json';
@@ -351,6 +360,91 @@ describe('the proof of a branch', () => {
   });
 });
 
+describe('single functions, timed', () => {
+  it.concurrent('run one by one, with a setting and without it, and store nothing', async () => {
+    const w = world();
+    const o = { commit: w.commit, machine: runnerMachine(w.runner, 4, w.checkout), out: join(w.runner.folder, '..', 'out'), minutes: 5, wait: 0, say: (line: string) => w.say.push(line) };
+    const proof = await timeFunctions({ ...o, timed: timedOf(['1-1:2', '3-1:1']), ways: [settingsOf('KINEBRICK_OLD=0'), {}], rounds: 2 });
+    expect(proof.toLookAt).toBe(false);
+    expect(proof.text).toMatch(/\| Set \| Function \| KINEBRICK_OLD=0 \| As it is \| Result \|/);
+    expect(proof.text).toMatch(/\| 1-1 \| 2 \| 4 s, 4 s \| 2 s, 2 s \| works \|/);
+    expect(proof.text).toMatch(/\| All together \| \| 12 s \| 6 s \| \|/);
+    // The settings take turns, so that a machine that gets busier or warmer meanwhile slows both.
+    expect(w.say.filter((line) => /setting/.test(line)).map((line) => /(\S+) function (\d), setting (\d), round (\d)/.exec(line)!.slice(1).join(' ')).slice(0, 5)).toEqual(['1-1 2 1 1', '1-1 2 2 1', '3-1 1 1 1', '3-1 1 2 1', '1-1 2 1 2']);
+    expect(git(join(w.runner.folder, 'kinebrick'), 'status', '--porcelain')).toBe('');
+  });
+
+  it('are named by set and number, and a setting is one of the project\'s own', () => {
+    expect(() => timedOf(['1-1'])).toThrow(/no function/);
+    expect(() => timedOf(['1-1:0'])).toThrow(/no function/);
+    expect(() => settingsOf('PATH=/x')).toThrow(/no setting/);
+    const job: Job = { commit: 'a'.repeat(40), kind: 'times', timed: [{ set: '1-1', number: 1 }], processes: 1, minutes: 5 };
+    expect(wrongWith(job)).toBeNull();
+    expect(wrongWith({ ...job, timed: [] })).toMatch(/no functions/);
+    expect(wrongWith({ ...job, ways: [{ NODE_OPTIONS: '--require x' }] })).toMatch(/settings/);
+  });
+});
+
+// Both with a key that may start the runner's script only, as they are to work under it.
+describe('a runner brought up to date', () => {
+  const overSsh = (w: World): Runner => ({ ...w.runner, transport: 'ssh', host: 'nowhere', account: 'nobody', key: '~/.ssh/none', node: process.execPath, memoryMb: 5000 });
+
+  it.concurrent('takes its runner.ts out of a commit, and keeps the old one if the new one does not start', async () => {
+    const w = world();
+    const file = join(w.runner.folder, 'runner.ts');
+    const old = readFileSync(file, 'utf-8');
+    const commitWith = (text: string) => {
+      mkdirSync(join(w.checkout, 'scripts/runner'), { recursive: true });
+      writeFileSync(join(w.checkout, 'scripts/runner/runner.ts'), text);
+      git(w.checkout, 'add', '.');
+      git(w.checkout, 'commit', '-qm', 'another runner.ts');
+      return git(w.checkout, 'rev-parse', 'HEAD');
+    };
+    expect(await renewRunner(overSsh(w), w.checkout, commitWith('this is no script'))).toMatch(/can't be used/);
+    expect(await renewRunner(overSsh(w), w.checkout, w.commit)).toMatch(/can't be used/); // it has none
+    expect(readFileSync(file, 'utf-8')).toBe(old);
+    expect(await renewRunner(overSsh(w), w.checkout, commitWith(`${old}\n// newer\n`))).toBeNull();
+    expect(readFileSync(file, 'utf-8')).toMatch(/\/\/ newer/);
+    expect(readdirSync(w.runner.folder).sort()).toEqual(['kinebrick', 'runner.ts']);
+    expect((await askStatus(overSsh(w))).busy).toBeNull();
+  });
+
+  it.concurrent('gets the library files that it lacks or has otherwise, and loses those that are not here', async () => {
+    const w = world();
+    const clone = join(w.runner.folder, 'kinebrick');
+    const put = (top: string, files: Record<string, string>) => {
+      for (const [name, text] of Object.entries(files)) {
+        mkdirSync(join(top, name, '..'), { recursive: true });
+        writeFileSync(join(top, name), text);
+      }
+    };
+    put(clone, { 'ldraw/parts/1.dat': 'same', 'ldraw/parts/2.dat': 'old!', 'ldraw/parts/s/gone.dat': 'gone', 'omr/instructions/book.pdf': 'kept' });
+    put(w.checkout, { 'ldraw/parts/1.dat': 'same' });
+    await expect(bringFiles(overSsh(w), w.checkout)).rejects.toThrow(/no files in omr/);
+    // Of the same size as the runner's: told apart by what is in them.
+    put(w.checkout, { 'ldraw/parts/2.dat': 'new!', 'omr/1-1 A Car.mpd': 'x'.repeat(300_000), 'omr/instructions/book.pdf': 'other' });
+    expect(await bringFiles(overSsh(w), w.checkout)).toEqual({ sent: 2, dropped: 1, problem: null });
+    expect(libraryFiles(clone)).toEqual(['ldraw/parts/1.dat', 'ldraw/parts/2.dat', 'omr/1-1 A Car.mpd']);
+    expect(readFileSync(join(clone, 'ldraw/parts/2.dat'), 'utf-8')).toBe('new!');
+    expect(readFileSync(join(clone, 'omr/instructions/book.pdf'), 'utf-8')).toBe('kept');
+    expect((await askStatus(overSsh(w))).libraries).toBe(librariesOf(w.checkout));
+    expect(await bringFiles(overSsh(w), w.checkout)).toEqual({ sent: 0, dropped: 0, problem: null });
+  });
+
+  it.concurrent('writes nowhere but in those two folders, and follows no link', () => {
+    const w = world();
+    const clone = join(w.runner.folder, 'kinebrick');
+    mkdirSync(join(clone, 'ldraw'));
+    symlinkSync(w.checkout, join(clone, 'ldraw/out'));
+    for (const name of ['ldraw/../x', '../x', '/etc/x', 'ldraw', 'src/main.ts', 'ldraw/.git/x', 'omr/instructions/x.pdf', 'ldraw//x', 'ldraw/a\\..\\x', 'ldraw/out/x', 'ldraw/out']) {
+      const { stdout } = spawnSync(process.execPath, [join(w.runner.folder, 'runner.ts'), 'files'], { encoding: 'utf-8', input: `${JSON.stringify({ put: name, data: 'eA==' })}\n{"done":true}\n` });
+      expect(JSON.parse(stdout.trim().split('\n').at(-1)!), name).toMatchObject({ type: 'end', code: 1, problem: expect.stringMatching(/^refused/) });
+    }
+    expect(git(w.checkout, 'status', '--porcelain')).toBe('');
+    expect(readdirSync(join(clone, 'ldraw'))).toEqual(['out']);
+  });
+});
+
 describe('the runner itself', () => {
   it.concurrent('says who it is, and is left out where it differs from its entry or from this machine', async () => {
     const w = world();
@@ -381,7 +475,7 @@ describe('the runner itself', () => {
     const w = world();
     const asked = (command: string) => spawnSync(process.execPath, [join(w.runner.folder, 'runner.ts')], { encoding: 'utf-8', env: { ...process.env, SSH_ORIGINAL_COMMAND: command } });
     expect(asked('/usr/local/bin/node /home/x/runner/runner.ts status').stdout).toMatch(/"type":"status"/);
-    for (const other of ['ls', 'status; ls', '', 'git-receive-pack /etc', 'node runner.ts jobs']) expect(asked(other)).toMatchObject({ status: 2, stdout: '' });
+    for (const other of ['ls', 'status; ls', 'node runner.ts renewed', '', 'git-receive-pack /etc', 'node runner.ts jobs']) expect(asked(other)).toMatchObject({ status: 2, stdout: '' });
   });
 
   it.concurrent('refuses a job that is none', () => {

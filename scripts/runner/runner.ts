@@ -1,15 +1,18 @@
 // The test runner's own script (docs/test-runners.md): it runs on another machine of the local network
 // and does one job at a time for the dispatcher (dispatch.ts) on the main machine. A job is a commit and
-// a kind of run: the function check of named sets, or the tests.
+// a kind of run: the function check of named sets, the tests, or single functions timed one by one.
 //
 // It lies beside the runner's clone, not in it (<folder>/runner.ts and <folder>/kinebrick), as a job
 // moves the clone to its own commit, which may be older than this file. So it imports nothing of the
-// project, and Node runs it as it is: node runner.ts <request>, with one of three requests:
+// project, and Node runs it as it is: node runner.ts <request>, with one of these requests:
 //
 //   status        says who it is, and whether it is busy, in one line of JSON
 //   receive-pack  takes in a commit that the dispatcher pushes (git's own command, for this clone only)
 //   job           reads a job, one line of JSON (see Job), from its input, does it, and prints what
 //                 comes of it as lines of JSON (see Message)
+//   renew         takes this file's own newer version out of a commit that was pushed here
+//   files         takes in files of the parts library and of the models (ldraw/ and omr/), which are not in
+//                 the repository, so that no commit brings them
 //
 // With no request it takes the one that the SSH client asked for (SSH_ORIGINAL_COMMAND): so the runner's
 // key can be limited to this script (a forced command). Any other command is refused.
@@ -19,7 +22,7 @@
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { availableParallelism, hostname, loadavg, tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
@@ -27,24 +30,30 @@ import { fileURLToPath } from 'node:url';
 
 // Raised when the requests or the messages change, so that a runner with an older copy of this file is
 // seen and left out.
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 // How often a runner says that it is still there (ms).
 const ALIVE = 30_000;
 // How long a stopped command has to end by itself (ms).
 const GRACE = 10_000;
 // How often a watched job's processes are looked at (ms).
 const LOOK = 1000;
+// Functions are timed once the machine's load is below this.
+const QUIET = 1;
 // Written by the runner after `npm ci`: the lock file that node_modules was made from.
 const INSTALLED = 'node_modules/.installed-from';
 
 export interface Job {
   commit: string;
-  kind: 'functions' | 'tests'; // viewer sweeps can be a third kind
+  kind: 'functions' | 'tests' | 'times'; // viewer sweeps can be a fourth kind
   sets?: string[]; // functions: the sets to check
   skip?: boolean; // functions: leave out the sets whose check can't have changed (the check's --skip)
   limit?: number; // functions: the check's --limit, in minutes
   shard?: string; // tests: a share of them, "1/3"; all without it
   files?: string[]; // tests: only these files
+  timed?: { set: string; number: number }[]; // times: these functions, by their number in the set's list, from 1
+  ways?: Record<string, string>[]; // times: each function once with each of these settings (KINEBRICK_…), taking turns
+  rounds?: number; // times: all of it so many times
+  wait?: number; // times: at most so many minutes for the machine to be quiet
   processes: number; // how many at once
   measured?: string; // where that figure comes from, if it was measured on this machine
   memoryMb?: number; // how much memory the runner's own pool (check-pool.ts) may give out
@@ -81,6 +90,8 @@ export type Message =
   | { type: 'file'; name: string; data: string }
   // The set's check can't have changed (--skip): its stored record stands.
   | { type: 'skipped'; set: string }
+  // One function, timed: the seconds the check says it took, and those of the whole process with its loading.
+  | { type: 'time'; set: string; number: number; way: number; round: number; seconds: number | null; whole: number; result: string }
   | { type: 'end'; code: number; seconds: number; problem?: string; took?: Took };
 
 export type Emit = (message: Message) => void;
@@ -89,30 +100,58 @@ export type Emit = (message: Message) => void;
 export function wrongWith(job: Job): string | null {
   const whole = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
   if (!/^[0-9a-f]{40}$/.test(job.commit)) return 'its commit is not a full commit id';
-  if (job.kind !== 'functions' && job.kind !== 'tests') return `its kind "${job.kind}" is not known`;
+  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'times') return `its kind "${job.kind}" is not known`;
   // Never with no set named: the check would take them all.
   if (job.kind === 'functions' && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
+  if (job.kind === 'times' && !(job.timed?.length && job.timed.every((t) => /^\w+-\w+$/.test(t.set) && whole(t.number)))) return 'it names no functions, or not as a set and a number from 1';
+  if (job.ways !== undefined && !(job.ways.length && job.ways.every((way) => Object.entries(way).every(([name, value]) => /^KINEBRICK_[A-Z_]+$/.test(name) && /^[\w.,-]*$/.test(value))))) return 'one of its settings is not a KINEBRICK_ variable with a plain value';
+  if (job.rounds !== undefined && !whole(job.rounds)) return 'its number of rounds is not a whole number above 0';
+  if (job.wait !== undefined && job.wait !== 0 && !whole(job.wait)) return 'its wait is not a whole number of minutes';
   if (job.shard !== undefined && !/^\d+\/\d+$/.test(job.shard)) return `its share "${job.shard}" is not like 1/3`;
   if (job.files?.some((f) => !/^tests\/[\w/.-]+$/.test(f) || f.includes('..'))) return 'it names a test file outside tests/';
   if (!whole(job.processes) || !whole(job.minutes) || (job.limit !== undefined && !whole(job.limit)) || (job.poolMb !== undefined && !whole(job.poolMb)) || (job.memoryMb !== undefined && !whole(job.memoryMb))) return 'one of its numbers is not a whole number above 0';
   return null;
 }
 
+// The folders of the parts library and of the models, which are not in the repository.
+const LIBRARIES = ['ldraw', 'omr'];
+
 // The names and sizes of all files of ldraw/ and omr/ in a checkout, as one digest: the check reads them,
 // and they are not in the repository, so two machines may have other ones. Booklets aren't read, and links
 // in them are left out, as they may lead nowhere on the other machine.
 export function librariesOf(checkout: string): string {
   const hash = createHash('sha256');
-  const walk = (folder: string, name: string) => {
-    for (const entry of readdirSync(folder, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
+  for (const name of libraryFiles(checkout)) hash.update(`${name} ${statSync(join(checkout, name)).size}\n`);
+  return hash.digest('hex').slice(0, 16);
+}
+
+// The names of those files, such as "ldraw/parts/3001.dat".
+export function libraryFiles(checkout: string): string[] {
+  const names: string[] = [];
+  const walk = (name: string) => {
+    for (const entry of readdirSync(join(checkout, name), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) {
       if (entry.name.startsWith('.') || entry.isSymbolicLink() || (name === 'omr' && entry.name === 'instructions')) continue;
-      const path = join(folder, entry.name);
-      if (entry.isDirectory()) walk(path, `${name}/${entry.name}`);
-      else hash.update(`${name}/${entry.name} ${statSync(path).size}\n`);
+      if (entry.isDirectory()) walk(`${name}/${entry.name}`);
+      else names.push(`${name}/${entry.name}`);
     }
   };
-  for (const name of ['ldraw', 'omr']) if (existsSync(join(checkout, name))) walk(join(checkout, name), name);
-  return hash.digest('hex').slice(0, 16);
+  for (const name of LIBRARIES) if (existsSync(join(checkout, name))) walk(name);
+  return names;
+}
+
+export const digestOf = (data: Buffer) => createHash('sha256').update(data).digest('hex').slice(0, 16);
+
+// Why a file may not be written or taken away under that name, or null: only what libraryFiles lists may,
+// inside the two folders, and no folder on the way may be a link, as it could lead anywhere.
+export function wrongName(checkout: string, name: string): string | null {
+  const steps = name.split('/');
+  if (steps.length < 2 || !LIBRARIES.includes(steps[0]) || steps.some((s) => !s || s.startsWith('.') || /[\\:\0]/.test(s)) || (steps[0] === 'omr' && steps[1] === 'instructions')) return `"${name}" is no file of ${LIBRARIES.join('/ or ')}/`;
+  for (let i = 1; i <= steps.length; i++) {
+    const found = lstatSync(join(checkout, ...steps.slice(0, i)), { throwIfNoEntry: false });
+    if (found?.isSymbolicLink()) return `"${steps.slice(0, i).join('/')}" is a link`;
+    if (found && found.isDirectory() !== i < steps.length) return `"${steps.slice(0, i).join('/')}" is ${found.isDirectory() ? 'a folder' : 'no folder'}`;
+  }
+  return null;
 }
 
 interface Running {
@@ -224,6 +263,43 @@ export function runCommand(checkout: string, job: Job, env: NodeJS.ProcessEnv, e
   return { ...running, done, took: () => (job.watch ? took : undefined) };
 }
 
+// Times a job's functions, one process at a time: the check's own way to look at one function (--one, --only),
+// which stores nothing. Nothing else may run on the machine meanwhile, so it first waits for a quiet one.
+export async function runTimes(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<number> {
+  const load = () => Math.round(loadavg()[0] * 10) / 10;
+  const began = Date.now();
+  while (loadavg()[0] >= QUIET && Date.now() - began < (job.wait ?? 0) * 60_000 && !stopped()) await new Promise((r) => setTimeout(r, 1000));
+  emit({ type: 'log', text: `load before: ${load()}` });
+  let failed = 0;
+  for (let round = 1; round <= (job.rounds ?? 1); round++) {
+    for (const { set, number } of job.timed!) {
+      for (const [way, settings] of (job.ways ?? [{}]).entries()) {
+        if (stopped()) return 1;
+        const from = Date.now();
+        let found = '';
+        // What it finds is one line of JSON; the rest is what it says meanwhile.
+        const running = start(process.execPath, ['node_modules/tsx/dist/cli.mjs', 'scripts/check-functions.ts', '--one', `data/sets/${set}.json`, '--only', String(number - 1)], checkout, { ...env, ...settings }, (line) => {
+          if (line.startsWith('{"')) found = line;
+          else if (round === 1 && way === 0) emit({ type: 'log', text: line });
+        });
+        onStart(running);
+        const code = await running.done;
+        const whole = Math.round((Date.now() - from) / 100) / 10;
+        let made: { result: string; seconds?: number } | undefined;
+        try {
+          made = JSON.parse(found).functions[number - 1];
+        } catch {
+          // It said nothing, or not that.
+        }
+        if (code || !made) failed++;
+        emit({ type: 'time', set, number, way, round, seconds: made?.seconds ?? null, whole, result: made?.result ?? `none (exit ${code})` });
+      }
+    }
+  }
+  emit({ type: 'log', text: `load after: ${load()}` });
+  return failed ? 1 : 0;
+}
+
 // ---------------------------------------------------------------------------
 // What follows is the runner itself.
 
@@ -259,13 +335,26 @@ function busy(): string | null {
   return live.length ? `it does ${lock.what} (process ${live.join(', ')})` : null;
 }
 
+// Takes the runner for one thing to do, or says why it can't.
+function take(what: string): string | null {
+  const already = busy();
+  if (already) return `it is busy: ${already}`;
+  rmSync(LOCK, { force: true });
+  try {
+    writeFileSync(LOCK, JSON.stringify({ pids: [process.pid], what }), { flag: 'wx' });
+    return null;
+  } catch {
+    return 'it is busy: another job began at the same moment';
+  }
+}
+
 function status(): Status {
   return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, threads: availableParallelism(), load: Math.round(loadavg()[0] * 10) / 10, busy: busy(), libraries: librariesOf(CLONE) };
 }
 
-async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void): Promise<{ code: number; problem?: string; took?: Took }> {
+async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<{ code: number; problem?: string; took?: Took }> {
   // The function check compares with the readings in the repository, as GitHub's branch check does.
-  const env = { ...environment(), ...(job.kind === 'functions' ? { KINEBRICK_READINGS: 'data/readings' } : {}) };
+  const env = { ...environment(), ...(job.kind !== 'tests' ? { KINEBRICK_READINGS: 'data/readings' } : {}) };
   const log = (text: string) => emit({ type: 'log', text });
   const step = (command: string, args: string[], onLine = log) => {
     const running = start(command, args, CLONE, env, onLine);
@@ -293,6 +382,7 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void):
   // in a stand-in on the main machine: its pool is a link to that machine's, which has its own limits.
   const pool = join(CLONE, '.git', 'check-pool');
   if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ ...(job.measured ? { processes: job.processes, measured: job.measured } : {}), mb: job.memoryMb }));
+  if (job.kind === 'times') return { code: await runTimes(CLONE, job, env, emit, onStart, stopped) };
   const running = runCommand(CLONE, job, env, emit);
   onStart(running);
   return { code: await running.done, took: running.took() };
@@ -318,15 +408,9 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
-  const already = busy();
-  if (already) return end(3, `it is busy: ${already}`);
-  rmSync(LOCK, { force: true });
-  const what = job.kind === 'tests' ? 'the tests' : `the check of ${job.sets!.length} sets`;
-  try {
-    writeFileSync(LOCK, JSON.stringify({ pids: [process.pid], what }), { flag: 'wx' });
-  } catch {
-    return end(3, 'it is busy: another job began at the same moment');
-  }
+  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : `the check of ${job.sets!.length} sets`;
+  const taken = take(what);
+  if (taken) return end(3, taken);
   let current: Running | null = null;
   let stopped: string | null = null;
   const stop = (why: string) => {
@@ -344,7 +428,7 @@ async function takeJob() {
     current = running;
     writeFileSync(LOCK, JSON.stringify({ pids: [process.pid, running.pid], what }));
     if (stopped) running.stop();
-  });
+  }, () => stopped !== null);
   clearTimeout(limit);
   clearInterval(pulse);
   rmSync(LOCK, { force: true });
@@ -352,22 +436,83 @@ async function takeJob() {
   else end(result.code, result.problem, result.took);
 }
 
+const say = (message: object) => new Promise<void>((done) => process.stdout.write(JSON.stringify(message) + '\n', () => done()));
+
+// Puts the runner.ts of a commit that was pushed here in this file's place, once it is seen to start.
+async function renew(lines: AsyncIterator<string>): Promise<string | null> {
+  const commit = (await lines.next()).value as string | undefined;
+  if (!/^[0-9a-f]{40}$/.test(commit ?? '')) return 'it was given no full commit id';
+  const fresh = join(HERE, 'runner.new.ts');
+  try {
+    // Only a commit that was pushed for the runner: not any that the clone happens to hold.
+    execFileSync('git', ['rev-parse', '--verify', '--quiet', `refs/runner/${commit}`], { cwd: CLONE, stdio: 'ignore' });
+    writeFileSync(fresh, execFileSync('git', ['show', `${commit}:scripts/runner/runner.ts`], { cwd: CLONE, maxBuffer: 16 * 1024 * 1024 }));
+    const says = JSON.parse(execFileSync(process.execPath, [fresh, 'status'], { encoding: 'utf-8', env: environment() }));
+    if (says.type !== 'status' || !Number.isInteger(says.protocol)) return 'the new runner.ts does not say who it is';
+    renameSync(fresh, join(HERE, 'runner.ts'));
+    return null;
+  } catch (err) {
+    return `the new runner.ts can't be used: ${(err as Error).message.split('\n')[0]}`;
+  } finally {
+    rmSync(fresh, { force: true });
+  }
+}
+
+// Says which library files it has, and then takes lines that each put one in place or take one away, until "done".
+async function takeFiles(lines: AsyncIterator<string>): Promise<string | null> {
+  await say({ type: 'files', files: libraryFiles(CLONE).map((name) => [name, digestOf(readFileSync(join(CLONE, name)))]) });
+  for (let next = await lines.next(); !next.done; next = await lines.next()) {
+    const line: { put?: string; data?: string; drop?: string; done?: boolean } = JSON.parse(next.value);
+    if (line.done) return null;
+    const name = line.put ?? line.drop ?? '';
+    const wrong = wrongName(CLONE, name);
+    if (wrong) return `refused: ${wrong}`;
+    const file = join(CLONE, name);
+    if (line.drop !== undefined) rmSync(file, { force: true });
+    else {
+      mkdirSync(dirname(file), { recursive: true });
+      // Beside it first, under a name that libraryFiles leaves out: a file is there whole or not at all.
+      const part = join(dirname(file), '.arriving');
+      writeFileSync(part, Buffer.from(line.data ?? '', 'base64'));
+      renameSync(part, file);
+    }
+  }
+  return 'its connection closed before all files had come';
+}
+
+async function change(what: string, how: (lines: AsyncIterator<string>) => Promise<string | null>) {
+  const taken = take(what);
+  let problem = taken;
+  if (!taken) {
+    try {
+      problem = await how(createInterface({ input: process.stdin })[Symbol.asyncIterator]());
+    } catch (err) {
+      problem = (err as Error).message;
+    }
+    rmSync(LOCK, { force: true });
+  }
+  await say({ type: 'end', code: problem ? 1 : 0, seconds: 0, ...(problem ? { problem } : {}) });
+  process.exit(problem ? 1 : 0);
+}
+
 // The request: named after the script, or, where the key may start this script only, in the command that
 // the SSH client asked for: "<node> <folder>/runner.ts job".
 function requested(): string {
   if (process.argv[2]) return process.argv[2];
-  return /^\S+ \S*runner\.ts (status|job|receive-pack)( |$)/.exec(process.env.SSH_ORIGINAL_COMMAND ?? '')?.[1] ?? '';
+  return /^\S+ \S*runner\.ts (status|job|receive-pack|renew|files)( |$)/.exec(process.env.SSH_ORIGINAL_COMMAND ?? '')?.[1] ?? '';
 }
 
 async function main() {
   const request = requested();
   if (request === 'status') console.log(JSON.stringify(status()));
   else if (request === 'job') await takeJob();
+  else if (request === 'renew') await change('its own renewal', renew);
+  else if (request === 'files') await change('the library files', takeFiles);
   else if (request === 'receive-pack') {
     // Into this clone, whatever folder was asked for.
     spawn('git', ['receive-pack', CLONE], { stdio: 'inherit', env: environment() }).on('close', (code) => process.exit(code ?? 1));
   } else {
-    console.error('This is a KineBrick test runner. It takes: status, job, receive-pack (see docs/test-runners.md).');
+    console.error('This is a KineBrick test runner. It takes: status, job, receive-pack, renew, files (see docs/test-runners.md).');
     process.exit(2);
   }
 }
