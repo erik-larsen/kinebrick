@@ -61,7 +61,7 @@ Each detail by the set it first appears in.
 
 - The airframe holds its shape: the two skids, their four grey struts and the grey canopy frame of thin liftarms stay fixed to the body whatever is turned. (works)
 
-**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
+**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy))**
 
 - The roll cage holds its shape: the front frame of toggle joints and the two roll bars over the driver, held by toothed toggle joints on the roof, stay fixed to the chassis whatever is turned. (works)
 

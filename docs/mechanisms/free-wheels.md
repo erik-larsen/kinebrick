@@ -129,7 +129,7 @@ Each detail by the set it first appears in.
 
 - *light:* The round white light on the nose turns freely on its pin. (works)
 
-**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
+**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy))**
 
 - Pushed along, the six wheels roll freely on their axle pins. (works)
 
@@ -372,7 +372,7 @@ Each detail by the set it first appears in.
 
 - The wheels under the floats roll. (works)
 
-**2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
+**2015, [42041 Race Truck {Reissue}](https://erik-larsen.github.io/kinebrick/?model=42041-1%20Race%20Truck%20%7BReissue%7D)**
 
 - The front wheels roll freely, and the four wheels together let the truck be pushed along. (works)
 

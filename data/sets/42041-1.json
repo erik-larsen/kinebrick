@@ -94,24 +94,32 @@
         ]
       },
       {
-        "does": "The steering wheel in the cab turns freely; it isn't linked to the steering.",
+        "does": "The steering wheel in the cab is fixed on its axle; it isn't linked to the steering.",
         "mechanisms": [
           "for-show: steering wheel"
         ],
-        "source": "book 2: grille steps 1-8 (pages 15-18); inferred: from the model, nothing links it to the steering",
-        "control": "p415 2819"
+        "source": "book 2: grille step 4 (page 15, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6121343.pdf#page=15) pushes the axle into the black connector's end and the wheel onto the axle; inferred: from the model, nothing links it to the steering",
+        "stays": [
+          "p415 2819"
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "fixed on its axle by the booklet's step; the claim that it turns freely is withdrawn, nothing new works"
+        }
       }
     ]
   },
   "generated": {
-    "commit": "edc1252",
+    "commit": "d83b1c9e6",
+    "uncommitted": true,
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 19,
+    "date": "2026-12-26",
+    "seconds": 12,
     "counts": {
       "works": 4,
       "pivoted": 1,
-      "no": 1
+      "not checked": 1
     },
     "loose": [],
     "standing": [
@@ -349,7 +357,7 @@
             "p112 2851"
           ]
         ],
-        "seconds": 7.4
+        "seconds": 4.7
       },
       {
         "result": "works",
@@ -395,7 +403,7 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -512,7 +520,7 @@
           "rise": 0.75,
           "tyre": "p646 41897"
         },
-        "seconds": 1.5
+        "seconds": 1
       },
       {
         "result": "works",
@@ -578,42 +586,20 @@
           [],
           []
         ],
-        "seconds": 6.9
+        "seconds": 4.3
       },
       {
-        "result": "no",
-        "turned": [
-          [
-            0,
-            0
-          ]
-        ],
-        "rates": [
-          {}
-        ],
-        "back": [
-          []
-        ],
-        "torn": [
-          []
-        ],
-        "why": [
-          "p415 2819 is part of the frame"
-        ],
-        "judged": [
-          0
-        ],
-        "cause": "control-fixed",
-        "seconds": 0.3
+        "result": "not checked",
+        "seconds": 0
       }
     ],
-    "peak": 728,
+    "peak": 526,
     "replay": {
-      "code": "fb410e5f837f9d782750d913510eedfcb9a130c4038110f8cc4767f214272803",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "4bdf3905aecaabbf9dc9bf63003f611fc2ea32c83505df4f94c5d7097c95ff3a"
+      "readings": "1b09cee1b2845a0906fe10abbb5ae620f466f2722fe25630e6f151a3ac99bfc9"
     }
   }
 }
