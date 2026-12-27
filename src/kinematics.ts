@@ -8072,7 +8072,7 @@ export class Kinematics {
           this.lastSearch = null;
           this.deadPoint = null;
           was = rel();
-          went = this.turnJointGuarded(joint, far, undefined, maxStep);
+          went = this.wayAgain(joint, far, undefined, maxStep);
           now = rel();
           this.restoreStepState(state);
           this.drag.gripsOnPlay = grips;
@@ -8205,7 +8205,7 @@ export class Kinematics {
     this.aheadKept = null;
     this.deadPoint = null;
     if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
-    const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
+    const got = Math.abs(far) < 1e-12 ? 0 : this.wayAgain(joint, far, allowed, maxStep);
     if (Math.abs(got - far) > 1e-9) {
       this.restoreStepState(now);
       this.drag.heldJoints = held;
@@ -8218,6 +8218,20 @@ export class Kinematics {
     return true;
   }
 
+
+  // The way of the drag so far, turned again, in usual steps at least: a motor's frame at an end turns in the least
+  // steps there are, and all the way there taken in those was 1,200 steps and 54 s of one frame (the 42112 Concrete
+  // Mixer Truck's drum, turned by its engine). With tries of its own, where the turn has only so many (see triesLeft):
+  // what is refused on the way says nothing of the end the motor looks for, which else began its look again each frame.
+  private wayAgain(joint: number, far: number, allowed: (() => boolean) | undefined, maxStep: number): number {
+    const { triesLeft, triesEndedAt, refusedAt } = this;
+    if (triesLeft !== null) this.triesLeft = 1;
+    try {
+      return this.turnJointGuarded(joint, far, allowed, Math.max(maxStep, MAX_TURN_STEP));
+    } finally {
+      Object.assign(this, { triesLeft, triesEndedAt, refusedAt });
+    }
+  }
 
   private turnJointGuarded(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     const before = this.stepState();
