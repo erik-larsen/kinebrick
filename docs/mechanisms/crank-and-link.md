@@ -29,7 +29,7 @@ Each detail by the set it first appears in.
 | loader bucket | 1989, [8862 Backhoe](https://erik-larsen.github.io/kinebrick/?model=8862-Backhoe) | 2 |
 | forearm level | 1990, [8094 Control Center](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8094-1) | 1 |
 | jib | 1991, [8074 Universal Set with Flex System](https://erik-larsen.github.io/kinebrick/?model=8074-1%20Universal%20Set%20with%20Flex%20System) | 2 |
-| hoist arm | 1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1) | 1 |
+| hoist arm | 1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue) | 1 |
 | saw | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 1 |
 | boom | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 6 |
 | stick | 2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1) | 1 |
@@ -106,10 +106,10 @@ Each detail by the set it first appears in.
 
 - *jib:* One handwheel at the back of the counter-jib luffs the jib: its 10-long axle's worm turns a 24-tooth gear on a 12-long axle, whose two levers push two Flex System cables forward to a rocker of liftarms on the jib's pivot, and two short links from the rocker raise or lower the jib. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - *hoist arm:* The small crank high on the left side swings the black hoist arm, with the hook hanging from its tip, out over the right-hand door and back in: a worm turns a 16-tooth gear, whose axle swings a short crank arm, and a link pushes the hoist arm round its pivot. (works)
-- Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (partly)
+- Pushing the control stick in the cockpit forward or back tilts the main rotor forward or back: the lever under the stick pulls a flex cable to a bellcrank by the rotor mast, which pushes a black arm up against the rotor's holder. (works)
 - Pushing the control stick left or right tilts the main rotor sideways: the stick turns the long shaft under the cockpit floor, whose ball arm at the back pulls a second flex cable up the mast to the side of the rotor's holder. (works)
 
 **1992, [8828 Front End Loader](https://erik-larsen.github.io/kinebrick/?model=8828-1%20Front%20End%20Loader)**

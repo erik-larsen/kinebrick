@@ -617,6 +617,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // Nor two parts that turn face to face on one joint, as in the viewer (see Collisions.faceToFace),
   // measured where the parts were when the mechanism was worked out.
   const faceToFace = (c: Collisions, connected: Set<string>) => {
+    c.asBuilt = loaded.parts.map((p) => p.matrix);
     for (const key of c.faceToFace(mech, parts.map((p) => p.matrix)).keys()) connected.add(key);
     return connected;
   };

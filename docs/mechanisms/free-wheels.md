@@ -158,7 +158,7 @@ Each detail by the set it first appears in.
 
 - The front wheel rolls freely on its 6-long axle. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - The three landing gear wheels roll freely. (works)
 
