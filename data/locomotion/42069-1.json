@@ -1,11 +1,11 @@
 {
   "set": "42069-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T09:19:01.333Z",
-  "load": 5.8,
+  "commit": "e69214278",
+  "date": "2026-12-27T01:16:42.162Z",
+  "load": 2.4,
   "model": "42069-1 Extreme Adventure",
   "opened": "file",
-  "loadSeconds": 2.5,
+  "loadSeconds": 2,
   "ground": {
     "wheels": [
       1563,
@@ -64,7 +64,7 @@
     "part": 1563,
     "wheelTurned": 13.1,
     "caughtUp": true,
-    "travel": 733.8,
+    "travel": 733,
     "least": 88,
     "standingBody": 0,
     "behind": [],
@@ -75,9 +75,19 @@
   "motor": {
     "part": 1563,
     "started": true,
-    "seconds": 120.4,
-    "passes": false,
-    "why": "no ground tread rolled",
+    "seconds": 1.2,
+    "verdict": "passes",
+    "tread": 1799,
+    "rolled": 94.1,
+    "turn": 88,
+    "travel": 93.8,
+    "least": 70.6,
+    "share": 1,
+    "seen": true,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
     "stops": []
   },
   "rows": [
@@ -88,34 +98,44 @@
     {
       "name": "Winch: hook",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "e69214278"
     },
     {
       "name": "Linear actuator: roof rack",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "e69214278"
     },
     {
       "name": "Piston engine: V8",
-      "drives": false,
-      "turnsWheel": true,
-      "note": "carries a ground wheel, not held to rolling: p1394 carried 39058.9, rolled 1182.4; p1414 carried 39058.9, rolled 1181.4; p1799 carried 39058.9, rolled 1181.2; p1834 carried 39058.9, rolled 1182.2",
-      "playedAt": "1c94226c2"
+      "drives": true,
+      "seconds": 0.5,
+      "verdict": "passes",
+      "tread": 1394,
+      "rolled": 49.5,
+      "halfTurn": 44,
+      "travel": 49.5,
+      "least": 37.1,
+      "share": 1,
+      "seen": true,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true,
+      "playedAt": "e69214278"
     },
     {
       "name": "Crawler tracks",
       "lifted": true,
-      "playedAt": "1c94226c2"
+      "playedAt": "e69214278"
     },
     {
       "name": "Hinge: side panels",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "e69214278"
     }
   ],
-  "seconds": 232.2,
-  "passes": false,
-  "fails": [
-    "motor"
-  ]
+  "seconds": 75.8,
+  "passes": true,
+  "fails": []
 }
