@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
 import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
-import { readList, type Runner } from '../scripts/runner/transport.ts';
+import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -130,6 +130,12 @@ function world(): World {
   const run: World['run'] = (machines, here) => runFunctions({ checkout, commit, sets: setsOf(checkout, []), here, machines, out: join(top, 'out'), readings: join(top, 'readings'), minutes: 5, say: (line) => say.push(line) });
   return { checkout, commit, runner, say, run };
 }
+// The command itself, started in the made-up project.
+const start = (w: World, ...args: string[]) => {
+  const list = join(w.runner.folder, '..', 'runners.json');
+  writeFileSync(list, JSON.stringify({ runners: [w.runner] }));
+  return spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/runner/dispatch.ts'), ...args, '--on', 'second', '--list', list, '--kept', join(w.runner.folder, '..', 'kept'), '--out', join(w.runner.folder, '..', 'out')], { cwd: w.checkout, encoding: 'utf-8' });
+};
 const recordOf = (checkout: string, set: string) => JSON.parse(readFileSync(join(checkout, 'data/sets', `${set}.json`), 'utf-8')).generated;
 
 describe('the split of the sets over the machines', () => {
@@ -299,13 +305,6 @@ describe('the proof of a branch', () => {
     mkdirSync(folder, { recursive: true });
     for (const [set, functions] of Object.entries(sets)) writeFileSync(join(folder, `${set}.json`), JSON.stringify({ set, curated: { functions: [{ does: 'lifts' }, { does: 'turns' }] }, generated: { seconds: 1, functions } }));
   };
-  // The command itself, started in the made-up project.
-  const start = (w: World, ...args: string[]) => {
-    const list = join(w.runner.folder, '..', 'runners.json');
-    writeFileSync(list, JSON.stringify({ runners: [w.runner] }));
-    return spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/runner/dispatch.ts'), ...args, '--on', 'second', '--list', list, '--kept', join(w.runner.folder, '..', 'kept'), '--out', join(w.runner.folder, '..', 'out')], { cwd: w.checkout, encoding: 'utf-8' });
-  };
-
   it.concurrent('names each verdict, count and worse line that differs, and a figure only against the same chip', () => {
     const w = world();
     write(join(w.checkout, 'data/sets'), stored);
@@ -365,7 +364,7 @@ describe('the proof of a branch', () => {
     const w = world();
     writeFileSync(join(w.runner.folder, 'summary.json'), summary('failed'));
     const { stdout, status } = start(w, 'tests', w.commit);
-    expect(stdout).toMatch(/1 tests passed, 1 failed and 1 were skipped/);
+    expect(stdout).toMatch(/1 tests passed, 1 failed, 1 skipped/);
     expect(stdout).toMatch(/- tests\/turns.test.ts: turns far enough/);
     expect(status).toBe(1);
   });
@@ -393,6 +392,67 @@ describe('single functions, timed', () => {
     expect(wrongWith(job)).toBeNull();
     expect(wrongWith({ ...job, timed: [] })).toMatch(/no functions/);
     expect(wrongWith({ ...job, ways: [{ NODE_OPTIONS: '--require x' }] })).toMatch(/settings/);
+  });
+});
+
+describe('a script for each set', () => {
+  it.concurrent('is run at the commit, brings what it prints, and names the set for which it fails', () => {
+    const w = world();
+    // As a count is: it reads a set's record, and says something on the side.
+    writeFileSync(join(w.checkout, 'scripts/count.ts'), `import { readFileSync } from 'node:fs';
+const set = process.argv[2];
+console.error('reading');
+if (set === '2-1') throw new Error('no such part');
+console.log(set, JSON.parse(readFileSync('data/sets/' + set + '.json', 'utf-8')).curated.functions.length, process.env.KINEBRICK_OLD ?? '-');
+`);
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a count');
+    const { stdout, status } = start(w, 'script', git(w.checkout, 'rev-parse', 'HEAD'), 'scripts/count.ts', '--with', 'KINEBRICK_OLD=1', '--processes', '2');
+    const out = join(w.runner.folder, '..', 'out');
+    expect(stdout).toMatch(/2 at a time on second: 2 of 3 sets/);
+    expect(stdout).toMatch(/did not end well for 1 sets: 2-1/);
+    expect(status).toBe(1);
+    expect(readFileSync(join(out, 'printed.txt'), 'utf-8')).toBe('1-1 2 1\n3-1 2 1\n');
+    expect(readFileSync(join(out, 'second/log.txt'), 'utf-8')).toMatch(/2-1: .*no such part/);
+    expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
+  });
+
+  it.concurrent('is stopped for all sets when the dispatcher goes', async () => {
+    const w = world();
+    // Each says who it is and stays.
+    writeFileSync(join(w.checkout, 'scripts/stay.ts'), "console.error('pid', process.pid); setTimeout(() => {}, 60_000);");
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a script that stays');
+    const commit = git(w.checkout, 'rev-parse', 'HEAD');
+    const pids: number[] = [];
+    const transport = transportOf(w.runner);
+    await transport.push(w.checkout, commit);
+    const runner = transport.start('job');
+    runner.stdin!.write(`${JSON.stringify({ commit, kind: 'script', script: 'scripts/stay.ts', sets: ['1-1', '2-1', '3-1'], processes: 2, minutes: 5 })}\n`);
+    let said = '';
+    await new Promise<void>((resolve) => {
+      runner.stdout!.on('data', (d) => {
+        said += d;
+        const found = [...said.matchAll(/pid (\d+)/g)].map((m) => Number(m[1]));
+        if (found.length === 2 && !pids.length) {
+          pids.push(...found);
+          runner.stdin!.end(); // the dispatcher goes
+        }
+      });
+      runner.on('close', () => resolve());
+    });
+    // The third one was never started.
+    expect(said).toMatch(/the job was stopped: its connection closed/);
+    expect([...said.matchAll(/pid (\d+)/g)]).toHaveLength(2);
+    for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
+    expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
+  });
+
+  it('is one of the repository\'s own scripts', () => {
+    const job: Job = { commit: 'a'.repeat(40), kind: 'script', script: 'scripts/count.ts', sets: ['1-1'], processes: 1, minutes: 5 };
+    expect(wrongWith(job)).toBeNull();
+    expect(wrongWith({ ...job, sets: [] })).toMatch(/no sets/);
+    for (const script of ['../count.ts', 'scripts/../../count.ts', '/tmp/count.ts', '--eval', 'scripts/a b.ts', undefined]) expect(wrongWith({ ...job, script })).toMatch(/no script/);
   });
 });
 

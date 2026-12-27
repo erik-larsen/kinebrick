@@ -74,6 +74,19 @@ npx tsx scripts/runner/dispatch.ts times claude/some-branch 42115-1:2 8110-1:1 -
 
 `42115-1:2` is function 2 of that set, counted from 1 as in the reports. `--with` runs each function with these settings and then without them, so that both ways share whatever else happens on the machine. The seconds are the check's own for the function, without loading the model. They hold for that machine only.
 
+## Run a script for each set
+
+A count over all sets, such as how often a rule fires, is a job of its own: the runner starts one script once for each set, with the set's name as its only argument, and brings back what it prints.
+
+```bash
+npx tsx scripts/runner/dispatch.ts script claude/some-count scripts/count-something.ts --on imac
+```
+
+- **The script has to be in the commit**, somewhere in `scripts/`. For a count that nobody needs again, commit it to a branch that is never merged. The runner takes no loose files.
+- **The sets** are all of `data/sets/`, or those named after the script. `--with KINEBRICK_SOMETHING=1` gives the script settings.
+- **The result** is `printed.txt`: what the script printed for each set, set by set. What it wrote to its error output is in the runner's `log.txt`, each line with its set's name in front. A set for which the script fails is named in the report, and holds up no other.
+- **Memory:** nothing books it here, unlike in the function check. Try the largest set first (the 42082), and give fewer at a time with `--processes 4` if the script needs several GB for one.
+
 ## What happens when a runner fails
 
 A runner sends each set's record as soon as that set is done. If the runner fails, goes silent for 3 minutes, or loses its connection, the records that came back are kept, and the main machine checks the other sets. The same happens for a set whose check failed or ran out of time there. A share of the tests is run again whole. The report names what was taken back, and why.
@@ -199,10 +212,11 @@ command="/usr/local/bin/node /Users/runner-account/runner/runner.ts",restrict
 
 The whole line then reads `command="…",restrict ssh-ed25519 AAAA… comment`. From then on, whoever uses the key can only ask for `status`, `job`, `receive-pack` (into the runner's own clone, whatever folder is named), `renew` or `files`. There is no shell and no port forwarding.
 
-Two things follow:
+Three things follow:
 
 - **The limit is not a wall around the runner.** A job runs the code of the commit that was pushed, so whoever holds the key can still run code of their own as the runner's account. What protects the rest of that computer is that the account is a standard one, used for nothing else.
 - **The key can no longer copy files by itself.** New files go through the script too, as the next section says.
+- **A command or script started by hand through that key no longer runs.** What is needed there has to be a job of the runner, as above, or be done with another login.
 
 ## Bring a runner up to date
 
@@ -221,6 +235,6 @@ npx tsx scripts/runner/dispatch.ts files --on imac
 
 ## Not built yet
 
-- **Viewer sweeps and frame rates.** They would be a fourth kind of job beside `functions`, `tests` and `times`: a `kind` in `Job`, its command in `commandOf`, and the files it brings back, all in `runner.ts`. On the runner they need Playwright's test browser (a download of its own, not part of `npm ci`) and an account that is logged in at the screen, as a browser started over SSH does not reach the graphics card. Frame rates must name the machine they were taken on, and nothing else may run there meanwhile.
+- **Viewer sweeps and frame rates.** They would be a fifth kind of job beside `functions`, `tests`, `times` and `script`: a `kind` in `Job`, its command in `commandOf`, and the files it brings back, all in `runner.ts`. On the runner they need Playwright's test browser (a download of its own, not part of `npm ci`) and an account that is logged in at the screen, as a browser started over SSH does not reach the graphics card. Frame rates must name the machine they were taken on, and nothing else may run there meanwhile.
 - **Windows.** The runner's script has its Windows cases (how it stops a job, how it starts npm), but they have never been run. The function check itself starts `npx` in a way that fails on Windows, for the mechanism pages at its end; decision 456 lists the rest.
 - **Several runners at once.** The split takes any number of them, but it has only been run with one. What a runner did not finish always goes to the main machine, not to another runner.
