@@ -1200,6 +1200,7 @@ export class Kinematics {
   // now stands, those it didn't let go. Else a drive's holds stayed, a cylinder held where the drive
   // left it while it stood back where it was built (the 8049's fn6 after its lever functions).
   reset() {
+    this.pushedFrom = null;
     this.jointAngles = this.mech.joints.map(() => 0);
     this.treadTravel = this.mech.treads.map(() => 0);
     this.treadScrub = this.mech.treads.map(() => 0);
@@ -7450,7 +7451,9 @@ export class Kinematics {
         const left = orthonormalize(mixes(motions, nullSpace(a, motions.length)));
         if (left.length) {
           const { turning, rateOf, size } = this.measures(-1, basis);
-          if (process.env.KINEBRICK_SPARSE_HOME === '2') this.leastSum = { start: 'today', rounds: 7, margin: 0.95, known: [], took: new Map() };
+          // KINEBRICK_SPARSE_HOME=2: every way home by the sum; =3: only after a push, from the start that push took.
+          const homeBy = process.env.KINEBRICK_SPARSE_HOME === '2' ? (this.pushedFrom ?? 'today') : process.env.KINEBRICK_SPARSE_HOME === '3' ? this.pushedFrom : null;
+          if (homeBy) this.leastSum = { start: homeBy, rounds: 7, margin: 0.95, known: [], took: new Map() };
           const home = () => leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
           try {
             z = home();
@@ -7484,6 +7487,7 @@ export class Kinematics {
   // A turn whose sums meet a value that is not finite (see NotFinite) is refused: undone, with
   // nothing turned (see refuseNotFinite).
   turnJoint(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
+    this.pushedFrom = null;
     const back = this.turnBackOnTrail(joint, angle, allowed);
     // What rounding leaves of a turn back to the trail's start isn't worked out as a turn.
     if (back !== 0 && Math.abs(angle - back) <= TRAIL_REST) return angle;
@@ -9698,6 +9702,7 @@ export class Kinematics {
             z = choose();
             const took = z && this.leastSum.took.get(z);
             if (z && !kept) this.startOf.set(this.drag, took ? took.start : 'today');
+            if (z) this.pushedFrom = this.startOf.get(this.drag)!;
             this.lastStart = { chose: !kept, ...(took || { start: 'none' }) };
           } finally {
             this.leastSum = null;
@@ -10714,6 +10719,7 @@ export class Kinematics {
   private startOf = new WeakMap<object, 'today' | 'equal'>(); // TRIAL: the start each push chose
   private lastStart: any = null;
   private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
+  private pushedFrom: 'today' | 'equal' | null = null; // TRIAL: the start of the last push, until a joint is turned: the springs go home by it
   private leastSum: LeastSum | null = null; // TRIAL: the cheap form of the sum of sizes (KINEBRICK_SPARSE=2)
   private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint

@@ -108,7 +108,8 @@ export interface LeastSum {
 }
 const SUM_FLOOR = 0.0001; // of the largest size: the least a size counts as, in its weight
 const PLAIN_PIVOT = 1e-6; // of the largest: a problem whose pivots are all above this needs no search for free directions
-const SUM_STILL = 1e-4; // a round that takes less than this off the sum is the last
+const SUM_STILL = 1e-3; // three rounds in a row that each take less than this off the sum are the last, but never before the sixth
+const SUM_LEAST = 1e-5; // a sum this near its lower bound is the least there is
 
 // Each motion's costs in a tier (`costs`, one list for each motion) mixed by the amounts `v`: C v.
 function applyCosts(costs: number[][], v: number[]): number[] {
@@ -357,11 +358,14 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       rows.forEach((row, e) => addTight(r, row, y[e]));
       return r;
     };
+    const FULL = process.env.KINEBRICK_SUM_FULL === '1'; // every round of both starts, to compare with the first trial
     const FEW = 5; // rounds a step takes once the start is settled
     const work = (r: Float64Array, rounds: number, settled: (sum: number, bound: number) => boolean) => {
       let y: number[] | null = null;
       let sum = total(r);
       let bound = 0;
+      let stillFor = 0;
+      const sums: number[] = [sum];
       for (let k = 0; k < rounds; k++) {
         const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
         if (!(most > 0)) break;
@@ -387,10 +391,13 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         const fell = sum - now;
         if (process.env.KINEBRICK_SUM_SHOW) console.error('SUM', how.start ?? 'choose', k, 'm', rows.length, 'live', lives, sum.toFixed(6), '->', now.toFixed(6), 'bound', bound.toFixed(6));
         sum = now;
-        if (k > 0 && Math.abs(fell) < SUM_STILL * sum) break;
-        if (k + 1 >= FEW && settled(sum, bound)) break;
+        sums.push(now);
+        if (FULL) continue;
+        stillFor = Math.abs(fell) < SUM_STILL * sum ? stillFor + 1 : 0;
+        if (bound >= (1 - SUM_LEAST) * sum) break;
+        if (k + 1 >= FEW && (settled(sum, bound) || stillFor >= 3)) break;
       }
-      return { y, r, sum, bound };
+      return { y, r, sum, bound, sums };
     };
     const equalStart = () => {
       const back = rows.map((row) => -dotTight(row, here));
@@ -406,7 +413,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     // The first round of the trial's count is the start itself.
     const [t0, e0] = [how.start === 'equal' ? null : todayStart(), how.start === 'today' ? null : equalStart()];
     const key = [rows.length, lives, t0 ? total(t0) : 0, e0 ? total(e0) : 0];
-    const before = how.known.find((q) => q.key.every((x, i) => Math.abs(x - key[i]) <= 1e-7 * Math.abs(x)));
+    const before = FULL ? undefined : how.known.find((q) => q.key.every((x, i) => Math.abs(x - key[i]) <= 1e-7 * Math.abs(x)));
     let today: ReturnType<typeof work> | null = null;
     let equal: ReturnType<typeof work> | null = null;
     let start: 'today' | 'equal';
@@ -417,12 +424,12 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       else equal = once;
     } else {
       if (t0) today = work(t0, how.rounds - 1, (sum, bound) => bound >= how.margin * sum);
-      if (e0 && (!today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
+      if (e0 && (FULL || !today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
       start = how.start ?? (equal && equal.sum < how.margin * today!.sum ? 'equal' : 'today');
     }
     const best = (start === 'equal' ? equal : today)!;
     if (!before && best.y) how.known.push({ key, start, sizes: best.r });
-    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c };
+    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
     if (!best.y) return;
     const move = combine(costly, best.y);
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
