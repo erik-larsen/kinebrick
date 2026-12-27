@@ -76,6 +76,11 @@ const PUSH_END_REACH = 100;
 // at it, or 1.5e-3 LDU off it after a step; a push step (1 LDU at the grabbed point) moves a slide
 // far more.
 const PUSH_END_REST = 0.01;
+// How far the joint that a pushed part hangs on must turn in a refused step, in radians, for that turn to
+// say which way the step went (see pushStepHoldingEnds). Measured over the first refused steps of 53
+// controls pushed twelve ways each: a joint that stands still reads 1e-14 or less, by rounding, and one
+// that turns 1e-6 or more.
+const PUSH_END_TURNS = 1e-9;
 // How far a tyre must roll in a step, in LDU, for that step to set its scrub rate (see
 // Kinematics.treadScrubRate): the tiny steps that close a loop or settle the model on the ground
 // would make it meaningless.
@@ -9909,7 +9914,7 @@ export class Kinematics {
   // less, as before; nothing brings it to the exact end. For a part that hangs on no joint (a whole
   // model pushed by its frame), the try with slides held stands only if it moves the part the way the
   // refused try did, at least half as far (its body's move at its middle and a reach out along each
-  // of its axes): the rule was not tried for one, and a slide resting at its end as built refused
+  // of its axes; so too for a part whose joint the refused try didn't turn, see PUSH_END_TURNS): the rule was not tried for one, and a slide resting at its end as built refused
   // every step, so the model never rolled (the 42029's slide 178, the 8820's 25: the locomotion
   // gate of 2026-12-12). And for one, a slide the step carried past its end from further along its
   // travel is held too: a whole model's push moves the model, and its suspension's share in the mix
@@ -9929,8 +9934,12 @@ export class Kinematics {
     const from = own >= 0 ? this.jointAngles[own] : 0;
     const reach = [new Vector3(), new Vector3(PUSH_END_REACH, 0, 0), new Vector3(0, PUSH_END_REACH, 0), new Vector3(0, 0, PUSH_END_REACH)];
     const startPose = this.poses[body].clone();
+    // By the joint only where the refused try turned it. A part whose own joint stands still goes by what
+    // carries it (the 42094's p1064, held by a worm, goes with the whole loader), and is judged by its
+    // body's move: by its joint, the rounding of a turn of nothing said whether a later try went the same way.
+    let byJoint = own >= 0;
     const went = (): number[] =>
-      own >= 0 ? [this.jointAngles[own] - from] : reach.flatMap((p) => p.clone().applyMatrix4(this.poses[body]).sub(p.clone().applyMatrix4(startPose)).toArray());
+      byJoint ? [this.jointAngles[own] - from] : reach.flatMap((p) => p.clone().applyMatrix4(this.poses[body]).sub(p.clone().applyMatrix4(startPose)).toArray());
     const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i], 0);
     let turned: number[] = [];
     const held: number[] = [];
@@ -9950,6 +9959,7 @@ export class Kinematics {
         let past: number[] = [];
         const resting = this.slidesNearEnds(PUSH_END_REST);
         const result = take(() => {
+          if (tries === 0) byJoint = own >= 0 && Math.abs(this.jointAngles[own] - from) > PUSH_END_TURNS;
           const now = went();
           if (tries > 0 && !(dot(now, turned) > 0 && dot(now, turned) >= dot(turned, turned) / 2)) {
             past = [];
