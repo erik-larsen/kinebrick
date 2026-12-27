@@ -7450,7 +7450,21 @@ export class Kinematics {
         const left = orthonormalize(mixes(motions, nullSpace(a, motions.length)));
         if (left.length) {
           const { turning, rateOf, size } = this.measures(-1, basis);
-          z = leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
+          const home = () => leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
+          z = home();
+          // TRIAL, KINEBRICK_SPARSE_HOME=1: the springs' way home by the push's rule, the sum of the joints' turning, from today's answer, six rounds.
+          if (process.env.KINEBRICK_SPARSE_HOME === '1') {
+            try {
+              for (let k = 1; k <= 6; k++) {
+                const turns = size(z).map(Math.abs);
+                const most = Math.max(...turns, 1e-12);
+                this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + 0.0001));
+                z = home();
+              }
+            } finally {
+              this.sparse = null;
+            }
+          }
         }
       }
       return toModel(fromBasis(z, basis));
