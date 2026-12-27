@@ -152,16 +152,21 @@ interface Figure {
   worst: number;
   median: number;
   load: number;
+  after?: number; // played after another row, this function's (see AfterAnother in green.ts), "fn 5 after fn 2"
+  twice?: true;
   beside?: Beside; // what else ran meanwhile, where the record says it (scripts/beside.ts)
 }
 function figuresOf(r: Records, set: string): Figure[] {
   const out: Figure[] = [];
   const add = (what: string, by: Figure['by'], fps: any) => {
-    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0, beside: fps.beside });
+    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0, beside: fps.beside, after: fps.after, twice: fps.twice });
   };
   for (const f of r.viewer.get(set)?.functions ?? []) add(`fn ${f.function}`, 'the sweep', f.fps);
   add('roll', 'the sweep', r.viewer.get(set)?.roll);
-  for (const f of r.panel.get(set)?.functions ?? []) if (f.verdict?.startsWith('plays')) add(`fn ${f.function}`, 'the Play test', f.fps);
+  for (const f of r.panel.get(set)?.functions ?? []) if (f.verdict?.startsWith('plays')) {
+    add(`fn ${f.function}`, 'the Play test', f.fps);
+    if (f.afterAnother) add(`fn ${f.function} after fn ${f.afterAnother.after}`, 'the Play test', f.afterAnother);
+  }
   return out;
 }
 
@@ -194,7 +199,7 @@ export function framesSection(now: Records, then: Records): string[] {
     `Functions and rolls under ${BAR} frames a second in the worst second: ${under(now).size} now, ${under(then).size} at the ref.`,
     ...listed(`Under ${BAR} at a load of ${MOST_LOAD} or less, and not so at the ref`, fell),
     ...listed(`Sets with figures under ${BAR} at a load of ${MOST_LOAD} or less, as at the ref`, slow),
-    ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, which is no proof`, doubtful),
+    ...listed(`Under ${BAR} at a load over ${MOST_LOAD}, or after another row and not yet played twice, which is no proof`, doubtful),
     `Sets to sweep again on a quiet machine for these (${again.size}): ${[...again].join(' ')}`,
   ];
 }
@@ -290,6 +295,7 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     return `${all.filter((f) => f.verdict === 'plays').length} of ${all.length}`;
   };
   const failed: string[] = [];
+  const third: string[] = []; // played after another row and under BAR, not yet twice (noProof in green.ts)
   const again = new Set<string>();
   for (const [set, record] of now.panel) {
     for (const f of record.functions) {
@@ -297,7 +303,9 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
       failed.push(`${set} fn ${f.function}, at load ${f.load}: ${short(f.reason ?? '')}`);
       again.add(set);
     }
-    if (figuresOf(now, set).some((f) => f.by === 'the Play test' && noProof(f))) again.add(set);
+    const doubtful = figuresOf(now, set).filter((f) => f.by === 'the Play test' && noProof(f));
+    if (doubtful.length) again.add(set);
+    third.push(...doubtful.filter((f) => f.after !== undefined).map((f) => `${set} ${f.what}: ${f.worst} frames in the worst second at load ${f.load}`));
   }
   return [
     `Rows with a Play button on the cards: ${totals.now} now, ${totals.then} at the ref.`,
@@ -305,7 +313,8 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     ...listed('Rows lost', lost),
     ...listed('Rows gained', gained),
     ...listed(`Rows that failed at a load over ${MOST_LOAD}, which is no proof`, failed),
-    `Sets to play again on a quiet machine, for these rows and for the Play test's figures without proof in section 3 (${again.size}): ${[...again].join(' ')}`,
+    ...listed(`Rows under ${BAR} after another row, to be played twice more after it (KB_PANEL_REPLAY=1)`, third),
+    `Sets to play again on a quiet machine, with KB_PANEL_REPLAY=1, for these rows and for the Play test's figures without proof in section 3 (${again.size}): ${[...again].join(' ')}`,
   ];
 }
 
@@ -347,7 +356,7 @@ export function lacksOf(r: Records, set: string): { functions: Map<number, strin
   });
   if (!counted) return null;
   const status = statusOf(record, r.viewer.get(set) ?? null, r.panel.get(set) ?? null, r.menu.get(set) ?? null, r.locomotion.get(set) ?? null, r.pairs.size ? (r.pairs.get(set) ?? null) : undefined);
-  const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(Number(what.replace('fn ', '')), text));
+  const slow = (what: string, text: string) => (what === 'roll' ? whole.push(`its roll ${text}`) : add(parseInt(what.slice('fn '.length)), what.includes(' after ') ? `${text}${what.slice(what.indexOf(' after '))}` : text));
   // A figure in words, with the load it was measured at.
   const told = (what: string, worst: number, proof: boolean) => `${worst} frames in the worst second (at load ${figuresOf(r, set).find((f) => f.what === what && f.worst === worst && noProof(f) !== proof)!.load})`;
   for (const [what, worst] of status.slow.below) slow(what, told(what, worst, true));
