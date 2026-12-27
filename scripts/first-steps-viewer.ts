@@ -110,7 +110,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   collisions.setNear(collisions.candidates(mech.bodyOf, connected0, built), new Set(nearNow), built, matrices());
   collisions.prepare(1e9);
 
-  const read = (placed: PlacedPart[]) => {
+  const read = (placed: PlacedPart[], shifted = new Set<number>()) => {
     timed('read', () => ({ mech, kin, parts } = readModel(placed, slid)));
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
@@ -119,7 +119,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       collisions.ignored = neverStops(mech);
       collisions.turning = turnsWithAWheel(mech, parts.map((p: PlacedPart) => p.matrix));
       for (const key of collisions.faceToFace(mech, matrices()).keys()) connected.add(key);
-      collisions.watch(mech.bodyOf, connected, matrices(), mech.bodyOf.map((b: number) => kin.whole(b)));
+      collisions.watch(mech.bodyOf, connected, matrices(), mech.bodyOf.map((b: number) => kin.whole(b)), null, shifted);
     });
   };
   const partsNow = (): PlacedPart[] => {
@@ -134,14 +134,14 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       if (!moves.has(i)) return p;
       const body = back.clone().multiply(wasKin.poses[was.bodyOf[i]]);
       return { ...p, matrix: body.clone().invert().multiply(moves.get(i)!).multiply(body).multiply(p.matrix) };
-    }));
+    }), new Set(moves.keys()));
     before = turnedBefore(mech, was, was.joints.map((_: unknown, j: number) => wasBefore[j] ?? 0));
     kin.poseAsRead(was, wasKin.poses, wasKin.jointAngles, posedAs);
   };
-  const readWhereItIs = () => {
+  const readWhereItIs = (shifted = new Set<number>()) => {
     const [was, turns, places] = [mech, kin.jointAngles.map((a: number, j: number) => a + (before[j] ?? 0)), kin.poses.map((pose: Matrix4) => kin.poses[0].clone().invert().multiply(pose))];
     collisions.keepNearAsLoaded = true;
-    read(partsNow());
+    read(partsNow(), shifted);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
   };
   // As main.ts's afterSlide.
@@ -153,8 +153,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   const meshAfresh = (firstStep: boolean) => {
     const now = partsNow();
     const shifts = catchShifts(now, table, catches);
+    const moves = new Map<number, Matrix4>();
     if (shifts.size) {
-      const moves = new Map<number, Matrix4>();
       for (const [ring, to] of shifts) {
         const s = sliderOf(ring)!;
         const by = sliderMovedTo(now, table, s, to).multiply(now[ring].matrix.clone().invert());
@@ -162,7 +162,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       }
       readAsBuilt(moves);
     }
-    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs();
+    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(new Set(moves.keys()));
   };
   const sliderOf = (part: number) => sliders.find((s) => s.part === part || s.riders?.includes(part));
   const nextSlide = new NextSlide(slid, () => mech, (part) => turnToUpright(k, part) === null, () => readAsBuilt(new Map()), () => {});

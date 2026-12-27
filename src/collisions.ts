@@ -843,6 +843,10 @@ export class Collisions {
   keepNearAsLoaded = false;
   // The pairs left out as the mechanism was last read, before any click (see watchAgain).
   private skipAsRead = new Set<number>();
+  // What was tested until the mechanism is read afresh: the body each part moved with, and the parts that
+  // stopped nothing (see watch's `shifted`).
+  private wholeBefore: number[] | null = null;
+  private ignoredBefore = new Set<number>();
   // For each pair tested for nearness, whether it was near, and how the second part sat relative
   // to the first when tested: a pair that hasn't moved against itself needn't be tested again
   // (after a shift, only the parts the shift moved are).
@@ -997,7 +1001,11 @@ export class Collisions {
   // were freed hold bodies fast to each other again (see Kinematics.whole): not tested against each
   // other.
   // `only`: just the pairs of these parts, the others left out as they were (see watchAgain).
-  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf, only: Set<number> | null = null) {
+  // `shifted`, where a model in use is read afresh: the parts the shift slid (none, where only the gears mesh
+  // otherwise). A pair tested until now that touches is a control at its stop, and stays tested; left out as
+  // near, the stop was gone (the 8416's steering knob p670 went 0.25 radians on through it). Not a pair of the
+  // shifted parts, which stand elsewhere now, nor one that overlaps: the stop must never trap the model.
+  watch(bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], whole = bodyOf, only: Set<number> | null = null, shifted: Set<number> | null = null) {
     this.last = { bodyOf, connected, partMatrices, whole };
     if (this.waiting) return;
     partMatrices = this.stood(partMatrices);
@@ -1020,12 +1028,16 @@ export class Collisions {
     // and would go through it from there (see passWhereItOverlaps too).
     const leftOut = (a: number, b: number) => (this.nearAsLoaded && this.atObstacle(a, b) ? this.nearAsLoaded.has(pairNumber(a, b, n)) : this.isNear(a, b, partMatrices));
     const asked = (a: number, b: number) => !only || only.has(a) || only.has(b);
-    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => asked(a, b) && leftOut(a, b)).map(([a, b]) => pairNumber(a, b, n)));
+    const [was, skipped, passed] = [this.wholeBefore, this.skip, this.ignoredBefore];
+    const atItsStop = (a: number, b: number) => shifted !== null && was !== null && !shifted.has(a) && !shifted.has(b)
+      && was[a] !== was[b] && !skipped.has(pairNumber(a, b, n)) && !passed.has(a) && !passed.has(b) && !this.overlap(a, b, partMatrices);
+    const near = new Set(this.candidates(bodyOf, connected, partMatrices, whole).filter(([a, b]) => asked(a, b) && leftOut(a, b) && !atItsStop(a, b)).map(([a, b]) => pairNumber(a, b, n)));
     this.nearAsLoaded ??= near;
     if (!only) this.skipAsRead = new Set([...near, ...joined, ...(this.keepNearAsLoaded ? this.nearAsLoaded : [])]);
     this.skip = only ? new Set([...this.skipAsRead, ...near]) : this.skipAsRead;
     this.groups = groupsOf(bodyOf, this.skip, n).filter((g) => whole[g.a] !== whole[g.b]);
     this.clearAt = null; // other groups may stand in contact there
+    [this.wholeBefore, this.ignoredBefore] = [whole, this.ignored];
     // Each body's frame for check's search: the placement of its first part, as now.
     this.bodyOf = bodyOf;
     this.frameOf = new Map();

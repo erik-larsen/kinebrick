@@ -130,3 +130,37 @@ describe('pairs built touching, once the mechanism is read afresh from where par
     expect(c.check(into)).toEqual([0, 1]);
   });
 });
+
+describe("a control at its stop, as the mechanism is read afresh where it stands", () => {
+  // Two cubes built 15 LDU apart; the first goes up to 0.5 from the second, its stop, and on into it.
+  const parted = [at(0), at(35)];
+  const stop = [at(14.5), at(35)];
+  const into = [at(20), at(35)];
+  const make = (bodies = [0, 1]) => {
+    const c = new Collisions([cube(), cube()], bodies, new Set(), parted);
+    c.keepNearAsLoaded = true;
+    return c;
+  };
+  it('is still stopped there after a shift', () => {
+    const c = make();
+    c.watch([0, 1], new Set(), stop, undefined, null, new Set());
+    expect(c.check(into)).toEqual([0, 1]);
+    // And read afresh there once more.
+    c.watch([0, 1], new Set(), stop, undefined, null, new Set());
+    expect(c.check(into)).toEqual([0, 1]);
+  });
+  it('but not by a part the shift slid, nor one it was on a body with, joined to or already in', () => {
+    const slid = make();
+    slid.watch([0, 1], new Set(), stop, undefined, null, new Set([1]));
+    expect(slid.check(into)).toBeNull();
+    const oneBody = make([0, 0]);
+    oneBody.watch([0, 1], new Set(), stop, undefined, null, new Set());
+    expect(oneBody.check(into)).toBeNull();
+    const joined = new Collisions([cube(), cube()], [0, 1], new Set(['0,1']), parted);
+    joined.watch([0, 1], new Set(), stop, undefined, null, new Set());
+    expect(joined.check(into)).toBeNull();
+    const inside = make();
+    inside.watch([0, 1], new Set(), into, undefined, null, new Set());
+    expect(inside.check(into)).toBeNull();
+  });
+});

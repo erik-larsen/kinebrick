@@ -1184,7 +1184,8 @@ async function start() {
   const keptForFree = (more: number[] = []) => keptFor(new Set([...freed, ...holding, ...more]));
   // The key a reading of the parts so placed is kept by, with the pins `free` freed.
   const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
-  function read(placed: PlacedPart[], known?: Mechanism) {
+  // `shifted`: see Collisions.watch.
+  function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null) {
     const wasMech = mech;
     parts = placed;
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
@@ -1293,7 +1294,7 @@ async function start() {
       collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
-      collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)));
+      collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)), null, shifted);
       prepareCollisions();
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
@@ -1532,7 +1533,7 @@ async function start() {
   // a part turns as seen from the camera, where the frame's middle is for the camera to follow).
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
-  function readWhereItIs(now: PlacedPart[]) {
+  function readWhereItIs(now: PlacedPart[], shifted = new Set<number>()) {
     // Drawn where everything now is, which is what the parts' places are taken from below: a first step that
     // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
     showPoses();
@@ -1552,7 +1553,7 @@ async function start() {
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     const partsBefore = parts;
     if (collisions) collisions.keepNearAsLoaded = true;
-    read(now);
+    read(now, undefined, shifted);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
     kin.carry(moved);
@@ -1639,7 +1640,7 @@ async function start() {
     });
     for (const obj of shapeObjects) obj.matrix.copy(obj.userData.startMatrix);
     const [was, wasKin, wasBefore] = [mech, kin, before];
-    read(placed);
+    read(placed, undefined, new Set(moves.keys()));
     before = turnedBefore(mech, was, was.joints.map((_, j) => wasBefore[j] ?? 0));
     poseAsBefore(was, wasKin.poses, wasKin.jointAngles, posedAs);
     showPoses();
@@ -1690,10 +1691,10 @@ async function start() {
   function meshAfresh(firstStep = false) {
     const now = partsNow();
     const shifts = catchShifts(now, table, catches);
+    const moves = new Map<number, Matrix4>();
     // A catch's ring slid is read as a shift is, as built (see readAsBuilt); gears that now mesh,
     // or no longer do, only where they now are.
     if (shifts.size) {
-      const moves = new Map<number, Matrix4>();
       for (const [ring, to] of shifts) {
         const slider = sliderOf(ring)!;
         const by = sliderMovedTo(now, table, slider, to).multiply(now[ring].matrix.clone().invert());
@@ -1701,7 +1702,7 @@ async function start() {
       }
       readAsBuilt(moves);
     }
-    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow());
+    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow(), new Set(moves.keys()));
   }
 
   // Where a sliding part is and how it slides, or null if it doesn't.
