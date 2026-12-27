@@ -4,7 +4,7 @@ A part slews round on a turntable or an upright pivot, geared or by hand. (Movin
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The cab slews round on its turntable, carrying the boom with it.
 
-Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 35 works, 3 partly, 1 no.
+Used in 35 of the 186 surveyed sets, by 39 functions. Kinebrick: 36 works, 3 partly.
 
 ## By decade
 
@@ -68,9 +68,9 @@ Each detail by the set it first appears in.
 
 - The rear valve on the cab's left side slews the crane: two cylinders lying lengthwise in the chassis are piped crosswise, so one pushes while the other pulls, and the racks on their rods turn a 16 tooth gear under the turntable from either side. (works)
 
-**2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1)**
+**2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator)**
 
-- The upper body slews round on the turntable by hand, carrying the boom with it. (no)
+- The upper body slews round on the turntable by hand, carrying the boom with it. (works)
 
 **2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
 

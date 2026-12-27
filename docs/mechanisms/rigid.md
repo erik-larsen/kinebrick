@@ -81,7 +81,7 @@ Each detail by the set it first appears in.
 
 - The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (partly)
 
-**2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1)**
+**2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator)**
 
 - The bucket is held at a fixed angle on the end of the stick by a grey link; it isn't worked separately. (works)
 
