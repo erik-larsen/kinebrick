@@ -647,6 +647,13 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8868-1](#8868-1-rod-line-1378-on-its-piston) | rod-line-1378-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to 10 10 110, turned | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-piston-line-1386-on-its-rod) | piston-line-1386-on-its-rod | moves `2851.dat` (in `8868-1 - Motorblock.ldr`) to -25.908 -7.624 110 | Signed off by Erik, 2026-11-18 |
 | [9396-1](#9396-1-left-inner-main-wheel) | left-inner-main-wheel | adds 3 lines to the main model | Signed off by Erik, 2026-11-14 |
+| [9396-1](#9396-1-tail-rotor-shaft-lower-axle) | tail-rotor-shaft-lower-axle | moves `4519.dat` (in `9396 - 9396-1.ldr`) to 0 -192.529 962.139, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-joiner) | tail-rotor-shaft-joiner | moves `59443.DAT` (in `9396 - 9396-1.ldr`) to 0 -216.899 979.635, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-lower-bearing) | tail-rotor-shaft-lower-bearing | moves `87408.dat` (in `9396 - 9396-1.ldr`) to 0 -200.653 967.972, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-lower-gear) | tail-rotor-shaft-lower-gear | moves `6589.dat` (in `9396 - 9396-1.ldr`) to 0 -181.969 954.558, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-upper-bearing) | tail-rotor-shaft-upper-bearing | moves `87408.dat` (in `9396 - 9396-1.ldr`) to 0 -275.419 1021.655, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-upper-axle) | tail-rotor-shaft-upper-axle | moves `32209.dat` (in `9396 - 9396-1.ldr`) to 0 -261.61 1011.732, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-upper-gear) | tail-rotor-shaft-upper-gear | moves `32270.dat` (in `9396 - 9396-1.ldr`) to 0 -299.79 1039.15, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [9397-1](#9397-1-plough-link-beam-level) | plough-link-beam-level | moves `32316.dat` (in `9397 - 9397B.ldr`) to 0 -83.3547 -529.8725, turned | Signed off by Erik, 2026-11-18 |
 | [9397-1](#9397-1-plough-link-pin-in-its-hole) | plough-link-pin-in-its-hole | moves `32556.dat` (in `9397 - 9397B.ldr`) to 0 -43.3514 -529.886 | Signed off by Erik, 2026-11-18 |
 | [41999-1](#41999-1-shock-absorbers-the-file-lacks) | shock-absorbers-the-file-lacks | adds 16 lines to the main model | Signed off by Erik, 2026-11-15 |
@@ -3487,6 +3494,104 @@ Added to the main model:
 1 71 -140 18.2504 398.793 0 0 1 0.0214272 1 0 -1 0.0214272 0 42610.dat
 1 256 -140 18.2504 398.793 0 0 1 0.0214272 1 0 -1 0.0214272 0 51011.dat
 ```
+
+### 9396-1: tail-rotor-shaft-lower-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The slanted shaft to the tail rotor is one straight shaft through both toggle joints: axle 3 (p1324 4519), joiner (p1325 59443) and axle 5.5 with stop (p1332 32209), with a bevel gear at each end, turning in the axle's hole of the two joints (p1326 and p1331, 87408); book 3 page 8, steps 1 to 5 and the drawing from above (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=8). The file draws each joint on its own cross axle, the lower one (p1328) at y -160.036, z 938.811 and the upper one (p1337) at y -316.036, z 1050.81, but slants both halves by 35.50 degrees, where the line between those two axles slants by 35.68. So the two halves stand 0.59 LDU beside each other in one joiner, and one shaft would have to turn on two lines. Squared: each half, with its joint and gear, is turned by 0.176 degrees about its own cross axle on to the line between the two; no part moves more than 0.22 LDU, and the cross axles and the beams stay.
+
+In `9396 - 9396-1.ldr` (p1324 4519), the line
+
+```
+1 71 0 -192.601 962.039 0 0 -1 -0.814115 0.580703 0 0.580703 0.814115 0 4519.dat
+```
+
+is read with its part at 0 -192.529 962.139, turned to 0 0 -1 -0.812326 0.583203 0 0.583203 0.812326 0.
+
+### 9396-1: tail-rotor-shaft-joiner
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1325 59443), the line
+
+```
+1 71 0 -217.024 979.46 1 0 0 0 0.580703 -0.814115 0 0.814115 0.580703 59443.DAT
+```
+
+is read with its part at 0 -216.899 979.635, turned to 1 0 0 0 0.583203 -0.812326 0 0.812326 0.583203.
+
+### 9396-1: tail-rotor-shaft-lower-bearing
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1326 87408), the line
+
+```
+1 0 0 -200.742 967.847 0 0 1 0.580703 -0.814115 0 0.814115 0.580703 0 87408.dat
+```
+
+is read with its part at 0 -200.653 967.972, turned to 0 0 1 0.583203 -0.812326 0 0.812326 0.583203 0.
+
+### 9396-1: tail-rotor-shaft-lower-gear
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1327 6589), the line
+
+```
+1 19 0 -182.017 954.49 -1 0 0 0 0.580703 0.814115 0 0.814115 -0.580703 6589.dat
+```
+
+is read with its part at 0 -181.969 954.558, turned to -1 0 0 0 0.583203 0.812326 0 0.812326 -0.583203.
+
+### 9396-1: tail-rotor-shaft-upper-bearing
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1331 87408), the line
+
+```
+1 0 0 -275.33 1021.78 0 0 1 -0.580703 0.814115 0 -0.814115 -0.580703 0 87408.dat
+```
+
+is read with its part at 0 -275.419 1021.655, turned to 0 0 1 -0.583203 0.812326 0 -0.812326 -0.583203 0.
+
+### 9396-1: tail-rotor-shaft-upper-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1332 32209), the line
+
+```
+1 72 0 -261.49 1011.9 0 0 1 0.814115 0.580703 0 -0.580703 0.814115 0 32209.dat
+```
+
+is read with its part at 0 -261.61 1011.732, turned to 0 0 1 0.812326 0.583203 0 -0.583203 0.812326 0.
+
+### 9396-1: tail-rotor-shaft-upper-gear
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1333 32270), the line
+
+```
+1 0 0 -299.754 1039.2 -1 0 0 0 0.580703 0.814115 0 0.814115 -0.580703 32270.dat
+```
+
+is read with its part at 0 -299.79 1039.15, turned to -1 0 0 0 0.583203 0.812326 0 0.812326 -0.583203.
 
 ### 9397-1: plough-link-beam-level
 

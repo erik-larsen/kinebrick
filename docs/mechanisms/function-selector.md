@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 86 works, 9 partly, 4 not checked.
+Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 87 works, 8 partly, 4 not checked.
 
 ## By decade
 
@@ -60,9 +60,9 @@ Each detail by the set it first appears in.
 - With the selector set for the winch, the black gear on the side behind the cab winds the winch: knob gears carry the turn to the gearbox shaft, its clutch gear drives a 16-tooth gear, bevel gears turn the 24-tooth gear on the reel, and the string over the boom tip raises or lowers the hook. (works)
 - With the selector set for the boom, the same side gear raises or lowers the boom with its towing fork: the other clutch gear drives a 16-tooth gear on a worm, which turns a 24-tooth gear on the boom's pivot. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
-- *4 functions:* One knob on the fuselage's side works everything through a gearbox; two selector levers, one on each side, each slide a driving ring between two gears. With one lever toward the rotor symbol, turning the knob spins the main rotor and, through a long shaft down the tail boom, the tail rotor. (partly)
+- *4 functions:* One knob on the fuselage's side works everything through a gearbox; two selector levers, one on each side, each slide a driving ring between two gears. With one lever toward the rotor symbol, turning the knob spins the main rotor and, through a long shaft down the tail boom, the tail rotor. (works)
 - With the same lever the other way (toward the landing-gear symbol), the knob retracts and lowers the landing gear: two small linear actuators fold the main wheels' struts up into the sponsons, and the nose wheels fold too. (works)
 - With the other lever toward the hoist symbol, the knob winds the rescue winch above the side door, raising or lowering the hook on its string. (works)
 - With the other lever toward the helicopter symbol, the knob opens and closes the rear loading ramp under the tail. (works)
