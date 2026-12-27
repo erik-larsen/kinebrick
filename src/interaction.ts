@@ -192,6 +192,11 @@ const MOTOR_SLOW_FRAME = 1000; // ms
 const MOTOR_REST = 200; // ms
 const MOTOR_MOST_SECONDS = 0.1;
 
+// How much further than its pull went (radians) a paddle played on the card is asked what stops it, and how
+// long it rests after its click: the 42083's pull is 3.4 degrees, and its whole round took a fifth of a second.
+const PADDLE_REACH = 0.02;
+const PADDLE_REST = 400; // ms
+
 // The air on the Mechanisms card (stage 3, ruled 2026-12-09): Play on an air row works its valve
 // as a hand does. It turns the row's control till the valve's lever stands at `down`, waits for the
 // air to stop driving (AirPlay), turns it to `up`, waits again, and so on while it plays: Erik's
@@ -294,6 +299,8 @@ export interface InteractionSetup {
   onHandMotor?: () => void; // called before a part is set turning by hand (Ctrl-click)
   onTurned: (part: number, angle: number) => void; // called after a drag turns a part like a knob, by `angle` radians about its joint
   onDragEnded: (firstStep?: boolean, stays?: number) => void; // called after any drag; `firstStep` after a control turned as a function's first step (see first-steps.ts); `stays`, a part a first step slid that no longer slides from there (else -1)
+  // A paddle has clicked a pin wheel a step on (see endStrike in steps.ts).
+  onClicked?: () => void;
   shiftDue?: () => boolean; // whether a changeover catch now holds its driving ring at another click-in place than the one it's in (then onDragEnded shifts it)
   onMotionStarted: () => void; // called as a drag that moves the mechanism, or a part kept turning or moving, starts
   allowScrub: (needed: number) => number | null; // lets the tyres scrub `needed` (a fraction of how far they roll) and a little over, if that's within the Tyre scrub option's limit: the new allowance in percent, or null if it isn't
@@ -1572,6 +1579,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorOwed = 0;
     motorAir = null;
     motorSpring = null;
+    if (motorRound && s.mech.steppers?.length) s.kin.stepHeld = new Set();
     motorRound = null;
     if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
@@ -2052,8 +2060,10 @@ export function setUpInteraction(s: InteractionSetup) {
     }
     const strike = steppers.length || Math.abs(turned - way * angle) < 1e-12 ? null : pawlStrike(s.kin, body, struck, Math.sign(turned));
     if (steppers.length) endSteps(s.kin, steppers, body, from);
-    else if (strike) endStrike(s.kin, strike, body, from);
-    else settleKicks(s.kin);
+    else if (strike) {
+      endStrike(s.kin, strike, body, from);
+      s.onClicked?.();
+    } else settleKicks(s.kin);
     motorHeldIn = null;
     s.onMoved();
     return turned * way;
@@ -2237,6 +2247,7 @@ export function setUpInteraction(s: InteractionSetup) {
       }
     };
     const freshHolds = () => {
+      holdStepper();
       if (motorTogether.length) s.kin.turnTogether(body, motorTogether);
       s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(link.joint) !== null, link.joint);
       handSlip.hold(s.kin, s.mech, body);
@@ -2402,10 +2413,52 @@ export function setUpInteraction(s: InteractionSetup) {
     return !shifted && motorPart >= 0 && Math.abs(turned - angle) <= 1e-9;
   }
 
+  // A round's control that carries a stepper's pawl pushes the wheel round with it, as a drag does.
+  function holdStepper() {
+    if (motorRound && s.mech.steppers?.length) holdPawls(s.kin, stepsWorked(s.kin, bodyAt(motorPart)));
+  }
+
+  // Where a paddle's pull ends in a round, it is let go, as at the end of a drag (see src/steps.ts): its
+  // wheel clicks a step on and the paddle springs home, from where the round goes on. Turned back at its
+  // stop instead, the paddles of the 42056, the 42083 and the 42115 shifted no gear when played. What stops
+  // it is asked afresh, a little further on: the pull may have ended a hair before it.
+  function letGoPaddle(round: Round) {
+    const { steppers, pinWheels } = s.mech;
+    if ((!steppers?.length && !pinWheels?.length) || Math.abs(round.at) <= 1e-6) return;
+    const body = bodyAt(motorPart);
+    const joint = s.kin.parentLink(body)?.joint;
+    if (joint === undefined) return;
+    const home = s.kin.jointAngles[joint] - round.at;
+    const way = Math.sign(round.at);
+    s.kin.letGoAfterDrag();
+    motorHeldIn = null;
+    const worked = stepsWorked(s.kin, body);
+    if (worked.length) endSteps(s.kin, worked, body, home);
+    else {
+      let pair: [number, number] | null = null;
+      const here = s.kin.snapshot();
+      s.kin.holdWhatTheDragDoesntNeed(body, () => s.kin.jointMotion(joint) !== null, joint);
+      s.kin.turnJoint(joint, way * PADDLE_REACH, () => !(pair = s.blockedBy()));
+      s.kin.letGoAfterDrag();
+      s.kin.restore(here);
+      const strike = pawlStrike(s.kin, body, pair, way);
+      if (!strike) return;
+      endStrike(s.kin, strike, body, home);
+      s.onClicked?.();
+    }
+    round.at = 0;
+    // The pose before the pull ended is no pose to go back to: the wheel stood a step behind.
+    motorGoodStart = null;
+    motorRestUntil = performance.now() + PADDLE_REST;
+    // The catches the wheel turned shift their rings before the round goes on.
+    if (s.shiftDue?.()) motorShiftWaits = true;
+  }
+
   // A leg of a control's round is over (see Round): it turns back for the next one, or, back where it
   // began, what is to be called then. One that could not move at all stops, and says why.
   function roundTurns({ round, done, ranInto }: MotorRound): (() => void) | null {
     if (round.leg < 3) {
+      letGoPaddle(round);
       reverseMotor();
       motorReversed = false;
       motorMoved = false;
@@ -2430,6 +2483,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // follows that round, as the check does (see aimJoint): the 42069's track units (p1799, p1834) turn on
     // a joint above them, and measured on their own, which never turned, were said to be jammed.
     if (motorRound && motorHeldIn !== s.kin) {
+      holdStepper();
       holdForPush(s.kin, body, push.grabStart, !push.alongSlide);
       motorHeldIn = s.kin;
       const own = s.kin.parentLink(body);
@@ -2555,8 +2609,10 @@ export function setUpInteraction(s: InteractionSetup) {
     const link = s.kin.parentLink(drag.body);
     const strike = drag.steps.steppers.length || !link ? null : pawlStrike(s.kin, drag.body, drag.struck, Math.sign(s.kin.jointAngles[link.joint] - drag.steps.from));
     if (drag.steps.steppers.length) endSteps(s.kin, drag.steps.steppers, drag.body, drag.steps.from);
-    else if (strike) endStrike(s.kin, strike, drag.body, drag.steps.from);
-    else settleKicks(s.kin);
+    else if (strike) {
+      endStrike(s.kin, strike, drag.body, drag.steps.from);
+      s.onClicked?.();
+    } else settleKicks(s.kin);
     // A valve's lever let go clicks into its nearest place (see Kinematics.snapToPlace).
     if (link && s.mech.joints[link.joint].turnPlaces) s.kin.snapToPlace(link.joint, () => s.blockedBy() === null);
     const turned = drag.joint >= 0 ? s.kin.jointAngles[drag.joint] - drag.startAngle : 0;

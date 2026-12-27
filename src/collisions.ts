@@ -1053,6 +1053,16 @@ export class Collisions {
     }
   }
 
+  // After a paddle has clicked a pin wheel a step on: the pairs worked out again as the parts now stand,
+  // with those that touched as loaded kept. The wheel's four pins stand in each other's places, and where
+  // one touched the beam beside the wheel as built, the next one now does: tested, that pair
+  // held the 42083's paddle fast after one click.
+  watchAgain(partMatrices: Matrix4[]) {
+    if (!this.last) return;
+    this.keepNearAsLoaded = true;
+    this.watch(this.last.bodyOf, this.last.connected, partMatrices, this.last.whole);
+  }
+
   // How each part sits in its body's frame (see bodyBox) as the frames are now, worked out when
   // first asked for each part and kept.
   private satNow(): Sat {

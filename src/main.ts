@@ -1875,6 +1875,10 @@ async function start() {
         if (slid.size) afterSlide(stays);
       });
     },
+    onClicked: () => {
+      showPoses();
+      collisions?.watchAgain(partMatrices());
+    },
     // Asked after each step of a part kept turning, with the parts placed as partsNow places them.
     shiftDue: () => {
       const back = kin.poses[0].clone().invert();

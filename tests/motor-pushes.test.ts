@@ -106,6 +106,8 @@ const ADVENTURE = 'omr/42069-1 Extreme Adventure.mpd';
 const TEST_CAR = 'omr/8865-1 Test Car.mpd';
 const TRACTOR = 'omr/8049-1 Tractor with Log Loader.mpd';
 const CHARGER = "omr/42111-1 Dom's Dodge Charger.mpd";
+const PORSCHE = 'omr/42056-1 Porsche 911 GT3 RS.mpd';
+const BUGATTI = 'omr/42083-1 Bugatti Chiron.mpd';
 const missing = (file: string) => !existsSync(file) || !existsSync('ldraw/parts');
 
 describe('a part kept moving by a push', () => {
@@ -222,6 +224,58 @@ describe('a spring row', () => {
     const account = v.interaction.springAccount()!;
     expect(account.rounds).toBe(1);
     for (const shock of account.shocks) expect(shock.most).toBeGreaterThan(0.45);
+  }, 60_000);
+});
+
+// A paddle played there and back once: at the end of a pull its wheel clicks a step on, as when a drag is
+// let go (see src/steps.ts), and the motor brings the paddle home.
+describe('a paddle on the card', () => {
+  // `gears`: what each pull turns. How many degrees each stands from where it began, at the end of each frame.
+  const play = async (v: Awaited<ReturnType<typeof viewer>>, paddle: number, way: number, reach: [number, number], gears: number[]) => {
+    const start = [paddle, ...gears].map((p) => v.pose(p));
+    const seen: number[][] = [];
+    let done = 0;
+    expect(v.interaction.startMotor(paddle, v.seenFrom, false, undefined, false, way, [], false, false, { reach, done: () => done++ })).toBeNull();
+    for (let i = 0; i < 400 && !done && v.interaction.motorRunning(); i++) {
+      await v.run(1);
+      seen.push([paddle, ...gears].map((p, k) => {
+        const [a, b] = [start[k], v.pose(p)];
+        const trace = [0, 1, 2, 4, 5, 6, 8, 9, 10].reduce((sum, n) => sum + a[n] * b[n], 0);
+        return (Math.acos(Math.max(-1, Math.min(1, (trace - 1) / 2))) * 180) / Math.PI;
+      }));
+    }
+    expect(v.interaction.motorEnded()).toBeNull();
+    expect(done).toBe(1);
+    v.interaction.stopMotor();
+    expect(v.s.kin.stepHeld.size).toBe(0);
+    return seen;
+  };
+
+  // Its pawl, held, pushes the wheel round with the pull, and ratchets back over it on the way home.
+  it.skipIf(missing(PORSCHE))("steps the 42056's wheel a quarter turn, and leaves it there", async () => {
+    const seen = await play(await viewer(PORSCHE, false), 399, -1, [-0.5, 0], [340]);
+    expect(seen.at(-1)![0]).toBeLessThan(0.01);
+    expect(seen.at(-1)![1]).toBeCloseTo(90, 3);
+  }, 60_000);
+
+  // Its two pulls, one each way, strike the pin wheel's lobes, and each click is undone by the other. The
+  // collisions are a stand-in, with the pairs of its record: after the first click, the lobe p1351 stands where
+  // p1353 stood.
+  it.skipIf(missing(BUGATTI))("clicks the 42083's wheel a quarter turn on and back, and rests at each click", async () => {
+    const v = await viewer(BUGATTI, false);
+    const joint = v.s.kin.parentLink(v.mech.bodyOf[1366])!.joint;
+    let clicks = 0;
+    v.s.onClicked = () => clicks++;
+    v.s.blockedBy = () => {
+      const turned = v.s.kin.jointAngles[joint];
+      return turned > 0.06 ? [1351, 1375] : turned < -0.06 ? [clicks === 1 ? 1351 : 1353, 1380] : null;
+    };
+    const seen = await play(v, 1366, 1, [-0.06, 0.06], [1345]);
+    expect(clicks).toBe(2);
+    expect(Math.max(...seen.map((s) => s[1]))).toBeCloseTo(90, 3);
+    // (A frame is a sixtieth of a second: the rest is 24 of them.) The paddle is home meanwhile.
+    expect(seen.filter((s) => Math.abs(s[1] - 90) < 0.01 && s[0] < 0.01).length).toBeGreaterThan(20);
+    for (const angle of seen.at(-1)!) expect(angle).toBeLessThan(0.01);
   }, 60_000);
 });
 
