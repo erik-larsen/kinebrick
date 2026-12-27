@@ -9624,6 +9624,28 @@ export class Kinematics {
           if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
           return z;
         };
+        // TRIAL, KINEBRICK_SPARSE_SUMS=<file>: the sum of the joints' turning today, and by the sum of sizes from both starts, after 6 and after 20 rounds. The push itself stays as it is.
+        if (process.env.KINEBRICK_SPARSE_SUMS) {
+          const sum = (m: number[] | null) => (m ? size(m).reduce((s, v) => s + Math.abs(v), 0) : null);
+          const line: any = { body, parts: this.mech.bodies[body].parts.slice(0, 40), stands: !this.options.lifted && this.contactTreads.length > 0 };
+          try {
+            for (const from of ['today', 'equal']) {
+              this.sparse = from === 'today' ? null : [];
+              let m: number[] | null = null;
+              for (let k = 1; k <= 20; k++) {
+                m = choose() ?? m;
+                if (!m) break;
+                const turns = size(m).map(Math.abs);
+                const most = Math.max(...turns, 1e-12);
+                if (k === 1 || k === 6 || k === 20) line[from + k] = { sum: sum(m), along: velocity(m).dot(dir), most, joints: Object.fromEntries(turns.flatMap((v, i) => (v > most / 100 ? [[i, Math.round((v / most) * 1000) / 1000]] : []))) };
+                this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + 0.0001));
+              }
+            }
+          } finally {
+            this.sparse = null;
+          }
+          (process as any).getBuiltinModule('node:fs').appendFileSync(process.env.KINEBRICK_SPARSE_SUMS, JSON.stringify(line) + '\n');
+        }
         let z: number[] | null = null;
         if (process.env.KINEBRICK_SPARSE === '1') {
           try {
