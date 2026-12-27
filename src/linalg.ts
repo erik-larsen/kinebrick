@@ -293,27 +293,34 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     const tiny = tolerance * tierScale;
     const base = offset ? tier.cost(offset) : null;
     const sizesOf = (v: number[]) => applyCosts(costs, v).map((x, j) => x + (base ? base[j] : 0));
-    const total = (r: number[]) => r.reduce((sum, x) => sum + Math.abs(x), 0);
     const b = sizesOf(a);
-    const columns = free.map((f) => applyCosts(costs, f));
-    // The directions that change a size (of length 1 there), and those that change none.
     const m = free.length;
+    // Only the sizes that some direction changes, close together: the work goes over these alone.
+    const wide = free.map((f) => applyCosts(costs, f));
+    const live = Array.from({ length: c }, (_, j) => j).filter((j) => wide.some((x) => x[j] !== 0));
+    const lives = live.length;
+    const columns = wide.map((x) => Float64Array.from(live, (j) => x[j]));
+    const here = Float64Array.from(live, (j) => b[j]);
+    const isLive = new Set(live);
+    const others = b.filter((_, j) => !isLive.has(j)).map(Math.abs); // the sizes no direction changes
+    const othersSum = others.reduce((sum, x) => sum + x, 0);
+    const othersMost = Math.max(0, ...others);
+    // The directions that change a size (of length 1 there), and those that change none.
     const costly: number[][] = []; // in the free directions
-    const rows: number[][] = []; // the sizes each changes
-    let left: number[][] = [];
-    if (c < m) {
-      const solved = scaledEigen(Array.from({ length: c }, (_, i) => Array.from({ length: c }, (_, j) => columns.reduce((sum, col) => sum + col[i] * col[j], 0))));
+    const rows: Float64Array[] = []; // the sizes each changes
+    const left: number[][] = [];
+    const narrow = lives < m;
+    if (narrow) {
+      const solved = scaledEigen(gramOfTight(live.map((_, q) => Float64Array.from(columns, (col) => col[q]))));
       if (!solved) return;
       const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
       solved.vectors.forEach((u, e) => {
         if (solved.values[e] <= cut) return;
-        const s = Math.sqrt(solved.values[e]);
-        costly.push(columns.map((col) => dot(col, u) / solved.values[e]));
-        rows.push(u.slice());
-        if (!(s > 0)) throw new Error('no size');
+        costly.push(columns.map((col) => dotTight(col, u) / solved.values[e]));
+        rows.push(Float64Array.from(u));
       });
     } else {
-      const solved = scaledEigen(gramOfTight(columns.map((x) => Float64Array.from(x))));
+      const solved = scaledEigen(gramOfTight(columns));
       if (!solved) return;
       const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
       solved.vectors.forEach((v, e) => {
@@ -323,50 +330,60 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         }
         const s = Math.sqrt(solved.values[e]);
         costly.push(v.map((x) => x / s));
-        rows.push(combine(columns, v).map((x) => x / s));
+        const row = new Float64Array(lives);
+        for (let f = 0; f < m; f++) addTight(row, columns[f], v[f] / s);
+        rows.push(row);
       });
     }
     if (!rows.length) return;
-    // Only the sizes that some direction changes, close together: the rounds' sums go over these alone.
-    const live = Array.from({ length: c }, (_, j) => j).filter((j) => rows.some((row) => Math.abs(row[j]) > 1e-14));
-    const tight = rows.map((row) => Float64Array.from(live, (j) => row[j]));
     // Rounds of least squares, each weighing a size by 1 over what it was. Each round's answer also says how small
     // the sum can be at all: its weighted sizes, scaled to at most 1, are across every free direction.
     let count = 0;
-    const work = (r: number[], rounds: number) => {
+    const total = (r: Float64Array) => r.reduce((sum, x) => sum + Math.abs(x), othersSum);
+    const mixed = (y: number[]) => {
+      const r = here.slice();
+      rows.forEach((row, e) => addTight(r, row, y[e]));
+      return r;
+    };
+    const work = (r: Float64Array, rounds: number) => {
       let y: number[] | null = null;
       let sum = total(r);
       let bound = 0;
       for (let k = 0; k < rounds; k++) {
-        const most = Math.max(...r.map(Math.abs));
+        const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
         if (!(most > 0)) break;
         const w = r.map((x) => 1 / (Math.abs(x) / most + SUM_FLOOR));
-        const roots = live.map((j) => Math.sqrt(w[j]));
-        const pulled = Float64Array.from(live, (j) => w[j] * b[j]);
-        const next = choleskySolve(gramOfTight(tight.map((row) => row.map((x, q) => x * roots[q]))), tight.map((row) => -row.reduce((sum, x, q) => sum + x * pulled[q], 0)));
+        const roots = w.map(Math.sqrt);
+        const pulled = here.map((x, q) => x * w[q]);
+        const next = choleskySolve(gramOfTight(rows.map((row) => {
+          const out = new Float64Array(lives);
+          for (let q = 0; q < lives; q++) out[q] = row[q] * roots[q];
+          return out;
+        })), rows.map((row) => -dotTight(row, pulled)));
         if (!next) break;
         count++;
-        r = b.map((x, j) => x + rows.reduce((q, row, e) => q + row[j] * next[e], 0));
+        r = mixed(next);
         y = next;
         const now = total(r);
-        const pull = r.map((x, j) => x * w[j]);
-        bound = Math.max(bound, dot(pull, r) / Math.max(...pull.map(Math.abs)));
+        let [pull, strongest] = [0, 0];
+        for (let q = 0; q < lives; q++) {
+          pull += w[q] * r[q] * r[q];
+          strongest = Math.max(strongest, w[q] * Math.abs(r[q]));
+        }
+        bound = Math.max(bound, (strongest > 0 ? pull / strongest : 0) + othersSum);
         const fell = sum - now;
         sum = now;
         if (k > 0 && Math.abs(fell) < SUM_STILL * sum) break;
       }
-      return { y, r, sum, bound };
+      return { y, sum, bound };
     };
-    const equalStart = () => {
-      const y = rows.map((row) => -dot(row, b));
-      return b.map((x, j) => x + rows.reduce((q, row, e) => q + row[j] * y[e], 0));
-    };
+    const equalStart = () => mixed(rows.map((row) => -dotTight(row, here)));
     const todayStart = () => {
       const was = { a, free };
       for (const t of later) if (free.length) oneTier(t);
       const r = sizesOf(a);
       ({ a, free } = was);
-      return r;
+      return Float64Array.from(live, (j) => r[j]);
     };
     // The first round of the trial's count is the start itself.
     const today = how.start === 'equal' ? null : work(todayStart(), how.rounds - 1);
@@ -378,7 +395,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     if (!best.y) return;
     const move = combine(costly, best.y);
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
-    free = c < m ? withoutDirections(free, orthonormalize(costly)) : orthonormalize(left);
+    free = narrow ? withoutDirections(free, orthonormalize(costly)) : orthonormalize(left);
   };
   function oneTier(tier: Tier): void {
     const stillness = tier.stillness ?? 0;
@@ -705,6 +722,16 @@ export function gramOf(rows: number[][], columns: number[][]): number[][] {
     }
   }
   return out;
+}
+
+function dotTight(x: ArrayLike<number>, y: ArrayLike<number>): number {
+  let sum = 0;
+  for (let k = 0; k < x.length; k++) sum += x[k] * y[k];
+  return sum;
+}
+
+function addTight(to: Float64Array, x: Float64Array, times: number): void {
+  for (let k = 0; k < to.length; k++) to[k] += times * x[k];
 }
 
 // The dot products of rows with each other, four rows at a time.
