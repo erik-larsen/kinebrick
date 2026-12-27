@@ -5,7 +5,7 @@
 // For each: the angle at which the loops first stand 0.25, 0.5 and 1 LDU open; where the turn ends today; and where it
 // would end if a refused step on play were halved until none goes on, with how open the loops stand there, in LDU and as
 // a share of their own play (Kinematics.loopBudgets).
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { Kinematics } from '../src/kinematics.ts';
 
@@ -17,14 +17,24 @@ const mark = 'PLAY-END ';
 
 if (!fnText) {
   let failed = false;
-  for (const fn of FUNCTIONS[set] ?? []) for (const step of STEPS) {
+  const one = (fn: number, step: number) => new Promise<void>((done) => {
     const began = Date.now();
-    const run = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), set, String(fn), String(step)], { encoding: 'utf8', maxBuffer: 1 << 28 });
-    const lines = (run.stdout ?? '').split('\n').filter((l) => l.startsWith(mark));
-    for (const l of lines) console.log(l.slice(mark.length));
-    console.error(`${set} fn ${fn} step ${step}: ${lines.length} ways, exit ${run.status}, ${Math.round((Date.now() - began) / 1000)} s`);
-    if (run.status || !lines.length) { failed = true; console.error((run.stderr ?? '').slice(-1500)); }
-  }
+    const run = spawn(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), set, String(fn), String(step)]);
+    let [out, err] = ['', ''];
+    run.stdout.on('data', (d) => (out += d));
+    run.stderr.on('data', (d) => (err += d));
+    run.on('close', (code) => {
+      const lines = out.split('\n').filter((l) => l.startsWith(mark));
+      for (const l of lines) console.log(l.slice(mark.length));
+      console.error(`${set} fn ${fn} step ${step}: ${lines.length} ways, exit ${code}, ${Math.round((Date.now() - began) / 1000)} s`);
+      if (code || !lines.length) { failed = true; console.error(err.slice(-1500)); }
+      done();
+    });
+  });
+  const jobs = (FUNCTIONS[set] ?? []).flatMap((fn) => STEPS.map((step) => [fn, step] as const));
+  // The 42114's function takes half an hour or more at each step length: all three beside each other (KINEBRICK_ONE_BY_ONE=1: not).
+  if (set === '42114-1' && process.env.KINEBRICK_ONE_BY_ONE !== '1') await Promise.all(jobs.map(([fn, step]) => one(fn, step)));
+  else for (const [fn, step] of jobs) await one(fn, step);
   process.exit(failed ? 1 : 0);
 }
 
