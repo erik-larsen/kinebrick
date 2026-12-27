@@ -4,7 +4,7 @@ The drive spins a propeller, rotor or fan: rolling the model, a knob, a motor or
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The handwheel on the cabin's right side turns both rotors: through a crown gear and an 8-tooth gear it drives the 24-tooth gear on the upright rotor mast, slowly, and through a lengthwise shaft with universal joints running back along the tail boom it turns the tail rotor, faster.
 
-Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 22 works, 3 partly.
+Used in 20 of the 186 surveyed sets, by 25 functions. Kinebrick: 23 works, 2 partly.
 
 ## By decade
 
@@ -59,9 +59,9 @@ Each detail by the set it first appears in.
 
 - *propeller:* Rolling the hovercraft on its front wheels spins the propeller: a bevel gear on the front wheels' axle turns a lengthwise shaft, whose crown gear turns an upright shaft with two 16 tooth gears; those drive a chain of 16 tooth clutch gears riding free on the steering knob's shaft and on the steering column, and the last one turns the crown gear on the propeller's shaft. (works)
 
-**1998, [8204 Sky Flyer 1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8204-1)**
+**1998, [8204 Sky Flyer 1](https://erik-larsen.github.io/kinebrick/?model=8204-1%20Sky%20Flyer%201)**
 
-- *propeller:* Rolling the plane on its two wheels spins the propeller: a rubber band runs as a belt from a bush on the wheels' axle up to a half bush on a short axle above, whose 12-tooth bevel gear turns the 12-tooth bevel gear on the propeller's shaft. (partly)
+- *propeller:* Rolling the plane on its two wheels spins the propeller: a rubber band runs as a belt from a bush on the wheels' axle up to a half bush on a short axle above, whose 12-tooth bevel gear turns the 12-tooth bevel gear on the propeller's shaft. (works)
 - *propeller:* The propeller spins by hand, turning the two bevel gears and, through the band, the wheels. (works)
 
 **1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp)**
