@@ -567,6 +567,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8049-1](#8049-1-hose-lq6-segment-27-bore) | hose-lq6-segment-27-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.124635 36.123542 55.109817, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq6-segment-28-outside) | hose-lq6-segment-28-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq6-segment-28-bore) | hose-lq6-segment-28-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8094-1](#8094-1-chute-pillars-upright) | chute-pillars-upright | moves `8094 - Chute pillar.ldr` (in `8094 - Base.ldr`) to 420 -22 0, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8094-1](#8094-1-chute-onto-the-uprights-axle) | chute-onto-the-uprights-axle | moves `8094 - Chute slope.ldr` (in `8094 - Base.ldr`) to 297.647059 -191.411765 0, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8110-1](#8110-1-crane-shaft-universal-joint-whole) | crane-shaft-universal-joint-whole | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-half) | front-drive-shaft-joint-tilt-half | moves `62520.dat` to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
@@ -2350,6 +2352,34 @@ In `8049 - pneumaticHoseLQ-6.ldr`, the line
 ```
 
 is read with its part at 27.960589 38.665527 55.032125, turned to 2.848247 -1.252499 -0.066112 -0.940744 -3.796359 -0.041121 -0.04989 0.079666 -2.99899.
+
+### 8094-1: chute-pillars-upright
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The pillars stand upright in step 6 (scan 035 of https://lego.brickinstructions.com/en/lego_instructions/set/8094); the file has them 1.5 degrees off. Upright, their top pins, 280 LDU above their foot pins, stand 184.4 LDU from the uprights' axle, which is the distance between the same two holes of the chute (180 along it and 40 across). See chute-onto-the-uprights-axle, which goes with this.
+
+In `8094 - Base.ldr`, the line
+
+```
+1 0 420 -22 0 -0.0261769 0.999657 0 -0.999657 -0.0261769 0 0 0 1 8094 - Chute pillar.ldr
+```
+
+is read with its part at 420 -22 0, turned to 0 1 0 -1 0 0 0 0 1.
+
+### 8094-1: chute-onto-the-uprights-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Step 6 (scan 035 of https://lego.brickinstructions.com/en/lego_instructions/set/8094): the axle 8, with a bush at each end, goes through the top holes of the two uprights, the low ends of the two grey links and the holes of the chute's two bricks 2 long; the pins at the pillars' tops hold the chute further up. In the file the holes of the links and the bricks stand 11.1 LDU off that axle (at 283.1 -171.3 in the base's frame, the axle at 280 -182), so the chute and the pillars hang on the pins alone and tip. With the chute turned to 8 in 17 (28.07 degrees, 32.5 in the file) and the pillars upright, the axle and the pins both go through their holes exactly.
+
+In `8094 - Base.ldr`, the line
+
+```
+1 0 300 -182 0 0.843391 0.5373 0 -0.5373 0.843391 0 0 0 1 8094 - Chute slope.ldr
+```
+
+is read with its part at 297.647059 -191.411765 0, turned to 0.8823529 0.4705882 0 -0.4705882 0.8823529 0 0 0 1.
 
 ### 8110-1: crane-shaft-universal-joint-whole
 
