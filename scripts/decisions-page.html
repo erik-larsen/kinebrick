@@ -1,8 +1,8 @@
-<title>Kinebrick Decisions</title>
+<title>Kinebrick Status</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-/* Layout: one narrow column to sit beside the chat. A count of what waits for Erik, then one block for each thing (what it is, its effect, its links, the words to reply with), then what is coming, then what was decided. The status page's colours and type. */
+/* Layout: one narrow column to sit beside the chat. A count of what waits for Erik, then three sections: Q&A (each question he asked in the chat with its answer, both word for word, until he says it is answered), Decisions (one block for each thing that waits for him: what it is, its effect, its links, the words to reply with; then what was decided in the last week), and To do. The status page's colours and type. */
 :root {
   --bg: #f6f5f0; --panel: #ffffff; --fg: #17202e; --muted: #5a6474; --line: #d9d6cc;
   --wait: #c2410c; --wait-bg: #fdebdc; --look: #3d6fb4; --look-bg: #e3ecf8; --done: #2f9e5b;
@@ -48,21 +48,48 @@ button.copy:hover { border-color: var(--fg); }
 .plain li { display: flex; flex-direction: column; gap: 2px; }
 .plain .t { font-weight: 600; }
 .log li { flex-direction: row; gap: 12px; align-items: baseline; }
+.when { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--look); }
 .log time { flex: none; width: 6.2em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .log .n { flex: none; width: 5.4em; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px 8px; }
+.jump button { font: 600 13px var(--text); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.jump button:hover { border-color: var(--fg); }
+.qa { padding: 0; gap: 0; }
+.qa summary { cursor: pointer; padding: 14px 18px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; list-style: none; }
+.qa summary::-webkit-details-marker { display: none; }
+.qa .num { font-family: var(--display); font-weight: 700; font-size: 17px; color: var(--look); font-variant-numeric: tabular-nums; }
+.qa .q { font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; }
+.qa .asked { grid-column: 2; }
+.qa .asked::after { content: ' · show the answer'; }
+.qa[open] .asked::after { content: ' · hide the answer'; }
+.md { border-top: 1px solid var(--line); padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.md h4 { font-family: var(--display); font-size: 16px; font-weight: 700; margin: 6px 0 0; }
+.md code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; }
+.md pre { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; overflow-x: auto; }
+.md pre code { border: 0; padding: 0; background: none; }
+.md .li { display: grid; grid-template-columns: 1.6em 1fr; }
+.md .li .mk { color: var(--muted); font-variant-numeric: tabular-nums; }
+.md .li + .li { margin-top: -4px; }
+.md .scroll { overflow-x: auto; }
+.md table { border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.md th, .md td { border-bottom: 1px solid var(--line); padding: 5px 14px 5px 0; text-align: left; vertical-align: top; }
+.md th { font-weight: 600; color: var(--muted); font-size: 13px; }
+.sub { font-family: var(--display); font-size: 16px; font-weight: 700; margin: 8px 0 0; }
 </style>
 <div class="page">
   <header>
-    <h1>Kinebrick Decisions</h1>
+    <h1>Kinebrick Status</h1>
     <p class="muted small" id="updated"></p>
     <p class="links small" id="pages"></p>
     <p class="count" id="count"></p>
     <p class="state" id="state"></p>
     <p class="muted small" id="viewer"></p>
+    <p class="jump" id="jump"></p>
   </header>
-  <section id="waiting" aria-label="Waiting for you"></section>
-  <section id="coming"><h2>Coming, nothing to do yet</h2><ul class="plain" id="coming-list"></ul></section>
-  <section id="done"><h2>Decided</h2><ul class="plain log" id="done-list"></ul></section>
+  <section id="qa"><h2>Q&amp;A</h2><p class="muted small" id="qa-note"></p><div class="plain" id="qa-list"></div></section>
+  <section id="decisions"><h2>Decisions</h2><p class="muted small">What waits for your answer, then what was decided in the last week.</p><div class="plain" id="waiting"></div>
+    <h3 class="sub">Decided in the last week</h3><p class="muted small" id="older"></p><ul class="plain log" id="done-list"></ul></section>
+  <section id="coming"><h2>To do</h2><p class="muted small">What Claude and the sessions are doing and will do, nearest first. Nothing here needs you.</p><ul class="plain" id="coming-list"></ul></section>
 </div>
 <script>
 const DATA = /*DATA*/null;
@@ -80,8 +107,82 @@ function links(list, parent) {
   for (const l of list) { const a = el('a', '', l.label, box); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; }
 }
 
+// Shows a line's text with its **bold**, `code` and [links](address) made into elements. A link
+// that does not lead to a web page (a file of the project, a session of the app) stays plain text.
+function inline(text, parent) {
+  const marks = /\*\*(.+?)\*\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  let at = 0;
+  for (const m of text.matchAll(marks)) {
+    parent.append(text.slice(at, m.index));
+    at = m.index + m[0].length;
+    if (m[1] !== undefined) inline(m[1], el('b', '', undefined, parent));
+    else if (m[2] !== undefined) el('code', '', m[2], parent);
+    else if (/^https?:/.test(m[4])) { const a = el('a', '', undefined, parent); inline(m[3], a); a.href = m[4]; a.target = '_blank'; a.rel = 'noopener'; }
+    else inline(m[3], parent);
+  }
+  parent.append(text.slice(at));
+}
+// Shows an answer as the chat shows it: the chat's text is Markdown, so its headings, lists,
+// tables and code blocks are made into elements here. The words themselves are not changed.
+function markdown(text, parent) {
+  const lines = text.split('\n');
+  const cells = (line) => line.trim().replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    if (line.startsWith('```')) {
+      const code = [];
+      for (i++; i < lines.length && !lines[i].startsWith('```'); i++) code.push(lines[i]);
+      el('code', '', code.join('\n'), el('pre', '', undefined, parent));
+      continue;
+    }
+    if (line.trim().startsWith('|') && /^[\s|:-]+$/.test(lines[i + 1] || 'x')) {
+      const table = el('table', '', undefined, el('div', 'scroll', undefined, parent));
+      const head = el('tr', '', undefined, table);
+      for (const c of cells(line)) inline(c, el('th', '', undefined, head));
+      for (i += 2; i < lines.length && lines[i].trim().startsWith('|'); i++) {
+        const row = el('tr', '', undefined, table);
+        for (const c of cells(lines[i])) inline(c, el('td', '', undefined, row));
+      }
+      i--;
+      continue;
+    }
+    const heading = line.match(/^#{1,6} +(.*)$/);
+    if (heading) { inline(heading[1], el('h4', '', undefined, parent)); continue; }
+    const item = line.match(/^( *)([-*]|\d+\.) +(.*)$/);
+    if (item) {
+      const row = el('div', 'li', undefined, parent);
+      row.style.paddingLeft = Math.floor(item[1].length / 2) * 20 + 'px';
+      el('span', 'mk', /\d/.test(item[2]) ? item[2] : '•', row);
+      inline(item[3], el('span', '', undefined, row));
+      continue;
+    }
+    inline(line.trim(), el('p', '', undefined, parent));
+  }
+}
+
 const mustAnswer = DATA.waiting.filter((w) => !/look/i.test(w.kind)).length;
 document.getElementById('updated').textContent = 'Updated ' + DATA.updated + '. Claude keeps this page current; answer in the chat.';
+// The three sections' names, each a button that brings its section into view.
+for (const [id, name] of [['qa', 'Q&A (' + DATA.qa.length + ')'], ['decisions', 'Decisions (' + DATA.waiting.length + ' waiting)'], ['coming', 'To do (' + DATA.coming.length + ')']]) {
+  const b = el('button', '', name, document.getElementById('jump'));
+  b.type = 'button';
+  b.addEventListener('click', () => document.getElementById(id).scrollIntoView({ behavior: 'smooth' }));
+}
+// Q&A: each question you asked in the chat and the answer to it, both word for word, newest first.
+// An entry stays until you write "Q<its number> answered" in the chat.
+document.getElementById('qa-note').textContent = DATA.qa.length
+  ? 'Your questions in the chat and the answers to them, both word for word, newest first. A click on a question shows its answer. To take one off this page, write in the chat "Q' + DATA.qa[DATA.qa.length - 1].n + ' answered" with its number; it stays in the chat.'
+  : 'No question is open. Each question you ask in the chat comes here with its answer, both word for word, and stays until you write "Q<number> answered".';
+for (const one of [...DATA.qa].reverse()) {
+  const box = el('details', 'item qa', undefined, document.getElementById('qa-list'));
+  box.id = 'q' + one.n;
+  const top = el('summary', '', undefined, box);
+  el('span', 'num', 'Q' + one.n, top);
+  el('span', 'q', one.q, top);
+  el('span', 'asked muted small', 'asked ' + one.asked, top);
+  markdown(one.a, el('div', 'md', undefined, box));
+}
 // The status pages, and the web servers that ran on this computer when the page was written.
 for (const l of [...(DATA.state.pages || []), ...(DATA.servers || [])]) { const a = el('a', '', l.label, document.getElementById('pages')); a.href = l.url; a.target = '_blank'; a.rel = 'noopener'; }
 const count = document.getElementById('count');
@@ -142,9 +243,12 @@ for (const w of DATA.waiting) {
 }
 
 const coming = document.getElementById('coming-list');
-for (const c of DATA.coming) { const li = el('li', '', undefined, coming); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
+// Each thing to do: when it comes (Now, Next gate, After that, Later), its title, and where it stands.
+for (const c of DATA.coming) { const li = el('li', '', undefined, coming); if (c.when) el('span', 'when', c.when, li); el('span', 't', c.title, li); el('span', 'muted', c.what, li); }
 document.getElementById('coming').hidden = !DATA.coming.length;
 const done = document.getElementById('done-list');
+// The older entries are on the decision log, the page beside this one; this line says how many.
+document.getElementById('older').textContent = DATA.older ? 'Newest first. ' + DATA.older + ' older entries are in the Kinebrick Decision Log, under "What you were asked, and what you answered".' : '';
 // Each decided entry: its date, its decision number in docs/plan.md where it has one (the number Claude names it by in the chat), and what was decided.
 for (const d of DATA.done) { const li = el('li', '', undefined, done); el('time', '', d.date, li); el('span', 'n', d.n ? 'No. ' + d.n : '', li); el('span', '', d.what, li); }
 </script>
