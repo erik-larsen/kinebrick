@@ -154,17 +154,22 @@
         ]
       },
       {
-        "does": "Turning the axle at the spreader's end swings its claws in to grip a container's top or out to let it go.",
+        "does": "Tipping the upright stem on the spreader over to its side swings its claws in to grip a container's top, or out to let it go.",
         "mechanisms": [
           "crank-and-link: claws"
         ],
-        "source": "book: bag 3 steps 104 and 110 (the yellow arrows), page 85 (the bottom right picture: the small arrows at the claws)",
-        "control": "p574 32073",
+        "source": "book: bag 3 steps 104 and 110 (the yellow arrows), page 85 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=85, the bottom right picture: the big arrow tips the stem over to its side, the small arrows are at the claws)",
+        "control": "p581 6553",
         "moves": [
-          "p581 6553",
-          "p568 32526"
+          "p584 99021",
+          "p594 99021"
         ],
-        "note": "which parts are the claws is read from the model (the handlergrabberclaw submodel); unsure which axle end the book means to be turned"
+        "note": "Which parts are the claws is read from the model (the handlergrabberclaw submodel). A true \"no\" for now, traced on 26 December 2026. As built, the stem's orange link (p582, p583) and the grey link after it (p578, p579) stand in one straight line, a dead point (step 104, page 78, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6188504.pdf#page=78), and the friction pin p587 must turn before the stem goes anywhere. With that pin free, the spreader p553 held and collisions on, the stem goes only 0.12 radian one way and 0.20 the other, and the claws swing 2 to 4 LDU. One way it stops at a real contact: p582 lies flush on the spreader's beam p553. The other way p570 meets p554 only because the solver tilts the L-beam p568, which is free to stay level. By a calculation by hand, with that beam level, the claws would swing about 47 degrees for 80 of the stem; the solver has not shown it. The spreader may be listed as held, as a person holds it, once the function truly works.",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "Accepted under decision 424, after my own look at book 1, page 85, the bottom right picture enlarged: the big arrow tips the upright handle on top of the spreader over to its side, and the small arrows are at the claws. The control is the handle p581 (6553), the part a hand takes; the axle p574 at the spreader's end, which the list named, has no arrow. The claws p584 and p594 are what moves."
+        }
       },
       {
         "does": "The reach stacker's four wheels roll freely.",

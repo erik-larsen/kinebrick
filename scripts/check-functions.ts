@@ -196,6 +196,8 @@ const groundCounts: Record<string, unknown>[] = [];
 // control move, or a listed part held fast come loose, the pins are found by trying them in the
 // build as read (see pinsByTrial; decision 126 of 2026-11-16). On by default;
 // KINEBRICK_PIN_TRIAL=0 turns it off.
+// How a control's motion is tried for a lock at once (see locksAtOnce): so many steps of so many radians.
+const [LOCK_STEPS, LOCK_STEP] = [4, 0.035];
 const pinTrial = process.env.KINEBRICK_PIN_TRIAL !== '0';
 // A way counts toward a result only if its control moved: turned at least 0.01 (radians, or LDU
 // for a slide), or, pushed, went 0.01 LDU. A listed part's motion with the control at rest counts
@@ -2053,12 +2055,31 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           kin.frozen = new Set();
           return does;
         };
+        // Whether a joint with an exact motion locks both ways within a few steps, at no end of its travel. Links that
+        // stand in one line have a motion for an instant only: the 42062's container claws are locked by two such
+        // links until a pin turns, and that pin has to be asked for.
+        const locksAtOnce = (joint: number) => [1, -1].every((way) => {
+          const [before, carried] = [kin.snapshot(), kin.carriedOver()];
+          kin.holdWhatTheDragDoesntNeed(worked(c), () => kin.jointMotion(joint, false) !== null, joint);
+          const played = kin.onPlay;
+          let [went, ended] = [0, false];
+          for (let n = 0; n < LOCK_STEPS && !ended; n++) {
+            const step = Math.abs(kin.turnJoint(joint, way * LOCK_STEP, () => true));
+            if (kin.onPlay > played) break; // on play is no exact motion
+            went += step;
+            ended = kin.endReached;
+          }
+          kin.letGoAfterDrag();
+          kin.restore(before);
+          kin.carryOver(carried);
+          return !ended && went < LOCK_STEP * (LOCK_STEPS - 1);
+        });
         // Whether the control can move, in the model as it's now worked out.
         const controlGoes = () => asHeld(() => {
           // The frame of a model that stands on a ground body goes on its aim joint (see aimFor).
           if (worked(c) === 0 && kin.groundBody() > 0) return !fn.together && aimFor(0, c) >= 0;
           const link = kin.parentLink(worked(c));
-          return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null || noGrab());
+          return !(kin.frames.includes(worked(c)) || !link || kin.jointMotion(link.joint, false) === null || noGrab()) && !locksAtOnce(link.joint);
         });
         // Whether `ok` holds with `pins` freed too: the model worked out again so, then as it was.
         const withFreed = (pins: Set<number>, ok: () => boolean) => {
@@ -2073,6 +2094,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // no friction pins are tried for it (decision 513).
         const airStill = controlGoes() ? [] : kin.airWhy(controlGoes);
         if (airStill.length) why.push(`${ref} is held by the air in ${airStill.map((j) => airCylinderName(j)).join(', ')}`);
+        // Locked with an exact motion: the drag has one too, and goes nowhere on it. Asked by the motion,
+        // with what the function's text says is held, never by the result the function had.
+        const locked = asHeld(() => !!l && !kin.frames.includes(worked(c)) && !noGrab() && kin.jointMotion(l.joint, false) !== null && locksAtOnce(l.joint));
+        if (process.env.KB_LOCK_TRIAL) console.error(`LOCK ${model} | ${ref} | fn ${functions.indexOf(fn) + 1} | ${locked ? 'locks at once' : 'does not lock'}`);
         if (!controlGoes() && !airStill.length) {
           allFree ??= loaded.allFree(asLoaded.parts);
           const forControl = pinsToFree(allFree, c, heldParts);
@@ -2081,7 +2106,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // A push with no point to push can't start, on play or not (see grabOf). No pins are
           // tried for a control that sits in the frame even with every pin free (see
           // freeWithEveryPin), as the viewer tries none.
-          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || !asHeld(() => dragGoes(c, true)))) for (const pin of byTrial(c, controlGoes)) {
+          if (pinTrial && freeWithEveryPin(allFree, c) && !(freed.size && withFreed(new Set(), controlGoes)) && (noGrab() || locked || !asHeld(() => dragGoes(c, true)))) for (const pin of byTrial(c, controlGoes)) {
             freed.add(pin);
             noteFreed([pin], ref);
           }
