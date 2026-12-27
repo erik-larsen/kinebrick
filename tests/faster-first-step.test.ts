@@ -206,10 +206,11 @@ describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a 
     kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
     // It searched six times: again for more scrub each time the roll could not go (it needs 0.61, and 0.3 is the
     // most the page allows), and again with nothing held; then four. What the differentials turn is now known to
-    // turn with the wheels (see rolledBodies), so only the steering's own input (p1080) is held, and the roll
-    // goes at the second search.
+    // turn with the wheels (see rolledBodies), so only the steering is held, its input (p1080) and what hangs on
+    // it, and the roll goes at the second search. (Before the loose pins were held in a drag only the input stayed
+    // held, and one more answer was used again.)
     expect(kin.searchStats.worked - before.worked).toBe(2);
-    expect(kin.searchStats.reused - before.reused).toBe(2);
+    expect(kin.searchStats.reused - before.reused).toBe(1);
     expect(kin.turnJoint(joint, 0.035)).toBeCloseTo(0.035, 9);
     // Of the joints held, four let go for the scrub (470 to 473: see letGoForScrub), each tried without a motion on
     // play, and nine more so that the loops close (see closeLoops): held, they left them 0.015 LDU open.
