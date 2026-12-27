@@ -139,6 +139,30 @@ describe("the gate's report", () => {
     expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
   });
 
+  it('has such a row played again only where it decides green', () => {
+    const section = (second: object, more: Record<string, unknown>, first = fps(60)) => playSection(records({
+      'sets/6-1.json': set('6-1', [works, second]),
+      'viewer/6-1.json': swept('6-1', [['shown', fps(60)], ['shown', fps(60)]]),
+      'panel/6-1.json': { set: '6-1', functions: [{ function: 1, verdict: 'plays', load: 3, fps: first, afterAnother: { ...fps(4), after: 2 } }, { function: 2, verdict: 'plays', load: 3, fps: fps(60) }] },
+      ...more,
+    }), then, []);
+    const [replay, left] = ['Rows under 10 after another row, to be played twice more after it (KB_PANEL_REPLAY=1)', 'Rows under 10 after another row, not replayed: the set is not green for other reasons'];
+    const row = ['6-1 fn 1 after fn 2: 4 frames in the worst second at load 3'];
+    const sets = (lines: string[]) => lines.at(-1)!.split('section 3 ')[1];
+    // Nothing else against the set; one not yet tested from the menu, and its pairs of rows not, counts so too.
+    const pairs = { 'pairs/1-1.json': { set: '1-1', models: [] } };
+    for (const more of [{ 'menu/6-1.json': menu('6-1') }, {}, pairs]) {
+      const lines = section(works, more);
+      expect([under(lines, replay), under(lines, left), sets(lines)]).toEqual([row, [], '(1): 6-1']);
+    }
+    // Another function that does not work, or a menu test that failed: named, and not played again.
+    for (const lines of [section({ result: 'no' }, { 'menu/6-1.json': menu('6-1') }), section(works, { 'menu/6-1.json': menu('6-1', false) })]) {
+      expect([under(lines, replay), under(lines, left), sets(lines)]).toEqual([[], row, '(0): ']);
+    }
+    // A figure of its first runs taken under load still has the set played again.
+    expect(sets(section({ result: 'no' }, {}, fps(4, 15)))).toBe('(1): 6-1');
+  });
+
   it("reads the menu's records, and the pairs of rows from their log", () => {
     const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice; 30 s\n';
     const lines = menuSection(now, then, log, null);

@@ -295,7 +295,12 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     return `${all.filter((f) => f.verdict === 'plays').length} of ${all.length}`;
   };
   const failed: string[] = [];
-  const third: string[] = []; // played after another row and under BAR, not yet twice (noProof in green.ts)
+  // Rows played after another row and under BAR, not yet twice (noProof in green.ts). They are played again only
+  // where that decides green, in a set that has nothing else against it (the orchestrator, 27 December 2026).
+  // That a set was not tested from the menu, or its pairs of rows not, is nothing against it: only sets packed
+  // for the site are.
+  const third: string[] = [];
+  const left: string[] = [];
   const again = new Set<string>();
   for (const [set, record] of now.panel) {
     for (const f of record.functions) {
@@ -304,8 +309,10 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
       again.add(set);
     }
     const doubtful = figuresOf(now, set).filter((f) => f.by === 'the Play test' && noProof(f));
-    if (doubtful.length) again.add(set);
-    third.push(...doubtful.filter((f) => f.after !== undefined).map((f) => `${set} ${f.what}: ${f.worst} frames in the worst second at load ${f.load}`));
+    const lacks = lacksOf(now, set);
+    const decides = !!lacks && lacks.functions.size === 0 && lacks.set.every((x) => x === NO_MENU || x === NO_PAIRS);
+    if (doubtful.some((f) => f.after === undefined || decides)) again.add(set);
+    (decides ? third : left).push(...doubtful.filter((f) => f.after !== undefined).map((f) => `${set} ${f.what}: ${f.worst} frames in the worst second at load ${f.load}`));
   }
   return [
     `Rows with a Play button on the cards: ${totals.now} now, ${totals.then} at the ref.`,
@@ -314,6 +321,7 @@ export function playSection(now: Records, then: Records, kinds: Kind[]): string[
     ...listed('Rows gained', gained),
     ...listed(`Rows that failed at a load over ${MOST_LOAD}, which is no proof`, failed),
     ...listed(`Rows under ${BAR} after another row, to be played twice more after it (KB_PANEL_REPLAY=1)`, third),
+    ...listed(`Rows under ${BAR} after another row, not replayed: the set is not green for other reasons`, left),
     `Sets to play again on a quiet machine, with KB_PANEL_REPLAY=1, for these rows and for the Play test's figures without proof in section 3 (${again.size}): ${[...again].join(' ')}`,
   ];
 }
@@ -335,6 +343,9 @@ export function menuSection(now: Records, then: Records, pairs: string | null, p
     ...(pairsBefore === null ? [] : [`Pairs of rows, by the earlier log: ${sum(pairsBefore)}`, ...listed('Pairs that failed then', failed(pairsBefore))]),
   ];
 }
+
+const NO_MENU = 'menu: not tested from the menu';
+const NO_PAIRS = 'pairs: pairs of rows not tested';
 
 // What keeps a set from green, by function number, and for the set as a whole; `again` its figures under
 // BAR that are no proof, to be measured again on a quiet machine. By every rule: each checked function
@@ -390,7 +401,7 @@ export function greenSection(now: Records, then: Records): string[] {
     if (!l || isRight(l)) continue;
     if (l.functions.size === 1) {
       const [[n, what]] = [...l.functions];
-      const besides = l.set.filter((x) => x !== 'menu: not tested from the menu');
+      const besides = l.set.filter((x) => x !== NO_MENU);
       near.push(`${set} fn ${n}: ${what.join(' and ')}: ${doesOf(now, set, n)}${besides.length ? `; and for the set: ${besides.join('; ')}` : ''}${l.again.length ? `; and to measure again: ${l.again.join('; ')}` : ''}`);
     } else if (l.functions.size === 0) held.push(`${set}: ${told(set)}`);
   }
