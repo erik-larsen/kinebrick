@@ -4295,6 +4295,12 @@ export class Kinematics {
   // root of the sum of the squares of every turning joint's rate, for the grabbed body's origin
   // going at a unit speed, in each of the ways it can go, of the motions that do so the one that
   // turns them least.
+  //
+  // With the directions ruled out it is measured in the motions they leave, at the same prices, so it is never
+  // less than without them. They were priced at a million times the turning instead, beside the billionth that every
+  // motion costs: rounding there is as large as that billionth, and where few joints turn it decided. The 9396
+  // Helicopter, free to tip, came to 0.183 where the motions left give 0.044, and its loops' holds were let go for it;
+  // the 8110's motor p60, pushed, came to 174 where it is 0.114.
   private pushSizes(free: number[][], grabbed: number, ruledOut: number[][]): [number, number] {
     const k = free.length;
     if (k === 0) return [0, 0];
@@ -4316,14 +4322,14 @@ export class Kinematics {
     const origin = new Vector3().setFromMatrixPosition(this.poses[grabbed]);
     const p = free.map((z) => this.pointVelocity(z, grabbed, origin));
     const rows = [0, 1, 2].map((c) => p.map((v) => v.getComponent(c)));
-    const size = (matrix: number[][]): number => {
+    const size = (matrix: number[][], rows: number[][]): number => {
       const eigen = symmetricEigen(matrix);
       const x = rows.map((r) => {
-        const out = new Array<number>(k).fill(0);
+        const out = new Array<number>(r.length).fill(0);
         eigen.vectors.forEach((v, e) => {
           if (eigen.values[e] <= 0) return;
           const amount = dot(v, r) / eigen.values[e];
-          for (let i = 0; i < k; i++) out[i] += amount * v[i];
+          for (let i = 0; i < out.length; i++) out[i] += amount * v[i];
         });
         return out;
       });
@@ -4332,10 +4338,11 @@ export class Kinematics {
       if (!(most > 0)) return 0;
       return Math.sqrt(values.reduce((sum, v) => (v > 1e-9 * most ? sum + 1 / v : sum), 0));
     };
-    const loose = size(m);
-    // Ruled out: far dearer than any turning.
-    for (const e of ruledOut) for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) m[a][b] += 1e6 * unit * e[a] * e[b];
-    return [loose, size(m)];
+    const loose = size(m, rows);
+    if (ruledOut.length === 0) return [loose, loose];
+    const left = orthonormalize(nullSpace(ruledOut, k));
+    const within = (r: number[]) => left.map((l) => dot(r, l));
+    return [loose, size(left.map((l) => within(m.map((row) => dot(row, l)))), rows.map(within))];
   }
 
   // A quick stand-in for asking whether a drag that turns `joint` is still possible, for trying
