@@ -1290,6 +1290,10 @@ export class Collisions {
       hold: (a, b) => void this.letBy.delete(pairNumber(a, b, n)),
       isLet: (a, b) => this.letBy.has(pairNumber(a, b, n)),
       overlap: (a, b) => overlaps(a, b, this.stood(now(), movedBy())),
+      deeper: (by, a, b) => {
+        const at = this.stood(now(), movedBy());
+        return overlaps(a, b, at) && this.deeperThan(by, a, b, at);
+      },
       forgetClear: () => {
         if (!this.letBy.size) return;
         const at = this.stood(now(), movedBy());

@@ -716,12 +716,16 @@ export interface Grazes {
   hold(a: number, b: number): void; // and no longer
   isLet(a: number, b: number): boolean;
   overlap(a: number, b: number): boolean; // whether they overlap where the parts are now
+  deeper(by: number, a: number, b: number): boolean; // whether they are more than `by` LDU into each other there
   forgetClear(): void; // those let by that no longer overlap are held again
   stands(): boolean; // whether the parts may stand where they are now, asked by the look past a contact alone: a refusal then is no stop the turn made
 }
 // A contact that comes clear within this turn of the control (radians) is one it only brushes, looked for in steps of GRAZE_STEP.
 const GRAZE_REACH = 0.05;
 const GRAZE_STEP = 0.01;
+// Two parts that the motion alone takes this far into each other (LDU) in the look's first step are not only brushed:
+// half as deep again as GRAZE_DEEP (0.1), as the motion alone is not quite where the step would take them.
+const PLAINLY_DEEP = 0.15;
 
 // A drag's state: what it holds still and what it has found out, made when the drag starts
 // (holdWhatTheDragDoesntNeed) and dropped when it ends (letGoAfterDrag). Between drags the solver
@@ -7650,7 +7654,14 @@ export class Kinematics {
       this.noWay = null; // what could not give way here may, with these two let by
       this.stepping++;
       try {
-        for (let went = 0; went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
+        // A real stop most often shows without the look, whose first step may cost all of the mechanism's work anew
+        // (half a second on the 42115, 1.8 s on the 9396's fifth function): moved on by the motion that ran
+        // into it, with no loop closed, the two are deep in each other already.
+        const last = this.refusedMotion;
+        if (last?.joint === joint && last.way === way) this.move(last.motion, way * GRAZE_STEP);
+        const deep = last !== null && grazes.deeper(PLAINLY_DEEP, a, b);
+        this.restoreStepState(before);
+        for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
           this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
           if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
           clear = !grazes.overlap(a, b);
@@ -7712,6 +7723,8 @@ export class Kinematics {
   // Lets two parts by that a turn only brushes past (see brushesPast): set by whoever tests the collisions, with
   // `met`. Without it every contact stops a turn.
   grazes: Grazes | null = null;
+  // The motion of the last step that `allowed` refused (see brushesPast).
+  private refusedMotion: { joint: number; way: number; motion: number[] } | null = null;
   grazesPast = 0; // how many contacts turns have brushed past
   // Where a turn has looked past a contact and found it holds, by the joint, the way and the pair: not looked past again there.
   private contactsHeld = new Map<string, number>();
@@ -9138,6 +9151,7 @@ export class Kinematics {
         continue;
       }
       if (allowed && !allowed()) {
+        this.refusedMotion = { joint, way: Math.sign(angle), motion };
         // A step refused by `allowed` for a collision, once the drag has moved, closes on what it met:
         // undone and tried again at half the size, then half that (see `closing`), down to
         // LEAST_TURN_STEP, so that a part stops at what it meets and not up to a step short of it (a
