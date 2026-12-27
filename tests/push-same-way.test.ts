@@ -106,6 +106,43 @@ describe('a push tried again goes the way the refused try did', () => {
     expect(pushFrom(1, 0.001)).toEqual({ stood: false, tries: 1 });
   });
 
+  // The lever pushed 1 LDU along in both tries, the rod 0.1 past its end in the first. `frames`: how far the frame goes in
+  // each. A wheel-less body (4) hangs on the tray too, and turns in the first try.
+  function carriedBy(frames: [number, number]) {
+    const mech = tray();
+    mech.roles.push('structure');
+    mech.bodyOf.push(4);
+    mech.bodies.push({ name: 'body 4', parts: [4] } as Mechanism['bodies'][number]);
+    mech.joints.push({ kind: 'revolute', bodyA: 1, bodyB: 4, from: new Vector3(5, 0, 3), to: new Vector3(5, 0, -3), stiff: false } as Joint);
+    const kin = new Kinematics(mech);
+    const strayHeld: boolean[] = [];
+    const stood = kin.pushStepHoldingEnds(2, (allowed) => {
+      const before = kin.snapshot();
+      const tries = strayHeld.length;
+      strayHeld.push(kin.drag.held.has(4));
+      const motion = new Array(30).fill(0);
+      motion[3] = frames[tries];
+      for (const b of [1, 2, 3, 4]) motion[6 * b + 3] = 1;
+      if (tries === 0) [motion[6 * 3 + 4], motion[6 * 4 + 2]] = [kin.slideOffset(2) + 0.1 > 20 ? 0.1 : -0.1, 0.01];
+      kin.advance(motion, 1);
+      if (allowed()) return true;
+      kin.restore(before);
+      return false;
+    }, () => kin.atLimit() === null, (ok) => ok);
+    return { stood, strayHeld, after: kin.drag.held.has(4) };
+  }
+  it('is refused where something else carries the part than in the refused try', () => {
+    expect(carriedBy([0, 0]).stood).toBe(true);
+    expect(carriedBy([1, 1]).stood).toBe(true);
+    // The tray carried it, and then the whole model would; and the other way round.
+    expect(carriedBy([0, 1]).stood).toBe(false);
+    expect(carriedBy([1, 0]).stood).toBe(false);
+  });
+  it('holds what turned idly in the refused try, for that try, where the whole model carries the part', () => {
+    expect(carriedBy([1, 1])).toEqual({ stood: true, strayHeld: [false, true], after: false });
+    expect(carriedBy([0, 0])).toEqual({ stood: true, strayHeld: [false, false], after: false });
+  });
+
   it('told by its own joint, where that turns: the other way is refused though the part goes along', () => {
     expect(pushLever(1, [0.001, 0.001]).stood).toBe(true);
     expect(pushLever(1, [0.001, -0.001]).stood).toBe(false);
@@ -117,12 +154,13 @@ describe('a push tried again goes the way the refused try did', () => {
   // some 1e-15 the other way, and the try was refused.
   const loader = 'omr/42094-1 Tracked Loader.mpd';
   const missing = !existsSync(loader) || !existsSync('ldraw/parts');
+  const truck = 'omr/8285-1 Tow Truck.mpd';
   // Pushed 40 LDU `way` degrees round on the screen, seen from `view` thirds of a turn: the path it went.
-  const pushGear = async (view: number, way: number) => {
-    const { mech, parts } = await loadModel(loader, true);
+  const pushPart = async (model: string, part: number, view: number, way: number) => {
+    const { mech, parts } = await loadModel(model, true);
     const kin = new Kinematics(mech);
-    const body = mech.bodyOf[1064];
-    const grab = new Vector3().setFromMatrixPosition(parts[1064].matrix);
+    const body = mech.bodyOf[part];
+    const grab = new Vector3().setFromMatrixPosition(parts[part].matrix);
     // The screen, seen a little from above.
     const az = 0.5 + (view * 2 * Math.PI) / 3;
     const eye = new Vector3(Math.cos(az) * Math.cos(0.4), -Math.sin(0.4), Math.sin(az) * Math.cos(0.4));
@@ -155,6 +193,7 @@ describe('a push tried again goes the way the refused try did', () => {
     expect(Math.abs(kin.jointAngles[kin.parentLink(body)!.joint])).toBeLessThan(1e-9);
     return { path, short: target.distanceTo(flat(now())) };
   };
+  const pushGear = (view: number, way: number) => pushPart(loader, 1064, view, way);
   it.skipIf(missing)("the 42094's grab gear, pushed, goes on past the end of a track's shock absorber", async () => {
     expect((await pushGear(2, 150)).path).toBeGreaterThan(30);
   }, 60_000);
@@ -162,5 +201,10 @@ describe('a push tried again goes the way the refused try did', () => {
   // and the push moves the loader. Twelve ways of three views stopped after 11 to 49 LDU, and all 36 now come to the pointer.
   it.skipIf(missing)("and comes all the way to the pointer", async () => {
     expect((await pushGear(0, 0)).short).toBeLessThan(0.6);
+  }, 60_000);
+  // The fork of the 8285's wheel lift hangs on an axle that turns with it, a loose pin, so its own joint stands still.
+  // Refused as its arm swung, with a slide at its end held it rolled the whole truck 43 LDU, and the way back stuck there.
+  it.skipIf(!existsSync(truck) || !existsSync('ldraw/parts'))("the 8285's fork, refused as its arm swings, doesn't roll the truck instead", async () => {
+    expect((await pushPart(truck, 2060, 0, 0)).path).toBeLessThan(1);
   }, 60_000);
 });

@@ -10335,11 +10335,11 @@ export class Kinematics {
     let turned: number[] = [];
     const held: number[] = [];
     let first: R | null = null;
-    // A whole model pushed: the joints its refused step turned that no tyre or track turns on (a
-    // steering link spun about its own line, which moves the grabbed point not at all, but has a share
+    // A whole model pushed, by its frame or by a part it carries along (see PUSH_CARRIED): the joints its
+    // refused step turned that no tyre or track turns on (a steering link spun about its own line, which moves the grabbed point not at all, but has a share
     // in the push's least-squares mix), held for the next try, as a pushed model only rolls. Not
     // where the try then fails: that answer is the first's.
-    const angles = own < 0 ? this.jointAngles.slice() : [];
+    const angles = this.jointAngles.slice();
     const wheels = new Set(this.mech.treads.map((t) => t.body));
     let strays: number[] = [];
     // The bodies held for a stray share, taken off again after; nothing else of the drag's holds is
@@ -10357,9 +10357,15 @@ export class Kinematics {
             past = [];
             return false;
           }
+          // Nor where something else carries the part than in the refused try: that is another push. The 8285's fork
+          // p2060 was refused as its arm swung, and with a slide held the whole truck rolled in its place, 43 LDU, and not back.
+          if (tries > 0 && own >= 0 && !byJoint && (carriedShare() >= PUSH_CARRIED) !== carried) {
+            past = [];
+            return false;
+          }
           const ok = allowed();
           if (tries === 0) turned = now;
-          if (tries === 0 && !ok && own < 0)
+          if (tries === 0 && !ok && (own < 0 || carried))
             strays = this.mech.joints.flatMap((j, i) => (Math.abs(this.jointAngles[i] - angles[i]) > 1e-6 && this.parentLink(j.bodyB)?.joint === i && !wheels.has(j.bodyB) && !this.drag.held.has(j.bodyB) ? [j.bodyB] : []));
           // A whole model pushed: any slide the step carried past an end is a stray share of the mix
           // (the push moves the model, not its suspension), resting there or not.
