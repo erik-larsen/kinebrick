@@ -1,11 +1,11 @@
 {
   "set": "42055-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T00:52:32.916Z",
-  "load": 7.4,
+  "commit": "e69214278",
+  "date": "2026-12-27T01:14:59.338Z",
+  "load": 2.6,
   "model": "42055-1 Bucket Wheel Excavator",
   "opened": "file",
-  "loadSeconds": 3.5,
+  "loadSeconds": 2.7,
   "ground": {
     "wheels": [
       295,
@@ -68,7 +68,7 @@
   },
   "wheel": {
     "part": 295,
-    "wheelTurned": 0.6,
+    "wheelTurned": 0.8,
     "caughtUp": true,
     "travel": 0,
     "least": 389,
@@ -81,13 +81,13 @@
   "motor": {
     "part": 295,
     "started": true,
-    "seconds": 4.4,
+    "seconds": 4.8,
     "verdict": "passes",
     "tread": 295,
-    "rolled": 400.4,
+    "rolled": 436.9,
     "turn": 389,
-    "travel": 400.4,
-    "least": 300.3,
+    "travel": 436.9,
+    "least": 327.7,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -99,12 +99,18 @@
   "rows": [
     {
       "name": "Rotary tool: bucket wheel",
-      "drives": false
+      "drives": false,
+      "playedAt": "e69214278"
+    },
+    {
+      "name": "Worm drive",
+      "drives": false,
+      "playedAt": "e69214278"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 7.5,
+      "seconds": 5.9,
       "verdict": "passes",
       "tread": 924,
       "rolled": 79.4,
@@ -117,22 +123,26 @@
       "behind": [],
       "behindCount": 0,
       "stops": [
-        "p3250 6641.dat / p3251 32316.dat ×12",
-        "p3259 6641.dat / p3260 32316.dat ×12"
+        "p3250 6641.dat / p3251 32316.dat ×16",
+        "p3259 6641.dat / p3260 32316.dat ×16"
       ],
-      "passes": true
+      "passes": true,
+      "playedAt": "e69214278"
     },
     {
       "name": "Turntable: discharge belt",
-      "drives": false
+      "drives": false,
+      "playedAt": "e69214278"
     },
     {
       "name": "Catch: discharge belt",
-      "drives": false
+      "drives": false,
+      "playedAt": "e69214278"
     },
     {
       "name": "Linear actuator: boom",
-      "drives": false
+      "drives": false,
+      "playedAt": "e69214278"
     },
     {
       "name": "Rack and pinion steering",
@@ -140,28 +150,30 @@
     },
     {
       "name": "Crank and link: dump body",
-      "drives": false
+      "drives": false,
+      "playedAt": "e69214278"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 1.9,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 298,
-      "rolled": 204.9,
+      "tread": 304,
+      "rolled": 205.4,
       "halfTurn": 194.5,
-      "travel": 204.9,
-      "least": 153.7,
+      "travel": 205.4,
+      "least": 154.1,
       "share": 1,
       "seen": true,
       "standingBody": 1,
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "e69214278"
     }
   ],
-  "seconds": 122,
+  "seconds": 107.2,
   "passes": false,
   "fails": [
     "push",
