@@ -354,6 +354,38 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     let count = 0;
     let worstLeak = 0;
     let unused = 0; // rounds whose bound did not count
+    // Joints that always turn in step (each its own part of one other's turn): the sums need only one of each such group, with all their weights.
+    const first: number[] = []; // each group's first size
+    const groupOf = new Int32Array(lives);
+    const share = new Float64Array(lives); // of its group's first
+    const seen = new Map<number, number[]>();
+    let [likely, most0] = [0, 0];
+    for (let q = 0; q < lives; q++) {
+      // The place of its largest entry, over the directions and what it starts from.
+      [likely, most0] = [-1, Math.abs(here[q])];
+      for (let e = 0; e < rows.length; e++) if (Math.abs(rows[e][q]) > most0 * (1 + 1e-9)) [likely, most0] = [e, Math.abs(rows[e][q])];
+      const lead = likely < 0 ? here[q] : rows[likely][q];
+      const others = seen.get(likely) ?? [];
+      const found = others.find((g) => {
+        const p = first[g];
+        const f = lead / (likely < 0 ? here[p] : rows[likely][p]);
+        const cut = 1e-11 * most0;
+        if (Math.abs(here[q] - f * here[p]) > cut) return false;
+        for (let e = 0; e < rows.length; e++) if (Math.abs(rows[e][q] - f * rows[e][p]) > cut) return false;
+        share[q] = f;
+        return true;
+      });
+      if (found !== undefined) groupOf[q] = found;
+      else {
+        groupOf[q] = first.length;
+        share[q] = 1;
+        others.push(first.length);
+        seen.set(likely, others);
+        first.push(q);
+      }
+    }
+    const few = rows.map((row) => Float64Array.from(first, (q) => row[q]));
+    const fewHere = Float64Array.from(first, (q) => here[q]);
     const lengths = rows.map((row) => Math.sqrt(dotTight(row, row)) || 1);
     const total = (r: Float64Array) => r.reduce((sum, x) => sum + Math.abs(x), othersSum);
     const mixed = (y: number[]) => {
@@ -372,13 +404,15 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
         if (!(most > 0)) break;
         const w = r.map((x) => 1 / (Math.abs(x) / most + SUM_FLOOR));
-        const roots = w.map(Math.sqrt);
-        const pulled = here.map((x, q) => x * w[q]);
-        const next = choleskySolve(gramOfTight(rows.map((row) => {
-          const out = new Float64Array(lives);
-          for (let q = 0; q < lives; q++) out[q] = row[q] * roots[q];
+        const weights = new Float64Array(first.length);
+        for (let q = 0; q < lives; q++) weights[groupOf[q]] += share[q] * share[q] * w[q];
+        const roots = weights.map(Math.sqrt);
+        const pulled = fewHere.map((x, q) => x * weights[q]);
+        const next = choleskySolve(gramOfTight(few.map((row) => {
+          const out = new Float64Array(first.length);
+          for (let q = 0; q < first.length; q++) out[q] = row[q] * roots[q];
           return out;
-        })), rows.map((row) => -dotTight(row, pulled)));
+        })), few.map((row) => -dotTight(row, pulled)));
         if (!next) break;
         count++;
         r = mixed(next);
@@ -398,7 +432,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         worstLeak = Math.max(worstLeak, leak);
         if (leak <= SUM_LEAK) bound = Math.max(bound, (strongest > 0 ? pull / strongest : 0) + othersSum);
         else unused++;
-        if (process.env.KINEBRICK_SUM_SHOW) console.error('SUM', how.start ?? 'choose', k, 'm', rows.length, 'live', lives, sum.toFixed(6), '->', now.toFixed(6), 'bound', bound.toFixed(6));
+        if (process.env.KINEBRICK_SUM_SHOW) console.error('SUM', how.start ?? 'choose', k, 'm', rows.length, 'live', lives, 'groups', first.length, sum.toFixed(6), '->', now.toFixed(6), 'bound', bound.toFixed(6));
         sum = now;
         sums.push(now);
         if (FULL) continue;
@@ -438,7 +472,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     }
     const best = (start === 'equal' ? equal : today)!;
     if (!before && best.y) how.known.push({ live, equal: e0, start, sizes: best.r });
-    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, leak: worstLeak, unused, again: !!before, sure: today ? today.bound >= how.margin * today.sum : false, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
+    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, groups: first.length, leak: worstLeak, unused, again: !!before, sure: today ? today.bound >= how.margin * today.sum : false, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
     if (!best.y) return;
     const move = combine(costly, best.y);
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
