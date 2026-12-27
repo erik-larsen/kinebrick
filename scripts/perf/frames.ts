@@ -7,9 +7,10 @@
 //   npx tsx scripts/perf/frames.ts "omr/42043-1 Mercedes-Benz Arocs 3245.mpd" 169 [http://localhost:5174]
 //
 // The viewer must be running (npm run dev -- --port 5174). The part is one Auto spin can turn,
-// by its number in the model. On a busy machine the times are longer.
+// by its number in the model. On a busy machine the times are longer; `beside` says what else ran (scripts/beside.ts).
 
 import { chromium } from 'playwright';
+import { besideEnd, besideStart } from '../beside.ts';
 import { LAUNCH, LIBRARY } from '../drags/drag.ts';
 
 const [file, part, base = 'http://localhost:5174'] = process.argv.slice(2);
@@ -62,9 +63,10 @@ const sizes = await page.evaluate(() => {
   return { wrapped, parts: k.parts.length, bodies: k.kin.poses.length, objects, meshes, gl: (() => { const gl = k.setup.renderer.getContext(); const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? gl.getParameter(e.UNMASKED_RENDERER_WEBGL) : 'unknown'; })() };
 });
 const record = async (ms: number) => {
+  const start = besideStart();
   await page.evaluate(() => { (window as any).frames = []; (window as any).recording = true; });
   await page.waitForTimeout(ms);
-  return page.evaluate(() => {
+  const figures = await page.evaluate(() => {
     const w = window as any;
     w.recording = false;
     const f: { gap: number; work: number; solve: number; collide: number; draw: number }[] = w.frames.slice(1);
@@ -73,6 +75,7 @@ const record = async (ms: number) => {
     const gaps = f.map((x) => x.gap).sort((a, b) => a - b);
     return { frames: f.length, fps: r(1000 / mean(gaps)), gapMedian: r(gaps[Math.floor(gaps.length / 2)] ?? 0), gapWorst: r(gaps[gaps.length - 1] ?? 0), work: r(mean(f.map((x) => x.work))), solve: r(mean(f.map((x) => x.solve))), collide: r(mean(f.map((x) => x.collide))), draw: r(mean(f.map((x) => x.draw))) };
   });
+  return { ...figures, beside: besideEnd(start) };
 };
 const rest = await record(5000);
 // Auto spin of the part, as the viewer's own address option does it.
