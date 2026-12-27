@@ -21,6 +21,10 @@
 //       --with KINEBRICK_A=0,KINEBRICK_B=0   each function with these settings and without them, taking turns
 //       --rounds <n>   all of it so many times (default: 1)
 //       --wait <n>     so many minutes at most for the quiet moment (default: 10)
+//   npx tsx scripts/runner/dispatch.ts script <branch or commit> scripts/<name>.ts [set …]
+//       runs a script of that commit's once for each set (default: all in data/sets), and brings what it prints
+//       --processes <n>   so many at a time (default: the runner's own number)
+//       --with KINEBRICK_A=1   with these settings
 //   npx tsx scripts/runner/dispatch.ts renew      gives the runners the runner.ts of this checkout's commit
 //   npx tsx scripts/runner/dispatch.ts files      gives them this checkout's ldraw/ and omr/, what differs only
 //   npx tsx scripts/runner/dispatch.ts knee --on <machine>         finds how many processes a machine should run
@@ -85,6 +89,7 @@ export interface Share {
   skipped: string[];
   tests: TestSummary | null;
   times: Time[];
+  printed: Map<string, string>; // what a script printed for each set
   seconds: number;
   problem?: string;
   took?: Took;
@@ -278,7 +283,7 @@ type Say = (line: string) => void;
 async function runShare(machine: Machine, job: Job, out: string, say: Say): Promise<Share> {
   const folder = join(out, machine.name);
   mkdirSync(folder, { recursive: true });
-  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], seconds: 0 };
+  const share: Share = { machine, sets: job.sets ?? [], records: new Map(), skipped: [], tests: null, times: [], printed: new Map(), seconds: 0 };
   const log: string[] = [];
   const result = await machine.run(job, (message) => {
     if (message.type === 'log') {
@@ -292,7 +297,7 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
     if (message.type === 'skipped' && share.sets.includes(message.set)) share.skipped.push(message.set);
     if (message.type !== 'file') return;
     // Only names that a job can bring, as they become paths here.
-    const [, kind, name] = /^(?:(records|readings)\/)?([\w-]+(?:\.json|\.json\.gz))$/.exec(message.name) ?? [];
+    const [, kind, name] = /^(?:(records|readings|printed)\/)?([\w-]+(?:\.json|\.json\.gz|\.txt))$/.exec(message.name) ?? [];
     if (!name) return;
     const data = Buffer.from(message.data, 'base64');
     const file = join(folder, kind ?? '', name);
@@ -303,6 +308,7 @@ async function runShare(machine: Machine, job: Job, out: string, say: Say): Prom
       if (verdicts(data.toString('utf-8'))) share.records.set(set, data.toString('utf-8'));
       say(`${machine.name}: ${set} is back`);
     }
+    if (kind === 'printed') share.printed.set(name.replace('.txt', ''), data.toString('utf-8'));
     if (name === 'tests.json') share.tests = summaryOf(data.toString('utf-8'));
   });
   share.seconds = result.seconds;
@@ -543,7 +549,7 @@ export async function testBranch(o: { commit: string; machine: Machine; shard: s
   const share = await runShare(o.machine, { commit: o.commit, kind: 'tests', processes: o.machine.processes, minutes: o.minutes, ...(o.shard ? { shard: o.shard } : {}) }, o.out, o.say);
   const t = share.tests;
   if (!t) return { text: `**No summary of the tests came back: ${share.problem ?? 'the runner did not say why'}.**`, toLookAt: true };
-  const lines = [`${t.passed} tests passed, ${t.failed} failed and ${t.skipped} were skipped, in ${minutesOf(share.seconds)}.`];
+  const lines = [`${t.passed} tests passed, ${t.failed} failed, ${t.skipped} skipped, in ${minutesOf(share.seconds)}.`];
   if (share.problem) lines.push('', `**${share.problem}**`);
   if (t.failures.length) lines.push('', ...t.failures.map((f) => `- ${f.file}: ${f.tests.join('; ') || 'the file as a whole'}`), '', "Not run again here. On another chip than this machine's a test can fail for its digits alone.");
   return { text: lines.join('\n'), toLookAt: t.failures.length > 0 || !!share.problem };
@@ -586,6 +592,20 @@ export async function timeFunctions(o: { commit: string; machine: Machine; timed
   lines.push('', `Seconds as the check gives them for the function alone, without loading the model${rounds > 1 ? `; ${rounds} rounds, one after the other` : ''}. One process at a time on ${o.machine.name} (${o.machine.chip}).`);
   if (share.problem || !whole) lines.push('', `**Not whole: ${share.problem ?? 'some have no time'}.**`);
   return { text: lines.join('\n'), toLookAt: !!share.problem || !whole };
+}
+
+// ---------------------------------------------------------------------------
+// A script for each set
+
+export async function runForSets(o: { commit: string; script: string; sets: string[]; settings?: Record<string, string>; machine: Machine; processes: number; out: string; minutes: number; say: Say }): Promise<Proof> {
+  const { script, sets, processes, machine } = o;
+  const share = await runShare(machine, { commit: o.commit, kind: 'script', script, sets, processes, minutes: o.minutes, ...(o.settings ? { ways: [o.settings] } : {}) }, o.out, o.say);
+  const missing = sets.filter((set) => !share.printed.has(set));
+  const file = join(o.out, 'printed.txt');
+  writeFileSync(file, sets.map((set) => share.printed.get(set) ?? '').join(''));
+  const text = `${script}, once for each set, ${processes} at a time on ${machine.name}: ${share.printed.size} of ${sets.length} sets in ${minutesOf(share.seconds)}.\n\nWhat it printed, set by set: ${file}`;
+  if (!missing.length) return { text, toLookAt: false };
+  return { text: `${text}\n\n**It did not end well for ${missing.length} sets: ${missing.join(', ')}.** What they said is in ${join(o.out, machine.name, 'log.txt')}.`, toLookAt: true };
 }
 
 // ---------------------------------------------------------------------------
@@ -776,13 +796,13 @@ export function setsOf(checkout: string, named: string[]): Work[] {
 
 async function main() {
   const [what, ...args] = process.argv.slice(2);
-  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait'];
+  const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait', '--processes'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
   const known = [...valued, '--all', '--skip'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
-  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (what === 'times' && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+  if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
   const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
@@ -796,7 +816,7 @@ async function main() {
   // The kind of job that the request is: what a runner's entry must allow.
   const use = what === 'tests' ? 'tests' : 'functions';
   // A branch or commit to prove, on one runner and with nothing run here. The records kept need no runner at all.
-  const proven = ['check', 'compare', 'times'].includes(what) || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
+  const proven = ['check', 'compare', 'times', 'script'].includes(what) || (what === 'tests' && named.length > 0) ? commitOf(checkout, named[0]) : null;
   const kept = value('--kept') ?? join(homedir(), '.cache', 'kinebrick', 'records');
   const base = value('--base') ? commitOf(checkout, value('--base')!) : undefined;
   const out = value('--out') ?? join(homedir(), '.cache', 'kinebrick', 'runs', new Date().toISOString().slice(0, 19).replaceAll(':', '-'));
@@ -846,8 +866,13 @@ async function main() {
     if (!ready.length) throw new Error('no runner can take it now');
     mkdirSync(out, { recursive: true });
     const one = { commit: proven, machine: ready[0], out, minutes, say };
+    const settings = value('--with');
+    if (what === 'script') {
+      const all = execFileSync('git', ['ls-tree', '--name-only', proven, 'data/sets/'], { cwd: checkout, encoding: 'utf-8' }).split('\n').flatMap((name) => /([\w-]+)\.json$/.exec(name)?.[1] ?? []);
+      const processes = Number(value('--processes') ?? ready[0].processes);
+      return finish(await runForSets({ ...one, script: named[1], sets: named.length > 2 ? named.slice(2) : all, processes, ...(settings ? { settings: settingsOf(settings) } : {}) }));
+    }
     if (what === 'times') {
-      const settings = value('--with');
       return finish(await timeFunctions({ ...one, timed: timedOf(named.slice(1)), ways: settings ? [settingsOf(settings), {}] : [{}], rounds: Number(value('--rounds') ?? 1), wait: Number(value('--wait') ?? 10) }));
     }
     return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base })));

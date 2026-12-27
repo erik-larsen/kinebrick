@@ -1,6 +1,7 @@
 // The test runner's own script (docs/test-runners.md): it runs on another machine of the local network
 // and does one job at a time for the dispatcher (dispatch.ts) on the main machine. A job is a commit and
-// a kind of run: the function check of named sets, the tests, or single functions timed one by one.
+// a kind of run: the function check of named sets, the tests, single functions timed one by one, or a script
+// of the commit's that is run once for each set.
 //
 // It lies beside the runner's clone, not in it (<folder>/runner.ts and <folder>/kinebrick), as a job
 // moves the clone to its own commit, which may be older than this file. So it imports nothing of the
@@ -30,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 
 // Raised when the requests or the messages change, so that a runner with an older copy of this file is
 // seen and left out.
-export const PROTOCOL = 2;
+export const PROTOCOL = 3;
 // How often a runner says that it is still there (ms).
 const ALIVE = 30_000;
 // How long a stopped command has to end by itself (ms).
@@ -44,7 +45,7 @@ const INSTALLED = 'node_modules/.installed-from';
 
 export interface Job {
   commit: string;
-  kind: 'functions' | 'tests' | 'times'; // viewer sweeps can be a fourth kind
+  kind: 'functions' | 'tests' | 'times' | 'script'; // viewer sweeps can be a fifth kind
   sets?: string[]; // functions: the sets to check
   skip?: boolean; // functions: leave out the sets whose check can't have changed (the check's --skip)
   limit?: number; // functions: the check's --limit, in minutes
@@ -52,6 +53,7 @@ export interface Job {
   files?: string[]; // tests: only these files
   timed?: { set: string; number: number }[]; // times: these functions, by their number in the set's list, from 1
   ways?: Record<string, string>[]; // times: each function once with each of these settings (KINEBRICK_…), taking turns
+  script?: string; // script: this file of the commit's scripts/, started once for each of the sets with its name
   rounds?: number; // times: all of it so many times
   wait?: number; // times: at most so many minutes for the machine to be quiet
   processes: number; // how many at once
@@ -86,7 +88,7 @@ export type Message =
   | Status
   | { type: 'log'; text: string }
   | { type: 'alive' }
-  // A result: records/<set>.json, readings/<digest>.json.gz or tests.json, in base64.
+  // A result: records/<set>.json, readings/<digest>.json.gz, printed/<set>.txt or tests.json, in base64.
   | { type: 'file'; name: string; data: string }
   // The set's check can't have changed (--skip): its stored record stands.
   | { type: 'skipped'; set: string }
@@ -100,10 +102,11 @@ export type Emit = (message: Message) => void;
 export function wrongWith(job: Job): string | null {
   const whole = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
   if (!/^[0-9a-f]{40}$/.test(job.commit)) return 'its commit is not a full commit id';
-  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'times') return `its kind "${job.kind}" is not known`;
+  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'times' && job.kind !== 'script') return `its kind "${job.kind}" is not known`;
   // Never with no set named: the check would take them all.
-  if (job.kind === 'functions' && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
+  if ((job.kind === 'functions' || job.kind === 'script') && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
   if (job.kind === 'times' && !(job.timed?.length && job.timed.every((t) => /^\w+-\w+$/.test(t.set) && whole(t.number)))) return 'it names no functions, or not as a set and a number from 1';
+  if (job.kind === 'script' && (!/^scripts\/[\w/.-]+\.m?ts$/.test(job.script ?? '') || job.script!.includes('..'))) return 'it names no script in scripts/';
   if (job.ways !== undefined && !(job.ways.length && job.ways.every((way) => Object.entries(way).every(([name, value]) => /^KINEBRICK_[A-Z_]+$/.test(name) && /^[\w.,-]*$/.test(value))))) return 'one of its settings is not a KINEBRICK_ variable with a plain value';
   if (job.rounds !== undefined && !whole(job.rounds)) return 'its number of rounds is not a whole number above 0';
   if (job.wait !== undefined && job.wait !== 0 && !whole(job.wait)) return 'its wait is not a whole number of minutes';
@@ -166,16 +169,18 @@ interface Running {
   stop: () => void;
 }
 
-// Starts a command and gives each line it prints. stop() ends it with all processes it made.
-function start(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, onLine: (line: string) => void): Running {
+// Starts a command and gives each line it prints, those of its error output to `onError` if that is given.
+// stop() ends it with all processes it made.
+function start(command: string, args: string[], cwd: string, env: NodeJS.ProcessEnv, onLine: (line: string) => void, onError = onLine): Running {
   const windows = process.platform === 'win32';
   // In a process group of its own, so that a signal reaches the processes it makes. Windows has no such
   // groups, and starts npm (a script there) only through a shell.
   const child: ChildProcess = spawn(command, args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'], detached: !windows, shell: windows && command === 'npm' });
-  for (const stream of [child.stdout!, child.stderr!]) createInterface({ input: stream }).on('line', onLine);
+  createInterface({ input: child.stdout! }).on('line', onLine);
+  createInterface({ input: child.stderr! }).on('line', onError);
   const done = new Promise<number>((resolve) => {
     child.on('error', (err) => {
-      onLine(`${command}: ${err.message}`);
+      onError(`${command}: ${err.message}`);
       resolve(127);
     });
     child.on('close', (code) => resolve(code ?? 1));
@@ -306,6 +311,32 @@ export async function runTimes(checkout: string, job: Job, env: NodeJS.ProcessEn
   return failed ? 1 : 0;
 }
 
+// Runs a script of the commit's once for each set, several at a time, and brings what each one printed. A set
+// that fails holds up no other.
+export async function runScript(checkout: string, job: Job, env: NodeJS.ProcessEnv, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<number> {
+  const waiting = [...job.sets!];
+  const running = new Set<Running>();
+  let failed = 0;
+  const one = async () => {
+    for (let set = waiting.shift(); set && !stopped(); set = waiting.shift()) {
+      const name = set;
+      const lines: string[] = [];
+      const its = start(process.execPath, ['node_modules/tsx/dist/cli.mjs', job.script!, name], checkout, { ...env, ...job.ways?.[0] }, (line) => lines.push(line), (line) => emit({ type: 'log', text: `${name}: ${line}` }));
+      running.add(its);
+      const code = await its.done;
+      running.delete(its);
+      if (code) {
+        failed++;
+        emit({ type: 'log', text: `${name}: ended with code ${code}` });
+      } else emit({ type: 'file', name: `printed/${name}.txt`, data: Buffer.from(lines.map((line) => `${line}\n`).join('')).toString('base64') });
+    }
+  };
+  const done = Promise.all(Array.from({ length: job.processes }, one)).then(() => (failed ? 1 : 0));
+  // All of them as one: they come and go, and this process is there as long as any.
+  onStart({ pid: process.pid, done, stop: () => running.forEach((its) => its.stop()) });
+  return done;
+}
+
 // ---------------------------------------------------------------------------
 // What follows is the runner itself.
 
@@ -389,6 +420,7 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, 
   const pool = join(CLONE, '.git', 'check-pool');
   if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ ...(job.measured ? { processes: job.processes, measured: job.measured } : {}), mb: job.memoryMb }));
   if (job.kind === 'times') return { code: await runTimes(CLONE, job, env, emit, onStart, stopped) };
+  if (job.kind === 'script') return { code: await runScript(CLONE, job, env, emit, onStart, stopped) };
   const running = runCommand(CLONE, job, env, emit);
   onStart(running);
   return { code: await running.done, took: running.took() };
@@ -414,7 +446,7 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
-  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : `the check of ${job.sets!.length} sets`;
+  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : `the check of ${job.sets!.length} sets`;
   const taken = take(what);
   if (taken) return end(3, taken);
   let current: Running | null = null;
