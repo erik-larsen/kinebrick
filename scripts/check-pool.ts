@@ -43,17 +43,51 @@
 // wrapper, and one that is wrapped all the same no longer blocks the pool.
 
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { totalmem } from 'node:os';
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Half the machine's memory, in MB.
 export const BUDGET_MB = Math.floor(totalmem() / 2 ** 20 / 2);
-// At most this many live entries on the whole machine, whatever memory is left: Erik's figure for
-// this 12-thread Mac, 2026-11-19 (decision 232): "let's do a worker limit too - 16 check processes
-// on a 12 thread machine ain't gonna work; how about 10 max".
-export const MAX_PROCESSES = 10;
+// How many live entries at most on the whole machine, whatever memory is left. Erik's rule of 26 December 2026:
+// "appropriate number of threads: the found knee on local machines; the limit on github machines". It
+// replaces his 10 of 19 November (decision 232). The knee is the smallest number of processes beyond which the
+// same sets get no faster; `dispatch.ts knee` finds it (docs/test-runners.md). A machine of ours that was not
+// measured yet starts with its threads minus 2, 10 on this Mac, and the pool says so. The memory limit is the
+// second bound on every machine, and the one that guards against the lock-ups of 19 November.
+export function startProcesses(threads = availableParallelism()): number {
+  return Math.max(1, threads - 2);
+}
+// A machine's own figures are in a file beside its pool's folder:
+// {"processes": 10, "measured": "<when, and what each number of processes took>", "mb": 32000}.
+// On a test runner the runner's script writes them there from its entry on the list of runners. The memory is
+// a chosen figure, not one worked out from the machine's; without it, it is BUDGET_MB, as on this Mac. A
+// second folder on this Mac that stands in for a runner reaches this Mac's pool through a link, so the file
+// is looked for beside the folder that the link leads to: a stand-in can't have figures of its own.
+export function limitsFile(dir: string): string {
+  return `${existsSync(dir) ? realpathSync(dir) : resolve(dir)}-limits.json`;
+}
+export interface Limits {
+  processes: number;
+  mb: number;
+  from: 'measured' | 'start' | 'github'; // where the number of processes comes from
+}
+export function limitsOf(dir: string, threads = availableParallelism(), env = process.env): Limits {
+  let own: { processes?: unknown; mb?: unknown } = {};
+  try {
+    own = JSON.parse(readFileSync(limitsFile(dir), 'utf-8')) ?? {};
+  } catch {
+    // None.
+  }
+  const figure = (n: unknown) => (Number.isInteger(n) && (n as number) > 0 ? (n as number) : null);
+  const mb = figure(own.mb) ?? BUDGET_MB;
+  // A machine that GitHub rents out does one job and is thrown away: all its threads.
+  if (env.GITHUB_ACTIONS === 'true') return { processes: threads, mb, from: 'github' };
+  const processes = figure(own.processes);
+  return processes ? { processes, mb, from: 'measured' } : { processes: startProcesses(threads), mb, from: 'start' };
+}
+let saidStart = false; // once in a process
 
 // How long to wait between tries for room in the pool, and for its lock (ms).
 const WAIT = 2000;
@@ -107,13 +141,27 @@ const sleep = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(
 
 export class Pool {
   private n = 0;
+  readonly budget: number;
+  readonly most: number;
+  private readonly unmeasured: boolean;
   constructor(
     readonly dir: string,
-    readonly budget = BUDGET_MB,
-    readonly most = MAX_PROCESSES,
+    budget?: number,
+    most?: number,
     readonly patience = PATIENCE,
   ) {
     mkdirSync(dir, { recursive: true });
+    const limits = limitsOf(dir);
+    this.budget = budget ?? limits.mb;
+    this.most = most ?? limits.processes;
+    this.unmeasured = most === undefined && limits.from === 'start';
+  }
+
+  // Says that the most processes at once is only a start value here.
+  sayStart() {
+    if (!this.unmeasured || saidStart) return;
+    saidStart = true;
+    console.error(`check-pool: at most ${this.most} processes at once, this machine's threads minus 2: a start value, as its own figure was not measured yet (npx tsx scripts/runner/dispatch.ts knee)`);
   }
 
   // Runs `f` with the pool's lock held, so that no other check counts or adds at the same time.
@@ -232,6 +280,7 @@ export class Pool {
 
   // As tryReserve, waiting until there is room, in turn (see the top of this file).
   async reserve(mb: number, what: string): Promise<string> {
+    this.sayStart();
     const name = this.tryReserve(mb, what);
     if (name) return name;
     const ticket = this.enqueue(mb, what);
@@ -453,6 +502,7 @@ async function run(args: string[]) {
   const key = commandKey(command);
   const { mb, say } = booking(asked, peaks.of(key), args.slice(0, dash).includes('--meant'));
   if (say) console.error(`check-pool: ${what}: ${say}`);
+  pool.sayStart();
   let entry: string | null = null;
   let child: ReturnType<typeof spawn> | null = null;
   // The command's processes seen so far (see processTree).
