@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 60 works, 16 partly, 2 no, 2 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 61 works, 15 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -157,9 +157,9 @@ Each detail by the set it first appears in.
 - *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
 - *outriggers:* The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
-- *boom:* The gear knob at the back raises and lowers the boom: its long axle turns a worm, which turns an 8-tooth gear on a cross axle, whose two grey arms lift the boom about its pivot at the back upright. (partly)
+- *boom:* The gear knob at the back raises and lowers the boom: its long axle turns a worm, which turns an 8-tooth gear on a cross axle, whose two grey arms lift the boom about its pivot at the back upright. (works)
 
 **2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1)**
 
