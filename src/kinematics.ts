@@ -438,6 +438,8 @@ function grownNull(n: number[][], h: number[][]): number[][] | null {
 }
 // How far apart a loop's joints may drift before closeLoops pulls them back, in LDU (or radians).
 const LOOP_TOLERANCE = 1e-11;
+// How far apart a rack and its gear may stay where racks alone stood open (LDU; see closeLoops).
+const RACK_CLOSED = 1e-8;
 // How far off its axle's axis a gear's or tyre's centre may be and still be taken on it (see
 // onAxis), in LDU: a part placed a hair off, not one on another axle.
 const ON_AXIS = 1;
@@ -541,6 +543,9 @@ export interface Options {
   // One problem: whether closing the loops keeps the tiers' correction over rounds while it
   // keeps the tree's basis (see closeLoops); off, it's worked out afresh every round.
   keepCorrection: boolean;
+  // Whether a closing where only racks stand open is done the quick way: the answer for one lone open
+  // rack kept from step to step, and the end at RACK_CLOSED (see closeLoops).
+  quickRacks: boolean;
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
@@ -604,6 +609,7 @@ export const experiments: Options = {
   reuseSearch: setting('KINEBRICK_REUSE_SEARCH') !== '0',
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
+  quickRacks: setting('KINEBRICK_QUICK_RACKS') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
@@ -762,6 +768,9 @@ export class Drag {
   locked = new Set<number>(); // the ways (1, -1) no coarser cut lets it go on
   jump: number | undefined = undefined; // how fast its fastest joint went, for each turn of the one dragged, before an exact motion that jumped (see playPastJump)
   springsFrom: number[] | null = null; // where the springs' slides stood before its first step (see playPastJump)
+  // The closing's answer for one lone open rack, for a gap of 1 LDU in the basis's coordinates, with what it
+  // holds for: the joint kept, and the row among how many (see closeLoopsHeld).
+  rackAnswer: { keep: number; row: number; rows: number; answer: number[] } | null = null;
   kind: 'wheel' | 'turn' | 'push' = 'turn';
   // KINEBRICK_FREE_COUNT=1: each joint's two bodies against each other where the count last looked,
   // how far each free joint has moved over the drag, and how far the control has.
@@ -5103,7 +5112,8 @@ export class Kinematics {
   // `weights`, if given, gets how much each row counts in closing loops (see DRIVE_WEIGHT).
   // `play`, if given, gets for each row of a joint that closes a loop how much it counts in
   // taking up play (1, or STUD for a turning row), and 0 for every other row (see playMotion).
-  private buildEquations(gaps: number[] | null, slip: Slip<BodyRow> | null, skipTree = false, weights: number[] | null = null, play: number[] | null = null): BodyRow[] {
+  // `racks`, if given, gets the rows of the gears that mesh with a rack.
+  private buildEquations(gaps: number[] | null, slip: Slip<BodyRow> | null, skipTree = false, weights: number[] | null = null, play: number[] | null = null, racks: Set<BodyRow> | null = null): BodyRow[] {
     const rows: BodyRow[] = [];
     // What a drag can't reach is held where it is on the frame (see holds), so a row on nothing
     // but those bodies and the frame has nothing left to say, but its rounding: left out, so that
@@ -5128,6 +5138,7 @@ export class Kinematics {
       n: 6 * this.bodyCount,
       gaps: gaps !== null,
       skipTree,
+      racks,
       slip,
       add: (row: BodyRow, gap = 0, weight = 1, playScale = 0) => {
         if (!all && onlyHeld(row)) return;
@@ -5873,11 +5884,23 @@ export class Kinematics {
     let retrying = false;
     let movedRetrying = false;
     let opened = Infinity; // how far apart the step left them
+    // Racks alone standing open (Options.quickRacks). A rack's gap is only what a step left by its second
+    // order, and steps after one another leave the same one, so its answer, for a gap of 1, is kept for the
+    // drag (Drag.rackAnswer) and only scaled; the next round measures what it left, and one that didn't close the
+    // gap to a tenth is worked out afresh. And the closing ends at RACK_CLOSED: from there to LOOP_TOLERANCE
+    // is one more round, worked out in full. Together they halve the closing of the 57 rows of controls
+    // that racks slowed (the 9397 Logging Truck's row 4, 69 ms a closing to 34).
+    // Only where nothing but racks stood open as the closing began: ended at RACK_CLOSED, the 42000
+    // Grand Prix Racer's third function, which goes its last 1.7 radians on a ball joint's play, stopped 0.33 radians
+    // sooner, as so small a difference tips where that play runs out.
+    let racksAlone = false;
+    let scaledFrom = 0; // the gap the kept answer was used on in the last round, or 0
     for (let round = 0; round < 12; round++) {
       let gaps: number[] = [];
       let weights: number[] = [];
       const play: number[] = [];
-      let rows = this.buildEquations(gaps, null, true, weights, play);
+      const racks: Set<BodyRow> | null = this.options.quickRacks && keep >= 0 && (round === 0 || racksAlone) ? new Set<BodyRow>() : null;
+      let rows = this.buildEquations(gaps, null, true, weights, play, racks);
       // The second closing after a step on play (see turnJoint): only the rows that take no play
       // (gears, universal joints, tyres, holds), the loops left as the first closing left them.
       if (this.closingFirmOnly) {
@@ -5899,6 +5922,17 @@ export class Kinematics {
       // (the 8448 Super Street Sensation's front wheels, spun 3.5 radians on their hubs by a step
       // that opened the loops 1,200 LDU, as the suspension took up its play).
       if (round === 0 && this.options.oneProblem && keep >= 0 && this.drag.turning?.joint === keep && this.stepByTiers && biggest > STUD) return last;
+      let lone = -1; // the row of the one rack that stands open, if no other row does
+      if (racks) {
+        const open = gaps.flatMap((g, i) => (Math.abs(g) > RACK_CLOSED ? [i] : []));
+        if (round === 0) racksAlone = open.length > 0 && open.every((i) => racks.has(rows[i]));
+        if (racksAlone) {
+          if (scaledFrom && biggest > scaledFrom / 10) this.drag.rackAnswer = null;
+          scaledFrom = 0;
+          if (!open.length) return last;
+          if (open.length === 1 && racks.has(rows[open[0]])) lone = open[0];
+        }
+      }
       if (biggest > previous / 2) {
         // A round that opened the gaps up, rather than closing them, is undone.
         if (before && biggest > previous && !past.state && !past.off && keep >= 0 && this.options.loopPlay && !this.closingFirmOnly && !this.closingQuietly && previous > DEAD_POINT_GAP && biggest <= previous * PAST_WIDER) {
@@ -5982,6 +6016,15 @@ export class Kinematics {
           weights.push(this.closingQuietly ? QUIET_CLOSE : this.options.closeStill);
         }
       }
+      if (!one || plain || this.closingRollsLeast) lone = -1;
+      const kept = this.drag.rackAnswer;
+      if (lone >= 0 && kept?.keep === keep && kept.row === lone && kept.rows === rows.length && kept.answer.length === basis[0].length) {
+        scaledFrom = Math.abs(gaps[lone]);
+        this.move(fromBasis(kept.answer.map((x) => x * gaps[lone]), basis), 1);
+        previous = Infinity; // what it left is judged above, not by halves
+        fresh = false;
+        continue;
+      }
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
       if (!solution) return last;
       mixedFresh = one && !plain && fresh;
@@ -6039,6 +6082,7 @@ export class Kinematics {
         correction = !motions.length ? () => null : (preparedTurning(motions, rate, corrections) ?? ((offset) => leastTurning(motions, rate, corrections, offset, 0)));
       }
       if (one && !plain) solution = correction!(solution) ?? solution;
+      if (lone >= 0 && Math.abs(gaps[lone]) > 10 * RACK_CLOSED) this.drag.rackAnswer = { keep, row: lone, rows: rows.length, answer: solution.map((x) => x / gaps[lone]) };
       this.move(fromBasis(solution, basis), 1);
       fresh = false;
       movedRetrying = retrying;
