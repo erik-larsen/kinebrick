@@ -3689,8 +3689,7 @@ export class Kinematics {
   // but the loose pins, no working set. What is found once and kept for good is found in it, as it is the
   // mechanism's, whatever first asks. Found in this solver, in the middle of the drag that asked first, it
   // was that drag's: the 8859 Tractor's steering wheel sits on a loose mounting, its drag asked from within
-  // a working set of a few bodies, no steering was found, and none was held in any later drag (its hitch
-  // then stopped at -0.73 radian where it stops at -0.60).
+  // a working set of a few bodies, no steering was found, and none was held in any later drag.
   // The loose pins (see loosePins.ts) are held as every drag holds them: free, their spin hides the
   // steering of what hangs on them (the 8110 Unimog's and the 42082 crane's steering knuckles).
   private asBuilt(): Kinematics {

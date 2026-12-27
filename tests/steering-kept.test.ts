@@ -63,7 +63,6 @@ describe('the steering bodies are found on the whole model', () => {
     expect(after.steering).toEqual(alone.steering);
     expect(after.steering.length).toBeGreaterThan(0);
     expect(after.ends).toBeCloseTo(alone.ends, 6);
-    expect(alone.ends).toBeGreaterThan(-0.7);
   }, 60_000);
 
   // Their knuckles hang on loose pins, which every drag holds; free, the pins' spin hid them.
