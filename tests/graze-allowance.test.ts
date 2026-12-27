@@ -87,6 +87,33 @@ describe.skipIf(!existsSync(file) || !existsSync('ldraw/parts'))("the 8081's lef
     }
   }, 60_000);
 
+  // Two parts let by, and deeper into each other before they were seen clear: the 8275 Motorized Bulldozer's blade,
+  // at the end of its travel, was refused every step from there, the way back too.
+  it('turns back from an end the two came to while they were let by', async () => {
+    const { kin, joint } = await door(false);
+    const into = () => Math.max(0, -kin.jointAngles[joint]);
+    const deep = () => (into() > 0.05 ? (into() < 0.2 ? 0.05 : 0.5) : 0); // LDU
+    let letBy = false;
+    const stands = () => deep() <= (letBy ? 0.1 : 0);
+    kin.met = () => (stands() ? null : [475, 0]);
+    kin.grazes = {
+      let: () => (letBy = true),
+      hold: () => (letBy = false),
+      isLet: () => letBy,
+      overlap: () => deep() > 0,
+      deeper: (by) => deep() > by,
+      forgetClear: () => (letBy &&= deep() > 0),
+      stands,
+    };
+    expect(kin.turnJoint(joint, -0.04, stands, 0.01)).toBeCloseTo(-0.04, 9);
+    letBy = true;
+    expect(kin.turnJoint(joint, -0.05, stands, 0.05)).toBeCloseTo(-0.05, 9); // 0.09, among them
+    expect(kin.turnJoint(joint, -0.3, stands, 0.01)).toBeCloseTo(-0.11, 2);
+    expect(letBy).toBe(true);
+    expect(kin.turnJoint(joint, 0.2, stands, 0.01)).toBeCloseTo(0.2, 9);
+    expect(letBy).toBe(false);
+  }, 60_000);
+
   it('still stops where it shuts on the body, where it did, and looks past that once', async () => {
     const plain = await door(false);
     const stop = plain.turn(0.5, 0.02);

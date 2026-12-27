@@ -483,13 +483,13 @@ describe('the ends a part kept turning finds', () => {
       let: () => (letBy = true),
       hold: () => (letBy = false),
       isLet: () => letBy,
-      overlap: meets,
+      overlap: () => depth() > 0,
       deeper: (by: number) => depth() > by,
       stands: () => {
         limited ||= kin.triesLeft !== null;
         return depth() <= (letBy ? 0.1 : 0);
       },
-      forgetClear: () => (letBy &&= meets()),
+      forgetClear: () => (letBy &&= depth() > 0),
     } as unknown as NonNullable<typeof kin.grazes>;
     // How far each frame asks the joint to turn at first: less where it looks for an end.
     const asked: number[] = [];
@@ -514,7 +514,10 @@ describe('the ends a part kept turning finds', () => {
       back = now < most - 1e-9;
       most = Math.max(most, now);
     }
-    return { back, most, grazed: kin.grazesPast, limited, slower: after !== null && after < asked[0] - 1e-9 };
+    // Turned back, it goes on that way.
+    for (let frame = 0; back && frame < 60 && v.interaction.motorRunning() && kin.jointAngles[joint] > most - 0.2; frame++) await v.run(1, () => {}, seconds);
+    const home = back && v.interaction.motorRunning() && kin.jointAngles[joint] <= most - 0.2;
+    return { back, home, most, grazed: kin.grazesPast, limited, slower: after !== null && after < asked[0] - 1e-9 };
   };
 
   for (const seconds of [1 / 120, 1 / 40]) {
@@ -531,6 +534,18 @@ describe('the ends a part kept turning finds', () => {
       }
     }, 120_000);
   }
+
+  // As fast as the page lets it go, one frame's big step is refused 0.1 radians short of the contact, with tries left: from
+  // there too the look found the two clear before they met. The 8275 Motorized Bulldozer's blade was let by the end of its
+  // travel so, sank 0.1 LDU into it over the next half radian, and then stopped, "both ways".
+  it.skipIf(missing(TOW_TRUCK))('are not what it only brushes, at 60 turns a minute', async () => {
+    for (const from of [0.3, 0.32, 0.35, 0.38]) {
+      const stopped = await past(from, from + 3, 0.05, (into) => 0.18 * into, 60);
+      expect.soft(stopped, `from ${from}`).toMatchObject({ back: true, home: true, grazed: 0 });
+      expect.soft(stopped.most, `from ${from}`).toBeLessThanOrEqual(from);
+      expect(await past(from, from + 0.04, 0.05, () => 0.05, 60)).toMatchObject({ back: false }); // or stepped over whole
+    }
+  }, 120_000);
 
   // Nor does it take its frames in pieces from there on (see MOTOR_PIECE), as after an end.
   it.skipIf(missing(TOW_TRUCK))('are not what one that has none brushes: its frames stay whole', async () => {

@@ -7792,17 +7792,21 @@ export class Kinematics {
   private turnPastGrazes(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
     if (!allowed) return this.turnJointAsked(joint, angle, allowed, maxStep);
     let stop: [number, number] | null = null;
+    let stopAt = 0; // where the control stood in the step last refused
     const asked = () => {
       if (allowed()) return true;
       stop = this.met?.() ?? null;
+      stopAt = this.jointAngles[joint];
       return false;
     };
     const tries = this.triesLeft;
     let turned = this.turnJointAsked(joint, angle, asked, maxStep);
     // A motor's frame out of its tries (see triesLeft) may have ended further from the contact than the look's first
-    // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks.
-    const near = () => this.triesLeft === null || this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP;
-    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop)) {
+    // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks. So may one
+    // whose big step was refused with tries left: the 8275 Motorized Bulldozer's blade, its motor at 60 turns a
+    // minute, was stopped at 158.54 rad by p2542 on p2786, the end of its travel, and looked from 158.43.
+    const near = () => this.triesLeft === null || (Math.abs(stopAt - this.jointAngles[joint]) <= GRAZE_STEP + 1e-9 && (this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP));
+    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop, stopAt)) {
       stop = null;
       this.triesLeft = tries; // no end, so what follows has its tries again: else the motor would look for one here
       this.grazesPast++;
@@ -7819,16 +7823,18 @@ export class Kinematics {
   // undone: brushed, the two are let by until they are clear, and the turn goes on as it was asked to. A
   // contact at the end of the travel never comes clear: it gets deeper, or the turn ends before it does. A
   // look at one costs a step or two, as most are deeper by the first, and is not repeated until the control
-  // is let go.
-  private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number]): boolean {
+  // is let go. `stopAt`: where the control stood in the step refused. Not yet past there, two parts that are clear
+  // have not come to each other.
+  private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number], stopAt: number): boolean {
     if (a === b || this.mech.joints[joint].kind !== 'revolute') return false;
     const key = [joint, way, a, b].join();
     const at = this.jointAngles[joint];
     const held = this.contactsHeld.get(key);
     if (held !== undefined && Math.abs(held - at) < GRAZE_REACH) return false;
     let clear = false;
+    const wasLet = grazes.isLet(a, b);
     // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
-    if (!grazes.isLet(a, b)) {
+    if (!wasLet) {
       const [before, ws, met, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
       // The whole drag, as what gives way on the look (see turnJointGivingWay) is to be held again.
       const drag = Object.fromEntries(Object.entries(this.drag).map(([k, v]) => [k, v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : v]));
@@ -7847,7 +7853,7 @@ export class Kinematics {
         for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
           this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
           if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
-          clear = !grazes.overlap(a, b);
+          clear = way * (this.jointAngles[joint] - stopAt) >= -1e-9 && !grazes.overlap(a, b);
         }
       } finally {
         this.stepping--;
@@ -7859,7 +7865,10 @@ export class Kinematics {
       }
     }
     if (clear) return true;
-    grazes.hold(a, b);
+    // Let by before and still in each other, they stay let by until they are clear (see Grazes.forgetClear), no
+    // deeper than GRAZE_DEEP: held here, every step was refused, the way back too, and the 8275's blade stopped at
+    // its top, "both ways".
+    if (!wasLet) grazes.hold(a, b);
     this.contactsHeld.set(key, at);
     return false;
   }
