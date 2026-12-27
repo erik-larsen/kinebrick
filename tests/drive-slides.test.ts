@@ -309,3 +309,16 @@ describe.skipIf(!ready('omr/8110-1 Mercedes-Benz Unimog U 400.mpd'))("the 8110's
     expect([stroke(1), stroke(-1), stroke(1)]).toEqual([[4, 0], [4, 0], [4, 0]]);
   }, 120_000);
 });
+
+// The backhoe's arm swings free on its slew (p224), and no cylinder of the arm turns it. The last billionth of an LDU
+// that rounding leaves between the arm's loops swung it at random in each step, up to 0.0135 radian in a whole drive.
+describe.skipIf(!ready('models/8862-Backhoe.mpd'))("the 8862's dipper arm driven", () => {
+  it('leaves the slew where it was, driven down and then up', async () => {
+    const { mech, drive } = await load('8862-1');
+    const { kin, result } = drive(513, 'down', 100);
+    const up = kin.driveSlides(drive(513, 'up', 1).r.drives, 200);
+    for (const { went } of [result, up]) expect(went.every((w) => Math.abs(w) > 10)).toBe(true);
+    const slew = kin.parentLink(mech.bodyOf[224])!.joint;
+    expect(Math.abs(kin.jointAngles[slew])).toBeLessThan(1e-5);
+  }, 60_000);
+});

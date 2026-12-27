@@ -440,6 +440,10 @@ function grownNull(n: number[][], h: number[][]): number[][] | null {
 }
 // How far apart a loop's joints may drift before closeLoops pulls them back, in LDU (or radians).
 const LOOP_TOLERANCE = 1e-11;
+// A gap this small (LDU) between rows that rounding alone sets against each other, closed by a motion this many times
+// as big, is no gap to close (see drivingSlides).
+const ROUNDED_GAP = 1e-7;
+const ROUNDED_REACH = 1e5;
 // How far apart a rack and its gear may stay where racks alone stood open (LDU; see closeLoops).
 const RACK_CLOSED = 1e-8;
 // How far off its axle's axis a gear's or tyre's centre may be and still be taken on it (see
@@ -5380,6 +5384,11 @@ export class Kinematics {
     return combine(free, c);
   }
 
+  // Whether the air drives slides now. Its steps close the loops with no tier to choose among free motions, and a
+  // round that chases the last of a gap that is only rounding moves what is nearly free at random: the 8862 Backhoe's
+  // arm, its loops closed to 1.2e-9 LDU, was swung on its slew by up to 6e-4 radian in each step, 0.0135 in all.
+  private drivingSlides = false;
+
   // The air's drive (decision 513, B2b's second piece): slides each of `drives` (airDrive's, a
   // slide joint and its way) up to `step` LDU its way, together and at the same rate, the rest of
   // the mechanism following as little as it can (see slideDriveMotion), in steps of MAX_SLIDE_STEP
@@ -5427,6 +5436,7 @@ export class Kinematics {
     const driven = new Set(drives.map((d) => d.joint));
     // A step that the working set couldn't take (see DriveSet) is worked again in full.
     let inFull = false;
+    this.drivingSlides = true;
     try {
       while (left > 1e-9 && active.length) {
         // A slide at its end already stops there.
@@ -5541,6 +5551,7 @@ export class Kinematics {
       this.refuseNotFinite(err);
       for (const i of [...active]) drop(i, 'stuck');
     } finally {
+      this.drivingSlides = false;
       this.endHeld = endWas;
     }
     return { went, stopped };
@@ -6034,6 +6045,7 @@ export class Kinematics {
       }
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
       if (!solution) return last;
+      if (this.drivingSlides && keep < 0 && biggest < ROUNDED_GAP && solution.some((x) => Math.abs(x) > ROUNDED_REACH * biggest)) return last;
       mixedFresh = one && !plain && fresh;
       if (one && !plain && (fresh || !correction || madeIn === 0 || !this.options.keepCorrection)) {
         madeIn = round;
