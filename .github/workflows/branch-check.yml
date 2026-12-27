@@ -126,7 +126,13 @@ jobs:
           path: omr
           key: omr-${{ hashFiles('models/technic-sets.csv') }}
           fail-on-cache-miss: true
-      - run: npm test -- --shard=${{ matrix.part }}/3 --maxWorkers=3
+      - run: npm test -- --shard=${{ matrix.part }}/3 --maxWorkers=3 --reporter=default --reporter=json --outputFile.json=tests.json
+      # So that a skip is read and not found by chance: a test that misses a file is left out without a word.
+      - name: Name the tests that were skipped
+        if: ${{ !cancelled() }}
+        run: |
+          names=$(jq -r --arg here "$PWD/" '[.testResults[] | (.name | ltrimstr($here)) as $file | .assertionResults[] | select(.status != "passed" and .status != "failed") | "- \($file): \(.fullName)"] | sort[]' tests.json) || names="Not known: the tests left no list."
+          printf '### Tests skipped, part ${{ matrix.part }} of 3\n\n%s\n' "${names:-None.}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   functions:
     name: Function check, share ${{ matrix.share }}
