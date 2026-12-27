@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { libraryConnections } from '../src/connections.ts';
+import { pushMayStand } from '../src/givesWay.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { parseLdr } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
@@ -32,6 +33,8 @@ const onPin = inferMechanism(parseLdr(lines.join('\n')), table, roles);
 const twoArms = [...lines.slice(0, HANGS), beam('32523', 0, -60, 100, alongZ), pin('3673', 0, -50, 80), pin('4519', 0, -30, 20), pin('4519', 0, -30, 60), beam('32316', 0, -40, 40, alongZ)];
 const SECOND = twoArms.length - 1;
 const onAxles = inferMechanism(parseLdr(twoArms.join('\n')), table, roles);
+// The second arm on one pin instead, on the line that the first turns on: each turns by itself.
+const onOneLine = inferMechanism(parseLdr([...twoArms.slice(0, -3), pin('3673', 0, -30, 0), twoArms[SECOND]].join('\n')), table, roles);
 
 const setUp = (posts: Vector3[], tellsPair = true, mech = onPin) => {
   const kin = new Kinematics(mech);
@@ -187,6 +190,27 @@ describe('a part that only hangs gives way where it is met', () => {
       expect(at().distanceTo(grab)).toBeLessThan(0.1);
       expect(aside()).toBeLessThan(1e-3);
     }
+  });
+
+  it('keeps the way where the joint that tells it slows down in the middle of a push', () => {
+    const { kin, joint, allowed, aside } = setUp([post(1, 40, 110)], true, onOneLine);
+    const arm = onOneLine.bodyOf[SECOND - 1];
+    const own = kin.parentLink(arm)!.joint;
+    const sign = (j: number) => (onOneLine.joints[j].bodyB === 0 || (j === own && onOneLine.joints[j].bodyA === arm) ? -1 : 1);
+    // A step of 0.025 rad of the second arm: half of it its own turn on the first, but in the middle a twentieth.
+    const step = (i: number, way: number) => {
+      const stands = pushMayStand(kin, arm, allowed);
+      const share = i >= 25 && i < 30 ? 0.05 : 0.5;
+      kin.jointAngles[own] += way * sign(own) * 0.025 * share;
+      kin.jointAngles[joint] += way * sign(joint) * 0.025 * (1 - share);
+      kin.updatePoses();
+      expect(stands(true)).toBe(true);
+    };
+    for (let i = 0; i < 56; i++) step(i, 1);
+    expect(aside()).toBeGreaterThan(1);
+    expect(kin.aside.dragged).toBe(own);
+    for (let i = 55; i >= 0; i--) step(i, -1);
+    expect(aside()).toBeLessThan(1e-6);
   });
 
   it('stops the turn where nothing it can turn to is clear', () => {
