@@ -1,9 +1,9 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir, totalmem } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterEach, describe, expect, it, onTestFinished } from 'vitest';
-import { alive, booking, commandKey, estimateMb, LEAST_MB, partCounts, Peaks, Pool } from '../scripts/check-pool.ts';
+import { alive, booking, commandKey, estimateMb, LEAST_MB, limitsFile, limitsOf, partCounts, Peaks, Pool, poolDir, startProcesses } from '../scripts/check-pool.ts';
 
 // The machine's check pool (see scripts/check-pool.ts): a check starts a child only while the
 // live entries and this one stay within the budget, or alone; entries of processes that are gone
@@ -13,10 +13,11 @@ describe('the check pool', () => {
   const fresh = (budget: number) => {
     const dir = mkdtempSync(join(tmpdir(), 'check-pool-'));
     dirs.push(dir);
-    return new Pool(dir, budget);
+    // Ten processes, whatever machine the tests run on.
+    return new Pool(dir, budget, 10);
   };
   afterEach(() => {
-    for (const d of dirs.splice(0)) for (const f of [d, `${d}-peaks.json`]) rmSync(f, { recursive: true, force: true });
+    for (const d of dirs.splice(0)) for (const f of [d, `${d}-peaks.json`, limitsFile(d)]) rmSync(f, { recursive: true, force: true });
   });
   // A process id that has ended.
   const dead = () => spawnSync('true').pid!;
@@ -41,6 +42,72 @@ describe('the check pool', () => {
     expect(pool.tryReserve(10, 'eleventh')).toBeNull();
     pool.release(names[0]!);
     expect(pool.tryReserve(10, 'eleventh')).not.toBeNull();
+  });
+
+  // How many processes at once, by Erik's rule: "the found knee on local machines; the limit on github
+  // machines". And the memory limit, which keeps the Mac mini from running out of memory, as it twice did.
+  const half = Math.floor(totalmem() / 2 ** 20 / 2);
+  const ours = {}; // the environment of a machine of ours
+  const github = { GITHUB_ACTIONS: 'true' };
+
+  it('on a machine of ours without a measured figure, starts with its threads minus 2, and at least 1, in half its memory', () => {
+    expect([12, 20, 4, 3, 2, 1].map((threads) => startProcesses(threads))).toEqual([10, 18, 2, 1, 1, 1]);
+    const { dir } = fresh(1000);
+    expect(limitsOf(dir, 12, ours)).toEqual({ processes: 10, mb: half, from: 'start' });
+    for (const text of ['{"processes":"many","mb":0}', '{"processes":0}', 'cut o', 'null']) {
+      writeFileSync(limitsFile(dir), text);
+      expect(limitsOf(dir, 12, ours)).toEqual({ processes: 10, mb: half, from: 'start' });
+    }
+  });
+
+  it("on a machine of ours that was measured, takes the figures from the file beside its pool's folder", () => {
+    const { dir } = fresh(1000);
+    writeFileSync(limitsFile(dir), '{"processes":10,"measured":"when","mb":32000}');
+    expect(limitsOf(dir, 20, ours)).toEqual({ processes: 10, mb: 32000, from: 'measured' });
+    // The knee may be above the start value.
+    writeFileSync(limitsFile(dir), '{"processes":12,"measured":"when"}');
+    expect(limitsOf(dir, 12, ours)).toEqual({ processes: 12, mb: half, from: 'measured' });
+  });
+
+  it("on a machine of GitHub's, runs as many as it has threads, in half its memory", () => {
+    const { dir } = fresh(1000);
+    expect(limitsOf(dir, 4, github)).toEqual({ processes: 4, mb: half, from: 'github' });
+    expect(limitsOf(dir, 4, { GITHUB_ACTIONS: 'false' })).toEqual({ processes: 2, mb: half, from: 'start' });
+  });
+
+  it('a pool made without figures has those of its machine', () => {
+    const { dir } = fresh(1000);
+    const { processes, mb } = limitsOf(dir);
+    expect([new Pool(dir).most, new Pool(dir).budget]).toEqual([processes, mb]);
+  });
+
+  it("this machine's own pool gives out half its memory", () => {
+    // On a runner, which has a chosen figure, the tests run too.
+    if (existsSync(join(import.meta.dirname, '../../runner.ts'))) return;
+    const own = process.env.KINEBRICK_POOL_DIR;
+    delete process.env.KINEBRICK_POOL_DIR;
+    try {
+      expect(new Pool(poolDir()).budget).toBe(half);
+    } finally {
+      if (own !== undefined) process.env.KINEBRICK_POOL_DIR = own;
+    }
+  });
+
+  it('a second folder on the machine, which shares its pool by a link, has its figures and none of its own', () => {
+    const { dir } = fresh(1000);
+    const second = join(fresh(1000).dir, 'check-pool');
+    symlinkSync(dir, second);
+    writeFileSync(`${second}-limits.json`, '{"processes":18,"mb":60000}');
+    expect(limitsOf(second, 12, ours)).toEqual({ processes: 10, mb: half, from: 'start' });
+  });
+
+  it('says once that its figure is only a start value, and nothing where it was measured', () => {
+    const { dir } = fresh(1000);
+    const run = (env: Record<string, string>) => spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-pool.ts', 'run', '--mb', '10', '--what', 'a command', '--', process.execPath, '-e', ''], { encoding: 'utf-8', env: { ...process.env, GITHUB_ACTIONS: '', KINEBRICK_POOL_DIR: dir, ...env } }).stderr;
+    expect(run({}).match(/a start value/g)).toHaveLength(1);
+    expect(run(github)).not.toMatch(/a start value/);
+    writeFileSync(limitsFile(dir), '{"processes":3,"measured":"when"}');
+    expect(run({})).not.toMatch(/a start value/);
   });
 
   it('drops the entries of processes that are gone', () => {
