@@ -26,9 +26,11 @@
       /* The page opens dark, the background black behind the model and round it; the light theme: */
       html.light, html.light body { background: #e4e8ee; }
       #summary, #inputs, #collision-note { color: #5a6475; }
-      /* Who made the model: no wider than the card (width 0, at least 100%), on a second line where one is too short, never a third. */
+      /* Who made the model: no wider than the card (width 0, at least 100%), on a second line where one is too short. */
       #author { width: 0; min-width: 100%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; color: #5a6475; font-size: 12px; }
       #author:empty { display: none; }
+      /* On the narrowest phones two rows are too few for some sets' licence. */
+      @media (max-width: 359px) { #author { -webkit-line-clamp: 3; } }
       #author a { color: inherit; white-space: nowrap; }
       #collision-note:empty { display: none; }
       #inputs { margin-bottom: 6px; font-size: 12px; }
