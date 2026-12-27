@@ -313,7 +313,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         if (!(s > 0)) throw new Error('no size');
       });
     } else {
-      const solved = scaledEigen(gramOf(columns, columns));
+      const solved = scaledEigen(gramOfTight(columns.map((x) => Float64Array.from(x))));
       if (!solved) return;
       const cut = freeCut(solved.values, tiny, solved.unit, tolerance);
       solved.vectors.forEach((v, e) => {
@@ -327,6 +327,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       });
     }
     if (!rows.length) return;
+    // Only the sizes that some direction changes, close together: the rounds' sums go over these alone.
+    const live = Array.from({ length: c }, (_, j) => j).filter((j) => rows.some((row) => Math.abs(row[j]) > 1e-14));
+    const tight = rows.map((row) => Float64Array.from(live, (j) => row[j]));
     // Rounds of least squares, each weighing a size by 1 over what it was. Each round's answer also says how small
     // the sum can be at all: its weighted sizes, scaled to at most 1, are across every free direction.
     let count = 0;
@@ -338,8 +341,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
         const most = Math.max(...r.map(Math.abs));
         if (!(most > 0)) break;
         const w = r.map((x) => 1 / (Math.abs(x) / most + SUM_FLOOR));
-        const weighed = rows.map((row) => row.map((x, j) => x * w[j]));
-        const next = choleskySolve(gramOf(weighed, rows), weighed.map((row) => -dot(row, b)));
+        const roots = live.map((j) => Math.sqrt(w[j]));
+        const pulled = Float64Array.from(live, (j) => w[j] * b[j]);
+        const next = choleskySolve(gramOfTight(tight.map((row) => row.map((x, q) => x * roots[q]))), tight.map((row) => -row.reduce((sum, x, q) => sum + x * pulled[q], 0)));
         if (!next) break;
         count++;
         r = b.map((x, j) => x + rows.reduce((q, row, e) => q + row[j] * next[e], 0));
@@ -699,6 +703,39 @@ export function gramOf(rows: number[][], columns: number[][]): number[][] {
       out[i][j] = a && b ? sparseDot(rows[i], a, columns[j], b) : dot(rows[i], columns[j]);
       if (same) out[j][i] = out[i][j];
     }
+  }
+  return out;
+}
+
+// The dot products of rows with each other, four rows at a time.
+function gramOfTight(rows: Float64Array[]): number[][] {
+  const n = rows.length;
+  const c = n ? rows[0].length : 0;
+  const out = rows.map(() => new Array<number>(n).fill(0));
+  for (let i = 0; i < n; i++) {
+    const x = rows[i];
+    let j = i;
+    for (; j + 3 < n; j += 4) {
+      const [p, q, r, s] = [rows[j], rows[j + 1], rows[j + 2], rows[j + 3]];
+      let [a, b, d, e] = [0, 0, 0, 0];
+      for (let k = 0; k < c; k++) {
+        const v = x[k];
+        a += v * p[k];
+        b += v * q[k];
+        d += v * r[k];
+        e += v * s[k];
+      }
+      out[i][j] = a;
+      out[i][j + 1] = b;
+      out[i][j + 2] = d;
+      out[i][j + 3] = e;
+    }
+    for (; j < n; j++) {
+      let a = 0;
+      for (let k = 0; k < c; k++) a += x[k] * rows[j][k];
+      out[i][j] = a;
+    }
+    for (j = i; j < n; j++) out[j][i] = out[i][j];
   }
   return out;
 }
