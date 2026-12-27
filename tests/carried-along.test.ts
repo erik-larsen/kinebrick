@@ -70,6 +70,8 @@ describe('a model pushed along the ground', () => {
   // How far each went before the rule, forward and back (the locomotion test of 2026-12-26).
   for (const [set, part, why, stops] of [
     ['8815', 58, "its engine's cylinder, on two hinges in a row", [32, null]],
+    // Without the rule it stops after 14 steps and 24; with the bodies that have no joint left out of the rule, after 1 and 2.
+    ['42078', 0, 'the crosses of its universal joints, which have no joint of their own', [null, null]],
     ['42099', 1149, 'its rear tie rod, on two ball joints', [11, 12]],
     ['42054', 989, 'its steering links', [46, 47]],
     ['8845', 123, "the cross of its universal joint, which has no joint of its own", [37, 56]],
