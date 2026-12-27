@@ -8,6 +8,7 @@
 // can stand them. A hinge that turns because the push drives it can't be stood so: it stops the push, as before.
 
 import type { Vector3 } from 'three';
+import { jointsUp, whichTells } from './givesWay.ts';
 import type { Kinematics } from './kinematics.ts';
 
 // The most pairs of parts held back for one step.
@@ -17,8 +18,9 @@ const MOST_PAIRS = 5;
 const TURNS = 1e-6;
 const NEW_ROW = 1e-6;
 
-// Two parts held back, and where the push was when their holding began: the angle of the hinge that the
-// pushed part turns on (`joint`, or -1 where it turns on none: then the grabbed point), and the way it went from there.
+// Two parts held back, and where the push was when their holding began: the angle of the hinge that
+// tells how far the push has gone (`joint`: the pushed part's own, or where that one hardly turned, one further up,
+// see whichTells; -1 where the part turns on none: then the grabbed point), and the way it went from there.
 export interface HeldPair {
   parts: [number, number];
   joint: number;
@@ -98,9 +100,10 @@ export function stepHoldingBack(kin: Kinematics, body: number, grab: () => Vecto
   const point = grab();
   held.splice(0, held.length, ...held.filter((h) => beyond(kin, h, point)));
   const parts = held.flatMap((h) => h.parts);
-  const link = kin.parentLink(body)?.joint ?? -1;
-  const joint = link >= 0 && kin.mech.joints[link].kind === 'revolute' ? link : -1;
-  const angle = joint >= 0 ? kin.jointAngles[joint] : 0;
+  const isHinge = (joint: number) => kin.mech.joints[joint].kind === 'revolute';
+  const up = jointsUp(kin, body);
+  const hinges = up.length && isHinge(up[0]) ? up.filter(isHinge) : [];
+  const before = kin.jointAngles.slice();
   const how = take(parts, false);
   if (how !== 'blocked' || !search) return how;
   const pairs: [number, number][] = [];
@@ -110,6 +113,8 @@ export function stepHoldingBack(kin: Kinematics, body: number, grab: () => Vecto
     pairs.push(pair);
     parts.push(...pair);
     if (take(parts, true) !== 'moved') continue;
+    const joint = whichTells(hinges, (j) => Math.abs(kin.jointAngles[j] - before[j]));
+    const angle = before[joint] ?? 0;
     const turned = joint >= 0 ? kin.jointAngles[joint] - angle : 0;
     const way = Math.abs(turned) > 1e-9 ? Math.sign(turned) : grab().sub(point);
     for (const parts of pairs) held.push({ parts, joint, angle, point, way });

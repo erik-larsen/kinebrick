@@ -20,6 +20,12 @@ export default defineConfig({
     // The Mechanisms panel's data, from the sets' records (see src/panels-plugin.ts).
     panelsPlugin(import.meta.dirname),
     {
+      // A test's kin.jointAngles[…] is read through tests/angles.ts, which knows the loose pins.
+      name: 'angles-of-loose-pins',
+      transform: (code: string, id: string) =>
+        id.endsWith('.test.ts') && code.includes('kin.jointAngles[') ? `import { told } from './angles.ts';${code.replace(/([\w.]*\bkin)\.jointAngles\[/g, 'told($1)[')}` : undefined,
+    },
+    {
       // The dev server serves a file whose name has a # or an & in it (the 42125 Ferrari 488 GTE AF
       // CORSE #51's; the 42106 Stunt Show Truck & Bike's): the viewer asks for it with the # written
       // %23 and the & %26, and Vite, decoding the address, would cut the name at the # and answers

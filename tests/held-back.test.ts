@@ -1,6 +1,6 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { noteNoWay, noWayHere } from '../src/givesWay.ts';
+import { jointsUp, noteNoWay, noWayHere, whichTells } from '../src/givesWay.ts';
 import { heldBack, type HeldPair, stepHoldingBack } from '../src/heldBack.ts';
 import { Drag, Kinematics } from '../src/kinematics.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
@@ -94,6 +94,44 @@ describe('a part that swings into a push', () => {
     expect(step(-1)).toBe('moved');
     expect(step(-1)).toBe('moved'); // back where it began: let go
     expect(held).toHaveLength(0);
+  });
+
+  it("is let go on the way back by a joint further up, where the pushed part's own stands still", () => {
+    const kin = new Kinematics(barWithFlap());
+    // The loose pin is pushed: its own hinge stands still, and the flap's, further up, turns.
+    const at = new Vector3();
+    const held: HeldPair[] = [];
+    const step = (way: number) => {
+      let met: [number, number] | null = null;
+      return stepHoldingBack(kin, PIN, () => at.clone(), held, (parts) => {
+        if (kin.jointAngles[FLAP_HINGE] + way > 0.25 && !parts.includes(LINK)) {
+          met = [LINK, 0];
+          return 'blocked';
+        }
+        kin.jointAngles[FLAP_HINGE] += way;
+        at.y += 1; // the point grabbed goes up all the while, so it doesn't tell the way back
+        return 'moved';
+      }, () => met);
+    };
+    for (let i = 0; i < 4; i++) expect(step(0.1)).toBe('moved');
+    expect(held.map((h) => h.joint)).toEqual([FLAP_HINGE]);
+    expect(step(-0.1)).toBe('moved');
+    expect(held).toHaveLength(1);
+    expect(step(-0.1)).toBe('moved');
+    expect(step(-0.1)).toBe('moved');
+    expect(held).toHaveLength(0);
+  });
+
+  it('is told by its own joint wherever that one turns', () => {
+    const kin = new Kinematics(barWithFlap());
+    const up = jointsUp(kin, PIN);
+    expect(up.slice(0, 2)).toEqual([PIN_HINGE, FLAP_HINGE]);
+    const tells = (own: number, next: number, kept?: number) => whichTells(up, (j) => (j === PIN_HINGE ? own : j === FLAP_HINGE ? next : 0), kept);
+    expect(tells(0.02, 0.1)).toBe(PIN_HINGE);
+    expect(tells(0.005, 0.1)).toBe(FLAP_HINGE);
+    expect(tells(0.005, 0.1, PIN_HINGE)).toBe(PIN_HINGE); // a way begun by it goes on by it
+    expect(tells(0, 0)).toBe(PIN_HINGE);
+    expect(whichTells([], () => 0)).toBe(-1);
   });
 
   it('is looked for once at a stop that nothing helps, until a joint moves or the hand pulls another way', () => {
