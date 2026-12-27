@@ -46,7 +46,7 @@ An Intel chip gives the same verdicts as an Apple chip, but not the same last di
 - **The same chip as the main machine:** its records go into `data/sets/`, as if they were made on the main machine.
 - **Another chip:** its results count for verdicts and tests only. Its records stay in the run's folder. They are never put into `data/sets/` and never compared digit for digit. Where a function's verdict is not the stored one, the main machine checks that set again, and the report shows all three: stored, there, and here. A test file that fails there is run again on the main machine too, and counts as a failure only if it fails there as well.
 
-Measured on 26 December 2026 on an Intel machine, against the stored records of the same commit: all 1,232 functions of the 186 sets have the same verdict, 931 stored values differ in their last digits (by less than 1e-6), and 39 differ plainly, in 18 sets. In a third of the tests, 920 of 921 pass there. The other one, on the 8826's handlebars, turns a model that rounding alone can move; it passes on an ARM machine.
+Measured on 26 December 2026 on an Intel machine, against the stored records of the same commit: all 1,232 functions of the 186 sets have the same verdict, 931 stored values differ in their last digits (by less than 1e-6), and 39 differ plainly, in 18 sets. In a third of the tests, 920 of 921 pass there. The other one, on the 8826's handlebars (steps of 0.035 radian), fails there and passes on an ARM machine: both chips agree for 29 of its 46 steps and part in the next one, where one rear wheel stops rolling and another goes on.
 
 ## Set up a runner
 
@@ -110,7 +110,7 @@ The list is `~/.config/kinebrick/runners.json` on the main machine. It is outsid
       "node": "/usr/local/bin/node",
       "processes": 10,
       "measured": "2026-12-26, 36 sets: 8: 90 s, 5829 MB; 10: 88 s, 6642 MB; 14: 88 s, 8617 MB; 18: 88 s, 10497 MB",
-      "memoryMb": 32000,
+      "memoryMb": 44000,
       "speed": 0.4,
       "chip": "x64",
       "uses": ["functions", "tests"]
