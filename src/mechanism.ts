@@ -5,7 +5,7 @@
 
 import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
-import { Vector3 } from 'three';
+import { Vector3, type Matrix4 } from 'three';
 import { ConnectionTable, currentName } from './connections.ts';
 import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
@@ -254,6 +254,21 @@ export interface Mesh {
 // The parts that never stop a motion (see Collisions.ignored): the loose parts, and those that ride
 // on a part hanging on a string (Mechanism.riding).
 export const neverStops = (mech: { loose: number[]; riding?: number[] }): Set<number> => new Set([...mech.loose, ...(mech.riding ?? [])]);
+
+// The parts that turn with a wheel that rolls (see Collisions.turning), each with the wheel's axle in
+// the part's own coordinates: a point on it and its way. `placed`: the parts as `mech` was read from them.
+export function turnsWithAWheel(mech: Pick<Mechanism, 'treads' | 'bodies'>, placed: Matrix4[]): Map<number, { at: Vector3; way: Vector3 }> {
+  const turning = new Map<number, { at: Vector3; way: Vector3 }>();
+  for (const t of mech.treads) {
+    if (t.fixed || t.track !== undefined || t.roll) continue;
+    for (const part of mech.bodies[t.body].parts) {
+      if (turning.has(part)) continue;
+      const own = placed[part].clone().invert();
+      turning.set(part, { at: t.center.clone().applyMatrix4(own), way: t.axis.clone().transformDirection(own) });
+    }
+  }
+  return turning;
+}
 
 // A rubber band stretched between two points, each on a body (given on the body as built): a spring
 // in tension only (decision 755, stage 1), its rest the length it is built at, its class as a shock
