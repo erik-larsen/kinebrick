@@ -660,6 +660,9 @@ export interface Measured extends Took {
 // Two times no further apart than this are the same: the same sets at the same number of processes took times
 // within 1% of each other.
 const SAME_TIME = 1.02;
+// Times are in tenths of a second, so below this many seconds they are too coarse to tell 2% apart: a run can
+// even take 0.
+const SHORTEST = 10;
 
 // The smallest number of processes beyond which the same sets get no faster.
 export function kneeOf(runs: Measured[]): number {
@@ -706,6 +709,8 @@ export function kneeReport(runs: Measured[], sets: number, date: string): string
   // Fewer than asked at once: the memory limit held them back, and the time says nothing of the processes.
   const held = runs.filter((r) => r.most > 0 && r.most < r.processes);
   if (held.length) lines.push('', `**Never as many at once as asked with ${held.map((r) => r.processes).join(', ')} processes:** the memory limit may have held them back.`);
+  const shortest = Math.min(...runs.map((r) => r.seconds));
+  if (shortest < SHORTEST) return [...lines, '', `**No number is proposed:** the shortest run took ${shortest} s, and under ${SHORTEST} s the times are too short to compare. Measure with more sets.`].join('\n');
   const measured = `${date}, ${sets} sets: ${runs.map((r) => `${r.processes}: ${r.seconds} s, ${r.peakMb} MB`).join('; ')}`;
   const knee = kneeOf(runs);
   lines.push('', `Proposed: ${knee}, the smallest number beyond which the same sets get no faster (by more than 2%).${knee === Math.max(...runs.map((r) => r.processes)) ? ' It is the largest one tried: try larger ones too (--at).' : ''}`, '', '```json', `"processes": ${knee}, "measured": ${JSON.stringify(measured)}`, '```');

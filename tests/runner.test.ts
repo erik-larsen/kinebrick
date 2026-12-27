@@ -531,6 +531,12 @@ describe('the knee: how many processes a machine should run', () => {
     expect(text).not.toMatch(/largest one tried|Never as many/);
     expect(kneeReport(runs([[2, 50], [4, 30]]), 36, 'd')).toMatch(/largest one tried/);
     expect(kneeReport([{ processes: 14, seconds: 9, peakMb: 1, most: 9 }], 36, 'd')).toMatch(/Never as many at once as asked with 14/);
+    // Too fast to tell apart: no number, rather than whichever run the clock gave the least.
+    for (const short of [0, 9.9]) {
+      const none = kneeReport(runs([[2, 12], [4, short]]), 1, 'd');
+      expect(none).toMatch(/No number is proposed/);
+      expect(none).not.toMatch(/"processes"/);
+    }
   });
 
   it('is looked for from a quarter of the threads to all, with middling sets', () => {
@@ -543,7 +549,8 @@ describe('the knee: how many processes a machine should run', () => {
     const log: string[] = [];
     const found = await measureKnee({ machine: runnerMachine(w.runner, 0, w.checkout), commit: w.commit, sets: ['1-1', '2-1'], at: [4, 2], out: join(w.runner.folder, '..', 'out'), minutes: 5, say: (line) => log.push(line) });
     expect(found.map((r) => r.processes)).toEqual([2, 4]);
-    expect(found.every((r) => r.seconds > 0)).toBe(true);
+    // A fast machine does these made-up sets in less than the tenth of a second that times are given in.
+    expect(found.every((r) => r.seconds >= 0)).toBe(true);
     expect(log[0]).toMatch(/4 processes \(not counted\)/);
     expect(git(w.checkout, 'status', '--porcelain')).toBe('');
   });
