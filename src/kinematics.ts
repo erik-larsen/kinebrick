@@ -9627,7 +9627,7 @@ export class Kinematics {
         let z: number[] | null = null;
         if (process.env.KINEBRICK_SPARSE === '1') {
           try {
-            this.sparse = [];
+            this.sparse = process.env.KINEBRICK_SPARSE_FROM === 'today' ? null : [];
             for (let k = 0; k < 6; k++) {
               z = choose() ?? z;
               if (!z) break;
