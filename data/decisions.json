@@ -28,6 +28,18 @@
   },
   "waiting": [
     {
+      "id": "merge-skips-named",
+      "kind": "For you to do",
+      "title": "Merge one small branch into preview yourself, or allow it",
+      "what": "On 27 December the app's automatic permission check refused my merge of the branch claude/skips-named (commit e1e76ce1f) into preview twice: at 11:03, and again at 13:10 after you had said yes in chat. I do not work round such a refusal. The branch changes two files, eight lines: the test job of the branch check on GitHub lists every skipped test on the run's summary page, and one test names the 42099's model file with a small x, as the file is written, so that the test also runs on Linux. It was proven by its own run on GitHub: 2,698 tests passed, 1 skipped, and that one named. The other two steps you approved are done: preview is pushed with the runner's script job (commit 9c7dbef90), and this page is up to date.",
+      "steps": [
+        "Either run the merge yourself in the preview worktree, with the two commands I gave you in chat; or add a permission rule that lets me do it; or tell me to leave the branch."
+      ],
+      "effect": "Without it, a test that misses a file is left out of a run on GitHub without a word, as three were on 27 December. Nothing else waits for it.",
+      "reply": "Done, or leave it",
+      "since": "2026-12-27"
+    },
+    {
       "id": "imac-key-line",
       "kind": "For you to do",
       "title": "Limit the iMac runner's key to the runner's own program",
@@ -97,7 +109,7 @@
     {
       "when": "Now",
       "title": "The join for gate 762",
-      "what": "The first worker joins the proven branches on the new preview, in steps, each with its sets checked by name; the whole run on GitHub goes once to the finished join (decision 763). Step 1 is pushed: 19 branches, and 19 functions that work there and not on preview, in the 42021, 42024, 42070, 42076, 42078, 42083, 42096, 42125, 8094, 8204, 8257, 8270, 8419, 8845 and 9395; eleven sets packed as candidates for green. That is a sum of checks by name, not yet a result: the join's whole run and the viewer have still to confirm it. Step 2 takes each branch as its proof arrives: the nested null spaces and the kingpin sign are accepted for it. Not in before Claude says: the three pins branches (two faults found in them on the page and on the iMac, both mended, proofs still open), the mend for a motor's ends, the three-mesh-bvh update and the let-go measure."
+      "what": "The first worker builds the join in steps, and each step is proven before the next: the iMac checks all 186 sets against its run of the step before and runs the whole tests, and the page is looked at on the join itself. On 27 December at 13:00: steps 1 to 4 are proven (lists and errata; the solver's changes; the motor's ends with their mend; the push and the motor) and step 5a, the pins rules with the sweep's close camera, is proven on the iMac and is being looked at on the page. By the check the join has 1,004 working functions where preview has 981. Step 5a first lost a function, the 9397's plough, and three tests: the cause was a remainder of rounding counted as a free motion, and a rule that read one joint which a held pin takes to zero; both are mended. Step 5b, the second worker's six branches, runs on the iMac, with a forecast of four more functions. After it: the three-mesh-bvh update, and the rule for like parts that makes the 42112's drum work. Then the one whole run on GitHub, and gate 762."
     },
     {
       "when": "Next gate",
