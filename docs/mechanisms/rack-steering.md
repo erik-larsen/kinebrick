@@ -281,7 +281,7 @@ Each detail by the set it first appears in.
 
 - The steering wheel steers the front wheels: its column runs forward along the cockpit's left side to bevel gears under the nose, and a shaft down the middle turns the pinion on the steering rack. (works)
 
-**2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
+**2019, [42096 Porsche 911 RSR](https://erik-larsen.github.io/kinebrick/?model=42096-1%20Porsche%20911%20RSR)**
 
 - The steering wheel steers the front wheels: its column runs forward through two universal joints to a 12 tooth gear, which turns a 20 tooth gear beside it; a pair of 16 tooth gears takes the turn down to a 12 tooth pinion on the steering rack between the front wheels. (works)
 

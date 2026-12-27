@@ -83,7 +83,7 @@ Each detail by the set it first appears in.
 - Each front wheel has independent suspension: its steering knuckle rides between a lower and an upper suspension arm, with two shock absorbers, so the wheel can rise and fall. (partly)
 - Each rear wheel has independent suspension in the same way: its upright rides between two arms, with two shock absorbers. (no)
 
-**2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
+**2019, [42096 Porsche 911 RSR](https://erik-larsen.github.io/kinebrick/?model=42096-1%20Porsche%20911%20RSR)**
 
 - The front wheels each have independent suspension: the hub rides between a lower and an upper suspension arm, and a shock absorber lets the wheel rise and fall. (works)
 - *rear:* The rear wheels have independent suspension too, on pairs of arms with a shock absorber each. (works)

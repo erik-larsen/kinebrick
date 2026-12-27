@@ -213,7 +213,7 @@ Each detail by the set it first appears in.
 
 - *track idler:* Each track's raised front idler sits on a sprung arm, held out by a small shock absorber. (partly)
 
-**2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
+**2019, [42096 Porsche 911 RSR](https://erik-larsen.github.io/kinebrick/?model=42096-1%20Porsche%20911%20RSR)**
 
 - *suspension:* The rear wheels have independent suspension too, on pairs of arms with a shock absorber each. (works)
 
