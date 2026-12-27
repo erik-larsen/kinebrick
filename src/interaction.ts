@@ -48,6 +48,7 @@ import { Mechanism, motorRunPart } from './mechanism.ts';
 import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
+import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
 import { legOver, newRound, room, toEnd, type Round } from './row-controls.ts';
 import { mixes, nullSpace } from './linalg.ts';
@@ -473,6 +474,19 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
   const combined = new Array(all[0].length).fill(0);
   chosen.moving.forEach((m, i) => m.forEach((x, k) => (combined[k] += x * chosen!.amounts[i] * scale)));
   return { motion: combined, still: byStill, ways: chosen.moving.length, sized: chosen.sized };
+}
+
+// The test of one step of a hand's push on `body`, made before the step is taken: whether it may stand, a
+// part that only hangs giving way where it is what the step meets (see mayStand), as the function check's
+// push asks (pushStep). Without it the 8285's bonnet stopped by hand at its own hanging grille, 9 degrees
+// open, where the check tilted it over the engine. `way` is the way the pointer pulls (its length 1): where
+// nothing gave way to such a step (noteNoWay), nothing is tried again while the hand holds the drag there.
+// A longer trial step (`long`) puts nothing aside: the step of MAX_STEP after it does.
+export function handStands(kin: Kinematics, body: number, way: number[], allowed: () => boolean): (long: boolean) => boolean {
+  const joint = kin.parentLink(body)?.joint ?? -1;
+  const from = kin.jointAngles[joint] ?? 0;
+  const gives = !noWayHere(kin, body, way);
+  return (long) => mayStand(kin, allowed, joint, from, gives && !long);
 }
 
 // Where the pointer has been going: `tow` is a point it draws behind it on a line of TOW_LENGTH pixels, so
@@ -1029,9 +1043,11 @@ export function setUpInteraction(s: InteractionSetup) {
       // found afresh for each try after the first, as holding a slide changes them.
       // If no try stands, the first is the answer: its pair is the one shown, and its mode kept.
       const mode = d.stillMode === null ? 'try' : d.stillMode ? 'still' : 'all';
+      const way = gap.clone().normalize().toArray();
       const pairs: ([number, number] | null)[] = [];
       const stills: boolean[] = [];
       const take = (allowed: () => boolean, most = MAX_STEP) => {
+        const stands = handStands(s.kin, d.body, way, allowed);
         let motions = all;
         if (stills.length > 0) {
           const freeNow = s.kin.freeMotions();
@@ -1071,7 +1087,7 @@ export function setUpInteraction(s: InteractionSetup) {
           s.kin.restore(before);
           return 'blocked';
         }
-        if (allowed()) {
+        if (stands(most > MAX_STEP)) {
           s.kin.notePush(before);
           return 'moved';
         }
@@ -1114,6 +1130,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (stills.length) d.stillMode ??= how === 'moved' ? stills[stills.length - 1] : stills[0];
       if (how === 'none') return true;
       if (how === 'moved') d.pushMost = Math.min(PUSH_STEP_MOST, 2 * MAX_STEP);
+      if (how === 'blocked') noteNoWay(s.kin, d.body, way);
       const pair = how === 'moved' ? null : pairs[0];
       d.struck = pair;
       if (pair) {
