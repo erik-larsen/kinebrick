@@ -1139,8 +1139,10 @@ export function setUpInteraction(s: InteractionSetup) {
         }
         continue;
       }
-      // A step refused because two parts met is tried again with those that only swung there held back, once at each
-      // stop as nothing gives way twice there (noteNoWay).
+      // A step refused because two parts met is tried again with those that only swung there held back, but not where
+      // that found nothing already (noWayHere: this drag, this way, every joint as it stood). There the same step
+      // would meet the same two parts, and the hand that rests at a stop asks at every frame: on the 8110's axles
+      // one search is 0.4 s. It is asked again as soon as a joint has moved or the hand pulls another way.
       const how = stepHoldingBack(s.kin, d.body, () => grabPoint(d), d.heldBack, (parts, must) => {
         [back, mustHold, met] = [parts, must, null];
         return PUSH_ENDS ? s.kin.pushStepHoldingEnds(d.body, take, allowed, (h) => h === 'moved') : take(allowed);

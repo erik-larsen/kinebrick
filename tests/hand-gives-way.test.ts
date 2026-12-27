@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
 import { Collisions, connectedPairs, pairNumber } from '../src/collisions.ts';
-import { noteNoWay } from '../src/givesWay.ts';
+import { noteNoWay, noWayHere } from '../src/givesWay.ts';
 import { heldBack, type HeldPair, stepHoldingBack } from '../src/heldBack.ts';
 import { freePushStep, handStands, takePushStep } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
@@ -78,7 +78,7 @@ async function handOn(set: string, part: number) {
         kin.restore(before);
         return 'blocked';
       };
-      const how = holds ? stepHoldingBack(kin, body, at, held, take, () => met, !long) : take([], false);
+      const how = holds ? stepHoldingBack(kin, body, at, held, take, () => met, !long && !noWayHere(kin, body, pull)) : take([], false);
       if (how === 'blocked' && !long) noteNoWay(kin, body, pull);
       if (how !== 'moved') return false;
       dir = at().sub(was).normalize();
