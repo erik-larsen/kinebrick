@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | rear wheels | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 2 |
-| front wheels | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 1 |
+| front wheels | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 1 |
 | fans and front wheels | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
 
 ## Sets
@@ -90,7 +90,7 @@ Each detail by the set it first appears in.
 
 - The tan gear on top of the body, behind the boom, steers the front and rear axles together, the front wheels further (20 degrees) than the rear (12 degrees); the middle axle doesn't steer. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
 - *front wheels:* The truck: the black gear on its cab roof steers its front wheels. (works)
 
@@ -136,7 +136,7 @@ Each detail by the set it first appears in.
 
 **2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
 
-- The front motor steers the front wheels: it turns a crank across the front of the chassis, and two ball-jointed links from the crank's ends push the steering arms of both front hubs. (no)
+- The front motor steers the front wheels: a short arm on its axle pushes a beam sideways, which slides between two fixed beams across the front of the chassis, and two ball-jointed links from the beam push the steering arms of both front hubs. (no)
 
 ---
 

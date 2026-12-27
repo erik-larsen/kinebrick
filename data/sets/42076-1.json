@@ -117,15 +117,17 @@
           "spring: suspension"
         ],
         "source": "book: page 151 (top middle photo, the arrow on the rear wheel); which steps build it is inferred",
-        "control": [
-          "p985 55982",
-          "p987 55982"
-        ],
+        "control": "p878 32073",
         "lifted": true,
         "moves": [
           "p883 4254"
         ],
-        "note": "the spring only matters under the truck's weight; the axle's travel is what's checked. lifted: the text has the wheel or arm moved (\"the truck's rear axle swings up and down\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "the spring only matters under the truck's weight; the axle's travel is what's checked. lifted: the text has the wheel or arm moved (\"the truck's rear axle swings up and down\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel. The control is p878, a part of the axle's own frame: the wheels' rims p985 and p987, named before, only spin on their axles. The axle goes one way only: the truck is drawn standing on the hovercraft's deck, where its tyre p984 rests on the deck's pin p269, so the other way is stopped at once",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the control is a part of the rear axle's own frame, which swings, and no longer the wheels' rims, which only spin"
+        }
       },
       {
         "does": "The truck's four wheels roll; it can drive up the ramp onto the deck.",
@@ -159,16 +161,15 @@
     ]
   },
   "generated": {
-    "commit": "edc1252",
+    "commit": "d83b1c9e6",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 43,
+    "date": "2026-12-26",
+    "seconds": 18,
     "counts": {
-      "works": 8,
+      "works": 9,
       "not back": 1,
       "torn": 1,
-      "pivoted": 1,
-      "partly": 1
+      "pivoted": 1
     },
     "loose": [],
     "standing": [
@@ -281,7 +282,7 @@
             "p647 15790"
           ]
         ],
-        "seconds": 8.5
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -371,7 +372,7 @@
           "rise": 0.71,
           "tyre": "p196 42076 - 92409"
         },
-        "seconds": 1.7
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -507,7 +508,7 @@
             0.64
           ]
         ],
-        "seconds": 7.7
+        "seconds": 3.2
       },
       {
         "result": "works",
@@ -561,7 +562,7 @@
             ]
           ]
         ],
-        "seconds": 1.7
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -611,7 +612,7 @@
             ]
           ]
         ],
-        "seconds": 4.6
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -690,34 +691,21 @@
           ]
         ],
         "onPlay": 2.3,
-        "seconds": 7.1
+        "seconds": 2.9
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
+            0,
+            -0.22
           ]
-        ],
-        "still": [
-          "p883 4254"
         ],
         "rates": [
           {
             "p883 4254": [
-              0,
-              0
-            ]
-          },
-          {
-            "p883 4254": [
-              0,
-              0
+              0.97,
+              107
             ]
           }
         ],
@@ -731,6 +719,108 @@
               0,
               0
             ]
+          ]
+        ],
+        "homeOpen": [
+          [
+            null,
+            0
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            269,
+            984,
+            0,
+            0
+          ],
+          [
+            0,
+            -1,
+            895,
+            907,
+            0.23,
+            0.22
+          ]
+        ],
+        "seconds": 0.5
+      },
+      {
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ],
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {},
+          {},
+          {},
+          {}
+        ],
+        "back": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ],
           [
             [
@@ -763,18 +853,34 @@
               0,
               0
             ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
           ]
         ],
         "movedBy": [
           [],
+          [],
+          [],
           []
         ],
-        "judged": [
-          0,
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p883 4254",
         "seconds": 2.1
       },
       {
@@ -787,124 +893,6 @@
           [
             1.5,
             -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
-          ]
-        ],
-        "rates": [
-          {},
-          {},
-          {},
-          {}
-        ],
-        "back": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ],
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "movedBy": [
-          [],
-          [],
-          [],
-          []
-        ],
-        "seconds": 4
-      },
-      {
-        "result": "works",
-        "turned": [
-          [
-            1.5,
-            -1.5
-          ],
-          [
-            1.5,
-            -1.5
           ]
         ],
         "rates": [
@@ -959,16 +947,16 @@
           [],
           []
         ],
-        "seconds": 2
+        "seconds": 0.9
       }
     ],
-    "peak": 687,
+    "peak": 825,
     "replay": {
-      "code": "fb410e5f837f9d782750d913510eedfcb9a130c4038110f8cc4767f214272803",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "2b8a8f35647ea348641559f53f68b162f44ec29f6614a8163678201509d2bd12"
+      "readings": "5aa317ec9424a114264c181c7761d3cf7244a057b3624a9037cec4ef7825d01a"
     }
   }
 }

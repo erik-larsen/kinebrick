@@ -105,10 +105,16 @@
           "hinge: light mast"
         ],
         "source": "book 2: pages 112 and 113 (bottom right photo, the arrow on the mast)",
-        "control": "p186 3737",
+        "control": "p182 87082",
         "moves": [
           "p190 2654"
-        ]
+        ],
+        "note": "The control is p182, the pin with a hole at the mast's foot, which swings up with the mast. Every part of the mast above it (p183, p184, p186, p187, and the lamp's p188, p189 and p190) turns first about the mast's own length or the lamp's pin, where its round pins turn freely in their holes, so none of them, taken as the control, swings the mast up",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the control is the pin the mast swings up on, and no longer the mast's axle, which rolls about its own length; the hold stays until the viewer's sweep shows the mast upright"
+        }
       },
       {
         "does": "The bonnet, with the grille and headlights, tips up and forward to show the engine.",
@@ -143,10 +149,10 @@
     ]
   },
   "generated": {
-    "commit": "2da1a3970",
+    "commit": "d83b1c9e6",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 7,
+    "date": "2026-12-26",
+    "seconds": 9,
     "counts": {
       "works": 7,
       "pivoted": 1,
@@ -316,7 +322,7 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -392,7 +398,7 @@
           [],
           []
         ],
-        "seconds": 0.4
+        "seconds": 0.5
       },
       {
         "result": "works",
@@ -524,7 +530,7 @@
         "pushed": [
           true
         ],
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "partly",
@@ -536,15 +542,15 @@
           "result": "works",
           "turned": [
             [
-              0.17,
-              -0.17
+              1.5,
+              0
             ]
           ],
           "rates": [
             {
               "p190 2654": [
                 1,
-                26
+                241
               ]
             }
           ],
@@ -574,29 +580,21 @@
           ],
           "stop": [
             [
-              "limit",
+              null,
               "limit"
             ]
           ],
           "collisionStops": [
             [
               0,
-              1,
-              175,
-              187,
-              0.17,
-              0.17
-            ],
-            [
-              0,
               -1,
               175,
-              187,
-              0.17,
-              0.17
+              189,
+              0,
+              0
             ]
           ],
-          "seconds": 0.1
+          "seconds": 0.2
         }
       },
       {
@@ -674,7 +672,7 @@
             1.2
           ]
         ],
-        "seconds": 1.1
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -806,16 +804,16 @@
             1.48
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.3
       }
     ],
-    "peak": 913,
+    "peak": 847,
     "replay": {
-      "code": "f3548845dc4511482e31badbfc80c2d940f8e5a410910a98a5c3a382b9787ec5",
+      "code": "ff43e3c745538f5e73da094f834af53708cadc70a86f2a12b5dd5d190e69a271",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "53aa81bf3678f5e3b0b87b58cf1d44fb016069ae5f23b046e5f3db08be06b0e8",
       "plan": "one",
-      "readings": "d49ebe92445aad7f2ea54511c96d1edf1546fee02aad8e80315d9a97e17fa5c8"
+      "readings": "ed02fa0262c91e4ef3ea2cdfc7cacaa1e4ce6717d2a35941347bad6448da967d"
     }
   }
 }
