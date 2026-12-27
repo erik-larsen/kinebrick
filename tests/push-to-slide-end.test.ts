@@ -101,7 +101,7 @@ describe("a push that takes a slide to the end of its travel", () => {
     expect(asked).toBe(1);
   });
 
-  it('is not asked for a slide that rested at its end already, nor where the whole model moves', () => {
+  it("is not asked for a slide that rested at its end already, nor a shock absorber's, nor where the whole model moves", () => {
     const kin = new Kinematics(tray([0, 3.3]));
     const at = (x: number) => ({ stands: kin.poses[0].toArray(), slides: [x, 0] });
     const near = at(0.005);
@@ -114,6 +114,8 @@ describe("a push that takes a slide to the end of its travel", () => {
     expect(shareToEnd(kin, near)).toBeNull();
     expect(shareToEnd(kin, elsewhere)).toBeNull(); // the whole model moved
     expect(shareToEnd(kin, further)).toBeCloseTo(0.5 / 1.5, 6);
+    kin.mech.joints[0].spring = {} as NonNullable<Joint['spring']>;
+    expect(shareToEnd(kin, further)).toBeNull();
   });
 });
 

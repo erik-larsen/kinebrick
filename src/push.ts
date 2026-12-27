@@ -497,9 +497,12 @@ export function beforeStep(kin: Kinematics): BeforeStep {
 // The share of the step just tried, from `before`, that brings the first slide it took past an end of its travel
 // exactly to that end. Null if it took none past, but for one that rested at its end already; and null for a step that
 // moves the whole model, by the body it stands on: the 42077 pushed by its chassis then went on down onto its shock
-// absorbers, 27 LDU, and stuck on the way back 18 LDU from home.
+// absorbers, 27 LDU, and stuck on the way back 18 LDU from home. Null too where a shock absorber is what ends the step:
+// that is an end the hand feels, not play to take up. Brought to it, the 8110's axle (p951) went on sideways, and as
+// the springs came back and that did not, it ended 19 LDU from home, another part 82.
 export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
   let share: number | null = null;
+  let sprung = false;
   const stands = kin.poses[kin.standingBody(0)].elements;
   if (before.stands.some((x, k) => Math.abs(stands[k] - x) > (k < 12 ? 1e-5 : 1e-3))) return null;
   kin.mech.joints.forEach((j, i) => {
@@ -509,8 +512,9 @@ export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
     const room = (went > 0 ? j.range[1] : j.range[0]) - before.slides[i];
     if (Math.abs(room) < RESTS_AT_END || (went - room) * Math.sign(went) <= 0) return;
     share = Math.min(share ?? 1, Math.max(0, room / went));
+    sprung ||= j.spring !== undefined;
   });
-  return share;
+  return sprung ? null : share;
 }
 
 // A push's step that an end of a slide's travel refused, taken again as long as brings the slide to that end: it
