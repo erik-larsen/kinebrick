@@ -5,6 +5,7 @@ import { loadModel } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
 import { Collisions, connectedPairs, pairNumber } from '../src/collisions.ts';
 import { noteNoWay } from '../src/givesWay.ts';
+import { heldBack, type HeldPair, stepHoldingBack } from '../src/heldBack.ts';
 import { freePushStep, handStands, takePushStep } from '../src/interaction.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { neverStops } from '../src/mechanism.ts';
@@ -28,8 +29,9 @@ async function handOn(set: string, part: number) {
   const body = mech.bodyOf[part];
   const grab = new Vector3().setFromMatrixPosition(parts[part].matrix);
 
-  // Pushed one way (1) or the other (-1), at most `most` steps of 1 LDU; with `hangs` false, no part is known to hang.
-  return (way: number, most: number, hangs = true) => {
+  // Pushed one way (1) or the other (-1), at most `most` steps of 1 LDU; with `hangs` false, no part is known to hang,
+  // and with `holds`, what only swings into the push is held back.
+  return (way: number, most: number, hangs = true, holds = false) => {
     const kin = new Kinematics(mech);
     if (!hangs) kin.hangingParts = () => new Map();
     const place = placements();
@@ -53,22 +55,40 @@ async function handOn(set: string, part: number) {
       if (v.length() > dir.length()) dir = v;
     }
     dir.normalize().multiplyScalar(way);
+    const held: HeldPair[] = [];
     const step = (long = false) => {
       const [was, before, pull] = [at(), kin.snapshot(), dir.toArray()];
-      const stands = handStands(kin, body, pull, allowed);
-      if (!takePushStep(kin, body, at, (whole) => freePushStep(kin, body, at(), motions(), dir.clone(), (v) => v, [], 'try', 1, whole, dir.clone()))) return false;
-      if (!stands(long)) {
+      let met: [number, number] | null = null;
+      const take = (parts: number[], must: boolean) => {
+        const stands = handStands(kin, body, pull, () => {
+          const stood = allowed();
+          met ??= kin.met!();
+          return stood;
+        });
+        met = null;
+        const free = motions();
+        const stepOf = (whole: boolean) => {
+          const found = freePushStep(kin, body, at(), free, dir.clone(), (v) => v, [], 'try', 1, whole, dir.clone());
+          if (!found || !parts.length) return found;
+          const motion = heldBack(kin, body, found.motion, free, parts);
+          return motion ? { ...found, motion } : must ? null : found;
+        };
+        if (!takePushStep(kin, body, at, stepOf)) return 'none';
+        if (stands(long)) return 'moved';
         kin.restore(before);
-        if (!long) noteNoWay(kin, body, pull);
-        return false;
-      }
+        return 'blocked';
+      };
+      const how = holds ? stepHoldingBack(kin, body, at, held, take, () => met, !long) : take([], false);
+      if (how === 'blocked' && !long) noteNoWay(kin, body, pull);
+      if (how !== 'moved') return false;
       dir = at().sub(was).normalize();
       return true;
     };
     let steps = 0;
     while (steps < most && step()) steps++;
     const joint = kin.parentLink(body)!.joint;
-    return { kin, step, steps, degrees: Math.abs((kin.jointAngles[joint] * 180) / Math.PI), tests: () => tests };
+    const turn = () => (dir = dir.clone().negate());
+    return { kin, step, turn, held, steps, degrees: Math.abs((kin.jointAngles[joint] * 180) / Math.PI), tests: () => tests };
   };
 }
 
@@ -92,6 +112,19 @@ describe('a hand that pushes a part', () => {
     const before = down.tests();
     expect(down.step()).toBe(false);
     expect(down.tests() - before).toBe(1);
+  });
+
+  it("tilts the 42065's body on past where its receiver swung into the frame, and all comes home", async () => {
+    const push = await handOn('42065', 567);
+    const { kin, step, turn, held, steps, degrees } = push(-1, 200, true, true);
+    expect(degrees).toBeGreaterThan(35);
+    expect(held.length).toBeGreaterThan(0);
+    turn();
+    let home = 0;
+    while (home < steps && step()) home++;
+    expect(home).toBe(steps);
+    for (const angle of kin.jointAngles) expect(Math.abs(angle)).toBeLessThan(0.01);
+    expect(held).toHaveLength(0);
   });
 
   it('puts nothing aside for a longer trial step', async () => {
