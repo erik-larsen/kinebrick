@@ -119,6 +119,18 @@ describe("the gate's report", () => {
     expect(lines([['plays', fps(9, 40)]])).toContain(`${sets} (1): 6-1`);
   });
 
+  it('names each row that works by the check and does not play, with what the card said, and counts none against green', () => {
+    const row = (n: number, notes: string[]) => ({ function: n, verdict: 'does not play', reason: 'the control did not move', load: 3, fps: fps(60), runs: [{ notes }] });
+    const panel = { set: '1-1', functions: [row(1, ['1 of 2']), { ...row(2, []), verdict: 'plays' }, row(3, ["Stopped: it's jammed"]), row(4, [])] };
+    const r = records({ 'sets/1-1.json': set('1-1', [works, works, works, { result: 'partly' }]), 'panel/1-1.json': panel });
+    const rows = ['fn 1 does not play: the control did not move; the card gave no reason', `fn 3 does not play: the control did not move; the card said "Stopped: it's jammed"`];
+    expect(under(playSection(r, then, []), 'Rows that work by the check and do not play')).toEqual(rows.map((x) => `1-1 ${x}`));
+    expect(lacksOf(r, '1-1')!.card).toEqual(rows);
+    // Green with such a row, as without.
+    const green = { ...now, panel: new Map([...now.panel, ['1-1', { set: '1-1', functions: [row(1, [])] }]]) } as typeof now;
+    expect(greenSection(green, then)[0]).toBe(greenSection(now, then)[0]);
+  });
+
   it("reads the menu's records, and the pairs of rows from their log", () => {
     const log = '1-1: playing fn1 then fn2: passes; load 2\n2-1: paused fn2 then fn1: fails twice: the new row did not start; load 3\n2 switches on 2 models, 1 failing twice; 30 s\n';
     const lines = menuSection(now, then, log, null);
@@ -136,13 +148,13 @@ describe("the gate's report", () => {
   });
 
   it('leaves a spring function out of green, and says what each other set lacks', () => {
-    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
+    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [], card: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
     expect(under(lines, 'No longer green')[0]).toContain('fn 2 not shown by the sweep');
     expect(under(lines, 'Spring functions of these sets')).toEqual(['1-1 fn 2: no by the check, shown']);
     const short = under(lines, 'One function short of green');
-    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 8 frames in the worst second \(at load 12\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push$/);
+    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 8 frames in the worst second \(at load 12\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push; and not counted: fn 1 does not play: the control did not move; the card gave no reason$/);
     expect(short[1]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
   });
 
