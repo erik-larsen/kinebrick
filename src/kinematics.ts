@@ -6785,6 +6785,15 @@ export class Kinematics {
     return (this.mech.screws ?? []).some(({ input, piston }) => [0, 1, 2].some((k) => Math.abs(motion[6 * input + k] - motion[6 * piston + k]) > 1e-6 * most));
   }
 
+  // How far each hook that a drum winds up hangs below what it hangs from (LDU): from 0 it can be wound up no further.
+  hookDrops(): number[] {
+    return (this.mech.strings ?? []).filter((s) => s.drum && s.hook).map((s) => {
+      const { circles } = this.stringNow(s);
+      const h = s.hook!.pulley + 1;
+      return circles[h].center.y - hungFrom(circles, h).y; // y is down
+    });
+  }
+
   // Turns a joint by `angle` radians (bodyB relative to bodyA), letting the rest of the
   // mechanism follow, in steps of at most `maxStep` (MAX_TURN_STEP unless given). Returns how
   // far it actually turned, which is less if the joint can't turn (jammed) or comes to a dead

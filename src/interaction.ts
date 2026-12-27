@@ -147,6 +147,8 @@ const SCREW_STEP = (9 * Math.PI) / 180;
 // a piece, jumps a contact so (its function 7: from 0.003 to 0.031 radian). A test with the parts placed halfway
 // by calculation also found contacts that smaller steps don't meet, on functions that work.
 const MOTOR_PIECE = (6 * Math.PI) / 180;
+const HOOK_MARGIN = 3; // (see runMotor)
+const HOOK_PIECE = (2 * Math.PI) / 180; // the least a piece turns where a winch's hook is nearly up (see runMotor)
 
 // How long a piece of a frame of `all` seconds is, for a part kept turning at `speed` radians a
 // second: the whole frame where it takes its frames whole, else what turns MOTOR_PIECE.
@@ -628,9 +630,11 @@ export function setUpInteraction(s: InteractionSetup) {
   let motorReversed = false; // whether it's been reversed since it started (a third Ctrl-click stops it)
   let motorMoved = false; // whether it's turned at all since it started or last turned back
   let motorTriedBack = false; // it has turned back since it last moved, or since it started: it is stuck both ways, not one (see runMotorFrame)
+  let motorTurnedBack = false; // it is on its way back from an end it got to, and has not moved yet
   let motorInPieces = false; // within a frame taken in pieces (see runMotor): the poses are shown once, after the last
   let motorWhole = false; // it takes its frames whole, not in pieces: nothing gives it an end, and it has met none in this run (see MOTOR_PIECE)
   let motorBigStep = MOTOR_BIG_STEP; // the most one of its steps turns (see SCREW_STEP)
+  let motorHooks: { kin: Kinematics; drops: number[]; at: number } | null = null; // where the frame before began (see hookRoom)
   // Where the motor's last frame that turned all it was asked began, and the kinematics it was in:
   // from a dead point met since, the turn back may find no motion (see runMotorFrame).
   // The ends the part kept turning has found (see MotorEnds).
@@ -1714,9 +1718,11 @@ export function setUpInteraction(s: InteractionSetup) {
     motorReversed = false;
     motorMoved = false;
     motorTriedBack = false;
+    motorTurnedBack = false;
     motorGoodStart = null; // (a start kept from the motor before: another run's)
     // `endless`: what the card's row says (see PanelRow.endless); by hand, the body's own parts say.
     motorWhole = endless ?? s.mech.bodies[body].parts.some((p) => ENDLESS_ROLES.has(s.mech.roles[p]));
+    motorHooks = null;
     motorPush = null;
     setMotor(part);
     motorRound = once ? { round: newRound(once.reach, once.home), done: once.done } : null;
@@ -2067,12 +2073,17 @@ export function setUpInteraction(s: InteractionSetup) {
     // that did not turn all it asked (an end met, a turn back, a stop), at a shift, or once
     // MOTOR_FRAME_BUDGET is spent (it then runs slower than asked, as a frame that doesn't fit does).
     // A part pushed or worked by air has its own steps.
-    if (motorPush || motorAir || motorWhole) runMotorFrame(all, begun);
+    // A winch's hook nearly up: in pieces too, and shorter as it comes near, so that none takes it past (in pieces of 6
+    // degrees one run of 48 still did). It comes up faster near its end than the frame before says: hence HOOK_MARGIN.
+    // In pieces all the way, a heavy model's winch turns at down to half its speed (the 42108's).
+    let hookLeft = hookRoom();
+    if (motorPush || motorAir || (motorWhole && hookLeft > HOOK_MARGIN * motorSpeed * all)) runMotorFrame(all, begun);
     else {
-      const piece = motorPiece(all, motorSpeed, false);
+      const most = motorPiece(all, motorSpeed, false);
       motorInPieces = true;
       try {
-        for (let left = all; left > 1e-9; left -= piece) {
+        for (let left = all, piece = most; left > 1e-9; left -= piece, hookLeft -= piece * motorSpeed) {
+          piece = Math.min(most, Math.max(hookLeft / 2, HOOK_PIECE) / motorSpeed);
           if (!runMotorFrame(Math.min(left, piece), begun) || performance.now() - begun > MOTOR_FRAME_BUDGET) break;
         }
       } finally {
@@ -2081,6 +2092,22 @@ export function setUpInteraction(s: InteractionSetup) {
       s.onMoved();
     }
     restIfSlow(begun);
+  }
+
+  // How much further (radians) the part kept turning can turn before it has wound a hook up to what it hangs from, going
+  // by how the hook came up over the frame before; Infinity where it winds none up, 0 where that is not known yet. There
+  // the turn has its end, though the check turned the winch less far and its row says it has none. The 8258's winch was
+  // carried over its dead point at 9.80 radians to 10.0 by one step of a long frame, in one Play of four, and took over
+  // a second to come back from there, or rocked there for good.
+  function hookRoom(): number {
+    const drops = s.kin.hookDrops();
+    const link = drops.length ? s.kin.parentLink(bodyAt(motorPart)) : null;
+    if (!link) return Infinity;
+    const before = motorHooks;
+    const at = s.kin.jointAngles[link.joint];
+    motorHooks = { kin: s.kin, drops, at };
+    if (before?.kin !== s.kin || at === before.at) return 0;
+    return Math.min(...drops.map((d, i) => (before.drops[i] - d > 1e-9 ? (Math.max(d, 0) * Math.abs(at - before.at)) / (before.drops[i] - d) : Infinity)));
   }
 
   // After a slow frame, the motor rests (see MOTOR_FRAME_DEADLINE).
@@ -2128,7 +2155,9 @@ export function setUpInteraction(s: InteractionSetup) {
     // An end found before, within this frame: it turns that far and no further, without looking for it again.
     // Only once it has moved this way: one that starts at an end looks for a way on.
     const known = motorMoved ? motorEnds.before(s.kin, link.joint, asked) : null;
-    if (motorSearch && (motorSearch.kin !== s.kin || motorSearch.way !== Math.sign(asked) || !motorMoved)) motorSearch = null;
+    // On its way back from an end, before it has moved: it looks for how it can go as a frame that comes to an end does.
+    const turnsBack = !motorMoved && motorTurnedBack;
+    if (motorSearch && (motorSearch.kin !== s.kin || motorSearch.way !== Math.sign(asked) || !(motorMoved || turnsBack))) motorSearch = null;
     const search = motorSearch;
     // Looking for an end, a few steps of the size it has come to.
     const some = search ? Math.sign(asked) * Math.min(Math.abs(asked), SEARCH_STEPS * search.size) : asked;
@@ -2159,8 +2188,10 @@ export function setUpInteraction(s: InteractionSetup) {
     const brushed = s.kin.grazesPast;
     // (Read again wherever the frame chooses its holds afresh, below.)
     let heldAtStart = new Set(s.kin.drag.held);
-    // The frame's tries (see MOTOR_TRIES), all its turns together, once the part has moved this way.
-    let tries = motorMoved ? MOTOR_TRIES : null;
+    // The frame's tries (see MOTOR_TRIES), all its turns together, once the part has moved this way, or on its way
+    // back from an end: the 8258's winch, which some frames carry past its dead point, took up to 98 closings, 4 s, to
+    // turn back from there. One just started may be at an end and look for a way on, with as many as it takes.
+    let tries = motorMoved || turnsBack ? MOTOR_TRIES : null;
     const spent = () => tries !== null && tries < 0;
     const timedTurn = (by: number, maxStep?: number) => {
       const t0 = performance.now();
@@ -2238,7 +2269,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const atKnown = known !== null && Math.abs(turned - angle) <= 1e-9 && motorEnds.arrived(s.kin, link.joint, Math.sign(asked));
     // It met something, or came to an end: from here on its frames are taken in pieces.
     if (blocked || atKnown || Math.abs(turned - angle) > 1e-9) motorWhole = false;
-    if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack] = [true, false];
+    if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack, motorTurnedBack] = [true, false, false];
     // A linkage's dead point can leave the motor on a pose where the solver finds no motion either
     // way: a frame that closes on it by halves (see Kinematics.turnJoint) can stop on the dead point
     // itself, and a frame that turns all it was asked can end a hair past it. The 851's three-point
@@ -2257,7 +2288,7 @@ export function setUpInteraction(s: InteractionSetup) {
     const goodStart = motorGoodStart?.kin === s.kin ? motorGoodStart : null;
     // (Nor a frame that looks for an end: it begins right beside it.)
     if (!search && Math.abs(turned) > 1e-9 && Math.abs(turned - angle) <= 1e-9) motorGoodStart = { state: start, kin: s.kin, at: motorRound?.round.at ?? 0 };
-    if (goodStart && !atKnown && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || s.kin.atDeadPoint(link.joint))) {
+    if (goodStart && !atKnown && !looksOn && Math.abs(turned) <= 1e-9 && !motorMoved && (blocked || s.kin.atDeadPoint(link.joint))) {
       s.kin.restore(goodStart.state);
       if (motorRound) motorRound.round.at = goodStart.at;
       motorGoodStart = null;
@@ -2304,6 +2335,7 @@ export function setUpInteraction(s: InteractionSetup) {
         // What it held on its way into that end is no hold for the way back: chosen afresh.
         if (!motorMoved) motorHeldIn = null;
         motorDirection = -motorDirection;
+        motorTurnedBack = motorMoved;
         motorMoved = false;
         motorTriedBack = true;
         s.onMotorChanged();
@@ -2344,6 +2376,7 @@ export function setUpInteraction(s: InteractionSetup) {
       reverseMotor();
       motorReversed = false;
       motorMoved = false;
+      motorTurnedBack = true;
       return null;
     }
     if (round.way !== 0 && round.furthest > 1e-6) return done;
