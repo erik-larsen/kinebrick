@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { omrPages } from '../scripts/omr-pages.ts';
-import { creditOf } from '../src/author.ts';
+import { creditOf, shownLicence } from '../src/author.ts';
 
 // The line under the model menu says who made the open model as the model's own file says it.
 
@@ -22,6 +22,24 @@ describe('the author of an open model', () => {
   it("is the model's, not that of a part it brings or a submodel", () => {
     expect(creditOf('0 FILE car.ldr\n0 Car\n0 Name: car.ldr\n1 4 0 0 0 1 0 0 0 1 0 0 0 1 a.dat\n0 FILE a.dat\n0 Author: Somebody Else\n')).toBeNull();
     expect(creditOf('0 FILE car.ldr\n0 Car\n0 FILE a.dat\n0 Author: Somebody Else\n')).toBeNull();
+  });
+
+  it('fits two rows of a phone-wide card, licence and all, for every packed set', () => {
+    // A row of the card on a screen 375 px wide is 327 px: some 53 letters of the line's 12 px.
+    const ROW = 53;
+    for (const file of readdirSync('packed/omr')) {
+      const credit = creditOf(readFileSync(`packed/omr/${file}`, 'utf-8'))!;
+      const words = `Model by ${credit.author} · LDraw_OMR · ${shownLicence(credit.licence ?? '')}`.split(' ');
+      const rows = [''];
+      for (const word of words) {
+        const longer = `${rows[rows.length - 1]} ${word}`.trim();
+        if (longer.length <= ROW) rows[rows.length - 1] = longer;
+        else rows.push(word);
+      }
+      expect(rows.length, rows.join(' / ')).toBeLessThanOrEqual(2);
+    }
+    expect(shownLicence(CCAL)).toBe('Redistributable under CCAL version 2.0');
+    expect(shownLicence('All rights reserved')).toBe('All rights reserved');
   });
 
   it('claims no licence that the file has not', () => {
