@@ -138,6 +138,11 @@ const SCREW_STEP = (9 * Math.PI) / 180;
 // (PanelRow.endless), or a part kept turning by hand whose body holds a part that turns without end
 // (ENDLESS_ROLES, as its coast is judged), takes the frame whole, in one step of up to
 // MOTOR_BIG_STEP, until it meets something or turns back in this run; from then on, in pieces.
+// Contacts are tested where a piece ends, not between, and need not be (measured on 26 December 2026, on 987
+// stored functions, each turned both ways in pieces of this size): in one piece some part moves more than 5 LDU
+// on 683 of them, more than 40 on 48 and more than 80 on 9, but only the 41999 Crawler's body shell, 184 LDU
+// a piece, jumps a contact so (its function 7: from 0.003 to 0.031 radian). A test with the parts placed halfway
+// by calculation also found contacts that smaller steps don't meet, on functions that work.
 const MOTOR_PIECE = (6 * Math.PI) / 180;
 
 // How long a piece of a frame of `all` seconds is, for a part kept turning at `speed` radians a
@@ -2079,6 +2084,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // 500 ms for 2 to 6 degrees).
     let turning = 0;
     const start = s.kin.snapshot();
+    const brushed = s.kin.grazesPast;
     // (Read again wherever the frame chooses its holds afresh, below.)
     let heldAtStart = new Set(s.kin.drag.held);
     const timedTurn = (by: number, maxStep?: number) => {
@@ -2103,6 +2109,8 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     if (blocked) turned += timedTurn(angle - turned);
+    // A contact it only brushed (see Kinematics.brushesPast), and turned all it was asked: it ran into nothing.
+    if (blocked && s.kin.grazesPast > brushed && Math.abs(turned - angle) <= 1e-9) blocked = false;
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame
