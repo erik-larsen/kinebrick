@@ -1,5 +1,5 @@
 // A brace whose free hole misses its pin by a hair is joined to it (bracePins in src/inference/bracePins.ts).
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
@@ -29,4 +29,20 @@ describe('braces that miss their pin by a hair', () => {
       }
     }
   }, 120_000);
+});
+
+// What the limit for long braces adds (BRACE_SHARE), in all the sets: a new name here is a brace joined by its length
+// alone, to be looked at before it is taken. It reads every set, over two minutes' work, so it runs on GitHub, and here
+// with KINEBRICK_ALL_SETS=1.
+describe('long braces that miss their pin by a share of their length', () => {
+  const sets = readdirSync('data/sets').filter((f) => /^\d.*-\d+\.json$/.test(f));
+  const models = sets.map((f) => JSON.parse(readFileSync(`data/sets/${f}`, 'utf-8')).curated.model as string | null).filter((m): m is string => !!m);
+  it.skipIf(!(process.env.CI || process.env.KINEBRICK_ALL_SETS === '1') || !existsSync('ldraw/parts') || !models.every((m) => existsSync(m)))("are the 8289's ladder rod, and no other", async () => {
+    const found: string[] = [];
+    for (const model of models) {
+      const { mech, parts } = await loadModel(model, true);
+      for (const c of mech.connections) if (c.stretched) found.push(`${model.replace(/^.*\//, '').split(/[ -]/)[0]}: p${c.female} ${parts[c.female].name} on p${c.male} ${parts[c.male].name}, ${c.stretched.toFixed(2)} LDU`);
+    }
+    expect(found).toEqual(['8289: p931 32524.dat on p927 32556.dat, 1.73 LDU']);
+  }, 1_200_000);
 });
