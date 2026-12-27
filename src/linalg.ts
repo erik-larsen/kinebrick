@@ -411,8 +411,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       return Float64Array.from(live, (j) => r[j]);
     };
     // The first round of the trial's count is the start itself.
-    const [t0, e0] = [how.start === 'equal' ? null : todayStart(), how.start === 'today' ? null : equalStart()];
-    const key = [rows.length, lives, t0 ? total(t0) : 0, e0 ? total(e0) : 0];
+    // The least squares' own answer is the same for the same motions, however they are written.
+    const e0 = equalStart();
+    const key = [rows.length, lives, total(e0), dotTight(e0, e0)];
     const before = FULL ? undefined : how.known.find((q) => q.key.every((x, i) => Math.abs(x - key[i]) <= 1e-7 * Math.abs(x)));
     let today: ReturnType<typeof work> | null = null;
     let equal: ReturnType<typeof work> | null = null;
@@ -423,8 +424,8 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       if (start === 'today') today = once;
       else equal = once;
     } else {
-      if (t0) today = work(t0, how.rounds - 1, (sum, bound) => bound >= how.margin * sum);
-      if (e0 && (FULL || !today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
+      if (how.start !== 'equal') today = work(todayStart(), how.rounds - 1, (sum, bound) => bound >= how.margin * sum);
+      if (how.start !== 'today' && (FULL || !today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
       start = how.start ?? (equal && equal.sum < how.margin * today!.sum ? 'equal' : 'today');
     }
     const best = (start === 'equal' ? equal : today)!;
@@ -795,36 +796,56 @@ function addTight(to: Float64Array, x: Float64Array, times: number): void {
   for (let k = 0; k < to.length; k++) to[k] += times * x[k];
 }
 
-// The dot products of rows with each other, four rows at a time.
+// The dot products of rows with each other, two rows by four at a time, in strips the processor's memory holds.
 function gramOfTight(rows: Float64Array[]): number[][] {
   const n = rows.length;
   const c = n ? rows[0].length : 0;
   const out = rows.map(() => new Array<number>(n).fill(0));
-  for (let i = 0; i < n; i++) {
-    const x = rows[i];
-    let j = i;
-    for (; j + 3 < n; j += 4) {
-      const [p, q, r, s] = [rows[j], rows[j + 1], rows[j + 2], rows[j + 3]];
-      let [a, b, d, e] = [0, 0, 0, 0];
-      for (let k = 0; k < c; k++) {
-        const v = x[k];
-        a += v * p[k];
-        b += v * q[k];
-        d += v * r[k];
-        e += v * s[k];
+  const STRIP = 256;
+  for (let from = 0; from < c; from += STRIP) {
+    const to = Math.min(c, from + STRIP);
+    let i = 0;
+    for (; i + 1 < n; i += 2) {
+      const [x, y, X, Y] = [rows[i], rows[i + 1], out[i], out[i + 1]];
+      let j = i;
+      for (; j + 3 < n; j += 4) {
+        const [p, q, r, s] = [rows[j], rows[j + 1], rows[j + 2], rows[j + 3]];
+        let [a, b, d, e, f, g, h, l] = [0, 0, 0, 0, 0, 0, 0, 0];
+        for (let k = from; k < to; k++) {
+          const v = x[k];
+          const w = y[k];
+          a += v * p[k];
+          b += v * q[k];
+          d += v * r[k];
+          e += v * s[k];
+          f += w * p[k];
+          g += w * q[k];
+          h += w * r[k];
+          l += w * s[k];
+        }
+        X[j] += a;
+        X[j + 1] += b;
+        X[j + 2] += d;
+        X[j + 3] += e;
+        Y[j] += f;
+        Y[j + 1] += g;
+        Y[j + 2] += h;
+        Y[j + 3] += l;
       }
-      out[i][j] = a;
-      out[i][j + 1] = b;
-      out[i][j + 2] = d;
-      out[i][j + 3] = e;
+      for (; j < n; j++) {
+        const p = rows[j];
+        let [a, f] = [0, 0];
+        for (let k = from; k < to; k++) {
+          a += x[k] * p[k];
+          f += y[k] * p[k];
+        }
+        X[j] += a;
+        Y[j] += f;
+      }
     }
-    for (; j < n; j++) {
-      let a = 0;
-      for (let k = 0; k < c; k++) a += x[k] * rows[j][k];
-      out[i][j] = a;
-    }
-    for (j = i; j < n; j++) out[j][i] = out[i][j];
+    if (i < n) for (let k = from; k < to; k++) out[i][i] += rows[i][k] * rows[i][k];
   }
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) out[j][i] = out[i][j];
   return out;
 }
 
