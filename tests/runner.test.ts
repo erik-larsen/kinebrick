@@ -1,12 +1,12 @@
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { delimiter, join } from 'node:path';
+import { delimiter, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { askStatus, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, splitSets, stepsFor, summaryOf, testsReport, unfit } from '../scripts/runner/dispatch.ts';
+import { askStatus, bringFiles, functionsReport, hereMachine, hereToMeasure, kneeOf, kneeReport, type Machine, measureKnee, processesOf, realFailures, renewRunner, runFunctions, runnerMachine, runTests, setsOf, setsToMeasure, settingsOf, splitSets, stepsFor, summaryOf, testsReport, timedOf, timeFunctions, unfit } from '../scripts/runner/dispatch.ts';
 import { Pool } from '../scripts/check-pool.ts';
-import { commandOf, type Job, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
-import { readList, type Runner } from '../scripts/runner/transport.ts';
+import { commandOf, type Job, librariesOf, libraryFiles, PROTOCOL, wrongWith } from '../scripts/runner/runner.ts';
+import { readList, type Runner, transportOf } from '../scripts/runner/transport.ts';
 
 // The test runners (docs/test-runners.md), with the local transport: a second folder on this machine. The
 // project they work on is a made-up one, in which the function check, tsx and vitest are a few lines each.
@@ -34,6 +34,15 @@ afterAll(() => {
 const CHECK = `
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const said = (name) => (existsSync('../' + name) ? readFileSync('../' + name, 'utf-8') : '');
+const at = process.argv.indexOf('--only');
+if (at > 0) {
+  console.error('reading the model');
+  const number = Number(process.argv[at + 1]) + 1;
+  const functions = Array(number).fill(null);
+  functions[number - 1] = { result: 'works', seconds: process.env.KINEBRICK_OLD === '0' ? number * 2 : number };
+  console.log(JSON.stringify({ counts: {}, functions }));
+  process.exit(0);
+}
 const sets = process.argv.slice(2).filter((a) => /^\\w+-\\w+$/.test(a));
 for (const set of sets) {
   const file = 'data/sets/' + set + '.json';
@@ -121,6 +130,12 @@ function world(): World {
   const run: World['run'] = (machines, here) => runFunctions({ checkout, commit, sets: setsOf(checkout, []), here, machines, out: join(top, 'out'), readings: join(top, 'readings'), minutes: 5, say: (line) => say.push(line) });
   return { checkout, commit, runner, say, run };
 }
+// The command itself, started in the made-up project.
+const start = (w: World, ...args: string[]) => {
+  const list = join(w.runner.folder, '..', 'runners.json');
+  writeFileSync(list, JSON.stringify({ runners: [w.runner] }));
+  return spawnSync(process.execPath, [resolve('node_modules/tsx/dist/cli.mjs'), resolve('scripts/runner/dispatch.ts'), ...args, '--on', 'second', '--list', list, '--kept', join(w.runner.folder, '..', 'kept'), '--out', join(w.runner.folder, '..', 'out')], { cwd: w.checkout, encoding: 'utf-8' });
+};
 const recordOf = (checkout: string, set: string) => JSON.parse(readFileSync(join(checkout, 'data/sets', `${set}.json`), 'utf-8')).generated;
 
 describe('the split of the sets over the machines', () => {
@@ -272,6 +287,235 @@ describe('a runner with another chip', () => {
   });
 });
 
+describe('the proof of a branch', () => {
+  // The records of two sets as the commit stores them and as a runner makes them: one verdict, one count and one
+  // worse line differ, and a third set has another last digit.
+  const stored = {
+    '1-1': [{ result: 'no' }, { result: 'works' }],
+    '2-1': [{ result: 'works', strayed: ['p1 a'] }, { result: 'works', turned: [[1, -1]] }],
+    '3-1': [{ result: 'works', turned: [[1.5, -1.5]] }, { result: 'works' }],
+  };
+  const made = {
+    '1-1': [{ result: 'works' }, { result: 'works' }],
+    '2-1': [{ result: 'works', strayed: ['p1 a', 'p2 b'] }, { result: 'works', turned: [[0.2, -1]] }],
+    '3-1': [{ result: 'works', turned: [[1.501, -1.5]] }, { result: 'works' }],
+  };
+  type Sets = Record<string, object[]>;
+  const write = (folder: string, sets: Sets) => {
+    mkdirSync(folder, { recursive: true });
+    for (const [set, functions] of Object.entries(sets)) writeFileSync(join(folder, `${set}.json`), JSON.stringify({ set, curated: { functions: [{ does: 'lifts' }, { does: 'turns' }] }, generated: { seconds: 1, functions } }));
+  };
+  it.concurrent('names each verdict, count and worse line that differs, and a figure only against the same chip', () => {
+    const w = world();
+    write(join(w.checkout, 'data/sets'), stored);
+    git(w.checkout, 'commit', '-qam', 'other records');
+    const commit = git(w.checkout, 'rev-parse', 'HEAD');
+    const kept = join(w.runner.folder, '..', 'kept', 'second');
+    write(join(kept, commit), stored);
+    const same = start(w, 'compare', commit);
+    expect(same.stdout).toMatch(/6 functions in 3 sets: every verdict as the commit stores it; no count differs; 0 worse/);
+    expect(same.stdout).toMatch(/Of no earlier commit/);
+    expect(same.status).toBe(0);
+
+    write(join(kept, commit), made);
+    write(join(kept, w.commit), stored);
+    const { stdout, status } = start(w, 'compare', commit);
+    const [againstStored, againstOwn] = stdout.split("#### Against second's own records");
+    for (const part of [againstStored, againstOwn]) {
+      expect(part).toMatch(/1 verdict differs; 1 count differs; 1 worse/);
+      expect(part).toMatch(/\| 1-1 \| 1 \| no \| works \|/);
+      expect(part).toMatch(/\| 2-1 \| 1 \| strayed parts \| 1 \| 2 \|/);
+      expect(part.match(/^- Worse: .*$/gm)).toEqual(['- Worse: 2-1 function 2 (turns): the control goes 0.2 one way, went 1']);
+    }
+    expect(againstStored).not.toMatch(/3-1/);
+    expect(againstOwn).toMatch(/figures moved in 3 of 3 sets/);
+    expect(againstOwn).toMatch(/\| 3-1 \| 1 \|/);
+    expect(readFileSync(join(w.runner.folder, '..', 'out', 'figures.txt'), 'utf-8')).toMatch(/3-1\t1\t0.001\tturned.0.0 1.5 -> 1.501/);
+    expect(status).toBe(1);
+  });
+
+  it.concurrent('checks a commit on the runner alone, keeps its records, and stores nothing here', () => {
+    const w = world();
+    writeFileSync(join(w.runner.folder, 'digits'), '2-1');
+    const { stdout, status } = start(w, 'check', w.commit);
+    expect(stdout).toMatch(/3 of 3 sets/);
+    const { ldraw, omr } = librariesOf(w.checkout);
+    expect(stdout).toContain(`Made on second with parts library ${ldraw}, model files ${omr}.`);
+    expect(stdout).toMatch(/2 verdicts differ; no count differs; 2 worse/);
+    expect(status).toBe(1);
+    expect(git(w.checkout, 'status', '--porcelain')).toBe('');
+    expect(readdirSync(join(w.runner.folder, '..', 'kept', 'second', w.commit)).sort()).toEqual(['1-1.json', '2-1.json', '3-1.json', 'libraries.txt']);
+    // A set whose check fails has no record, and the report says so.
+    writeFileSync(join(w.runner.folder, 'fail'), '3-1');
+    rmSync(join(w.runner.folder, '..', 'kept'), { recursive: true });
+    expect(start(w, 'check', w.commit, '3-1', '1-1').stdout).toMatch(/No whole record of 1 sets: 3-1/);
+    // A part's file with other text of the same length: proven against another library, it would prove nothing.
+    for (const [top, text] of [[w.checkout, 'one'], [join(w.runner.folder, 'kinebrick'), 'two']]) {
+      mkdirSync(join(top, 'ldraw'));
+      writeFileSync(join(top, 'ldraw/1.dat'), text);
+    }
+    const refused = start(w, 'check', w.commit);
+    expect(refused.stdout).toMatch(/left out: its ldraw\/ has other files/);
+    expect(refused.stderr).toMatch(/no runner can take it now/);
+    expect(refused.status).not.toBe(0);
+  });
+
+  it.concurrent('runs the tests of a commit there, and names those that fail without running them here', () => {
+    const w = world();
+    writeFileSync(join(w.runner.folder, 'summary.json'), summary('failed'));
+    const { stdout, status } = start(w, 'tests', w.commit);
+    expect(stdout).toMatch(/1 tests passed, 1 failed, 1 skipped/);
+    expect(stdout).toMatch(/- tests\/turns.test.ts: turns far enough/);
+    expect(status).toBe(1);
+  });
+});
+
+describe('single functions, timed', () => {
+  it.concurrent('run one by one, with a setting and without it, and store nothing', async () => {
+    const w = world();
+    const o = { commit: w.commit, machine: runnerMachine(w.runner, 4, w.checkout), out: join(w.runner.folder, '..', 'out'), minutes: 5, wait: 0, say: (line: string) => w.say.push(line) };
+    const proof = await timeFunctions({ ...o, timed: timedOf(['1-1:2', '3-1:1']), ways: [settingsOf('KINEBRICK_OLD=0'), {}], rounds: 2 });
+    expect(proof.toLookAt).toBe(false);
+    expect(proof.text).toMatch(/\| Set \| Function \| KINEBRICK_OLD=0 \| As it is \| Result \|/);
+    expect(proof.text).toMatch(/\| 1-1 \| 2 \| 4 s, 4 s \| 2 s, 2 s \| works \|/);
+    expect(proof.text).toMatch(/\| All together \| \| 12 s \| 6 s \| \|/);
+    // The settings take turns, so that a machine that gets busier or warmer meanwhile slows both.
+    expect(w.say.filter((line) => /setting/.test(line)).map((line) => /(\S+) function (\d), setting (\d), round (\d)/.exec(line)!.slice(1).join(' ')).slice(0, 5)).toEqual(['1-1 2 1 1', '1-1 2 2 1', '3-1 1 1 1', '3-1 1 2 1', '1-1 2 1 2']);
+    expect(git(join(w.runner.folder, 'kinebrick'), 'status', '--porcelain')).toBe('');
+  });
+
+  it('are named by set and number, and a setting is one of the project\'s own', () => {
+    expect(() => timedOf(['1-1'])).toThrow(/no function/);
+    expect(() => timedOf(['1-1:0'])).toThrow(/no function/);
+    expect(() => settingsOf('PATH=/x')).toThrow(/no setting/);
+    const job: Job = { commit: 'a'.repeat(40), kind: 'times', timed: [{ set: '1-1', number: 1 }], processes: 1, minutes: 5 };
+    expect(wrongWith(job)).toBeNull();
+    expect(wrongWith({ ...job, timed: [] })).toMatch(/no functions/);
+    expect(wrongWith({ ...job, ways: [{ NODE_OPTIONS: '--require x' }] })).toMatch(/settings/);
+  });
+});
+
+describe('a script for each set', () => {
+  it.concurrent('is run at the commit, brings what it prints, and names the set for which it fails', () => {
+    const w = world();
+    // As a count is: it reads a set's record, and says something on the side.
+    writeFileSync(join(w.checkout, 'scripts/count.ts'), `import { readFileSync } from 'node:fs';
+const set = process.argv[2];
+console.error('reading');
+if (set === '2-1') throw new Error('no such part');
+console.log(set, JSON.parse(readFileSync('data/sets/' + set + '.json', 'utf-8')).curated.functions.length, process.env.KINEBRICK_OLD ?? '-');
+`);
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a count');
+    const { stdout, status } = start(w, 'script', git(w.checkout, 'rev-parse', 'HEAD'), 'scripts/count.ts', '--with', 'KINEBRICK_OLD=1', '--processes', '2');
+    const out = join(w.runner.folder, '..', 'out');
+    expect(stdout).toMatch(/2 at a time on second: 2 of 3 sets/);
+    expect(stdout).toMatch(/did not end well for 1 sets: 2-1/);
+    expect(status).toBe(1);
+    expect(readFileSync(join(out, 'printed.txt'), 'utf-8')).toBe('1-1 2 1\n3-1 2 1\n');
+    expect(readFileSync(join(out, 'second/log.txt'), 'utf-8')).toMatch(/2-1: .*no such part/);
+    expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
+  });
+
+  it.concurrent('is stopped for all sets when the dispatcher goes', async () => {
+    const w = world();
+    // Each says who it is and stays.
+    writeFileSync(join(w.checkout, 'scripts/stay.ts'), "console.error('pid', process.pid); setTimeout(() => {}, 60_000);");
+    git(w.checkout, 'add', '.');
+    git(w.checkout, 'commit', '-qm', 'a script that stays');
+    const commit = git(w.checkout, 'rev-parse', 'HEAD');
+    const pids: number[] = [];
+    const transport = transportOf(w.runner);
+    await transport.push(w.checkout, commit);
+    const runner = transport.start('job');
+    runner.stdin!.write(`${JSON.stringify({ commit, kind: 'script', script: 'scripts/stay.ts', sets: ['1-1', '2-1', '3-1'], processes: 2, minutes: 5 })}\n`);
+    let said = '';
+    await new Promise<void>((resolve) => {
+      runner.stdout!.on('data', (d) => {
+        said += d;
+        const found = [...said.matchAll(/pid (\d+)/g)].map((m) => Number(m[1]));
+        if (found.length === 2 && !pids.length) {
+          pids.push(...found);
+          runner.stdin!.end(); // the dispatcher goes
+        }
+      });
+      runner.on('close', () => resolve());
+    });
+    // The third one was never started.
+    expect(said).toMatch(/the job was stopped: its connection closed/);
+    expect([...said.matchAll(/pid (\d+)/g)]).toHaveLength(2);
+    for (const pid of pids) expect(() => process.kill(pid, 0)).toThrow();
+    expect(existsSync(join(w.runner.folder, 'job.json'))).toBe(false);
+  });
+
+  it('is one of the repository\'s own scripts', () => {
+    const job: Job = { commit: 'a'.repeat(40), kind: 'script', script: 'scripts/count.ts', sets: ['1-1'], processes: 1, minutes: 5 };
+    expect(wrongWith(job)).toBeNull();
+    expect(wrongWith({ ...job, sets: [] })).toMatch(/no sets/);
+    for (const script of ['../count.ts', 'scripts/../../count.ts', '/tmp/count.ts', '--eval', 'scripts/a b.ts', undefined]) expect(wrongWith({ ...job, script })).toMatch(/no script/);
+  });
+});
+
+// Both with a key that may start the runner's script only, as they are to work under it.
+describe('a runner brought up to date', () => {
+  const overSsh = (w: World): Runner => ({ ...w.runner, transport: 'ssh', host: 'nowhere', account: 'nobody', key: '~/.ssh/none', node: process.execPath, memoryMb: 5000 });
+
+  it.concurrent('takes its runner.ts out of a commit, and keeps the old one if the new one does not start', async () => {
+    const w = world();
+    const file = join(w.runner.folder, 'runner.ts');
+    const old = readFileSync(file, 'utf-8');
+    const commitWith = (text: string) => {
+      mkdirSync(join(w.checkout, 'scripts/runner'), { recursive: true });
+      writeFileSync(join(w.checkout, 'scripts/runner/runner.ts'), text);
+      git(w.checkout, 'add', '.');
+      git(w.checkout, 'commit', '-qm', 'another runner.ts');
+      return git(w.checkout, 'rev-parse', 'HEAD');
+    };
+    expect(await renewRunner(overSsh(w), w.checkout, commitWith('this is no script'))).toMatch(/can't be used/);
+    expect(await renewRunner(overSsh(w), w.checkout, w.commit)).toMatch(/can't be used/); // it has none
+    expect(readFileSync(file, 'utf-8')).toBe(old);
+    expect(await renewRunner(overSsh(w), w.checkout, commitWith(`${old}\n// newer\n`))).toBeNull();
+    expect(readFileSync(file, 'utf-8')).toMatch(/\/\/ newer/);
+    expect(readdirSync(w.runner.folder).sort()).toEqual(['kinebrick', 'runner.ts']);
+    expect((await askStatus(overSsh(w))).busy).toBeNull();
+  });
+
+  it.concurrent('gets the library files that it lacks or has otherwise, and loses those that are not here', async () => {
+    const w = world();
+    const clone = join(w.runner.folder, 'kinebrick');
+    const put = (top: string, files: Record<string, string>) => {
+      for (const [name, text] of Object.entries(files)) {
+        mkdirSync(join(top, name, '..'), { recursive: true });
+        writeFileSync(join(top, name), text);
+      }
+    };
+    put(clone, { 'ldraw/parts/1.dat': 'same', 'ldraw/parts/2.dat': 'old!', 'ldraw/parts/s/gone.dat': 'gone', 'omr/instructions/book.pdf': 'kept' });
+    put(w.checkout, { 'ldraw/parts/1.dat': 'same' });
+    await expect(bringFiles(overSsh(w), w.checkout)).rejects.toThrow(/no files in omr/);
+    // Of the same size as the runner's: told apart by what is in them.
+    put(w.checkout, { 'ldraw/parts/2.dat': 'new!', 'omr/1-1 A Car.mpd': 'x'.repeat(300_000), 'omr/instructions/book.pdf': 'other' });
+    expect(await bringFiles(overSsh(w), w.checkout)).toEqual({ sent: 2, dropped: 1, libraries: librariesOf(w.checkout), problem: null });
+    expect(libraryFiles(clone)).toEqual(['ldraw/parts/1.dat', 'ldraw/parts/2.dat', 'omr/1-1 A Car.mpd']);
+    expect(readFileSync(join(clone, 'ldraw/parts/2.dat'), 'utf-8')).toBe('new!');
+    expect(readFileSync(join(clone, 'omr/instructions/book.pdf'), 'utf-8')).toBe('kept');
+    expect((await askStatus(overSsh(w))).libraries).toEqual(librariesOf(w.checkout));
+    expect(await bringFiles(overSsh(w), w.checkout)).toMatchObject({ sent: 0, dropped: 0, problem: null });
+  });
+
+  it.concurrent('writes nowhere but in those two folders, and follows no link', () => {
+    const w = world();
+    const clone = join(w.runner.folder, 'kinebrick');
+    mkdirSync(join(clone, 'ldraw'));
+    symlinkSync(w.checkout, join(clone, 'ldraw/out'));
+    for (const name of ['ldraw/../x', '../x', '/etc/x', 'ldraw', 'src/main.ts', 'ldraw/.git/x', 'omr/instructions/x.pdf', 'ldraw//x', 'ldraw/a\\..\\x', 'ldraw/out/x', 'ldraw/out']) {
+      const { stdout } = spawnSync(process.execPath, [join(w.runner.folder, 'runner.ts'), 'files'], { encoding: 'utf-8', input: `${JSON.stringify({ put: name, data: 'eA==' })}\n{"done":true}\n` });
+      expect(JSON.parse(stdout.trim().split('\n').at(-1)!), name).toMatchObject({ type: 'end', code: 1, problem: expect.stringMatching(/^refused/) });
+    }
+    expect(git(w.checkout, 'status', '--porcelain')).toBe('');
+    expect(readdirSync(join(clone, 'ldraw'))).toEqual(['out']);
+  });
+});
+
 describe('the runner itself', () => {
   it.concurrent('says who it is, and is left out where it differs from its entry or from this machine', async () => {
     const w = world();
@@ -282,7 +526,8 @@ describe('the runner itself', () => {
     expect([undefined, 10, 19].map((processes) => processesOf({ ...w.runner, processes }, { ...status, threads: 20 }))).toEqual([18, 10, 19]);
     expect(unfit({ ...w.runner, chip: 'another' }, status, status.libraries)).toMatch(/its chip is/);
     expect(unfit(w.runner, { ...status, node: 'v1.0.0' }, status.libraries)).toMatch(/its Node is/);
-    expect(unfit(w.runner, status, 'others')).toMatch(/other files/);
+    expect(unfit(w.runner, status, { ...status.libraries, omr: 'others' })).toMatch(/^its omr\/ has other files/);
+    expect(unfit(w.runner, status, { ...status.libraries, ldraw: 'others' })).toMatch(/^its ldraw\/ has other files/);
     writeFileSync(join(w.runner.folder, 'job.json'), JSON.stringify({ pids: [process.pid], what: 'the tests' }));
     expect(unfit(w.runner, await askStatus(w.runner), status.libraries)).toMatch(/the tests/);
   });
@@ -302,7 +547,7 @@ describe('the runner itself', () => {
     const w = world();
     const asked = (command: string) => spawnSync(process.execPath, [join(w.runner.folder, 'runner.ts')], { encoding: 'utf-8', env: { ...process.env, SSH_ORIGINAL_COMMAND: command } });
     expect(asked('/usr/local/bin/node /home/x/runner/runner.ts status').stdout).toMatch(/"type":"status"/);
-    for (const other of ['ls', 'status; ls', '', 'git-receive-pack /etc', 'node runner.ts jobs']) expect(asked(other)).toMatchObject({ status: 2, stdout: '' });
+    for (const other of ['ls', 'status; ls', 'node runner.ts renewed', '', 'git-receive-pack /etc', 'node runner.ts jobs']) expect(asked(other)).toMatchObject({ status: 2, stdout: '' });
   });
 
   it.concurrent('refuses a job that is none', () => {
@@ -346,6 +591,12 @@ describe('the knee: how many processes a machine should run', () => {
     expect(text).not.toMatch(/largest one tried|Never as many/);
     expect(kneeReport(runs([[2, 50], [4, 30]]), 36, 'd')).toMatch(/largest one tried/);
     expect(kneeReport([{ processes: 14, seconds: 9, peakMb: 1, most: 9 }], 36, 'd')).toMatch(/Never as many at once as asked with 14/);
+    // Too fast to tell apart: no number, rather than whichever run the clock gave the least.
+    for (const short of [0, 9.9]) {
+      const none = kneeReport(runs([[2, 12], [4, short]]), 1, 'd');
+      expect(none).toMatch(/No number is proposed/);
+      expect(none).not.toMatch(/"processes"/);
+    }
   });
 
   it('is looked for from a quarter of the threads to all, with middling sets', () => {
@@ -358,7 +609,8 @@ describe('the knee: how many processes a machine should run', () => {
     const log: string[] = [];
     const found = await measureKnee({ machine: runnerMachine(w.runner, 0, w.checkout), commit: w.commit, sets: ['1-1', '2-1'], at: [4, 2], out: join(w.runner.folder, '..', 'out'), minutes: 5, say: (line) => log.push(line) });
     expect(found.map((r) => r.processes)).toEqual([2, 4]);
-    expect(found.every((r) => r.seconds > 0)).toBe(true);
+    // A fast machine does these made-up sets in less than the tenth of a second that times are given in.
+    expect(found.every((r) => r.seconds >= 0)).toBe(true);
     expect(log[0]).toMatch(/4 processes \(not counted\)/);
     expect(git(w.checkout, 'status', '--porcelain')).toBe('');
   });

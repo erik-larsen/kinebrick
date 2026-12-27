@@ -348,7 +348,7 @@ sup{font-size:.72em;line-height:0}
 <p>For 186 official sets, the project lists every function: what each control should move, and what must stay still. A script works each control both ways, as a hand would, and compares. Where gears or cranks fix the exact amount, it checks the amount too.</p>
 <div class="key"><span><i style="background:#0a4ea3"></i>Main branch</span><span><i style="background:#15161a"></i>Preview branch</span></div>
 <div class="bars pair" id="res"></div>
-<p class="note">In each pair, the upper, blue bar is the main branch as of 18 December 2026, with 1,226 functions listed. The lower, black bar is the preview branch as of 25 December, with 1,232. Most skipped functions need a force that the check does not handle yet. Preview's gain includes corrected lists and model files as well as solver work.</p>
+<p class="note">In each pair, the upper, blue bar is the main branch as of 18 December 2026, with 1,226 functions listed. The lower, black bar is the preview branch as of 27 December, with 1,232. Most skipped functions need a force that the check does not handle yet. Preview's gain includes corrected lists and model files as well as solver work.</p>
 <div class="two" style="margin-top:26px"><div><h3>What limits it</h3><p>Early on, most failures pointed at the reading, not the maths. In the first survey, 444 of 514 traced to a missing or wrong connection, and 57 to the solver. A part the tables do not describe only rides along with its neighbours.</p></div>
 <div><h3>What to keep in mind</h3><p>The equations are exact geometry. The choice between motions is a set of preferences tuned on real sets. When a model moves in a way the real one would not, look at the reading first, and then at that choice.</p></div></div>
 </div></section>
@@ -432,8 +432,8 @@ sup{font-size:.72em;line-height:0}
 const $ = (id) => document.getElementById(id);
 $('models').innerHTML = [['Gear train',7,4,24,23,1],['Four-bar linkage',8,4,24,26,1],['Differential on a stand',15,6,36,39,2],['One-cylinder engine',11,4,24,24,1],['Simple car',15,3,18,12,1],['Car with rack steering',60,13,78,76,2],['956 Auto Chassis',621,37,222,238,6],['8880 Super Car',1419,126,756,806,32]]
   .map((r) => '<tr>' + r.map((c, i) => `<td${i ? '' : ' class="name"'}>${c.toLocaleString('en-US')}</td>`).join('') + '</tr>').join('');
-$('res').innerHTML = [['Works',784,975],['Partly works',216,92],['Does not work',65,26],['Skipped, mostly for forces',125,104],['Not checked, no hand control',36,35]]
-  .map(([n, a, b]) => `<div class="bar"><span>${n}</span><div><i style="--w:${a / 975};--c:#0a4ea3">${a}</i><i style="--w:${b / 975}">${b}</i></div></div>`).join('');
+$('res').innerHTML = [['Works',784,981],['Partly works',216,87],['Does not work',65,25],['Skipped, mostly for forces',125,104],['Not checked, no hand control',36,35]]
+  .map(([n, a, b]) => `<div class="bar"><span>${n}</span><div><i style="--w:${a / 981};--c:#0a4ea3">${a}</i><i style="--w:${b / 981}">${b}</i></div></div>`).join('');
 
 // The method in two dimensions. Bodies: 0 small gear, 1 big gear with its crank, 2 coupler, 3 rocker; -1 is the frame.
 // Lengths in studs. Speeds per body: spin, x shift, y shift.

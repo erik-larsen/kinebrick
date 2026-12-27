@@ -126,10 +126,11 @@ The commands:
 - `npm run omr` downloads every Technic set in `models/technic-sets.csv` that the LDraw Official Model Repository has into `omr/` (not committed): the exact version its `omr_file` column pins, so every scan reads the same files. A set new to the list gets pinned to the repository's current version; to take a newer one, empty its `omr_file` and run it again. Then `npm run scan` reads them all as the viewer reads a model you open yourself and writes `omr/coverage.md`: how much of each set Kinebrick connects, and the parts most worth teaching it next. The scan needs the LDraw parts library in `ldraw/`.
 - `npm run joints` tries every control of every model: it turns each part that turns like a knob both ways, as a drag does, and compares how far it turns and what it moves with what it did last time (kept in `tests/joints/`), failing if any got worse. It takes a few minutes, so it isn't part of `npm test`; run it after changing how mechanisms are worked out or moved. `npm run joints -- --update` writes down what it finds as the new normal, and `npm run joints -- --report` lists the knobs that stop after a little or turn only one way. `npm run joints -- --omr` runs it over the OMR's sets in `omr/` (from `npm run omr`), trying only the controls a person would use (wheels, steering wheels, and big gears within reach), and `--omr --all` tries every knob, which takes days; `--resume` carries on where a run stopped. The options are listed at the top of `scripts/probe-joints.ts`.
 - `npm run functions` checks each real set's functions, what [its controls are supposed to do](data/sets/README.md), against what Kinebrick does with its model, and writes what it found into the set's file in `data/sets/` (see [The function check](ARCHITECTURE.md#the-function-check)). `npm run functions -- --skip` leaves out every set whose check can't have changed since its record was made, and says for each set whether it was skipped or why it was checked (see [Sets skipped](ARCHITECTURE.md#the-function-check)). `npm run -s functions -- $(npx tsx scripts/sets-under.ts 1000)` checks only the sets that are quick in the viewer, those where one small turn of a control takes under 1,000 ms by the viewer sweep's records in `data/viewer/` (179 of 186; a set with no time there goes by its last check); with `--over` the script names the other sets, for `npm run -s functions -- $(npx tsx scripts/sets-under.ts 1000 --over) --limit 240`. The quick sets are checked at each merge, the others once a day and before `main` moves. `npm run instructions` downloads each set's building instructions into `omr/instructions/` (not committed) and writes down which file is which book.
-- `npx tsx scripts/runner/dispatch.ts` hands the function check and the tests to other computers on the local network, the [test runners](docs/test-runners.md), and does here what they did not finish.
+- `npx tsx scripts/runner/dispatch.ts` hands the function check and the tests to other computers on the local network, the [test runners](docs/test-runners.md), and does here what they did not finish. Its `check` proves a branch on one of them (see [Proving a branch](#proving-a-branch)).
+- `npx tsx scripts/check-pool.ts quiet --end 14:30 --what "frames of the 8258" -- <measure>` keeps the machine free of other heavy jobs while something is measured, such as frames a second, until the measure ends or the clock says so (see [A quiet](ARCHITECTURE.md#the-function-check)).
 - `npm run invariance` checks whether the function check's results stay the same when a model is moved, turned or has its parts nudged a hair (see [Invariance and jitter](ARCHITECTURE.md#the-function-check)). `npm run nudge` says what such a nudge changes in the mechanism worked out. `npm run digest` writes a fingerprint of the mechanism worked out for every set, to compare before and after a change that must not alter any (`-- --write before.txt`, then `-- --compare before.txt`).
 - `npm run functions -- --causes` works out afresh why each function that doesn't work doesn't, from a [fixed list of causes](ARCHITECTURE.md#causes), and `npm run probe -- 8880 2` works one function's control piece by piece and says what moved and what stopped it.
-- `npm run site-pages` writes the pages the site publishes beside the viewer (the status page, the decisions page, and on `preview-train` the train status page), as the deploy does for each branch.
+- `npm run site-pages` writes the pages the site publishes beside the viewer (the status page, the page Kinebrick Status, and on `preview-train` the train status page), as the deploy does for each branch.
 - `npm run status` writes the status page, `dist/status.html`: every set as a box, sized by its number of pieces and coloured by the share of its checked functions that work, from each set's results in `data/sets/`.
 - `npm run mechanisms` writes the [mechanism catalog](docs/mechanisms/README.md) into `docs/mechanisms/` from the kinds in `data/mechanisms.json` and the `mechanisms` each set's functions list in `data/sets/`. Run it after tagging a set's functions; `npm run functions` runs it itself, as the catalog quotes each function's result, and a test fails if the catalog is out of date.
 - `npm run build` builds the site into `dist/`. Every push to `main` runs the tests, then builds and publishes it to GitHub Pages (see `.github/workflows/pages.yml`). If a test fails, the live site stays as it was. A preview of work that has not reached `main` goes up beside it: the `preview` branch at [erik-larsen.github.io/kinebrick/preview/](https://erik-larsen.github.io/kinebrick/preview/), `preview-train` at [/preview-train/](https://erik-larsen.github.io/kinebrick/preview-train/), and so on for any branch named `preview` or `preview-<something>`. Every push to `main` or to one of those branches publishes them all afresh. A preview's tests don't hold up the site: each push to a preview branch runs them on their own instead (see `.github/workflows/test.yml`), with a type check, and a failure shows as a red mark on the commit. A preview's heading says which branch, commit and date it was built from.
@@ -138,28 +139,42 @@ The commands:
   - the LDCad shadow library: `git clone --depth 1 https://github.com/RolandMelkert/LDCadShadowLibrary.git ldcad-shadow`.
 - `npm run thumbs` makes the pictures on the [Models](README.md#models) cards, `media/thumbs/<model>.webp`, for every model in `models/` (or only those named: `npm run thumbs -- "956-Auto Chassis"`). It opens each one in Google Chrome, out of sight, and crops the view as the viewer first shows it to the model. Set `CHROME` to the program's path if Chrome isn't in `/Applications`, or to use Chromium.
 
+### Proving a branch
+
+What a branch needs before it is merged into `preview` depends on what it changes (decisions 673 and 763 in [the plan](docs/plan.md)):
+
+| The branch changes | Its proof |
+|---|---|
+| Named sets: an erratum, a function list, a packed model | The function check of those sets by name |
+| How models are read or solved in general | The check of all sets, and all the tests, at the branch's last commit on a [test runner](docs/test-runners.md#prove-a-branch) |
+| Scripts and tests only | The type check and all the tests, on GitHub's machines with [`[tests only]`](docs/branch-check/README.md#what-happens-after-the-merge) in the last commit's message |
+| Documents only | The type check and the tests, which GitHub runs by itself for such a push |
+| Everything at once: the join of a gate's branches | The whole run on GitHub's machines, once |
+
+Each report says which of these proofs its branch has. A test runner with another kind of chip gives the same verdicts as the main machine, but other last digits, so its records are never stored in `data/sets/`.
+
 ## Status
 
 Every [milestone](#milestones) of version 1.0, the kinematics, is done but M7.
 
 **Under way: every function of every Technic set.** The plan is in [docs/plan.md](docs/plan.md). The work on the solver itself, begun after release 0.850, is described in [the solver phase](docs/solver-phase.md), and forces have come into the same solver since 21 December 2026. The sets under [Models](README.md#models) that aren't green yet (see Speed, below) are marked WIP there.
 
-**Live pages**, written from each branch's data whenever the site is published: the Technic status page of [main](https://erik-larsen.github.io/kinebrick/status.html) and of [preview](https://erik-larsen.github.io/kinebrick/preview/status.html) (every set as a box, each function's result, the table of times), the [decisions page](https://erik-larsen.github.io/kinebrick/preview/decisions.html) (what waits for Erik, what is coming, what was decided) and the [train status page](https://erik-larsen.github.io/kinebrick/preview-train/trains.html). Their links into the viewer that name a port open a viewer running on your own computer (see [Getting started](#getting-started)).
+**Live pages**, written from each branch's data whenever the site is published: the Technic status page of [main](https://erik-larsen.github.io/kinebrick/status.html) and of [preview](https://erik-larsen.github.io/kinebrick/preview/status.html) (every set as a box, each function's result, the table of times), the page [Kinebrick Status](https://erik-larsen.github.io/kinebrick/preview/decisions.html) (Erik's questions with their answers, what was decided, what is to do) and the [train status page](https://erik-larsen.github.io/kinebrick/preview-train/trains.html). Their links into the viewer that name a port open a viewer running on your own computer (see [Getting started](#getting-started)).
 
 **[Function check](ARCHITECTURE.md#the-function-check) on all 186 sets.** Each set's functions, from its instruction book, tried on its model.
 
 | Result | Functions | Share |
 |---|---|---|
-| Works | 975 | 79% |
-| Partly | 92 | 7% |
-| Doesn't work | 26 | 2% |
+| Works | 981 | 80% |
+| Partly | 87 | 7% |
+| Doesn't work | 25 | 2% |
 | Skipped or not checked | 139 | 11% |
 
-Counted from the records in `data/sets/` on `preview` on 25 December 2026; the [status page](https://erik-larsen.github.io/kinebrick/preview/status.html) has today's. Of the functions checked, 89% work in full. In 107 of the 186 sets every function checked works, and in 55 of those none is skipped or unchecked either.
+Counted from the records in `data/sets/` on `preview` on 27 December 2026; the [status page](https://erik-larsen.github.io/kinebrick/preview/status.html) has today's. Of the functions checked, 90% work in full. In 110 of the 186 sets every function checked works, and in 58 of those none is skipped or unchecked either.
 
 **Major things left:**
 
-1. **The functions that don't work in full**, 118 of them. The check gives most of them a [cause](ARCHITECTURE.md#causes). The commonest is that nothing Kinebrick reads joins the control to the part it should move.
+1. **The functions that don't work in full**, 112 of them. The check gives most of them a [cause](ARCHITECTURE.md#causes). The commonest is that nothing Kinebrick reads joins the control to the part it should move.
 2. **Speed.** A set is green on the status page if every function that counts works and is shown in the viewer, its rows on the Mechanisms card play, alone and one after another, it moves as a whole on its tyres or tracks, and nothing it does falls below 10 frames a second. The largest sets are still too slow (`scripts/green.ts` has the whole rule).
 3. **Parts Kinebrick connects but can't move yet**, listed in `data/not-moving-yet.json`: 57 of them, 39 of which are tyres and wheels that don't roll.
 4. **Forces, in our own solver** (decision 755 in [the plan](docs/plan.md)). Springs, the weight of named parts and slip clutches are in. Ratchets, pull-back motors, air under pressure and momentum come next. [MuJoCo](https://mujoco.org) is to be measured in the browser before anything is built on it.
