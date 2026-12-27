@@ -53,7 +53,7 @@ Each detail by the set it first appears in.
 
 - Pushed along, the rear wheel runs the four-cylinder engine: a 24 tooth sprocket on the rear wheel drives a chain to a 16 tooth sprocket on the swing arm's pivot axle, a row of 16 tooth gears carries the turn forward and up to a 24 tooth gear, and that drives an 8 tooth gear on the crankshaft, so the four pistons pump up and down, about four and a half times per turn of the wheel. (works)
 
-**2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
+**2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer)**
 
 - Pushing the dragster along runs its V8 engine: the rear axle's 20-tooth bevel gear turns a 12-tooth bevel gear on a shaft running forward under the car, whose 16-tooth sprocket drives a chain up to the crankshaft, so the eight pistons go up and down. (works)
 

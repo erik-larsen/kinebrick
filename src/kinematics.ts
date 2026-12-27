@@ -85,6 +85,9 @@ const MIN_ROLL = 0.01;
 // parts the free-parts rule holds would have moved (see turnJointGivingWay), in radians: as far as the function
 // check turns most controls. The 8840 Rally Shock n' Roll Racer's p104 shows within 0.07.
 const FREER_REACH = 1.5;
+// A drag is taken again (see takeAgainLoosened) from between this far back and twice as far, in radians, or from where
+// it began if that is nearer (see beginLater).
+const TAKEN_AGAIN_REACH = 0.75;
 
 // How far a tyre may scrub sideways, as a fraction of how far it rolls, unless a model says
 // otherwise (see Kinematics.scrub and freeMotions): real steering only approximates every
@@ -775,10 +778,11 @@ export class Drag {
   heldJoints = new Set<number>(); // the joints the rule chose, at the drag's first step, to hold still for the drag (see chooseHeldJoints)
   firstHeld = new Set<number>(); // those joints as first chosen, before any gave way (KINEBRICK_FREE_COUNT's count of them, see countFreeDrag)
   // Where the drag began, for the free-parts rule's turn taken again (see takeAgainLoosened): the step
-  // state before its first step, and whether any of heldJoints has been let go since the drag was last
+  // state before its first step, or a place further on (see beginLater), and whether any of heldJoints has been let go since the drag was last
   // taken from there.
   begun: ReturnType<Kinematics['stepState']> | null = null;
   loosened = false;
+  later: ReturnType<Kinematics['stepState']> | null = null; // the next such place, further on (see beginLater)
   // How far each way (1, -1) the drag was taken again from where it began without the rule's holds, and moved none
   // of the joints they hold (see turnJointGivingWay): not asked again at an end it comes to again.
   noneFreer = new Map<number, number>();
@@ -7984,6 +7988,7 @@ export class Kinematics {
     this.creeps = 'no';
     let hangingMet = false;
     const from = this.jointAngles[joint];
+    this.beginLater(joint);
     const refuse = () => {
       refused = true;
       hangingMet ||= meetsHanging(this);
@@ -8076,7 +8081,7 @@ export class Kinematics {
           this.lastSearch = null;
           this.deadPoint = null;
           was = rel();
-          went = this.turnJointGuarded(joint, far, undefined, maxStep);
+          went = this.wayAgain(joint, far, undefined, maxStep);
           now = rel();
           this.restoreStepState(state);
           this.drag.gripsOnPlay = grips;
@@ -8180,6 +8185,19 @@ export class Kinematics {
     return taken;
   }
 
+  // A long drag is taken again from a place on its way, not from where it began: a part held until now stood still up
+  // to where the motion came to need it, held or not, so there is no more to take again than the last stretch. The
+  // 10233 Horizon Express, kept running by the viewer's motor, let the pivots of its cars go one after another as they came to the curves, and
+  // each time all of its run since Play was taken again within one frame, up to 80 radians and 2.1 s. From here it
+  // takes 0.1 s, and the train stands where it did, to 0.001 LDU over 20 seconds.
+  private beginLater(joint: number) {
+    const { drag } = this;
+    if (!drag.begun || drag.loosened) return;
+    if (Math.abs(this.jointAngles[joint] - (drag.later ?? drag.begun).state.jointAngles[joint]) < TAKEN_AGAIN_REACH) return;
+    if (drag.later) [drag.begun, drag.noneFreer] = [drag.later, new Map()];
+    drag.later = this.stepState();
+  }
+
   // The drag so far taken again from where it began, with the holds as they now are; true if it got as
   // far, else the state is left as it was.
   private takeAgainOnce(joint: number, allowed: (() => boolean) | undefined, maxStep: number): boolean {
@@ -8196,7 +8214,7 @@ export class Kinematics {
     this.aheadKept = null;
     this.deadPoint = null;
     if (setting('KINEBRICK_FREE_DEBUG')) console.error(`free parts: the drag taken again to ${far.toFixed(4)} with ${held.size} held`);
-    const got = Math.abs(far) < 1e-12 ? 0 : this.turnJointGuarded(joint, far, allowed, maxStep);
+    const got = Math.abs(far) < 1e-12 ? 0 : this.wayAgain(joint, far, allowed, maxStep);
     if (Math.abs(got - far) > 1e-9) {
       this.restoreStepState(now);
       this.drag.heldJoints = held;
@@ -8209,6 +8227,20 @@ export class Kinematics {
     return true;
   }
 
+
+  // The way of the drag so far, turned again, in usual steps at least: a motor's frame at an end turns in the least
+  // steps there are, and all the way there taken in those was 1,200 steps and 54 s of one frame (the 42112 Concrete
+  // Mixer Truck's drum, turned by its engine). With tries of its own, where the turn has only so many (see triesLeft):
+  // what is refused on the way says nothing of the end the motor looks for, which else began its look again each frame.
+  private wayAgain(joint: number, far: number, allowed: (() => boolean) | undefined, maxStep: number): number {
+    const { triesLeft, triesEndedAt, refusedAt } = this;
+    if (triesLeft !== null) this.triesLeft = 1;
+    try {
+      return this.turnJointGuarded(joint, far, allowed, Math.max(maxStep, MAX_TURN_STEP));
+    } finally {
+      Object.assign(this, { triesLeft, triesEndedAt, refusedAt });
+    }
+  }
 
   private turnJointGuarded(joint: number, angle: number, allowed?: () => boolean, maxStep = MAX_TURN_STEP): number {
     const before = this.stepState();

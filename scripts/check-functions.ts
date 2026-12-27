@@ -346,6 +346,10 @@ interface Fn {
   // clutch slips at an end; the control is run to its stop and on past it (see checkSlip). Set by the
   // function's list, so that a function with a slip clutch on its path keeps its rule until then.
   slips?: boolean;
+  // The function that the same hand works on the same part when it moves it the other way, by its place in the
+  // list (from 1): one stick for two things. In the sweep by hand alone (see OTHER_WAY in drags/by-hand.ts) a part
+  // in `stays` that the other lists in `moves` may go along a little. The check asks `stays` as before. Each is signed.
+  otherWay?: { function: number; signedOff: { by: string; date: string; words: string } };
   skip?: string;
   model?: string; // its own model, for a set with several (the 858's four engines)
 }

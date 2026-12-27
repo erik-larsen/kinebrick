@@ -396,7 +396,7 @@ Each detail by the set it first appears in.
 
 - The two rear wheels turn together, geared to the same shaft; the two front wheels roll freely. (works)
 
-**2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
+**2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer)**
 
 - The four wheels roll; the front wheels turn on their steering hubs and the wheelie bars' two small wheels roll freely. (works)
 

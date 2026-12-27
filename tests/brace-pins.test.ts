@@ -29,4 +29,31 @@ describe('braces that miss their pin by a hair', () => {
       }
     }
   }, 120_000);
+
+  // The brace carries the pin, and the hole is in the other part.
+  const racer = 'omr/42050-1 Drag Racer.mpd';
+  it.skipIf(!existsSync(racer) || !existsSync('ldraw/parts'))("the 42050's two links hang from the bodywork into the lever's bent links, 1.03 LDU off", async () => {
+    const loaded = await loadModel(racer, true);
+    for (const [pin, hole] of [[833, 548], [834, 398]]) {
+      expect(loaded.mech.connections.filter((c) => c.male === pin && c.female === hole).map((c) => c.kind)).toEqual(['revolute']);
+    }
+    // The lever (p403), the friction pin that holds it (p543) let go, lifts the bodywork (p804) and lets it down again.
+    const { mech, kin } = loaded.read(loaded.parts, new Set([543]));
+    const lever = kin.parentLink(mech.bodyOf[403])!.joint;
+    const start = kin.poses[mech.bodyOf[804]].clone();
+    const turned = () => {
+      const e = kin.poses[mech.bodyOf[804]].clone().multiply(start.clone().invert()).elements;
+      return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
+    };
+    for (let k = 0; k < 10; k++) kin.turnJoint(lever, 0.05);
+    expect(turned()).toBeGreaterThan(0.05);
+    for (let k = 0; k < 10; k++) kin.turnJoint(lever, -0.05);
+    expect(turned()).toBeLessThan(0.001);
+  }, 120_000);
+
+  const pickup = 'omr/42029-1 Customized Pick up Truck.mpd';
+  it.skipIf(!existsSync(pickup) || !existsSync('ldraw/parts'))("the two halves of the 42029's universal joint are not joined as a brace, 0.75 LDU off at 10 LDU", async () => {
+    const { mech } = await loadModel(pickup, true);
+    expect(mech.connections.some((c) => c.male === 654 && c.female === 650)).toBe(false);
+  }, 120_000);
 });
