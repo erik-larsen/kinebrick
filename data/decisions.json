@@ -5,9 +5,9 @@
       "moved": "2026-12-20"
     },
     "preview": {
-      "works": 975,
-      "partly": 92,
-      "no": 26,
+      "works": 981,
+      "partly": 87,
+      "no": 25,
       "functions": 1232
     },
     "viewer": "The viewer links need the local servers, which Claude keeps running in two Terminal tabs: port 5174 (preview) and port 5183 (preview-train, the trains).",
@@ -28,74 +28,6 @@
   },
   "waiting": [
     {
-      "id": "imac-runner-key",
-      "kind": "One step on the iMac",
-      "title": "The iMac test runner: put the key's line into the claude account",
-      "what": "On 25 December you said the iMac at 192.168.242.70 is ready for a first try (Node 26.15.1, Remote Login on, account claude). It answers on the network and on SSH, and the login was refused for lack of a key. On your word \"Create the key\" Claude made a new key pair on this Mac, used for nothing else: the files kinebrick_runner and kinebrick_runner.pub in this Mac's .ssh folder (fingerprint SHA256:xCzcPChofI5bgFlY9MQt+BwzZLEatiSF4dxvBa/aG2Y). It has no passphrase, so that runs can start with nobody at the keyboard; whoever can read that file on this Mac can log in to the runner's account, and to nothing else. What is left is yours: the key's public line must go into the file .ssh/authorized_keys in the claude account on the iMac. The line and two ways to do it are in the chat of 25 December. After that Claude logs in, reads the iMac's chip and memory, makes its own clone of the repository there, copies the parts library and the model files over, and checks one set to see that the iMac gives the same record as this Mac. The line that limits the key to the runner's script comes later, with the build of the runner scripts, which is still the item below.",
-      "reply": "Say \"the key is in\" when the line is in place.",
-      "since": "2026-12-25"
-    },
-    {
-      "id": "three-mesh-bvh-update",
-      "kind": "Your word",
-      "title": "A library update: three-mesh-bvh 0.10, which mends a slip we found in 0.9.16",
-      "what": "On 23 December the train owner found a typing slip in the collision library Kinebrick uses, three-mesh-bvh 0.9.16: in the function that measures the distance between two boxes, two lines read max[f2] where they should read max[f3]. Claude read the installed file and confirmed it. Its effect: in every model, 0.2 to 1.6% of the pairs of parts that stand within 1 LDU of each other as built are missed by the search for near pairs (64 of 3,922 on the 8880, for example), so they are tested for collision when they should be left alone, and such a pair can stop a part falsely. The library's own code on GitHub already has it right (version 0.10.1), so no report to its author is needed. Claude has ordered a mend in Kinebrick's own code, which corrects the function when the library is loaded and needs no download; it goes through a gate with a check of every set. The clean way in the long run is to update the library, but that is a download and a step from 0.9 to 0.10, so it needs your word and a full gate of its own. On 24 December the train owner found a second fault in the same library, and Claude read the installed file and confirmed it: when a mesh is small enough to be a single box, the function that finds the closest point between two meshes uses the box left over from the question before, so whether two parts count as near can depend on the order of asking. The library's current source still has this one, so the update would mend the first slip and not the second. Our own code avoids the second by how it asks, on a branch for the gate after gate 759. What counts as a collision was never affected by either fault; only which pairs are left out as near as built.",
-      "reply": "Say \"update three-mesh-bvh\" if you want the library updated after the next gate; without your word the mend in our own code stands.",
-      "since": "2026-12-23"
-    },
-    {
-      "id": "lan-test-runners",
-      "kind": "Your choice",
-      "title": "Test runners: start the build",
-      "what": "You are setting up two iMacs (macOS Sequoia, 32 to 64 GB) as test runners, each with a standard account made only for this. The build of the scripts is ready to start as a separate session on a cheaper model: a card named \"Build the test runners (Macs first)\" in the chat, or say the words below. It builds on its own branch and proves the scripts on this Mac with a second folder standing in for an iMac, so it is ready when the iMacs are. With that much memory the tests and the collision files can go out too (decision 456). Windows machines later: about two days more for the function check and the tests, one to two more for viewer sweeps and frame rates. The setup steps for each iMac are below; steps 8 and 9 come out of the build.",
-      "steps": [
-        {
-          "title": "On each iMac now",
-          "numbered": true,
-          "items": [
-            "macOS Sequoia, up to date.",
-            "Xcode command line tools (this gives git). Check with `git --version`",
-            "Node.js, exactly version 26.13.0, the same as this Mac. Use the installer for that version from nodejs.org, not `brew install node`, which gives the newest. Check with `node -v`",
-            "A standard (non-admin) account only for the runner. Its home folder is the one folder the runner uses. No iCloud sign-in on it.",
-            "Remote Login for that account only: System Settings → General → Sharing → Remote Login → allow access for \"Only these users\" → that account.",
-            "Energy settings, so a run is not cut off: prevent sleeping when the display is off, and start up automatically after a power failure.",
-            "Wired network if you can. Note each iMac's local hostname (System Settings → General → Sharing)."
-          ]
-        },
-        {
-          "title": "What comes with the build",
-          "numbered": true,
-          "items": [
-            "One line to paste into the runner account's `~/.ssh/authorized_keys`. It lets this Mac start the runner's script and nothing else.",
-            "Files the checks need, copied once from this Mac: the LDraw parts library (619 MB) and the model files (about 350 MB with the train models). Then `npm ci` in the clone, and the test browser for viewer sweeps. The setup note from the build gives the exact commands."
-          ]
-        },
-        {
-          "title": "About the repository copy",
-          "items": [
-            "The runner makes its own clone inside the runner account and fetches each commit from GitHub. The repository is public, so it needs no GitHub sign-in or key.",
-            "A copy you synced into your own account is not used by the runner. It does no harm."
-          ]
-        },
-        {
-          "title": "Later, only for viewer sweeps and frame rates",
-          "items": [
-            "The runner account must be logged in at the iMac's screen, because the browser needs the graphics card. Function checks and tests do not need this."
-          ]
-        },
-        {
-          "title": "What Claude needs from you",
-          "items": [
-            "The model year or chip, and the memory, of each iMac. This sets how many sets each one runs at once. If they are Intel, the first job is the proof that they give the same records as this Mac.",
-            "The account name and the hostname of each, when they are up."
-          ]
-        }
-      ],
-      "effect": "A check of all 186 sets, a whole viewer sweep or the tests no longer compete with the sessions' own runs on this Mac. Frame-rate figures come from a machine that does nothing else. It does not change the account's usage.",
-      "reply": "Build the test runners",
-      "since": "2026-12-02"
-    },
-    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
@@ -106,54 +38,214 @@
   ],
   "coming": [
     {
-      "title": "Play hints: the rollover hint (your request of 21 December)",
-      "what": "With the pointer over a part, the piece you would grab lights up and, more faintly, everything that would move with it; with the pointer over a row of the Mechanisms card, the part you work and the parts that row moves light up. Built on the branch claude/rollover-hint by the third worker, with 48 unit tests passing; an option of its own named Play hints, on by default, as you chose. Not yet seen in the viewer. Open: whether the 8110 gets the hint at all (an answer takes 2 to 3 seconds there on a loaded machine), and the frame rate with the pointer moving, both measured in its viewer turn after the gate of 21 to 22 December. It then goes into a gate with a sweep of the sets, since it changes the pointer's path. State on 22 December: the branch passed GitHub's check; its proof in the viewer (the frame rate with the option on and off on a small model, the 8258 and the 42100) starts now that gate 757 is closed.",
-      "when": "After its viewer turn and a gate"
+      "when": "Now",
+      "title": "Speed: where a step's time goes",
+      "what": "Your word of 26 December: every mend that brings our speed nearer to Kinebrick Studio's is to be done. The first step is a measure, running now in Node: on our slowest rows (the 42115, 8110, 9396, 42083, 8063, 42110, 42056 and 8275), how a step's time splits between the solve, the closing of loops and the collision test. The last such split is a month old. The order of the solver's trials below is set by it."
     },
     {
-      "title": "A look-only pass of about ten sets (your word of 21 December)",
-      "what": "You asked on 21 December for a pass in which a session on Opus 5.6 opens about ten sets in the viewer and only looks: it works each function as a person would and writes down what looks wrong, changing nothing. It starts now that gate 757 is closed, on the sets that gate changed most. Its findings are a list for the orchestrator to check, not verdicts."
+      "when": "Now",
+      "title": "Pull request 3: the documents, and hand-over by pull request",
+      "what": "Reviewed and answered on the pull request. Gate 761 is in, and Claude has written so on the pull request; its session now brings the branch up to preview and makes the listed changes, and then it is merged, documents only. The pull-request rule is in CLAUDE.md, on your \"Yes, both\" (decision 762)."
     },
     {
-      "title": "Your walkthrough of 12 December: what is still open",
-      "what": "Highest, by your word: every model on tyres or tracks must move when pushed, dragged by a wheel, driven, or played by a row that turns its ground wheels, with a gate for it. The gate is built and since 14 December (decision 743) it is part of the rule for green. Since 17 December (decision 750) 117 of 175 sets pass all four tests where 81 at first, and 10 sets that were green still wait for it (the menu has 52 models; it had 62 before the rule). The push by hand fails on 38 sets, the wheel drag on 22, the motor on 18, and a card row on 2 where 21: the measure of card rows is truer now. Since decision 749 (17 December) the 8110 has its steering rack's missing part and its left front universal joint: the steering comes back both ways, the left front wheel drives, and the model still rolls when pushed, dragged or driven. Since decision 750 (17 December) a tracked model rolls on when one track is turned (42094, 856, 42006, 8259) and the 42024's wheels turn under its beams. Since decision 752 (18 December) a trailer or towed unit no longer swings a model that rolls, and tyres drawn just above the ground bear when the model rolls: the 42044, 42080 and 8063 pass now, 120 sets in all, and the 42044 is green (50 green sets, 53 models in the menu). The push fails on 37 sets, the wheel drag on 21, the motor on 17, a card row on 2. Known costs of that step: the 9397's Free wheels row plays at 18 frames a second where 60, and the 8063's steering stops a little early at the ground; both are first on the solver owner's list. Then: a clutch gear that spins free on a driving ring's shaft (35 sets in reach; built, to be proved); rollers and trailer wheels that turn at the wrong rate (42094, 42107), the 42078's unsteady motor, and steering that rolls driven wheels (42082, 42115, 42022). Traced, not built: the 42037's lopsided suspension and its rows; the 8012's elbow and knees (a hose welds the elbow; ruled: a hose is no rigid link); the 8835's cab hinge and chain; the 856's hidden row; winches with a dead string (22 of 30 functions name only the drum); two tractor hitches under Play (851, 8859); the 850's handwheel (not ruled: the worker's account and the file do not agree); a row's first step counted from where a selector stands (42039); five failing row switches. Low priority by your word: hoses and strings drawn whole; click hinges resting at their tooth steps; all outriggers or shutters moving together."
+      "when": "Now",
+      "title": "The iMac Pro as a test runner",
+      "what": "Set up on 26 December, and at work since that evening as the machine that proves a branch (decision 763): it checks all 186 sets at a branch's head in about an hour, and compares every verdict, every count and the check's own \"worse\" lines; it keeps its own records of each gate's join, so that later branches are compared with those, Intel against Intel. Proven there so far: the five both-sides lists, the kingpin sign mend, the pins by colour. Not proven: the loose pins, with two functions worse. Its build is on claude/test-runners and still to be merged; after that and a first job from the merged scripts, Claude gives you one line to put in front of the runner's key on the iMac, which limits that key to the runner's own program."
     },
     {
-      "title": "Speed and feel: most of it is done and in main; three pieces are not built (state of 10 December)",
-      "what": "The plan you started on 7 December (decision 632; docs/speed-and-feel.md). Done, and in main since the last move: the pointer in three states; easing and coasting, on by default since you judged the feel good; the Hints option and the light theme; the fast path for a part that swings on one joint; a faster press (the median first press of 1,400 controls is 10 ms, and 1,311 of them press in under 0.2 s); the answers of the friction-pin search kept, so a held door no longer waits seconds; faster loading (after a first opening the 42125 accepts a drag at about 1.7 s where 14.4 s, the 42100 at 2.4 s where 5.5 s, the 42082 at 4.4 s where 8.1 s), with the model shown first and play following. Not built: (1) kept ends of travel for a joint (the plan's stage 1): moved to the back when the browser measure showed that the collision test is not what a visitor waits for; (2) weight in the coast (stage 4), so that a heavy train runs on longer than a light part; (3) the last piece of the press work, for the 89 controls in 18 sets whose first press still takes over 0.2 s (the slowest 1.4 s, on the 42082). None of the three is started; Claude brings each back with a measure when its turn comes. Grown out of the plan: the Mechanisms panel you asked for (stage 2 in preview: 611 of 747 rows play; stage 3, the air functions, waits at the gate), and one known fault there: on the largest models a Play row can freeze the page for seconds (the 8110)."
+      "when": "Now",
+      "title": "The viewer turns after gate 761",
+      "what": "Each session shows its branches on the page, one at a time on a quiet Mac mini, since a frame figure measured beside other jobs is no proof. Done: the third worker (the 8110 with the pins rule: 669 moving bodies to 244, its engine row from 11 to 53 frames a second; and the finding that the pins rule stops four rows that play, mended on a second branch). To come, in this order: the solver owner, the first worker, the train owner, the second worker, then the third worker's second turn."
     },
     {
-      "title": "A sanity check of every working function in the viewer",
-      "what": "You asked for it on 20 November: every function the check calls working is tried in the viewer, by the viewer's own turn and by a pointer drag as a person makes it, and what the viewer does not show is held at partly. Three whole sweeps ran on 3 and 4 December (decisions 516, 526, 547): of 762 functions 748 are shown and 14 are not, none left not decided. 23 functions are held now."
+      "when": "Next gate",
+      "title": "Speed: pins read as the set is built, and the steering racks",
+      "what": "Two mends that are built and wait for their gate. The pins: the 8110 goes from 669 bodies to 244 and its check runs seven times faster; two hinges are let turn first so that no function is lost; its first push had faults that the worker's own tests found, and the mended code is being checked. The racks' cheaper closing: proven on GitHub with no result changed; closing takes 79 seconds where 145 on the 57 rows it slows. Both still need their look and frame figures in the viewer. 26 December, evening: the pins by colour are proven on the iMac in all 186 sets, with figures moved in nine sets, all named beforehand; but in the viewer the rule stops four rows that play (8110, 9392, 9394), which only the viewer could show. The mend is on a second branch, and the two join together or not at all. The loose pins have two functions worse on the iMac (42056, 42066) and wait for their trace."
     },
     {
-      "title": "System hinges, doors and clips",
-      "what": "On 24 November you left the start to Claude. It comes last in the worker's queue of decision 423, after the 43093's friction role, whose held-and-freed path it reuses; your design notes' hold policy for clips and click hinges is taken into it. The order when it starts: first doors on a stud pivot and the three single fittings, about 2.5 days, which touch no set that works today; then the bar in a clip and the glass; lids closed onto studs last and on a branch of their own, because that changes how every stud holds in every set and needs a full check. The winch and its string wait for a rule on strings."
+      "when": "Next gate",
+      "title": "A motor arrives at an end once",
+      "what": "The 8258 lost green at gate 761 on one frame of 1.5 seconds: the frame in which its winch reaches the end of its way, where one turn tried up to 48 smaller steps. The solver owner's mend, written on two branches and not yet tested: within a frame the motor takes the step asked and at most three halvings, each tried once, and takes the last step whose loops closed as its end; and an end found once is remembered, so that the motor turns back there the next time without searching. The check searches as finely as before, so no stored figure may move. The owner also counts, on twenty rows of green sets, how often the longest frame of a row is the arrival at an end."
     },
     {
-      "title": "A second worker: started on 21 December, for the weeks of doubled limits",
-      "what": "Started on your word on 21 December, on Opus 5.6, for work that needs only Node (the walk of the gear-like parts, the unsorted locks). After 3 January, when the doubled limits end, Claude weighs by the week's figures whether it goes on."
+      "when": "Next gate",
+      "title": "Corrections signed on 26 December, waiting for their gate",
+      "what": "Errata, each checked against its booklet page: the 8845's steering rack and column, the 42093's hub, the 9396's tail rotor shaft, the 8274's auger arm. List changes: the fixed steering wheels of the 42041 and 8830, the 42096's rear suspension, the 42076's rear axle, the 42075's mast, the 42031's boom, the 42124's steering text. Readings: the 8270's boom resting on its arms; rubber treads, a rotor hub and a rubber band are being built. Sets packed as candidates for green, to be proved at the gate: 8270, 42041, 8830, 42093, 8845. Twelve more erratum entries from bicheck wait for Claude's look at their pages."
     },
     {
-      "title": "The new differential (part 65414c01): the Zetros drives all four wheels; the Hauler waits for its erratum to be added",
-      "what": "Read as its pieces since 24 November (348), its three small gears mended on 25 November (360). No new rule in the solver was needed (364). The Zetros's function 1 works since you signed \"lifted\" for it. The Hauler's front shaft gets its signed erratum from the worker; its middle axle is looked at again after that."
+      "when": "Next gate",
+      "title": "The locomotion test: three mends",
+      "what": "A model counts as on wheels by what bears on the ground, not by a label (the 8032 and 8825 fail today as a saw and a helicopter). A trailer that folds when pushed back is asked only for its free way (the 42106). A card row that pushes a part aims along that part's own way, so that outriggers slide and the crane stands (the 855). All three wait for the viewer."
     },
     {
-      "title": "The train work: ten gaps from the outside analysis, in Claude's order",
-      "what": "The train work is paused since the night of 2 December, at 60 of 65 layouts working in full and 134 of 139 functions (24 layouts and 51 functions two days before). The five that do not work in full each wait on something named: the Emerald Night 10194 is marked truly as not running; the Horizon Express 10233 waits for the clips rule; the 4543 and the 7817 wait for the free-parts rule; the 112 has a 1966 motor that is not read. The train owner takes them up when preview has those rules (decision 495). On 4 December the train owner built the placing that follows the track at every pivot of a car (decisions 576, 577, 579). It moved 17 layouts. The 10233 Horizon Express now starts to run and stops after 15 LDU, where no coupling is read between its loco and the first wagon; the trains stood at 135 working, 3 partly, 1 not, of 139. The 4551 Crocodile stands as one stiff piece again, because the layout builder does not read its two front pivots; that is a later task. Each layout's card on the train status page now shows how far its wheels stand off the track's centre line. The 7817 Crane Wagon's last fault is its string, drawn as about 600 loose segments and not read as a string; the worker builds that reading in preview (decision 580). The 112-2, the last train that did not work, now partly works: its wheels are read, its motor's base has connection data, and Claude signed a correction that moves its wheels 2 LDU into their bores (decisions 581, 582). So the trains stand at 135 working and 4 partly, of 139, and none reads \"no\". Every part its file embeds then got what data it can carry, and it still stops after 1 LDU: much of this 1960s loco's body is held by nothing that Kinebrick reads. One general rule came of it and is in: on a layout a loose part never rides with a train wheel (decisions 585, 586); the 112-2 then runs 3 LDU and stays partly. On Saturday 5 December you restarted the train work alone (decision 588). Since then: the 112-2, the 1960s loco that did not run at all on Friday morning, runs its whole lap, after one fit that ties its motor's two halves together (decisions 592, 593); so 136 of 139 trains work and 3 partly (the 10194, the 10233, the 7817). On the 4555 Cargo Station the gantry's eight small wheels stood 3 LDU off their pins in the model file, and the train carried the loose gantry along; Claude signed a correction that puts the wheels on their pins. The layout builder now reads a train's pivots before it lays the new track, and the 4551 Crocodile follows its curve with all three bodies (decisions 591, 594). The 4555's gantry stands still while the train runs. That same change put the 10233 Horizon Express's wheels 51 LDU off the track; the train owner mended it the same morning, and they stand 4.5 off again (decision 595). The 10194's leading truck is traced (decision 597): it hangs on a small swing link, and the reading misses the stud fit that holds that link's plates to the frame. Mending that alone made the run worse in a trial, so the 10194 stays partly for its rigid drivers; the missed stud fit is a general rule and goes to the worker. The 10233's stop is traced (decisions 599 to 608): its loco and first wagon are joined by magnets that Kinebrick had no data for. A rule that places magnet-coupled cars by their own pivots with the coupling's gap kept is in; three layouts sit closer to the track. With the magnets read, the 10233 jams: on a curve the two magnets' meeting point must turn and slide about 4 LDU across the track at once, and the solver has no joint of that kind. That is parked for the solver owner after the reset, and the 10233 stays partly. The 7817's winch is now read as a frame and a drum that turns; its rope is not yet read as a string, because it sits 0.9 LDU off the drum's axis, which the worker mends (decision 607). The 7730's load lost its connection for a cause in the reading: a fit that stands exactly on a tolerance flips when the car turns by a degree; the worker mends that for every set. The trains that stood far off the track (decisions 612, 617): on the 7740 the loco's frame was read as the driver's own car; mended, and two more layouts gained the same way. The trains that keep the model file's own track (the 10001, the 4558, the 4565) are parked after two tries: placing them on the rails makes their ends meet on the curves. The 7730's load is connected again. The 7817 Crane Wagon read \"works\" for an hour and is held at partly (decisions 615, 618, 621): its rope is now read as a string, but the hook block hangs in a loop of that rope and is not read, so its load stays where it stood while the wagon goes round. The worker builds that reading. So the trains stand at 136 working and 3 partly, of 139: the 10194 (rigid drivers), the 10233 (the magnet coupling) and the 7817. The train owner rests until Monday's reset. Stopped for the week on Saturday evening (decision 628). Monday starts with one merge of preview and one run: whether the 7817's hook block, now read as hanging in a loop of its rope, rides with its crane; if so its hold comes out. Monday 7 December (decision 638): the 7817 Crane Wagon works, with its hook block riding on the rope and going round with the crane; its hold is out. The trains stand at 137 working and 2 partly, of 139: the 10194 (rigid drivers) and the 10233 (the magnet coupling). The train owner rests."
+      "when": "Next gate",
+      "title": "Two small mends of what stops a part",
+      "what": "An allowance for contacts that only graze (the 8081's doors, the 42112, the 8859): built, its run on GitHub going. The 8218's steering end, judged over a whole turn of the wheel: built and read. Each still needs its look in the viewer."
     },
     {
-      "title": "Dynamics: the plan, in stages by functions gained for the work",
-      "what": "State of 21 December. Stage 1, springs and shock absorbers: built (branch claude/springs); the suspension functions of the 8820, 8832 and 42101 go from skipped to works in the check; it goes into the next gate, and the Springs option goes on by default after the frame measure in the viewer. The worker counted 163 shock absorbers: 88 move as read, 14 once their friction pins are free, and 61 in no exact motion, so the stage gains fewer than the 83 functions first counted until those are mended; causes for 9 of the 61 were found and mended the same day (a file fault of the 42110 with two signed errata, a pin lock on the 8209, axes drawn a hair off parallel on the 8272 and 42037). A suspension that moves only by the play in its joints reads partly with its own cause; springs do not settle on play, because play does not go back the way it came. Stage 4, slip clutches: built (branch claude/slip-clutch); the 8275's blade works; a clutch slips on a Ctrl-click run, not on a hand drag. Stage 2, weight on hanging parts: the solver part and the check's rule are built (branch claude/weight); the 8273's fork works; the viewer part (a Weight option, hanging parts settled before the model is first drawn) is next. Then stage 3 (ratchets, pawls, catches), stage 5 (pull-back motors, air pressure), stage 6 (momentum and real force input) and stage 7 (MuJoCo measured in the browser), as in decision 755.",
-      "when": "Stages 1, 2 and 4 in the next gate"
+      "when": "Next gate",
+      "title": "Frames as the pointer lets go",
+      "what": "The sweep's frame figure ends when a stroke has come to rest, so the work the page does as the pointer lets go, above all reading the mechanism afresh, is not counted (it is counted for a valve's lever already). The second worker builds the measure for every row. It matters on 43 rows in 30 sets. For one gate the figure is printed on its own and does not count; from the gate after it counts under the bar of 10 frames a second, once every set that would lose green by it is named with its cause. Nobody has measured it yet, and it can only make figures worse."
     },
     {
-      "title": "A bar of 10 frames a second before a set is green (your rule of 10 December)",
-      "what": "You found on 10 December that rolling the 42129 drops the viewer to 3 frames a second or less, and set the bar: a set is marked green only where every function holds at least 10 frames a second in the viewer. Done: the measure is in the viewer test, the Play test and the status page (decision 730); the press is shorter (735); and on 11 December the first test of every set with the measure is stored (738). The full list from it: by hand, 56 measures in 20 sets are below the bar. Slow all through: the 8110 (12 functions, and a press of 100 s for its roll), the 42131, the 42082, the 42115, the 9397 and the 42043. One freeze of 0.3 to 1.9 s at the press, then smooth: the roll of fourteen other sets, the 42129 among them (now 22 frames a second after a press of 0.9 s). On Play from the Mechanisms card, 90 rows in 34 sets are below the bar, many on small models, because Play runs 5 to 20 times slower than the hand on the same function. What comes: the trace and mend of the slow Play (the worker), then the roll's press and the large models (the solver owner). Since 11 December (decision 739) a green set must also pass the menu's test: opened from the model menu, Play on every row of its card shows no message and moves something. Since 14 December (decision 743) a green set must also pass the locomotion test; on 15 December (decision 744) 44 sets are green (59 without that rule); two that work in full stay below the bar (42129, 9397), and 55 playing rows are below it. The roll's press on the 8110 fell from 88 s to 10 s. By my ruling of 12 December a set will also need every working function to play on its card; that rule is not yet built into the status."
+      "when": "After that",
+      "title": "Speed: collision pairs skipped until they can have met",
+      "what": "Ordered from the train owner on 26 December. The collision test is about a third of a frame on our largest sets, and today it skips only pairs that have not moved at all. Each pair's last clear distance is kept, and the pair is tested again only when their movement could have used it up. The answers must be the same as today's, proved side by side. Expected: about 1.5 times on the largest sets."
     },
     {
+      "when": "After that",
+      "title": "Speed: false joints in the other slow sets",
+      "what": "Ordered from the third worker on 26 December, after the pins. The 8110's pins cost a factor of seven; nobody has looked whether other slow sets carry joints the real set does not have. A count of bodies and joints for every set beside its slowest step, then a look at the 42115, 9396, 42083 and 42110. A list first; nothing is built until Claude has read it."
+    },
+    {
+      "when": "After that",
+      "title": "Speed: less work in each step",
+      "what": "Ordered from the solver owner on 26 December, as trials with a full run each. Today a step takes about 13 solves, six tiers of least motion, and loops closed 100,000 times finer than Kinebrick Studio closes them. Trials: reuse a step's own work when the gaps to close are small; a coarser end for the closing, with the drift over a long drag measured; fewer solves a step by keeping what a step shares with the one before. Each names every function whose result or figure moves."
+    },
+    {
+      "when": "After that",
+      "title": "Speed: a smaller problem to solve",
+      "what": "Ordered from the solver owner on 26 December, after the trials above. Gear pairs on fixed axes merged into one unknown before the solve; and parts that nothing in a drag drives left out from the first step, where today the working set is confirmed only after a drag's first two steps."
+    },
+    {
+      "when": "After that",
+      "title": "Speed: faster opening",
+      "what": "From the review of Kinebrick Studio, moved up on 26 December when you asked about it. Studio keeps its parsed parts library and its built part shapes on disk and builds them in parallel: the 42114 opened there in about half a second in our tryout, against 2.5 seconds for our reading in Node and 4.9 seconds until the model is drawn in the viewer; small models opened quicker with us. Our large sets take 2 to 5 seconds to open today. The first step is a measure of where our opening time goes on five large sets (reading the file, building shapes, the reading of the mechanism, the kept files, the first draw); then built shapes and a model's reading kept in the browser between visits. The measure needs the viewer, so it starts after gate 761's viewer runs; not yet given to a session."
+    },
+    {
+      "when": "After that",
+      "title": "three-mesh-bvh 0.10.1",
+      "what": "On your word of 26 December. The train owner builds the step from 0.9.16 on a branch of its own; it gets a gate of its own, after the next one, with a check of every set and the viewer runs."
+    },
+    {
+      "when": "After that",
+      "title": "The solver owner's list, from the ranking of sets nearest to green",
+      "what": "Contacts that push a free part out of the way (42065, 42077, 42107, 42108). A loop with one link too many (42023, 42024, 42084, 42101). Motions the real set does not choose (42006, 8416, 42124). A test between a step's ends for a part that jumps over a contact (the 41999's shell; it costs about 73 ms a frame as first measured). Loose axles that the solver spins (the 8002). A universal joint 8 LDU off by LEGO's own build (the 8859). A steering slide held as by a spring (the 42054)."
+    },
+    {
+      "when": "After that",
+      "title": "The sets nearest to green",
+      "what": "Ranked on 26 December: of the 93 sets not green, 41 are one item short and 21 are two short. The list is made again after every gate, and the workers take the nearest first. The 8110 (16 items) and the 42043 (11) are the furthest; the pins rule should move the 8110 most."
+    },
+    {
+      "when": "After that",
+      "title": "A second look at five functions set aside",
+      "what": "The count of what turned sets green showed that the 8081, 8448 and 42092 are green only because a function was set aside as not shown in the booklet, and the 8850 and 42081 in part. Claude checks each against its booklet again; one set aside wrongly comes back, and its set leaves green."
+    },
+    {
+      "when": "After that",
+      "title": "bicheck's finds, set by set",
+      "what": "The tool by Kinebrick Studio's author that compares a model file with LEGO's booklet. It has run over every set whose booklet it can read: 133 sets have booklets on disk, and in 102 it reads the parts list. It names 267 finds of kinds that could touch a mechanism, in 66 sets; none is checked by eye yet beyond the first five sets, where 15 were true. They are not checked one by one: the workers who trace the sets with a function not working in full get the finds for each such set and look at them first; a find confirmed on the booklet's page comes to Claude as an erratum. Finds in sets where everything works wait for the day we report to the OMR."
+    },
+    {
+      "when": "After that",
+      "title": "Kinebrick Studio's open code: what the review leaves to do",
+      "what": "Your order of 26 December: a to-do list from the review, near term first. The speed work has entries of its own on this list. What else the review leaves: near term, twelve erratum entries from bicheck for Claude's look and signature; bicheck's finds for the sets with a function not working in full, given to the workers who trace those sets; peg holes our connection table misses on seven parts and one chain link, written as our own corrections from the LDraw shapes; one look at three bevel gears whose pitch radius differs from Studio's. Middle term, with the dynamics stages: true masses from a part's shape; a car resting on its suspension; a check of our dynamics against MuJoCo; contacts with a gap; the motor table. Far term: whether to offer the author our function lists and errata, which is yours to decide. Found and closed: Studio's two copies of the LDCad shadow library hold nothing we lack. Added the same day at your word: a second, closer comparison of the reading code, the solver and each kind of mechanism, piece by piece and in both directions. Its small finds have six entries of their own on this list. Two things it showed besides: the two projects' valve tables disagree on which outlet the air goes to, and ours has the booklets' pictures behind it; and they tried wider fits for everything and withdrew them because models locked, which supports our own refusal of near fits."
+    },
+    {
+      "when": "After that",
+      "title": "The repository to the kinebrick account, and the site to kinebrick.org",
+      "what": "Your to-do of 26 December, medium term: move or fork the repository to the GitHub account named kinebrick, and point the site at kinebrick.org; you hold the account, its mail address and the domain. Not started. The steps that are yours: the transfer (or the fork), the site's custom domain in the repository's settings, the domain's DNS records, and rights on the new repository for the account the sessions push as. Claude's after each: the addresses in the README and in the generated mechanism pages, the workflows (which also fetch the parts library from a second repository of yours), the remotes of every session's folder, and the links on these pages. Two choices to make first: a transfer keeps the issues, the pull requests and GitHub's redirect of the old address, where a fork keeps none of the issues; and the old site address stops answering after a transfer unless a small redirect is left there. A third choice, which you raised: whether kinebrick becomes an organization. Claude's view is yes: the account named kinebrick is turned into an organization that your own account owns, so the name stays, the sessions go on pushing as the account they use today with no second sign-in, the domain can be verified for the whole organization, and the parts library's repository and later contributors fit under one roof. Claude reads GitHub's current pages on each step before anything is done. It is done between gates, not during one."
+    },
+    {
+      "when": "After that",
+      "title": "Small finds from Studio's code: four friction pins our lists miss",
+      "what": "From the rule-by-rule comparison of 26 December, checked by Claude in our own files: the long friction pin 87082 (placed in 71 of our model files), the 32138 (35), the 44874 (9) and the 32069 (4) are on neither of our two lists of friction pins, so they are read as pins that turn freely. Studio reads friction from the part's own shape. Ordered from the third worker, with the pins rule it is already building: first a count of what changes in each set if the four are read with friction, then a test that compares our lists with the shapes, so that a missed pin shows itself."
+    },
+    {
+      "when": "After that",
+      "title": "Small finds from Studio's code: readings for official sets",
+      "what": "Each is small and names sets of ours. Rubber bands read as a belt or as a spring by how their ends are held: the reading that nine skipped band functions wait for (8203, 8838, 8001, 8245, 8012, 855, 42083, 8257). The hand pump 2797c01 read as its pieces with a stroke, so that its knob pushes in and springs back in the 8285, 8464, 8837, 8854 and 8862. A tyre with no data taken as a wheel of its own size, tried as a script against the list of tyres that do not roll, which 71 sets touch. The gear tests' angle: we join an axle that stands 1 degree askew and then refuse its gear mesh at 0.57 degrees; tried at the joints' 2 degrees, with every changed reading named. The chain link 14696 and seven parts' missing pin holes, as our own corrections. Not yet given to a session; Claude gives them out at gate 761's close."
+    },
+    {
+      "when": "After that",
+      "title": "Small finds from Studio's code: saying why it stopped, and finding file faults",
+      "what": "Today the viewer says \"it's jammed\" and a part flashes red. Studio names the smallest set of parts whose demands contradict each other, finds a loop of gears whose ratios disagree without any solve, and says why a limit stopped a part (end of stroke, the next part on the axle, off its axle). We have the first of these in a trace that only a developer can switch on. Also detectors for errata, to add to our finder of near misses: an axle's stop drawn inside a hole, a pin's collar inside a hole, a rack drawn a little off its gear, a chain whose length does not fit its path, and a report of the loops that opened most during play. Not yet given to a session."
+    },
+    {
+      "when": "After that",
+      "title": "Small finds from Studio's code: tests and guards",
+      "what": "A test that the same input gives the same bits on every machine, with one fixed set of maths functions: the first step is to compare sine, cosine and the like over fixed inputs on this Mac and the iMac, which settles what the 8826's test showed. Their edge-case tests rebuilt as ours (geared parallel cranks through their change points; an axle a hair out of line that must not shoot off; a crank and rocker at seven speeds). Checks of our hand-made data against the parts' shapes (each air port on a nipple; a gear's radius against its teeth). And one hole of our own that the comparison found: apart from racks, our gear rows correct nothing in position, so a gear on a moving arm could drift over a long play; a test of our own decides whether it does. Not yet given to a session."
+    },
+    {
+      "when": "After that",
+      "title": "The hand's push creeps along a curved way",
+      "what": "Found on the 8002 on 26 December: after each push there and back, one axle comes home about 1 degree off, and it adds up with each trip. The push takes a straight step along a curved way; the error halves when the step is halved. The solver owner's first try will be to use the motion as it is plus half of how it changed since the last step, which costs nothing more; if that fails, the motion is worked out a second time at the step's end, which doubles a step's cost. Either changes every pushed control a little, so its proof is a count over all of them. It comes after the contacts that push a free part and the motor's remembered end."
+    },
+    {
+      "when": "After that",
+      "title": "The solver's own way back from a dead point",
+      "what": "Found on the 9396 on 26 December: a lever ends at a dead point, and on the solver's own way back the main rotor, which the lever does not work, turns on by 1.5 degrees. By the poses the drag kept, everything comes home exactly, so a person sees nothing of it. Nine functions store such a line, among them the 42000's function 3 with 115 degrees on a working function. The rule to build: at a dead point the way back does not turn a part that the control does not work. It is the solver owner's, after the motor's remembered end; the second worker sends the trace."
+    },
+    {
+      "when": "After that",
+      "title": "A result that does not depend on how the frames fall",
+      "what": "You agreed to this on 26 December. Today a frame's motion is cut into pieces by size (6 degrees of a motor's turn, 2 degrees or 1 LDU of a drag), but how it is cut follows when the frames came and how long they took, so a row can end in slightly different places on a quiet and on a busy machine. The aim: the same motion cut into the same pieces whatever the frame time, with the remainder carried to the next frame. Not Studio's 240 steps a second, which our step is too slow for. Its place here is Claude's own judgement: it mends no function and moves results a little, so it stands behind the work that gets a set right or a frame faster. The third worker writes a design note first, when its other work waits on a machine: every place where a step follows the frame, what the fixed pieces would be, what happens when the machine cannot keep up, which stored results would move, and the proof (one row played at two frame rates must give the same places). The solver owner must agree before anything is built. It moves results a little, so it needs a full check and a sweep."
+    },
+    {
+      "when": "Later",
+      "title": "Speed: the solver on a worker thread for Play",
+      "what": "From the review of Kinebrick Studio: its play runs on a worker, so a slow model does not freeze its window. Ours runs on the page's own thread. It makes the page smooth; it does not make a slow model move sooner, so it comes after the mends that do. A large change to how the page and the solver talk; not started and not yet given to a session."
+    },
+    {
+      "when": "Later",
+      "title": "Speed: WebAssembly for the inner arithmetic",
+      "what": "From the review of Kinebrick Studio: native code is worth about a factor of 2 on the solver's inner loops. Last on purpose: it would speed up work that the mends above are meant to remove, and it changes the last digits of every result. Not started."
+    },
+    {
+      "when": "Later",
+      "title": "Dynamics, in stages (decision 755)",
+      "what": "In preview: springs and shock absorbers, the weight of named hanging parts, slip clutches. Spring functions show their verdict and do not count towards green until the springs stage is finished. Next, when the solver owner's list above is done: true masses from a part's shape and a car resting on its suspension (both with methods from Kinebrick Studio's code), then ratchets and catches, pull-back motors and air pressure, momentum and real force input, and MuJoCo measured in the browser."
+    },
+    {
+      "when": "Later",
+      "title": "The same digits on every chip",
+      "what": "Measured on 26 December: on the Intel iMac all 1,232 functions get the same verdict as on this Mac, with small differences in the stored figures of 18 sets. So no verdict of the check hangs on the chip, and this is not urgent. What is not measured is the viewer on an Intel computer, where a row close to a limit could still play differently. If that shows, Kinebrick computes sine, cosine and the like itself, so that every chip gives the same digits."
+    },
+    {
+      "when": "Later",
+      "title": "The trains",
+      "what": "346 of 347 train functions work on preview-train since gate 760 came down (one loose part on the 4543). After gate 761 the train owner takes its guard against a turning track out again and adds a test for the 10194's lap."
+    },
+    {
+      "when": "Later",
+      "title": "Speed and feel: three pieces not built (decision 632)",
+      "what": "Kept ends of travel for a joint; weight in the coast, so that a heavy train runs on longer than a light part; and the last controls whose first press takes over 0.2 seconds. None is started; each comes back with a measure when its turn comes."
+    },
+    {
+      "when": "Later",
       "title": "Mechanisms for a model that has no booklet (your idea of 10 December)",
-      "what": "You asked how the Mechanisms card could be filled for a model with no function descriptions in a booklet, and suggested that the builder gives directly what we take from the booklets. Claude's view, not started: three ways that fit together. (1) The builder marks the functions in the model file itself, as comment lines that LDraw tools pass over: a line before a part says \"this is the control of the function named so\", so the mark stays with its part when the file is edited. (2) The viewer proposes the rows by itself from what it reads: one row for each train of parts that moves on its own, named by its kinds (steering, winch, differential), played from its best input; our lists for the official sets say how often that guess is right. (3) The guess as a draft that the builder corrects and saves as the marks of (1). It comes after the card's proof, the speed work and the gravity trial."
+      "what": "Not started. Three ways that fit together: the builder marks the functions in the model file as comment lines; the viewer proposes rows by itself from what it reads; the proposal as a draft that the builder corrects and saves."
+    },
+    {
+      "when": "Later",
+      "title": "The sessions after 3 January",
+      "what": "The doubled limits end on 3 January at 16:00 Pacific. Claude then weighs by the week's figures which sessions go on."
+    },
+    {
+      "when": "Later",
+      "title": "main, and the reports to others",
+      "what": "main stands at the move of 20 December (784 functions working); preview is at 975. The next offer of main comes only on your word, after a full pre-main gate. Reports to the LDraw OMR and to the LDCad shadow library wait until close to all sets are done, as one report."
+    },
+    {
+      "when": "Later",
+      "title": "Small finds from Studio's code: how the solver feels in the hand",
+      "what": "A slide that lands exactly on its end, where ours can stop up to a step short (two comments in our own code disagree on this, which is settled with it). A crank carried through its dead point, so that pulling a piston by hand turns an engine over. Gears brought together during a drag that mesh at once, with a small hold-off so that they do not flicker and a turn of at most half a tooth so that teeth sit in gaps. A model drawn at dead centre moved off it to start. A ball joint stopped at its socket's rim, once two or three sockets are measured. A universal joint's true uneven speed, held back until closed drive lines are thought through."
+    },
+    {
+      "when": "Later",
+      "title": "Small finds from Studio's code: for the dynamics stages",
+      "what": "A linear actuator's own end clutch, so that a motor need not stop at the actuator's end (42055, 42108). A pawl on a gear by a simple rule of the tooth's flank, for the seven ratchet functions that are skipped today. The clutch gear's slip torque and the table of measured motors. Air as a pressure in each section of hose, with a pump that fills a tank by strokes. Thirteen small test models of theirs (a ratchet, a latch, a slip clutch, a band lever, a sliding gearbox and others), which you allowed to be fetched; they now lie in your local copy."
+    },
+    {
+      "when": "Later",
+      "title": "Small finds from Studio's code: people's own models and Studio files",
+      "what": "None of these changes an official set. Studio's own files place one part 12.5 LDU from where LDraw has it, and carry custom parts in a folder we do not read. Thirteen gears and worms have no data with us; none is in a set of ours. A motor's output named by a point, which would let the EV3 motors turn. Connection points guessed from plain cylinders for parts nobody has described. And their lines that begin 0 !KINEBRICK in a model file, which our import strips today: reading their JOINT, MESH and GROUND lines would open their users' files with the corrections kept."
+    },
+    {
+      "when": "Later",
+      "title": "A part that lifts off its pins as it tilts",
+      "what": "The 8273's cab stands on two pins that its tilt pulls out of their holes. The reading holds the cab fast to the frame by them, so the function reads \"no\". A rule for it does not exist; it is weighed when a second function needs it."
     }
   ],
   "done": [
@@ -1935,7 +2027,7 @@
     },
     {
       "date": "2026-12-25",
-      "what": "The 42082's wall frames: you said \"name the wall\". Your word of 12 December stays the rule (a detached assembly on the ground stays where it was built, with no collision test), and a set's list may name a thing that does stop the model; today that is the 42082's wall frames only. The crane's engine row will roll up to the frames and turn back, and the locomotion test asks only for the free way on that side. The first worker builds it on a branch of its own, for gate 761 if its run is read in time, otherwise the gate after. Built the same day as the field \"obstacles\" in the set's list, read on GitHub with no result changed; the free way to the frames is 269 LDU by the parts' boxes, not the 295 the question gave. What hangs on the crane's hook still passes through the frames. Not seen in the viewer yet."
+      "what": "The 42082's wall frames: you said \"name the wall\". Your word of 12 December stays the rule (a detached assembly on the ground stays where it was built, with no collision test), and a set's list may name a thing that does stop the model; today that is the 42082's wall frames only. The crane's engine row will roll up to the frames and turn back, and the locomotion test asks only for the free way on that side. The first worker builds it on a branch of its own, for gate 761 if its run is read in time, otherwise the gate after. Built the same day as the field \"obstacles\" in the set's list, read on GitHub with no result changed; the free way to the frames is 295 LDU by the parts' boxes, as the question gave it (a figure of 269 that stood here for some hours was wrong; measured again on 26 December, 295.4 in Node and 295.9 by the test on the page), and the crane meets the frames after 347 LDU. What hangs on the crane's hook still passes through the frames. Not seen in the viewer yet."
     },
     {
       "date": "2026-12-25",
@@ -1949,6 +2041,100 @@
     {
       "date": "2026-12-25",
       "what": "A correction to gate 760: two branches that Claude had accepted for it are not in preview, though the decision first named them as merged. The third worker had left them out of its join by mistake and found it itself after the close. One makes the Play Hints popup name every row whose play moves a part (so the 8880's front wheel hub shows three rows today, not the five the page told you of on 24 December). The other lets each control of a row of several go on until it stops (so the 42043's outrigger feet do not reach the ground in Play yet). Both are being brought up to the next gate's tree. The decision's text is corrected, and Claude now checks with git that every commit a decision names is in the tree."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Play Hints, corrected: after seeing the pictures you said \"'the exact same text' - I meant the same brief line seen in the mechanisms card should show in the popup - full text of all mechanisms is exactly what I don't want\". Claude had read your word of 25 December wrongly and ordered the row's name with its whole sentence. The popup will show one brief line for each mechanism that moves the part, the same line as its row on the Mechanisms card, and no sentence. Ordered from the third worker; it goes into gate 761 at its close, so that the long text does not reach preview, and new pictures follow."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "You reset the account's usage; the week stood at 40% after it (82% before). Claude lifted the idle order on the sessions: the solver owner builds the racks' cheaper closing, the first worker ranks every set that is not green by what it lacks (41 sets are one item short), and the second worker sorts the functions that do not work in full by their cause in the reading."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Pull request 3 (documents brought up to date, a new illustrated page, and the proposal to hand over work by pull request): reviewed and answered on the pull request, as you asked. Every statement was checked against the code; most hold, five sentences are wrong and are listed there, and the new page must not load its fonts from Google. The seven missing author credits it adds are right and wanted. The proposal is accepted for sessions the orchestrator did not start; Claude's own workers go on reporting by direct message. It is merged, documents only, when its session has made the changes after gate 761."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Kinebrick Studio's open code reviewed, as you asked (read through GitHub, nothing cloned or run). It is a Rust desktop builder and simulator of about 176,000 lines, well ahead of Kinebrick on forces (weight on every part, springs with momentum, friction, motor torque, air pressure, a car settling on its suspension) and on drawing speed; Kinebrick is ahead on reading official sets, on proof against a list of what each set should do (it has none), and on running in a browser. Nothing drops in, as it is Rust. Worth taking: its 65 lines that work out a part's true mass from its shape, the method of its spring, contact and floor steps for our own dynamics, its tool bicheck for errata, and a few small test models. It has no cure for our slow steering racks and no measured spring rates. Both projects write lines that begin 0 !KINEBRICK into model files, with different meanings."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Downloads from Kinebrick Studio's author's repositories: you said \"Yes, all four\". Sessions may fetch bicheck (his tool that compares a model file with LEGO's booklet PDF), the six small example models for forces, and the table of 24 motors; the fourth item, shock absorber part files, had been withdrawn because none of our sets has those types. bicheck's source is read before anything of it runs, it is tried first on sets whose errata are already signed, and any package it needs that is not installed comes back to you as a new question. Nothing of theirs goes into our repository without its credit and licence."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "CLAUDE.md: you said \"Yes, both\". The two lines of pull request 3 on dynamics go in with that pull request (forces in our own solver stage by stage, MuJoCo measured first, as decision 755 says), and the new working rule goes into CLAUDE.md on preview at gate 761's close: a session that the orchestrator did not start hands over its work as a pull request into preview, never into main; one piece of work, one pull request, from a branch cut from preview; its text says what changed, how it was tested and what it needs; the orchestrator reads the open pull requests at each gate's cut and once a day, answers on the pull request and merges locally; after changes the session brings its branch up to preview, pushes and writes \"ready again\"."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "bicheck's trial: you said \"Yes, install it\". The third worker installs PyMuPDF into a Python environment of its own inside its notes folder, nothing else, and runs bicheck on five sets with signed errata of the kind it can see (8110, 42022, 42052, 42093, 42109), with its output kept in the notes folder. It reports which of those errata bicheck finds, and checks everything else it names against the booklet's page before it counts as a find."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "The iMac test runner, first try: you said \"the key is in\", and the login works. The machine is an iMac Pro 2017 with an Intel Xeon W-2150B (10 cores, 20 threads), 64 GB and macOS 15.8.5, as you first said. It now has the runner's own clone of the repository (in the folder runner/kinebrick of the claude account, apart from the clone that was already there), its packages, the parts library and the model files. One set checked there, the 42000: the same result for every function as on this Mac, in 169 seconds where this Mac takes 98. But not the same digits: ten stored values differ, one of them plainly (a row that turns 6 rad there and 6.07 here). The cause is found: on an Intel chip Node's sine, cosine, arctangent, exponential and logarithm give results that differ in their last bits from an Apple chip's; plain arithmetic and square roots are the same. GitHub's check runs on ARM machines and matches this Mac digit for digit. So the iMac can run the tests and give verdicts, but its records cannot be stored or compared digit for digit with this Mac's."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "three-mesh-bvh: you said \"update three-mesh-bvh\". The collision library goes from 0.9.16 to 0.10.1 on a branch of its own, built by the train owner, who found its two faults. It mends the first fault (two wrong lines in the distance between two boxes); the second is still in the library's own source, so our way of asking stays. It does not go into the next gate with the other branches: it gets the gate after, alone, with a check of every set and the viewer runs."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Test runners: you said \"Build the test runners\". The build runs as a session of its own on Opus 5.6, on its own branch: a runner script, a dispatcher that splits the sets by their recorded seconds and takes back a share that fails, an SSH transport and a local one, a setup note, and the one line that limits the runner's key to the runner's script, which you then put in place of today's line. It treats the Intel iMac as good for tests and verdicts only. Meanwhile the iMac checks all 186 sets once, to measure how many verdicts the Intel chip changes."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "The Decided list: you asked whether it should move to the Decision Log, and said \"Yes, move it\". The Decisions page now keeps the last week's entries, newest first, and says how many older ones there are. The Decision Log holds the whole list in a section of its own, \"What you were asked, and what you answered\", apart from the plan's numbered decisions, which are mostly Claude's own rulings."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "A medium-term to-do of yours, in your words: \"move/fork the repo to kinebrick, kinebrick@gmail.com github account, redirect github.io site to kinebrick.org. all three of those are in my posession.\" It stands on the To do list with the steps that are yours and Claude's, and two choices to make first (transfer or fork; what answers at the old site address). Nothing is started."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Speed: you said \"let's do all of your suggestions related to bringing performance closer to kinebrick studio\", with timelines as Claude sees fit. They stand on the To do list as entries of their own: a measure of where a step's time goes (now); the pins and the racks (next gate); collision pairs skipped until they can have met, a search for false joints in the slow sets, less work in each step, and a smaller problem to solve (after that, each ordered from a session the same day); the solver on a worker thread, faster opening, and WebAssembly (later)."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "The limit on processes: you said \"for the 10 process limit, let's change that rule to # of threads minus 2 for all machines\". Ordered from the runners' build: the pool's limit is the machine's number of threads minus 2 on every machine, which is 10 on this Mac as before and 18 on the iMac Pro. The pool's memory limit stays as the second bound. A measure of the same day on the iMac: the same 36 sets took 88 seconds at 10, at 14 and at 18 processes, with peak memory of 6.6, 8.6 and 10.5 GB, so more than 10 gains nothing on that machine."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "The iMac's processes: you said \"Cap it at 10\". Its entry in the runners' list carries a cap of 10 under the rule of threads minus 2, since the measure showed the same 88 seconds at 10, 14 and 18 processes. Also told to you the same hour, as an exception to your words \"all machines\": GitHub's rented machines of 4 threads keep their 4 processes, written in the workflow file with the reason, because at 2 the check of every branch could run past its limit of 90 minutes."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "The rule for how many processes a machine runs, replaced by you the same day: \"appropriate number of threads: the found knee on local machines; the limit on github machines\". So each machine of ours runs the number found by measure, beyond which the same job gets no faster; GitHub's machines use all their threads. It takes in both the cap of 10 for the iMac Pro and what was an exception for GitHub. A machine of ours not yet measured starts at its threads minus 2. The Mac mini's own knee is not measured yet: the 10 found today is the iMac Pro's, and the Mac mini runs 10 by your figure of November. Claude measures it with nothing else running, after gate 761's viewer runs. The pool's memory limit stays as the second bound."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "Small finds from Kinebrick Studio's code: you asked for the reading and the solver to be compared piece by piece, and for the small finds to go on the To do list. Three comparisons were made from your local copy, in both directions. About 70 finds of theirs that we could take, and about 40 of ours that they lack. On the list as six entries: four friction pins our lists miss (checked: one of them is placed in 71 of our model files); readings for official sets; saying why a part stopped and finding file faults; tests and guards; how the solver feels in the hand; the dynamics stages; and people's own models. The full tables are kept in three files in Claude's notes."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "You ordered: \"let's rename Kinebrack Decisions to Kinebrick Status, with three sections: Q&A, Decisions, To do. […] Q&A should capture every question I ask and have your answer - both copied straight from the chat. Number the Q&A's, and when I say in the main chat Q<num> answered, you can remove it from Kinebrick Status page\". Done the same hour: the page is named Kinebrick Status and has the three sections; the five questions you asked since your last \"got it\" are in as Q1 to Q5, each with its answer word for word."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "You agreed, on what to take from Kinebrick Studio's 240 fixed steps a second: \"i agree: 'a result that does not depend on how the frames fall.' - and in general your 'What I would take from it' section\". So: not the 240, but the same motion cut into the same pieces whatever the frame time; the small steps of time come with the forces of the dynamics stages. It is on the To do list under \"Next gate\", with a design note ordered from the third worker first."
+    },
+    {
+      "date": "2026-12-26",
+      "what": "You said, on the order of work: \"do note any agreement should not be taken as a hint to move things up - your the owner and whatever you think is the best ordering, let's go with that\". So the To do list's order is Claude's own, and an item moves only for a reason Claude gives; your plain order about priority still moves one. The frames item went back from \"Next gate\" to \"After that\" by that judgement; \"Speed: faster opening\" stays under \"After that\" because its first step is a cheap measure that says whether the rest is worth doing."
+    },
+    {
+      "date": "2026-12-26",
+      "n": "761",
+      "what": "Gate 761 closed and merged into preview: 981 of 1,232 functions work as the viewer shows them (975), 96 sets are green (93), 948 of 960 card rows play, 150 of 176 sets pass locomotion, no row fails the menu test and no pair of rows fails twice. Newly green: the 856, 8844, 42053 and 42080. Lost: the 8258, on one frame of 1.5 seconds as its winch reaches its end; traced the same evening, and its mend is written. Fourteen frame figures had come out under 10 beside the sessions' own jobs; ten sets were measured again on a quiet machine, and only the 8258's stayed. The popup at the pointer has one brief line for each row, as you corrected it."
+    }
+  ],
+  "qaNext": 9,
+  "qa": [
+    {
+      "n": 3,
+      "asked": "2026-12-26 17:36",
+      "q": "status on gate 761",
+      "a": "Gate 761 is in its last third: five of its seven runs are done, the sixth is running, and nothing so far stops it from closing tonight.\n\n## Done\n\n| Run | Result | At gate 760 |\n|---|---|---|\n| Check of every set (GitHub) | 978 of 1,232 functions work | 975 |\n| Tests | 2,640 passed, 1 skipped | |\n| Locomotion | 149 of 176 sets pass | 147 |\n| Sweep of every set in the viewer | 981 shown, 21 not shown, 12 not decided | 974, 26, 11 |\n| Play test of every card row | 944 of 957 rows play | 935 of 954 |\n| Menu test | 109 sets, none failing | 109, none |\n\n## Running and still to come\n\n- **Every pair of rows:** running since 17:19, with about 400 pairs played so far and one failure to look at.\n- **The kept pins check:** after the pairs.\n- **Then the close,** which is my work.\n\n## What I already know I must look at in the close\n\n- **Thirteen rows do not play.** Three are on sets that were green at gate 760: the 42121's boom and the 855's boom, each with a part that should stay and moved, and the 42113's nacelles, which failed one of two runs. I play each again and read the cause before any set leaves green.\n- **The 42069 fails locomotion by a mistake in the new measure,** which is mended and read on GitHub. I merge the mend and run locomotion again on the 16 sets it touches.\n- **The two rows lost at gate 760 are back:** the 42100's stick and the 8862's valve row are not among the thirteen.\n\n## What the close does\n\nMerges the popup's brief line and the locomotion mend, writes the records and the holds, makes the green list and the status page, rewrites the plan's opening, writes decisions 761 and 762, adds the pull-request rule to `CLAUDE.md`, then pushes preview and reads GitHub's run of it.\n\n## When\n\nThe pairs should end at about 19:30 and the pins check by 20:00. The close took about three hours at gate 760, so I expect preview to be pushed at about 23:00. That is an estimate.\n\n**One caution:** the load is 17 right now, with the pairs and the sessions' jobs together. A pair's verdict does not depend on load, but a row that fails under load is played again before it counts.\n\n## Follow-up, 2026-12-26 21:35: the gate is closed\n\nGate 761 is closed, and preview is pushed at 76d2c1cca (21:28). This is the answer to Q3, your status question on the gate, so it is added there on the Status page.\n\n## The result\n\n| | Gate 761 | Gate 760 |\n|---|---|---|\n| Functions that work | 981 of 1,232 | 975 |\n| Partly / no | 87 / 25 | 92 / 26 |\n| Green sets | 96 | 93 |\n| Card rows that play | 948 of 960 | 935 of 954 |\n| Sets that pass locomotion | 150 of 176 | 147 |\n| Menu test | 109 sets, none failing | 109, none |\n| Pairs of rows | 1,118, none failing twice | 1,028, none |\n| Holds | 33 | 36 |\n\n- **Newly green:** the 856 and the 42053, which gate 760 had lost to stalls now mended; the 8844; and the 42080, whose hold I lifted.\n- **Lost:** the 8258, on one frame of 1.5 seconds as its winch reaches the end of its way. It was traced the same evening, and the solver owner's mend is written but not yet tested.\n- **Tests:** 2,640 passed and 1 skipped on the close's tree, after one mend: the README's card of the 856 still said \"WIP\". The type check passes.\n\n## What is in preview now\n\n- The day's join of proven branches, among them: a model pushed along the ground rolls straight, a pushed control comes home, and a turn ends at the furthest its linkage reaches.\n- The popup at the pointer with one brief line for each row, as you corrected it.\n- The mend of the locomotion measure, with which the 42069 passes again.\n- Decisions 761 to 766 in the plan, and a dated summary at the top of the plan's \"Where we stand\", which still had November's figures.\n- The pull-request rule in `CLAUDE.md`, on your \"Yes, both\".\n\n## What the close took, and why it ran late\n\nI had named 23:00 and then \"after midnight\"; it was 21:28. The quiet measuring cost an hour and was worth it: fourteen frame figures had come out under your bar beside the sessions' own jobs, and on a quiet machine one remained. From here on a gate's Play test runs with the sessions' heavy jobs stopped.\n\n## What I did not do\n\n- **The 42049's lever:** my own look in the viewer is still owed, so its hold stands.\n- **The 8110 and the 9397** keep Play figures measured at a load over 12, which prove nothing either way. Neither is green.\n- **The Mac mini's knee** is not measured: that needs the runners' build merged and an empty machine, and the viewer turns have the machine first.\n- **The twelve erratum candidates from bicheck** and the second look at five functions set aside are not started.\n\n## Now\n\n- **GitHub:** the push's page is published and its document check passed; its tests and its whole check are running, and I read them when they end.\n- **Pull request 3:** I wrote there that the gate is in, so its session can bring the branch up to preview.\n- **The Mac mini** is back with the sessions, under one rule: one viewer turn at a time, and beside it one process a session. Full test runs and jobs of several processes go to the iMac. The solver owner's viewer turn has started.\n\nNothing here is on `main`. That moves only on your word, after a full gate made for it."
     }
   ]
 }

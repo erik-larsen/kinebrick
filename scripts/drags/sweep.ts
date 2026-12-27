@@ -1119,7 +1119,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     // The frame measure counts this control's strokes only (not the first steps' or the Shift presses').
     await v.takeFrames();
     const isMotor = await v.page.evaluate((p) => (window as any).kinebrick.mech.roles[p] === 'motor', control);
-    const airLeverB = await v.page.evaluate((p) => { const k = (window as any).kinebrick; return !!k.airPlay?.levers.some((x: any) => k.mech.bodyOf[x.lever] === k.mech.bodyOf[p]); }, control);
+    // A valve's lever: its place's drive runs on in the page's frames after the drag; each stroke waits
+    // for it until every driven cylinder stops (AIR_WAIT_MS at most), its frames counted (see endStroke).
+    v.airWait = (await v.page.evaluate((p) => { const k = (window as any).kinebrick; return !!k.airPlay?.levers.some((x: any) => k.mech.bodyOf[x.lever] === k.mech.bodyOf[p]); }, control)) ? AIR_WAIT_MS : 0;
     let shift: string[] = [];
     let pinsAskedB: number[] = [];
     // How far the control and each listed part went in B: the most over B's drags, each measured
@@ -1253,9 +1255,6 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           if (w.kind === 'round') await v.turn(control, w.amount);
           else await v.push(dx, dy);
           strokes++;
-          // A valve's lever: its place's drive runs on in the page's frames after the drag; waited
-          // for until every driven cylinder stops, as the settle waits for a drag (AIR_WAIT_MS at most).
-          if (airLeverB) await waitAirDrive(v.page, AIR_WAIT_MS);
           await measure(before);
           const [stroke] = await v.moved([control], strokeFrom);
           const now = await jointNow();

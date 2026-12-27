@@ -266,12 +266,12 @@ describe('the 42082 Rough Terrain Crane and the wall frames before it', () => {
     const { near } = JSON.parse(readFileSync(`data/collisions/${file!.replace(/\.mpd$/, '')}.json`, 'utf-8')) as { near: [number, number][] };
     // The kept pairs join none of them to the crane, so none is left out from the start.
     expect(near.filter(([a, b]) => obstacles.has(a) !== obstacles.has(b))).toEqual([]);
-    // By the parts' boxes the frames begin 269 LDU off; the first two parts meet some way on, as the frames stand askew.
+    // By the parts' boxes the frames begin 295 LDU off; the first two parts meet some way on, as the frames stand askew.
     // It starts 200 LDU nearer to them than it was built.
     const run = onThePage(mech, parts, shapes, near, obstacles).go(new Vector3(0, 0, -200));
     const { z } = run.roll(mech.bodyOf[2284], 0.1, 500);
     expect(run.met.pair!.filter((p) => obstacles.has(p))).toHaveLength(1);
-    expect(z).toBeLessThan(-269);
-    expect(z).toBeGreaterThan(-369);
+    expect(z).toBeLessThan(-295);
+    expect(z).toBeGreaterThan(-395);
   }, 300_000);
 });

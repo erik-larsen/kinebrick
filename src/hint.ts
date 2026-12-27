@@ -1,12 +1,12 @@
 // The Play Hints option: with no button pressed, the pointer over a part shows which rows of the
-// Mechanisms card it belongs to (see RowsAt), and the pointer over a row of the card lights what that
-// row works. Where a part is in no row's own parts, its rows are found by what a drag of it
-// would move. The search for what a drag would move takes about a tenth of a second on a
-// middle-sized set, so it runs beside the page (see hintWorker.ts), and each answer is kept.
+// Mechanisms card move it (see RowsAt), and the pointer over a row of the card lights what that row
+// works. What a row moves is found from the mechanism: what a drag of its control would move. That
+// search takes from a hundredth of a second to four for a row, so it runs beside the page (see
+// hintWorker.ts), once for a model, from when the pointer first rests on a part (see RowAsker).
 
 import { Matrix4, Vector3 } from 'three';
 import type { Kinematics, KinematicsState, Options } from './kinematics.ts';
-import type { Mechanism } from './mechanism.ts';
+import { type Mechanism, motorOutput } from './mechanism.ts';
 import type { PanelRow } from './panel-rows.ts';
 import { pointDirections, pushDirections } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
@@ -41,13 +41,14 @@ export function goesAlong(kin: Kinematics, body: number, moved: (against: number
 // interaction.ts): the body, grabbed at `grab` (on it as built), turned or pushed on its joint, what
 // the drag doesn't need held.
 // Empty where it has no exact motion: a press then looks for friction pins to free, which this
-// doesn't. The model is left where it was.
-export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<number> {
+// doesn't. The model is left where it was. `seenFrom`: a body to count what moves against, else as
+// goesAlong does.
+export function wouldMove(kin: Kinematics, body: number, grab: Vector3, seenFrom: number | null = null): Set<number> {
   const { mech } = kin;
   const link = kin.parentLink(body);
   // The body the model stands on is pushed along, and the whole model rolls with it.
   const rolls = kin.contactTreads.length > 0 && !kin.options.lifted && body === kin.standingBody(0);
-  if (!link || rolls || kin.isFrozen(body)) return new Set();
+  if (!link || (rolls && seenFrom === null) || kin.isFrozen(body)) return new Set();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const start = performance.now();
   const putSlidesBack = letGoOwnSlides(mech, body);
@@ -73,11 +74,12 @@ export function wouldMove(kin: Kinematics, body: number, grab: Vector3): Set<num
       kin.restore(was);
       if (went.size) return went;
     }
-    return goesAlong(kin, body, (against) => {
+    const moving = (against: number | null) => {
       const speeds = mech.bodies.map((_, b) => Math.hypot(...[0, 1, 2, 3, 4, 5].map((k) => motion[6 * b + k] - (against === null ? 0 : motion[6 * against + k]))));
       const most = Math.max(...speeds);
       return speeds.flatMap((speed, b) => (most > 0 && speed > MOVING * most ? [b] : []));
-    });
+    };
+    return seenFrom === null ? goesAlong(kin, body, moving) : new Set(moving(seenFrom));
   } finally {
     kin.letGoAfterDrag();
     kin.stepHeld = new Set();
@@ -132,30 +134,67 @@ export function rowParts(mech: Mechanism, row: Pick<PanelRow, 'control' | 'contr
   return lit;
 }
 
-// Which rows of the Mechanisms card a part belongs to, as the label under the pointer shows them with
-// Play Hints on: the rows that light the part (see rowParts), first those it works, the
-// rest in the card's order. A part of none (a gear between a row's control and what it moves) belongs to
-// the rows whose control a drag of it would move (`carried`, once that is known). The parts of every row are
-// worked out once for each mechanism read.
+// The parts of some bodies; a link of a track or chain goes with its loop's wheels, not with the body it is
+// filed under.
+export function partsOf(mech: Mechanism, bodies: Set<number>): Set<number> {
+  const links = new Set(mech.loops.flatMap((loop) => loop.links));
+  const parts = new Set([...bodies].flatMap((b) => mech.bodies[b].parts.filter((p) => !links.has(p))));
+  for (const loop of mech.loops) if (loop.wheels.some((w) => bodies.has(w.body))) loop.links.forEach((link) => parts.add(link));
+  return parts;
+}
+
+// What is asked to find the parts a row's play moves: what a drag of each of these parts would move, with
+// `held` frozen. Its controls; and, where its play is not a turn of the control alone, as built (first
+// steps, such as a knob pulled up to turn something else; or air, which works a cylinder), the parts its
+// list says move, `listed`, each with what it moves against and what the list says stays frozen: a drag of
+// the 8110's claw alone would swing the arm that carries it. Nothing where the row frees friction pins first: as read, its control is one body with
+// what it is pinned to (the 42082's cab door with the superstructure).
+export type RowAsk = { part: number; held: number[]; listed?: boolean; against?: number };
+export function rowAsks(row: PanelRow): RowAsk[] {
+  if (row.shift?.length) return [];
+  const held = row.held ?? [];
+  const controls: RowAsk[] = row.controls ? row.controls.map((c) => ({ part: c.part, held: c.held ?? [] })) : [...new Set([row.control, ...(row.together ?? []), ...(row.wheels ?? [])])].map((part) => ({ part, held }));
+  const moved = row.first?.length || row.air ? row.moves.map(([part, against]) => ({ part, held: [...held, ...row.stays.map(([stays]) => stays)], listed: true, against })) : [];
+  return [...controls, ...moved.filter((m) => !controls.some((c) => c.part === m.part))];
+}
+
+// What the helper is asked for that, with the model as it stands. A listed part of a frame, which has no
+// joint of its own to be dragged on, is found from what it moves against, as all that moves against that:
+// the 8837's upper body slews on its chassis, and is its frame.
+export function askedOf(kin: Kinematics, { part, held, against = -1 }: RowAsk): { body: number; against: number | null; frozen: number[] } {
+  const { mech } = kin;
+  const bodyAt = (p: number) => kin.whole(mech.roles[p] === 'motor' ? motorOutput(mech, p) : mech.bodyOf[p]);
+  const frame = against >= 0 && !kin.parentLink(bodyAt(part));
+  const body = bodyAt(frame ? against : part);
+  const still = [...held, ...(frame || against < 0 ? [] : [against])].map(bodyAt).filter((b) => b !== body);
+  return { body, against: frame ? body : null, frozen: [...new Set([...kin.frozenBodies(), ...(frame ? [] : still)])] };
+}
+
+// Which rows of the Mechanisms card move a part, as the label under the pointer shows them
+// with Play Hints on: those that light the part (see rowParts), and those whose motion moves it (`add`, as
+// that is found or seen); in the card's order. The parts every row lights are worked out once for each
+// mechanism read.
 export class RowsAt {
   private known = new WeakMap<Mechanism, Set<number>[]>();
-  private rows: PanelRow[];
+  private moved: Set<number>[];
+  readonly rows: PanelRow[];
 
   constructor(rows: PanelRow[]) {
     this.rows = rows;
+    this.moved = rows.map(() => new Set());
   }
 
-  of(kin: Kinematics, part: number, carried: Set<number> | null): PanelRow[] {
+  // The parts a row has been found to move.
+  add(row: PanelRow, parts: Set<number>) {
+    const moved = this.moved[this.rows.indexOf(row)];
+    for (const part of parts) moved?.add(part);
+  }
+
+  of(kin: Kinematics, part: number): PanelRow[] {
     const { mech } = kin;
     let parts = this.known.get(mech);
     if (!parts) this.known.set(mech, (parts = this.rows.map((row) => rowParts(mech, row))));
-    const bodyAt = (p: number) => kin.whole(mech.bodyOf[p]);
-    let rows = this.rows.filter((_, k) => parts[k].has(part));
-    if (rows.length) {
-      const works = (row: PanelRow) => bodyAt(row.control) === bodyAt(part);
-      rows = [...rows.filter(works), ...rows.filter((row) => !works(row))];
-    } else if (carried) rows = this.rows.filter((row) => carried.has(bodyAt(row.control)));
-    return rows;
+    return this.rows.filter((_, k) => parts[k].has(part) || this.moved[k].has(part));
   }
 }
 
@@ -175,102 +214,73 @@ export function revive(x: any): any {
 // A question to the helper: which body, where it is grabbed (on it as built), and how the model now
 // stands. `steering`: the parts of the steering bodies the page's solver was given (see
 // Kinematics.keepSteeringParts), or null where it finds its own.
-export type HintQuestion = { body: number; grab: Vector3; state: KinematicsState; frozen: number[]; scrub: number; options: Options; steering: number[] | null };
+export type HintQuestion = { body: number; against: number | null; grab: Vector3; state: KinematicsState; frozen: number[]; scrub: number; options: Options; steering: number[] | null };
 export type HintAnswer = { moves: Set<number>; ms: number };
 type Helper = { postMessage: (message: any) => void; terminate: () => void; onmessage: ((e: MessageEvent) => void) | null; onerror: ((e: any) => void) | null };
 
-// An answer that takes the helper longer than this comes too late to be a hint, in ms; after
-// SLOW_ANSWERS of them, no more is asked for this model.
-export const SLOW_ANSWER = 2000;
-export const SLOW_ANSWERS = 3;
-// How long after its last answer the helper is stopped, in ms, to give its memory back (about 500 MB
-// on the 8110). The next question starts it again.
-export const HELPER_IDLE = 60_000;
-
-// The page's side of the helper: one question at a time, and of those that come meanwhile only the
-// latest waits. The helper is started at the first question, and again at the first after a stop.
-export class HintAsker {
+// The page's side of the helper: asks what each row of the card moves (see rowAsks), one question at a
+// time, once for the model. The helper is started at the first question and stopped after the last
+// answer, or if it fails, to give its memory back (about 500 MB on the 8110).
+export class RowAsker {
   private helper: Helper | null = null;
   private sent: Mechanism | null = null; // the mechanism the helper has
-  private asked: { mech: Mechanism; when: string; body: number } | null = null;
-  private waiting: { body: number; grab: Vector3 } | null = null;
-  private slow = 0;
-  private idle: ReturnType<typeof setTimeout> | undefined;
-  stopped = false; // no more is asked: its answers were too slow, or it failed
+  private asked = false; // a question is being answered
+  private asks: ({ row: PanelRow } & RowAsk)[];
+  private moved = new Map<PanelRow, Set<number>>(); // what each row has been found to move
   private start: () => Helper;
-  private now: () => { kin: Kinematics; steering: number[] | null };
-  private carried: Carried;
-  private answered: () => void;
+  private now: () => { kin: Kinematics; steering: number[] | null; at: (part: number) => Vector3 } | null;
+  private found: (row: PanelRow, parts: Set<number>) => void;
 
-  // `start` starts the helper, `now` gives the model as it stands, `answered` is called once an
-  // answer that still holds is kept in `carried`.
-  constructor(start: () => Helper, now: () => { kin: Kinematics; steering: number[] | null }, carried: Carried, answered: () => void) {
+  // `start` starts the helper; `now` gives the model as it stands, with where a part is as built, or null
+  // while something moves; `found` is called with each answer.
+  constructor(rows: PanelRow[], start: () => Helper, now: () => { kin: Kinematics; steering: number[] | null; at: (part: number) => Vector3 } | null, found: (row: PanelRow, parts: Set<number>) => void) {
+    this.asks = rows.flatMap((row) => rowAsks(row).map((ask) => ({ row, ...ask })));
     this.start = start;
     this.now = now;
-    this.carried = carried;
-    this.answered = answered;
+    this.found = found;
   }
 
-  ask(body: number, grab: Vector3) {
-    if (this.stopped) return;
-    if (this.asked) {
-      this.waiting = { body, grab };
-      return;
-    }
-    const { kin, steering } = this.now();
-    if (this.carried.of(kin).has(body)) return;
-    clearTimeout(this.idle);
+  // Asks on from where it was: called as the pointer rests on a part, and after each answer.
+  ask() {
+    if (this.asked) return;
+    // A listed part that the row's earlier answers move is not asked for.
+    while (this.asks.length && this.asks[0].listed && this.moved.get(this.asks[0].row)?.has(this.asks[0].part)) this.asks.shift();
+    if (!this.asks.length) return this.stop();
+    const model = this.now();
+    if (!model) return;
+    const { kin, steering, at } = model;
+    const { mech } = kin;
+    const { row, ...ask } = this.asks.shift()!;
     try {
       if (!this.helper) {
         this.helper = this.start();
-        this.helper.onmessage = (e) => this.answer(e.data);
         this.helper.onerror = () => this.stop();
       }
-      if (this.sent !== kin.mech) this.helper.postMessage({ mech: kin.mech });
-      this.sent = kin.mech;
-      const question: HintQuestion = { body, grab, state: kin.snapshot(), frozen: kin.frozenBodies(), scrub: kin.scrub, options: kin.options, steering };
+      this.helper.onmessage = (e: MessageEvent<HintAnswer>) => {
+        this.asked = false;
+        const parts = partsOf(mech, e.data.moves);
+        this.moved.set(row, new Set([...(this.moved.get(row) ?? []), ...parts]));
+        this.found(row, parts);
+        this.ask();
+      };
+      if (this.sent !== mech) this.helper.postMessage({ mech });
+      this.sent = mech;
+      const options = { ...kin.options, lifted: kin.options.lifted || !!row.lifted };
+      // An air row's valve lets go of its cylinder, which the air holds as the model stands.
+      const state = row.air ? { ...kin.snapshot(), airHeld: [] } : kin.snapshot();
+      const question: HintQuestion = { ...askedOf(kin, ask), grab: at(ask.part), state, scrub: kin.scrub, options, steering };
       this.helper.postMessage(question);
-      this.asked = { mech: kin.mech, when: this.carried.when(kin), body };
+      this.asked = true;
     } catch (err) {
       console.warn('No play hints:', err);
       this.stop();
     }
   }
 
-  // Forgets the question that waits (the pointer has left its part).
-  forget() {
-    this.waiting = null;
-  }
-
   private stop() {
-    this.stopped = true;
-    this.asked = null;
-    this.waiting = null;
-    this.stopHelper();
-  }
-
-  private stopHelper() {
-    clearTimeout(this.idle);
+    this.asks = [];
+    this.asked = false;
     this.helper?.terminate();
     this.helper = null;
-    this.sent = null;
-  }
-
-  private answer({ moves, ms }: HintAnswer) {
-    const { asked } = this;
-    this.asked = null;
-    if (!asked) return;
-    this.idle = setTimeout(() => this.stopHelper(), HELPER_IDLE);
-    const { kin } = this.now();
-    // An answer for a mechanism since read afresh, or for other parts frozen, is let go; and one a
-    // drag has given meanwhile stays.
-    if (asked.mech === kin.mech && asked.when === this.carried.when(kin) && !this.carried.of(kin).has(asked.body)) {
-      this.carried.of(kin).set(asked.body, moves);
-      this.answered();
-    }
-    if (ms > SLOW_ANSWER && ++this.slow >= SLOW_ANSWERS) return this.stop();
-    const next = this.waiting;
-    this.waiting = null;
-    if (next) this.ask(next.body, next.grab);
   }
 }

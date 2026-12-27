@@ -30,13 +30,13 @@ self.onmessage = (event: MessageEvent) => {
   self.postMessage(answer);
 };
 
-function answerOf(kin: Kinematics, { body, grab, state, frozen, scrub, steering }: HintQuestion): HintAnswer {
+function answerOf(kin: Kinematics, { body, against, grab, state, frozen, scrub, steering }: HintQuestion): HintAnswer {
   const start = performance.now();
   kin.restore(revive(state));
   kin.unfreezeAll();
   for (const b of frozen) kin.toggleFreeze(b);
   kin.scrub = scrub;
   if (steering) kin.keepSteeringParts(steering);
-  const moves = wouldMove(kin, body, revive(grab));
+  const moves = wouldMove(kin, body, revive(grab), against);
   return { moves, ms: performance.now() - start };
 }

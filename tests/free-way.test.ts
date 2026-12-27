@@ -29,7 +29,7 @@ describe('the free way', () => {
 
 describe('a way towards an obstacle', () => {
   const wall = (p: number) => p >= 100;
-  const way = { free: 269, least: 742, travel: 344, stopped: [3, 105] as [number, number], leftBehind: false };
+  const way = { free: 295, least: 742, travel: 344, stopped: [3, 105] as [number, number], leftBehind: false };
   it('passes where the obstacle stops the model, its free way gone', () => {
     expect(atObstacle(way, wall)).toEqual({ passes: true });
   });
