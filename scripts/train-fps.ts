@@ -18,7 +18,8 @@
 // is in the pool (the pool still gives each browser its room), and a set whose load passed n while
 // it was measured is measured again once at the end. With --wait <minutes> it waits at most that long in all (180 at
 // most, decision 402), and stops with the sets not yet measured left as they were. Each set's
-// figures keep the load they were measured at.
+// figures keep the load they were measured at, and as `beside` what else ran on the machine while the frames
+// were counted (scripts/beside.ts): up to about 0.6 cores is the empty Mac mini. Nothing is judged by it yet.
 //
 // The viewer must be running (port 5183 is preview-train's). Each set's browser runs in the
 // machine's pool (scripts/check-pool.ts), one set at a time, so no two browsers share the graphics
@@ -33,6 +34,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 import { LAUNCH, LIBRARY } from './drags/drag.ts';
 import { poolDir } from './check-pool.ts';
+import { besideEnd, besideStart } from './beside.ts';
 
 const SECONDS = 15;
 const OUT = join('data', 'train-fps.json');
@@ -76,6 +78,8 @@ if (oneAt >= 0) {
       return !!button;
     }, play);
     await page.waitForTimeout(3000);
+    // What else runs on the machine while the frames are counted: looked at just before and just after, with the browser open.
+    const start = besideStart();
     const result = await page.evaluate(async ([seconds, part]) => {
       const k = (window as any).kinebrick;
       if (!k?.mech) return { error: document.getElementById('summary')?.textContent ?? 'not loaded' };
@@ -110,7 +114,8 @@ if (oneAt >= 0) {
       counting = false;
       return { perSecond, running: k.interaction.motorRunning(), moved, round, turning };
     }, [SECONDS, run.part] as [number, number]);
-    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, pressed, ...result }));
+    const beside = besideEnd(start);
+    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, pressed, ...result, beside }));
   } finally {
     await browser.close();
   }
@@ -186,8 +191,8 @@ if (oneAt >= 0) {
       console.log(`${set}: the train did not run (part ${found.part}, moved ${Math.round(found.moved)} LDU); not kept`);
       continue;
     }
-    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), load, date, commit };
-    console.log(`${set}: ${average} fps on average, ${lowest} at the lowest (part ${found.part}, moved ${Math.round(found.moved)} LDU, load ${load})`);
+    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), load, ...(found.beside ? { beside: found.beside } : {}), date, commit };
+    console.log(`${set}: ${average} fps on average, ${lowest} at the lowest (part ${found.part}, moved ${Math.round(found.moved)} LDU, load ${load}${found.beside ? `, ${found.beside.othersCores} cores busy with other work` : ''})`);
   }
   const sorted = Object.fromEntries(Object.keys(kept).sort().map((k) => [k, kept[k]]));
   writeFileSync(OUT, JSON.stringify(sorted, null, 2) + '\n');
