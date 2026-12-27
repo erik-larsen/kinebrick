@@ -72,7 +72,8 @@ describe('a model pushed along the ground', () => {
     ['8815', 58, "its engine's cylinder, on two hinges in a row", [32, null]],
     ['42099', 1149, 'its rear tie rod, on two ball joints', [11, 12]],
     ['42054', 989, 'its steering links', [46, 47]],
-    ['8845', 123, "the cross of its universal joint, which has no joint of its own", [37, 56]],
+    // Built as its file has it, it stopped after 37 and 56 steps; with its errata of 26 December it rolls on without the rule too.
+    ['8845', 123, "the cross of its universal joint, which has no joint of its own", [null, null]],
   ] as const) {
     it(`carries what hangs loosely along: the ${set}, ${why}`, async () => {
       const push = await rolled(set, part);
