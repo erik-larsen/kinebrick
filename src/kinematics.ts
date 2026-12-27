@@ -9403,6 +9403,21 @@ export class Kinematics {
     }
     const line = { first, chassis: chassisWent, ...(first ? { movers } : {}), body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ...(this.lastStart ?? {}), cpu, ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
     (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
+    // TRIAL, KINEBRICK_TURNS_LOG: how far every body stands turned from as built (rad), in the world and against the chassis.
+    const turnsLog = process.env.KINEBRICK_TURNS_LOG;
+    if (turnsLog) {
+      const angle = (m: Matrix4) => {
+        const q = m.elements;
+        return Math.round(Math.atan2(Math.hypot(q[6] - q[9], q[8] - q[2], q[1] - q[4]), q[0] + q[5] + q[10] - 1) * 1e4) / 1e4;
+      };
+      const seen = this.poses[chassis].clone().invert();
+      const at: Record<string, number[]> = {};
+      this.poses.forEach((p, i) => {
+        const v = [angle(p), angle(seen.clone().multiply(p))];
+        if (v[0] > 1e-3 || v[1] > 1e-3) at[i] = v;
+      });
+      (process as any).getBuiltinModule('node:fs').appendFileSync(turnsLog, JSON.stringify({ body, how, at }) + '\n');
+    }
     return how;
   }
 
