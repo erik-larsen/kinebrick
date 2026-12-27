@@ -215,7 +215,7 @@ if (args[0] === '--judge') {
       const { stopsJudged, stopVerdict, byHand, moved, ...rest } = line;
       const base = moved ? { ...rest, verdict: moved.verdict, why: moved.why } : rest;
       if (!base.why) delete base.why;
-      const out = judge(`${rec.set} ${line.function}`, fns[line.function - 1], judgedByHand(fns[line.function - 1], base, foundOf(generated[line.function - 1])?.rates));
+      const out = judge(`${rec.set} ${line.function}`, fns[line.function - 1], judgedByHand(fns[line.function - 1], base, foundOf(generated[line.function - 1])?.rates, fns));
       // The keys in the order the record had them, new ones after, so that a judgment that changes
       // nothing leaves the record as it was.
       return Object.fromEntries([...Object.keys(line).filter((k) => k in out), ...Object.keys(out).filter((k) => !(k in line))].map((k) => [k, out[k]]));
@@ -406,7 +406,7 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates));
+      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates, data.curated.functions));
       if (aOnly) {
         const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
