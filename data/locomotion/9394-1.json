@@ -1,8 +1,8 @@
 {
   "set": "9394-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T01:47:08.352Z",
-  "load": 2.9,
+  "commit": "1c94226c2",
+  "date": "2026-12-26T10:08:15.640Z",
+  "load": 2.7,
   "model": "9394-1 Jet Plane",
   "opened": "file",
   "loadSeconds": 0.8,
@@ -79,10 +79,10 @@
     "seconds": 4.5,
     "verdict": "passes",
     "tread": 58,
-    "rolled": 146.8,
+    "rolled": 146.4,
     "turn": 138.3,
-    "travel": 146.8,
-    "least": 110.1,
+    "travel": 146.4,
+    "least": 109.8,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -94,43 +94,47 @@
   "rows": [
     {
       "name": "Swing wings",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Retractable landing gear",
       "drives": false,
       "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "note": "carries a ground wheel, not held to rolling: p58 carried 295.9, rolled 33.8",
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Control surfaces: tailplanes",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2.8,
+      "seconds": 2,
       "verdict": "passes",
       "tread": 58,
-      "rolled": 21.4,
+      "rolled": 71.3,
       "halfTurn": 69.1,
-      "thereAndBack": 30.7,
-      "travel": 21.4,
-      "least": 16.1,
+      "travel": 71.3,
+      "least": 53.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "1c94226c2"
     }
   ],
-  "seconds": 37.5,
+  "seconds": 57.2,
   "passes": false,
   "fails": [
     "push"

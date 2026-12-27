@@ -1,11 +1,11 @@
 {
   "set": "8856-1",
-  "commit": "4fa1087f0",
-  "date": "2026-12-26T01:27:07.310Z",
-  "load": 7.3,
+  "commit": "1c94226c2",
+  "date": "2026-12-26T09:50:22.219Z",
+  "load": 4.8,
   "model": "8856-1 Whirlwind Rescue",
   "opened": "file",
-  "loadSeconds": 1.1,
+  "loadSeconds": 0.9,
   "ground": {
     "wheels": [
       88,
@@ -63,7 +63,7 @@
     "part": 87,
     "wheelTurned": 13.2,
     "caughtUp": true,
-    "travel": 410,
+    "travel": 410.3,
     "least": 194.8,
     "standingBody": 0,
     "behind": [],
@@ -74,13 +74,13 @@
   "motor": {
     "part": 87,
     "started": true,
-    "seconds": 4.6,
+    "seconds": 4.5,
     "verdict": "passes",
-    "tread": 88,
-    "rolled": 205,
+    "tread": 130,
+    "rolled": 205.9,
     "turn": 194.8,
-    "travel": 205,
-    "least": 153.7,
+    "travel": 205.9,
+    "least": 154.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -94,40 +94,45 @@
       "name": "Retractable landing gear",
       "drives": false,
       "turnsWheel": true,
-      "note": "turns a wheel, not held to rolling"
+      "note": "carries a ground wheel, not held to rolling: p88 carried 252.3, rolled 54.6; p90 carried 252.3, rolled 54.6; p130 carried 399.6, rolled 30.2; p132 carried 399.6, rolled 30.2",
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Winch: hook",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Worm drive",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Rotor blade pitch: cyclic",
-      "drives": false
+      "drives": false,
+      "playedAt": "1c94226c2"
     },
     {
       "name": "Free wheels",
       "drives": true,
       "seconds": 1.7,
       "verdict": "passes",
-      "tread": 132,
-      "rolled": 98.6,
+      "tread": 88,
+      "rolled": 98.3,
       "halfTurn": 97.4,
-      "travel": 98.6,
-      "least": 74,
+      "travel": 98.3,
+      "least": 73.7,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [],
-      "passes": true
+      "passes": true,
+      "playedAt": "1c94226c2"
     }
   ],
-  "seconds": 36.4,
+  "seconds": 56.4,
   "passes": true,
   "fails": []
 }
