@@ -352,7 +352,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     };
     const todayStart = () => {
       const was = { a, free };
-      for (const t of later) if (free.length) keepStill(t);
+      for (const t of later) if (free.length) oneTier(t);
       const r = sizesOf(a);
       ({ a, free } = was);
       return r;
@@ -369,17 +369,9 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));
     free = c < m ? withoutDirections(free, orthonormalize(costly)) : orthonormalize(left);
   };
-  for (const [at, tier] of tiers.entries()) {
-    if (free.length === 0) break;
-    if (tier.sum) {
-      leastSum(tier, tiers.slice(at + 1));
-      continue;
-    }
+  function oneTier(tier: Tier): void {
     const stillness = tier.stillness ?? 0;
-    if (!(stillness > 0 && tier.bodies)) {
-      keepStill(tier);
-      continue;
-    }
+    if (!(stillness > 0 && tier.bodies)) return keepStill(tier);
     // Stillness: the bodies this tier leaves turning only a little are held still first (as
     // still as they can be), and the tier solved again, until it leaves none more of them.
     const n = tier.bodies;
@@ -406,6 +398,11 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
       const moreCosts = costs.map((all) => more.flatMap((b) => [all[3 * b], all[3 * b + 1], all[3 * b + 2]]));
       gramOf(moreCosts, moreCosts).forEach((row, i) => row.forEach((x, l) => (heldAmong[i][l] += x)));
     }
+  }
+  for (const [at, tier] of tiers.entries()) {
+    if (free.length === 0) break;
+    if (tier.sum) leastSum(tier, tiers.slice(at + 1));
+    else oneTier(tier);
   }
   const mix = combine(motions, a);
   const answer = offset ? mix.map((x, i) => x + offset[i]) : mix;
