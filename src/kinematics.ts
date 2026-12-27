@@ -383,6 +383,27 @@ export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number
   return stays(spaces.onSprings, [...all, ...onSprings]) && stays(spaces.parked, [...all, ...onSprings, ...sparse(frameStill)]);
 }
 
+// The motions of `whole` with those of `part` taken out (both orthonormal, and `part` some of whole's motions).
+//
+// Every motion of whole is of length 1, so what is left of it is its share outside `part`, and is judged as that
+// before it is made a unit: up to 1e-6 it is nothing. That alone lets rounding through. Where the two were taken apart
+// each from its own rows, `part` lies off whole's span by what the elimination left, and a row its others all but give
+// makes that far more than the last digits. In the 9397 Logging Truck's pin search it was 1.4e-6: of 14 motions less
+// 7, an eighth was left, over the cut-off and scaled up 700,000 times, one that no row allows. Its actuator slid in it with
+// the plough's arms standing, the pin that holds them was not freed, and the motor moved the plough on play only.
+//
+// The measure is the count: whole's motions less part's are all there can be. Where more are left, one is what `part`
+// lies off whole's span by, however large; so `part` is brought into that span first, and what is left then is of whole's
+// own motions. Elsewhere nothing is changed, not a digit. Nor where `part` lies off by more than INSIDE, a hundred times
+// the cut-off: then the two differ by a motion, and not by rounding.
+const INSIDE = 1e-4;
+export function apart(whole: number[][], part: number[][]): number[][] {
+  const left = orthonormalize(whole.map((m) => without(m, part)), 1e-6);
+  if (left.length <= whole.length - part.length || part.some((m) => Math.hypot(...without(m, whole)) > INSIDE)) return left;
+  const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }));
+  return orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+}
+
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
 // the motions of n's span that h leaves still. A = (H·N)ᵀ, k by h's count, is taken apart by
 // Householder reflections with its largest column first (pivoted QR), each reflection applied to
@@ -6691,10 +6712,7 @@ export class Kinematics {
     // The rest of the motions, with the parked ones taken out, judged as rolling. Taking them
     // out first keeps the two sets apart: joined afterwards, a rolling motion that's nearly a
     // parked one would leave a sliver that, scaled up, is a bogus motion (lifting the car).
-    const rest = orthonormalize(
-      onSprings.map((m) => without(m, keptParked)),
-      1e-6,
-    );
+    const rest = apart(onSprings, keptParked);
     // Lift counts as scrub, LIFT of it as much as the usual allowance (however much more scrub
     // the model allows: that's for scrubbing sideways, not rising or sinking).
     const usual = Math.min(this.scrub, USUAL_SCRUB);
@@ -6721,9 +6739,9 @@ export class Kinematics {
     // scrub sideways no further than the frame rises or sinks over them (or than rolling
     // allows, for how far they roll).
     // (With springs held, `rest` left out the suspension; the rest of every motion, here.)
-    const unparked = springs.length ? orthonormalize(motions.map((m) => without(m, keptParked)), 1e-6) : rest;
+    const unparked = springs.length ? apart(motions, keptParked) : rest;
     const kept = orthonormalize([...keptParked, ...rolling]);
-    const left = orthonormalize(unparked.map((m) => without(m, rolling)), 1e-6);
+    const left = apart(unparked, rolling);
     const grounded = left.length ? leastScrub(left, { sideways: lift, travel, lift: [], rise: [] }, LIFT * Math.max(1, this.scrub / usual)) : [];
     const riseAsTravel = rise.map((row) => row.map((x) => x / usual));
     const judge = (list: number[][]) => (list.length ? leastScrub(list, { ...scrubbing, travel: [...travel, ...riseAsTravel] }, this.scrub, usual, { least: 0 }, needs.least * needs.least) : []);
