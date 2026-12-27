@@ -52,7 +52,7 @@ export interface Job {
   shard?: string; // tests: a share of them, "1/3"; all without it
   files?: string[]; // tests: only these files
   timed?: { set: string; number: number }[]; // times: these functions, by their number in the set's list, from 1
-  ways?: Record<string, string>[]; // times: each function once with each of these settings (KINEBRICK_…), taking turns
+  ways?: Record<string, string>[]; // times: each function once with each of these settings (KINEBRICK_…), taking turns; functions and script: the first only
   script?: string; // script: this file of the commit's scripts/, started once for each of the sets with its name
   rounds?: number; // times: all of it so many times
   wait?: number; // times: at most so many minutes for the machine to be quiet
@@ -391,7 +391,7 @@ function status(): Status {
 
 async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<{ code: number; problem?: string; took?: Took }> {
   // The function check compares with the readings in the repository, as GitHub's branch check does.
-  const env = { ...environment(), ...(job.kind !== 'tests' ? { KINEBRICK_READINGS: 'data/readings' } : {}) };
+  const env = { ...environment(), ...(job.kind !== 'tests' ? { KINEBRICK_READINGS: 'data/readings' } : {}), ...(job.kind === 'functions' ? job.ways?.[0] : {}) };
   const log = (text: string) => emit({ type: 'log', text });
   const step = (command: string, args: string[], onLine = log) => {
     const running = start(command, args, CLONE, env, onLine);
