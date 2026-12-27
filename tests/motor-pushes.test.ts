@@ -73,9 +73,9 @@ async function viewer(file: string, lifted = true) {
   // Seen from where the viewer's camera starts: to the right, above and in front.
   const seenFrom = new Vector3(0.9, 0.7, 1.1).multiplyScalar(1000);
   // `frames` frames of the motor, the first `first` seconds long.
-  const run = async (frames: number, each: () => void = () => {}, first = 1 / 60) => {
+  const run = async (frames: number, each: () => void = () => {}, first = 1 / 60, then = 1 / 60) => {
     for (let i = 0; i < frames; i++) {
-      const seconds = i ? 1 / 60 : first;
+      const seconds = i ? then : first;
       clock += 1000 * seconds;
       interaction.runMotor(seconds);
       each();
@@ -92,6 +92,7 @@ const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
 const CRANE_TRUCK = 'omr/8258-1 Crane Truck.mpd';
 const GRAND_PRIX = 'omr/42000-1 Grand Prix Racer.mpd';
+const TELEHANDLER = 'omr/8283-1 Telehandler (Front End Loader).mpd';
 const CRUISER = 'omr/8081-1 Extreme Cruiser.mpd';
 const TOW_TRUCK = 'omr/8285-1 Tow Truck.mpd';
 const SHOCK_CYCLE = 'omr/8838-1 Shock Cycle.mpd';
@@ -302,7 +303,7 @@ describe('the ends a part kept turning finds', () => {
   }, 120_000);
 
   // A part kept turning on the page's own small sets of moving parts: where it turned back, and the most closings
-  // of the loops one of its frames asked for, but for the one that turns back.
+  // of the loops one of its frames asked for.
   const played = async (model: string, part: number, seconds: number) => {
     const v = await viewer(model);
     const { kin } = v.s;
@@ -319,7 +320,6 @@ describe('the ends a part kept turning finds', () => {
     let most = 0;
     let last = kin.jointAngles[joint];
     let way = 1;
-    let turnsBack = false;
     v.interaction.setMotorRpm(57);
     expect(v.interaction.startMotor(part, v.seenFrom, false, undefined, false, 1)).toBeNull();
     await v.run(seconds * 60, () => {
@@ -327,10 +327,9 @@ describe('the ends a part kept turning finds', () => {
       if (Math.abs(now - last) > 1e-9 && Math.sign(now - last) !== way) {
         ends.push(last);
         way = -way;
-        turnsBack = true;
       }
-      if (!turnsBack) most = Math.max(most, closings);
-      [closings, last, turnsBack] = [0, now, false];
+      most = Math.max(most, closings);
+      [closings, last] = [0, now];
     });
     return { ends, most, running: v.interaction.motorRunning() };
   };
@@ -342,6 +341,38 @@ describe('the ends a part kept turning finds', () => {
     expect(ends[0]).toBeCloseTo(9.8, 1);
     expect(most).toBeLessThanOrEqual(12);
     expect(running).toBe(true);
+  }, 120_000);
+
+  // The frame that turned back from an end had as many tries as it took: 14 closings here, and up to 131 on the
+  // 8258's winch where a long frame had carried it past its dead point.
+  it.skipIf(missing(TELEHANDLER))("costs the frame that turns back no more either (the 8283's steering)", async () => {
+    const { ends, most, running } = await played(TELEHANDLER, 264, 5);
+    expect(ends.length).toBeGreaterThanOrEqual(2);
+    expect(most).toBeLessThanOrEqual(10);
+    expect(running).toBe(true);
+  }, 120_000);
+
+  // Its check turns it 1.5 radians and finds no end, so its row says it has none, and a long frame took its hook past
+  // what it hangs from, at 9.8 radians, in one step of up to 45 degrees. Further down it still takes such steps.
+  it.skipIf(missing(CRANE_TRUCK))("are met in pieces of 6 degrees by a winch, whatever its row says (the 8258's)", async () => {
+    const v = await viewer(CRANE_TRUCK);
+    const { kin, mech } = v.s;
+    const joint = kin.parentLink(mech.bodyOf[3966])!.joint;
+    const turn = kin.turnJoint;
+    const steps: { from: number; angle: number }[] = [];
+    kin.turnJoint = function (j, angle, ...rest) {
+      if (steps.length < 200) steps.push({ from: kin.jointAngles[joint], angle: Math.abs(angle) });
+      return turn.call(this, j, angle, ...rest);
+    };
+    v.interaction.setMotorRpm(60);
+    expect(v.interaction.startMotor(3966, v.seenFrom, false, undefined, false, 1, [], false, true)).toBeNull();
+    let furthest = 0;
+    await v.run(80, () => (furthest = Math.max(furthest, kin.jointAngles[joint])), 1 / 10, 1 / 10);
+    const most = (from: number, to: number) => Math.max(...steps.filter((x) => x.from >= from && x.from < to).map((x) => x.angle));
+    expect(most(1, 6)).toBeGreaterThan(0.2);
+    expect(most(9, 11)).toBeLessThanOrEqual((6 * Math.PI) / 180 + 1e-9);
+    expect(furthest).toBeGreaterThan(9.7);
+    expect(furthest).toBeLessThan(9.85);
   }, 120_000);
 
   // A slide's end is not closed on by halves (see Kinematics.atLimit): the creep up to it is a drag's.
