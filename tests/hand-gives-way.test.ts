@@ -127,6 +127,24 @@ describe('a hand that pushes a part', () => {
     expect(held).toHaveLength(0);
   });
 
+  it("keeps the way the 42065's rear panel gave way by, where the axle its body hangs on turns with it", async () => {
+    const push = await handOn('42065', 567);
+    const { kin, step, turn } = push(-1, 0);
+    // The axle p546, held to the beams that tilt with the body.
+    const own = kin.parentLink(kin.mech.bodyOf[567])!;
+    expect(own.parent).toBe(kin.mech.bodyOf[546]);
+    kin.drag.heldJoints.add(kin.parentLink(own.parent)!.joint);
+    let steps = 0;
+    while (steps < 200 && step()) steps++;
+    expect(steps).toBeGreaterThan(80);
+    expect(Math.abs(kin.jointAngles[own.joint])).toBeLessThan(1e-9);
+    const kept = kin.aside.way.length;
+    turn();
+    // Nearly every step home takes a step of the way off it.
+    for (let i = 0; i < 40; i++) expect(step()).toBe(true);
+    expect(kept - kin.aside.way.length).toBeGreaterThan(35);
+  });
+
   it('puts nothing aside for a longer trial step', async () => {
     const push = await handOn('42065', 567);
     const near = push(-1, 200, false).steps;

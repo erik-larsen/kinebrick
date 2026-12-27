@@ -49,7 +49,7 @@ import { Mechanism, motorRunPart } from './mechanism.ts';
 import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushDirections, pushStep, wayOnJoint, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
-import { mayStand, noteNoWay, noWayHere } from './givesWay.ts';
+import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
 import { carriedAlong } from './carriedAlong.ts';
 import { heldBack, type HeldPair, stepHoldingBack } from './heldBack.ts';
 import { AIR_WAIT_MS } from './airPlay.ts';
@@ -502,10 +502,9 @@ export function freePushStep(kin: Kinematics, body: number, g: Vector3, all: num
 // nothing gave way to such a step (noteNoWay), nothing is tried again while the hand holds the drag there.
 // A longer trial step (`long`) puts nothing aside: the step of MAX_STEP after it does.
 export function handStands(kin: Kinematics, body: number, way: number[], allowed: () => boolean): (long: boolean) => boolean {
-  const joint = kin.parentLink(body)?.joint ?? -1;
-  const from = kin.jointAngles[joint] ?? 0;
   const gives = !noWayHere(kin, body, way);
-  return (long) => mayStand(kin, allowed, joint, from, gives && !long);
+  const stands = pushMayStand(kin, body, allowed);
+  return (long) => stands(gives && !long);
 }
 
 // Where the pointer has been going: `tow` is a point it draws behind it on a line of TOW_LENGTH pixels, so
