@@ -451,6 +451,28 @@ Kinebrick's copy moves the handwheel and its pin down 40 LDU onto the lower axle
 
 The handwheel then turns the top axle a third as fast, through the 8 and 24 tooth gears. The 850 Fork Lift's model has the same lines and the same omission.
 
+## Pins drawn as the wrong kind, told by their colour
+
+Eleven of the OMR's files draw pins with friction as the ones without, all or nearly all of them: a black `3673.dat` where the set has a `2780.dat`, and a blue `32556.dat` where it has a `6558.dat`. LEGO makes the pins without friction in other colours: of our sets' booklets, 104 have a parts list that can be read as text, and none of them lists a black 3673 or a blue 32556. Kinebrick doesn't correct these files line by line: it reads such a pin, in any file, as having the friction of the pin it stands for (data/pins-by-colour.json), and the part keeps the number the file gives it. Without that the 8110 comes apart into 669 bodies on pins that turn; with it, 244.
+
+| Set | Black `3673.dat` | Blue `32556.dat` | The booklet's parts list | Where |
+| --- | --- | --- | --- | --- |
+| 8110-1 | 315 | 167 | 317 black 2780, 166 blue 6558 | [booklet 4, page 37](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=37) |
+| 8464-1 | 44 | none | no parts list; its steps add up to 48 short black pins with friction, the file's 44 and its 4 `4459.dat` | [pages 4 to 48](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=4) |
+| 9390-1 | 15 | 1 | 15 black 2780, 1 blue 6558 | [booklet 3, page 24](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6008153.pdf#page=24) |
+| 9391-1 | 5 | 9 | 5 black 2780, 9 blue 6558 | [booklet 2, page 30](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6004568.pdf#page=30) |
+| 9392-1 | 3 | 10 | 3 black 2780, 10 blue 6558 | [booklet 1, page 58](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6002926.pdf#page=58) |
+| 9394-1 | 99 | 28 | 99 black 2780, 28 blue 6558 | [booklet 1, page 56](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6004005.pdf#page=56) |
+| 9395-1 | 113 | 53 | 114 black 2780, 53 blue 6558 | [booklet 3, page 35](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6030672.pdf#page=35) |
+| 9396-1 | 174 | 84 | 174 black 2780, 84 blue 6558 | [booklet 2, page 58](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=58) and [59](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=59) |
+| 9397-1 | 191 | 91 | 191 black 2780, 91 blue 6558 | [booklet 3, page 56](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6010324.pdf#page=56) |
+| 42034-1 | none | 1 | 24 black 2780, 10 blue 6558 (the file's 24 and 9 right ones among them) | [booklet 1, page 51](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6124828.pdf#page=51) |
+| 42079-1 | none | 9 | 79 black 2780, 49 blue 6558 (the file's 77 and 40 right ones among them) | [booklet 1, page 123](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245451.pdf#page=123) |
+
+The same files draw blue axle pins with friction (`43093.dat`) as `3749.dat`, and so do the 42022, 42023, 42060, 8272 and 8273. Kinebrick reads both kinds as turning freely, so it changes nothing there. The black `3749.dat` of the 8464 are something else: the booklet draws them light grey, without friction ([page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27)).
+
+The 8464's file also places one black `3749.dat` twice, by two identical lines (433 and 444), where [page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27) has 2 in all. The spare one changes nothing in how the set is read, so Kinebrick leaves it.
+
 <!-- errata: from data/errata/*.json by npm run errata, not by hand -->
 
 ## Corrections Kinebrick applies to the OMR files
@@ -670,6 +692,13 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8868-1](#8868-1-rod-line-1378-on-its-piston) | rod-line-1378-on-its-piston | moves `2852.dat` (in `8868-1 - Motorblock.ldr`) to 10 10 110, turned | Signed off by Erik, 2026-11-18 |
 | [8868-1](#8868-1-piston-line-1386-on-its-rod) | piston-line-1386-on-its-rod | moves `2851.dat` (in `8868-1 - Motorblock.ldr`) to -25.908 -7.624 110 | Signed off by Erik, 2026-11-18 |
 | [9396-1](#9396-1-left-inner-main-wheel) | left-inner-main-wheel | adds 3 lines to the main model | Signed off by Erik, 2026-11-14 |
+| [9396-1](#9396-1-tail-rotor-shaft-lower-axle) | tail-rotor-shaft-lower-axle | moves `4519.dat` (in `9396 - 9396-1.ldr`) to 0 -192.529 962.139, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-joiner) | tail-rotor-shaft-joiner | moves `59443.DAT` (in `9396 - 9396-1.ldr`) to 0 -216.899 979.635, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-lower-bearing) | tail-rotor-shaft-lower-bearing | moves `87408.dat` (in `9396 - 9396-1.ldr`) to 0 -200.653 967.972, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-lower-gear) | tail-rotor-shaft-lower-gear | moves `6589.dat` (in `9396 - 9396-1.ldr`) to 0 -181.969 954.558, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-upper-bearing) | tail-rotor-shaft-upper-bearing | moves `87408.dat` (in `9396 - 9396-1.ldr`) to 0 -275.419 1021.655, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-upper-axle) | tail-rotor-shaft-upper-axle | moves `32209.dat` (in `9396 - 9396-1.ldr`) to 0 -261.61 1011.732, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [9396-1](#9396-1-tail-rotor-shaft-upper-gear) | tail-rotor-shaft-upper-gear | moves `32270.dat` (in `9396 - 9396-1.ldr`) to 0 -299.79 1039.15, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [9397-1](#9397-1-plough-link-beam-level) | plough-link-beam-level | moves `32316.dat` (in `9397 - 9397B.ldr`) to 0 -83.3547 -529.8725, turned | Signed off by Erik, 2026-11-18 |
 | [9397-1](#9397-1-plough-link-pin-in-its-hole) | plough-link-pin-in-its-hole | moves `32556.dat` (in `9397 - 9397B.ldr`) to 0 -43.3514 -529.886 | Signed off by Erik, 2026-11-18 |
 | [41999-1](#41999-1-shock-absorbers-the-file-lacks) | shock-absorbers-the-file-lacks | adds 16 lines to the main model | Signed off by Erik, 2026-11-15 |
@@ -794,6 +823,7 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42083-1](#42083-1-clutch-gear-level-with-its-partner) | clutch-gear-level-with-its-partner | moves `18946.dat` (in `42083 - gearbox.ldr`) to 110 -70 90 | Signed off by orchestrator (decision 424), 2026-12-18 |
 | [42093-1](#42093-1-no-12-tooth-on-the-engine-shaft) | no-12-tooth-on-the-engine-shaft | removes `32270.dat` (in `42093 - corvette.ldr`) | Signed off by Erik, 2026-11-15 |
 | [42093-1](#42093-1-8-tooth-on-the-engine-shaft) | 8-tooth-on-the-engine-shaft | adds 1 line to the main model | Signed off by Erik, 2026-11-15 |
+| [42093-1](#42093-1-steering-link-hub-on-its-crank) | steering-link-hub-on-its-crank | moves `22961.dat` (in `42093 - corvette.ldr`) to -2 -20 -460 | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-left) | rear-half-shafts-outer-balls-in-their-hubs-left | moves `32494.dat` (in `42096 - porsche.ldr`) to -155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42096-1](#42096-1-rear-half-shafts-outer-balls-in-their-hubs-right) | rear-half-shafts-outer-balls-in-their-hubs-right | moves `32494.dat` (in `42096 - porsche.ldr`) to 155.112 30.881 0 | Signed off by Erik, 2026-11-17 |
 | [42099-1](#42099-1-rear-side-gear-p45-in-line) | rear-side-gear-p45-in-line | moves `6589.dat` (in `42099 - rearaxle.ldr`) to 17 -40 0 | Signed off by Erik, 2026-11-15 |
@@ -3835,6 +3865,104 @@ Added to the main model:
 1 256 -140 18.2504 398.793 0 0 1 0.0214272 1 0 -1 0.0214272 0 51011.dat
 ```
 
+### 9396-1: tail-rotor-shaft-lower-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The slanted shaft to the tail rotor is one straight shaft through both toggle joints: axle 3 (p1324 4519), joiner (p1325 59443) and axle 5.5 with stop (p1332 32209), with a bevel gear at each end, turning in the axle's hole of the two joints (p1326 and p1331, 87408); book 3 page 8, steps 1 to 5 and the drawing from above (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=8). The file draws each joint on its own cross axle, the lower one (p1328) at y -160.036, z 938.811 and the upper one (p1337) at y -316.036, z 1050.81, but slants both halves by 35.50 degrees, where the line between those two axles slants by 35.68. So the two halves stand 0.59 LDU beside each other in one joiner, and one shaft would have to turn on two lines. Squared: each half, with its joint and gear, is turned by 0.176 degrees about its own cross axle on to the line between the two; no part moves more than 0.22 LDU, and the cross axles and the beams stay.
+
+In `9396 - 9396-1.ldr` (p1324 4519), the line
+
+```
+1 71 0 -192.601 962.039 0 0 -1 -0.814115 0.580703 0 0.580703 0.814115 0 4519.dat
+```
+
+is read with its part at 0 -192.529 962.139, turned to 0 0 -1 -0.812326 0.583203 0 0.583203 0.812326 0.
+
+### 9396-1: tail-rotor-shaft-joiner
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1325 59443), the line
+
+```
+1 71 0 -217.024 979.46 1 0 0 0 0.580703 -0.814115 0 0.814115 0.580703 59443.DAT
+```
+
+is read with its part at 0 -216.899 979.635, turned to 1 0 0 0 0.583203 -0.812326 0 0.812326 0.583203.
+
+### 9396-1: tail-rotor-shaft-lower-bearing
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1326 87408), the line
+
+```
+1 0 0 -200.742 967.847 0 0 1 0.580703 -0.814115 0 0.814115 0.580703 0 87408.dat
+```
+
+is read with its part at 0 -200.653 967.972, turned to 0 0 1 0.583203 -0.812326 0 0.812326 0.583203 0.
+
+### 9396-1: tail-rotor-shaft-lower-gear
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1327 6589), the line
+
+```
+1 19 0 -182.017 954.49 -1 0 0 0 0.580703 0.814115 0 0.814115 -0.580703 6589.dat
+```
+
+is read with its part at 0 -181.969 954.558, turned to -1 0 0 0 0.583203 0.812326 0 0.812326 -0.583203.
+
+### 9396-1: tail-rotor-shaft-upper-bearing
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1331 87408), the line
+
+```
+1 0 0 -275.33 1021.78 0 0 1 -0.580703 0.814115 0 -0.814115 -0.580703 0 87408.dat
+```
+
+is read with its part at 0 -275.419 1021.655, turned to 0 0 1 -0.583203 0.812326 0 -0.812326 -0.583203 0.
+
+### 9396-1: tail-rotor-shaft-upper-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1332 32209), the line
+
+```
+1 72 0 -261.49 1011.9 0 0 1 0.814115 0.580703 0 -0.580703 0.814115 0 32209.dat
+```
+
+is read with its part at 0 -261.61 1011.732, turned to 0 0 1 0.812326 0.583203 0 -0.583203 0.812326 0.
+
+### 9396-1: tail-rotor-shaft-upper-gear
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tail-rotor-shaft-lower-axle.
+
+In `9396 - 9396-1.ldr` (p1333 32270), the line
+
+```
+1 0 0 -299.754 1039.2 -1 0 0 0 0.580703 0.814115 0 0.814115 -0.580703 32270.dat
+```
+
+is read with its part at 0 -299.79 1039.15, turned to -1 0 0 0 0.583203 0.812326 0 0.812326 -0.583203.
+
 ### 9397-1: plough-link-beam-level
 
 Signed off by Erik, 2026-11-18.
@@ -5595,6 +5723,20 @@ Added to the main model:
 ```
 1 72 0 -55 80 0 1 0 1 0 0 0 0 -1 10928.dat
 ```
+
+### 42093-1: steering-link-hub-on-its-crank
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Step 68 on page 46 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6270469.pdf#page=46) puts the grey hub (22961) with its axle hole on the crank's upright axle end (p192 6553) and its own axle end in the middle hole of the steering link (p189 32524). The file draws the hub 2 LDU too far back: its hole at z -298, the crank's axle at z -300, so nothing joins the crank to the link. By the shapes the hub's collar reaches 10 LDU from its hole and the link's face is at z -290: as drawn the collar stands 2 LDU inside the link, moved it touches the link's face, and the hole is on the crank's axle.
+
+In `42093 - corvette.ldr` (p194 22961), the line
+
+```
+1 71 -2 -20 -458 0 0 1 0 -1 0 1 0 0 22961.dat
+```
+
+is read with its part at -2 -20 -460.
 
 ### 42096-1: rear-half-shafts-outer-balls-in-their-hubs-left
 

@@ -42,7 +42,7 @@ describe('the packed files', () => {
   // The OMR's files are under CC BY 2.0: the site may hold them with their authors named.
   it("have each OMR set's author in the README's licence table, as the set's file names them", () => {
     const row = readFileSync('README.md', 'utf-8').split('\n').find((line) => line.startsWith('| [LDraw Official Model Repository]') && line.includes('data/packed-omr.json'))!;
-    const credits = row.split('status page): ')[1].split(' | ')[0].split('; ');
+    const credits = row.split(/status page[^)]*\): /)[1].split(' | ')[0].split('; ');
     const authorIn = (text: string) => text.match(/^0 Author: *(.*?)\s*$/m)?.[1].replace(/ *[[(].*$/, ''); // less the name on LDraw's site
     const packed = (JSON.parse(readFileSync('data/packed-omr.json', 'utf-8')) as string[]).map(modelName);
     const numbers = packed.map((model) => model.split('-')[0]).sort((a, b) => Number(a) - Number(b));
