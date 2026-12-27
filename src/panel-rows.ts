@@ -172,7 +172,7 @@ type Fn = {
   model?: string;
   skip?: string;
 };
-export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; movedBy?: string[][]; rates?: Record<string, [number, number]>[]; collisionStops?: number[][] }[] } };
+export type SetRecord = { curated: { model: string; functions: Fn[] }; generated?: { functions?: { result?: string; turned?: [number, number][]; stop?: (string | null)[][]; shiftPressed?: number[]; freedFor?: { pin: string; for: string }[]; pushed?: boolean[]; stepAsked?: [number, number][]; movedBy?: string[][]; rates?: Record<string, [number, number]>[]; collisionStops?: number[][] }[] } };
 export type ViewerRecord = { functions: { function: number; verdict?: string }[] } | null;
 export type Hold = { set: string; function: number };
 export type Kind = { kind: string; name: string };
@@ -276,11 +276,11 @@ export function panelsOf(set: string, record: SetRecord, viewer: ViewerRecord, h
     if (fn.lifted) row.lifted = true;
     if (results[i]?.shiftPressed?.length) row.shift = results[i].shiftPressed;
     else if (results[i]?.freedFor?.length) row.shift = [...new Set(results[i].freedFor!.map((f) => Number(/^p(\d+)/.exec(f.pin)?.[1])).filter((p) => Number.isInteger(p)))];
-    // Pushed only where no collision met the control at once (a collisionStops entry of the first
-    // control turned 0 when its parts met): there the viewer's push drags the wrong bodies or does not
-    // start, and the joint turned plays (2026-12-11, quiet machine: the 42055 fn9, 42062 fn7 and 42106
-    // fn4 play only turned; the 8832 fn2, 42096 fn4 and 9392 fn4 only pushed, with no such stop).
-    const isPushed = (k: number) => !!results[i]?.pushed?.[k] && !results[i].collisionStops?.some((stop) => stop[0] === k && stop[4] === 0);
+    // Pushed on the card where the check pushed it. (Until 27 December 2026 not where the control met a part at
+    // once: then such pushes did not start. Now those rows play pushed, and the 42075 fn7 only pushed.) Not a
+    // paddle: the click at the end of its pull is a turned joint's (see letGoPaddle in interaction.ts), and
+    // pushed, the 42056's (fn3) shifted nothing.
+    const isPushed = (k: number) => !!results[i]?.pushed?.[k] && !results[i].stepAsked;
     if (isPushed(0)) row.pushed = true;
     if (fn.together && controls.length > 1) {
       row.together = controls;
