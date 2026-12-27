@@ -135,7 +135,14 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   const k = motions.length;
   if (k === 0) return null;
   const rates = motions.map(rate);
-  const last = motions.map(tiers.find((t) => t.joints)!.cost);
+  // Each tier's costs, worked out once: the least sum works through the later tiers twice, and its own sizes are the last tier's.
+  const known = new Map<Tier['cost'], number[][]>();
+  const costsOf = (tier: Tier) => {
+    let costs = known.get(tier.cost);
+    if (!costs) known.set(tier.cost, (costs = motions.map(tier.cost)));
+    return costs;
+  };
+  const last = costsOf(tiers.find((t) => t.joints)!);
   // How much the motions turn the joints, which says which tiers' costs are only rounding (see
   // NOISE). For a correction (with an offset), at least as much as a motion of unit size: its
   // free motions may barely turn a joint (a truck sliding on its tyres, which may scrub), and
@@ -155,7 +162,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   // Moves the tier as little as it can, of the mixes still free: updates a and free. `costs` are
   // each motion's components in the tier, `among` (K, if given) their dot products, motion
   // with motion, and `base` the offset's components, if there's one.
-  const keepStill = (tier: Tier, costs = motions.map(tier.cost), among?: number[][], base: number[] | null = offset ? tier.cost(offset) : null) => {
+  const keepStill = (tier: Tier, costs = costsOf(tier), among?: number[][], base: number[] | null = offset ? tier.cost(offset) : null) => {
     if (free.length === 0) return;
     const c = costs[0].length;
     if (c === 0) return;
@@ -278,7 +285,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
   // TRIAL: see LeastSum.
   const leastSum = (tier: Tier, later: Tier[]) => {
     const how = tier.sum!;
-    const costs = motions.map(tier.cost);
+    const costs = costsOf(tier);
     const c = costs[0].length;
     if (c === 0) return;
     const tierScale = Math.max(...costs.map((s) => s.reduce((sum, x) => sum + x * x, 0)));
@@ -377,7 +384,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     const n = tier.bodies;
     const start = { a, free };
     const held = new Set<number>();
-    const costs = motions.map(tier.cost);
+    const costs = costsOf(tier);
     const among = gramOf(costs, costs);
     const base = offset ? tier.cost(offset) : null;
     // K of the held bodies' components, added to as each is held.
