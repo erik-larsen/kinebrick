@@ -33,7 +33,9 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('slip clutches'
     const file = join(mkdtempSync(join(tmpdir(), 'slip-')), '8275-1.json');
     writeFileSync(file, JSON.stringify(d));
     const env = { ...process.env, ...(reach ? { KINEBRICK_SLIP_REACH: String(reach) } : {}) };
-    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', '6'], { env, encoding: 'utf-8', maxBuffer: 1e8 });
+    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', '6'], { env, encoding: 'utf-8', maxBuffer: 1e8, timeout: 590_000 });
+    // Past its time the run is ended here: the test's own limit can't end it, as this call waits for it.
+    if (r.error) throw r.error;
     return JSON.parse(r.stdout).functions[6];
   };
   it('slips at both ends of the blade’s travel: the motor turns on 1 rad past it, the blade stands, and turned back it drives again', () => {

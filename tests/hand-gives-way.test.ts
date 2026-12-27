@@ -86,9 +86,13 @@ async function handOn(set: string, part: number) {
     };
     let steps = 0;
     while (steps < most && step()) steps++;
-    const joint = kin.parentLink(body)!.joint;
+    // How far the part itself stands turned: not its joint's angle, as the pins it hangs on may turn with it (see src/loosePins.ts).
+    const turned = () => {
+      const e = kin.poses[0].clone().invert().multiply(kin.poses[body]).elements;
+      return (Math.acos(Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)) * 180) / Math.PI;
+    };
     const turn = () => (dir = dir.clone().negate());
-    return { kin, step, turn, held, steps, degrees: Math.abs((kin.jointAngles[joint] * 180) / Math.PI), tests: () => tests };
+    return { kin, step, turn, held, steps, degrees: turned(), tests: () => tests };
   };
 }
 
@@ -99,7 +103,10 @@ describe('a hand that pushes a part', () => {
     expect(push(1, 200, false).degrees).toBeLessThan(10);
     const tilted = push(1, 90);
     expect(tilted.degrees).toBeGreaterThan(75);
-    expect(tilted.kin.aside.turns.size).toBe(1);
+    // The grille, far aside; else at most the two pins with a stop bush in the bonnet, by a hair.
+    const aside = [...tilted.kin.aside.turns.values()].map(Math.abs);
+    expect(aside.filter((turn) => turn > 1)).toHaveLength(1);
+    expect(aside.filter((turn) => turn > 0.05)).toHaveLength(1);
   });
 
   it("tilts the 42065's body up, its hanging rear panel giving way to the receiver it meets", async () => {
