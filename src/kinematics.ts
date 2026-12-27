@@ -9353,7 +9353,7 @@ export class Kinematics {
     });
     const most = Math.max(1e-6, ...turns);
     const set = how === 'moved' ? turns.flatMap((x, i) => (x > most / 10 ? [i] : [])) : null;
-    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ms: Math.round(ms * 10) / 10, turn: set };
+    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
     (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
     return how;
   }
