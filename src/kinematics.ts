@@ -397,9 +397,21 @@ export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number
 // own motions. Elsewhere nothing is changed, not a digit. Nor where `part` lies off by more than INSIDE, a hundred times
 // the cut-off: then the two differ by a motion, and not by rounding.
 const INSIDE = 1e-4;
+// With KINEBRICK_APART_COUNT=1, for the check's log (see check-functions): how often it was asked, how often `part` lay
+// off whole's span within a hundred times the cut-off either way, the motions too many it did away with, those it left
+// (the two differed by a motion), and the furthest off. Else null, and nothing is worked out for it.
+export const apartCount = typeof process !== 'undefined' && process.env?.KINEBRICK_APART_COUNT === '1' ? { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 } : null;
 export function apart(whole: number[][], part: number[][]): number[][] {
   const left = orthonormalize(whole.map((m) => without(m, part)), 1e-6);
-  if (left.length <= whole.length - part.length || part.some((m) => Math.hypot(...without(m, whole)) > INSIDE)) return left;
+  const surplus = left.length - (whole.length - part.length);
+  if (apartCount) {
+    const off = Math.max(0, ...part.map((m) => Math.hypot(...without(m, whole))));
+    apartCount.asked++;
+    if (off > 1e-8 && off < INSIDE) apartCount.near++;
+    if (surplus > 0) apartCount[off > INSIDE ? 'differ' : 'surplus'] += surplus;
+    apartCount.off = Math.max(apartCount.off, off);
+  }
+  if (surplus <= 0 || part.some((m) => Math.hypot(...without(m, whole)) > INSIDE)) return left;
   const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }));
   return orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
 }
