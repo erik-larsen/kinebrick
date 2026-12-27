@@ -4,7 +4,7 @@ A crank or lever moves a part through links: a toggle, bellcrank, push rod or fo
 
 First appears in 1979, in [856 Bulldozer](https://erik-larsen.github.io/kinebrick/?model=856-Bulldozer): The handwheel at the back on the left raises and lowers the loader arms, slowly: its 8-tooth gear turns a crown gear, which turns a 24-tooth gear on a cross axle; that axle's 8-tooth gear drives a 24-tooth gear on a second cross axle, whose two 8-tooth gears slide a sled of racks under the cab, and two rods from the sled push the arms up about their pivot at the front of the cab. The bucket stays about level as the arms rise.
 
-Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 60 works, 16 partly, 2 no, 2 skipped, 1 not checked.
+Used in 58 of the 186 surveyed sets, by 81 functions. Kinebrick: 61 works, 15 partly, 2 no, 2 skipped, 1 not checked.
 
 ## By decade
 
@@ -135,7 +135,7 @@ Each detail by the set it first appears in.
 
 **2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
 
-- *mast tilt:* The levers at the front edge of the cab roof tilt the mast: they turn a crank on the roof, whose two red suspension arms push and pull the top of the mast, and the mast pivots on two pins at the front axle. (partly)
+- *mast tilt:* The levers at the front edge of the cab roof tilt the mast: they turn a crank on the roof, whose two red suspension arms push and pull the top of the mast, and the mast pivots on two pins at the front axle. (works)
 
 **2005, [8419 Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8419-1)**
 
