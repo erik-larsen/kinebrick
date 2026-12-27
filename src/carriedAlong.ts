@@ -13,12 +13,16 @@ import { Vector3 } from 'three';
 
 // How far a body's turn counts as a move, in LDU for each radian.
 const TURN_LENGTH = 30;
-// A motion that moves nothing by more than this against the body pushed is none.
-const NOTHING = 1e-9;
+// A motion of which less than this share is left, once those before it are taken out, was a mix of them: what
+// is left is rounding.
+const NEW_SHARE = 1e-6;
 
 // `motion`, a step of a push on `body` that rolls the model, with everything the roll doesn't drive carried along:
 // less the mix of the motions `free` that leaves the body pushed, the frame and the body the model stands on
 // as they go, chosen by least squares so that every other body moves as little as it can against the body pushed.
+// The joints that the push-still rule keeps still need no word here: it has none for the body a model stands on
+// (see jointsToStanding in push.ts). A trailer still swings in behind in a curve, as its wheels on the ground
+// drive it: the 8049, 8063, 42060, 42062 and 42106, steered, went the same with the rule and without.
 export function carriedAlong(kin: Kinematics, body: number, motion: number[], free: number[][]): number[] {
   // The free motions that leave those three bodies alone, each motion counted by its size.
   const size = free.map((m) => m.reduce((most, x) => Math.max(most, Math.abs(x)), 0) || 1);
@@ -43,7 +47,7 @@ export function carriedAlong(kin: Kinematics, body: number, motion: number[], fr
       }
     }
     const length = Math.sqrt(dot(moves, moves));
-    if (length < NOTHING) return;
+    if (length <= NEW_SHARE * Math.sqrt(dot(seen[i], seen[i]))) return;
     const unit = { motion: way.map((x) => x / length), seen: moves.map((x) => x / length) };
     done.push(unit);
     const share = dot(unit.seen, left);
