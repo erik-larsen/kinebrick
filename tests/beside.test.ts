@@ -65,5 +65,8 @@ describe('what else ran beside a measure', () => {
     expect('beside' in frameFigures([window], 22)!).toBe(false);
     // On any window: the sweep's last one is round the pointer's letting go, whose frames are not in the figures.
     expect(frameFigures([{ ...window, beside }, window], 22)!.beside).toEqual(beside);
+    // Also where that last one has it, as takeFrames puts it there: read before such windows are left out.
+    const lettingGo = { ...window, letGo: true, beside };
+    expect(frameFigures([window, lettingGo], 22)!.beside).toEqual(beside);
   });
 });
