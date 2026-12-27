@@ -91,6 +91,8 @@ import coloursUrl from '../packed/colours.ldr?url';
 import primitivesUrl from '../packed/primitives.json?url';
 import titlesUrl from '../packed/titles.json?url';
 import packedModels from '../packed/models.json';
+import omrPages from '../data/omr-pages.json';
+import { creditOf, showCredit } from './author.ts';
 import notMovingYet from '../data/not-moving-yet.json';
 import workingSets from '../data/working-sets.json';
 import carrierFile from '../data/carriers.json';
@@ -597,6 +599,9 @@ async function start() {
     table = FROM_OMR ? libraryConnections(await (await fetch(omrConnectionsUrl)).json()) : await (await fetch(connectionsUrl)).json();
     load = (onProgress) => loader.loadAsync(PACKED_URL, onProgress);
   }
+  // Who made the model, from its own file, with its set's page in the OMR (not of a file you opened).
+  const omrPage = readAsSet ? (omrPages as Record<string, number>)[joinSetOf(FILE ?? MODEL) ?? ''] : undefined;
+  showCredit(document.getElementById('author')!, creditOf(modelText), omrPage ? `https://library.ldraw.org/omr/sets/${omrPage}` : null);
   const primitives = new Set(packed?.primitives ?? []);
   const { parts: startParts, shapes: drawnShapes, paths } = parseModel(modelText, (name) => primitives.has(name), (name) => packed?.pieces[name] ?? null);
   markFlexible(startParts, table);
