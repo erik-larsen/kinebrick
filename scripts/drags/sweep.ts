@@ -429,7 +429,7 @@ async function sweepSet(set: string) {
     out.functions.push(record);
     console.log(`${set} fn${i + 1}: ${record.verdict}${record.why ? ` (${record.why})` : ''}; ${(line.msOneCall as number | undefined) ?? '-'} ms one call, ${(line.msPerStep as number | undefined) ?? '-'} ms a step${line.time ? `; s: ${Object.entries(line.time as Record<string, number>).map(([k, n]) => `${k} ${n}`).join(', ')}` : ''}`);
     const [fps, letGo] = [line.fps as FrameFigures | undefined, line.letGo as LetGoFigures | undefined];
-    if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst ?? '-'}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all${letGo.limited ? `, still at work when the wait gave up ${letGo.limited} times` : ''}; load ${fps?.load ?? '-'}`);
+    if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst ?? '-'}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all${letGo.limited ? `, ${letGo.limited} let-gos cut off by the next stroke or the end of the wait (the page may have been idle: no sign of slow work)` : ''}; load ${fps?.load ?? '-'}`);
   }
   for (const v of viewers.values()) await v.close();
   // The roll (see rollMeasure), for a whole sweep of the set: not with --a, the quiet pass, or KB_SWEEP_ONLY.
