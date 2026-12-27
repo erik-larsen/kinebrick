@@ -68,7 +68,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
-**2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
+**2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 

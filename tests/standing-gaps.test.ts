@@ -6,6 +6,7 @@ import { Matrix4 } from 'three';
 import { expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 it.each([[121], [105]])('the 8880, lifted: its rear arm, left where it was swung to, stays there as front arm p%i is swung', async (front) => {
   const { mech, parts, kin: loaded } = await loadModel('models/8880-Super Car.mpd', false);
@@ -35,7 +36,7 @@ it.each([[121], [105]])('the 8880, lifted: its rear arm, left where it was swung
 
 // Left on play, 1.8 LDU open, the loops' other small gaps are that play too: they close as the lever goes back.
 it.skipIf(!existsSync('omr/9396-1 Helicopter.mpd'))('the 9396, its rotor lever out on play: turned back, without the kept poses, every part comes home', async () => {
-  const { mech, parts, kin: loaded } = await loadModel('omr/9396-1 Helicopter.mpd', true);
+  const { mech, parts, kin: loaded } = await loadPinsAsDrawn('omr/9396-1 Helicopter.mpd');
   const kin = new Kinematics(mech, { ...loaded.options });
   kin.scrub = loaded.scrub;
   kin.keepsPoses = false;

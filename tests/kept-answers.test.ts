@@ -1,9 +1,9 @@
 import { existsSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import { holdForPush, pointDirections, pushStep } from '../src/push.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // A press keeps its answers (Kinematics.keptAnswers, 2026-12-12): the holds the same as asking each
 // time, with no more questions, the model standing where it is for every question; and a push whose
@@ -11,15 +11,19 @@ import { holdForPush, pointDirections, pushStep } from '../src/push.ts';
 // without working them out, only with the model where it was (the orchestrator's question of
 // 2026-12-12: the 9396's loop holds are let go at 0 to 40 LDU of its roll, and kept at 60).
 // The detour is there only while the helicopter, which stands on one axle, can tip about it: the two tests of it
-// take the model without the rule that keeps its balance (Kinematics.balances).
+// take the model without the rule that keeps its balance (Kinematics.balances). And only while its loose pins
+// turn freely: held (see src/loosePins.ts), the loop holds need no detour, so the two tests let them turn.
 // Needs omr/ and the library in ldraw/.
 const ready = (file: string) => existsSync(file) && existsSync('ldraw/parts');
 const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
 
 async function presser(file: string, part: number, tips = false) {
-  const loaded = await loadModel(file, true);
+  const loaded = await loadPinsAsDrawn(file);
   const { mech, kin } = loaded;
-  if (tips) kin.balances = [];
+  if (tips) {
+    kin.balances = [];
+    mech.loosePins = [];
+  }
   const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } };
   const grabbed = mech.bodyOf[part];
   const g = new Vector3().setFromMatrixPosition(loaded.parts[part].matrix).applyMatrix4(kin.poses[grabbed]);
@@ -70,9 +74,10 @@ describe('a press keeps its answers', () => {
   }, 60_000);
 
   it.skipIf(!ready('omr/9396-1 Helicopter.mpd'))("the 9396's loop verdict is not kept once the model has moved: pushed 60 LDU, its press holds the loops as a press made there afresh does", async () => {
-    const loaded = await loadModel('omr/9396-1 Helicopter.mpd', true);
+    const loaded = await loadPinsAsDrawn('omr/9396-1 Helicopter.mpd');
     const { mech, kin } = loaded;
     kin.balances = [];
+    mech.loosePins = [];
     const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } };
     const body = kin.groundBody() > 0 ? kin.groundBody() : 0;
     const grab = new Vector3().setFromMatrixPosition(loaded.parts[mech.bodies[body].parts[0]].matrix);

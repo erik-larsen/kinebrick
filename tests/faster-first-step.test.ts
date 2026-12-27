@@ -2,8 +2,8 @@
 // pressed and rolled a step, took 3.1 and 9.8 s, and now takes 1.9 and 5.6 (each the mean of two, by turns, on a busy machine), and stands where it stood.
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { loadModel } from '../scripts/load-model.ts';
 import { choleskySolve, symmetricEigen } from '../src/linalg.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // The eigen-solve as it was, its matrix kept row after row.
 function oldSymmetricEigen(matrix: number[][]): { values: number[]; vectors: number[][] } {
@@ -192,7 +192,7 @@ describe('the kernels of the first step', () => {
 const FILE = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
 describe.skipIf(!existsSync(FILE))("the 8110's rear wheel, pressed and rolled a step", () => {
   it('asks nothing twice and nothing in vain', { timeout: 120_000 }, async () => {
-    const { mech, kin } = await loadModel(FILE, true);
+    const { mech, kin } = await loadPinsAsDrawn(FILE);
     const wheel = mech.bodyOf[648];
     const { joint } = kin.parentLink(wheel)!;
     const inside = kin as unknown as { playMotion: (...a: unknown[]) => unknown; scrubTrial: boolean; scrubNeeded: number | null };

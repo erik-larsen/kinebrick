@@ -4,6 +4,7 @@ import { loadModel } from '../scripts/load-model.ts';
 import { Matrix4, Vector3 } from 'three';
 import { Kinematics, type Options } from '../src/kinematics.ts';
 import { holdForPush, pointDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // A drag's working set where the frame moves (decision 393). The 9397 Logging Truck rolled by a rear
 // wheel: its set's ring goes by the tree path between each row's bodies, so the set is a small part
@@ -129,7 +130,7 @@ describe('a push on the working set', () => {
 describe("a push on the 8110's axle", () => {
   const unimog = 'omr/8110-1 Mercedes-Benz Unimog U 400.mpd';
   it.skipIf(!existsSync(unimog))('goes on the columns it moves, searched on those and their ring, and ends where it ends in full', async () => {
-    const loaded = await loadModel(unimog, true);
+    const loaded = await loadPinsAsDrawn(unimog);
     const run = (workingSet: boolean) => {
       const kin = new Kinematics(loaded.mech, { lifted: true, freeParts: 'wheels', workingSet });
       const body = loaded.mech.bodyOf[608];

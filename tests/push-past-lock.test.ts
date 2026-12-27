@@ -6,6 +6,7 @@ import { Kinematics } from '../src/kinematics.ts';
 import { NotFinite } from '../src/linalg.ts';
 import { Joint, Mechanism } from '../src/mechanism.ts';
 import { aimJoint, holdForPush, pointDirections, pushDirections, pushStep, wayOnJoint } from '../src/push.ts';
+import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 
 // A push of a point that no motion moves is asked again with a coarser cut (see pushDirections in
 // src/push.ts and Kinematics.passLock): links doubled and drawn a hair off true move so, and links that
@@ -97,13 +98,14 @@ describe('a push past a lock', () => {
   });
 
   // Ways that only a coarser cut finds and that are none: a drive that closing the loops takes back, and one
-  // that opens them.
+  // that opens them. The first has its black pins loose, as its file draws them (see pins-as-drawn.ts): read as holding,
+  // they leave the arm no way for a coarser cut to find.
   it.skipIf(!existsSync('ldraw')).each([
     ["8464 Pneumatic Front End Loader's arm", 'omr/8464-1 Pneumatic Front End Loader.mpd', 204, true],
     ["8844 Helicopter's landing gear", 'models/8844-Helicopter.mpd', 85, true],
   ] as [string, string, number, boolean][])('does not start for the %s', async (_, file, part, lifted) => {
     if (!existsSync(file)) return;
-    const { mech, parts } = await loadModel(file, true);
+    const { mech, parts } = await loadPinsAsDrawn(file);
     const kin = new Kinematics(mech, lifted ? { lifted } : {});
     const body = mech.bodyOf[part];
     const point = new Vector3().setFromMatrixPosition(parts[part].matrix).add(new Vector3(7, 5, 6)); // off its axle

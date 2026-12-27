@@ -53,6 +53,7 @@ import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
 import { anchorsOf, findRails, findRiders, magnetCouplings, railJoins, smallGroups, stiffMagnetHinges } from './inference/trains.ts';
 import { findSliders, type Slider } from './inference/sliders.ts';
+import { readAs } from './pinColours.ts';
 import { findTreads, trackTreads } from './inference/treads.ts';
 export { axesCrossing, closestPoints, findMeshes, meshesChanged } from './inference/gears.ts';
 export { jointLeftOpen, withoutSlidesOnCouplers } from './inference/joints.ts';
@@ -92,6 +93,7 @@ export interface Connection {
   onTile?: boolean; // a plate resting on a tile's plain top (see sectionFit): left out where its two bodies also turn on each other (see dropTileSlidesBesideHinges)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
   spring?: Spring; // a shock absorber's spring (see Joint.spring)
+  stretched?: number; // a long brace's hole on a pin it is drawn beside, by more than BRACE_REACH: how far, in LDU (see bracePins)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
 }
 
@@ -332,6 +334,9 @@ export interface Mechanism {
   // reaches below the tyres the floor is there (see Kinematics.findGround). Left out of
   // hand-built mechanisms (tests): none.
   detached?: number[];
+  // The bodies that can only spin in place (see loosePins.ts), where the shapes were known: set by
+  // whoever read them, after the reading, as looseBoxes is.
+  loosePins?: number[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];
@@ -610,7 +615,13 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
 // pins, and the friction pins of those pieces are freed, all at once, and the slide tried in
 // that build (see pinsToSlide). The largest piece of a frame is left out, or nearly every pin
 // would be freed.
+// Where that finds no pins for a slide, they are looked for once more, in every piece within FAR
+// connections of the actuator, from piece to piece but not through the largest piece of a frame. The
+// 9396 Helicopter's loading ramp is driven through a link, a rocker and a second link, and is itself
+// built of pieces that friction pins hold together: near its actuator are 3 pins, none of them the
+// ramp's hinge (p1255).
 const NEAR = 1;
+const FAR = 6;
 function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, withFreed: (pins: Set<number>) => Mechanism, solved: Solved | null): { pins: number[]; mech: Mechanism | null } | null {
   // Shock absorbers are left out for now: freeing their arms' pins made the drag far slower in
   // the 42039 and the 42125 (decision 103). KINEBRICK_SHOCK_PIVOTS=1 takes them in again, for a trial.
@@ -665,14 +676,37 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   for (const piece of [...near]) if (largest.get(mech.bodyOf[piece]) === piece) near.delete(piece);
   const candidates = new Set<number>();
   for (const c of mech.connections) if (c.held && !c.seat && (near.has(find(c.male)) || near.has(find(c.female)))) candidates.add(pinOf(c));
-  if (!candidates.size) return null;
 
-  const tried = withFreed(candidates);
   const pins = new Set<number>();
-  for (const j of stuck) for (const pin of pinsToSlide(tried, j.sliding![0], j.sliding![1], j.from, axisOf(j))) pins.add(pin);
+  // Adds the pins that let each of the slides slide in the build `tried`; gives the slides with none.
+  const search = (of: Joint[], tried: Mechanism) =>
+    of.filter((j) => {
+      const found = pinsToSlide(tried, j.sliding![0], j.sliding![1], j.from, axisOf(j));
+      for (const pin of found) pins.add(pin);
+      return !found.length;
+    });
+  let [free, tried] = [candidates, candidates.size ? withFreed(candidates) : null];
+  const left = tried ? search(stuck, tried) : stuck;
+  if (left.length) {
+    const reached = new Set(left.flatMap((j) => j.sliding!.map(find)));
+    for (let step = 0; step < FAR; step++) {
+      const now = new Set(reached);
+      for (const c of mech.connections) {
+        const [a, b] = [find(c.male), find(c.female)];
+        if (now.has(a) || now.has(b)) (reached.add(a), reached.add(b));
+      }
+      for (const piece of [...reached]) if (largest.get(mech.bodyOf[piece]) === piece) reached.delete(piece);
+    }
+    const farther = new Set(candidates);
+    for (const c of mech.connections) if (c.held && !c.seat && (reached.has(find(c.male)) || reached.has(find(c.female)))) farther.add(pinOf(c));
+    if (farther.size > candidates.size) {
+      [free, tried] = [farther, withFreed(farther)];
+      search(left, tried);
+    }
+  }
   if (!pins.size) return null;
   // The build tried is the one wanted when every pin freed in it is needed.
-  return { pins: [...pins].sort((a, b) => a - b), mech: [...candidates].every((p) => pins.has(p)) ? tried : null };
+  return { pins: [...pins].sort((a, b) => a - b), mech: [...free].every((p) => pins.has(p)) ? tried : null };
 }
 
 // The body a motor turns: its output's axle, through the motor's own connection to it, not the
@@ -762,8 +796,9 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
   // A printed part (3626bp01, 973p19) has its plain part's role (3626b, 973).
+  // A pin drawn as the wrong kind has the role of the one it stands for (see readAs).
   const plain = (name: string) => name.replace(/(?:p[0-9a-z]+|pb[0-9a-z]+)\.dat$/, '.dat');
-  const roles = parts.map((p) => (p.path ? 'path' : roleList[p.name] ?? roleList[plain(p.name)] ?? (table.stickers?.includes(p.name) ? 'decoration' : 'structure')));
+  const roles = parts.map((p) => (p.path ? 'path' : roleList[readAs(p)] ?? roleList[plain(p.name)] ?? (table.stickers?.includes(p.name) ? 'decoration' : 'structure')));
   // The roles the frame is chosen by (see groupIntoBodies): these axles count there as the
   // structure they were read as before they were given the role "axle", and the axles that
   // had it already don't. It is not principled: it is there only so that naming an axle does

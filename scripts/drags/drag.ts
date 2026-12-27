@@ -233,6 +233,15 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
   });
   // A part of the frame, what parts are measured against unless another is named.
   const framePart: number = await page.evaluate(() => (window as any).kinebrick.mech.bodyOf.indexOf(0));
+  // The parts of the frame as opened, each with its place against framePart. Pins freed later may leave
+  // framePart in another body: the 9392's rear arm holds the model's first part, and once its pin was freed,
+  // the arm measured against it "did not move" while it swung.
+  await page.evaluate((ref) => {
+    const { mech, matrices } = (window as any).kinebrick;
+    const all = matrices();
+    const back = all[ref].clone().invert();
+    (window as any).kbFrame = mech.bodies[0].parts.map((part: number) => ({ part, at: back.clone().multiply(all[part]) }));
+  }, framePart);
   const viewerBefore = async (before: number[][], parts: number[], against: number) => {
     const i = parts.indexOf(against);
     if (i < 0) throw new Error(`p${against}, measured against, must be among the parts measured`);
@@ -424,8 +433,14 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     async where(parts, atStart = false) {
       const all = [...parts, framePart];
       const m = await page.evaluate(([ps, start]) => {
-        const every = (start && (window as any).placesAtStart) || (window as any).kinebrick.matrices();
-        return (ps as number[]).map((p) => every[p].elements.slice());
+        const { mech, matrices } = (window as any).kinebrick;
+        const every = (start && (window as any).placesAtStart) || matrices();
+        const places = (ps as number[]).map((p) => every[p].elements.slice());
+        // framePart's place as the frame carries it, where it is no longer in the frame (see kbFrame).
+        const ref = (ps as number[])[ps.length - 1];
+        const kept = mech.bodyOf[ref] === 0 ? undefined : (window as any).kbFrame.find((f: { part: number }) => mech.bodyOf[f.part] === 0);
+        if (kept) places[places.length - 1] = every[kept.part].clone().multiply(kept.at.clone().invert()).elements.slice();
+        return places;
       }, [all, atStart] as const);
       return m;
     },
@@ -435,7 +450,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
       const now = await viewer.where([...parts, ref]);
       const refBefore = against >= 0 ? (await viewerBefore(before, parts, against)) : before[before.length - 1];
       // (where() puts a part of the frame last: the reference is the one after `parts`.)
-      const refNow = now[parts.length];
+      const refNow = against >= 0 ? now[parts.length] : now[now.length - 1];
       return parts.map((part, i) => {
         const { ldu, degrees } = motionOf(refBefore, before[i], refNow, now[i]);
         return { part, ldu: round(ldu), degrees: round(degrees), moved: ldu >= MOVED || degrees >= MOVED };

@@ -209,6 +209,22 @@ describe('the tiers', () => {
     // Not for a tier with stillness, which depends on the offset.
     expect(preparedTurning(motions, rate, [{ cost: (z) => z.slice(0, 6), bodies: 2, stillness: 0.2 }, tiers[3]])).toBeNull();
   });
+
+  // As in the 42056 Porsche's rear suspension: what stood still, its free motions move by 3e-5 a unit, and
+  // rolling the car (z[0]) by 4e-10, which is rounding. The offset leaves it 1e-7 off (z[3], which no motion mends).
+  it('does not mend an offset by a motion that moves a tier only by rounding', () => {
+    const motions = [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]];
+    const still = (z: number[]) => [3e-5 * z[1], 4e-10 * z[0] + z[3]];
+    const joints = { cost: (z: number[]) => [z[2]], joints: true };
+    const offset = [0, 1e-6, 0, 1e-7];
+    // With fewer costs than motions, and with more.
+    for (const cost of [still, (z: number[]) => [...still(z), 0, 0]]) {
+      const mended = preparedTurning(motions, (z) => z[2], [{ cost }, joints])!(offset)!;
+      expect(mended).toEqual(leastTurning(motions, (z) => z[2], [{ cost }, joints], offset, 0));
+      expect(Math.abs(mended[0])).toBeLessThan(1e-6);
+      expect(mended[1]).toBeCloseTo(0, 9);
+    }
+  });
 });
 
 describe('the damped solution', () => {
