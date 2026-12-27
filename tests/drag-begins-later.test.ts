@@ -28,6 +28,21 @@ it.skipIf(!existsSync(LOGGING_TRUCK))('the place moves along with the drag, neve
   expect(kin.jointAngles[joint]).toBeCloseTo(start, 6);
 }, 60_000);
 
+// The 8275's blade shows what that costs (tests/slip-row.test.ts, where its pins let it go its whole travel): ten times
+// the seconds. Here the note alone.
+it.skipIf(!existsSync(LOGGING_TRUCK))('what was taken again in vain is not forgotten as the place moves along (9397)', async () => {
+  const { mech, kin } = await loadModel(LOGGING_TRUCK, true);
+  const body = mech.bodyOf[125];
+  const { joint } = kin.parentLink(body)!;
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  kin.turnJoint(joint, 0.15, () => kin.atLimit() === null);
+  const { begun, noneFreer } = kin.drag;
+  noneFreer.set(1, 1.5);
+  for (let i = 0; i < 14; i++) kin.turnJoint(joint, 0.15, () => kin.atLimit() === null);
+  expect(kin.drag.begun).not.toBe(begun);
+  expect(kin.drag.noneFreer.get(1)).toBe(1.5);
+}, 60_000);
+
 it.skipIf(!curated || !existsSync(curated.model))('a train that has run far takes its last stretch again, not all of its run (10233)', async () => {
   const { mech, parts, kin: read } = await loadModel(curated.model, true);
   const part = Number([curated.functions[1].control].flat()[0].match(/^p(\d+)/)![1]);
