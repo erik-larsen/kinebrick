@@ -29,7 +29,10 @@ const TIER_TOLERANCE = 2 ** -34;
 // of a radian for each unit of motion is what's left of rounding, not a motion of the tier. At a
 // ten-billionth, the 42110 Land Rover Defender's steering, which its free motions turn about a
 // billionth, was kept still in closing the loops by sliding the car tens of LDU sideways on its
-// tyres, to undo a turn of a ten-thousandth of a radian.
+// tyres, to undo a turn of a ten-thousandth of a radian. With an offset (closing the loops, the springs,
+// the way home by kept poses) so is each direction of a tier that costs no more: the 42056 Porsche's
+// still parts, which its free motions moved by at most 3e-5 a unit, were spared 4e-10 a unit of rolling
+// the car, and it rolled 98 LDU to mend a gap of a millionth of an LDU.
 const NOISE = 1e-16;
 // How many rounds of reweighting a sparse tier gets (see leastTurning).
 const SPARSE_ROUNDS = 30;
@@ -155,7 +158,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     // C a, and C N (one column per free direction).
     const apply = (v: number[]) => applyCosts(costs, v);
     const m = free.length;
-    const tiny = tolerance * tierScale;
+    const tiny = Math.max(tolerance * tierScale, offset ? NOISE * scale : 0);
     const eigen = scaledEigen;
     if (!tier.sparse && c < m) {
       // Fewer components than free directions (most tiers on a big model): C N has rank at most
@@ -331,7 +334,7 @@ export function preparedTurning(motions: number[][], rate: (m: number[]) => numb
     const tierScale = Math.max(...costs.map((s) => s.reduce((sum, x) => sum + x * x, 0)));
     if (!(tierScale > NOISE * scale)) continue;
     const m = free.length;
-    const tiny = TIER_TOLERANCE * tierScale;
+    const tiny = Math.max(TIER_TOLERANCE * tierScale, NOISE * scale);
     if (c < m) {
       const columns = free.map((f) => applyCosts(costs, f));
       const outer = Array.from({ length: c }, (_, i) => Array.from({ length: c }, (_, j) => columns.reduce((sum, col) => sum + col[i] * col[j], 0)));
