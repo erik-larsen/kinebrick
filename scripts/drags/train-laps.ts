@@ -41,7 +41,7 @@ const open = async (file: string) => {
     const wheel = own.find(({ r }) => r.body === body).r;
     const ground = kin.poses[0].clone(), stood = stay.map((b) => kin.poses[b].clone());
     const most = (a, b) => Math.max(...a.elements.map((x, i) => Math.abs(x - b.elements[i])));
-    const out = { went: 0, turned: 0, frames: 0, track: 0, open: 0, off: 0, left: 0, cut: 0, coarse: 0, coarseFrom: -1, longest: 0, coupled: false, why: null };
+    const out = { went: 0, turned: 0, frames: 0, track: 0, open: 0, openAt: '', off: 0, left: 0, cut: 0, coarse: 0, coarseFrom: -1, longest: 0, coupled: false, why: null };
     K.interaction.setMotorRpm(rpm);
     out.why = K.interaction.startMotor(part, K.setup.camera.position, clockwise);
     const from = performance.now();
@@ -56,7 +56,12 @@ const open = async (file: string) => {
         out.went += at.distanceTo(last); last = at;
         out.turned += Math.abs(kin.jointAngles[joint] - angle); angle = kin.jointAngles[joint];
         out.track = Math.max(out.track, most(kin.poses[0], ground));
-        out.open = Math.max(out.open, kin.loopOpening().most);
+        const opening = kin.loopOpening();
+        if (opening.most > out.open) {
+          out.open = opening.most;
+          const j = mech.joints[opening.joint], who = (b) => mech.bodies[b].parts.slice(0, 2).map((p) => 'p' + p).join('+');
+          out.openAt = (j ? j.kind + ' joint ' + opening.joint + ' of ' + who(j.bodyA) + ' and ' + who(j.bodyB) + ', ' + (kin.loopBudgets().get(opening.joint) ?? 0).toFixed(2) + ' LDU of play' : 'no joint') + ', ' + (kin.played ? 'on play' : 'exact') + ', ' + out.went.toFixed(0) + ' LDU on';
+        }
         stay.forEach((b, i) => (out.left = Math.max(out.left, most(kin.poses[b], stood[i]))));
         for (const { r, i } of own) { const n = kin.nearestRail(middle(r), i); if (n) out.off = Math.max(out.off, Math.abs(n.offset)); }
         const cut = kin.drag.cut ?? 0;
@@ -74,13 +79,12 @@ const open = async (file: string) => {
   }`);
   return page;
 };
-type Lap = { went: number; turned: number; frames: number; track: number; open: number; off: number; left: number; cut: number; coarse: number; coarseFrom: number; longest: number; coupled: boolean; why: string | null; running: boolean; seconds: number; said: string };
+type Lap = { went: number; turned: number; frames: number; track: number; open: number; openAt: string; off: number; left: number; cut: number; coarse: number; coarseFrom: number; longest: number; coupled: boolean; why: string | null; running: boolean; seconds: number; said: string };
 const run = (page: Page, o: { part: number; clockwise: boolean; rpm: number; until: number; left: number }) => page.evaluate(`window.kbRun(${JSON.stringify(o)})`) as Promise<Lap>;
 const say = (what: string, l: Lap) => {
-  seen.push(`${what}: went ${l.went.toFixed(0)} LDU, turned ${l.turned.toFixed(1)} rad in ${l.seconds.toFixed(0)} s, ${(l.frames / l.seconds).toFixed(0)} frames a second, the longest ${l.longest.toFixed(0)} ms, load ${loadavg()[0].toFixed(1)}; the track moved ${l.track.toExponential(1)}, loops open ${l.open.toExponential(1)} at most, wheels ${l.off.toFixed(2)} off the rails, the cars left moved ${l.left.toExponential(1)}; coarser cut ${l.cut ? `${l.cut} in ${l.coarse} of ${l.frames} frames, from ${l.coarseFrom.toFixed(0)} LDU on` : 'never'}${l.coupled ? '; coupled' : ''}${!l.running && !l.coupled ? `; the motor stopped: ${l.why ?? l.said}` : ''}`);
-  // A loop may stand open as far as a towball's play in its socket, the least play the solver gives a
-  // joint (BALL in src/kinematics.ts).
-  if (l.track > 1e-6 || l.open > 0.05 || l.left > 0.1) ok = false;
+  seen.push(`${what}: went ${l.went.toFixed(0)} LDU, turned ${l.turned.toFixed(1)} rad in ${l.seconds.toFixed(0)} s, ${(l.frames / l.seconds).toFixed(0)} frames a second, the longest ${l.longest.toFixed(0)} ms, load ${loadavg()[0].toFixed(1)}; the track moved ${l.track.toExponential(1)}, loops open ${l.open.toExponential(1)} at most (${l.openAt}), wheels ${l.off.toFixed(2)} off the rails, the cars left moved ${l.left.toExponential(1)}; coarser cut ${l.cut ? `${l.cut} in ${l.coarse} of ${l.frames} frames, from ${l.coarseFrom.toFixed(0)} LDU on` : 'never'}${l.coupled ? '; coupled' : ''}${!l.running && !l.coupled ? `; the motor stopped: ${l.why ?? l.said}` : ''}`);
+  // (The largest opening is named with its joint and the play the solver allows it: the limit stays below any play until it is known which joint opens.)
+  if (l.track > 1e-6 || l.open > 1e-3 || l.left > 0.1) ok = false;
 };
 const far = (ldu: number) => (short ? ldu / 10 : ldu);
 
