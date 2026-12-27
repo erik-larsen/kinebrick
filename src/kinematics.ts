@@ -9343,6 +9343,9 @@ export class Kinematics {
     if (!log) return this.pushStepByTiersNow(body, grab, dir, step, allowed);
     const was = this.poses.map((p) => p.clone().invert());
     const j = this.drag.turning!.joint;
+    const first = !this.seenPush.has(this.drag);
+    this.seenPush.add(this.drag);
+    this.lastStart = null;
     const start = performance.now();
     const how = this.pushStepByTiersNow(body, grab, dir, step, allowed);
     const ms = performance.now() - start;
@@ -9353,7 +9356,26 @@ export class Kinematics {
     });
     const most = Math.max(1e-6, ...turns);
     const set = how === 'moved' ? turns.flatMap((x, i) => (x > most / 10 ? [i] : [])) : null;
-    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ...(this.lastStart ?? {}), ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
+    // The chassis (the body with the most joints) in the model's frame, and at a push's first step every body that moved against it: how far it turned, and its farthest joint went.
+    const jointsOf = this.mech.bodies.map(() => 0);
+    for (const k of this.mech.joints) for (const b of [k.bodyA, k.bodyB]) jointsOf[b]++;
+    const chassis = jointsOf.indexOf(Math.max(...jointsOf));
+    const e = this.poses[chassis].elements;
+    const middle = this.mech.joints.filter((k) => k.bodyA === chassis || k.bodyB === chassis).reduce((s, k) => s.add(k.from), new Vector3()).divideScalar(Math.max(1, jointsOf[chassis]));
+    const chassisWent = [Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2))), middle.clone().applyMatrix4(this.poses[chassis]).distanceTo(middle)].map((x) => Math.round(x * 1000) / 1000);
+    const movers: Record<string, number[]> = {};
+    if (first && how === 'moved') {
+      const back = this.poses[chassis].clone().invert();
+      for (let i = 0; i < this.poses.length; i++) {
+        const before = was[chassis].clone().multiply(was[i].clone().invert());
+        const after = back.clone().multiply(this.poses[i]);
+        const d = after.clone().multiply(before.clone().invert()).elements;
+        const turned = Math.hypot(d[6] - d[9], d[8] - d[2], d[1] - d[4]) / 2;
+        const went = Math.max(0, ...this.mech.joints.filter((k) => k.bodyA === i || k.bodyB === i).map((k) => k.from.clone().applyMatrix4(after).distanceTo(k.from.clone().applyMatrix4(before))));
+        if (turned > 1e-4 || went > 0.01) movers[`p${this.mech.bodies[i].parts[0]}`] = [Math.round(turned * 1e5) / 1e5, Math.round(went * 1000) / 1000];
+      }
+    }
+    const line = { first, chassis: chassisWent, ...(first ? { movers } : {}), body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ...(this.lastStart ?? {}), ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
     (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
     return how;
   }
@@ -9649,11 +9671,11 @@ export class Kinematics {
         let z: number[] | null = null;
         if (process.env.KINEBRICK_SPARSE === '1') {
           // From both starts; the equal start's answer only where its sum is smaller by the margin. KINEBRICK_SPARSE_ONCE=1: which start is chosen at the push's first step and kept.
-          const solve = (from: 'today' | 'equal') => {
+          const solve = (from: 'today' | 'equal', rounds = 6) => {
             let m: number[] | null = null;
             try {
               this.sparse = from === 'today' ? null : [];
-              for (let k = 0; k < 6; k++) {
+              for (let k = 0; k < rounds; k++) {
                 m = choose() ?? m;
                 if (!m) break;
                 const turns = size(m).map(Math.abs);
@@ -9672,6 +9694,11 @@ export class Kinematics {
           const start = kept ?? (equal && (!today || sum(equal) < 0.95 * sum(today)) ? 'equal' : 'today');
           this.startOf.set(this.drag, start);
           this.lastStart = { start, today: today && sum(today), equal: equal && sum(equal) };
+          // Once a push, the same sums after 20 rounds: is the choice made on settled sums?
+          if (!kept && process.env.KINEBRICK_SPARSE_ONCE === '1') {
+            const [today20, equal20] = [solve('today', 20), solve('equal', 20)];
+            this.lastStart = { ...this.lastStart, today20: today20 && sum(today20), equal20: equal20 && sum(equal20) };
+          }
           z = (start === 'equal' ? equal : today) ?? today ?? equal;
         } else z = choose();
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
@@ -10653,6 +10680,7 @@ export class Kinematics {
   // further on.)
   private startOf = new WeakMap<object, 'today' | 'equal'>(); // TRIAL: the start each push chose
   private lastStart: any = null;
+  private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
   private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
   private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
