@@ -49,10 +49,10 @@ function look(): Look {
   }
   let busy = 0;
   for (const { times } of cpus()) busy += (times.user + times.nice + times.sys + times.irq) / 1000;
-  // The measure's own entry, where the pool's wrapper started it, is no other job.
+  // The measure's own entry, where the pool's wrapper started it, is no other job, nor is a quiet.
   const mine = basename(process.env.KINEBRICK_POOL_ENTRY ?? '');
   const jobs: string[] = [];
-  for (const [name, entry] of new Pool(poolDir()).entries()) if (name !== mine) jobs.push(entry.what);
+  for (const [name, entry] of new Pool(poolDir()).entries()) if (name !== mine && !entry.quiet) jobs.push(entry.what);
   return { at: Date.now(), load: Math.round(loadavg()[0] * 10) / 10, busy, own, jobs };
 }
 

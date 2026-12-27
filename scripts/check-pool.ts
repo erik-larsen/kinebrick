@@ -41,6 +41,25 @@
 // request of 8,500 MB, which had no room while the wrapper's 8,000 were held, and the wrapper held
 // them until the check ended. Every session's jobs stood still for 20 hours. So a check needs no
 // wrapper, and one that is wrapped all the same no longer blocks the pool.
+//
+// A quiet, for a measure that no other job may disturb, such as frames a second (the orchestrator's
+// order of 27 December 2026, after three measures in a night were broken by a job that a message had
+// not stopped in time):
+//
+//   npx tsx scripts/check-pool.ts quiet [--start <HH:MM>] --end <HH:MM> --what <words> [-- <measure …>]
+//
+// From the moment it is set until it ends, nothing starts in the pool, a check's next child neither.
+// What runs already runs on: no job is stopped or frozen, and the quiet says which it waits for. It
+// begins once its start has come (now, where none is given) and the pool is empty. Then it runs the
+// measure, and is over when that ends; without a measure it stands until its end. The end is required,
+// and at most QUIET_MOST minutes away, so that no forgotten quiet holds the machine: where the pool is
+// not empty by then, the measure is not run, and the exit code is 1. A measure still going at the end
+// goes on, as an ordinary job, and other jobs may start beside it.
+// What the measure itself starts through the pool may start in the quiet, one at a time. So may a
+// measure that another session runs: `run --quiet …`.
+// The quiet is a request, and then an entry, for the whole budget, as if it had waited past PATIENCE
+// already. So a worktree whose copy of this file is older obeys it too. A job started outside the pool
+// does not.
 
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -121,6 +140,7 @@ interface Entry {
   child: number | null; // the child process, once started
   mb: number; // the memory it is expected to take
   what: string; // the set (and function), for anyone reading the folder
+  quiet?: true; // a quiet that has begun (see the top of this file)
 }
 
 // A request waiting for room (see the top of this file).
@@ -129,10 +149,31 @@ interface Waiter {
   mb: number;
   what: string;
   since: number; // when it began to wait (ms)
+  quiet?: true; // a quiet that is set and has not begun
 }
 const WAITING = 'wait-';
 // Set by the wrapper for its command: the file of the wrapper's entry (see the top of this file).
 const WRAPPER_ENTRY = 'KINEBRICK_POOL_ENTRY';
+// Set for a measure and all it starts: it may start in a quiet (see the top of this file).
+const IN_QUIET = 'KINEBRICK_QUIET';
+// How far away a quiet's end may be when it is set, in minutes.
+export const QUIET_MOST = 60;
+
+// When the last quiet was set and when it ended, or is to end (ms), in a file beside the pool's folder,
+// for the hung-task check: a request that waited through it was not forgotten.
+export interface Quiet {
+  what: string;
+  set: number;
+  end: number;
+}
+const quietFile = (dir: string) => `${resolve(dir)}-quiet.json`;
+export function lastQuiet(dir: string): Quiet | null {
+  try {
+    return JSON.parse(readFileSync(quietFile(dir), 'utf-8'));
+  } catch {
+    return null; // none yet
+  }
+}
 
 // How long a waiting request lets younger ones that fit go before it (ms): see the top of this file.
 export const PATIENCE = 15 * 60_000;
@@ -239,6 +280,27 @@ export class Pool {
     });
   }
 
+  // Sets a quiet: its waiting entry's name, or null where one is set already. It goes before every
+  // request that waits, and none may pass it, as if it had waited longer than any may be made to.
+  setQuiet(what: string, end: number): string | null {
+    return this.locked(() => {
+      const waiters = this.waiters();
+      if (waiters.some(([, w]) => w.quiet) || [...this.entries().values()].some((e) => e.quiet)) return null;
+      const now = Date.now();
+      const since = Math.min(now - Math.max(this.patience, PATIENCE), ...waiters.map(([, w]) => w.since)) - 1;
+      const name = `${WAITING}${process.pid}-${this.n++}.json`;
+      this.writeFile(name, { owner: process.pid, mb: this.budget, what, since, quiet: true });
+      this.waiting.add(name);
+      this.keepQuiet({ what, set: now, end });
+      return name;
+    });
+  }
+
+  keepQuiet(quiet: Quiet) {
+    writeFileSync(`${quietFile(this.dir)}.tmp`, JSON.stringify(quiet) + '\n');
+    renameSync(`${quietFile(this.dir)}.tmp`, quietFile(this.dir));
+  }
+
   // The memory the live entries are expected to take, in MB.
   used(): number {
     let sum = 0;
@@ -251,23 +313,33 @@ export class Pool {
   // entries are live, and it may go before every older request that waits (none of them fits, and none
   // has waited longer than `patience`): the entry's name, or null if there is no room yet. With
   // `ticket` (its waiting entry, from enqueue), only the waiters older than it count, and the waiting
-  // entry is dropped once there is room; without, it is younger than every waiter.
+  // entry is dropped once there is room; without, it is younger than every waiter. In a quiet, what
+  // belongs to its measure starts when nothing but the quiet is live, whatever waits.
   tryReserve(mb: number, what: string, ticket?: string): string | null {
     this.giveBackWrapper();
     return this.locked(() => {
       const waiters = this.waiters();
       const mine = ticket === undefined ? -1 : waiters.findIndex(([name]) => name === ticket);
       const live = [...this.entries().values()];
+      if (process.env[IN_QUIET] && live.some((e) => e.quiet)) {
+        if (live.length > 1) return null;
+        return this.enter(mb, what, ticket);
+      }
       const used = live.reduce((sum, e) => sum + e.mb, 0);
       const fits = (size: number) => live.length < this.most && (used === 0 || used + size <= this.budget);
       if (!fits(mb)) return null;
       const older = (mine < 0 ? waiters : waiters.slice(0, mine)).map(([, w]) => w);
       if (older.some((w) => fits(w.mb) || Date.now() - w.since >= this.patience)) return null;
-      const name = `${process.pid}-${this.n++}.json`;
-      this.write(name, { owner: process.pid, child: null, mb, what });
-      if (ticket !== undefined) rmSync(join(this.dir, ticket), { force: true });
-      return name;
+      return this.enter(mb, what, ticket, waiters[mine]?.[1].quiet);
     });
+  }
+
+  // Writes the entry, and drops the waiting one.
+  private enter(mb: number, what: string, ticket?: string, quiet?: true): string {
+    const name = `${process.pid}-${this.n++}.json`;
+    this.write(name, { owner: process.pid, child: null, mb, what, ...(quiet ? { quiet } : {}) });
+    if (ticket !== undefined) rmSync(join(this.dir, ticket), { force: true });
+    return name;
   }
 
   // This process runs inside a wrapper's entry of this pool and now asks for room itself: the
@@ -313,6 +385,11 @@ export class Pool {
     } catch {
       // Dropped meanwhile: nothing to keep.
     }
+  }
+
+  // The quiet `name` is over while its measure, the process `pid`, runs on: an ordinary job from now on.
+  quietOver(name: string, pid: number, mb: number, what: string) {
+    this.write(name, { owner: process.pid, child: pid, mb, what });
   }
 
   release(name: string) {
@@ -492,7 +569,7 @@ async function run(args: string[]) {
   const asked = Number(opt('--mb'));
   const command = dash >= 0 ? args.slice(dash + 1) : [];
   if (!(asked > 0) || command.length === 0) {
-    console.error('usage: npx tsx scripts/check-pool.ts run --mb <expected MB> [--meant] --what <words> -- <command …>');
+    console.error('usage: npx tsx scripts/check-pool.ts run --mb <expected MB> [--meant] [--quiet] --what <words> -- <command …>');
     process.exit(2);
   }
   const what = opt('--what') ?? command.join(' ');
@@ -501,6 +578,7 @@ async function run(args: string[]) {
   const peaks = new Peaks(pool);
   const key = commandKey(command);
   const { mb, say } = booking(asked, peaks.of(key), args.slice(0, dash).includes('--meant'));
+  if (args.slice(0, dash).includes('--quiet')) process.env[IN_QUIET] = '1';
   if (say) console.error(`check-pool: ${what}: ${say}`);
   pool.sayStart();
   let entry: string | null = null;
@@ -576,4 +654,136 @@ async function run(args: string[]) {
   process.exit(code);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname) && process.argv[2] === 'run') await run(process.argv.slice(3));
+// The next time that a clock shows `text` ("6:45", "06:45:30"), in ms; one that has gone by within the last
+// minute is now. Null where it is no time.
+export function clock(text: string | undefined, now = Date.now()): number | null {
+  const m = text?.match(/^(\d{1,2}):(\d\d)(?::(\d\d))?$/);
+  if (!m || Number(m[1]) > 23 || Number(m[2]) > 59 || Number(m[3] ?? 0) > 59) return null;
+  const at = new Date(now);
+  at.setHours(Number(m[1]), Number(m[2]), Number(m[3] ?? 0), 0);
+  if (at.getTime() < now - 60_000) at.setDate(at.getDate() + 1);
+  return Math.max(now, at.getTime());
+}
+
+// A quiet (see the top of this file).
+async function quiet(args: string[]) {
+  const dash = args.indexOf('--');
+  const own = dash < 0 ? args : args.slice(0, dash);
+  const command = dash < 0 ? [] : args.slice(dash + 1);
+  const opt = (name: string) => (own.includes(name) ? own[own.indexOf(name) + 1] : undefined);
+  const now = Date.now();
+  const start = own.includes('--start') ? clock(opt('--start'), now) : now;
+  const end = clock(opt('--end'), now);
+  const what = opt('--what');
+  const say = (text: string) => console.error(`check-pool: ${text}`);
+  if (start === null || end === null || !what || (dash >= 0 && !command.length)) {
+    console.error('usage: npx tsx scripts/check-pool.ts quiet [--start <HH:MM>] --end <HH:MM> --what <words> [-- <measure …>]');
+    process.exit(2);
+  }
+  const time = (ms: number) => new Date(ms).toTimeString().slice(0, 8);
+  if (end <= start || end - now > QUIET_MOST * 60_000) {
+    say(`no quiet is set: its end must come after its start, and at most ${QUIET_MOST} minutes from now (${time(now)})`);
+    process.exit(2);
+  }
+  const dir = poolDir();
+  const pool = new Pool(dir);
+  const ticket = pool.setQuiet(what, end);
+  if (!ticket) {
+    const other = lastQuiet(dir);
+    say(`no quiet is set: there is one already${other ? `, "${other.what}", until ${time(other.end)} at the latest` : ''}`);
+    process.exit(1);
+  }
+  let entry: string | null = null;
+  let child: ReturnType<typeof spawn> | null = null;
+  const known = new Set<number>();
+  let over = false;
+  const endQuiet = () => {
+    if (over) return;
+    over = true;
+    pool.keepQuiet({ what, set: now, end: Date.now() });
+  };
+  let stopping = false;
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP'] as const) {
+    process.on(signal, async () => {
+      if (stopping) return;
+      stopping = true;
+      if (child?.pid) await stopTree(child.pid, known, signal);
+      endQuiet();
+      if (entry) pool.release(entry);
+      pool.stop();
+      process.exit(128 + ({ SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const)[signal]);
+    });
+  }
+  // The jobs it waits for, by name and age.
+  const running = () =>
+    [...pool.entries()].map(([name, e]) => {
+      let age = 0;
+      try {
+        age = Math.round((Date.now() - statSync(join(dir, name)).birthtimeMs) / 60_000);
+      } catch {
+        // Ended just now.
+      }
+      return `  ${e.what}, running ${age} min`;
+    });
+  say(`a quiet is set, ${time(start)} to ${time(end)}: ${what}. Nothing starts in the pool until it ends, but the measure`);
+  const first = running();
+  if (first.length) say(`it waits for ${first.length} running, and when they end is not known:\n${first.join('\n')}`);
+  let told = !first.length || start <= now;
+  while (Date.now() < end) {
+    if (Date.now() >= start) {
+      entry = pool.tryReserve(pool.budget, what, ticket);
+      if (entry) break;
+      const still = running();
+      if (!told && still.length) say(`its start has come, and ${still.length} still running:\n${still.join('\n')}`);
+      told = true;
+    }
+    await new Promise((r) => setTimeout(r, Math.min(WAIT, Math.max(LOCK_WAIT, end - Date.now()))));
+  }
+  if (!entry) {
+    const still = running();
+    endQuiet();
+    pool.stop();
+    say(`the quiet is over and never began${command.length ? ': the measure was not run' : ''}. Still running:\n${still.join('\n')}`);
+    process.exit(1);
+  }
+  say(`the quiet began at ${time(Date.now())}`);
+  if (!command.length) {
+    await new Promise((r) => setTimeout(r, Math.max(0, end - Date.now())));
+    endQuiet();
+    pool.release(entry);
+    say(`the quiet ended at ${time(Date.now())}`);
+    process.exit(0);
+  }
+  // It is not told of an entry to give back: what it starts through the pool starts beside the quiet's.
+  const env: NodeJS.ProcessEnv = { ...process.env, [IN_QUIET]: '1' };
+  delete env[WRAPPER_ENTRY];
+  child = spawn(command[0], command.slice(1), { stdio: 'inherit', detached: true, env });
+  const root = child.pid ?? 0;
+  const sample = setInterval(() => processTree(root, known), 5000);
+  const late = setTimeout(() => {
+    endQuiet();
+    const mb = [...processTree(root, known).values()].reduce((sum, kb) => sum + kb, 0) / 1024;
+    pool.quietOver(entry!, root, Math.max(LEAST_MB, Math.round(mb)), what);
+    say(`the quiet ended at ${time(Date.now())}, and the measure is still going: other jobs may start beside it`);
+  }, end - Date.now());
+  const code = await new Promise<number>((done) => {
+    child!.on('error', (err) => {
+      say(err.message);
+      done(127);
+    });
+    child!.on('exit', (c) => done(c ?? 1));
+  });
+  clearTimeout(late);
+  clearInterval(sample);
+  if (stopping) return;
+  if (processTree(root, known).size) await stopTree(root, known, 'SIGTERM');
+  if (!over) say(`the quiet ended at ${time(Date.now())}, with its measure (exit ${code})`);
+  endQuiet();
+  pool.release(entry);
+  process.exit(code);
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+  if (process.argv[2] === 'run') await run(process.argv.slice(3));
+  if (process.argv[2] === 'quiet') await quiet(process.argv.slice(3));
+}
