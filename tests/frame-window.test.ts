@@ -192,11 +192,21 @@ describe('the frame window round a stroke', () => {
     expect(figures.ms).toBeLessThan(1500 + 5 * FRAME);
     expect(figures.limited).toBeUndefined();
   });
-  it('drops a let-go’s window with no frame in it, at the next stroke', async () => {
-    const windows = await stroke({ moves: 40, late: 0 }, 0, false);
-    expect(windows).toHaveLength(2);
-    expect(windows.some((w) => w.letGo)).toBe(false);
-    expect(letGoFigures(windows)).toBeNull();
+  it('keeps a let-go’s window that the next stroke cuts off, with no frame since the let-go too', async () => {
+    const frozen = await stroke({ moves: 40, late: 0, atLetGo: 1500 }, 0, false);
+    expect(frozen.filter((w) => w.letGo)).toHaveLength(1);
+    expect(letGoFigures(frozen)!.longestMs).toBeGreaterThanOrEqual(1500);
+    expect(letGoFigures(frozen)!.limited).toBe(1);
+    // Where the page was idle, no gap to speak of.
+    expect(letGoFigures(await stroke({ moves: 40, late: 0 }, 0, false))!.longestMs).toBeLessThan(2 * FRAME);
+  });
+  it('drops a let-go’s window with no let-go in it, at the next stroke', async () => {
+    const page = madePage({ moves: 0, late: 0 });
+    await page.evaluate('window.kbFrames.openLetGo()');
+    page.frame();
+    await page.evaluate('window.kbFrames.openWindow(false)');
+    await page.evaluate('window.kbFrames.closeWindow(true)');
+    expect((await page.evaluate('window.kbFrames.take()')).some((w: FrameWindow) => w.letGo)).toBe(false);
   });
   it('gives no worst second where none was measured, and says where the wait gave up', () => {
     const short: FrameWindow = { at: 0, end: 500, t: [100, 200, 300, 400], press: [], steps: 0, letGo: true, released: 50 };

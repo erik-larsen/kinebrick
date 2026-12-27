@@ -513,9 +513,10 @@ export const FRAME_HOOK = `(() => {
   const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null, still: 0 };
   w.kbFrames = fw;
   fw.openWindow = (press) => {
-    // A let-go's window still open: cut off by the next stroke, or with no frame since, nothing measured.
+    // A let-go's window still open: cut off by the next stroke, and kept, with no frame since the let-go
+    // too (so looks a freeze that the next stroke's press came into). With no let-go in it, dropped.
     if (fw.letGoIsOpen()) {
-      if (fw.open.released !== undefined && fw.open.t.some((t) => t > fw.open.released)) fw.closeLetGo(true);
+      if (fw.open.released !== undefined) fw.closeLetGo(true);
       else fw.open = null;
     }
     if (fw.open) fw.closeWindow();
