@@ -9353,7 +9353,7 @@ export class Kinematics {
     });
     const most = Math.max(1e-6, ...turns);
     const set = how === 'moved' ? turns.flatMap((x, i) => (x > most / 10 ? [i] : [])) : null;
-    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
+    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ...(this.lastStart ?? {}), ms: Math.round(ms * 10) / 10, turn: set, by: Object.fromEntries((set ?? []).map((i) => [i, Math.round((turns[i] / most) * 1000) / 1000])) };
     (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
     return how;
   }
@@ -9648,18 +9648,31 @@ export class Kinematics {
         }
         let z: number[] | null = null;
         if (process.env.KINEBRICK_SPARSE === '1') {
-          try {
-            this.sparse = process.env.KINEBRICK_SPARSE_FROM === 'today' ? null : [];
-            for (let k = 0; k < 6; k++) {
-              z = choose() ?? z;
-              if (!z) break;
-              const turns = size(z).map(Math.abs);
-              const most = Math.max(...turns, 1e-12);
-              this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + Number(process.env.KINEBRICK_SPARSE_FLOOR ?? 0.01)));
+          // From both starts; the equal start's answer only where its sum is smaller by the margin. KINEBRICK_SPARSE_ONCE=1: which start is chosen at the push's first step and kept.
+          const solve = (from: 'today' | 'equal') => {
+            let m: number[] | null = null;
+            try {
+              this.sparse = from === 'today' ? null : [];
+              for (let k = 0; k < 6; k++) {
+                m = choose() ?? m;
+                if (!m) break;
+                const turns = size(m).map(Math.abs);
+                const most = Math.max(...turns, 1e-12);
+                this.sparse = turns.map((v) => 1 / Math.sqrt(v / most + 0.0001));
+              }
+            } finally {
+              this.sparse = null;
             }
-          } finally {
-            this.sparse = null;
-          }
+            return m;
+          };
+          const sum = (m: number[]) => size(m).reduce((s, v) => s + Math.abs(v), 0);
+          const kept = process.env.KINEBRICK_SPARSE_ONCE === '1' ? this.startOf.get(this.drag) : undefined;
+          const today = kept === 'equal' ? null : solve('today');
+          const equal = kept === 'today' ? null : solve('equal');
+          const start = kept ?? (equal && (!today || sum(equal) < 0.95 * sum(today)) ? 'equal' : 'today');
+          this.startOf.set(this.drag, start);
+          this.lastStart = { start, today: today && sum(today), equal: equal && sum(equal) };
+          z = (start === 'equal' ? equal : today) ?? today ?? equal;
         } else z = choose();
         // With loopPlay, a push takes play where nothing else goes, as a turn does (see jointMotion).
         if (!z && this.options.loopPlay && !(this.drag.needsScrub && this.scrubNeeded !== null)) {
@@ -10638,6 +10651,8 @@ export class Kinematics {
   // at most PLAY_RATE. Null if there's none. (A loop that fits only as built moves exactly for a
   // step, to first order, and not after: its rows, which repeat each other there, don't a hair
   // further on.)
+  private startOf = new WeakMap<object, 'today' | 'equal'>(); // TRIAL: the start each push chose
+  private lastStart: any = null;
   private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
   private playMotion(rate: (z: number[]) => number, size: (z: number[]) => number[], driven: number[]): number[] | null {
