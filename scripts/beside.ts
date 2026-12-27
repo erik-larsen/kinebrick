@@ -58,7 +58,7 @@ function look(): Look {
   const mine = new Set<number>();
   for (let pid = process.pid; pid > 1 && !mine.has(pid); pid = parents.get(pid) ?? 0) mine.add(pid);
   const jobs: string[] = [];
-  for (const entry of new Pool(process.env[IN_QUIET] ?? poolDir()).entries().values()) {
+  for (const entry of new Pool(process.env[IN_QUIET] || poolDir()).entries().values()) {
     if (!entry.quiet && !mine.has(entry.child ?? entry.owner)) jobs.push(entry.what);
   }
   return { at: Date.now(), load: Math.round(loadavg()[0] * 10) / 10, busy, own, jobs };
@@ -81,11 +81,14 @@ export function between(before: Look, now: Look): Beside {
   };
 }
 
-// Null where the machine can't be looked at: a measure never fails for it.
+// Null where the machine can't be looked at, and said once: a measure never fails for it.
+let said = false;
 export function besideStart(): Look | null {
   try {
     return look();
-  } catch {
+  } catch (err) {
+    if (!said) console.error(`beside: what else runs can't be told: ${(err as Error).message}`);
+    said = true;
     return null;
   }
 }
