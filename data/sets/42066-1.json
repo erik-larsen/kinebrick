@@ -83,7 +83,7 @@
           "p1116 4716",
           "p400 40490"
         ],
-        "note": "Driven by the motor through the gearbox; the control is the worm on the left output axle. p669 is on the canopy, p720 on the hatch under the cockpit (taken to be the air brake: unsure), p1166 on the exhaust. It goes only part of the way: the long rod to the canopy (p287 to p297) lies between the beam p378 above it and the ball of the pin p191 6628 below it. The real rod slides between the two, which guide it; ours stops on them."
+        "note": "Driven by the motor through the gearbox; the control is the worm on the left output axle. p669 is on the canopy, p720 on the hatch under the cockpit (taken to be the air brake: unsure), p1166 on the exhaust. It goes only part of the way: the long rod to the canopy (p287 to p297) lies between the beam p378 above it and the ball of the pin p191 6628 below it. The real rod slides between the two, which guide it; ours stops on them. The rod can also hang in more than one place, up to 1.14 LDU apart: it and its beam p298 can move while the link p286 that drives it stands still. With the loose pins held in a drag (src/loosePins.ts) the solver picks another of these places than before, and the control stops at 0.41 and 0.45 radian, where it stopped at 0.34 and 0.50. So p1166, which turns 2.2 degrees for each radian as before, turns 0.99 degree against the 1 that counts as moving, and is said to stand still; accepted by the orchestrator on 26 December 2026."
       },
       {
         "does": "The black knob on top of the fuselage between the tail fins turns both red rudders together: it turns a cross block whose two steering links push the rudders' arms.",
