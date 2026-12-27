@@ -238,9 +238,9 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     }, part);
   // What is on the page, but not what the Mechanisms card says of a row (Play Hints), which may name pins too.
   const label = () =>
-    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name, #label .does')).map((d) => d.textContent ?? '').find((t) => t.includes(' · ') && !/ parts · /.test(t)) ?? '');
+    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name')).map((d) => d.textContent ?? '').find((t) => t.includes(' · ') && !/ parts · /.test(t)) ?? '');
   const messages = () =>
-    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name, #label .does')).map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /pins|can't|jammed|Finding/i.test(t)));
+    page.evaluate(() => [...document.querySelectorAll('div')].filter((d) => d.children.length === 0 && d.getClientRects().length > 0 && !d.matches('#label .name')).map((d) => d.textContent ?? '').filter((t) => t.length < 200 && /pins|can't|jammed|Finding/i.test(t)));
   const freedNow = () => page.evaluate(() => (new URLSearchParams(location.search).get('free') ?? '').split(',').filter((s) => s).map(Number));
   // Waits until no part moves for a second, or `most` milliseconds. Asked every SETTLE_POLL ms, so
   // that it ends a second after the last motion, not up to two (it asked once a second, and ended
