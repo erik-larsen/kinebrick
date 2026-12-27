@@ -66,12 +66,17 @@ for (const set of sets) {
   await page.evaluate(`(() => {
     const k = window.kinebrick;
     const ref = k.mech.bodyOf.map((b) => k.mech.bodies[b].parts[0]);
+    // Where the file has each part, as an object draws it: its place, turn and scale, without the skew a file's
+    // rounded matrix may have. The 10128's string reel (p217) is 3% long and a little askew in the file, and the
+    // ends of its barrier, 370 LDU off, seemed 1 to 2 LDU out of place before the train was touched.
+    const asDrawn = (m) => { const c = k.setup.camera, [p, q, s] = [c.position.clone(), c.quaternion.clone(), c.position.clone()]; m.clone().decompose(p, q, s); return m.clone().compose(p, q, s); };
+    const file = k.parts.map((p) => asDrawn(p.matrix));
     window.kbOffCars = () => {
       const d = k.drawn();
       const out = [];
       d.forEach((m, i) => {
         if (!k.mech.bodies[k.mech.bodyOf[i]]) return;
-        const built = k.parts[ref[i]].matrix.clone().invert().multiply(k.parts[i].matrix).elements;
+        const built = file[ref[i]].clone().invert().multiply(file[i]).elements;
         const now = d[ref[i]].clone().invert().multiply(m).elements;
         const off = Math.hypot(built[12] - now[12], built[13] - now[13], built[14] - now[14]);
         if (off > ${KEPT}) out.push('p' + i + ' ' + k.parts[i].name.replace(/\\.dat$/, '') + ' ' + off.toFixed(0) + ' LDU');

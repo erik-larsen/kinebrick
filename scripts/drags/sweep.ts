@@ -216,7 +216,9 @@ if (args[0] === '--judge') {
     const rec = JSON.parse(readFileSync(`data/viewer/${f}`, 'utf-8'));
     const data = JSON.parse(readFileSync(setFile(rec.set), 'utf-8'));
     const [fns, generated] = [data.curated.functions, data.generated?.functions ?? []];
-    rec.functions = rec.functions.map((line: any) => {
+    // A function taken off the end of the set's list since its sweep goes from the record too (the 167's
+    // function 4, the ramp that does not tip in this build).
+    rec.functions = rec.functions.filter((line: any) => line.function <= fns.length).map((line: any) => {
       if (!line.A) return line;
       const { stopsJudged, stopVerdict, byHand, moved, ...rest } = line;
       const base = moved ? { ...rest, verdict: moved.verdict, why: moved.why } : rest;

@@ -1,8 +1,8 @@
 {
   "set": "7722-1",
-  "commit": "ff70357d0",
-  "date": "2026-12-20T20:50:48.427Z",
-  "load": 2.9,
+  "commit": "06cf86d60",
+  "date": "2026-12-27T08:03:56.127Z",
+  "load": 8.9,
   "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
   "mode": {
     "a": false,
@@ -11,28 +11,29 @@
     "settle": true
   },
   "parts": null,
-  "seconds": 43,
+  "seconds": 70,
   "functions": [
     {
       "function": 4,
       "does": "Each of the locomotive cab's doors opens on its hinge and closes again",
       "verdict": "shown",
       "fps": {
-        "median": 58.8,
-        "worst": 58,
-        "longestMs": 50,
-        "pressMs": 15,
-        "steps": 230,
-        "frames": 251,
-        "seconds": 4.3,
-        "calib": 0.97,
-        "load": 2.5,
+        "window": 2,
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 14,
+        "steps": 226,
+        "frames": 260,
+        "seconds": 4.4,
+        "calib": 1,
+        "load": 9.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "msOneCall": 7,
-      "msNextCall": 1,
+      "msOneCall": 9,
+      "msNextCall": 2,
       "msPerStep": 1,
       "time": {
         "open": 4,
@@ -48,14 +49,14 @@
         {
           "control": "p488 4181d09",
           "way": 1,
-          "asked": 1.275,
+          "asked": 1.295,
           "past": {
             "asked": 0.035,
             "went": 0.035
           },
-          "went": 1.275,
-          "ms": 50,
-          "msOneCall": 7,
+          "went": 1.295,
+          "ms": 61,
+          "msOneCall": 9,
           "msNextCall": 1,
           "stops": [],
           "moved": {
@@ -70,9 +71,9 @@
           "way": -1,
           "asked": 1.5,
           "went": -1.5,
-          "ms": 43,
-          "msOneCall": 2,
-          "msNextCall": 1,
+          "ms": 52,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p328 3023": [
@@ -86,9 +87,9 @@
           "way": 1,
           "asked": 1.5,
           "went": 1.5,
-          "ms": 43,
+          "ms": 50,
           "msOneCall": 2,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p328 3023": [
@@ -100,15 +101,15 @@
         {
           "control": "p489 4182d09",
           "way": -1,
-          "asked": 1.315,
+          "asked": 1.295,
           "past": {
             "asked": 0.035,
             "went": 0.035
           },
-          "went": -1.315,
-          "ms": 36,
+          "went": -1.295,
+          "ms": 42,
           "msOneCall": 1,
-          "msNextCall": 1,
+          "msNextCall": 2,
           "stops": [],
           "moved": {
             "p328 3023": [
@@ -125,15 +126,16 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 58.8,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 15,
-            "steps": 230,
-            "frames": 251,
-            "seconds": 4.3,
-            "calib": 0.97,
-            "load": 2.5,
+            "window": 2,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 14,
+            "steps": 226,
+            "frames": 260,
+            "seconds": 4.4,
+            "calib": 1,
+            "load": 9.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -151,17 +153,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 171.426
+              "wayOff": 8.642
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 171.426
+              "wayOff": 8.642
             }
           ],
           "controlWent": [
-            0,
-            106.89
+            0.08,
+            105.77
           ],
           "moved": [],
           "went": {},
@@ -182,15 +184,16 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 58.9,
-            "worst": 58,
-            "longestMs": 50,
+            "window": 2,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
             "pressMs": 14,
-            "steps": 229,
-            "frames": 251,
-            "seconds": 4.3,
-            "calib": 0.97,
-            "load": 2.3,
+            "steps": 214,
+            "frames": 261,
+            "seconds": 4.4,
+            "calib": 1.04,
+            "load": 9.8,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -208,17 +211,17 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 144.236
+              "wayOff": 37.34
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 144.236
+              "wayOff": 37.34
             }
           ],
           "controlWent": [
-            0,
-            89.17
+            0.07,
+            89.18
           ],
           "moved": [],
           "went": {},
@@ -234,36 +237,97 @@
           ]
         }
       ],
-      "seconds": 24
+      "seconds": 25
+    },
+    {
+      "function": 5,
+      "does": "The post wagon's chair turns on its turntable",
+      "verdict": "not shown",
+      "why": "B: the control could not be seen",
+      "msOneCall": 8,
+      "msNextCall": 2,
+      "msPerStep": 1,
+      "time": {
+        "open": 3,
+        "collisions": 0,
+        "first": 0,
+        "reach": 24,
+        "A": 0,
+        "B": 0
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p272 4079",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 65,
+          "msOneCall": 8,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {
+            "p262 3679 against p263 3680": [
+              0,
+              85.94
+            ]
+          }
+        },
+        {
+          "control": "p272 4079",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 53,
+          "msOneCall": 2,
+          "msNextCall": 2,
+          "stops": [],
+          "moved": {
+            "p262 3679 against p263 3680": [
+              0,
+              85.94
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p272 4079",
+          "seen": false
+        }
+      ],
+      "seconds": 28
     },
     {
       "function": 6,
       "does": "The forklift's mast tilts on its hinge",
       "verdict": "shown",
       "fps": {
-        "median": 57,
-        "worst": 51,
-        "longestMs": 67,
-        "pressMs": 15,
-        "steps": 152,
-        "frames": 264,
-        "seconds": 4.8,
-        "calib": 0.98,
-        "load": 2.4,
+        "window": 2,
+        "median": 60,
+        "worst": 58.9,
+        "longestMs": 33,
+        "pressMs": 14,
+        "steps": 130,
+        "frames": 258,
+        "seconds": 4.3,
+        "calib": 1.03,
+        "load": 9.3,
         "cores": 12,
         "pages": 1,
         "loaded": false
       },
-      "msOneCall": 27,
-      "msNextCall": 3,
-      "msPerStep": 9,
+      "msOneCall": 8,
+      "msNextCall": 2,
+      "msPerStep": 11,
       "time": {
         "open": 3,
-        "collisions": 1,
+        "collisions": 0,
         "first": 0,
         "reach": 0,
-        "A": 2,
-        "B": 12
+        "A": 1,
+        "B": 11
       },
       "stop": {
         "control": "p33 4518a",
@@ -275,7 +339,6 @@
         ]
       },
       "stops": [
-        "33/48",
         "9/33"
       ],
       "A": [
@@ -294,17 +357,18 @@
             ]
           },
           "asked": 0.3,
-          "went": 0.267,
-          "ms": 86,
-          "msOneCall": 27,
-          "msNextCall": 3,
-          "stops": [
+          "went": 0.296,
+          "ms": 89,
+          "msOneCall": 8,
+          "msNextCall": 2,
+          "stops": [],
+          "passed": [
             "33/48"
           ],
           "moved": {
             "p33 4518a against p31 4276b": [
               0,
-              15.28
+              16.95
             ]
           }
         },
@@ -328,9 +392,9 @@
             "went": 0
           },
           "went": -1.4,
-          "ms": 63,
-          "msOneCall": 4,
-          "msNextCall": 3,
+          "ms": 52,
+          "msOneCall": 1,
+          "msNextCall": 2,
           "stops": [
             "9/33"
           ],
@@ -349,15 +413,16 @@
           "cameraTurns": 0,
           "motor": false,
           "fps": {
-            "median": 57,
-            "worst": 51,
-            "longestMs": 67,
-            "pressMs": 15,
-            "steps": 152,
-            "frames": 264,
-            "seconds": 4.8,
-            "calib": 0.98,
-            "load": 2.4,
+            "window": 2,
+            "median": 60,
+            "worst": 58.9,
+            "longestMs": 33,
+            "pressMs": 14,
+            "steps": 130,
+            "frames": 258,
+            "seconds": 4.3,
+            "calib": 1.03,
+            "load": 9.3,
             "cores": 12,
             "pages": 1,
             "loaded": false
@@ -377,12 +442,12 @@
             {
               "kind": "along",
               "amount": 1,
-              "wayOff": 22.338
+              "wayOff": 157.85
             },
             {
               "kind": "along",
               "amount": -1,
-              "wayOff": 22.338
+              "wayOff": 157.85
             }
           ],
           "controlWent": [
@@ -410,7 +475,7 @@
         {
           "control": "p33 4518a",
           "judged": "stands",
-          "why": "stopped at +0.267 rad (33/48); -1.4 rad (9/33); kinds hinge: mast"
+          "why": "stopped at -1.4 rad (9/33); kinds hinge: mast"
         }
       ],
       "stopVerdict": "shown",

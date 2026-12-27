@@ -1,0 +1,159 @@
+{
+  "set": "4533-1",
+  "commit": "06cf86d60",
+  "date": "2026-12-27T07:41:38.480Z",
+  "load": 6.9,
+  "part": "A and B, Shift where the check freed pins, the list's lifted and held, each turn ended as a drag",
+  "mode": {
+    "a": false,
+    "shift": true,
+    "listed": true,
+    "settle": true
+  },
+  "parts": null,
+  "seconds": 12,
+  "functions": [
+    {
+      "function": 4,
+      "does": "Rolled along the track, the wagon's wheel drives the snow blower at its front through a rubber band",
+      "verdict": "shown",
+      "fps": {
+        "window": 2,
+        "median": 60,
+        "worst": 57,
+        "longestMs": 67,
+        "pressMs": 16,
+        "steps": 242,
+        "frames": 249,
+        "seconds": 4.2,
+        "calib": 1.01,
+        "load": 7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false
+      },
+      "msOneCall": 6,
+      "msNextCall": 1,
+      "msPerStep": 0,
+      "time": {
+        "open": 2,
+        "collisions": 0,
+        "first": 0,
+        "reach": 0,
+        "A": 0,
+        "B": 10
+      },
+      "stop": null,
+      "stops": [],
+      "A": [
+        {
+          "control": "p50 3706",
+          "way": 1,
+          "asked": 1.5,
+          "went": 1.5,
+          "ms": 21,
+          "msOneCall": 6,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p2 4032a": [
+              0.01,
+              85.94
+            ],
+            "p23 3701": [
+              0,
+              0
+            ]
+          }
+        },
+        {
+          "control": "p50 3706",
+          "way": -1,
+          "asked": 1.5,
+          "went": -1.5,
+          "ms": 10,
+          "msOneCall": 1,
+          "msNextCall": 1,
+          "stops": [],
+          "moved": {
+            "p2 4032a": [
+              0.01,
+              85.94
+            ],
+            "p23 3701": [
+              0,
+              0
+            ]
+          }
+        }
+      ],
+      "B": [
+        {
+          "control": "p50 3706",
+          "seen": true,
+          "cameraTurns": 0,
+          "motor": false,
+          "fps": {
+            "window": 2,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 16,
+            "steps": 242,
+            "frames": 249,
+            "seconds": 4.2,
+            "calib": 1.01,
+            "load": 7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false
+          },
+          "shift": [],
+          "drags": [
+            {
+              "kind": "round",
+              "amount": 1.5
+            },
+            {
+              "kind": "round",
+              "amount": -1.5
+            },
+            {
+              "kind": "along",
+              "amount": 1,
+              "wayOff": 5.133
+            },
+            {
+              "kind": "along",
+              "amount": -1,
+              "wayOff": 5.133
+            }
+          ],
+          "controlWent": [
+            0,
+            111.85
+          ],
+          "moved": [
+            "p2 4032a"
+          ],
+          "went": {
+            "p2 4032a": [
+              0.02,
+              111.85
+            ]
+          },
+          "staysWent": {
+            "p23 3701": [
+              0,
+              0
+            ]
+          },
+          "staysMoved": [],
+          "stops": []
+        }
+      ],
+      "seconds": 11
+    }
+  ],
+  "roll": null
+}
