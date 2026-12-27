@@ -2416,7 +2416,9 @@ async function start() {
         if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
-        if (!firstSteps.isBack(viewerApi, done.control)) return cannot();
+        // One that this row works itself is played from where it stands: the 8289's gear p794, which raised the
+        // ladder before it slewed, lowers it only as far as the ladder has room now.
+        if (!firstSteps.isBack(viewerApi, done.control) && !controls.includes(done.control)) return cannot();
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
