@@ -30,7 +30,7 @@ export function errataSection(): string {
     .map((f) => JSON.parse(readFileSync(`data/errata/${f}`, 'utf-8')));
   const out = [START, '', '## Corrections Kinebrick applies to the OMR files', '', "The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's file with these corrections (data/errata/<set>.json), in the viewer, the function check and every script alike. A file you open yourself is never corrected. An entry is applied once Erik has signed it off; a proposed one only when asked for (the check's `--proposed`, the viewer's `option=proposed`), to see the set before and after. No part number moves: a moved part keeps its number, a removed part keeps its number too, and an added part is numbered after the model's last part.", ''];
   out.push('| Set | Entry | What it does | Status |', '| --- | --- | --- | --- |');
-  for (const set of all) for (const e of set.entries) out.push(`| [${set.set}](#${set.set}-${e.id}) | ${e.id} | ${what(e)} | ${status(e)} |`);
+  for (const set of all) for (const e of set.entries) out.push(`| [${set.set}](#${`${set.set}-${e.id}`.toLowerCase()}) | ${e.id} | ${what(e)} | ${status(e)} |`);
   for (const set of all) {
     for (const e of set.entries) {
       out.push('', `### ${set.set}: ${e.id}`, '', `${status(e)}.`, '', e.evidence);

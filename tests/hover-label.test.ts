@@ -5,10 +5,9 @@ import { Appearance } from '../src/appearance.ts';
 import { labelPlace, setUpInteraction, type InteractionSetup } from '../src/interaction.ts';
 import { RowsAt } from '../src/hint.ts';
 import { Kinematics } from '../src/kinematics.ts';
-import type { RowText } from '../src/mechanisms-panel.ts';
 
 // The label at the pointer, on a page of stand-ins (Erik's words of 23 December 2026): a part's own number, name,
-// role and body only with Tech Hints on; with Play Hints on, what the card says of its rows that move it, and no
+// role and body only with Tech Hints on; with Play Hints on, the names of the card's rows that move it, and no
 // part changing its look; the pointer's own look the same whatever is ticked.
 const page = globalThis as any;
 const was = { document: page.document, window: page.window };
@@ -27,7 +26,7 @@ const element = () => {
   return { listeners, writes: 0, get textContent(): string { return children.length ? children.map((c) => c.textContent).join('\n') : own; }, set textContent(text: string) { this.writes++; own = text; children = []; }, replaceChildren(...items: { textContent: string }[]) { this.writes++; children = items; }, addEventListener: (type: string, f: Listener) => listeners.set(type, [...(listeners.get(type) ?? []), f]), style: {} as any, offsetWidth: 0, offsetHeight: 0, getBoundingClientRect: () => ({ left: 0, top: 0, width: 800, height: 600 }) };
 };
 
-function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: number) => RowText[]) {
+function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: number) => { name: string; does: string }[]) {
   const elements = new Map<string, ReturnType<typeof element>>();
   const byId = (id: string) => elements.get(id) ?? (elements.set(id, element()), elements.get(id)!);
   page.document = { getElementById: byId, createElement: () => ({ className: '', textContent: '' }) };
@@ -54,7 +53,7 @@ function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: nu
   const s: InteractionSetup = {
     renderer: { domElement: canvas } as any, camera, controls: { addEventListener: nothing } as any, ldrawSpace, model,
     partNames: parts.map((p) => p.name), mech, kin: new Kinematics(mech), appearance,
-    partTitle: async () => 'its title', rowsAt: Object.assign(new RowsAt([]), { of: (_: Kinematics, part: number) => rows(part) as any }), rowText: (row: any) => row,
+    partTitle: async () => 'its title', rowsAt: Object.assign(new RowsAt([]), { of: (_: Kinematics, part: number) => rows(part) as any }),
     onMoved: nothing, onFreezeChanged: nothing, onMotorChanged: nothing, onTurned: nothing, onDragEnded: nothing, onMotionStarted: nothing,
     allowScrub: () => null, scrubLimit: 0, blockedBy: () => null, slideOf: () => null, stickOf: () => null, shiftStick: nothing, shift: nothing,
     pinsToFree: async () => [], pinsToShift: async () => ({ pins: [], why: null }), freePins: nothing,
@@ -80,7 +79,7 @@ function viewer(options: { hints: boolean; playHints: boolean }, rows: (part: nu
 }
 
 const ROWS = [{ name: 'Rack and pinion steering', does: 'The steering wheel steers the front wheels.' }, { name: 'Free wheels', does: 'The wheels roll.' }];
-const LINES = ROWS.flatMap((row) => [row.name, row.does]);
+const NAMES = ['Rack and pinion steering', 'Free wheels'];
 const rows = (part: number) => (part === WHEEL ? ROWS : []);
 const ON_OFF = [[false, false], [false, true], [true, false], [true, true]] as const;
 
@@ -96,16 +95,16 @@ describe('the label at the pointer', () => {
     expect(text).toBe(`${parts[WHEEL].name.replace(/\.dat$/, '')} its title · ${mech.roles[WHEEL]} · ${mech.bodies[mech.bodyOf[WHEEL]].name}`);
   });
 
-  it("with Play Hints on: the card's rows, each its name and its sentence, and nothing on a part of none", async () => {
+  it("with Play Hints on: the card's rows, each its name alone, and nothing on a part of none", async () => {
     const v = viewer({ hints: false, playHints: true }, rows);
-    expect(await v.point(WHEEL)).toBe(LINES.join('\n'));
+    expect(await v.point(WHEEL)).toBe(NAMES.join('\n'));
     expect(await v.point(FRAME)).toBe('');
   });
 
   it("with both on: the rows first, then the part's own line", async () => {
     const v = viewer({ hints: true, playHints: true }, rows);
-    expect((await v.point(WHEEL)).split('\n').slice(0, 4)).toEqual(LINES);
-    expect((await v.point(WHEEL)).split('\n')[4]).toContain('its title');
+    expect((await v.point(WHEEL)).split('\n').slice(0, 2)).toEqual(NAMES);
+    expect((await v.point(WHEEL)).split('\n')[2]).toContain('its title');
   });
 
   it('names no row for a finger, with a button pressed, or while a mechanism plays', async () => {
@@ -133,17 +132,16 @@ describe('the label at the pointer', () => {
     expect([v.label.writes - writes, measures]).toEqual([0, 0]);
   });
 
-  it('gets wider, not cut, where it would be taller than the window', async () => {
-    const v = viewer({ hints: false, playHints: true }, rows);
-    // As text wraps: 300,000 square pixels of it, in a window of 800 by 600.
-    Object.defineProperty(v.label, 'offsetWidth', { get: () => parseFloat(v.label.style.maxWidth) });
-    Object.defineProperty(v.label, 'offsetHeight', { get: () => 300_000 / parseFloat(v.label.style.maxWidth) });
-    expect(await v.point(WHEEL)).toBe(LINES.join('\n'));
-    expect(v.label.offsetWidth).toBeGreaterThan(420);
-    expect(v.label.offsetHeight).toBeLessThanOrEqual(592);
+  it('gives a name whole, as wide as the window lets it, and stays inside the window', async () => {
+    const long = 'Two-speed gearbox: from the motor to the superstructure, the boom, the outriggers and the winch';
+    const v = viewer({ hints: false, playHints: true }, () => [{ name: long, does: 'It shifts.' }]);
+    // As wide as the name is on one line, 700 pixels, in a window of 800 by 600.
+    Object.defineProperty(v.label, 'offsetWidth', { get: () => Math.min(700, parseFloat(v.label.style.maxWidth)) });
+    Object.defineProperty(v.label, 'offsetHeight', { value: 26 });
+    expect(await v.point(WHEEL)).toBe(long);
+    expect(v.label.offsetWidth).toBe(700);
     expect(parseFloat(v.label.style.left)).toBeGreaterThanOrEqual(0);
     expect(parseFloat(v.label.style.left) + v.label.offsetWidth).toBeLessThanOrEqual(800);
-    expect(parseFloat(v.label.style.top) + v.label.offsetHeight).toBeLessThanOrEqual(600);
   });
 
   it('stays inside the window wherever the pointer is', () => {
