@@ -591,7 +591,7 @@ export const FRAME_HOOK = `(() => {
 })()`;
 
 // `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go;
-// `limited`: the page still had work to do when the wait for it gave up.
+// `limited`: the next stroke, or the end of the wait, came before the page had nothing left to do.
 export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; letGo?: boolean; released?: number; limited?: boolean };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
