@@ -429,7 +429,7 @@ async function sweepSet(set: string) {
     out.functions.push(record);
     console.log(`${set} fn${i + 1}: ${record.verdict}${record.why ? ` (${record.why})` : ''}; ${(line.msOneCall as number | undefined) ?? '-'} ms one call, ${(line.msPerStep as number | undefined) ?? '-'} ms a step${line.time ? `; s: ${Object.entries(line.time as Record<string, number>).map(([k, n]) => `${k} ${n}`).join(', ')}` : ''}`);
     const [fps, letGo] = [line.fps as FrameFigures | undefined, line.letGo as LetGoFigures | undefined];
-    if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all; load ${fps?.load ?? '-'}`);
+    if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst ?? '-'}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all${letGo.limited ? `, still at work when the wait gave up ${letGo.limited} times` : ''}; load ${fps?.load ?? '-'}`);
   }
   for (const v of viewers.values()) await v.close();
   // The roll (see rollMeasure), for a whole sweep of the set: not with --a, the quiet pass, or KB_SWEEP_ONLY.
@@ -1265,13 +1265,16 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const now = await jointNow();
           const limit = start === null || now === null ? NaN : (askedA.get(ref)?.[now - start >= 0 ? 0 : 1] ?? NaN);
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
-          if (!keepTurning || !(await v.aim(control))) break;
+          if (!keepTurning) break;
+          await v.letGoDone(); // after all that is measured of the stroke, here and below (see endStroke)
+          if (!(await v.aim(control))) break;
         }
         // Whether a hand brings the control back (decision 493: what the next way, begun where this
         // one ended, used to show): one stroke the other way, and the control's distance from where
         // B began, in LDU and degrees, as `back`; null where the control can't be taken again. With --back
         // only (decision 502); without it, no stroke back and no `back`.
         let back: [number, number] | null = null;
+        if (strokeBack) await v.letGoDone();
         if (strokeBack && (await v.aim(control))) {
           await v.press();
           if (w.kind === 'round') await v.turn(control, -w.amount);
@@ -1283,6 +1286,7 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
         // The control's turn over all the strokes, by its joint: read from its matrix alone, a
         // turn of more than half a turn reads as less.
         if (strokes > 1) note(ref, 0, (Math.abs((await jointNow())! - start!) * 180) / Math.PI);
+        await v.letGoDone();
       }
     }
     const moved = moves.filter((m: Ref) => { const x = most.get(m.ref); return !!x && (x[0] >= MOVED || x[1] >= MOVED); }).map((m: Ref) => m.ref);

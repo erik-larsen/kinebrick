@@ -96,9 +96,12 @@ function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late:
   };
 }
 
-// A stroke of `moves` moves on the made page, as push and turn make it, and its windows.
-async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0): Promise<FrameWindow[]> {
+// A stroke of `moves` moves on the made page, as push and turn make it, and its windows, the let-go's
+// closed as the viewer's letGoDone closes it, or not (`done`). `after` is told the page's time as the
+// stroke returns, when the sweep measures how far the parts went.
+async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0, done = true, after: (now: number, released: number) => void = () => {}): Promise<FrameWindow[]> {
   const page = madePage(asked);
+  let released = 0;
   const caughtUp = (frames = 0) => page.evaluate(workedOff(10_000, frames)) as Promise<boolean>;
   await page.evaluate('window.kbFrames.openWindow(false)');
   let caught = true;
@@ -106,8 +109,20 @@ async function stroke(asked: Parameters<typeof madePage>[0], airWait = 0): Promi
     page.move();
     caught = await caughtUp();
   }
-  const v = { moveSettle: 10_000, airWait, framesClose: (toEnd?: boolean) => page.evaluate(`window.kbFrames.closeWindow(${!!toEnd})`), letGoOpen: () => page.evaluate('window.kbFrames.openLetGo()'), letGoClose: () => page.evaluate('window.kbFrames.closeWindow(false)') };
-  await endStroke(v, { evaluate: page.evaluate, waitForTimeout: page.waitForTimeout }, { caughtUp, settle: () => page.waitForTimeout(1000), letGo: page.letGo }, caught);
+  const v = { moveSettle: 10_000, airWait, framesClose: (toEnd?: boolean) => page.evaluate(`window.kbFrames.closeWindow(${!!toEnd})`), letGoOpen: () => page.evaluate('window.kbFrames.openLetGo()') };
+  await endStroke(v, { evaluate: page.evaluate, waitForTimeout: page.waitForTimeout }, { caughtUp, settle: () => page.waitForTimeout(1000), letGo: async () => {
+    released = page.now();
+    await page.letGo();
+  } }, caught);
+  after(page.now(), released);
+  if (done && (await page.evaluate('window.kbFrames.letGoIsOpen()'))) {
+    const worked = await page.evaluate(workedOff(10_000, 2));
+    await page.evaluate(`window.kbFrames.closeLetGo(${!worked})`);
+  }
+  if (!done) {
+    await page.evaluate('window.kbFrames.openWindow(false)'); // the next stroke's
+    await page.evaluate('window.kbFrames.closeWindow(true)');
+  }
   return page.evaluate('window.kbFrames.take()');
 }
 const strokesOf = (windows: FrameWindow[]) => windows.filter((w) => !w.letGo);
@@ -160,6 +175,22 @@ describe('the frame window round a stroke', () => {
     expect(half.worst).toBeLessThan(10);
     // A valve's lever counts its let-go in the row's own window, as before.
     expect(letGoFigures(await stroke({ moves: 40, late: 0, air: [5] }, 54_000))).toBeNull();
+  });
+  it('lets no frame be drawn between the let-go and the measure of how far the parts went', async () => {
+    let [now, released] = [NaN, NaN];
+    await stroke({ moves: 40, late: 0 }, 0, true, (a, b) => ([now, released] = [a, b]));
+    expect(now).toBe(released);
+  });
+  it('drops a let-go window that nobody closed, at the next stroke', async () => {
+    const windows = await stroke({ moves: 40, late: 0 }, 0, false);
+    expect(windows).toHaveLength(2);
+    expect(windows.some((w) => w.letGo)).toBe(false);
+    expect(letGoFigures(windows)).toBeNull();
+  });
+  it('gives no worst second where none was measured, and says where the wait gave up', () => {
+    const short: FrameWindow = { at: 0, end: 500, t: [100, 200, 300, 400], press: [], steps: 0, letGo: true, released: 50 };
+    expect(letGoFigures([short])).toEqual({ worst: null, longestMs: 100, ms: 450 });
+    expect(letGoFigures([short, { ...short, limited: true }])!.limited).toBe(1);
   });
   it('starts its count again where a move is owed in between', async () => {
     const page = madePage({ moves: 99, late: 0 });
