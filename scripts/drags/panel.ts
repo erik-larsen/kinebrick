@@ -144,10 +144,10 @@ const watch = async (v: Viewer, part: number, against: number, atStart = false) 
 // moment, so a reading made after it finds the motor running. The 956's gear lever swings with the shaft
 // it hangs on for the first three frames, 1 degree in the first, and then stands upright again: read in
 // that frame, it was "a part listed to stay moved (p559 by 1)" (gate 759). From then on it also keeps, at
-// each frame, how far the parts of `stays` go (see each-frame.ts).
-const keepStart = async (v: Viewer, stays: [number, number][]) => {
+// each frame, how far the parts of `stays` go, and how far each of `controls` turns (see each-frame.ts).
+const keepStart = async (v: Viewer, stays: [number, number][], controls: number[]) => {
   await timed(v.page.evaluate(EACH_FRAME));
-  await timed(v.page.evaluate(`window.kbEach.watch(${JSON.stringify(stays)})`));
+  await timed(v.page.evaluate(`window.kbEach.watch(${JSON.stringify(stays)}, ${JSON.stringify(controls)})`));
 };
 
 type AirAccount = { reached: string[]; strokes: number[]; timedOut: boolean };
@@ -159,7 +159,9 @@ type Controls = { played: { part: number; moved: number; offHome?: number; shows
 // `eachFrame`: for each part the row lists to stay, the most it went in any one frame from the motor's start,
 // and in how many frames it went MOVED or more. A report only, till gate 760's figures give a limit: it
 // decides no verdict.
-type RunResult = { putBack?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; reason: string | null };
+// `turned`: how far each control turned on its joint, in radians, the furthest from where it began (whole turns
+// too, where `controlMoved` ends at 180 degrees); for the gate's list alone (turnAlong in gate-close.ts).
+type RunResult = { putBack?: [number, number][]; turned?: [number, number][]; eachFrame?: [number, number, number][]; controlMoved: number; moves: [number, number][]; stays: [number, number][]; paused: number; kept: boolean; alone: boolean; notes: string[]; air?: AirAccount; controls?: Controls; freezeMs?: number; load?: number; fps?: FrameFigures | null; reason: string | null };
 type RowResult = { set: string; model: string; n: number; name: string; control: number; runs: RunResult[]; plays: boolean; reason: string | null; freezeMs: number; load: number; fps: FrameFigures | null; seconds: number };
 const results: RowResult[] = [];
 
@@ -229,7 +231,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   await v.framesOpen(true);
   // Each control of a row of several, and what it is there to show, at each frame too (see `each` below).
   const byFrame = (row.controls ?? []).flatMap((c) => [[c.part, c.shows.find(([p, a]) => p === c.part && a >= 0)?.[1] ?? -1] as [number, number], ...c.shows]);
-  await keepStart(v, [...row.stays, ...byFrame]);
+  await keepStart(v, [...row.stays, ...byFrame], row.controls?.map((c) => c.part) ?? [row.control]);
   await click(v, i);
   // What the earlier row had set goes back before this row's motor starts: the click itself may set a
   // lifted model down as it stood (the 851's hitch lever goes back with its harrow), and first steps are
@@ -289,6 +291,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   }
   await v.framesClose();
   const each = (await timed(v.page.evaluate('window.kbEach.stop()'))) as [number, number][] | null;
+  const turnedBy = (await timed(v.page.evaluate('window.kbEach.turned()'))) as [number, number][];
   // The most of any one frame, where the samples missed it: the 42069's track unit p1799 swings 14 degrees each
   // way and is home again within 17 frames, less than there is between two samples ("a further control did not move").
   let at = row.stays.length;
@@ -337,6 +340,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
     notes: playing.notes.filter((n): n is string => !!n),
     ...(turns.length ? { controls: { played: turns.filter((c) => (turned?.played ?? [row.control]).includes(c.part)).map((c) => ({ part: c.part, moved: Math.round(c.moved * 10) / 10, ...offHome(c.part), shows: c.refs.map(([p], k) => [p, Math.round(c.showed[k] * 10) / 10] as [number, number]) })), all: turned === null || turned.rounds >= 1 } } : {}),
     ...(putBack.length ? { putBack } : {}),
+    ...(turnedBy.length ? { turned: turnedBy.map(([p, most]) => [p, Math.round(most * 100) / 100] as [number, number]) } : {}),
     ...(each && row.stays.length ? { eachFrame: each.slice(0, row.stays.length).map(([most, frames], k) => [row.stays[k][0], Math.round(most * 10) / 10, frames] as [number, number, number]) } : {}),
     ...(row.air ? { air: air ?? { reached: [], strokes: [], timedOut: false } } : {}),
     freezeMs: freeze,
