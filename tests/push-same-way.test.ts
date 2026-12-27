@@ -137,6 +137,9 @@ describe('a push tried again goes the way the refused try did', () => {
     // The tray carried it, and then the whole model would; and the other way round.
     expect(carriedBy([0, 1]).stood).toBe(false);
     expect(carriedBy([1, 0]).stood).toBe(false);
+    expect(carriedBy([0.3, 0.9]).stood).toBe(false);
+    // A small shift is the same push, on whichever side of a half the two shares fall.
+    for (const [first, second] of [[0.51, 0.49], [0.49, 0.51], [0.3, 0.7]]) expect(carriedBy([first, second]).stood).toBe(true);
   });
   it('holds what turned idly in the refused try, for that try, where the whole model carries the part', () => {
     expect(carriedBy([1, 1])).toEqual({ stood: true, strayHeld: [false, true], after: false });

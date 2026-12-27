@@ -84,6 +84,8 @@ const PUSH_END_TURNS = 1e-9;
 // How much of a pushed part's move its frame must account for, where the part's own joint stands still, for
 // the push to count as one of the whole model (see pushStepHoldingEnds).
 const PUSH_CARRIED = 0.5;
+// How far the frame's share of that move may shift from the refused try to a later one for both to count as one push.
+const PUSH_SHARE_SHIFT = 0.5;
 // How far a tyre must roll in a step, in LDU, for that step to set its scrub rate (see
 // Kinematics.treadScrubRate): the tiny steps that close a loop or settle the model on the ground
 // would make it meaningless.
@@ -10314,6 +10316,7 @@ export class Kinematics {
     // Whether the refused try carried such a part with the whole model (see PUSH_CARRIED): its suspension's share is
     // then stray, as in a push by its frame. Not where a slide between the frame and the part is what moves it.
     let carried = false;
+    let share = 0; // its frame's share of its move in the refused try
     // The model's frame, not the root of the part's tree (rootOf): the tree goes over turning joints only, so for a
     // part on a carriage that slides it ends at the carriage.
     const frame = this.frameOf[body];
@@ -10336,9 +10339,9 @@ export class Kinematics {
     const held: number[] = [];
     let first: R | null = null;
     // A whole model pushed, by its frame or by a part it carries along (see PUSH_CARRIED): the joints its
-    // refused step turned that no tyre or track turns on (a steering link spun about its own line, which moves the grabbed point not at all, but has a share
-    // in the push's least-squares mix), held for the next try, as a pushed model only rolls. Not
-    // where the try then fails: that answer is the first's.
+    // refused step turned that no tyre or track turns on (a steering link spun about its own line, which
+    // moves the grabbed point not at all, but has a share in the push's least-squares mix), held for the
+    // next try, as a pushed model only rolls. Not where the try then fails: that answer is the first's.
     const angles = this.jointAngles.slice();
     const wheels = new Set(this.mech.treads.map((t) => t.body));
     let strays: number[] = [];
@@ -10351,15 +10354,19 @@ export class Kinematics {
         const resting = this.slidesNearEnds(PUSH_END_REST);
         const result = take(() => {
           if (tries === 0) byJoint = own >= 0 && Math.abs(this.jointAngles[own] - from) > PUSH_END_TURNS;
-          if (tries === 0) carried = !byJoint && own >= 0 && carriedShare() >= PUSH_CARRIED;
+          if (tries === 0 && own >= 0 && !byJoint) {
+            share = carriedShare();
+            carried = share >= PUSH_CARRIED;
+          }
           const now = went();
           if (tries > 0 && !(dot(now, turned) > 0 && dot(now, turned) >= dot(turned, turned) / 2)) {
             past = [];
             return false;
           }
           // Nor where something else carries the part than in the refused try: that is another push. The 8285's fork
-          // p2060 was refused as its arm swung, and with a slide held the whole truck rolled in its place, 43 LDU, and not back.
-          if (tries > 0 && own >= 0 && !byJoint && (carriedShare() >= PUSH_CARRIED) !== carried) {
+          // p2060 was refused as its arm swung (a share of 0), and with a slide held the whole truck rolled in its place (1), 43 LDU,
+          // and not back. By how far the share shifts, not by which side of PUSH_CARRIED it falls on: 0.51 and 0.49 are one push.
+          if (tries > 0 && own >= 0 && !byJoint && Math.abs(carriedShare() - share) > PUSH_SHARE_SHIFT) {
             past = [];
             return false;
           }
