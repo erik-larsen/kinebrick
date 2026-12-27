@@ -5,9 +5,30 @@ import { loadModel } from '../scripts/load-model.ts';
 import { Kinematics } from '../src/kinematics.ts';
 
 // A long drag whose held parts give way is taken again from a place on its way (see Kinematics.beginLater).
-const { curated } = JSON.parse(readFileSync('data/trains/10233-1.json', 'utf8'));
+const LOGGING_TRUCK = 'omr/9397-1 Logging Truck.mpd';
+const TRAIN = 'data/trains/10233-1.json'; // on the train branch alone
+const curated = existsSync(TRAIN) ? JSON.parse(readFileSync(TRAIN, 'utf8')).curated : null;
 
-it.skipIf(!existsSync(curated.model))('a train that has run far takes its last stretch again, not all of its run (10233)', async () => {
+it.skipIf(!existsSync(LOGGING_TRUCK))('the place moves along with the drag, never more than 1.5 radians and two turns behind (9397)', async () => {
+  const { mech, kin } = await loadModel(LOGGING_TRUCK, true);
+  const body = mech.bodyOf[125]; // a rear wheel, whose first turn lets the engine's pistons go
+  const { joint } = kin.parentLink(body)!;
+  kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+  const start = kin.jointAngles[joint];
+  let furthest = 0;
+  for (const way of [1, -1]) {
+    for (let i = 0; i < 14; i++) {
+      expect(kin.turnJoint(joint, way * 0.15, () => kin.atLimit() === null)).toBeCloseTo(way * 0.15, 6);
+      furthest = Math.max(furthest, Math.abs(kin.jointAngles[joint] - kin.drag.begun!.state.jointAngles[joint]));
+    }
+  }
+  expect(kin.retakes).toBeGreaterThan(0);
+  expect(furthest).toBeGreaterThan(0.75);
+  expect(furthest).toBeLessThan(1.5 + 2 * 0.15 + 1e-9);
+  expect(kin.jointAngles[joint]).toBeCloseTo(start, 6);
+}, 60_000);
+
+it.skipIf(!curated || !existsSync(curated.model))('a train that has run far takes its last stretch again, not all of its run (10233)', async () => {
   const { mech, parts, kin: read } = await loadModel(curated.model, true);
   const part = Number([curated.functions[1].control].flat()[0].match(/^p(\d+)/)![1]);
   const body = mech.bodyOf[part];
