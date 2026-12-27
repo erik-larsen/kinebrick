@@ -224,7 +224,9 @@ const keptNearOf = new Map<string, [number, number][] | null>();
 // catalog), but two only the slow 42054 and 42055 have, chosen for the least time the check
 // takes: about 6 minutes of one core's time in all, at 0.850.
 // A set that took more than this many seconds the last time is checked a function to a process.
-const SPLIT_OVER = 300;
+// KINEBRICK_SPLIT_OVER=-2 checks every set so: what comes out otherwise was changed by something that an
+// earlier function left behind (the 8859's function 4, 27 December 2026).
+const SPLIT_OVER = Number(process.env.KINEBRICK_SPLIT_OVER ?? 300);
 // A set that took more than this many seconds of work the last time is left out of the plain run,
 // which is run whenever it's wanted, and checked by `--slow` (or when named), before a merge to
 // main: 2 hours. Only the 8110 Unimog does (5 to 6 hours of work; 2 hours side by side, as long
