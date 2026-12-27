@@ -189,7 +189,13 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // A control that is a part of the frame cannot move against the frame (the 8851's cab, which a
   // hand slews on the undercarriage, 15 December 2026), so where the row lists its control as a
   // part that moves against another, the control is measured against that part.
-  const own = row.moves.find(([p, a]) => p === row.control && a >= 0);
+  // Where the list has no such part but the control is on the frame all the same, it is measured against the
+  // part, not on the frame, that a listed part moves against: the 8270's upper works, turned by a part of
+  // their own (p0, the frame's first part), against the chassis. Measured against the frame it read 0 in six
+  // gates running while the works turned 198 degrees, and the card had no Play button for the row.
+  const onFrame = (part: number) => timed(v.page.evaluate(`window.kinebrick.mech.bodyOf[${part}] === 0`)) as Promise<boolean>;
+  let own = row.moves.find(([p, a]) => p === row.control && a >= 0);
+  if (!own && (await onFrame(row.control))) for (const m of row.moves) if (!own && m[1] >= 0 && !(await onFrame(m[1]))) own = m;
   let control = await watch(v, row.control, own ? own[1] : -1);
   // A motor's housing does not turn, so a row whose control is a motor (role 'motor') has the part
   // the motor keeps turning measured in its place: its output, as interaction.motorPart() names it
@@ -302,7 +308,7 @@ async function run(v: Viewer, panel: Panel, i: number, before?: number): Promise
   // Pause: still over a second.
   await click(v, i);
   await wait(v, 300);
-  const still = await watch(v, measured >= 0 ? measured : row.control, -1);
+  const still = await watch(v, measured >= 0 ? measured : row.control, own && measured === row.control ? own[1] : -1);
   await wait(v, 1000);
   const paused = await still();
   // One at a time: Play on a row of another group leaves only that row's group playing.
