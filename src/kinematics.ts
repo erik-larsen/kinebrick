@@ -81,6 +81,9 @@ const PUSH_END_REST = 0.01;
 // controls pushed twelve ways each: a joint that stands still reads 1e-14 or less, by rounding, and one
 // that turns 1e-6 or more.
 const PUSH_END_TURNS = 1e-9;
+// How much of a pushed part's move its frame must account for, where the part's own joint stands still, for
+// the push to count as one of the whole model (see pushStepHoldingEnds).
+const PUSH_CARRIED = 0.5;
 // How far a tyre must roll in a step, in LDU, for that step to set its scrub rate (see
 // Kinematics.treadScrubRate): the tiny steps that close a loop or settle the model on the ground
 // would make it meaningless.
@@ -9914,9 +9917,10 @@ export class Kinematics {
   // less, as before; nothing brings it to the exact end. For a part that hangs on no joint (a whole
   // model pushed by its frame), the try with slides held stands only if it moves the part the way the
   // refused try did, at least half as far (its body's move at its middle and a reach out along each
-  // of its axes; so too for a part whose joint the refused try didn't turn, see PUSH_END_TURNS): the rule was not tried for one, and a slide resting at its end as built refused
+  // of its axes; so too for a part whose joint the refused try didn't turn, see PUSH_END_TURNS): the rule
+  // was not tried for one, and a slide resting at its end as built refused
   // every step, so the model never rolled (the 42029's slide 178, the 8820's 25: the locomotion
-  // gate of 2026-12-12). And for one, a slide the step carried past its end from further along its
+  // gate of 2026-12-12). And for one, or a part that its frame carries along (see PUSH_CARRIED), a slide the step carried past its end from further along its
   // travel is held too: a whole model's push moves the model, and its suspension's share in the mix
   // is stray (the 42052's axle p666 in p669, built at its end, 0.01 LDU inside the range's margin,
   // and the 42036's shock p228 in p227, built 1 LDU short of its end, refused every step).
@@ -9938,9 +9942,27 @@ export class Kinematics {
     // carries it (the 42094's p1064, held by a worm, goes with the whole loader), and is judged by its
     // body's move: by its joint, the rounding of a turn of nothing said whether a later try went the same way.
     let byJoint = own >= 0;
+    // Whether the refused try carried such a part with the whole model (see PUSH_CARRIED): its suspension's share is
+    // then stray, as in a push by its frame. Not where a slide between the frame and the part is what moves it.
+    let carried = false;
+    // The model's frame, not the root of the part's tree (rootOf): the tree goes over turning joints only, so for a
+    // part on a carriage that slides it ends at the carriage.
+    const frame = this.frameOf[body];
+    const framePose = this.poses[frame].clone();
     const went = (): number[] =>
       byJoint ? [this.jointAngles[own] - from] : reach.flatMap((p) => p.clone().applyMatrix4(this.poses[body]).sub(p.clone().applyMatrix4(startPose)).toArray());
     const dot = (a: number[], b: number[]) => a.reduce((sum, x, i) => sum + x * b[i], 0);
+    // How much of the part's move is its frame's, measured along the part's move at the same points of the model.
+    const carriedShare = (): number => {
+      const points = reach.map((p) => p.clone().applyMatrix4(startPose));
+      const moved = (b: number, start: Matrix4) => {
+        const by = this.poses[b].clone().multiply(start.clone().invert());
+        return points.flatMap((p) => p.clone().applyMatrix4(by).sub(p).toArray());
+      };
+      const part = moved(body, startPose);
+      const all = dot(part, part);
+      return all > 0 ? dot(moved(frame, framePose), part) / all : 0;
+    };
     let turned: number[] = [];
     const held: number[] = [];
     let first: R | null = null;
@@ -9960,6 +9982,7 @@ export class Kinematics {
         const resting = this.slidesNearEnds(PUSH_END_REST);
         const result = take(() => {
           if (tries === 0) byJoint = own >= 0 && Math.abs(this.jointAngles[own] - from) > PUSH_END_TURNS;
+          if (tries === 0) carried = !byJoint && own >= 0 && carriedShare() >= PUSH_CARRIED;
           const now = went();
           if (tries > 0 && !(dot(now, turned) > 0 && dot(now, turned) >= dot(turned, turned) / 2)) {
             past = [];
@@ -9971,7 +9994,7 @@ export class Kinematics {
             strays = this.mech.joints.flatMap((j, i) => (Math.abs(this.jointAngles[i] - angles[i]) > 1e-6 && this.parentLink(j.bodyB)?.joint === i && !wheels.has(j.bodyB) && !this.drag.held.has(j.bodyB) ? [j.bodyB] : []));
           // A whole model pushed: any slide the step carried past an end is a stray share of the mix
           // (the push moves the model, not its suspension), resting there or not.
-          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j) && (own < 0 || resting.includes(j)));
+          past = ok ? [] : this.slidesPastEnds().filter((j) => !held.includes(j) && (own < 0 || carried || resting.includes(j)));
           return ok;
         });
         if (stood(result)) return result;

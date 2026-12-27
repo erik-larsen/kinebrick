@@ -16,13 +16,13 @@ const slide = (bodyA: number, bodyB: number, along: Vector3, range?: [number, nu
   ({ kind: 'slide', bodyA, bodyB, from: new Vector3(), to: along.clone().multiplyScalar(10), stiff: false, ...(range ? { range, sliding: [bodyA, bodyB] } : {}) }) as Joint;
 
 // A tray (1) that slides on the frame (0) along x; on it a lever (2) that turns, and a rod (3) that slides along
-// y and rests at one end of its travel.
-function tray(): Mechanism {
+// y, `range` its travel; as built it rests at one end of it.
+function tray(range: [number, number] = [0, 20]): Mechanism {
   return {
     roles: ['structure', 'structure', 'structure', 'structure'],
     bodyOf: [0, 1, 2, 3],
     bodies: [0, 1, 2, 3].map((i) => ({ name: `body ${i}`, parts: [i] })),
-    joints: [slide(0, 1, new Vector3(1, 0, 0)), { kind: 'revolute', bodyA: 1, bodyB: 2, from: new Vector3(0, 0, 3), to: new Vector3(0, 0, -3), stiff: false } as Joint, slide(1, 3, new Vector3(0, 1, 0), [0, 20])],
+    joints: [slide(0, 1, new Vector3(1, 0, 0)), { kind: 'revolute', bodyA: 1, bodyB: 2, from: new Vector3(0, 0, 3), to: new Vector3(0, 0, -3), stiff: false } as Joint, slide(1, 3, new Vector3(0, 1, 0), range)],
     connections: [],
     treads: [],
     gears: [],
@@ -76,6 +76,36 @@ describe('a push tried again goes the way the refused try did', () => {
     }
   });
 
+  // A slide that the refused step carried past its end from further along its travel: a stray share of the mix where
+  // the push moves the whole model, and the push's own stop where the frame stands still.
+  function pushFrom(frame: number, turns: number) {
+    const kin = new Kinematics(tray([-20, 20]));
+    let tries = 0;
+    const stood = kin.pushStepHoldingEnds(2, (allowed) => {
+      const before = kin.snapshot();
+      const motion = new Array(24).fill(0);
+      motion[3] = frame;
+      for (const b of [1, 2, 3]) motion[6 * b + 3] = 1;
+      motion[6 * 2 + 2] = turns;
+      if (tries === 0) motion[6 * 3 + 4] = 25;
+      tries++;
+      kin.advance(motion, 1);
+      if (allowed()) return true;
+      kin.restore(before);
+      return false;
+    }, () => kin.atLimit() === null, (ok) => ok);
+    return { stood, tries };
+  }
+  it('goes on past the end of a slide elsewhere, where the frame carries the part', () => {
+    expect(pushFrom(1, 0)).toEqual({ stood: true, tries: 2 });
+    expect(pushFrom(0.6, 0)).toEqual({ stood: true, tries: 2 });
+  });
+  it('and stops at it, where the frame stands still, or the part turns on its own joint', () => {
+    expect(pushFrom(0, 0)).toEqual({ stood: false, tries: 1 });
+    expect(pushFrom(0.4, 0)).toEqual({ stood: false, tries: 1 });
+    expect(pushFrom(1, 0.001)).toEqual({ stood: false, tries: 1 });
+  });
+
   it('told by its own joint, where that turns: the other way is refused though the part goes along', () => {
     expect(pushLever(1, [0.001, 0.001]).stood).toBe(true);
     expect(pushLever(1, [0.001, -0.001]).stood).toBe(false);
@@ -123,9 +153,14 @@ describe('a push tried again goes the way the refused try did', () => {
       path += now().distanceTo(was);
     }
     expect(Math.abs(kin.jointAngles[kin.parentLink(body)!.joint])).toBeLessThan(1e-9);
-    return path;
+    return { path, short: target.distanceTo(flat(now())) };
   };
   it.skipIf(missing)("the 42094's grab gear, pushed, goes on past the end of a track's shock absorber", async () => {
-    expect(await pushGear(2, 150)).toBeGreaterThan(30);
+    expect((await pushGear(2, 150)).path).toBeGreaterThan(30);
+  }, 60_000);
+  // The shock absorber comes to its end from further along its travel too, a few steps later: it is the loader's own,
+  // and the push moves the loader. Twelve ways of three views stopped after 11 to 49 LDU, and all 36 now come to the pointer.
+  it.skipIf(missing)("and comes all the way to the pointer", async () => {
+    expect((await pushGear(0, 0)).short).toBeLessThan(0.6);
   }, 60_000);
 });
