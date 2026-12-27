@@ -362,6 +362,10 @@ const NULL_STILL = 1e-8;
 const NULL_MOVED = 1e-4;
 type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[][] };
 
+// Rows as their places that are not 0, and whether every one of the motions leaves every row still.
+const sparse = (rows: number[][]) => rows.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
+const stays = (motions: number[][], rows: (readonly [number, number])[][]) => rows.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
+
 // Whether null spaces taken apart afresh may be grown from (see grownNull): each of their motions
 // leaves every row it came from still to within NULL_STILL. One that moves a row by more, though less
 // than RANK_TOLERANCE, is a motion the rows barely allow, which the same rows with a few holds more,
@@ -369,8 +373,6 @@ type NullSpaces = { motions: number[][]; onSprings: number[][]; parked: number[]
 // along its curve: a motion that moved one row by 2.8e-7 was kept through the holds, two bodies more
 // (48 and 49) were held on its word, and the car went no further (2026-12-20).
 export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number[][], frameStill: number[][]): boolean {
-  const sparse = (list: number[][]) => list.map((row) => row.flatMap((x, c) => (x === 0 ? [] : [[c, x] as const])));
-  const stays = (motions: number[][], list: (readonly [number, number])[][]) => list.every((row) => motions.every((z) => Math.abs(row.reduce((sum, [c, x]) => sum + x * z[c], 0)) <= NULL_STILL));
   const all = sparse(rows);
   const onSprings = spaces.onSprings === spaces.motions && spaces.parked === spaces.motions ? null : sparse(springs);
   if (!stays(spaces.motions, all)) return false;
@@ -438,6 +440,10 @@ function grownNull(n: number[][], h: number[][]): number[][] | null {
 }
 // How far apart a loop's joints may drift before closeLoops pulls them back, in LDU (or radians).
 const LOOP_TOLERANCE = 1e-11;
+// A gap this small (LDU) between rows that rounding alone sets against each other, closed by a motion this many times
+// as big, is no gap to close (see drivingSlides).
+const ROUNDED_GAP = 1e-7;
+const ROUNDED_REACH = 1e5;
 // How far apart a rack and its gear may stay where racks alone stood open (LDU; see closeLoops).
 const RACK_CLOSED = 1e-8;
 // How far off its axle's axis a gear's or tyre's centre may be and still be taken on it (see
@@ -546,6 +552,10 @@ export interface Options {
   // Whether a closing where only racks stand open is done the quick way: the answer for one lone open
   // rack kept from step to step, and the end at RACK_CLOSED (see closeLoops).
   quickRacks: boolean;
+  // The three null spaces of a model on the ground (see freeMotionsOf) worked one from another: the springs held
+  // and then the frame kept still only add rows to what the first was taken apart for, so each is the one before
+  // it cut down by its own rows (see grownNull). False: each taken apart afresh, as before.
+  nestNulls: boolean;
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
@@ -610,6 +620,7 @@ export const experiments: Options = {
   reuseSearchCheck: setting('KINEBRICK_REUSE_SEARCH') === 'check',
   keepCorrection: setting('KINEBRICK_KEEP_CORRECTION') !== '0',
   quickRacks: setting('KINEBRICK_QUICK_RACKS') !== '0',
+  nestNulls: setting('KINEBRICK_NEST_NULLS') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
@@ -5373,6 +5384,11 @@ export class Kinematics {
     return combine(free, c);
   }
 
+  // Whether the air drives slides now. Its steps close the loops with no tier to choose among free motions, and a
+  // round that chases the last of a gap that is only rounding moves what is nearly free at random: the 8862 Backhoe's
+  // arm, its loops closed to 1.2e-9 LDU, was swung on its slew by up to 6e-4 radian in each step, 0.0135 in all.
+  private drivingSlides = false;
+
   // The air's drive (decision 513, B2b's second piece): slides each of `drives` (airDrive's, a
   // slide joint and its way) up to `step` LDU its way, together and at the same rate, the rest of
   // the mechanism following as little as it can (see slideDriveMotion), in steps of MAX_SLIDE_STEP
@@ -5420,6 +5436,7 @@ export class Kinematics {
     const driven = new Set(drives.map((d) => d.joint));
     // A step that the working set couldn't take (see DriveSet) is worked again in full.
     let inFull = false;
+    this.drivingSlides = true;
     try {
       while (left > 1e-9 && active.length) {
         // A slide at its end already stops there.
@@ -5534,6 +5551,7 @@ export class Kinematics {
       this.refuseNotFinite(err);
       for (const i of [...active]) drop(i, 'stuck');
     } finally {
+      this.drivingSlides = false;
       this.endHeld = endWas;
     }
     return { went, stopped };
@@ -6027,6 +6045,7 @@ export class Kinematics {
       }
       let solution = dampedSolution(inBasis(rows, basis), gaps, this.basisOrders.get(basis), weights);
       if (!solution) return last;
+      if (this.drivingSlides && keep < 0 && biggest < ROUNDED_GAP && solution.some((x) => Math.abs(x) > ROUNDED_REACH * biggest)) return last;
       mixedFresh = one && !plain && fresh;
       if (one && !plain && (fresh || !correction || madeIn === 0 || !this.options.keepCorrection)) {
         madeIn = round;
@@ -6430,7 +6449,7 @@ export class Kinematics {
   // How many questions were worked from a kept answer, taken apart afresh, or taken apart afresh
   // because a rank there was too near the tolerance to tell (see grownNull); with nullCheck, the
   // most a grown null space was off the one taken apart afresh (its motions' distance from it).
-  static nullCounts = { grown: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
+  static nullCounts = { grown: 0, nested: 0, rebuilt: 0, unclear: 0, checked: 0, off: 0, dimension: 0 };
   static nullCheck = false;
 
   // What a question's rows turn on besides the drag's holds: the drag, what is frozen or held some
@@ -6549,10 +6568,20 @@ export class Kinematics {
     // the motion that scrubs least, and with its suspension free it mixed in the car sinking and
     // tipping to scrub a hair less (the 8880 Super Car, pushed along on sliding shock absorbers,
     // didn't come back). Moving on its suspension is left to the suspension's own motions, below.
-    const onSprings = known ? known.onSprings : springs.length ? space([...rows, ...springs]) : motions;
-    const parked = known ? known.parked : space([...rows, ...springs, ...frameStill]);
+    // Each of the two is the one before it with a few rows more, and is worked from it (see grownNull), where
+    // that one may be grown from (see cleanNulls) and no rank is unclear; else from all its rows, as with a
+    // coarser cut (the null spaces were 47 in 100 of the 8110 Unimog U400's turns, these two most of the search's).
+    const nests = this.options.nestNulls && !known && cut === undefined && still.length === 0 && stays(motions, sparse(rows));
+    const further = (from: number[][], more: number[][], all: () => number[][]) => {
+      const grown = nests ? grownNull(from, more) : null;
+      if (nests) Kinematics.nullCounts[grown ? 'nested' : 'unclear']++;
+      return grown ?? space(all());
+    };
+    const onSprings = known ? known.onSprings : springs.length ? further(motions, springs, () => [...rows, ...springs]) : motions;
+    const parked = known ? known.parked : further(onSprings, frameStill, () => [...rows, ...springs, ...frameStill]);
     raw.onSprings = onSprings;
     raw.parked = parked;
+    if (nests && Kinematics.nullCheck) this.nullCompare({ motions, onSprings, parked }, rows, springs, frameStill, true, q);
     const judgedLift = parked.length ? orthonormalize(leastScrub(parked, { sideways: lift, travel: [...travel, ...sideways], lift: [], rise: [] }, LIFT)) : [];
     // Of those it drops, the ones that lift no tyre by more than the cut-off are put back, however
     // little their tyres travel. Judged by its share alone, such a motion was kept while its travel
