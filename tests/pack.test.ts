@@ -4,6 +4,7 @@ import { ConnectionTable, libraryConnections } from '../src/connections.ts';
 import { modelFiles } from '../src/ldr.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { packModel, drawnDirectly } from '../src/pack.ts';
+import { packedFileName } from '../src/collisions.ts';
 import { applyErrata } from '../src/errata.ts';
 import { loadModel, readErrata } from '../scripts/load-model.ts';
 import { modelName } from '../scripts/green.ts';
@@ -31,12 +32,35 @@ describe('the table for the whole library', () => {
   });
 });
 
+describe('the packed files', () => {
+  it("are named as their models, but for signs the site's build can't take", () => {
+    expect(packedFileName('42125-1 Ferrari 488 GTE AF CORSE #51')).toBe('42125-1 Ferrari 488 GTE AF CORSE _51');
+    expect(packedFileName("8840-1 Rally Shock n' Roll Racer")).toBe("8840-1 Rally Shock n' Roll Racer");
+    for (const model of Object.keys(JSON.parse(readFileSync('packed/models.json', 'utf-8')))) expect(existsSync(`packed/${packedFileName(model)}.mpd`), model).toBe(true);
+  });
+
+  // The OMR's files are under CC BY 2.0: the site may hold them with their authors named.
+  it("have each OMR set's author in the README's licence table, as the set's file names them", () => {
+    const row = readFileSync('README.md', 'utf-8').split('\n').find((line) => line.startsWith('| [LDraw Official Model Repository]') && line.includes('data/packed-omr.json'))!;
+    const credits = row.split('status page): ')[1].split(' | ')[0].split('; ');
+    const authorIn = (text: string) => text.match(/^0 Author: *(.*?)\s*$/m)?.[1].replace(/ *[[(].*$/, ''); // less the name on LDraw's site
+    const packed = (JSON.parse(readFileSync('data/packed-omr.json', 'utf-8')) as string[]).map(modelName);
+    const numbers = packed.map((model) => model.split('-')[0]).sort((a, b) => Number(a) - Number(b));
+    expect(credits.map((credit) => credit.split(' ')[0])).toEqual(numbers);
+    for (const model of packed) {
+      const author = authorIn(readFileSync(`packed/omr/${packedFileName(model)}.mpd`, 'utf-8'));
+      expect(author, `${model}'s file names its author`).toBeTruthy();
+      expect(credits.find((credit) => credit.startsWith(`${model.split('-')[0]} `)), model).toMatch(new RegExp(` by ${author!.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`));
+    }
+  });
+});
+
 describe('packModel', () => {
   // Packs a model, reading the library's files from its packed copy, which holds every file it
   // uses, but for the parts read as their pieces, whose lines packed/models.json has.
   const models: Record<string, { pieces: Record<string, string[]> }> = JSON.parse(readFileSync('packed/models.json', 'utf-8'));
   const repack = (base: string, text: string) => {
-    const packed = readFileSync(`packed/${base}.mpd`, 'utf-8');
+    const packed = readFileSync(`packed/${packedFileName(base)}.mpd`, 'utf-8');
     const files = modelFiles(packed);
     const readFile = async (name: string) => (files.get(name) ?? files.get('parts/' + name) ?? files.get('p/' + name) ?? models[base].pieces[name])?.join('\n') ?? null;
     return { packed, result: packModel(base, text, colours, readFile, (name) => drawnDirectly(name, primitives), roles) };
@@ -69,11 +93,11 @@ describe('packModel', () => {
     it.skipIf(!existsSync(file))(`has ${base} packed with the errata signed for it now`, () => {
       const corrected = applyErrata(readFileSync(file, 'utf-8'), readErrata(file), false, null);
       expect(corrected.refused).toEqual([]);
-      expect(firstDifference(readFileSync(`packed/omr/${base}.mpd`, 'utf-8'), corrected.text)).toBe(null);
+      expect(firstDifference(readFileSync(`packed/omr/${packedFileName(base)}.mpd`, 'utf-8'), corrected.text)).toBe(null);
     });
 
     it(`packs ${base}, as corrected, as npm run pack did`, async () => {
-      const { packed, result } = repack(base, readFileSync(`packed/omr/${base}.mpd`, 'utf-8'));
+      const { packed, result } = repack(base, readFileSync(`packed/omr/${packedFileName(base)}.mpd`, 'utf-8'));
       const out = await result;
       expect(out.missing).toEqual([]);
       expect(firstDifference(packed, out.text)).toBe(null);

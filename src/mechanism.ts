@@ -5,7 +5,7 @@
 
 import { type AirGate, type AirLine, type AirSource, type AirMiss, type AirTrace, findAirLines } from './inference/air.ts';
 import { findKickers, findPinWheels, findSteppers, type Kicker, type PinWheel, type Stepper } from './inference/steppers.ts';
-import { Vector3 } from 'three';
+import { Vector3, type Matrix4 } from 'three';
 import { ConnectionTable, currentName } from './connections.ts';
 import type { Spring, SpringClass } from './springs.ts';
 import { Kinematics } from './kinematics.ts';
@@ -18,7 +18,7 @@ import { type BeforeGuides, copyOf, guidesNow } from './inference/attached.ts';
 import { bodyCenters, coaxial, groupIntoBodies, nameBodies } from './inference/bodies.ts';
 import { bushGrips, toothedBushes } from './inference/bushes.ts';
 import { crankWebs, lockedJoints, dropBallsInBearings, findCouplings, flexCables, groovedBalls, reductions, universalJoints } from './inference/couplings.ts';
-import { heldOnShafts } from './inference/drivenPins.ts';
+import { heldOnShafts, stiffBearings } from './inference/drivenPins.ts';
 import { findConnections } from './inference/fits.ts';
 import { type Differential, findDifferentials, findGears, findMeshes, MESH_TOLERANCE, satelliteMeshesKept, wormRacks } from './inference/gears.ts';
 import { inGrooves } from './inference/grooves.ts';
@@ -32,7 +32,7 @@ import { plungingShafts } from './inference/plunge.ts';
 import { rodPins } from './inference/rodPins.ts';
 import { findLoops } from './inference/loops.ts';
 import { holdingAgain, onePinLinks } from './inference/onePin.ts';
-import { looseFits, onAxleTips } from './inference/looseFits.ts';
+import { looseFits, onAxleTips, tyresOnBushes } from './inference/looseFits.ts';
 import { clipPins, clutchGears, fixPins, pinOf, shaftJoiners, slipClutches } from './inference/pins.ts';
 import { throughOutputs } from './inference/motors.ts';
 import { steeredPins } from './inference/steeredPins.ts';
@@ -53,6 +53,7 @@ import { onTiles } from './inference/tiles.ts';
 import { secondModels } from './inference/frames.ts';
 import { anchorsOf, findRails, findRiders, magnetCouplings, railJoins, smallGroups, stiffMagnetHinges } from './inference/trains.ts';
 import { findSliders, type Slider } from './inference/sliders.ts';
+import { readAs } from './pinColours.ts';
 import { findTreads, trackTreads } from './inference/treads.ts';
 export { axesCrossing, closestPoints, findMeshes, meshesChanged } from './inference/gears.ts';
 export { jointLeftOpen, withoutSlidesOnCouplers } from './inference/joints.ts';
@@ -92,6 +93,7 @@ export interface Connection {
   onTile?: boolean; // a plate resting on a tile's plain top (see sectionFit): left out where its two bodies also turn on each other (see dropTileSlidesBesideHinges)
   springHeld?: boolean; // a slide that a spring holds at rest, as a shock absorber's, or friction holds, as a part's on an axle it turns on (see Joint.springHeld)
   spring?: Spring; // a shock absorber's spring (see Joint.spring)
+  stretched?: number; // a long brace's hole on a pin it is drawn beside, by more than BRACE_REACH: how far, in LDU (see bracePins)
   asked?: boolean; // a slide asked for: a part slid on its axle by a function's first step or the viewer's user (see slidesAsked)
 }
 
@@ -255,6 +257,21 @@ export interface Mesh {
 // on a part hanging on a string (Mechanism.riding).
 export const neverStops = (mech: { loose: number[]; riding?: number[] }): Set<number> => new Set([...mech.loose, ...(mech.riding ?? [])]);
 
+// The parts that turn with a wheel that rolls (see Collisions.turning), each with the wheel's axle in
+// the part's own coordinates: a point on it and its way. `placed`: the parts as `mech` was read from them.
+export function turnsWithAWheel(mech: Pick<Mechanism, 'treads' | 'bodies'>, placed: Matrix4[]): Map<number, { at: Vector3; way: Vector3 }> {
+  const turning = new Map<number, { at: Vector3; way: Vector3 }>();
+  for (const t of mech.treads) {
+    if (t.fixed || t.track !== undefined || t.roll) continue;
+    for (const part of mech.bodies[t.body].parts) {
+      if (turning.has(part)) continue;
+      const own = placed[part].clone().invert();
+      turning.set(part, { at: t.center.clone().applyMatrix4(own), way: t.axis.clone().transformDirection(own) });
+    }
+  }
+  return turning;
+}
+
 // A rubber band stretched between two points, each on a body (given on the body as built): a spring
 // in tension only (decision 755, stage 1), its rest the length it is built at, its class as a shock
 // absorber's (see SPRING_CLASSES). Longer than its rest, settling brings it back (see
@@ -317,6 +334,9 @@ export interface Mechanism {
   // reaches below the tyres the floor is there (see Kinematics.findGround). Left out of
   // hand-built mechanisms (tests): none.
   detached?: number[];
+  // The bodies that can only spin in place (see loosePins.ts), where the shapes were known: set by
+  // whoever read them, after the reading, as looseBoxes is.
+  loosePins?: number[];
   carried?: { parts: number[]; weldedTo: number[] }[];
   // Things that stand apart and aren't vehicles (a building): loose, riding along (see secondModels).
   accessories?: number[][];
@@ -595,7 +615,13 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
 // pins, and the friction pins of those pieces are freed, all at once, and the slide tried in
 // that build (see pinsToSlide). The largest piece of a frame is left out, or nearly every pin
 // would be freed.
+// Where that finds no pins for a slide, they are looked for once more, in every piece within FAR
+// connections of the actuator, from piece to piece but not through the largest piece of a frame. The
+// 9396 Helicopter's loading ramp is driven through a link, a rocker and a second link, and is itself
+// built of pieces that friction pins hold together: near its actuator are 3 pins, none of them the
+// ramp's hinge (p1255).
 const NEAR = 1;
+const FAR = 6;
 function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, withFreed: (pins: Set<number>) => Mechanism, solved: Solved | null): { pins: number[]; mech: Mechanism | null } | null {
   // Shock absorbers are left out for now: freeing their arms' pins made the drag far slower in
   // the 42039 and the 42125 (decision 103). KINEBRICK_SHOCK_PIVOTS=1 takes them in again, for a trial.
@@ -650,14 +676,37 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   for (const piece of [...near]) if (largest.get(mech.bodyOf[piece]) === piece) near.delete(piece);
   const candidates = new Set<number>();
   for (const c of mech.connections) if (c.held && !c.seat && (near.has(find(c.male)) || near.has(find(c.female)))) candidates.add(pinOf(c));
-  if (!candidates.size) return null;
 
-  const tried = withFreed(candidates);
   const pins = new Set<number>();
-  for (const j of stuck) for (const pin of pinsToSlide(tried, j.sliding![0], j.sliding![1], j.from, axisOf(j))) pins.add(pin);
+  // Adds the pins that let each of the slides slide in the build `tried`; gives the slides with none.
+  const search = (of: Joint[], tried: Mechanism) =>
+    of.filter((j) => {
+      const found = pinsToSlide(tried, j.sliding![0], j.sliding![1], j.from, axisOf(j));
+      for (const pin of found) pins.add(pin);
+      return !found.length;
+    });
+  let [free, tried] = [candidates, candidates.size ? withFreed(candidates) : null];
+  const left = tried ? search(stuck, tried) : stuck;
+  if (left.length) {
+    const reached = new Set(left.flatMap((j) => j.sliding!.map(find)));
+    for (let step = 0; step < FAR; step++) {
+      const now = new Set(reached);
+      for (const c of mech.connections) {
+        const [a, b] = [find(c.male), find(c.female)];
+        if (now.has(a) || now.has(b)) (reached.add(a), reached.add(b));
+      }
+      for (const piece of [...reached]) if (largest.get(mech.bodyOf[piece]) === piece) reached.delete(piece);
+    }
+    const farther = new Set(candidates);
+    for (const c of mech.connections) if (c.held && !c.seat && (reached.has(find(c.male)) || reached.has(find(c.female)))) farther.add(pinOf(c));
+    if (farther.size > candidates.size) {
+      [free, tried] = [farther, withFreed(farther)];
+      search(left, tried);
+    }
+  }
   if (!pins.size) return null;
   // The build tried is the one wanted when every pin freed in it is needed.
-  return { pins: [...pins].sort((a, b) => a - b), mech: [...candidates].every((p) => pins.has(p)) ? tried : null };
+  return { pins: [...pins].sort((a, b) => a - b), mech: [...free].every((p) => pins.has(p)) ? tried : null };
 }
 
 // The body a motor turns: its output's axle, through the motor's own connection to it, not the
@@ -747,8 +796,9 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   // A path's parts (a chain's links) only show where it runs: they connect to nothing, and
   // move with what's nearest (see decorations), or round their loop (see findLoops).
   // A printed part (3626bp01, 973p19) has its plain part's role (3626b, 973).
+  // A pin drawn as the wrong kind has the role of the one it stands for (see readAs).
   const plain = (name: string) => name.replace(/(?:p[0-9a-z]+|pb[0-9a-z]+)\.dat$/, '.dat');
-  const roles = parts.map((p) => (p.path ? 'path' : roleList[p.name] ?? roleList[plain(p.name)] ?? (table.stickers?.includes(p.name) ? 'decoration' : 'structure')));
+  const roles = parts.map((p) => (p.path ? 'path' : roleList[readAs(p)] ?? roleList[plain(p.name)] ?? (table.stickers?.includes(p.name) ? 'decoration' : 'structure')));
   // The roles the frame is chosen by (see groupIntoBodies): these axles count there as the
   // structure they were read as before they were given the role "axle", and the axles that
   // had it already don't. It is not principled: it is there only so that naming an axle does
@@ -871,6 +921,7 @@ function attachParts(parts: PlacedPart[], table: ConnectionTable, roleList: Reco
   // universal joint's cross the arms universalJoints left it).
   connections.push(...bushesOnFourStuds(roles, cyls, connections));
   connections.push(...onAxleTips(roles, cyls, connections));
+  connections.push(...tyresOnBushes(roles, cyls, connections));
   connections.push(...looseFits(roles, cyls, connections, frictionRigid, freed));
   // A loose group that clasps a beam slides along it; and then a rack still loose on the teeth of a
   // gear the group carries slides past that gear (the 42076's crane), as guidedRacks has it above.
@@ -1081,6 +1132,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const allMeshes = findMeshes(gears);
   const differentials = findDifferentials(allMeshes, gears, joints, roles, bodyOf);
   const meshes = satelliteMeshesKept(allMeshes, gears, joints, roles, bodyOf);
+  stiffBearings(parts.map((p) => p.name), connections, joints, gears, meshes, bodyOf);
   // After lineUpBalls: dropBallsInBearings and findCouplings find a nudged ball's joint where
   // lineUpBalls has put it.
   dropBallsInBearings(joints, joined, roles, bodyOf);

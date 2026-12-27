@@ -21,6 +21,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from 'node:path';
 import { PIECES_AFTER, PIECES_LAST } from '../src/ldr.ts';
 import { packModel } from '../src/pack.ts';
+import { packedFileName } from '../src/collisions.ts';
 import { applyErrata } from '../src/errata.ts';
 import { readErrata } from './load-model.ts';
 import { modelName, omrToPack } from './green.ts';
@@ -49,7 +50,7 @@ const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const keep = (file: string) => existsSync(file) && only.length ? JSON.parse(readFileSync(file, 'utf-8')) : {};
 const titles: Record<string, string> = keep(join(OUT_DIR, 'titles.json'));
 
-const models: Record<string, { primitives: string[]; pieces: Record<string, string[]> }> = keep(join(OUT_DIR, 'models.json'));
+const models: Record<string, { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] }> = keep(join(OUT_DIR, 'models.json'));
 
 // An LDraw primitive (a piece of shape, such as a cylinder), rather than a part; and a subpart
 // (a file under parts/s/, a piece of a part's shape), which a model file may place directly (a
@@ -67,7 +68,8 @@ const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json',
 
 // The models packed: each file in models/, and the OMR's files of the green sets (see omrToPack in
 // green.ts; their list is kept in data/packed-omr.json), each read with its set's errata signed off
-// (src/errata.ts), as the check reads it. A packed OMR file is named as its file: "42004-1 Mini Backhoe".
+// (src/errata.ts), as the check reads it. A packed OMR file is named as its file
+// ("42004-1 Mini Backhoe"), but for signs the site's build can't take in a file's name (see packedFileName).
 const omr = omrToPack();
 writeFileSync(join('data', 'packed-omr.json'), JSON.stringify(omr, null, 2) + '\n');
 const sources = [
@@ -83,12 +85,13 @@ for (const { file, path, base } of sources.filter((s) => only.length === 0 || on
   // and paths from its own file, which for a set in models/ is there, and for an OMR file is here.
   if (corrected) {
     mkdirSync(join(OUT_DIR, 'omr'), { recursive: true });
-    writeFileSync(join(OUT_DIR, 'omr', `${base}.mpd`), corrected.text);
+    writeFileSync(join(OUT_DIR, 'omr', `${packedFileName(base)}.mpd`), corrected.text);
   }
   if (packed.missing.length) throw new Error(`${file}: ${packed.missing.join(', ')} not in the LDraw library (${LDRAW_DIR}/) or the model file`);
   Object.assign(titles, packed.titles);
-  models[base] = { primitives: packed.primitives, pieces: packed.pieces };
-  writeFileSync(join(OUT_DIR, `${base}.mpd`), packed.text);
+  // The parts drawn without their print, only where there are any: the viewer's Warnings name them.
+  models[base] = { primitives: packed.primitives, pieces: packed.pieces, ...(packed.unprinted.length ? { unprinted: packed.unprinted } : {}) };
+  writeFileSync(join(OUT_DIR, `${packedFileName(base)}.mpd`), packed.text);
   const shapeNote = packed.shapes.length ? `, ${packed.shapes.length} shapes` : '';
   console.log(`${base}.mpd: ${packed.parts.length} parts${shapeNote}, ${packed.files} files, ${(packed.text.length / 1024).toFixed(0)} KB`);
 }
@@ -101,9 +104,10 @@ const omrTableNow = await omrTable(library, omr.map(modelName).filter((m) => m i
 writeFileSync(OMR_TABLE, tableText(omrTableNow));
 console.log(`Wrote ${OMR_TABLE}: ${Object.keys(omrTableNow.parts).length} parts`);
 // Packed files of models no longer in models/ or the OMR's list (renamed or removed) go too.
+const named = new Set(Object.keys(models).map((m) => `${packedFileName(m)}.mpd`));
 for (const dir of [OUT_DIR, join(OUT_DIR, 'omr')]) {
   for (const file of existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.mpd')) : []) {
-    if (!only.length && !(file.replace(/\.mpd$/, '') in models)) {
+    if (!only.length && !named.has(file)) {
       rmSync(join(dir, file));
       console.log(`Removed ${join(dir, file)}: no such model`);
     }

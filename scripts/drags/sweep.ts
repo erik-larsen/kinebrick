@@ -69,6 +69,9 @@
 //   measures again, one set at a time (--frames-again), each function and roll whose worst second is
 //   under AGAIN_FPS, and keeps the better. KB_SWEEP_PAGES: the pages at once, set by the sweep for its sets.
 //   … --one <set> --frames-again   that pass for one set's record as stored.
+//   What the page does as the pointer lets go is measured apart (letGoFigures in drag.ts): `letGo`, of
+//   each control and of the function (its control with the longest gap then), printed beside the row's
+//   worst second and longest gap. For one gate it counts for nothing (the orchestrator, 2026-12-26).
 // Each set's browser claims 1,000 MB and 0.85 MB a part from the pool (decision 255), as open-all.ts.
 import { execSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -76,7 +79,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { judgedByHand, MOVED, slowlyMoved } from './by-hand.ts';
@@ -215,7 +218,7 @@ if (args[0] === '--judge') {
       const { stopsJudged, stopVerdict, byHand, moved, ...rest } = line;
       const base = moved ? { ...rest, verdict: moved.verdict, why: moved.why } : rest;
       if (!base.why) delete base.why;
-      const out = judge(`${rec.set} ${line.function}`, fns[line.function - 1], judgedByHand(fns[line.function - 1], base, foundOf(generated[line.function - 1])?.rates));
+      const out = judge(`${rec.set} ${line.function}`, fns[line.function - 1], judgedByHand(fns[line.function - 1], base, foundOf(generated[line.function - 1])?.rates, fns));
       // The keys in the order the record had them, new ones after, so that a judgment that changes
       // nothing leaves the record as it was.
       return Object.fromEntries([...Object.keys(line).filter((k) => k in out), ...Object.keys(out).filter((k) => !(k in line))].map((k) => [k, out[k]]));
@@ -406,7 +409,7 @@ async function sweepSet(set: string) {
     const file: string = fn.model ?? model;
     try {
       if (fails.get(file)) throw new Error('known');
-      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates));
+      line = fn.springBack ? await sweepSpring(file, fn, g, `${set} ${i + 1}`) : fn.hangs?.length ? await sweepHangs(file, fn, `${set} ${i + 1}`) : rigidRow(fn) ? await sweepRigid(file, fn, `${set} ${i + 1}`) : judge(`${set} ${i + 1}`, fn, judgedByHand(fn, await sweepFunction(file, fn, g, aOnly ? (f) => viewerFor(f, listed && fn.lifted ? 'lifted=1' : '') : null, `${set} ${i + 1}`), g.rates, data.curated.functions));
       if (aOnly) {
         const why = await untrusted(file, listed && fn.lifted ? 'lifted=1' : '');
         if (why) line.reopened = why;
@@ -425,6 +428,8 @@ async function sweepSet(set: string) {
     const record: Record<string, any> = { function: i + 1, does: fn.does, ...(stored?.hold ? { held: { result: stored.result, reason: stored.hold.reason } } : {}), ...line, seconds: Math.round((Date.now() - fnStarted) / 1000) };
     out.functions.push(record);
     console.log(`${set} fn${i + 1}: ${record.verdict}${record.why ? ` (${record.why})` : ''}; ${(line.msOneCall as number | undefined) ?? '-'} ms one call, ${(line.msPerStep as number | undefined) ?? '-'} ms a step${line.time ? `; s: ${Object.entries(line.time as Record<string, number>).map(([k, n]) => `${k} ${n}`).join(', ')}` : ''}`);
+    const [fps, letGo] = [line.fps as FrameFigures | undefined, line.letGo as LetGoFigures | undefined];
+    if (letGo) console.log(`${set} fn${i + 1}: worst second ${fps?.worst ?? '-'}, longest gap ${fps?.longestMs ?? '-'} ms; let go (not counted): worst second ${letGo.worst ?? '-'}, longest gap ${letGo.longestMs} ms, ${letGo.ms} ms in all${letGo.limited ? `, ${letGo.limited} let-gos cut off by the next stroke or the end of the wait (the page may have been idle: no sign of slow work)` : ''}; load ${fps?.load ?? '-'}`);
   }
   for (const v of viewers.values()) await v.close();
   // The roll (see rollMeasure), for a whole sweep of the set: not with --a, the quiet pass, or KB_SWEEP_ONLY.
@@ -717,14 +722,14 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
   const v = own(await timed('open', open(file, listed && fn.lifted ? 'lifted=1' : '')));
   await timed('collisions', collisionsReady(v));
   v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
-  const B: { part: string; seen: boolean; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
+  const B: { part: string; seen: boolean; closeView?: CloseView; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
   const said: string[] = [];
   const played: string[] = [];
   const onPlayNow = () => v.page.evaluate(() => ((window as any).kinebrick.kin.onPlay as number) ?? 0);
   for (const s of (fn.stays as string[]).map(refOf)) {
     progress(`${fnKey} rigid ${s.ref}`);
     const parts = [s.part, ...(s.against >= 0 ? [s.against] : [])];
-    const seen = (await timed('reach', v.reach(s.part))) >= 0;
+    const seen = (await timed('reach', v.reach(s.part, true))) >= 0;
     const strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] = [];
     if (seen) {
       const tB = Date.now();
@@ -740,7 +745,7 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
       }
       time.B += (Date.now() - tB) / 1000;
     }
-    B.push({ part: s.ref, seen, strokes });
+    B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), strokes });
     // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
     // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
     // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
@@ -1106,8 +1111,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (freeAskedB?.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), freeAskedB);
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const shiftedOthersB = g.freed ? await shiftOthers(v, freedForOthers(g, control)) : [];
-    const turns = await timed('reach', v.reach(control));
-    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen after ${turns} camera steps`}`);
+    const turns = await timed('reach', v.reach(control, true));
+    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
     const tB = Date.now();
     if (turns < 0) {
       B.push({ control: ref, seen: false });
@@ -1115,6 +1120,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       await v.close();
       continue;
     }
+    // Seen only from close by, within the model it may be: the record says from where (see CLOSE_VIEWS in drag.ts).
+    const { closeView } = v;
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     // The frame measure counts this control's strokes only (not the first steps' or the Shift presses').
     await v.takeFrames();
@@ -1260,7 +1267,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
           const now = await jointNow();
           const limit = start === null || now === null ? NaN : (askedA.get(ref)?.[now - start >= 0 ? 0 : 1] ?? NaN);
           const keepTurning = moves.length > 0 && !moves.some((m: Ref) => reached(most.get(m.ref))) && reached([stroke.ldu, stroke.degrees]) && Math.abs(now! - start!) < limit;
-          if (!keepTurning || !(await v.aim(control))) break;
+          if (!keepTurning) break;
+          if (!(await v.aim(control))) break;
         }
         // Whether a hand brings the control back (decision 493: what the next way, begun where this
         // one ended, used to show): one stroke the other way, and the control's distance from where
@@ -1287,8 +1295,14 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const controlMoved = c[0] >= MOVED || c[1] >= MOVED;
     moved.forEach((m: string) => movedByB.add(m));
     if (controlMoved) controlsMovedByB.add(ref);
-    const fps = frameFigures(await v.takeFrames(), v.calibMs);
-    B.push({ control: ref, seen: true, cameraTurns: turns, motor: isMotor, ...(fps ? { fps } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops: await v.stops() });
+    const stops = await v.stops();
+    await v.letGoDone(); // the last stroke's, after all that is measured of it (see Viewer)
+    const windows = await v.takeFrames();
+    const measured = frameFigures(windows, v.calibMs);
+    // Drawn from close by, where few people look from: the figures say so, here and as the function's.
+    const fps = measured && closeView ? { ...measured, closeFrom: closeView.from } : measured;
+    const letGo = letGoFigures(windows);
+    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
     time.B += (Date.now() - tB) / 1000;
     await v.close();
   }
@@ -1312,7 +1326,9 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
   const stop = stopped ? { control: stopped.control, way: stopped.way, went: stopped.went, asked: stopped.asked, by: stopped.stops } : null;
   // The function's frames: its slowest control's, by the worst second (see FrameFigures).
   const fps = slowestFigures((B as any[]).map((b) => b.fps));
-  return { verdict: aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
+  // And its let-go's: the control's whose longest gap as it let go was the longest (see letGoFigures).
+  const letGo = (B as any[]).map((b) => b.letGo as LetGoFigures | undefined).reduce((a, b) => (!b || (a && a.longestMs >= b.longestMs) ? a : b), undefined);
+  return { verdict: aShows && bShows && !firstShort ? 'shown' : 'not shown', ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(why ? { why } : {}), ...(firstShort ? { firstShort } : {}), ...(decidedBy.length ? { decidedBy } : {}), msOneCall: oneCalls.length ? Math.round(Math.max(...oneCalls)) : null, ...(nextCalls.length ? { msNextCall: Math.round(Math.max(...nextCalls)) } : {}), msPerStep: msA.length ? Math.round(Math.max(...msA)) : null, time: Object.fromEntries(Object.entries(time).map(([k, s]) => [k, Math.round(s)])), stop, stops: [...stopsA], A, B };
 }
 
 // The list's first steps, as a user does them: a catch or lever turned by its joint's angle (turned

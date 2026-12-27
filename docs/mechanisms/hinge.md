@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 93 works, 16 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 94 works, 15 partly, 8 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -49,7 +49,7 @@ Each detail by the set it first appears in.
 | wheel-lift arm | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
 | locker doors | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
-| outrigger legs | 2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1) | 1 |
+| outrigger legs | 2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane) | 1 |
 | skis | 2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1) | 2 |
 | cab | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 4 |
 | tailgate | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 3 |
@@ -67,7 +67,7 @@ Each detail by the set it first appears in.
 | kickstand | 2015, [42036 Street Motorcycle](https://erik-larsen.github.io/kinebrick/?model=42036-1%20Street%20Motorcycle) | 1 |
 | cab top | 2015, [42038 Arctic Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42038-1) | 1 |
 | hatch | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 2 |
-| bodywork | 2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1) | 1 |
+| bodywork | 2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer) | 1 |
 | outriggers | 2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E) | 2 |
 | hood | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 3 |
 | rear wing | 2016, [42056 Porsche 911 GT3 RS](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42056-1) | 1 |
@@ -98,7 +98,7 @@ Each detail by the set it first appears in.
 | scissor doors | 2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1) | 1 |
 | backrest | 2021, [42122 Jeep Wrangler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42122-1) | 1 |
 | dihedral doors | 2021, [42123 McLaren Senna GTR](https://erik-larsen.github.io/kinebrick/?model=42123-1%20McLaren%20Senna%20GTR) | 1 |
-| butterfly doors | 2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1) | 1 |
+| butterfly doors | 2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351) | 1 |
 
 ## Sets
 
@@ -200,7 +200,7 @@ Each detail by the set it first appears in.
 - *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 - *locker doors:* The two side lockers behind the cab open: each door panel swings up on two clip hinges. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - *outrigger legs:* The two pairs of black outrigger legs, one at each end of the chassis, fold down to stand the crane on, each pair turning together on its own axle. (works)
 
@@ -293,9 +293,9 @@ Each detail by the set it first appears in.
 
 - *canopy:* The canopy, made of two flexible axles over the cockpit, hinges up at its front to open the cockpit. (works)
 
-**2016, [42050 Drag Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42050-1)**
+**2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer)**
 
-- *bodywork:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (partly)
+- *bodywork:* Function A: the black lever just in front of the right rear wheel, swung back, tilts the whole bodywork up on its hinge at the back to show the engine and chassis. (works)
 
 **2016, [42053 Volvo EW160E](https://erik-larsen.github.io/kinebrick/?model=42053-1%20Volvo%20EW160E)**
 
@@ -384,7 +384,7 @@ Each detail by the set it first appears in.
 
 - *top:* The blue top hinges forward to reach the battery box: take off the two flexible hoses, pull out the two pins that hold it down, and tip it up and over. (partly)
 
-**2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
+**2019, [42096 Porsche 911 RSR](https://erik-larsen.github.io/kinebrick/?model=42096-1%20Porsche%20911%20RSR)**
 
 - *doors:* The two doors swing open on hinges at their front edges. (works)
 
@@ -451,7 +451,7 @@ Each detail by the set it first appears in.
 
 - *dihedral doors:* The two doors swing up and forward on hinges at their front corners (dihedral doors). (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
 - *butterfly doors:* The two doors swing up and forward on hinges at their front edges (butterfly doors). (works)
 

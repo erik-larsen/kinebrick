@@ -83,7 +83,7 @@
           "p1116 4716",
           "p400 40490"
         ],
-        "note": "Driven by the motor through the gearbox; the control is the worm on the left output axle. p669 is on the canopy, p720 on the hatch under the cockpit (taken to be the air brake: unsure), p1166 on the exhaust. It goes only part of the way: the long rod to the canopy (p287 to p297) lies between the beam p378 above it and the ball of the pin p191 6628 below it. The real rod slides between the two, which guide it; ours stops on them."
+        "note": "Driven by the motor through the gearbox; the control is the worm on the left output axle. p669 is on the canopy, p720 on the hatch under the cockpit (taken to be the air brake: unsure), p1166 on the exhaust. It goes only part of the way: the long rod to the canopy (p287 to p297) lies between the beam p378 above it and the ball of the pin p191 6628 below it. The real rod slides between the two, which guide it; ours stops on them. The rod can also hang in more than one place, up to 1.14 LDU apart: it and its beam p298 can move while the link p286 that drives it stands still. With the loose pins held in a drag (src/loosePins.ts) the solver picks another of these places than before, and the control stops at 0.41 and 0.45 radian, where it stopped at 0.34 and 0.50. So p1166, which turns 2.2 degrees for each radian as before, turns 0.99 degree against the 1 that counts as moving, and is said to stand still; accepted by the orchestrator on 26 December 2026."
       },
       {
         "does": "The black knob on top of the fuselage between the tail fins turns both red rudders together: it turns a cross block whose two steering links push the rudders' arms.",
@@ -150,10 +150,10 @@
     ]
   },
   "generated": {
-    "commit": "dfa6d025f",
+    "commit": "5e1ce67e6",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 55,
+    "date": "2026-12-27",
+    "seconds": 30,
     "counts": {
       "works": 6,
       "partly": 1,
@@ -271,7 +271,7 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -304,8 +304,8 @@
               0.293
             ],
             "p1117 4716": [
-              9.52e-8,
-              3.76e-13
+              6.8e-8,
+              2.74e-13
             ]
           }
         ],
@@ -362,19 +362,20 @@
             0.62
           ]
         ],
-        "seconds": 26.8
+        "seconds": 12.5
       },
       {
         "result": "partly",
         "turned": [
           [
-            0.34,
-            -0.5
+            0.41,
+            -0.45
           ]
         ],
         "still": [
           "p669 60483",
-          "p720 32524"
+          "p720 32524",
+          "p1166 32524"
         ],
         "rates": [
           {
@@ -383,12 +384,12 @@
               0.00012
             ],
             "p669 60483": [
-              0.0262,
-              0.000195
+              0.0299,
+              0.000223
             ],
             "p720 32524": [
-              0.0157,
-              0.314
+              0.018,
+              0.359
             ],
             "p1166 32524": [
               0.0204,
@@ -412,24 +413,24 @@
         "back": [
           [
             [
-              0.04,
+              0.02,
               0
             ],
             [
-              0.13,
-              0.01
+              0.04,
+              0
             ]
           ]
         ],
         "torn": [
           [
             [
-              0.04,
+              0.02,
               0
             ],
             [
-              0.13,
-              0.01
+              0.04,
+              0
             ]
           ]
         ],
@@ -450,35 +451,35 @@
             1,
             291,
             378,
-            0.34,
-            0.34
+            0.41,
+            0.41
           ],
           [
             0,
             -1,
-            191,
-            295,
-            0.5,
-            0.5
+            578,
+            664,
+            0.45,
+            0.45
           ],
           [
             0,
             1,
             291,
             378,
-            0.34,
-            0.34
+            0.41,
+            0.41
           ],
           [
             0,
             -1,
-            191,
-            295,
-            0.5,
-            0.5
+            578,
+            664,
+            0.45,
+            0.45
           ]
         ],
-        "seconds": 7.2
+        "seconds": 4
       },
       {
         "result": "works",
@@ -556,7 +557,7 @@
             0.25
           ]
         ],
-        "seconds": 1.1
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -639,7 +640,7 @@
           "rise": 0.3,
           "tyre": "p527 42066 - 18977"
         },
-        "seconds": 1
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -731,7 +732,7 @@
           [],
           []
         ],
-        "seconds": 6.3
+        "seconds": 4.2
       },
       {
         "result": "works",
@@ -796,16 +797,16 @@
             0.02
           ]
         ],
-        "seconds": 6.6
+        "seconds": 4.6
       }
     ],
-    "peak": 1178,
+    "peak": 1154,
     "replay": {
-      "code": "6f48fe4d855a1c4e5545129eff65631c6b3eba62fb5dbb4aa4672067a28e0115",
+      "code": "19ce6df46c0e0568ca23957ab1ddcf5b6641afea21484de79ff0c852aba7acde",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "329bb46da3e03b683d72cbf6e1e993687e498ab170662f4fca0f5cb7396f5f07"
+      "readings": "f2b3924bbc1bcebe91cd3c5eddbb128bb8205502b868d94c1d27c096b4f29203"
     }
   }
 }

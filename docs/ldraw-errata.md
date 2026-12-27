@@ -451,6 +451,28 @@ Kinebrick's copy moves the handwheel and its pin down 40 LDU onto the lower axle
 
 The handwheel then turns the top axle a third as fast, through the 8 and 24 tooth gears. The 850 Fork Lift's model has the same lines and the same omission.
 
+## Pins drawn as the wrong kind, told by their colour
+
+Eleven of the OMR's files draw pins with friction as the ones without, all or nearly all of them: a black `3673.dat` where the set has a `2780.dat`, and a blue `32556.dat` where it has a `6558.dat`. LEGO makes the pins without friction in other colours: of our sets' booklets, 104 have a parts list that can be read as text, and none of them lists a black 3673 or a blue 32556. Kinebrick doesn't correct these files line by line: it reads such a pin, in any file, as having the friction of the pin it stands for (data/pins-by-colour.json), and the part keeps the number the file gives it. Without that the 8110 comes apart into 669 bodies on pins that turn; with it, 244.
+
+| Set | Black `3673.dat` | Blue `32556.dat` | The booklet's parts list | Where |
+| --- | --- | --- | --- | --- |
+| 8110-1 | 315 | 167 | 317 black 2780, 166 blue 6558 | [booklet 4, page 37](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4660503.pdf#page=37) |
+| 8464-1 | 44 | none | no parts list; its steps add up to 48 short black pins with friction, the file's 44 and its 4 `4459.dat` | [pages 4 to 48](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=4) |
+| 9390-1 | 15 | 1 | 15 black 2780, 1 blue 6558 | [booklet 3, page 24](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6008153.pdf#page=24) |
+| 9391-1 | 5 | 9 | 5 black 2780, 9 blue 6558 | [booklet 2, page 30](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6004568.pdf#page=30) |
+| 9392-1 | 3 | 10 | 3 black 2780, 10 blue 6558 | [booklet 1, page 58](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6002926.pdf#page=58) |
+| 9394-1 | 99 | 28 | 99 black 2780, 28 blue 6558 | [booklet 1, page 56](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6004005.pdf#page=56) |
+| 9395-1 | 113 | 53 | 114 black 2780, 53 blue 6558 | [booklet 3, page 35](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6030672.pdf#page=35) |
+| 9396-1 | 174 | 84 | 174 black 2780, 84 blue 6558 | [booklet 2, page 58](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=58) and [59](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6015592.pdf#page=59) |
+| 9397-1 | 191 | 91 | 191 black 2780, 91 blue 6558 | [booklet 3, page 56](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6010324.pdf#page=56) |
+| 42034-1 | none | 1 | 24 black 2780, 10 blue 6558 (the file's 24 and 9 right ones among them) | [booklet 1, page 51](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6124828.pdf#page=51) |
+| 42079-1 | none | 9 | 79 black 2780, 49 blue 6558 (the file's 77 and 40 right ones among them) | [booklet 1, page 123](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6245451.pdf#page=123) |
+
+The same files draw blue axle pins with friction (`43093.dat`) as `3749.dat`, and so do the 42022, 42023, 42060, 8272 and 8273. Kinebrick reads both kinds as turning freely, so it changes nothing there. The black `3749.dat` of the 8464 are something else: the booklet draws them light grey, without friction ([page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27)).
+
+The 8464's file also places one black `3749.dat` twice, by two identical lines (433 and 444), where [page 27](https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4163343.pdf#page=27) has 2 in all. The spare one changes nothing in how the set is read, so Kinebrick leaves it.
+
 <!-- errata: from data/errata/*.json by npm run errata, not by hand -->
 
 ## Corrections Kinebrick applies to the OMR files
@@ -567,6 +589,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8049-1](#8049-1-hose-lq6-segment-27-bore) | hose-lq6-segment-27-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.124635 36.123542 55.109817, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq6-segment-28-outside) | hose-lq6-segment-28-outside | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8049-1](#8049-1-hose-lq6-segment-28-bore) | hose-lq6-segment-28-bore | moves `4-4cyli.dat` (in `8049 - pneumaticHoseLQ-6.ldr`) to 27.960589 38.665527 55.032125, turned | Signed off by orchestrator (decision 424), 2026-12-04 |
+| [8094-1](#8094-1-chute-pillars-upright) | chute-pillars-upright | moves `8094 - Chute pillar.ldr` (in `8094 - Base.ldr`) to 420 -22 0, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8094-1](#8094-1-chute-onto-the-uprights-axle) | chute-onto-the-uprights-axle | moves `8094 - Chute slope.ldr` (in `8094 - Base.ldr`) to 297.647059 -191.411765 0, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8110-1](#8110-1-crane-shaft-universal-joint-whole) | crane-shaft-universal-joint-whole | adds 2 lines to the main model | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-crane-shaft-ball-in-its-cup) | crane-shaft-ball-in-its-cup | moves `32494.dat` to 20 -60 -460 | Signed off by Erik, 2026-11-19 |
 | [8110-1](#8110-1-front-drive-shaft-joint-tilt-half) | front-drive-shaft-joint-tilt-half | moves `62520.dat` to where it was, turned | Signed off by orchestrator (decision 424), 2026-12-15 |
@@ -577,6 +601,18 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8258-1](#8258-1-front-drive-gear-4-high) | front-drive-gear-4-high | moves `8258 - m-1k'ka.ldr` (in `8258 - m-1k'k.ldr`) to 20 -20 0 | Signed off by Erik, 2026-11-14 |
 | [8258-1](#8258-1-boom-actuator-u-joint-on-the-turntable-axle) | boom-actuator-u-joint-on-the-turntable-axle | moves `62520.dat` (in `8258 - m-1g''''.ldr`) to 0 0 -50, turned | Signed off by Erik, 2026-11-17 |
 | [8273-1](#8273-1-slew-gear-train) | slew-gear-train | adds 5 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-08 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p394) | auger-arm-half-beams-one-hole-p394 | moves `43093.dat` (in `8274 - m-1u.ldr`) to 48.150977 10 -1.197545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p395) | auger-arm-half-beams-one-hole-p395 | moves `32449.dat` (in `8274 - m-1u.ldr`) to 44.916977 5 -31.022545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p396) | auger-arm-half-beams-one-hole-p396 | moves `32449.dat` (in `8274 - m-1u.ldr`) to 44.916977 -5 -31.022545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-half-beams-one-hole-p397) | auger-arm-half-beams-one-hole-p397 | moves `43093.dat` (in `8274 - m-1u.ldr`) to 41.682977 -10 -60.848545 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-arm-coupler-p393) | auger-arm-coupler-p393 | moves `32316.dat` (in `8274 - m-1u.ldr`) to 79.064816 20 -26.561366, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p307) | auger-crank-turned-p307 | moves `8274 - m-1mhb.ldr` (in `8274 - m-1mh.ldr`) to 0 -20 10, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p316) | auger-crank-turned-p316 | moves `32140.dat` (in `8274 - m-1mh.ldr`) to 0 -20 -20, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p317) | auger-crank-turned-p317 | moves `3673.dat` (in `8274 - m-1mh.ldr`) to -51.970265 -49.985186 -30, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p318) | auger-crank-turned-p318 | moves `43093.dat` (in `8274 - m-1mh.ldr`) to -61.964568 -32.662325 -30, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-auger-crank-turned-p321) | auger-crank-turned-p321 | moves `3713.dat` (in `8274 - m-1mh.ldr`) to -61.964568 -32.662325 -40, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-header-wheel-tyre-one-side-turned) | header-wheel-tyre-one-side-turned | moves `59895.dat` (in `8274 - m-1d''n.ldr`) to 0 0 -35, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8274-1](#8274-1-header-wheel-tyre-other-side-turned) | header-wheel-tyre-other-side-turned | moves `59895.dat` (in `8274 - m-1d''n.ldr`) to 0 0 35, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8281-1](#8281-1-rear-pulleys-onto-their-half-pins) | rear-pulleys-onto-their-half-pins | moves `4185.dat` (in `8281 - Sub24.ldr`) to 14 0 0 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8285-1](#8285-1-gear-on-the-worm-axle) | gear-on-the-worm-axle | moves `3705.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
 | [8285-1](#8285-1-gear-on-the-worm) | gear-on-the-worm | moves `3648b.dat` (in `8285 - chassis3.ldr`) to 40 40 20 | Signed off by orchestrator (decision 424), 2026-12-04 |
@@ -612,6 +648,15 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [8844-1](#8844-1-rear-shaft-rear-bush) | rear-shaft-rear-bush | moves `3713.dat` (in `8844 - tail-1.ldr`) to -60 10.135 50, turned | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-rotor-band) | tail-rotor-band | adds 36 lines to `8844 - tail-1.ldr` | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8844-1](#8844-1-tail-rotor-band-as-drawn) | tail-rotor-band-as-drawn | removes the drawn rubber band (in `8844 - tail-1.ldr`) | Signed off by orchestrator (decision 424), 2026-12-23 |
+| [8845-1](#8845-1-tie-bar-on-its-tile) | tie-bar-on-its-tile | moves `3666.dat` (in `8845 - Dune Buggy.ldr`) to 50 7.097 -311.129 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-tie-bar-right-end-on-its-arm) | tie-bar-right-end-on-its-arm | moves `4263.dat` (in `8845 - Dune Buggy.ldr`) to 110 -0.781 -312.518 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-tie-bar-left-end-on-its-arm) | tie-bar-left-end-on-its-arm | moves `4262.dat` (in `8845 - Dune Buggy.ldr`) to 10 -0.781 -312.518 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-rack-on-the-tie-bar) | rack-on-the-tie-bar | moves `3743.dat` (in `8845 - Dune Buggy.ldr`) to 50 -8.66 -313.907 | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-steering-column-axle-square-in-its-plate) | steering-column-axle-square-in-its-plate | moves `3705.dat` (in `8845 - Dune Buggy.ldr`) to 90 -83.644 -171.519, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-steering-column-joint-end-on-its-axle) | steering-column-joint-end-on-its-axle | moves `62520.dat` (in `8845 - Dune Buggy.ldr`) to 90 -44.486 -200.973, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-steering-column-joint-cross) | steering-column-joint-cross | moves `62519.dat` (in `8845 - Dune Buggy.ldr`) to 90 -44.486 -200.973, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-steering-column-bush) | steering-column-bush | moves `3713.dat` (in `8845 - Dune Buggy.ldr`) to 90 -90.836 -166.109, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [8845-1](#8845-1-steering-wheel-on-its-column) | steering-wheel-on-its-column | moves `4185.dat` (in `8845 - Dune Buggy.ldr`) to 90 -111.614 -150.48, turned | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [8848-1](#8848-1-front-drive-axle-clear-of-the-differential) | front-drive-axle-clear-of-the-differential | moves `3707.dat` (in `8848 - power_train_front.ldr`) to -8 18 232 | Signed off by orchestrator (decision 424), 2026-12-23 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-241) | v6-piston-onto-its-rod-241 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to 25.534 -14.366 40 | Signed off by orchestrator (decision 424), 2026-12-17 |
 | [8850-1](#8850-1-v6-piston-onto-its-rod-245) | v6-piston-onto-its-rod-245 | moves `2851.dat` (in `8850 - Rally Support Truck Engine.ldr`) to -25.207 -14.985 80 | Signed off by orchestrator (decision 424), 2026-12-17 |
@@ -695,6 +740,8 @@ The OMR's model files aren't Kinebrick's to edit, so Kinebrick reads a set's fil
 | [42040-1](#42040-1-joiner-on-the-crank) | joiner-on-the-crank | adds 1 line to the main model | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42040-1](#42040-1-left-aileron-axle-on-its-line) | left-aileron-axle-on-its-line | moves `42040 - tailside.ldr` (in `42040 - tail.ldr`) to -40 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
 | [42040-1](#42040-1-right-aileron-axle-on-its-line) | right-aileron-axle-on-its-line | moves `42040 - tailside2.ldr` (in `42040 - tail.ldr`) to 80 -0.0117 -320.0106 | Signed off by orchestrator (decision 424), 2026-12-22 |
+| [42040-1](#42040-1-axles-through-the-wing-beams) | axles-through-the-wing-beams | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-26 |
+| [42040-1](#42040-1-wing-pins-of-the-second-beam) | wing-pins-of-the-second-beam | adds 2 lines to the main model | Signed off by orchestrator (decision 424), 2026-12-26 |
 | [42042-1](#42042-1-left-tread-on-its-wheels) | left-tread-on-its-wheels | moves `42042 - technicChainTread38Closed-1.ldr` to -210 -70 60 | Signed off by Erik, 2026-11-18 |
 | [42045-1](#42045-1-axle-p39-in-crankshaft) | axle-p39-in-crankshaft | moves `4519.dat` to -20 -43.355 10.695 | Signed off by orchestrator (decision 424), 2026-12-01 |
 | [42050-1](#42050-1-wheelie-actuator-bevel-on-its-axis) | wheelie-actuator-bevel-on-its-axis | moves `32270.dat` (in `42050 - linact.ldr`) to -280.431 -6.163 0, turned | Signed off by Erik, 2026-11-17 |
@@ -2337,6 +2384,34 @@ In `8049 - pneumaticHoseLQ-6.ldr`, the line
 
 is read with its part at 27.960589 38.665527 55.032125, turned to 2.848247 -1.252499 -0.066112 -0.940744 -3.796359 -0.041121 -0.04989 0.079666 -2.99899.
 
+### 8094-1: chute-pillars-upright
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The pillars stand upright in step 6 (scan 035 of https://lego.brickinstructions.com/en/lego_instructions/set/8094); the file has them 1.5 degrees off. Upright, their top pins, 280 LDU above their foot pins, stand 184.4 LDU from the uprights' axle, which is the distance between the same two holes of the chute (180 along it and 40 across). See chute-onto-the-uprights-axle, which goes with this.
+
+In `8094 - Base.ldr`, the line
+
+```
+1 0 420 -22 0 -0.0261769 0.999657 0 -0.999657 -0.0261769 0 0 0 1 8094 - Chute pillar.ldr
+```
+
+is read with its part at 420 -22 0, turned to 0 1 0 -1 0 0 0 0 1.
+
+### 8094-1: chute-onto-the-uprights-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Step 6 (scan 035 of https://lego.brickinstructions.com/en/lego_instructions/set/8094): the axle 8, with a bush at each end, goes through the top holes of the two uprights, the low ends of the two grey links and the holes of the chute's two bricks 2 long; the pins at the pillars' tops hold the chute further up. In the file the holes of the links and the bricks stand 11.1 LDU off that axle (at 283.1 -171.3 in the base's frame, the axle at 280 -182), so the chute and the pillars hang on the pins alone and tip. With the chute turned to 8 in 17 (28.07 degrees, 32.5 in the file) and the pillars upright, the axle and the pins both go through their holes exactly.
+
+In `8094 - Base.ldr`, the line
+
+```
+1 0 300 -182 0 0.843391 0.5373 0 -0.5373 0.843391 0 0 0 1 8094 - Chute slope.ldr
+```
+
+is read with its part at 297.647059 -191.411765 0, turned to 0.8823529 0.4705882 0 -0.4705882 0.8823529 0 0 0 1.
+
 ### 8110-1: crane-shaft-universal-joint-whole
 
 Signed off by Erik, 2026-11-19.
@@ -2475,6 +2550,174 @@ Added to the main model:
 1 71 0 -100 360 -1 0 0 0 0 -1 0 -1 0 32270.dat
 1 71 0 -140 360 -1 0 0 0 0 -1 0 -1 0 3647.dat
 ```
+
+### 8274-1: auger-arm-half-beams-one-hole-p394
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Booklet 1, second file, step 21, page 42 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4518937.pdf#page=42), sub-steps 3 and 4: on the unloading auger's arm, the black pin at the bend goes through the third hole of the two half beams, and the blue pin in their fourth hole sits one hole past the bend, with one empty hole between it and the ball. In the file the black pin is in their second hole and the blue pin two holes past the bend, so the half beams (p395, p396) and their two axle pins (p394, p397) lie one hole, 20 LDU, too far along. The arm then runs through the frame's p701, p703 and p704 from the auger's drawn place until it has swung 35 degrees. Moved one hole back along the half beams, as here, the linkage meets nothing in the frame while the worm's shaft (p302) swings the auger from its drawn place, straight out, to 85 degrees, besides faces that touch and its own pins; at 87 degrees the auger lies against the body, folded, as page 30 of the third file shows it (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4520317.pdf#page=30). The linkage was looked at about every 1.5 degrees of the auger over that travel. In the function check the red knob p329 on the worm's shaft turns 1.5 rad one way and 0.6 rad the other with these entries, and 0.09 rad without them, where p397 meets p701.
+
+In `8274 - m-1u.ldr` (p394 43093), the line
+
+```
+1 19 45.995 10 -21.081 0 -0.107799 0.994173 -1 0 0 0 -0.994173 -0.107799 43093.dat
+```
+
+is read with its part at 48.150977 10 -1.197545.
+
+### 8274-1: auger-arm-half-beams-one-hole-p395
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Moved one hole back with p394: see that entry.
+
+In `8274 - m-1u.ldr` (p395 32449), the line
+
+```
+1 72 42.761 5 -50.906 -0.994173 0 -0.107799 0 1 0 0.107799 0 -0.994173 32449.dat
+```
+
+is read with its part at 44.916977 5 -31.022545.
+
+### 8274-1: auger-arm-half-beams-one-hole-p396
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Moved one hole back with p394: see that entry.
+
+In `8274 - m-1u.ldr` (p396 32449), the line
+
+```
+1 72 42.761 -5 -50.906 -0.994173 0 -0.107799 0 1 0 0.107799 0 -0.994173 32449.dat
+```
+
+is read with its part at 44.916977 -5 -31.022545.
+
+### 8274-1: auger-arm-half-beams-one-hole-p397
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Moved one hole back with p394: see that entry.
+
+In `8274 - m-1u.ldr` (p397 43093), the line
+
+```
+1 1 39.527 -10 -80.732 0 0.107799 0.994173 1 0 0 0 0.994173 -0.107799 43093.dat
+```
+
+is read with its part at 41.682977 -10 -60.848545.
+
+### 8274-1: auger-arm-coupler-p393
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The coupler between the crank and the arm, turned to reach both: its ends stand on the crank's pin p317 and on the arm's pin p394, 80 LDU apart as in the file. See p394's entry.
+
+In `8274 - m-1u.ldr` (p393 32316), the line
+
+```
+1 27 82.022 20 -38.461 -0.434491 0 0.900676 0 1 0 -0.900676 0 -0.434491 32316.dat
+```
+
+is read with its part at 79.064816 20 -26.561366, turned to -0.634578 0 0.772859 0 1 0 -0.772859 0 -0.634578.
+
+### 8274-1: auger-crank-turned-p307
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p307 3705), the line
+
+```
+1 71 0 -20 10 -0.366 -0.931 0 0.931 -0.366 0 0 0 1 8274 - m-1mhb.ldr
+```
+
+is read with its part at 0 -20 10, turned to -0.499965 -0.86646 0 0.86646 -0.499965 0 0 0 1.
+
+### 8274-1: auger-crank-turned-p316
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p316 32140), the line
+
+```
+1 72 0 -20 -20 -0.365841 0 -0.930677 0.930677 0 -0.365841 0 -1 0 32140.dat
+```
+
+is read with its part at 0 -20 -20, turned to -0.49976 0 -0.866164 0.866164 0 -0.49976 0 -1 0.
+
+### 8274-1: auger-crank-turned-p317
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p317 3673), the line
+
+```
+1 71 -55.841 -41.95 -30 0 -0.365841 -0.930677 0 0.930677 -0.365841 1 0 0 3673.dat
+```
+
+is read with its part at -51.970265 -49.985186 -30, turned to 0 -0.49976 -0.866164 0 0.866164 -0.49976 1 0 0.
+
+### 8274-1: auger-crank-turned-p318
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p318 43093), the line
+
+```
+1 1 -63.157 -23.337 -30 0 0.930677 0.365841 0 0.365841 -0.930677 -1 0 0 43093.dat
+```
+
+is read with its part at -61.964568 -32.662325 -30, turned to 0 0.866164 0.49976 0 0.49976 -0.866164 -1 0 0.
+
+### 8274-1: auger-crank-turned-p321
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The crank, turned 8.525 degrees about its own axle so that the coupler reaches the arm's moved pin: the auger, its link and the arm's pivot stay where the file has them, and with the crank as drawn the coupler would end 8.7 LDU short of the arm's pin. Its 24 tooth gear stands on a whole tooth this way, 30.0 degrees from the frame, where the file has it at 21.5. See p394's entry.
+
+In `8274 - m-1mh.ldr` (p321 3713), the line
+
+```
+1 71 -63.157 -23.337 -40 0.365841 0.930677 0 -0.930677 0.365841 0 0 0 1 3713.dat
+```
+
+is read with its part at -61.964568 -32.662325 -40, turned to 0.49976 0.866164 0 -0.866164 0.49976 0 0 0 1.
+
+### 8274-1: header-wheel-tyre-one-side-turned
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Book 3, step 23 (page 44, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4520317.pdf#page=44), pictures 3 and 4: the two small tyres at the cutter's outer end go over the half bushes at the ends of an axle 4, as wheels. In the file each tyre stands at its half bush but a quarter turn round, crosswise to the axle: the tyre's own axis is its z, as the half bush's is, and the file lays it along x. Turned as the half bush is, it stands round it.
+
+In `8274 - m-1d''n.ldr` (p1084 59895), the line
+
+```
+1 256 0 0 -35 0 0 1 0 1 0 -1 0 0 59895.dat
+```
+
+is read with its part at 0 0 -35, turned to 1 0 0 0 1 0 0 0 1.
+
+### 8274-1: header-wheel-tyre-other-side-turned
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+Book 3, step 23 (page 44, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/4520317.pdf#page=44), pictures 3 and 4: the two small tyres at the cutter's outer end go over the half bushes at the ends of an axle 4, as wheels. In the file each tyre stands at its half bush but a quarter turn round, crosswise to the axle: the tyre's own axis is its z, as the half bush's is, and the file lays it along x. Turned as the half bush is, it stands round it.
+
+In `8274 - m-1d''n.ldr` (p1085 59895), the line
+
+```
+1 256 0 0 35 0 0 1 0 1 0 -1 0 0 59895.dat
+```
+
+is read with its part at 0 0 35, turned to 1 0 0 0 1 0 0 0 1.
 
 ### 8281-1: rear-pulleys-onto-their-half-pins
 
@@ -2997,6 +3240,132 @@ In `8844 - tail-1.ldr`, the line
 ```
 
 and the drawn pieces after it, down to the block's "0 MLCAD SKIP_END", are read as not there.
+
+### 8845-1: tie-bar-on-its-tile
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The tie bar with the rack (plate 3666, the two toothed end plates 4263 and 4262, the rack 3743; step 5) is drawn one plate, 8 LDU, too high. As drawn it hangs 8 LDU above the smooth tile p40 (3068b) and the steering arms (p41, p42), and the rack's tips reach the middle of the 8 tooth pinion p74. One plate lower its 1 x 6 plate lies on the tile and its end plates on the arms, as step 6 shows (scan 004.jpg on disk; https://lego.brickinstructions.com/en/lego_instructions/set/8845), and the rack's pitch line is 10 LDU below the pinion's axle, the pinion's own pitch radius.
+
+In `8845 - Dune Buggy.ldr` (p56 3666), the line
+
+```
+1 0 50 -0.781 -312.518 1 0 0 0 0.985 -0.174 0 0.174 0.985 3666.dat
+```
+
+is read with its part at 50 7.097 -311.129.
+
+### 8845-1: tie-bar-right-end-on-its-arm
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tie-bar-on-its-tile.
+
+In `8845 - Dune Buggy.ldr` (p57 4263), the line
+
+```
+1 0 110 -8.659 -313.907 1 0 0 0 0.985 -0.174 0 0.174 0.985 4263.dat
+```
+
+is read with its part at 110 -0.781 -312.518.
+
+### 8845-1: tie-bar-left-end-on-its-arm
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tie-bar-on-its-tile.
+
+In `8845 - Dune Buggy.ldr` (p58 4262), the line
+
+```
+1 0 10 -8.659 -313.907 1 0 0 0 0.985 -0.174 0 0.174 0.985 4262.dat
+```
+
+is read with its part at 10 -0.781 -312.518.
+
+### 8845-1: rack-on-the-tie-bar
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With tie-bar-on-its-tile.
+
+In `8845 - Dune Buggy.ldr` (p59 3743), the line
+
+```
+1 7 50 -16.538 -315.296 1 0 0 0 0.985 -0.174 0 0.174 0.985 3743.dat
+```
+
+is read with its part at 50 -8.66 -313.907.
+
+### 8845-1: steering-column-axle-square-in-its-plate
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The steering column runs through a hole of the 2 x 8 plate with holes (p94 3738) that lies across the two sloping beams; steps 7 and 8 of the first model (scan 004.jpg on disk; https://lego.brickinstructions.com/en/lego_instructions/set/8845) show the wheel, bush, plate and universal joint put on one 4 long axle, square to the plate. The file draws the column 2.9 degrees off the plate's hole (34.0 against 36.9 degrees) and 2.0 LDU beside its middle, so its axle passes through no hole. Squared: the column's five parts are turned and moved together to the hole's own line, with their distances from each other as the file has them. The column's line then passes the middle of the joint's lower fork (p97), whose shaft stays, by 2.3 LDU (0.8 as the file has it); the real joint takes that up.
+
+In `8845 - Dune Buggy.ldr` (p95 3705), the line
+
+```
+1 0 90 -84.158 -171.124 0 0 1 0.829 0.56 0 -0.56 0.829 0 3705.dat
+```
+
+is read with its part at 90 -83.644 -171.519, turned to 0 0 1 0.799 0.601 0 -0.601 0.799 0.
+
+### 8845-1: steering-column-joint-end-on-its-axle
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p96 62520), the line
+
+```
+1 7 90 -43.536 -198.525 0 1 0 -0.56 0 -0.829 -0.829 0 0.56 62520.dat
+```
+
+is read with its part at 90 -44.486 -200.973, turned to 0 1 0 -0.601 0 -0.799 -0.799 0 0.601.
+
+### 8845-1: steering-column-joint-cross
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p98 62519), the line
+
+```
+1 7 90 -43.536 -198.525 0 1 0 -0.56 0 -0.829 -0.829 0 0.56 62519.dat
+```
+
+is read with its part at 90 -44.486 -200.973, turned to 0 1 0 -0.601 0 -0.799 -0.799 0 0.601.
+
+### 8845-1: steering-column-bush
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p99 3713), the line
+
+```
+1 7 90 -91.619 -166.091 1 0 0 0 0.56 -0.829 0 0.829 0.56 3713.dat
+```
+
+is read with its part at 90 -90.836 -166.109, turned to 1 0 0 0 0.601 -0.799 0 0.799 0.601.
+
+### 8845-1: steering-wheel-on-its-column
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+With steering-column-axle-square-in-its-plate.
+
+In `8845 - Dune Buggy.ldr` (p100 4185), the line
+
+```
+1 7 90 -113.174 -151.553 1 0 0 0 0.56 -0.829 0 0.829 0.56 4185.dat
+```
+
+is read with its part at 90 -111.614 -150.48, turned to 1 0 0 0 0.601 -0.799 0 0.799 0.601.
 
 ### 8848-1: front-drive-axle-clear-of-the-differential
 
@@ -4167,6 +4536,32 @@ In `42040 - tail.ldr`, the line
 ```
 
 is read with its part at 80 -0.0117 -320.0106.
+
+### 42040-1: axles-through-the-wing-beams
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The booklet pushes a light grey axle 3 long through each of the two long white beams beside the engine, one on each side (book 1, page 76, step 22, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=76, and page 83, step 26, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=83; the arrow of page 83 points at the eighth hole from the front). The file has neither. In the file the line of that hole runs through the white beam (p432, p393), the red beam inside it (p438, p402) and the cross-shaped end of the white angle connector p386 between them, whose two ends have nothing in them, so p386 only hangs on the shaft p383 through its middle hole and turns round it freely. Each axle is added in the eighth hole, on the white beam's line, its middle 20 LDU inward of the beam's, so that it reaches from the beam's outer face to the inner end of the connector's cross, 60 LDU; turned as that cross is.
+
+Added to the main model:
+
+```
+1 71 -160 -282.1312 113.3047 1 0 0 0 0.0523 -0.9986 0 0.9986 0.0523 4519.dat
+1 71 -80 -282.1312 113.3047 1 0 0 0 0.0523 -0.9986 0 0.9986 0.0523 4519.dat
+```
+
+### 42040-1: wing-pins-of-the-second-beam
+
+Signed off by orchestrator (decision 424), 2026-12-26.
+
+The booklet puts two black pins with friction in the first and third holes of the second long white beam, on its outer side, for the wing's panel (book 1, page 82, step 5, 2x, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=82). The file has the same two on the first beam (p394 and p395, page 74, step 1, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6133208.pdf#page=74) and none on the second (p432). Added in the first and third holes of p432, on their lines, half in the beam and half outside it, as p394 and p395 sit in theirs.
+
+Added to the main model:
+
+```
+1 0 -50 -289.4532 -26.4993 1 0 0 0 0.9986 0.0523 0 -0.0523 0.9986 2780.dat
+1 0 -50 -287.3612 13.4447 1 0 0 0 0.9986 0.0523 0 -0.0523 0.9986 2780.dat
+```
 
 ### 42042-1: left-tread-on-its-wheels
 

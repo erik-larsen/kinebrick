@@ -4,7 +4,7 @@ A control or part that looks as if it works something but isn't linked to anythi
 
 First appears in 1977, in [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift): The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing.
 
-Used in 37 of the 186 surveyed sets, by 37 functions. Kinebrick: 27 works, 2 no, 1 skipped, 7 not checked.
+Used in 37 of the 186 surveyed sets, by 37 functions. Kinebrick: 27 works, 1 skipped, 9 not checked.
 
 ## By decade
 
@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | levers | 1977, [850 Fork Lift](https://erik-larsen.github.io/kinebrick/?model=850-1%20Fork%20Lift) | 2 |
-| steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1) | 27 |
+| steering wheel | 1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy)) | 27 |
 | rods | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
 | rams | 2009, [8259 Mini Bulldozer](https://erik-larsen.github.io/kinebrick/?model=8259-1%20Mini%20Bulldozer) | 1 |
 | handlebars | 2015, [42034 Quad Bike](https://erik-larsen.github.io/kinebrick/?model=42034-1%20Quad%20Bike) | 1 |
@@ -40,9 +40,9 @@ Each detail by the set it first appears in.
 
 - *levers:* The two levers beside the seat tip fore and aft on their pins, as the driver's controls; they work nothing. (works)
 
-**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8830-1)**
+**1990, [8830 Rally 6-Wheeler (Moon Buggy)](https://erik-larsen.github.io/kinebrick/?model=8830-1%20Rally%206-Wheeler%20(Moon%20Buggy))**
 
-- *steering wheel:* The small grey steering wheel the driver holds in front of the seat is for show: it isn't connected to the steering. (no)
+- *steering wheel:* The small grey steering wheel the driver holds in front of the seat is for show: it is fixed on its axle and isn't connected to the steering. (not checked)
 
 **1998, [8209 Future F1](https://erik-larsen.github.io/kinebrick/?model=8209-1%20Future%20F1)**
 
@@ -52,7 +52,7 @@ Each detail by the set it first appears in.
 
 - *rods:* A long grey rod runs from each arm's blaster frame up the arm to beside the shoulder. (not checked)
 
-**2005, [8416 Forklift](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8416-1)**
+**2005, [8416 Forklift](https://erik-larsen.github.io/kinebrick/?model=8416-1%20Forklift)**
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on an axle pin and turns, but isn't linked to the wheels. (works)
 
@@ -68,7 +68,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
-**2006, [8289 Fire Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8289-1)**
+**2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
@@ -96,7 +96,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The small steering wheel in the cab turns freely on its pin; it doesn't steer. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - *steering wheel:* The small grey steering wheel in the cab is fixed; it doesn't steer. (not checked)
 
@@ -136,9 +136,9 @@ Each detail by the set it first appears in.
 
 - *rudder:* The rudder stands fixed in the tail fin. (not checked)
 
-**2015, [42041 Race Truck {Reissue}](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42041-1)**
+**2015, [42041 Race Truck {Reissue}](https://erik-larsen.github.io/kinebrick/?model=42041-1%20Race%20Truck%20%7BReissue%7D)**
 
-- *steering wheel:* The steering wheel in the cab turns freely; it isn't linked to the steering. (no)
+- *steering wheel:* The steering wheel in the cab is fixed on its axle; it isn't linked to the steering. (not checked)
 
 **2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1)**
 

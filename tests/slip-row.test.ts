@@ -22,22 +22,43 @@ describe.skipIf(!existsSync(FILE) || !existsSync('ldraw/parts'))('slip clutches'
     expect(fit(freed).stiff).toBe(true);
     expect(freed.bodyOf[121]).not.toBe(freed.bodyOf[fit(freed).male]);
   }, 120_000);
-  it('slips at both ends of the blade: the motor turns on 1 rad past each, the blade stands, and turned back it drives again', () => {
+  // Two friction pins of the blade's links are freed for the motor, as for the row that raises the blade: with
+  // them held the blade stopped after 1.5 degrees either way, and the clutch slipped there. The blade has an end
+  // both ways, after 25 turns of the motor's gear and after 2 the other way: the joiner p2542 on the crank's axle
+  // meets the link's bracket p2786, on the one side and on the other. `reach`: another limit than SLIP_REACH.
+  const slipRow = (reach?: number) => {
     const d = JSON.parse(readFileSync('data/sets/8275-1.json', 'utf-8'));
     const { skip: _, ...fn } = d.curated.functions[6];
     d.curated.functions[6] = { ...fn, control: 'p125 3647', moves: ['p2780 32140', 'p2805 32140'], slips: true };
     const file = join(mkdtempSync(join(tmpdir(), 'slip-')), '8275-1.json');
     writeFileSync(file, JSON.stringify(d));
-    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', '6'], { encoding: 'utf-8', maxBuffer: 1e8 });
-    const f = JSON.parse(r.stdout).functions[6];
+    const env = { ...process.env, ...(reach ? { KINEBRICK_SLIP_REACH: String(reach) } : {}) };
+    const r = spawnSync(process.execPath, ['--max-old-space-size=4000', '--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', '6'], { env, encoding: 'utf-8', maxBuffer: 1e8, timeout: 590_000 });
+    // Past its time the run is ended here: the test's own limit can't end it, as this call waits for it.
+    if (r.error) throw r.error;
+    return JSON.parse(r.stdout).functions[6];
+  };
+  it('slips at both ends of the blade’s travel: the motor turns on 1 rad past it, the blade stands, and turned back it drives again', () => {
+    const f = slipRow();
     expect(f.result).toBe('works');
+    expect(f.freedFor.map((x: { pin: string }) => x.pin)).toEqual(['p2760 6558', 'p2766 6558']);
+    expect(f.slipped.map((w: { end: boolean }) => w.end)).toEqual([true, true]);
+    expect(f.slipped[0].to).toBeGreaterThan(150);
+    expect(f.slipped[1].to).toBeLessThan(-10);
     for (const w of f.slipped) {
-      expect(w.end).toBe(true);
       expect(w.on).toBeGreaterThanOrEqual(1);
       expect(w.stood).toBeLessThanOrEqual(0.5);
       expect(w.again).toBe(true);
       expect(w.clutch).toEqual(['p121 76019']);
     }
+  }, 600_000);
+  // Within 5 rad the blade has no end: neither way is judged, and the record says why, with no figure to be
+  // taken for a slip (the limit of 40 was: "slips at 40.05").
+  it('says of a way without a stop that it has no end within the limit', () => {
+    const f = slipRow(5);
+    expect(f.result).toBe('no');
+    expect(f.cause).toBe('no-end');
+    expect(f.slipped).toEqual([1, -1].map((way) => ({ way, end: false, said: 'no end within the limit (5 rad)' })));
   }, 300_000);
 });
 

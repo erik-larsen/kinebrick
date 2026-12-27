@@ -48,7 +48,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The front knob on the crane base's left side winds the winch: a 12-tooth gear on its shaft turns the 20-tooth gear on the yellow drum, raising or lowering the hook, whose string runs up over the boom tip. (works)
 
-**2007, [8270 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8270-1)**
+**2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
 - *hook:* The gear knob on the end of the winch drum's axle, high on the upper works' side, winds the winch, raising or lowering the hook: the string runs from the drum along the boom and over its tip. (works)
 
@@ -72,7 +72,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The black gear on the left side at the back of the upper works winds the winch, raising or lowering the hook on its string over the boom tip. (works)
 
-**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+**2012, [9395 Pick-Up Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9395-1%20Pick-Up%20Tow%20Truck)**
 
 - *hook:* With the selector set for the winch, the black gear on the side behind the cab winds the winch: knob gears carry the turn to the gearbox shaft, its clutch gear drives a 16-tooth gear, bevel gears turn the 24-tooth gear on the reel, and the string over the boom tip raises or lowers the hook. (works)
 

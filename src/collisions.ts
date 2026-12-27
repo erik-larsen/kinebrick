@@ -18,6 +18,7 @@
 // face to face, don't count.
 
 import { Box3, BufferAttribute, BufferGeometry, Line3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import type { Grazes } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
 
@@ -28,6 +29,9 @@ export const INSET = 0.25;
 // Parts this close when the model loads, in LDU (after INSET), aren't checked against each
 // other: real models are built tight, and parts that rub on the real thing don't stop it.
 export const NEAR = 1;
+// How deep (LDU) a part may go into another that a turn only brushes past: with the shapes drawn in by
+// INSET, a corner that passes 0.1 deep is one that real parts, with their play, pass (see Kinematics.brushesPast).
+export const GRAZE_DEEP = 0.1;
 
 // A copy of a mesh's geometry for collision checks: its positions and its index.
 export function collisionGeometry(source: BufferGeometry): BufferGeometry {
@@ -538,6 +542,11 @@ export const keptFileName = (model: string) =>
     .replace(/\.(ldr|mpd|io)$/i, '')
     .replace(/[^A-Za-z0-9 ._()-]/g, '_');
 
+// The packed file's name for the model `model` (see scripts/pack-models.ts): the model's own, but for a
+// # ? or %, made _. The site's build takes what follows a # or a ? in a file's name for no part of it,
+// and stopped at the 42125 Ferrari 488 GTE AF CORSE #51. The model itself keeps its name.
+export const packedFileName = (model: string) => model.replace(/[#?%]/g, '_');
+
 // The parts library's release, from LDConfig.ldr's text: its "!LDRAW_ORG ... UPDATE" line.
 export function libraryRelease(ldconfig: string): string {
   return /^0 !LDRAW_ORG .*$/m.exec(ldconfig)?.[0].trim() ?? '';
@@ -848,6 +857,18 @@ export class Collisions {
   // 42083 Bugatti Chiron's start key, lying beside the car, rode on a rear wheel and stopped the
   // car rolling by going below the ground). Set by whoever reads the mechanism.
   ignored = new Set<number>();
+  // The parts that turn with a wheel, each with the wheel's axle in the part's own coordinates (see
+  // turnsWithAWheel in mechanism.ts): the ground looks at them over a whole turn (see belowGround).
+  private axles = new Map<number, { at: Vector3; way: Vector3 }>();
+  get turning() {
+    return this.axles;
+  }
+  set turning(axles: Map<number, { at: Vector3; way: Vector3 }>) {
+    this.axles = axles;
+    this.rounds.clear();
+  }
+  // Each such part's points as they go round: how far along the axle and how far from it.
+  private rounds = new Map<number, [number, number][]>();
   // The parts of things that stand in the model's way, each with where it was built (LDraw
   // coordinates): only what the set's list names (its `obstacles`, see obstacles.ts), on Erik's word of
   // 25 December 2026, "name the wall". They are loose parts, so in `ignored` too, and the ground
@@ -857,6 +878,9 @@ export class Collisions {
   // and would have gone along with it. So every method here that is told where the parts are puts these
   // where they stand first. None for any other model, and then nothing here differs.
   private obstacles: Map<number, Matrix4>;
+  // The pairs, by number, let by for now, though they overlap, as long as neither is more than GRAZE_DEEP
+  // into the other: a turn only brushes past them (see grazes, and Kinematics.brushesPast).
+  private letBy = new Set<number>();
 
   // `meshes[i]` are part i's meshes; `bodyOf[i]` its body; `connected` holds "i,j" (i < j)
   // for parts that are directly connected; `partMatrices` gives each part's current
@@ -1102,11 +1126,22 @@ export class Collisions {
   // its own model's, where a file has models standing at different heights (decision 419), or
   // null for none. Parts that reach to within NEAR of their ground at `start` (tyres, outrigger
   // pads) aren't checked (by the box round each part as it was built).
+  // A part that turns with a wheel (see `turning`) is judged by the lowest it comes over a whole turn, so
+  // that whether the model stops does not hang on how the wheel happens to stand: the 8218 Trike's front
+  // axle p64 reached the ground as the fork came to its end, and went up and down 0.18 LDU as the wheel
+  // rolled; steered to that end, the trike went 5 to 19 LDU where it goes 260. Now its steering ends at
+  // 0.838 radians however the wheel stands (0.838 to 0.848 before), and it rolls on from there.
   belowGround(partMatrices: Matrix4[], groundOf: (part: number) => number | null, start: Matrix4[]): [number, number] | null {
     for (let i = 0; i < this.shapes.length; i++) {
       const box = this.shapes[i].box;
       const ground = groundOf(i);
       if (ground === null || this.ignored.has(i) || box.isEmpty() || box.clone().applyMatrix4(start[i]).max.y > ground - NEAR) continue;
+      const axle = this.turning.get(i);
+      if (axle) {
+        if (this.lowestTurned(i, start[i], axle) > ground - NEAR) continue;
+        if (this.lowestTurned(i, partMatrices[i], axle) > ground) return [i, i];
+        continue;
+      }
       // A box turned with its part reaches further than the part (a big wheel's rim, turned an
       // eighth of a turn, would reach below its tyre): so where it does, the part's own shape
       // is looked at.
@@ -1140,6 +1175,33 @@ export class Collisions {
         if (y > low) low = y;
       }
     }
+    return low;
+  }
+
+  // How low a part comes as it turns once round `axle` (a point and a way, in the part's own coordinates),
+  // placed as `matrix` says: each of its points goes round at its own distance from the axle.
+  private lowestTurned(part: number, matrix: Matrix4, axle: { at: Vector3; way: Vector3 }): number {
+    let rounds = this.rounds.get(part);
+    if (!rounds) {
+      const seen = new Map<string, [number, number]>();
+      const v = new Vector3();
+      for (const m of this.shapes[part].meshes) {
+        const position = m.geometry.getAttribute('position');
+        for (let k = 0; k < position.count; k++) {
+          v.fromBufferAttribute(position, k).applyMatrix4(m.matrix).sub(axle.at);
+          const along = v.dot(axle.way);
+          const off = Math.sqrt(Math.max(0, v.lengthSq() - along * along));
+          const key = along.toFixed(3);
+          if (off > (seen.get(key)?.[1] ?? -1)) seen.set(key, [along, off]);
+        }
+      }
+      this.rounds.set(part, (rounds = [...seen.values()]));
+    }
+    const at = axle.at.clone().applyMatrix4(matrix).y;
+    const lean = axle.way.clone().transformDirection(matrix).y;
+    const across = Math.sqrt(Math.max(0, 1 - lean * lean));
+    let low = -Infinity;
+    for (const [along, off] of rounds) low = Math.max(low, at + along * lean + off * across);
     return low;
   }
 
@@ -1233,6 +1295,7 @@ export class Collisions {
     for (const group of this.groups) {
       if (together && group.lastClear && together.get(this.bodyOf[group.a]) === together.get(this.bodyOf[group.b])) continue;
       this.placed++;
+      let brushed = false; // whether a pair let by overlaps here
       const relative = partMatrices[group.a].clone().invert().multiply(partMatrices[group.b]);
       if (group.lastClear && sameMatrix(group.lastClear, relative)) continue;
       this.sidesOf(group);
@@ -1260,13 +1323,54 @@ export class Collisions {
         for (const key of found) {
           const a = Math.floor(key / n);
           const b = key % n;
-          if (boxOf(a).intersectsBox(boxOf(b)) && this.overlap(a, b, partMatrices)) return [a, b];
+          if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
+          if (!this.letBy.has(key) || this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) return [a, b];
+          brushed = true;
         }
       }
-      group.lastClear = relative;
+      group.lastClear = brushed ? null : relative;
     }
     this.clearAt = new Map([...this.frameOf].map(([body, part]) => [body, partMatrices[part].clone().invert()]));
     return null;
+  }
+
+  // What a turn asks to tell a contact it only brushes from one that stops it (see Kinematics.brushesPast):
+  // lets a pair by or holds it again, says whether the two overlap where the parts are now, and forgets those
+  // let by that have come clear. `now` places the parts, `movedBy` as in check.
+  grazes(now: () => Matrix4[], movedBy: () => Vector3 | null): Omit<Grazes, 'stands'> {
+    const n = this.shapes.length;
+    const overlaps = (a: number, b: number, at: Matrix4[]) => this.shapes[a].box.clone().applyMatrix4(at[a]).intersectsBox(this.shapes[b].box.clone().applyMatrix4(at[b])) && this.overlap(a, b, at);
+    return {
+      let: (a, b) => void this.letBy.add(pairNumber(a, b, n)),
+      hold: (a, b) => void this.letBy.delete(pairNumber(a, b, n)),
+      isLet: (a, b) => this.letBy.has(pairNumber(a, b, n)),
+      overlap: (a, b) => overlaps(a, b, this.stood(now(), movedBy())),
+      deeper: (by, a, b) => {
+        const at = this.stood(now(), movedBy());
+        return overlaps(a, b, at) && this.deeperThan(by, a, b, at);
+      },
+      forgetClear: () => {
+        if (!this.letBy.size) return;
+        const at = this.stood(now(), movedBy());
+        for (const key of this.letBy) if (!overlaps(Math.floor(key / n), key % n, at)) this.letBy.delete(key);
+      },
+    };
+  }
+
+  // Whether two parts that overlap are more than `by` LDU into each other: whether they still overlap with the
+  // second moved that far along either part's own axes, either way.
+  private deeperThan(by: number, a: number, b: number, partMatrices: Matrix4[]): boolean {
+    for (const m of [partMatrices[a], partMatrices[b]]) {
+      for (let k = 0; k < 3; k++) {
+        const along = new Vector3().setFromMatrixColumn(m, k).setLength(by);
+        for (const d of [along, along.clone().negate()]) {
+          const moved = partMatrices.slice();
+          moved[b] = new Matrix4().makeTranslation(d).multiply(partMatrices[b]);
+          if (!this.overlap(a, b, moved)) return false;
+        }
+      }
+    }
+    return true;
   }
 
   // Whether two parts' meshes overlap, placed as `partMatrices` says.

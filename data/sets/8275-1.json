@@ -159,7 +159,8 @@
           "p2780 32140",
           "p2805 32140"
         ],
-        "slips": true
+        "slips": true,
+        "note": "The blade's travel is 27 turns of the motor's gear p125: from the model as built it stops after 25.2 turns one way, 15.8 degrees of the blade, and after 1.8 turns the other. At both ends the joiner p2542 on the crank's axle meets the bracket p2786 of the blade's own link. On the long way, from 5.2 turns on, the blade's beam p2827 carries along a loose group of nine parts, the wing plates p2913 and p2914 among them: the group only hangs, so it gives way and stops nothing."
       },
       {
         "does": "The ripper's 24 tooth clutch gear slips when the ripper reaches the end of its travel, so its M motor can keep running without breaking anything.",
@@ -182,10 +183,10 @@
     ]
   },
   "generated": {
-    "commit": "96121221e",
+    "commit": "0d37905c3",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 111,
+    "date": "2026-12-27",
+    "seconds": 705,
     "counts": {
       "works": 8
     },
@@ -233,19 +234,19 @@
           {
             "p2611 57519": [
               0.6,
-              1.14e-13
+              1.24e-13
             ],
             "p2612 57519": [
               0.6,
-              5.12e-13
+              2.08e-13
             ],
             "p34 4019": [
               1,
-              1.22e-13
+              1.37e-13
             ],
             "p13 32269": [
               0.6,
-              7.42e-14
+              8.56e-14
             ],
             "p2613 57519": [
               0,
@@ -285,7 +286,7 @@
             ]
           ]
         ],
-        "seconds": 6.6
+        "seconds": 3.9
       },
       {
         "result": "works",
@@ -299,23 +300,23 @@
           {
             "p2613 57519": [
               0.6,
-              6.67e-13
+              1.01e-12
             ],
             "p2614 57519": [
               0.6,
-              1.51e-13
+              1.62e-13
             ],
             "p663 4019": [
               1,
-              5.71e-13
+              5.72e-13
             ],
             "p615 32269": [
               0.6,
-              6.26e-13
+              1.01e-12
             ],
             "p2611 57519": [
               0,
-              1.22e-13
+              1.04e-13
             ]
           }
         ],
@@ -351,7 +352,7 @@
             ]
           ]
         ],
-        "seconds": 3.2
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -369,7 +370,7 @@
           {
             "p2611 57519": [
               0.6,
-              1.14e-13
+              1.24e-13
             ],
             "p2613 57519": [
               0,
@@ -379,11 +380,11 @@
           {
             "p2611 57519": [
               0,
-              1.22e-13
+              1.04e-13
             ],
             "p2613 57519": [
               0.6,
-              6.67e-13
+              1.01e-12
             ]
           }
         ],
@@ -447,7 +448,7 @@
             "p2613 57519"
           ]
         ],
-        "seconds": 9.2
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -461,10 +462,10 @@
           {
             "p1397 2853": [
               1,
-              8.67e-14
+              9.55e-14
             ],
             "p1409 2851": [
-              0,
+              2.81e-8,
               4.4
             ],
             "p1410 2851": [
@@ -477,7 +478,7 @@
             ],
             "p1386 2850a": [
               0,
-              4.6e-14
+              3.82e-14
             ]
           }
         ],
@@ -512,7 +513,7 @@
             ]
           ]
         ],
-        "seconds": 4.5
+        "seconds": 3.4
       },
       {
         "result": "works",
@@ -526,11 +527,11 @@
           {
             "p1449 4716": [
               0.333,
-              1.4e-13
+              1.43e-13
             ],
             "p1465 3648b": [
               0.0139,
-              1.06e-51
+              9.08e-33
             ],
             "p2780 32140": [
               0.0139,
@@ -554,11 +555,11 @@
             ],
             "p2983 32278": [
               0,
-              1.28e-62
+              6.04e-41
             ],
             "p2611 57519": [
               0,
-              5.28e-44
+              0
             ]
           }
         ],
@@ -605,7 +606,7 @@
             "for": "p125 3647"
           }
         ],
-        "seconds": 18.4
+        "seconds": 13
       },
       {
         "result": "works",
@@ -647,7 +648,7 @@
             ],
             "p2611 57519": [
               0,
-              6.7e-42
+              0
             ]
           }
         ],
@@ -675,7 +676,7 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 1.7
       },
       {
         "result": "works",
@@ -683,7 +684,7 @@
           {
             "way": 1,
             "end": true,
-            "to": 1.83,
+            "to": 158.53,
             "on": 1,
             "stood": 0,
             "again": true,
@@ -694,7 +695,7 @@
           {
             "way": -1,
             "end": true,
-            "to": -1.8,
+            "to": -11.61,
             "on": 1,
             "stood": 0,
             "again": true,
@@ -703,8 +704,18 @@
             ]
           }
         ],
-        "seconds": 16.3,
-        "onPlay": 3.62
+        "freed": 2,
+        "freedFor": [
+          {
+            "pin": "p2760 6558",
+            "for": "p125 3647"
+          },
+          {
+            "pin": "p2766 6558",
+            "for": "p125 3647"
+          }
+        ],
+        "seconds": 651.7
       },
       {
         "result": "works",
@@ -732,16 +743,16 @@
             ]
           }
         ],
-        "seconds": 45.3
+        "seconds": 21.3
       }
     ],
-    "peak": 1287,
+    "peak": 1531,
     "replay": {
-      "code": "d97f09a67dead1f1c7b9a22ea3bebf00c2179d63fae0205117cd3c7ac7331e48",
+      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "ed153b7170a3041a2b7889fb6057dd6070d2479ad28c45678dc6e6096aad2cb1"
+      "readings": "281077cae79dc1f7111e18da3a887733315238c3ac1f1e18c2c9948023ab41b6"
     }
   }
 }

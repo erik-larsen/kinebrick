@@ -15,6 +15,7 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Beside } from './beside.ts';
 import { type Kind, panelsOf } from '../src/panel-rows.ts';
 import { BAR, MOST_LOAD, menuFaults, noProof, statusOf } from './green.ts';
 import type { Hold } from './holds.ts';
@@ -151,11 +152,12 @@ interface Figure {
   worst: number;
   median: number;
   load: number;
+  beside?: Beside; // what else ran meanwhile, where the record says it (scripts/beside.ts)
 }
 function figuresOf(r: Records, set: string): Figure[] {
   const out: Figure[] = [];
   const add = (what: string, by: Figure['by'], fps: any) => {
-    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0 });
+    if (typeof fps?.worst === 'number') out.push({ what, by, worst: fps.worst, median: fps.median, load: fps.load ?? 0, beside: fps.beside });
   };
   for (const f of r.viewer.get(set)?.functions ?? []) add(`fn ${f.function}`, 'the sweep', f.fps);
   add('roll', 'the sweep', r.viewer.get(set)?.roll);
@@ -181,7 +183,7 @@ export function framesSection(now: Records, then: Records): string[] {
       if (f.worst >= BAR) continue;
       if (noProof(f) && f.by === 'the sweep') again.add(set);
       const was = figuresOf(then, set).find((x) => x.what === f.what && x.by === f.by);
-      const line = `${set} ${f.what}: ${f.worst} (middle second ${f.median}), by ${f.by} at load ${f.load}; at the ref ${was ? was.worst : 'no figure'}`;
+      const line = `${set} ${f.what}: ${f.worst} (middle second ${f.median}), by ${f.by} at load ${f.load}${f.beside ? `, ${f.beside.othersCores} cores busy with other work` : ''}; at the ref ${was ? was.worst : 'no figure'}`;
       if (noProof(f)) doubtful.push(line);
       else if (!was || was.worst >= BAR) fell.push(line);
       else still.push(`${f.what} at ${f.worst}${f.by === 'the Play test' ? ' by Play' : ''}`);
