@@ -1,5 +1,5 @@
 // How the dispatcher (dispatch.ts) reaches a test runner: over SSH, or in a second folder on this
-// machine that stands in for one. Both start the runner's script (runner.ts) with one of its three
+// machine that stands in for one. Both start the runner's script (runner.ts) with one of its
 // requests, and nothing else, so that the runner's key can be limited to that script.
 
 import { type ChildProcess, execFile, spawn } from 'node:child_process';
@@ -59,7 +59,7 @@ export function readList(file = LIST): RunnerList {
 
 export interface Transport {
   // Starts the runner's script with a request. Its input and output carry the messages.
-  start(request: 'status' | 'job'): ChildProcess;
+  start(request: 'status' | 'job' | 'renew' | 'files'): ChildProcess;
   // Puts a commit of this checkout into the runner's clone, under a ref of its own.
   push(checkout: string, commit: string): Promise<void>;
 }
