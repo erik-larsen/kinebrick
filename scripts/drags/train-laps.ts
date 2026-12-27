@@ -8,7 +8,7 @@
 // Each frame is watched: how far the track moved from where it stood, how far the loops stand open,
 // the cut in use, how far each wheelset is off its rail, and how far the cars left moved.
 //
-//   npx tsx scripts/drags/train-laps.ts http://localhost:5183 [10194 | test-1] [--short]
+//   npx tsx scripts/drags/train-laps.ts http://localhost:5183 [10194 | test-1] [--short] [--rpm=24,60]
 import { loadavg } from 'node:os';
 import { chromium, type Page } from 'playwright';
 import { answer, LAUNCH, LIBRARY } from './drag.ts';
@@ -16,6 +16,7 @@ import { answer, LAUNCH, LIBRARY } from './drag.ts';
 const base = process.argv[2];
 const only = process.argv.slice(3).find((a) => !a.startsWith('--'));
 const short = process.argv.includes('--short'); // a try of the script: a tenth of each way
+const speeds = (process.argv.find((a) => a.startsWith('--rpm='))?.slice(6) ?? '24,60,150,300').split(',').map(Number); // of the test layout's laps
 const started = Date.now();
 const seen: string[] = [];
 let ok = true;
@@ -104,7 +105,7 @@ if (!only || only === '10194') {
   await page.close();
 }
 if (!only || only === 'test-1') {
-  for (const clockwise of [false, true]) for (const rpm of [24, 60, 150, 300]) {
+  for (const clockwise of [false, true]) for (const rpm of speeds) {
     const page = await open('Test-Switch and crossing.mpd');
     const said = await page.evaluate('window.kinebrick.setup.clickMagnet(69)');
     if (!/^Uncoupled/.test(String(said))) { ok = false; seen.push(`test-1: ${said}`); }
