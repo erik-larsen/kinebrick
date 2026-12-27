@@ -9353,9 +9353,19 @@ export class Kinematics {
     });
     const most = Math.max(1e-6, ...turns);
     const set = how === 'moved' ? turns.flatMap((x, i) => (x > most / 10 ? [i] : [])) : null;
-    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], stands: !this.options.lifted && this.contactTreads.length > 0, how, ms: Math.round(ms * 10) / 10, turn: set };
+    const line = { body, parts: this.mech.bodies[body].parts.slice(0, 40), joint: j, angle: this.jointAngles[j], ...this.againstChassis(body, grab), stands: !this.options.lifted && this.contactTreads.length > 0, how, ms: Math.round(ms * 10) / 10, turn: set };
     (process as any).getBuiltinModule('node:fs').appendFileSync(log, JSON.stringify(line) + '\n');
     return how;
+  }
+
+  // TRIAL: how far a body has turned (rad) and its grabbed point has gone (LDU) from as built, seen from the body with the most joints.
+  private againstChassis(body: number, grab: Vector3): { tilt: number; way: number } {
+    const jointsOf = this.mech.bodies.map(() => 0);
+    for (const j of this.mech.joints) for (const b of [j.bodyA, j.bodyB]) jointsOf[b]++;
+    const seen = this.poses[jointsOf.indexOf(Math.max(...jointsOf))].clone().invert().multiply(this.poses[body]);
+    const e = seen.elements;
+    const tilt = Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
+    return { tilt: Math.round(tilt * 10000) / 10000, way: Math.round(grab.clone().applyMatrix4(seen).distanceTo(grab) * 100) / 100 };
   }
 
   private pushStepByTiersNow(body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean = () => true): 'moved' | 'stuck' | 'blocked' {
