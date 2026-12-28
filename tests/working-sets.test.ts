@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
+import { markMisjudged, type Misjudged, misjudgedAt, modelName, MOST_LOAD, omrToPack, pairFaults, type Pairs, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfSet, UNMEASURED_COUNTS_GREEN, workingSets } from '../scripts/green.ts';
 import { packedFileName } from '../src/collisions.ts';
 
 // data/working-sets.json lists the models the viewer's menu groups under Working sets: the packed
@@ -25,8 +25,10 @@ describe('the Working sets menu', () => {
     }
   });
 
-  it('holds back a set that works in full but is below the bar of 10 frames a second (the 9397)', () => {
-    const s = statusOfSet('9397-1');
+  // The 8275 since gate 762, when the 9397's figures rose over the bar: its functions 5 and 7 stand still for over a
+  // second at the click, and nothing else keeps it from green.
+  it('holds back a set that works in full but is below the bar of 10 frames a second (the 8275)', () => {
+    const s = statusOfSet('8275-1');
     expect(s.share).toBe(1);
     expect(s.slow.below.length).toBeGreaterThan(0);
     expect(s.bucket).toBe(3);
@@ -69,8 +71,8 @@ describe('the Working sets menu', () => {
 
   it("counts the card's frames only for a row that plays: a row that does not play is not on the card", () => {
     const sweep = { functions: [{ function: 1, fps: frames(58) }], date: '', commit: '' };
-    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).bucket).toBe(4);
-    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).bucket).toBe(3);
+    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'does not play', fps: frames(3) }] }).slow.below).toEqual([]);
+    expect(statusOf(record, sweep, { functions: [{ function: 1, verdict: 'plays', fps: frames(3) }] }).slow.below).toEqual([['fn 1', 3, 5]]);
   });
 
   it('holds a set back for a function that works in the check and was never shown in the viewer, or has no frame figure', () => {
@@ -139,6 +141,40 @@ describe('the Working sets menu', () => {
     expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [], error: 'the page did not open' }] }).bucket).toBe(3);
     // A model whose card has no row passes: there is nothing to press.
     expect(statusOf(record, sweep, null, { models: [{ model: 'x', rows: [] }] }).bucket).toBe(4);
+  });
+
+  it('holds a set back with a row that does not play, which the card greys and the menu\'s test never presses (gate 762)', () => {
+    const two = (second: object = {}, result = 'works') => ({ set: 'x-1', curated: { model: 'x', functions: [{}, second] }, generated: { functions: [{ result: 'works' }, { result }] } });
+    const sweep = { functions: [1, 2].map((n) => ({ function: n, verdict: 'shown', fps: frames(58) })), date: '', commit: '' };
+    const menu = { models: [{ model: 'x', rows: [{ name: 'Rudder', passes: true, why: null, moved: 12 }] }] };
+    const card = (verdict?: string) => ({ functions: [{ function: 1, verdict: 'plays', fps: frames(58) }, ...(verdict ? [{ function: 2, verdict, reason: 'the boom did not move' }] : [])] });
+    const says = (r: ReturnType<typeof two>, panel: ReturnType<typeof card>, springsCount?: boolean) => { const s = statusOf(r, sweep, panel, menu, undefined, undefined, springsCount); return [s.bucket, s.play]; };
+    expect(says(two(), card('plays'))).toEqual([4, null]);
+    expect(says(two(), card('does not play'))).toEqual([3, ['function 2 does not play: the boom did not move']]);
+    // No row, no record: a function with nothing for Play to work, or one that is skipped.
+    expect(says(two(), card())).toEqual([4, null]);
+    // One that does not work by the check, or is held, is counted there; a spring row not at all yet.
+    expect(says(two({}, 'partly'), card('does not play'))).toEqual([2, null]);
+    expect(says(two({ springBack: true }), card('does not play'))).toEqual([4, null]);
+    expect(says(two({ springBack: true }), card('does not play'), true)).toEqual([3, ['function 2 does not play: the boom did not move']]);
+    // A row that the test itself misjudges is not counted, in its own set only.
+    const misjudged: Misjudged[] = [{ set: 'x-1', function: 2, why: 'measured against itself', mend: 'abc' }];
+    expect(statusOf(two(), sweep, markMisjudged('x-1', card('does not play'), misjudged), menu).bucket).toBe(4);
+    expect(statusOf(two(), sweep, markMisjudged('y-1', card('does not play'), misjudged), menu).bucket).toBe(3);
+  });
+
+  it('lets a row that the Play test misjudges count again once the mend of the test is in', () => {
+    const entry = (mend: string): Misjudged => ({ set: 'x-1', function: 1, why: '', mend });
+    const [isIn, isNot] = [entry('HEAD'), entry('0123456789abcdef0123456789abcdef01234567')];
+    expect(misjudgedAt([isIn, isNot])).toEqual([isNot]);
+    // The file: each entry names a function of a set whose Play record says that it does not play, with the cause.
+    const all: Misjudged[] = JSON.parse(readFileSync('data/play-misjudged.json', 'utf-8'));
+    for (const m of misjudgedAt(all)) {
+      const panel = JSON.parse(readFileSync(`data/panel/${m.set}.json`, 'utf-8'));
+      expect([m.set, m.function, panel.functions.find((f: { function: number }) => f.function === m.function)?.verdict]).toEqual([m.set, m.function, 'does not play']);
+      expect(m.why).not.toBe('');
+      expect(m.mend).toMatch(/^[0-9a-f]{7,40}$/);
+    }
   });
 
   it('holds a set back whose card has a row that fails after another row (gate 759)', () => {

@@ -1,16 +1,152 @@
 {
   "set": "8257-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T09:33:53.625Z",
-  "load": 5.8,
+  "commit": "f48457447",
+  "date": "2026-12-27T23:53:04.215Z",
+  "load": 9.6,
   "model": "8257-1 Cyber Strikers",
   "opened": "file",
-  "loadSeconds": 0.9,
-  "ground": null,
-  "noGround": "its functions list free wheels or tracks, and the viewer found no tread on the ground (a wheel with no tyre has none: what bears on the ground is what touches it)",
-  "seconds": 1,
-  "passes": false,
-  "fails": [
-    "no ground"
-  ]
+  "loadSeconds": 1,
+  "ground": {
+    "wheels": [
+      25,
+      43,
+      380,
+      383,
+      379,
+      377
+    ],
+    "radius": 51,
+    "least": 320.4,
+    "standingPart": 298,
+    "notMeasured": 391
+  },
+  "push": {
+    "part": 343,
+    "way": 1,
+    "strokeLdu": 640.9,
+    "straight": {
+      "asked": 767.2,
+      "went": 765.9,
+      "sideways": 0,
+      "turned": 0,
+      "steered": 0,
+      "tracks": true
+    },
+    "caughtUp": true,
+    "travel": 765.9,
+    "least": 320.4,
+    "standingBody": 0,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": [],
+    "back": {
+      "part": 343,
+      "way": -1,
+      "strokeLdu": 640.9,
+      "straight": {
+        "asked": 530.4,
+        "went": 268.5,
+        "sideways": 0,
+        "turned": 0,
+        "steered": 0,
+        "tracks": true
+      },
+      "caughtUp": true,
+      "travel": 268.5,
+      "least": 162.4,
+      "standingBody": 0,
+      "behind": [],
+      "behindCount": 0,
+      "passes": true,
+      "freeWay": 163.4,
+      "stoppedBy": [
+        25,
+        355
+      ],
+      "stops": [
+        "p164 2723.dat / p602 2723.dat ×133",
+        "p163 32062.dat / p602 2723.dat ×68",
+        "p25 6579.dat / p355 3702.dat ×66"
+      ]
+    }
+  },
+  "wheel": {
+    "part": 23,
+    "wheelTurned": 17.9,
+    "caughtUp": true,
+    "travel": 910.5,
+    "least": 320.4,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": []
+  },
+  "motor": {
+    "part": 23,
+    "started": true,
+    "seconds": 15,
+    "verdict": "passes",
+    "tread": 45,
+    "rolled": 355.6,
+    "turn": 320.4,
+    "travel": 355.6,
+    "least": 266.7,
+    "share": 1,
+    "seen": true,
+    "standingBody": 1,
+    "behind": [],
+    "behindCount": 0,
+    "passes": true,
+    "stops": [
+      "p164 2723.dat / p602 2723.dat ×195",
+      "p163 32062.dat / p602 2723.dat ×96",
+      "p164 2723.dat / p601 32062.dat ×11"
+    ]
+  },
+  "rows": [
+    {
+      "name": "Scissor linkage: purple arrow",
+      "drives": false,
+      "playedAt": "f48457447"
+    },
+    {
+      "name": "Catch: purple target lever",
+      "drives": false,
+      "playedAt": "f48457447"
+    },
+    {
+      "name": "Free wheels",
+      "drives": true,
+      "seconds": 2,
+      "verdict": "passes",
+      "tread": 45,
+      "rolled": 169.5,
+      "halfTurn": 160.2,
+      "travel": 169.5,
+      "least": 127.1,
+      "share": 1,
+      "seen": true,
+      "standingBody": 1,
+      "behind": [],
+      "behindCount": 0,
+      "stops": [],
+      "passes": true,
+      "playedAt": "f48457447"
+    },
+    {
+      "name": "Scissor linkage: teal arrow",
+      "drives": false,
+      "playedAt": "f48457447"
+    },
+    {
+      "name": "Catch: teal target lever",
+      "drives": false,
+      "playedAt": "f48457447"
+    }
+  ],
+  "seconds": 53.6,
+  "passes": true,
+  "fails": []
 }

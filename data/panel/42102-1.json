@@ -1,28 +1,67 @@
 {
   "set": "42102-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T18:08:52.763Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T08:03:46.444Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42102-1 Mini CLAAS XERION.mpd",
       "verdict": "plays",
-      "freezeMs": 81,
-      "load": 9.2,
+      "freezeMs": 73,
+      "load": 5.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 1,
-        "steps": 521,
-        "frames": 319,
+        "pressMs": 6,
+        "stallMs": 17,
+        "stallAt": 1,
+        "gaps200": 0,
+        "steps": 498,
+        "frames": 317,
         "seconds": 5.3,
         "calib": 1,
-        "load": 9.5,
+        "load": 5.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:02:48.662Z",
+          "to": "2026-12-28T08:02:53.962Z",
+          "load": [
+            6,
+            5.9
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 27.2,
+          "othersCores": 5.1
+        }
+      },
+      "stall": {
+        "stallMs": 19,
+        "stallAt": 5241,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:02:55.939Z",
+          "to": "2026-12-28T08:03:01.232Z",
+          "load": [
+            5.9,
+            5.7
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 24.4,
+          "othersCores": 4.6
+        }
       },
       "seconds": 15,
       "runs": [
@@ -35,27 +74,27 @@
             ],
             [
               22,
-              22.3
+              20.2
             ],
             [
               15,
-              21.8
+              20.2
             ],
             [
               0,
-              21.8
+              20.2
             ],
             [
               5,
-              21.8
+              20.2
             ],
             [
               121,
-              31.6
+              29.2
             ],
             [
               123,
-              31.6
+              29.2
             ]
           ],
           "stays": [
@@ -93,54 +132,72 @@
               0
             ]
           ],
-          "freezeMs": 81,
-          "load": 9.2,
+          "freezeMs": 73,
+          "load": 5.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 1,
-            "steps": 521,
-            "frames": 319,
+            "pressMs": 6,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 498,
+            "frames": 317,
             "seconds": 5.3,
             "calib": 1,
-            "load": 9.5,
+            "load": 5.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:02:48.662Z",
+              "to": "2026-12-28T08:02:53.962Z",
+              "load": [
+                6,
+                5.9
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 27.2,
+              "othersCores": 5.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 22.3,
+          "controlMoved": 20.2,
           "moves": [
             [
               13,
-              22.3
+              20.2
             ],
             [
               22,
-              22.3
+              20.2
             ],
             [
               15,
-              22.3
+              20.2
             ],
             [
               0,
-              22.3
+              20.2
             ],
             [
               5,
-              22.3
+              20.3
             ],
             [
               121,
-              32.3
+              29.4
             ],
             [
               123,
-              32.3
+              29.4
             ]
           ],
           "stays": [
@@ -178,21 +235,39 @@
               0
             ]
           ],
-          "freezeMs": 39,
-          "load": 9.4,
+          "freezeMs": 31,
+          "load": 5.7,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
-            "steps": 521,
-            "frames": 318,
+            "longestMs": 19,
+            "pressMs": 10,
+            "stallMs": 19,
+            "stallAt": 5241,
+            "gaps200": 0,
+            "steps": 489,
+            "frames": 315,
             "seconds": 5.3,
             "calib": 1,
-            "load": 9.4,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:02:55.939Z",
+              "to": "2026-12-28T08:03:01.232Z",
+              "load": [
+                5.9,
+                5.7
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 24.4,
+              "othersCores": 4.6
+            }
           },
           "reason": null
         }
@@ -202,38 +277,76 @@
       "function": 2,
       "model": "omr/42102-1 Mini CLAAS XERION.mpd",
       "verdict": "plays",
-      "freezeMs": 53,
-      "load": 10.8,
+      "freezeMs": 46,
+      "load": 5.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 15,
+        "pressMs": 5,
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
         "steps": 314,
         "frames": 314,
         "seconds": 5.2,
         "calib": 1,
-        "load": 9.3,
+        "load": 5.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:03:03.226Z",
+          "to": "2026-12-28T08:03:08.489Z",
+          "load": [
+            5.7,
+            5.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 25.6,
+          "othersCores": 4.9
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:03:03.226Z",
+          "to": "2026-12-28T08:03:08.489Z",
+          "load": [
+            5.7,
+            5.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 25.6,
+          "othersCores": 4.9
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 166.8,
+          "controlMoved": 167.2,
           "moves": [
             [
               112,
-              166.8
+              167.2
             ],
             [
               87,
-              173.1
+              177.9
             ],
             [
               109,
-              173.1
+              177.9
             ],
             [
               107,
@@ -262,45 +375,63 @@
             ]
           ],
           "freezeMs": 42,
-          "load": 10.1,
+          "load": 5.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
+            "pressMs": 5,
+            "stallMs": 17,
+            "stallAt": 3,
+            "gaps200": 0,
             "steps": 314,
             "frames": 314,
             "seconds": 5.2,
             "calib": 1,
-            "load": 9.3,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:03:03.226Z",
+              "to": "2026-12-28T08:03:08.489Z",
+              "load": [
+                5.7,
+                5.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 25.6,
+              "othersCores": 4.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 161.2,
+          "controlMoved": 167.1,
           "moves": [
             [
               112,
-              161.2
+              167.1
             ],
             [
               87,
-              177.9
+              173.2
             ],
             [
               109,
-              177.9
+              173.2
             ],
             [
               107,
-              155.1
+              162.3
             ],
             [
               108,
-              155.1
+              162.3
             ]
           ],
           "stays": [
@@ -320,21 +451,39 @@
               0
             ]
           ],
-          "freezeMs": 53,
-          "load": 10.8,
+          "freezeMs": 46,
+          "load": 5.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 1,
-            "steps": 317,
-            "frames": 318,
-            "seconds": 5.3,
+            "pressMs": 17,
+            "stallMs": 17,
+            "stallAt": 14,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 315,
+            "seconds": 5.2,
             "calib": 1,
-            "load": 10.8,
+            "load": 5.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:03:10.498Z",
+              "to": "2026-12-28T08:03:15.763Z",
+              "load": [
+                5.8,
+                5.9
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 25.3,
+              "othersCores": 4.8
+            }
           },
           "reason": null
         }
@@ -344,38 +493,76 @@
       "function": 3,
       "model": "omr/42102-1 Mini CLAAS XERION.mpd",
       "verdict": "plays",
-      "freezeMs": 40,
-      "load": 11.6,
+      "freezeMs": 44,
+      "load": 5.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
-        "steps": 322,
-        "frames": 322,
-        "seconds": 5.4,
+        "pressMs": 13,
+        "stallMs": 17,
+        "stallAt": 0,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
         "calib": 1,
-        "load": 11.6,
+        "load": 5.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:03:17.763Z",
+          "to": "2026-12-28T08:03:23.024Z",
+          "load": [
+            5.8,
+            5.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 26.2,
+          "othersCores": 5
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 0,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:03:17.763Z",
+          "to": "2026-12-28T08:03:23.024Z",
+          "load": [
+            5.8,
+            5.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 26.2,
+          "othersCores": 5
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 12.2,
+          "controlMoved": 11.1,
           "moves": [
             [
               103,
-              29.3
+              27
             ],
             [
               107,
-              29.9
+              27.5
             ],
             [
               108,
-              29.9
+              27.5
             ]
           ],
           "stays": [
@@ -413,38 +600,56 @@
               0
             ]
           ],
-          "freezeMs": 40,
-          "load": 11.6,
+          "freezeMs": 44,
+          "load": 5.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 0,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
             "calib": 1,
-            "load": 11.6,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:03:17.763Z",
+              "to": "2026-12-28T08:03:23.024Z",
+              "load": [
+                5.8,
+                5.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 26.2,
+              "othersCores": 5
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 12.1,
+          "controlMoved": 11.8,
           "moves": [
             [
               103,
-              29.5
+              28.7
             ],
             [
               107,
-              30
+              29.3
             ],
             [
               108,
-              30
+              29.3
             ]
           ],
           "stays": [
@@ -483,20 +688,38 @@
             ]
           ],
           "freezeMs": 38,
-          "load": 11.6,
+          "load": 5.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
             "calib": 1,
-            "load": 11.6,
+            "load": 6.1,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:03:25.018Z",
+              "to": "2026-12-28T08:03:30.287Z",
+              "load": [
+                5.8,
+                6.1
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 24.6,
+              "othersCores": 4.7
+            }
           },
           "reason": null
         }
@@ -506,26 +729,64 @@
       "function": 4,
       "model": "omr/42102-1 Mini CLAAS XERION.mpd",
       "verdict": "plays",
-      "freezeMs": 52,
-      "load": 11.8,
+      "freezeMs": 41,
+      "load": 5.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
-        "steps": 322,
-        "frames": 323,
-        "seconds": 5.4,
+        "pressMs": 16,
+        "stallMs": 17,
+        "stallAt": 14,
+        "gaps200": 0,
+        "steps": 315,
+        "frames": 316,
+        "seconds": 5.3,
         "calib": 1,
-        "load": 11.8,
+        "load": 5.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:03:32.281Z",
+          "to": "2026-12-28T08:03:37.561Z",
+          "load": [
+            5.9,
+            5.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 25.8,
+          "othersCores": 4.9
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 14,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:03:32.281Z",
+          "to": "2026-12-28T08:03:37.561Z",
+          "load": [
+            5.9,
+            5.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42113-1, slides held only where they stood at their end",
+            "second worker: slides on stubs in every set, reading only"
+          ],
+          "othersSeconds": 25.8,
+          "othersCores": 4.9
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 162.5,
+          "controlMoved": 166.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -547,26 +808,44 @@
             ],
             "all": true
           },
-          "freezeMs": 52,
-          "load": 11.8,
+          "freezeMs": 41,
+          "load": 5.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 9,
-            "steps": 322,
-            "frames": 323,
-            "seconds": 5.4,
+            "pressMs": 16,
+            "stallMs": 17,
+            "stallAt": 14,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 316,
+            "seconds": 5.3,
             "calib": 1,
-            "load": 11.8,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:03:32.281Z",
+              "to": "2026-12-28T08:03:37.561Z",
+              "load": [
+                5.9,
+                5.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 25.8,
+              "othersCores": 4.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 164.6,
+          "controlMoved": 165,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -577,32 +856,50 @@
             "played": [
               {
                 "part": 121,
-                "moved": 179.6,
+                "moved": 179.5,
                 "shows": [
                   [
                     121,
-                    179.6
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 40,
-          "load": 11.3,
+          "freezeMs": 34,
+          "load": 5.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
+            "pressMs": 7,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
             "calib": 1,
-            "load": 11.3,
+            "load": 5.7,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:03:39.541Z",
+              "to": "2026-12-28T08:03:44.812Z",
+              "load": [
+                5.8,
+                5.7
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42113-1, slides held only where they stood at their end",
+                "second worker: slides on stubs in every set, reading only"
+              ],
+              "othersSeconds": 26.2,
+              "othersCores": 5
+            }
           },
           "reason": null
         }

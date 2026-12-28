@@ -24,12 +24,12 @@ Each detail by the set it first appears in.
 | tail rotor | 1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter) | 2 |
 | propeller | 1993, [8022 Starter Set](https://erik-larsen.github.io/kinebrick/?model=8022-1%20Starter%20Set) | 5 |
 | twin rotors | 2014, [42020 Twin-rotor Helicopter](https://erik-larsen.github.io/kinebrick/?model=42020-1%20Twin-rotor%20Helicopter) | 1 |
-| fan | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 1 |
+| fan | 2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader) | 1 |
 | coaxial rotors | 2016, [42052 Heavy Lift Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42052-1) | 1 |
 | rear propeller | 2017, [42057 Ultralight Helicopter](https://erik-larsen.github.io/kinebrick/?model=42057-1%20Ultralight%20Helicopter) | 1 |
 | propellers | 2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) | 2 |
 | rotors | 2020, [42113 Bell-Boeing V-22 Osprey](https://erik-larsen.github.io/kinebrick/?model=42113-1%20Bell-Boeing%20V-22%20Osprey) | 1 |
-| fans | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
+| fans | 2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft) | 1 |
 
 ## Sets
 
@@ -42,7 +42,7 @@ Each detail by the set it first appears in.
 - *main rotor:* The handwheel high on the left side turns the main rotor: a crown gear on its axle drives the 24 tooth gear at the foot of the rotor mast. (works)
 - *tail rotor:* The same handwheel turns the tail rotor: a second crown gear on its axle drives an 8 tooth gear on a shaft running back down the tail boom through universal joints to a 16 tooth gear and a crown gear at the tail, whose belt wheel drives the tail rotor's pulley, two round plates, by a rubber band. (works)
 
-**1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
+**1990, [8825 Night Chopper](https://erik-larsen.github.io/kinebrick/?model=8825-1%20Night%20Chopper)**
 
 - *main rotor:* The handwheel on the right side turns the main rotor: the crown gear on its cross axle drives the 8 tooth gear at the foot of the rotor mast. (works)
 - *tail rotor:* The same handwheel turns the tail rotor: the crown gear drives a 14 tooth bevel gear on the front of a shaft running back along the tail boom, whose bevel gear at the tail drives the bevel gear on the tail rotor's cross axle. (works)
@@ -84,7 +84,7 @@ Each detail by the set it first appears in.
 
 - *propeller:* The engine spins the propeller at the back: an axle in the crankshaft's rear end carries a 24-tooth gear, which turns an 8-tooth gear on the propeller's shaft above it, three times as fast. (works)
 
-**2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
+**2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader)**
 
 - *fan:* Pushing the loader along runs its two-cylinder engine: both rear wheels' half axles carry 20-tooth bevel gears that turn a 12-tooth bevel gear on a shaft running back, whose 20-tooth gear turns the crankshaft's 12-tooth gear, so the two pistons go up and down and the fan at the back spins. (works)
 
@@ -114,7 +114,7 @@ Each detail by the set it first appears in.
 
 - *rotors:* With the rotor button pushed in, the motor spins both three-bladed rotors together, in opposite directions, through shafts out along the wing and up into the nacelles. (works)
 
-**2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
+**2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft)**
 
 - *fans:* Pushing the hovercraft along spins the two big fans at the back: two hidden rubber-tyred wheels under the hull turn a bevel gear, a shaft running back, two cross shafts and two upright shafts that come up inside the fans' mounts and drive each fan through bevel gears. (works)
 
