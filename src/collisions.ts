@@ -32,6 +32,10 @@ export const NEAR = 1;
 // How deep (LDU) a part may go into another that a turn only brushes past: with the shapes drawn in by
 // INSET, a corner that passes 0.1 deep is one that real parts, with their play, pass (see Kinematics.brushesPast).
 export const GRAZE_DEEP = 0.1;
+// Two parts no more than this far into each other (LDU) lie flush: they are not in contact. Whether two faces in one
+// plane cross is told by the last digits of where they stand: the 8859 Tractor's p116 and p149 lie within 0.00001 LDU
+// of each other over 0.14 radian of its hitch lever's turn, which ended at -0.60 on one machine and at -0.69 on another.
+const FLUSH = 0.001;
 // How deep (LDU) a part that touches one of two like parts may go into either as they turn round under it
 // (see Collisions.goesRound). It stands in a wide gap of the 187 set files: of the 23 pairs
 // that touch at every angle and overlap at some, the two of the 42112 Concrete Mixer Truck's drum go 0.12 deep at
@@ -1305,7 +1309,9 @@ export class Collisions {
           const a = Math.floor(key / n);
           const b = key % n;
           if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
-          if (this.letBy.has(key) && !this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) brushed = true;
+          // Flush, they touch as good as anywhere near here, so the bodies are not taken for clear of each other.
+          if (!this.deeperThan(FLUSH, a, b, partMatrices)) brushed = true;
+          else if (this.letBy.has(key) && !this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) brushed = true;
           else if (!this.goesRound(a, b)) return [a, b];
         }
       }
@@ -1320,7 +1326,7 @@ export class Collisions {
   // let by that have come clear. `now` places the parts, `movedBy` as in check.
   grazes(now: () => Matrix4[], movedBy: () => Vector3 | null): Omit<Grazes, 'stands'> {
     const n = this.shapes.length;
-    const overlaps = (a: number, b: number, at: Matrix4[]) => this.shapes[a].box.clone().applyMatrix4(at[a]).intersectsBox(this.shapes[b].box.clone().applyMatrix4(at[b])) && this.overlap(a, b, at);
+    const overlaps = (a: number, b: number, at: Matrix4[]) => this.shapes[a].box.clone().applyMatrix4(at[a]).intersectsBox(this.shapes[b].box.clone().applyMatrix4(at[b])) && this.overlap(a, b, at) && this.deeperThan(FLUSH, a, b, at);
     return {
       let: (a, b) => void this.letBy.add(pairNumber(a, b, n)),
       hold: (a, b) => void this.letBy.delete(pairNumber(a, b, n)),

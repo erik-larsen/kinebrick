@@ -40,6 +40,18 @@ describe('two cubes let by', () => {
     grazes.forgetClear();
     expect(grazes.isLet(0, 1)).toBe(false);
   });
+
+  // Whether two faces in one plane cross is told by the last digits of where they stand (the 8859's p116 and p149).
+  it('are not in contact where they only lie flush', () => {
+    for (const by of [0, 1e-9, 1e-5, 9e-4]) {
+      const now = [at(0), at(touching - by)];
+      const c = new Collisions([cube, cube], [0, 1], new Set(), [at(0), at(50)]);
+      expect(c.check(now)).toBeNull();
+      expect(c.grazes(() => now, () => null).overlap(0, 1)).toBe(false);
+      // Asked again from there, further in: they have not been taken for clear of each other.
+      expect(c.check([at(0), at(touching - 0.002)])).toEqual([0, 1]);
+    }
+  });
 });
 
 const file = 'omr/8081-1 Extreme Cruiser.mpd';

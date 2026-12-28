@@ -1922,15 +1922,19 @@ async function start() {
     airDriving: () => !!airPlay?.driving(),
     blockedBy: () => {
       const now = placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix));
-      const met = collisions!.check(now, kin.movedBy);
-      // What only hangs gives way there (see mayStand).
+      const pair = collisions!.check(now, kin.movedBy);
+      // Whether something is met is asked first, and an end of travel only then, but the ground is a part met too,
+      // for the solver as in the check: what only hangs gives way there (see mayStand). It was told of parts alone,
+      // and the 8859's hitch lever stopped at -0.08 radian where a hanging part of it touched the ground.
+      const limit = pair ? null : kin.atLimit();
+      const met = pair ?? (limit || kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
       kin.met = () => met;
       // And a contact a turn only brushes is let by (see Kinematics.brushesPast).
       kin.grazes ??= {
         ...collisions!.grazes(() => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix)), () => kin.movedBy),
         stands: () => setup.blockedBy() === null,
       };
-      return met ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
+      return met ?? limit;
     },
     slideOf,
     stickOf,

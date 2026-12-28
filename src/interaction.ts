@@ -1136,7 +1136,8 @@ export function setUpInteraction(s: InteractionSetup) {
       const allowed = () => {
         const pair = s.blockedBy();
         const here = s.kin.met?.() ?? null;
-        met ??= here;
+        // (The ground is met by one part, given twice: nothing there is held back.)
+        if (here && here[0] !== here[1]) met ??= here;
         toEnd = pair && !here ? shareToEnd(s.kin, start) ?? 0 : 0;
         pairs.push(pair);
         return pair === null;
