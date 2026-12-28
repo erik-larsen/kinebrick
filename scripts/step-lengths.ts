@@ -7,6 +7,7 @@
 //   its result;
 //   an end, by more than END radians (LDU for what slides or is pushed), but for a push that nothing stopped (see ends);
 //   or what is left when it goes back, by more than HOME (LDU or degrees), with the springs or by itself.
+// A function on hold (data/holds.json) is compared by what its runs found, which its record keeps beside the hold.
 // It names each, the farthest first, and gives the counts, which each step of decision 767 must bring down or leave.
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -16,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 const END = 0.02;
 const HOME = 0.1;
 
-type Found = Record<string, unknown> & { result: string };
+type Found = Record<string, unknown> & { result: string; found?: Found };
 export type Hangs = { set: string; fn: number; results: string[] | null; end: number; home: number };
 
 const numbers = (x: unknown): (number | null)[] => (Array.isArray(x) ? x.flatMap(numbers) : [typeof x === 'number' ? x : null]);
@@ -53,7 +54,7 @@ const left = (f: Found, name: string) => Math.max(0, ...numbers(f[name] ?? []).m
 export function hangs(set: string, runs: (Found | null | undefined)[][]): Hangs[] {
   const out: Hangs[] = [];
   for (let fn = 0; fn < Math.max(...runs.map((r) => r.length)); fn++) {
-    const at = runs.map((r) => r[fn]);
+    const at = runs.map((r) => r[fn]?.found ?? r[fn]);
     if (at.every((f) => !f)) continue;
     if (at.some((f) => !f)) {
       out.push({ set, fn: fn + 1, results: at.map((f) => f?.result ?? 'none'), end: Infinity, home: 0 });
