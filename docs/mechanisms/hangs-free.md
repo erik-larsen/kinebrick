@@ -4,7 +4,7 @@ A part swings free under gravity: a hook, claw or bucket hangs straight, a tailg
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The hook hangs straight down beneath the boom tip as the cab slews and the boom luffs.
 
-Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 7 works, 2 partly, 6 skipped, 1 not checked.
+Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 8 works, 1 partly, 6 skipped, 1 not checked.
 
 ## By decade
 
@@ -21,12 +21,12 @@ Each detail by the set it first appears in.
 |---|---|---|
 | hook | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 4 |
 | claw | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
-| foot | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
+| foot | 1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge) | 1 |
 | fork | 2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1) | 1 |
 | chain | 2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer) | 1 |
 | grab | 2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader) | 1 |
 | tailgate | 2014, [42023 Construction Crew](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42023-1) | 2 |
-| basket | 2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1) | 1 |
+| basket | 2015, [42031 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42031-1%20Cherry%20Picker) | 1 |
 | trapdoor | 2015, [42040 Fire Plane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42040-1) | 1 |
 | bucket | 2019, [42088 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42088-1) | 1 |
 | stretcher | 2019, [42092 Rescue Helicopter](https://erik-larsen.github.io/kinebrick/?model=42092-1%20Rescue%20Helicopter) | 1 |
@@ -45,7 +45,7 @@ Each detail by the set it first appears in.
 
 - *claw:* The claw head hangs on an axle at the tip of the front arm, so it swings to hang straight down as the arms move. (skipped)
 
-**1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1)**
+**1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge)**
 
 - *foot:* A black T-shaped foot hangs on a cross axle under the front of the body and swings. (works)
 
@@ -55,7 +55,7 @@ Each detail by the set it first appears in.
 
 **2007, [8273 Off Road Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8273-1)**
 
-- *fork:* The fork hangs from the jib's end and stays level as the crane moves, carrying the tan load. (partly)
+- *fork:* The fork hangs from the jib's end and stays level as the crane moves, carrying the tan load. (works)
 
 **2009, [8063 Tractor with Trailer](https://erik-larsen.github.io/kinebrick/?model=8063-1%20Tractor%20with%20Trailer)**
 
@@ -73,7 +73,7 @@ Each detail by the set it first appears in.
 
 - *tailgate:* The dump body's tailgate hangs from pins at its top and swings open as the body tips, letting the load out. (works)
 
-**2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1)**
+**2015, [42031 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42031-1%20Cherry%20Picker)**
 
 - *basket:* The work basket hangs from the boom tip on pins and a pin joiner, so it swings and swivels and can be kept upright as the boom rises. (works)
 

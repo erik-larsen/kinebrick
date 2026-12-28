@@ -2,6 +2,7 @@
 
 import { Vector3 } from 'three';
 import type { Connection } from '../mechanism.ts';
+import type { PlacedPart } from '../ldr.ts';
 import { findGears, rackMesh } from './gears.ts';
 import { axialOverlap, AXIS_TOLERANCE, axleStops, rigidGroups, type WorldCylinder } from './shared.ts';
 import { across, betweenBodies, closesTriangle, oneLine, oneWay, otherBody, wayOf } from './triangles.ts';
@@ -18,7 +19,7 @@ import { across, betweenBodies, closesTriangle, oneLine, oneWay, otherBody, wayO
 // axles: most are held there by their neighbours, or by friction.
 // Turns the parts' turning connections with the axle into slides that turn (with their travel
 // as extents, see slideRange), and returns the connections between the parts of a stack.
-export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): Connection[] {
+export function slidingOnAxles(parts: PlacedPart[], roles: string[], cyls: WorldCylinder[], connections: Connection[], bodyOf: number[]): Connection[] {
   const TOUCH = 0.5; // LDU: parts along an axle this close touch
   const result: Connection[] = [];
   // Indexes, made once: on a big model every axle against every cylinder and every connection,
@@ -47,7 +48,24 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
   // the hinge a linkage swings that part on (see linked), whichever axle comes first in the model: the
   // 8855 Prop Plane's elevator rod, whose hinge had become a slide on an axle before it, was held fast.
   const made = new Set<Connection>();
-  for (const axle of cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle')) {
+  // Also a crank's stub: the axle end of a connector whose body turns in the frame, and only there, on one line
+  // that the stub stands out from (a steering crank, its stub out to the link's hub). As the crank swings, what the link holds at one height
+  // must slide along the stub. And the stub of a hub that itself rides on such a stub, in the link it carries.
+  const stubs = cyls.filter((c) => c.gender === 'M' && roles[c.part] !== 'axle' && roles[c.part] !== 'motor' && c.secs.every((s) => s.shape === 'A'));
+  const onStub = new Set<number>(); // the bodies made to slide on a stub
+  const standsOut = (stub: WorldCylinder) => {
+    const own = bodyOf[stub.part];
+    const beside = (c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, stub.start).cross(stub.dir).length())) >= AXIS_TOLERANCE;
+    const hinges = (byBody.get(own) ?? []).filter((c) => bodyOf[c.male] !== bodyOf[c.female] && (beside(c) || (c.male !== stub.part && c.female !== stub.part)));
+    if (!hinges.some((c) => bodyOf[c.male] === 0 || bodyOf[c.female] === 0) || !hinges.every((c) => c.kind === 'revolute')) return false;
+    const dir = new Vector3().subVectors(hinges[0].to, hinges[0].from).normalize();
+    const offLine = (p: Vector3) => new Vector3().subVectors(p, hinges[0].from).cross(dir).length();
+    return Math.abs(dir.dot(stub.dir)) < 1e-3 && hinges.every((c) => offLine(c.from) < AXIS_TOLERANCE && offLine(c.to) < AXIS_TOLERANCE) && offLine(stub.start.clone().addScaledVector(stub.dir, new Vector3().subVectors(hinges[0].from, stub.start).dot(stub.dir))) < AXIS_TOLERANCE;
+  };
+  const isStub = new Set(stubs);
+  const stub = (c: WorldCylinder) => isStub.has(c);
+  for (const axle of [...cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle'), ...stubs.filter(standsOut), ...stubs.filter((c) => !standsOut(c))]) {
+    if (stub(axle) && !standsOut(axle) && !onStub.has(bodyOf[axle.part])) continue;
     const length = axle.secs.reduce((sum, sec) => sum + sec.length, 0);
     const at = (p: Vector3) => new Vector3().subVectors(p, axle.start).dot(axle.dir);
     // The parts on the axle, each with where it lies along it.
@@ -86,7 +104,17 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
         const [a, b] = [bodyOf[c.male], bodyOf[c.female]];
         const other = a === bodyOf[part] ? b : b === bodyOf[part] ? a : -1;
         const across = new Vector3().subVectors(c.to, c.from).normalize().cross(axle.dir).length() > 0.5;
+        if (!across && other >= 0 && carried(c, other, bodyOf[part])) return true;
         return other >= 0 && other !== bodyOf[part] && other !== shaft && across && joinsShaft(other, bodyOf[part]) && canSwing(c, other);
+      });
+    // On a stub, a part also slides where a link carries it: the hinge c to the link lies beside the stub,
+    // along it, and the link swings on a third body about an axis across the stub (a steering link's beam,
+    // which the steering arms carry back a little as they swing).
+    const carried = (c: Connection, link: number, own: number) =>
+      stub(axle) && c.kind === 'revolute' && link !== own && link !== shaft && !onAxle(c) &&
+      (byBody.get(link) ?? []).some((h) => {
+        const third = bodyOf[h.male] === link ? bodyOf[h.female] : bodyOf[h.male];
+        return h.kind === 'revolute' && ![own, link, shaft].includes(third) && new Vector3().subVectors(h.to, h.from).normalize().cross(axle.dir).length() > 0.5 && joinsShaft(third, link);
       });
     // Whether the part's body can really swing about the hinge c on `other`, as it rides the
     // axle. If `other` turns on the shaft itself (by a joint straight between their bodies),
@@ -146,7 +174,10 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
       // a shaft turning in a row of its holes): those hold the axle, rather than ride on it.
       const bodies = new Set(stack.map((p) => bodyOf[p]));
       if (bodies.has(0) || [...spans.keys()].some((p) => bodies.has(bodyOf[p]) && !stack.includes(p))) continue;
-      let [below, above] = [lo, length - hi];
+      // On a stub the part may reach past the free end by half its length; the stub's other end is its connector.
+      const past = stub(axle) ? (hi - lo) / 2 : 0;
+      const free = past && at(new Vector3().setFromMatrixPosition(parts[axle.part].matrix)) > length / 2 ? 0 : 1;
+      let [below, above] = [lo + (free === 0 ? past : 0), length - hi + (free === 1 ? past : 0)];
       for (const [other, [a, b]] of spans) {
         if (stack.includes(other)) continue;
         if (b <= lo + TOUCH) below = Math.min(below, Math.max(0, lo - b));
@@ -168,13 +199,14 @@ export function slidingOnAxles(roles: string[], cyls: WorldCylinder[], connectio
         const way = new Vector3().subVectors(c.to, c.from).dot(axle.dir) >= 0 ? 1 : -1;
         const room: [number, number] = a === shaft ? [-above, below] : [-below, above];
         made.add(c);
+        if (stub(axle)) onStub.add(a === shaft ? b : a);
         c.kind = 'slide';
         c.turns = true;
         // Held where it is built, as a shock absorber's spring holds its slide (see
         // Joint.springHeld): a part turning on an axle stays put along it by friction, and slides
         // only when a drag can't go otherwise (the 8002's tail on its 10L axle, which a drag of
         // the shell slid 33 LDU and left there).
-        c.springHeld = true;
+        c.springHeld = !stub(axle);
         c.extents = { male: [0, 0], female: way > 0 ? room : [-room[1], -room[0]], overlap: 0 };
       }
       // The stack's parts, each turning against the next.

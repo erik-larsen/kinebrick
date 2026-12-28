@@ -52,7 +52,7 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -1311,6 +1311,7 @@ async function start() {
       // A pneumatic hose's parts are not tested, as a path's pieces aren't: a hose bends (see
       // collisionsNow in check-functions.ts).
       collisions = new Collisions(shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s)), mech.bodyOf, connected, placedAt, true, obstacles);
+      collisions.like = likeParts(mech, startParts.map((p, i) => ({ name: p.name, matrix: placedAt[i] })));
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = neverStops(mech);

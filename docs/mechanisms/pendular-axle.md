@@ -46,7 +46,7 @@ Each detail by the set it first appears in.
 
 - *rear axles:* The two rear axles each rock side to side on a turntable, so all six wheels stay on rough ground. (works)
 
-**2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1)**
+**2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader)**
 
 - Four red shock absorbers, two on each axle, spring the axles against the chassis. (skipped)
 

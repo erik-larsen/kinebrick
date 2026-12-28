@@ -620,15 +620,15 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
 // every function holds 10 frames a second in the viewer; he found the 42129 at 3 or less when rolled).
 // Put in the page before its own code: every frame the browser draws is counted once (by the time
 // requestAnimationFrame gives its callbacks, the same for all of a frame's), while a window is open.
-// A window also keeps the press's freeze: from the pointer's press (or, for a Play, from the window's
-// opening, just before the click) to the first frame after it; and the solver's steps (the outermost
+// A window also keeps the press's freeze: from the pointer's press (or, for a Play, from the click on its
+// button) to the first frame after it; and the solver's steps (the outermost
 // calls of turnJoint and the push's steps, on whichever Kinematics the page has now).
 // As a string: the page lacks esbuild's __name.
 export const FRAME_HOOK = `(() => {
   const w = window;
   if (w.kbFrames) return;
   // onFrame: called once for each frame drawn (see each-frame.ts), or null.
-  const fw = { open: null, windows: [], pressAt: null, kin: null, depth: 0, onFrame: null, still: 0 };
+  const fw = { open: null, windows: [], pressAt: null, clicks: false, kin: null, depth: 0, onFrame: null, still: 0 };
   w.kbFrames = fw;
   fw.openWindow = (press) => {
     // A let-go's window still open: cut off by the next stroke, and kept, with no frame since the let-go
@@ -638,8 +638,9 @@ export const FRAME_HOOK = `(() => {
       else fw.open = null;
     }
     if (fw.open) fw.closeWindow();
-    fw.open = { at: performance.now(), end: 0, t: [], press: [], steps: 0 };
-    fw.pressAt = press ? performance.now() : null;
+    fw.open = { at: performance.now(), end: 0, t: [], press: [], pressed: [], steps: 0 };
+    fw.pressAt = null;
+    fw.clicks = !!press; // the click on a button, which no pointer presses, is the press
   };
   fw.openLetGo = () => {
     fw.openWindow(false);
@@ -664,7 +665,8 @@ export const FRAME_HOOK = `(() => {
     fw.windows = [];
     return out;
   };
-  addEventListener('pointerdown', () => { if (fw.open) fw.pressAt = performance.now(); }, true);
+  addEventListener('pointerdown', () => { if (fw.open) { fw.pressAt = performance.now(); fw.clicks = false; } }, true);
+  addEventListener('click', () => { if (fw.open && fw.clicks) { fw.pressAt = performance.now(); fw.clicks = false; } }, true);
   // Before the page's own answer to it: capturing, on the window.
   addEventListener('pointerup', () => { if (fw.open && fw.open.letGo) { fw.open.released = performance.now(); fw.still = 0; } }, true);
   const counted = (kin, name) => {
@@ -699,6 +701,7 @@ export const FRAME_HOOK = `(() => {
         // began, which may come before a press handled within it.
         if (fw.pressAt !== null) {
           fw.open.press.push(Math.max(0, performance.now() - fw.pressAt));
+          fw.open.pressed.push([fw.pressAt, t]);
           fw.pressAt = null;
         }
       }
@@ -711,7 +714,8 @@ export const FRAME_HOOK = `(() => {
 
 // `letGo`: a window round the pointer's letting go (see endStroke); `released`: when it let go;
 // `limited`: the next stroke, or the end of the wait, came before the page had nothing left to do.
-export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean };
+// `pressed`: for each press, when it came and the time of the first frame after it.
+export type FrameWindow = { at: number; end: number; t: number[]; press: number[]; pressed?: [number, number][]; steps: number; stroke?: boolean; beside?: Beside; letGo?: boolean; released?: number; limited?: boolean };
 
 // The calibration: a fixed piece of work in the page (5 million multiply-adds), its median time of
 // three, in ms. CALIB_IDLE_MS is its time on this machine (the 32 GB Mac mini, headless Chromium)
@@ -740,7 +744,11 @@ export type FrameFigures = {
   // stands: the 8868's function 5 had a gap of 433 ms, and 57 frames in its worst second (gate 760).
   worst: number;
   longestMs: number; // the longest gap between frames, from a window's opening to its closing
-  pressMs: number | null; // the longest press's freeze: from the press to the first frame after it
+  pressMs: number | null; // the longest press's freeze: from the press (a Play's click) to the first frame after it
+  // The stalls: see stallFigures. Not judged (STALLS_NOT_JUDGED).
+  stallMs?: number | null;
+  stallAt?: number | null;
+  gaps200?: number | null;
   steps: number; // the solver's steps in the windows
   frames: number;
   seconds: number; // the windows' time in all
@@ -754,6 +762,34 @@ export type FrameFigures = {
   beside?: Beside;
 };
 
+// A stall is any gap between frames after the first frame that follows a press: someone who holds the control, or
+// watches a Play, sees the model stand still. The press's own freeze is pressMs, not a stall; a let-go's is in
+// letGoFigures. `pressMs` is the longest press's freeze, `stallMs` is the longest of the windows, `stallAt` when it began, in ms from the press before it
+// (from the click, for a Play), `gaps200` how many were longer than STALL_LONG ms. All null where no press was
+// answered by a frame. Used by the sweep, the Play test and the train's frames (scripts/train-fps.ts).
+export type StallFigures = { pressMs: number | null; stallMs: number | null; stallAt: number | null; gaps200: number | null };
+export const STALL_LONG = 200;
+// Said in each record that holds them (the orchestrator, 27 December 2026: no verdict and no green rule reads them
+// before a limit is set, from the figures of all green sets of one gate).
+export const STALLS_NOT_JUDGED = 'stallMs, stallAt and gaps200 are a report only: no verdict reads them';
+export function stallFigures(windows: FrameWindow[]): StallFigures {
+  const press = windows.filter((w) => !w.letGo).flatMap((w) => w.press);
+  let longest: StallFigures = { pressMs: press.length ? Math.round(Math.max(...press)) : null, stallMs: null, stallAt: null, gaps200: null };
+  for (const w of windows) {
+    if (w.letGo || !w.pressed?.length) continue;
+    const times = [...w.t.filter((t) => t <= w.end), w.end];
+    for (let i = 1; i < times.length; i++) {
+      const press = w.pressed.filter(([, first]) => first <= times[i - 1]).at(-1);
+      // Before the first press's frame, or up to the first frame after another press (its pressMs).
+      if (!press || w.pressed.some(([, first]) => first === times[i])) continue;
+      const gap = Math.round(times[i] - times[i - 1]);
+      const gaps200 = (longest.gaps200 ?? 0) + (gap > STALL_LONG ? 1 : 0);
+      longest = gap > (longest.stallMs ?? -1) ? { ...longest, stallMs: gap, stallAt: Math.max(0, Math.round(times[i - 1] - press[0])), gaps200 } : { ...longest, gaps200 };
+    }
+  }
+  return longest;
+}
+
 // The figures of a set of windows (one control's strokes, one Play), or null if there are none.
 export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Number(process.env.KB_SWEEP_PAGES ?? 1)): FrameFigures | null {
   // On whichever window has it: takeFrames puts it on the last, which a let-go's may be, so it is read before those are taken out.
@@ -766,13 +802,11 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
   let frames = 0;
   let seconds = 0;
   let steps = 0;
-  const press: number[] = [];
   for (const w of windows) {
     const length = w.end - w.at;
     seconds += length;
     frames += w.t.length;
     steps += w.steps;
-    press.push(...w.press);
     const times = [w.at, ...w.t.filter((t) => t >= w.at && t <= w.end), w.end];
     for (let i = 1; i < times.length; i++) longest = Math.max(longest, times[i] - times[i - 1]);
     const whole = Math.floor(length / 1000);
@@ -793,7 +827,7 @@ export function frameFigures(windows: FrameWindow[], calibMs: number, pages = Nu
     median: round1(sorted[Math.floor(sorted.length / 2)] ?? 0),
     worst: round1(Math.min(sorted[0] ?? 0, ...last)),
     longestMs: Math.round(longest),
-    pressMs: press.length ? Math.round(Math.max(...press)) : null,
+    ...stallFigures(windows),
     steps,
     frames,
     seconds: round1(seconds / 1000),
@@ -836,6 +870,10 @@ export function letGoFigures(windows: FrameWindow[]): LetGoFigures | null {
 // The slowest of several figures (the fewest frames in a worst second), or null.
 export const slowestFigures = (all: (FrameFigures | null | undefined)[]): FrameFigures | null =>
   all.reduce<FrameFigures | null>((a, b) => (!b ? a : !a || b.worst < a.worst ? b : a), null);
+// The longest stall of a row's runs, with what else ran on the machine in that run; null where none has one.
+export type Stall = Omit<StallFigures, 'pressMs'> & { beside?: Beside };
+export const longestStall = (all: (FrameFigures | null | undefined)[]): Stall | null =>
+  all.reduce<Stall | null>((a, b) => (b && typeof b.stallMs === 'number' && b.stallMs > (a?.stallMs ?? -1) ? { stallMs: b.stallMs, stallAt: b.stallAt ?? null, gaps200: b.gaps200 ?? null, ...(b.beside ? { beside: b.beside } : {}) } : a), null);
 // The better of two measures of the same thing: load only slows a frame, so the faster is the truer.
 export const betterFigures = (a: FrameFigures | null, b: FrameFigures | null): FrameFigures | null => (!a ? b : !b ? a : b.worst > a.worst ? b : a);
 

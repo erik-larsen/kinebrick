@@ -37,9 +37,10 @@ import { caught } from './constraints/caught.ts';
 import { rests, restingOn } from './constraints/rests.ts';
 import { screws, threadOpening } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
+import { cables } from './constraints/cables.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
-import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without, withoutDirections } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
 import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere } from './givesWay.ts';
@@ -49,7 +50,7 @@ export { acrossDirections, nullSpace };
 
 // Each kind of connection's equations (see src/constraints/), in the order they're written: the
 // order of the rows decides which the elimination takes first, and so the motions to the last bit.
-const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, caught, tyres, rails, loops, strings];
+const CONNECTIONS: Connection[] = [holds, joints, couplings, spinners, links, gears, screws, rests, caught, tyres, rails, loops, strings, cables];
 
 // How far past the end of its travel a slide may go, in LDU, before it counts as there: closing
 // the loops leaves a slide built at its end a hair past it.
@@ -398,9 +399,9 @@ export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number
 // the cut-off: then the two differ by a motion, and not by rounding.
 const INSIDE = 1e-4;
 // With KINEBRICK_APART_COUNT=1, for the check's log (see check-functions): how often it was asked, how often `part` lay
-// off whole's span within a hundred times the cut-off either way, the motions too many it did away with, those it left
+// off whole's span within a hundred times the cut-off either way, the motions too many it did away with, how often that took reflections, those it left
 // (the two differed by a motion), and the furthest off. Else null, and nothing is worked out for it.
-export const apartCount = typeof process !== 'undefined' && process.env?.KINEBRICK_APART_COUNT === '1' ? { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 } : null;
+export const apartCount = typeof process !== 'undefined' && process.env?.KINEBRICK_APART_COUNT === '1' ? { asked: 0, near: 0, surplus: 0, byCount: 0, differ: 0, off: 0 } : null;
 export function apart(whole: number[][], part: number[][]): number[][] {
   const left = orthonormalize(whole.map((m) => without(m, part)), 1e-6);
   const surplus = left.length - (whole.length - part.length);
@@ -413,7 +414,16 @@ export function apart(whole: number[][], part: number[][]): number[][] {
   }
   if (surplus <= 0 || part.some((m) => Math.hypot(...without(m, whole)) > INSIDE)) return left;
   const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }));
-  return orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+  const right = orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+  if (right.length <= whole.length - part.length) return right;
+  // Still too many, with both lists clean to the last digits: then the sum itself let one back in. Where a motion of
+  // `part` is all but one of whole's own, what is left of the others comes to slivers, taken one after another; one
+  // of 2.2e-6 passed the cut-off, and the rounding it was scaled up with let the next be `part`'s own motion again.
+  // The 42080 Forest Machine's roll came back so, among its motions on its suspension, with all its tyres sliding: a
+  // push took its front hub for one that can stand still, held the bar p270 to it, and stopped after 11 LDU of 733.
+  // So they are taken out by reflections, which leave as many as there are.
+  if (apartCount) apartCount.byCount++;
+  return withoutDirections(whole, orthonormalize(inside.map((m) => whole.map((w) => dot(w, m)))));
 }
 
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:
@@ -3319,8 +3329,22 @@ export class Kinematics {
   }
 
   // What turns with a wheel on the ground, through gears: what a roll must turn, so nothing to hold in one.
+  // A differential with both its sides so turned turns its casing too, and what is geared to that: the 42093
+  // Corvette's drive shaft, on which its steering's idler gear turns loose, was taken for the steering's input,
+  // and rolled by a front wheel with it held the car could only steer.
   private rolledBodies(): Set<number> {
-    return new Set(this.contactTreads.flatMap((i) => [...this.gearedTo(this.mech.treads[i].body, true)]));
+    const rolled = new Set(this.contactTreads.flatMap((i) => [...this.gearedTo(this.mech.treads[i].body, true)]));
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const d of this.mech.differentials ?? []) {
+        if (rolled.has(d.casing) || !d.sides.every((s) => rolled.has(s))) continue;
+        for (const b of [...d.satellites, ...this.gearedTo(d.casing, true)]) rolled.add(b);
+        rolled.add(d.casing);
+        grew = true;
+      }
+    }
+    return rolled;
   }
 
   // And the steering bodies, where the input held does not hold them: the roll found with it held still
@@ -4463,6 +4487,7 @@ export class Kinematics {
     for (const { shafts } of this.couplings) tie(shafts.flatMap((sh) => [sh.body, sh.mount]));
     for (const loop of mech.loops ?? []) tie([...loop.wheels.flatMap((w) => [w.body, w.mount]), ...(loop.hooks ?? []).flatMap((h) => [mech.joints[h.joint].bodyA, mech.joints[h.joint].bodyB])]);
     for (const s of mech.strings ?? []) tie([...[s.drum, ...s.pulleys].flatMap((w) => (w ? [w.body, w.mount] : [])), ...(s.start ? [s.start.body] : []), s.end.body, ...(s.hook ? [s.hook.body] : [])]);
+    for (const { ends } of mech.cables ?? []) tie(ends.flatMap((e) => [e.body, e.mount]));
     for (const screw of mech.screws ?? []) tie([screw.input, screw.piston]);
     for (const rest of mech.rests ?? []) tie([rest.body, ...rest.on.map((o) => o.body)]);
     for (const { arm, rods } of mech.caught ?? []) tie([arm, ...rods]);
@@ -4506,6 +4531,7 @@ export class Kinematics {
     });
     for (const m of this.mech.meshes) ties.push([this.mech.gears[m.gearA].body, this.mech.gears[m.gearB].body]);
     for (const { shafts } of this.couplings) ties.push(shafts.flatMap((sh) => [sh.body, sh.mount]));
+    for (const { ends } of this.mech.cables ?? []) ties.push(ends.flatMap((e) => [e.body, e.mount]));
     for (const screw of this.mech.screws ?? []) ties.push([screw.input, screw.piston]);
     for (const rest of this.mech.rests ?? []) ties.push([rest.body, ...rest.on.map((c) => c.body)]);
     for (const { arm, rods } of this.mech.caught ?? []) ties.push([arm, ...rods]);
@@ -5983,7 +6009,7 @@ export class Kinematics {
   }
 
   private closeLoopsRounds(keep: number, past: { state: KinematicsState | null; gap: number; off: boolean }): number {
-    if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length) return 0;
+    if (this.mech.joints.every((_, j) => this.inTree(j)) && !this.mech.rests?.length && !this.mech.riders?.length && !this.mech.cables?.length) return 0;
     let last = 0;
     let previous = Infinity;
     let before: KinematicsState | null = null;

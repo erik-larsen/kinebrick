@@ -29,7 +29,7 @@
           "p236 32278",
           "p128 4519"
         ],
-        "note": "inferred: whether the crossbar slides or swings isn't clear from the book; the white joiners on the same long axle (p8 18948, p10 18948) may be meant as a grip for it too. The black arm's round end (p58) stands loose between two parts of the crossbar (p63, p64) and pushes one or the other: Kinebrick ties it to the crossbar across the two, so the play the real arm has there is left out."
+        "note": "inferred: whether the crossbar slides or swings isn't clear from the book; the white joiners on the same long axle (p8 18948, p10 18948) may be meant as a grip for it too. The black arm's round end (p58) stands loose between two parts of the crossbar (p63, p64) and pushes one or the other: Kinebrick ties it to the crossbar across the two, so the play the real arm has there is left out. What LEGO's picture shows, looked at enlarged on 27 December 2026 (page 96, lower left, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6310474.pdf#page=96): the boat from behind, with one arrow over the gear and one across each rudder, both to the left. The rudders are drawn nearly straight, so it gives the way they go and that they go together, but no angle. In Kinebrick the crossbar now slides in its track on the deck, and the gear turns 0.28 radian each way before the arm (p58) meets the crossbar (p60): 11 LDU of the crossbar, 15 and 18 degrees of the two rudders. With no collision test it would go 0.52 radian, 20 LDU, and 26 and 47 to 49 degrees. Whether the real arm meets the crossbar there has not been looked into."
       },
       {
         "name": "Worm drive: right daggerboard",
@@ -103,13 +103,12 @@
     ]
   },
   "generated": {
-    "commit": "fa4016f37",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 5,
+    "date": "2026-12-28",
+    "seconds": 8,
     "counts": {
-      "partly": 1,
-      "works": 3,
+      "works": 4,
       "not back": 1,
       "free-turned": 1,
       "skipped": 1
@@ -127,97 +126,90 @@
     ],
     "functions": [
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet (page 96, lower left) shows the crossbar shift and both rudders turn well past what happens here: the control turns 0.06 rad each way and stops (parts 37/60 and 46/60), and the check judges it by its rates. The crossbar p60 lies on the frame's two cross blocks p37 and p46 and is held only by its two link rods' ball joints and the arm, so nothing keeps it level: pushed 2.5 LDU sideways it tips 0.005 rad and one end goes 0.4 LDU into the block under it. The real bar slides along the blocks.",
-          "date": "2026-12-22"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              0.06,
-              -0.06
+        "result": "works",
+        "turned": [
+          [
+            0.28,
+            -0.28
+          ]
+        ],
+        "rates": [
+          {
+            "p60 40490": [
+              0,
+              39.5
+            ],
+            "p293 99012": [
+              1.14,
+              22.8
+            ],
+            "p316 99012": [
+              0.94,
+              18.8
+            ],
+            "p161 32278": [
+              0,
+              8.27e-22
+            ],
+            "p236 32278": [
+              0,
+              1.19e-21
+            ],
+            "p128 4519": [
+              0,
+              3.16e-37
             ]
-          ],
-          "rates": [
-            {
-              "p60 40490": [
-                0.537,
-                42.2
-              ],
-              "p293 99012": [
-                0.384,
-                7.67
-              ],
-              "p316 99012": [
-                0.354,
-                7.08
-              ],
-              "p161 32278": [
-                0,
-                1.36e-37
-              ],
-              "p236 32278": [
-                0,
-                1.36e-37
-              ],
-              "p128 4519": [
-                0,
-                3.27e-37
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0.05,
-                0.02
-              ],
-              [
-                0.05,
-                0.02
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0.05,
-                0.02
-              ],
-              [
-                0.05,
-                0.02
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              "limit",
-              "limit"
-            ]
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              37,
-              60,
-              0.06,
-              0.06
+              0
             ],
             [
               0,
-              -1,
-              46,
-              60,
-              0.06,
-              0.06
+              0
             ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "stop": [
+          [
+            "limit",
+            "limit"
+          ]
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            58,
+            60,
+            0.28,
+            0.28
           ],
-          "seconds": 0.2
-        }
+          [
+            0,
+            -1,
+            58,
+            60,
+            0.28,
+            0.28
+          ]
+        ],
+        "seconds": 0.7
       },
       {
         "result": "works",
@@ -284,7 +276,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 3
       },
       {
         "result": "works",
@@ -347,7 +339,7 @@
             ]
           ]
         ],
-        "seconds": 2
+        "seconds": 2.9
       },
       {
         "result": "works",
@@ -364,16 +356,16 @@
               28.3
             ],
             "p100 44294": [
-              2.84e-8,
+              0,
               32.9
             ],
             "p161 32278": [
               0,
-              1.61e-39
+              2.18e-37
             ],
             "p60 40490": [
               0,
-              2.68e-37
+              2.38e-37
             ]
           }
         ],
@@ -403,7 +395,7 @@
         ],
         "freeTurned": true,
         "strayed": [
-          "p133 32293"
+          "p130 6632"
         ],
         "stop": [
           [
@@ -429,20 +421,20 @@
             0.75
           ]
         ],
-        "seconds": 0.3
+        "seconds": 0.5
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 388,
+    "peak": 403,
     "replay": {
-      "code": "fbe2a2c598c5c48aa80cecda7187dc9f4e2891b90cc7668ce981b8bee5569e17",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "37f9a32b22d04287fbe3f594ae9b2ffd8a0b6803cd14f34f0ddca86a70a0cc85",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "bfa89627e86e768ec1fecb3c4433c4776b24a1ed3a646ec7e3f6d4b573990cdd"
+      "readings": "f6be7ec70ad11b68aebda02fa776ecf87a2a8f92e4527cac2bccb9da0970eea8"
     }
   }
 }

@@ -3,6 +3,7 @@ import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel, readParts } from '../scripts/load-model.ts';
 import { partShapes } from '../scripts/part-shapes.ts';
+import { AirPlay } from '../src/airPlay.ts';
 import { carriedAlong } from '../src/carriedAlong.ts';
 import { Collisions, connectedPairs, keptFileName, pairNumber } from '../src/collisions.ts';
 import { freePushStep, handStands, takePushStep } from '../src/interaction.ts';
@@ -29,8 +30,10 @@ async function rolled(set: string, part: number) {
   const grab = new Vector3().setFromMatrixPosition(parts[part].matrix);
 
   // Pushed one way (1) or the other (-1), at most `most` steps; with `carried`, by the rule. How many steps it went.
-  return (way: number, most: number, carried: boolean) => {
+  // `air`: with the air held in its cylinders, as the page holds it.
+  return (way: number, most: number, carried: boolean, air = false) => {
     const kin = new Kinematics(mech);
+    if (air) new AirPlay(mech, parts).set(kin);
     const place = placements();
     const allowed = () => {
       const met = collisions.check(place(kin.poses, mech.bodyOf, built), kin.movedBy);
@@ -88,6 +91,13 @@ describe('a model pushed along the ground', () => {
       }
     }, 120000);
   }
+
+  // With its air held, a false motion (see apart in kinematics.ts) made its front hub look able to stand still: the bar
+  // p270 on the hub was held to it, went round with it, and met p105 after 11 LDU, and p99 after 103 the other way.
+  it('rolls the 42080 with the bar at its front axle standing', async () => {
+    const push = await rolled('42080', 295);
+    for (const way of [1, -1]) expect(push(way, 120, true, true).steps).toBe(120);
+  }, 120000);
 
   it('leaves alone what the roll drives, and a motion with nothing loose in it', async () => {
     const { mech, parts } = await loadModel('omr/8815-1 Speedway Bandit.mpd', true);
