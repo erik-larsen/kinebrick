@@ -526,6 +526,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // on their own, and the meshes that came or went (see Collisions.watch).
   let shifted = new Set<number>();
   let geared: [number, Set<number>][] = [];
+  // The reading that test found its pairs for; none yet since the model was put back as loaded.
+  let watched: Mechanism | null = null;
   let sliders: Slider[] = [];
   let catches: Catch[] = [];
   let at: Vector3[] = [];
@@ -537,7 +539,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // (see Kinematics.steeringParts): the one as loaded finds its own.
     const steering = now !== asLoadedRef && kin ? kin.steeringParts() : null;
     ({ parts, mech, kin } = now);
-    if (now === asLoadedRef) [shifted, geared] = [new Set(), []];
+    if (now === asLoadedRef) [shifted, geared, watched] = [new Set(), [], null];
     if (steering) kin.keepSteeringParts(steering);
     // The model lifted, or set down again: a solver made so, as the viewer's option makes one.
     if (kin.options.lifted !== lifted) {
@@ -677,14 +679,16 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       stopWatch = new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, matrices, false, inTheWay);
       stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices);
     } else {
-      // Where a first step or a control has moved the model, a pair tested until now that touches is a part at
-      // its stop, and stays tested, as on the page (see readWhereItIs in main.ts); left out as near, the next
-      // turn went on through it. What touched as loaded is left out wherever it now is.
+      // Where a first step or a control has moved the model, the pairs are found afresh only once it is read
+      // afresh, as on the page (see readWhereItIs in main.ts), and a pair tested until then that touches is a
+      // part at its stop, and stays tested; left out as near, the next turn went on through it. What touched as
+      // loaded is left out wherever it now is. Nothing is taken over from the function or the way before.
       const moved = !standsAsLoaded();
+      if (moved && watched === mech) return stopWatch;
       stopWatch.keepNearAsLoaded = moved;
-      stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices, mech.bodyOf, null, moved ? shifted : null, geared);
+      stopWatch.watch(mech.bodyOf, faceToFace(stopWatch, connected), matrices, mech.bodyOf, null, moved && watched ? shifted : null, geared);
     }
-    [shifted, geared] = [new Set(), []];
+    [shifted, geared, watched] = [new Set(), [], mech];
     // A loose part never stops a motion, here as in the viewer (see Collisions.ignored).
     stopWatch.ignored = neverStops(mech);
     stopWatch.turning = turnsWithAWheel(mech, parts.map((p) => p.matrix));
