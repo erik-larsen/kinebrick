@@ -7850,9 +7850,12 @@ export class Kinematics {
         if (last?.joint === joint && last.way === way) this.move(last.motion, way * GRAZE_STEP);
         const deep = last !== null && grazes.deeper(PLAINLY_DEEP, a, b);
         this.restoreStepState(before);
+        if (process.env.KINEBRICK_LOOK_DEBUG) console.error(`looking ${a},${b} at ${(at * 57.29578).toFixed(2)} deep ${deep}`);
         for (let went = 0; !deep && went < GRAZE_REACH - 1e-9 && !clear; went += GRAZE_STEP) {
           this.moving = null; // a step refused ends the look: how near it could come (see turnJoint's halving) is not asked
-          if (Math.abs(this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands())) < GRAZE_STEP - 1e-9) break;
+          const wentLook = this.turnJointGivingWay(joint, way * GRAZE_STEP, () => grazes.stands());
+          if (process.env.KINEBRICK_LOOK_DEBUG) console.error(`look ${a},${b} from ${(at * 57.29578).toFixed(2)} at ${(this.jointAngles[joint] * 57.29578).toFixed(2)} went ${(wentLook * 57.29578).toFixed(3)} stopAt ${(stopAt * 57.29578).toFixed(2)} met ${this.met?.()} overlap ${grazes.overlap(a, b)}`);
+          if (Math.abs(wentLook) < GRAZE_STEP - 1e-9) break;
           clear = way * (this.jointAngles[joint] - stopAt) >= -1e-9 && !grazes.overlap(a, b);
         }
       } finally {
@@ -7936,6 +7939,7 @@ export class Kinematics {
   private contactsHeld = new Map<string, number>();
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
+  static noWayByLength = false; // TRIAL: where nothing gave way, a shorter step may still find a way
   noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)
   stood: number[] | null = null; // the joints' angles where the model last stood, before the step under way
   private hangingKept: Map<number, number> | null = null;
@@ -8250,9 +8254,10 @@ export class Kinematics {
       turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
     }
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
-    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
+    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Kinematics.noWayByLength ? angle - turned : Math.sign(angle)])) {
+      const asks = angle - turned; // TRIAL
       const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
-      if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [Math.sign(angle)]);
+      if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [Kinematics.noWayByLength ? asks : Math.sign(angle)]);
       turned += more;
     }
     return turned;
