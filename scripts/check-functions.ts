@@ -62,9 +62,10 @@
 // Each set's results are compared with what it had before, and each function that comes out
 // better or worse is listed as the run goes.
 //
-// Each function is checked in a process of its own (see main), so that nothing an earlier function
-// left behind changes how it comes out, and so that the whole check takes about as long as its work
-// shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
+// Each function is checked on a model read anew for it alone (its shapes, mechanism and solver), so that
+// nothing an earlier function left behind changes how it comes out. A set that took long the last time, or
+// much memory, is checked a function to a process (see SPLIT_OVER): the whole check then takes about as long
+// as its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
 // "uncommitted": true if src/ or data/ had changes not yet committed, and "holds": true if checked
 // with KINEBRICK_LEAST=0), the free-parts rule's mode (`freeParts`, see Options.freeParts), the date, how many functions came out each way, the model's loose
 // parts, and one entry per function, in the same order as curated.functions: its result, how long
@@ -223,6 +224,11 @@ const keptNearOf = new Map<string, [number, number][] | null>();
 // The quick sets: between them, every kind of mechanism the check can work (in the mechanism
 // catalog), but two only the slow 42054 and 42055 have, chosen for the least time the check
 // takes: about 6 minutes of one core's time in all, at 0.850.
+// A set that took more than this many seconds the last time, or more than this much memory in MB, is checked a
+// function to a process. The memory, as a process that reads a large model again and again grows with each (the
+// 42115's to 5.7 GB, where no function of it alone takes over 3.4), though it keeps nothing of the ones before.
+const SPLIT_OVER = 300;
+const SPLIT_OVER_MB = 1500;
 // A set that took more than this many seconds of work the last time is left out of the plain run,
 // which is run whenever it's wanted, and checked by `--slow` (or when named), before a merge to
 // main: 2 hours. Only the 8110 Unimog does (5 to 6 hours of work; 2 hours side by side, as long
@@ -262,7 +268,7 @@ interface Checked {
   result: Result;
   seconds?: number; // how long the function took to check
   scrub?: number; // the tyres' scrub allowance the function was raised to, percent, where a motion needed more than the model's (see raiseScrub)
-  peak?: number; // for a set checked a function to a process: the most memory its process took, in MB (see check-pool.ts)
+  peak?: number; // the most memory its process took, in MB (see check-pool.ts)
   turned?: [number, number][]; // each control's turn against what its shaft turns in (or push), each way
   stepAsked?: [number, number][]; // each control's, each way: what the check asked where the pull ended on a stop that stepped a wheel (a strike, a stepper's end), else 0 (decision 449)
   still?: string[];
@@ -3333,12 +3339,24 @@ if (replayAt >= 0) {
   process.stdout.write(JSON.stringify(await replay(set)), () => process.exit(0));
 } else if (one >= 0) {
   const set = JSON.parse(readFileSync(args[one + 1], 'utf-8'));
-  await prepare(set);
-  const onlyAt = args.indexOf('--only'); // (internal) only this function, by its place in the list
-  const found = await check(set, onlyAt >= 0 ? Number(args[onlyAt + 1]) : null);
+  // (internal) Only this function, by its place in the list; or these, one after the other ("0,2,5").
+  const onlyAt = args.indexOf('--only');
+  const asked = onlyAt >= 0 ? args[onlyAt + 1].split(',').map(Number) : [null];
+  const found = [];
+  for (const only of asked) {
+    // Every function from the files: no object an earlier one worked is used again, as in a process of its
+    // own. What stays is the solver's compiled code, which a new process makes again each time: over half of
+    // what a process to each function added to the whole check.
+    shapesOf.clear();
+    keptNearOf.clear();
+    await prepare(set);
+    found.push(await check(set, only));
+  }
   // With the most memory it took (see check-pool.ts), for the next run to expect. Let the output
   // drain before the process ends: a pipe takes it in pieces.
-  process.stdout.write(JSON.stringify({ ...found, peak: peakMb() }), () => process.exit(0));
+  const peak = peakMb();
+  const said = found.map((f) => ({ ...f, peak }));
+  process.stdout.write(JSON.stringify(asked.length > 1 ? said : said[0]), () => process.exit(0));
 } else {
   await main();
 }
@@ -3415,26 +3433,26 @@ async function main() {
   const heap = `--max-old-space-size=${BUDGET_MB}`;
   // Every child of every check on the machine is entered in the pool with the memory it is
   // expected to take, and starts only when it fits (decision 229 of 2026-11-19): the most it took
-  // the last time (`peak` in the set's record, or the function's for a set checked a function to
-  // a process), else an estimate from the set's part count.
+  // the last time (its functions' `peak`), else an estimate from the set's part count.
   const pool = new Pool(poolDir());
   // Where the processes mark the models whose parts with no shape they have said (see firstToShow).
   process.env.KINEBRICK_SHAPES_SHOWN = mkdtempSync(join(tmpdir(), 'kinebrick-shapes-shown-'));
   process.on('exit', () => rmSync(process.env.KINEBRICK_SHAPES_SHOWN!, { recursive: true, force: true }));
   const parts = partCounts();
-  const expectedMb = (s: (typeof files)[number], only: number | null) => {
+  const expectedMb = (s: (typeof files)[number], only: number[] | null) => {
     const g = s.data.generated;
     const fns: Checked[] = (g?.functions ?? []).map(foundOf);
-    const peak = only !== null ? (fns[only]?.peak ?? g?.peak) : (g?.peak ?? (fns.some((c) => c?.peak) ? Math.max(...fns.map((c) => c?.peak ?? 0)) : undefined));
-    return peak ?? estimateMb(parts.get(s.data.set) ?? 0);
+    const peaks = fns.flatMap((c, i) => (c?.peak && (!only || only.includes(i)) ? [c.peak] : []));
+    return peaks.length ? Math.max(...peaks) : (g?.peak ?? estimateMb(parts.get(s.data.set) ?? 0));
   };
-  // Checks a set in a process of its own, or with `only`, one of its functions: what it found,
-  // and how long it took (not counting the wait for room in the pool).
-  const inProcess = async (s: (typeof files)[number], only: number | null, way: number | null = null) => {
-    const entry = await pool.reserve(expectedMb(s, only), `${s.data.set}${only === null ? '' : ` function ${only + 1}`}${way === null ? '' : ` control ${way + 1}`}`);
-    return new Promise<{ found: Found; seconds: number }>((resolve) => {
+  // Checks a set in a process of its own, or with `only`, these of its functions, each on a model read anew:
+  // what it found (for each of them, in turn; or what went wrong, once), and how long it took (not counting
+  // the wait for room in the pool).
+  const inProcess = async (s: (typeof files)[number], only: number[] | null, way: number | null = null) => {
+    const entry = await pool.reserve(expectedMb(s, only), `${s.data.set}${only === null ? '' : ` function ${only.map((i) => i + 1).join(', ')}`}${way === null ? '' : ` control ${way + 1}`}`);
+    return new Promise<{ found: Found[]; seconds: number }>((resolve) => {
       const started = Date.now();
-      const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--one', s.file, ...(only === null ? [] : ['--only', String(only)]), ...(way === null ? [] : ['--way', String(way)])], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--one', s.file, ...(only === null ? [] : ['--only', only.join(',')]), ...(way === null ? [] : ['--way', String(way)])], { stdio: ['ignore', 'pipe', 'inherit'] });
       if (child.pid) pool.started(entry, child.pid);
       else pool.release(entry);
       let out = '';
@@ -3448,14 +3466,14 @@ async function main() {
         clearTimeout(timer);
         pool.release(entry);
         const seconds = Math.round((Date.now() - started) / 1000);
-        let found: Found;
-        if (timedOut) found = { timedOut: limit };
+        let found: Found[];
+        if (timedOut) found = [{ timedOut: limit }];
         else {
           try {
             if (code !== 0) throw new Error(`exit ${code}`);
-            found = JSON.parse(out);
+            found = [JSON.parse(out)].flat();
           } catch (err) {
-            found = { failed: (err as Error).message };
+            found = [{ failed: (err as Error).message }];
           }
         }
         resolve({ found, seconds });
@@ -3505,12 +3523,13 @@ async function main() {
     done++;
     if ('counts' in found) for (const [k, n] of Object.entries(found.counts)) if (k in RANK) results[k as Result] = (results[k as Result] ?? 0) + n;
   };
-  // The work to do, each piece a process: one function of a set, the slowest first, side by side with
-  // everything else, and put together when the set's last is done. Until 28 December 2026 only a set that
-  // took over 300 seconds was checked so, and any other in one process, each function from the model as
-  // loaded but on a solver that the ones before it had worked: the 8859's function 4 went to -0.73 radians
-  // after function 1, and to -0.60 alone. A set takes as long as its slowest function, not as all of them
-  // (the 8110 Unimog, 5 hours in one process). Its `seconds` are its functions' added up.
+  // The work to do, each piece a process: the functions of a set, one after the other, or of a set that took
+  // long the last time (or timed out), or much memory (see SPLIT_OVER), one function, the slowest first, side by side
+  // with everything else, and put together when the set's last is done: such a set takes as long as its slowest
+  // function, not as all of them (the 8110 Unimog, 5 hours in one process). In one process too, each function
+  // is checked on a model read anew for it, so the results are the same either way. Until 28 December 2026 the
+  // functions of one process shared a solver: the 8859's function 4 went to -0.73 radians after function 1,
+  // and to -0.60 alone. A set's `seconds` are its processes' added up.
   // In the slow check, or anywhere with KINEBRICK_SPLIT_WAYS=1 (to try it on a quick set), a split
   // set's function with several controls not worked together goes a control to a process (see
   // combineWays): each control starts from the model as loaded too, so the results are the same,
@@ -3528,8 +3547,9 @@ async function main() {
       return !withoutChecking(fn) || (alike[0] === fn && alike.every((other) => withoutChecking(other))) ? [i] : [];
     });
   };
-  // How a set's check is shared out among processes: a function to a process, or also a control to a
-  // process (see waysOf); all in one only where it has one function, or for --causes, which works none.
+  // How a set's record says its check was shared out: each function on its own reading of the model (in a
+  // process of its own or not, which changes nothing), or also a control to a process (see waysOf); all on
+  // one reading only where it has one function, or for --causes, which works none.
   const planOf = (s: (typeof files)[number]): Plan => {
     const functions: Fn[] = s.data.curated.functions;
     if (causes || (functions.length < 2 && !waysOf(functions[0]))) return 'one';
@@ -3592,7 +3612,7 @@ async function main() {
     if (planOf(s) === 'one') {
       queue.push(async () => {
         checking.set(s.data.set, Date.now());
-        const { found, seconds } = await inProcess(s, null);
+        const { found: [found], seconds } = await inProcess(s, null);
         finish(s, found, seconds, ['functions' in found && found.readings ? { only: null, way: null, readings: found.readings } : null]);
       });
       continue;
@@ -3617,12 +3637,17 @@ async function main() {
       const traced = models.flatMap((m) => airTraced.get(m) ?? []);
       if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
     };
-    // Checks function i in a process (its control `way` only, if given): its entry, or null if the
-    // process failed.
-    const run = async (i: number, way: number | null = null): Promise<Checked | null> => {
+    // Checks these functions in a process, one after the other: each one's entry, or null if the process failed.
+    const runAll = async (these: number[], way: number | null = null): Promise<(Checked | null)[]> => {
       if (!checking.has(s.data.set)) checking.set(s.data.set, Date.now());
-      const { found, seconds } = await inProcess(s, i, way);
+      const { found, seconds } = await inProcess(s, these, way);
       total += seconds;
+      return these.map((i, k) => take(i, way, found[k] ?? found[0]));
+    };
+    // Checks function i in a process of its own (its control `way` only, if given).
+    const run = async (i: number, way: number | null = null) => (await runAll([i], way))[0];
+    // Function i's entry from what its process found, which goes into the set's record.
+    const take = (i: number, way: number | null, found: Found): Checked | null => {
       if (!('functions' in found)) {
         failed ??= found;
         processes.push(null);
@@ -3637,6 +3662,17 @@ async function main() {
       const peak = (found as { peak?: number }).peak;
       return { ...found.functions[i], ...(peak ? { peak } : {}) };
     };
+    // A set that took little the last time: one process, in the list's order (see SPLIT_OVER).
+    if (took(s) <= SPLIT_OVER && took(s) >= 0 && expectedMb(s, todo) <= SPLIT_OVER_MB && !todo.some((i) => waysOf(functions[i]))) {
+      queue.push(async () => {
+        const these = [...todo].sort((i, j) => i - j);
+        for (const [k, entry] of (await runAll(these)).entries()) {
+          checked[these[k]] = entry ?? checked[these[k]];
+          functionDone();
+        }
+      });
+      continue;
+    }
     for (const i of todo) {
       const fn = functions[i];
       const n = waysOf(fn);

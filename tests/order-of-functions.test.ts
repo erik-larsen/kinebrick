@@ -1,30 +1,24 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
-// A function comes out the same wherever it stands in its set's list, as each is checked in a process of its
-// own. The 8859 Tractor's hitch (function 4) did not until 28 December 2026: checked after function 1, whose
-// steering wheel is on a loose mounting, it went to -0.73 rad, where alone it stops at -0.60.
-const LIST = JSON.parse(readFileSync('data/sets/8859-1.json', 'utf-8'));
-const missing = !existsSync('ldraw/parts') || !existsSync(LIST.curated.model);
+// A function comes out the same whether it is checked alone or after others in the same process, as each is
+// checked on a model read anew for it. The 8859 Tractor's hitch (function 4) did not until 28 December 2026:
+// checked after function 1, whose steering wheel is on a loose mounting, it went to -0.73 rad, where alone it
+// stops at -0.60 on the Mac mini and at -0.69 on the iMac (a rounding at p116 on p149, so no figure is asked for).
+const SET = 'data/sets/8859-1.json';
+const missing = !existsSync('ldraw/parts') || !existsSync(JSON.parse(readFileSync(SET, 'utf-8')).curated.model);
 
-// The hitch's entry, checked as the check does it, with the set's list holding these functions in this order.
-function hitch(numbers: number[]) {
-  const functions = numbers.map((n) => LIST.curated.functions[n - 1]);
-  const file = join(mkdtempSync(join(tmpdir(), 'order-')), '8859-1.json');
-  writeFileSync(file, JSON.stringify({ ...LIST, curated: { ...LIST.curated, functions }, generated: {} }));
-  const at = numbers.indexOf(4);
-  const r = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-functions.ts', '--one', file, '--only', String(at)], { encoding: 'utf-8', maxBuffer: 1e8, timeout: 110_000 });
+// The hitch's entry, with these functions checked in one process, by their places in the list; the hitch last.
+function hitchAfter(places: string) {
+  const r = spawnSync(process.execPath, ['--import', 'tsx', 'scripts/check-functions.ts', '--one', SET, '--only', places], { encoding: 'utf-8', maxBuffer: 1e8, timeout: 110_000 });
   if (r.error) throw r.error;
-  const { seconds: _, ...entry } = JSON.parse(r.stdout).functions[at];
+  const { seconds: _, ...entry } = [JSON.parse(r.stdout)].flat().at(-1).functions[3];
   return entry;
 }
 
-it.skipIf(missing)('a function comes out the same wherever it stands in the list (the 8859’s hitch)', () => {
-  const last = hitch([1, 4]);
-  expect(last.result).toBe('works');
-  expect(last.turned).toEqual([[0.58, -0.6]]);
-  expect(hitch([4, 1])).toEqual(last);
+it.skipIf(missing)('a function comes out the same alone and after others in one process (the 8859’s hitch)', () => {
+  const alone = hitchAfter('3');
+  expect(alone.result).toBe('works');
+  expect(hitchAfter('0,3')).toEqual(alone);
 }, 240_000);
