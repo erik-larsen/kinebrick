@@ -1350,7 +1350,7 @@ export class Kinematics {
   }
 
   // Where every body is in `state`, the model left as it is.
-  private posesIn(state: KinematicsState): Matrix4[] {
+  posesIn(state: KinematicsState): Matrix4[] {
     const [roots, angles, poses] = [this.rootPoses, this.jointAngles, this.poses];
     [this.rootPoses, this.jointAngles, this.poses] = [state.roots, state.jointAngles, poses.slice()];
     this.updatePoses();
@@ -7827,9 +7827,11 @@ export class Kinematics {
     if (!allowed) return this.turnJointAsked(joint, angle, allowed, maxStep);
     let stop: [number, number] | null = null;
     let refused = false;
+    let stopAt = 0; // where the control stood in the step last refused, or where in it the two met
     const asked = () => {
       if (allowed()) return true;
       stop = this.met?.() ?? null;
+      stopAt = this.hitAt ?? this.jointAngles[joint];
       refused = true;
       return false;
     };
@@ -7851,9 +7853,11 @@ export class Kinematics {
     };
     let turned = goOn(angle);
     // A motor's frame out of its tries (see triesLeft) may have ended further from the contact than the look's first
-    // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks.
-    const near = () => this.triesLeft === null || this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP;
-    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop)) {
+    // step goes, which would then find the two clear before it came to them: the next frame, nearer, looks. So may one
+    // whose big step was refused with tries left: the 8275 Motorized Bulldozer's blade, its motor at 60 turns a
+    // minute, was stopped at 158.54 rad by p2542 on p2786, the end of its travel, and looked from 158.43.
+    const near = () => this.triesLeft === null || (Math.abs(stopAt - this.jointAngles[joint]) <= GRAZE_STEP + 1e-9 && (this.triesLeft >= 0 || this.triesEndedAt <= GRAZE_STEP));
+    while (this.grazes && stop && near() && Math.sign(angle) * (angle - turned) > 1e-9 && this.brushesPast(this.grazes, joint, Math.sign(angle), stop, stopAt)) {
       stop = null;
       this.triesLeft = tries; // no end, so what follows has its tries again: else the motor would look for one here
       this.grazesPast++;
@@ -7862,6 +7866,12 @@ export class Kinematics {
     this.grazes?.forgetClear();
     return turned;
   }
+
+  // Where the last step of a turn began: for who asks whether the parts may stand after it, and may want to know what
+  // they pass through on the way there. The pose they last stood in need not be it, as the solver may have undone that.
+  // And, told by them, where the control stood in that step as two parts met, if that was before its end.
+  stepFrom: { joint: number; angle: number; state: KinematicsState; movedBy: Vector3 | null } | null = null;
+  hitAt: number | null = null;
 
   // Whether a turn's first step, refused, is closed on by halves (see turnPastGrazes and turnJointGivingWay), and
   // whether a turn is only a look past a contact (see brushesPast), which asks nothing of the kind.
@@ -7877,8 +7887,9 @@ export class Kinematics {
   // look at one costs a step or two, as most are deeper by the first, and is not repeated until the control
   // is let go. Other contacts met on the look are let by for the look alone, as far as they are no deeper than that
   // either, and all must be clear together: the 42077 Rally Car's function 7 meets the next pair of the same two gears
-  // before the first is clear, and ended there or went on by where its steps fell.
-  private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number]): boolean {
+  // before the first is clear, and ended there or went on by where its steps fell. `stopAt`: where the control stood in the step refused. Not
+  // yet past there, two parts that are clear have not come to each other.
+  private brushesPast(grazes: Grazes, joint: number, way: number, [a, b]: [number, number], stopAt: number): boolean {
     if (a === b || this.mech.joints[joint].kind !== 'revolute') return false;
     const key = [joint, way, a, b].join();
     const at = this.jointAngles[joint];
@@ -7887,8 +7898,9 @@ export class Kinematics {
     let clear = false;
     const looked: string[] = []; // for the trace
     const others: [number, number][] = [];
+    const wasLet = grazes.isLet(a, b);
     // Let by already, and it stopped the turn all the same: it is deeper here than it was when looked at.
-    if (!grazes.isLet(a, b)) {
+    if (!wasLet) {
       const [before, ws, met, given, noWay, tries, refusedAt] = [this.stepState(), this.ws, this.met, this.stopsGivenWay, this.noWay, this.triesLeft, this.refusedAt];
       // The whole drag, as what gives way on the look (see turnJointGivingWay) is to be held again.
       const drag = Object.fromEntries(Object.entries(this.drag).map(([k, v]) => [k, v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : v]));
@@ -7922,7 +7934,7 @@ export class Kinematics {
             looked.push(`and ${other.join()}`);
             [refused, this.moving, this.noWay] = [false, null, null];
           }
-          clear = [[a, b], ...others].every(([p, q]) => !grazes.overlap(p, q));
+          clear = way * (this.jointAngles[joint] - stopAt) >= -1e-9 && [[a, b], ...others].every(([p, q]) => !grazes.overlap(p, q));
           looked.push(clear ? 'clear' : 'in');
         }
       } finally {
@@ -7938,7 +7950,10 @@ export class Kinematics {
     }
     if (TRACE) trace({ event: clear ? 'brushed' : 'not brushed', joint, at, a, b, let: grazes.isLet(a, b), looked });
     if (clear) return true;
-    grazes.hold(a, b);
+    // Let by before and still in each other, they stay let by until they are clear (see Grazes.forgetClear), no
+    // deeper than GRAZE_DEEP: held here, every step was refused, the way back too, and the 8275's blade stopped at
+    // its top, "both ways".
+    if (!wasLet) grazes.hold(a, b);
     this.contactsHeld.set(key, at);
     return false;
   }
@@ -9289,6 +9304,7 @@ export class Kinematics {
       const played = this.played;
       const opens = played ? this.playOpened : 0;
       const before = this.snapshot();
+      this.stepFrom = { joint, angle: this.jointAngles[joint], state: before, movedBy: this.movedBy };
       const hasMoved = Math.abs(turned) > 1e-12 || underWay;
       const wasClosed = !played && this.loopOpening().most <= DEAD_POINT_GAP;
       const asFound = motion;

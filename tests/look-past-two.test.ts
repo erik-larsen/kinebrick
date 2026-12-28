@@ -69,3 +69,19 @@ describe('a look past a contact that meets another', () => {
     expect(turn(0.35, 0.01)).toBeLessThanOrEqual(0.1);
   });
 });
+
+describe('while a turn asks whether the parts may stand', () => {
+  it('says where the step began', () => {
+    const kin = new Kinematics(mech);
+    const joint = kin.parentLink(mech.bodyOf[1])!.joint;
+    const began: number[] = [];
+    kin.turnJoint(joint, 0.06, () => {
+      const from = kin.stepFrom!;
+      expect(from.joint).toBe(joint);
+      expect(kin.posesIn(from.state)).toHaveLength(kin.poses.length);
+      began.push(from.angle, kin.jointAngles[joint]);
+      return true;
+    }, 0.02);
+    expect(began.map((a) => Number(a.toFixed(9)))).toEqual([0, 0.02, 0.02, 0.04, 0.04, 0.06]);
+  });
+});
