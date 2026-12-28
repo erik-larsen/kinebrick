@@ -53,6 +53,8 @@
 //   npm run functions -- --causes     no drags: only works out afresh why each function that
 //                                     doesn't work doesn't (see causes.ts), from the results
 //                                     already written, and writes each one's `cause`
+//   npm run functions -- 855 --alone  every function that shares its set's process checked in one of its
+//                                     own too, and compared (see alsoAlone), not one in twenty
 //   npm run functions -- --quick      only the quick sets (QUICK): a couple of minutes, for every
 //                                     change; the whole check takes about an hour
 //
@@ -229,6 +231,9 @@ const keptNearOf = new Map<string, [number, number][] | null>();
 // 42115's to 5.7 GB, where no function of it alone takes over 3.4), though it keeps nothing of the ones before.
 const SPLIT_OVER = 300;
 const SPLIT_OVER_MB = 1500;
+// Of the functions that share a process, one in this many is checked in a process of its own too, and must
+// come out the same digit for digit (see alsoAlone).
+const ALSO_ALONE = 20;
 // A set that took more than this many seconds of work the last time is left out of the plain run,
 // which is run whenever it's wanted, and checked by `--slow` (or when named), before a merge to
 // main: 2 hours. Only the 8110 Unimog does (5 to 6 hours of work; 2 hours side by side, as long
@@ -3283,6 +3288,22 @@ async function replay(set: { curated: { model: string; functions: Fn[]; airPairi
   return { same: true };
 }
 
+// Whether a function (by its place in the list) that shares a process is checked in one of its own too: a
+// value at a module's top or on a class outlives the model read for one function, and one added that changes
+// what a later function finds would show nowhere else. Chosen by the set's name and the function's number, so
+// the same ones are chosen on every machine.
+const alsoAlone = (set: string, i: number) => parseInt(digestOf(`${set} function ${i + 1}`).slice(0, 8), 16) % ALSO_ALONE === 0;
+
+// What a function's process found, to compare with another's: all but its seconds and its memory.
+const asFound = (found: object) => JSON.stringify(found, (key, value) => (key === 'seconds' || key === 'peak' ? undefined : value));
+
+// Where two texts first differ: the end of what they share, and what follows in each.
+const difference = (a: string, b: string) => {
+  let k = 0;
+  while (k < a.length && a[k] === b[k]) k++;
+  return `${a.slice(Math.max(0, k - 40), k)}", then "${a.slice(k, k + 30)}" and "${b.slice(k, k + 30)}`;
+};
+
 // The digest of the check's own code: this script and everything it runs, bundled as esbuild
 // bundles it, but for the reading (inferMechanism and what only it uses), whose answers are
 // compared one by one instead (see readings.ts). Bundling keeps only the code the check can
@@ -3523,6 +3544,19 @@ async function main() {
     done++;
     if ('counts' in found) for (const [k, n] of Object.entries(found.counts)) if (k in RANK) results[k as Result] = (results[k as Result] ?? 0) + n;
   };
+  // The functions that share a process and are checked alone too (see alsoAlone): what the first of the two to
+  // end found, how many came out the same, and those that did not.
+  const firstOf = new Map<string, string>();
+  let alike = 0;
+  const unlike: string[] = [];
+  const compare = (name: string, found: Found) => {
+    const now = asFound(found);
+    const before = firstOf.get(name);
+    if (before === undefined) firstOf.set(name, now);
+    else if (before === now) alike++;
+    else unlike.push(name);
+    if (before !== undefined && before !== now) console.log(`${name}: NOT THE SAME in a process of its own as after its set's other functions, first at "${difference(before, now)}"`);
+  };
   // The work to do, each piece a process: the functions of a set, one after the other, or of a set that took
   // long the last time (or timed out), or much memory (see SPLIT_OVER), one function, the slowest first, side by side
   // with everything else, and put together when the set's last is done: such a set takes as long as its slowest
@@ -3638,11 +3672,14 @@ async function main() {
       if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
     };
     // Checks these functions in a process, one after the other: each one's entry, or null if the process failed.
-    const runAll = async (these: number[], way: number | null = null): Promise<(Checked | null)[]> => {
+    const runAll = async (these: number[], way: number | null = null, see: (i: number, found: Found) => void = () => {}): Promise<(Checked | null)[]> => {
       if (!checking.has(s.data.set)) checking.set(s.data.set, Date.now());
       const { found, seconds } = await inProcess(s, these, way);
       total += seconds;
-      return these.map((i, k) => take(i, way, found[k] ?? found[0]));
+      return these.map((i, k) => {
+        see(i, found[k] ?? found[0]);
+        return take(i, way, found[k] ?? found[0]);
+      });
     };
     // Checks function i in a process of its own (its control `way` only, if given).
     const run = async (i: number, way: number | null = null) => (await runAll([i], way))[0];
@@ -3664,13 +3701,17 @@ async function main() {
     };
     // A set that took little the last time: one process, in the list's order (see SPLIT_OVER).
     if (took(s) <= SPLIT_OVER && took(s) >= 0 && expectedMb(s, todo) <= SPLIT_OVER_MB && !todo.some((i) => waysOf(functions[i]))) {
+      const these = [...todo].sort((i, j) => i - j);
+      const nameOf = (i: number) => `${s.data.set} function ${i + 1}`;
+      // The first of them has none before it: nothing to compare.
+      const alone = these.slice(1).filter((i) => args.includes('--alone') || alsoAlone(s.data.set, i));
       queue.push(async () => {
-        const these = [...todo].sort((i, j) => i - j);
-        for (const [k, entry] of (await runAll(these)).entries()) {
+        for (const [k, entry] of (await runAll(these, null, (i, found) => alone.includes(i) && compare(nameOf(i), found))).entries()) {
           checked[these[k]] = entry ?? checked[these[k]];
           functionDone();
         }
       });
+      for (const i of alone) queue.push(async () => compare(nameOf(i), (await inProcess(s, [i])).found[0]));
       continue;
     }
     for (const i of todo) {
@@ -3737,6 +3778,8 @@ async function main() {
   // back whole but somewhere else (see notBackAs).
   if (notBack.torn + notBack['free-turned'] + notBack['moved whole']) console.log(`Not back: ${notBack.torn} came back torn, ${notBack['free-turned']} torn only where they move freely with the control held, ${notBack['moved whole']} came back whole but somewhere else`);
   if (byCount.length) console.log('Causes:\n' + byCount.map(([c, n]) => `  ${String(n).padStart(4)}  ${c} (${CAUSES[c].owner}): ${CAUSES[c].says}`).join('\n'));
+  if (alike + unlike.length) console.log(`${alike + unlike.length} functions that shared a process checked in one of their own too: ${unlike.length ? `${unlike.length} NOT THE SAME, so something outlives a function (see alsoAlone): ${unlike.join(', ')}` : 'all the same'}`);
+  if (unlike.length) process.exitCode = 1;
   // The mechanism catalog quotes each function's result: written afresh with them.
   if (!causes && !proposed) execFileSync('npx', ['tsx', 'scripts/mechanisms.ts'], { stdio: 'inherit' });
   if (failedSets.length) {
