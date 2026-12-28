@@ -9,7 +9,21 @@ import { turnsStiffly } from './fits.ts';
 // 43093's role"), their long forms, the half pin, and the two connectors with four friction pins.
 // Weight does not turn a part on one (see unreadFrictionJoints in src/weigh.ts), and a part that one
 // carries at the end of a driven shaft goes with it (see heldOnShafts in drivenPins.ts).
-export const UNREAD_FRICTION = ['43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989'];
+// The second row: ten parts whose shapes have friction ribs. Do not move them to the role "friction pin"
+// as they stand. With it no function of 72 sets checked got better and five got worse. Two of the five
+// come back where a drag holds the loose pins; the other three each have a cause that is not the pins'
+// and has to be mended first (27 December 2026):
+// - the 42021's function 3 (springs): the 15461 has two pins side by side, and fixPins below locks a
+//   friction pin for good to one of the parts it joins, so its link could never be freed;
+// - the 42122's function 1 (steering): the 44874 p68 bears the steering shaft and must turn a little,
+//   and the search for pins to free names p36, which does not help;
+// - the 42099's function 1 (front motor): the two halves of its chassis have nearly the same number of
+//   structure parts, and the 87082s tie enough to the rear half to make it the frame.
+// tests/friction-lists.test.ts names a part of our sets that has ribs and is on neither list.
+export const UNREAD_FRICTION = [
+  '43093', '11214', '18651', '89678', '32054', '65304', '55615', '48989',
+  '87082', '32138', '15461', '44874', '65489', '32069', '15092', '65098', '49130', '41680',
+];
 
 // A pin joins two parts through round holes, and both turn on it. Which of them the pin turns
 // with doesn't matter, so it's locked to one (the one it goes furthest into, or the first in
