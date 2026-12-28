@@ -27,6 +27,25 @@ describe('apart', () => {
     expect(outside(left)).toBeLessThan(1e-12);
   });
 
+  it('lets no motion of the part back in where the part is all but one of the whole', () => {
+    // As at the 42080 Forest Machine's push: the roll in terms of ten motions, both lists clean to the last digits.
+    const amounts = [4.6e-4, 1, 1.7e-6, -5.1e-6, -1.8e-5, -4.5e-6, -1.7e-5, 1.5e-11, -3.1e-6, 7e-12];
+    let seed = 1;
+    const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647 - 0.5;
+    const ten = orthonormalize(orthonormalize(amounts.map(() => Array.from({ length: 40 }, random))));
+    const roll = orthonormalize([ten[0].map((_, k) => amounts.reduce((sum, a, i) => sum + a * ten[i][k], 0))]);
+    // Taken out plainly, ten are left, and not nine.
+    expect(orthonormalize(ten.map((m) => without(m, roll)), 1e-6).length).toBe(10);
+    const left = apart(ten, roll);
+    expect(left.length).toBe(9);
+    const dot = (u: number[], v: number[]) => u.reduce((sum, x, k) => sum + x * v[k], 0);
+    left.forEach((m, i) => {
+      expect(Math.abs(dot(m, roll[0]))).toBeLessThan(1e-12);
+      expect(Math.hypot(...without(m, ten))).toBeLessThan(1e-12);
+      left.forEach((other, k) => expect(dot(m, other)).toBeCloseTo(i === k ? 1 : 0, 12));
+    });
+  });
+
   it('leaves the rest as it was, to the last digit', () => {
     const exact = [unit(0), unit(1)];
     expect(apart(whole, exact)).toEqual(orthonormalize(whole.map((m) => without(m, exact)), 1e-6));
