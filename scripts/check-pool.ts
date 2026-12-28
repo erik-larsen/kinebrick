@@ -70,6 +70,11 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpath
 import { availableParallelism, tmpdir, totalmem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { stopIfNotAsAsked } from './installed.ts';
+
+// Here, as every job goes through this file, the function check and the sweep too; and what the check's
+// code digest leaves out (see codeDigest in check-functions.ts) stays out of it.
+stopIfNotAsAsked();
 
 // Half the machine's memory, in MB.
 export const BUDGET_MB = Math.floor(totalmem() / 2 ** 20 / 2);

@@ -45,5 +45,5 @@ export default defineConfig({
   // .claude/, have tests of their own, which aren't this checkout's.
   // At most 6 test processes at a time: on a 12-core machine the default of 11 took about 12,500 MB
   // at the peak against 9,500 MB with 6, for the same 105 seconds (measured 2026-12-03).
-  test: { testTimeout: 120000, maxWorkers: 6, setupFiles: ['tests/setup.ts'], exclude: [...configDefaults.exclude, '.claude/**'] },
+  test: { testTimeout: 120000, maxWorkers: 6, globalSetup: ['tests/global-setup.ts'], setupFiles: ['tests/setup.ts'], exclude: [...configDefaults.exclude, '.claude/**'] },
 });
