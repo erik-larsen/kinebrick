@@ -201,10 +201,11 @@
     ]
   },
   "generated": {
-    "commit": "773bfb5ac",
+    "commit": "901061055",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 44,
+    "seconds": 50,
     "counts": {
       "works": 6,
       "partly": 1,
@@ -501,7 +502,7 @@
             1.2
           ]
         ],
-        "seconds": 6.1
+        "seconds": 7
       },
       {
         "result": "works",
@@ -723,7 +724,7 @@
           [],
           []
         ],
-        "seconds": 16.4
+        "seconds": 19.5
       },
       {
         "result": "works",
@@ -1033,13 +1034,13 @@
             0.18
           ]
         ],
-        "seconds": 5.3
+        "seconds": 6.1
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The slew turns only 0.03 rad each way before a collision stops it, in the check and by hand in the viewer. Traced on 2026-12-10 (decision 727): both stops are true contacts of the model as built. The boom lies in its rest between two uprights on the chassis (parts 684 and 685 against 861 and 864), and the hook is stowed at the front bumper, caught between the beam p604 and the axle p645. Raising the boom by its knob does not free the hook in the viewer (the knob stops at -3.5 rad, the hook against p604), and no knob lifts the hook off; a user lifts it off by hand. Page 266 draws the slew with the boom raised and the hook hanging free, a state no first step reaches. A slew of under two degrees is not shown as working.",
-          "date": "2026-12-10"
+          "reason": "The slew turns only 0.03 rad each way before the hook stops it: as built the hook hangs on the bumper's axle (step 350, page 213, circled in red), and page 266 slews with the hook hanging free. LEGO's own way is to take the hook off by hand, step 350 backwards; no step that a list has today can move a loose part by hand. Held until the hook can be taken off first.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -1192,7 +1193,7 @@
             null
           ]
         ],
-        "seconds": 4.6
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -1282,7 +1283,7 @@
             0.42
           ]
         ],
-        "seconds": 2.1
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -1375,18 +1376,18 @@
             1.5
           ]
         ],
-        "seconds": 3.6
+        "seconds": 4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1690,
+    "peak": 2506,
     "replay": {
       "code": "a4a92e9a47c9492a3422406985d441798ac4a5892173c9969c615784906f5f62",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "8e35e4d56f53ee93004793fc2b2bd4980390d5d7443b099fda8da090a04e6d5c",
+      "holds": "85afff0b8f3f271945673e3ec7b9b386dff617777da7636492f9a6ca8f501d67",
       "plan": "one",
       "readings": "7ac84e3e8c73af67270d77b71bca4308b8ed93bce99d38784dc40ac3221cf000"
     }
