@@ -46,6 +46,7 @@ if (at > 0) {
 }
 const sets = process.argv.slice(2).filter((a) => /^\\w+-\\w+$/.test(a));
 if (process.env.KINEBRICK_OLD) console.error('a count, with ' + process.env.KINEBRICK_OLD);
+if (process.argv.includes('--limit')) console.error('stopped after ' + process.argv[process.argv.indexOf('--limit') + 1]);
 for (const set of sets) {
   const file = 'data/sets/' + set + '.json';
   const data = JSON.parse(readFileSync(file, 'utf-8'));
@@ -375,6 +376,12 @@ describe('the proof of a branch', () => {
     expect(refused.stdout).toMatch(/left out: its ldraw\/ has other files/);
     expect(refused.stderr).toMatch(/no runner can take it now/);
     expect(refused.status).not.toBe(0);
+  });
+
+  it.concurrent('hands on how long a process of the check may take', () => {
+    const w = world();
+    expect(start(w, 'check', w.commit, '--limit', '240').status).toBe(0);
+    expect(readFileSync(join(w.runner.folder, '..', 'out/second/log.txt'), 'utf-8')).toMatch(/stopped after 240/);
   });
 
   it.concurrent('says whether functions came out the same alone in a process, and tells that from none compared', () => {
