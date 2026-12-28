@@ -4,14 +4,14 @@ A pawl on a gear lets it turn one way only until it's lifted. (Holding.)
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): A ratchet holds the boom up: the yellow lever's pawl rests on the luffing gears, so the boom can be raised, and lifting the lever lets it be lowered.
 
-Used in 7 of the 186 surveyed sets, by 7 functions. Kinebrick: 7 skipped.
+Used in 11 of the 186 surveyed sets, by 11 functions. Kinebrick: 11 skipped.
 
 ## By decade
 
 | | 1970s | 1980s | 1990s | 2000s | 2010s | 2020s |
 |---|---|---|---|---|---|---|
-| Sets | 1 of 9 | 1 of 18 | 2 of 32 | 2 of 23 | 1 of 83 | 0 of 21 |
-| Functions | 1 | 1 | 2 | 2 | 1 | 0 |
+| Sets | 1 of 9 | 2 of 18 | 2 of 32 | 2 of 23 | 3 of 83 | 1 of 21 |
+| Functions | 1 | 2 | 2 | 2 | 3 | 1 |
 
 ## Details
 
@@ -20,13 +20,19 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | boom | 1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) | 1 |
-| winch | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 6 |
+| three-point hitch | 1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor) | 1 |
+| winch | 1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane) | 8 |
+| winch and boom extension | 2020, [42108 Mobile Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42108-1) | 1 |
 
 ## Sets
 
 **1978, [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane)**
 
 - *boom:* A ratchet holds the boom up: the yellow lever's pawl rests on the luffing gears, so the boom can be raised, and lifting the lever lets it be lowered. (skipped)
+
+**1981, [8859 Tractor](https://erik-larsen.github.io/kinebrick/?model=8859-Tractor)**
+
+- *three-point hitch:* A blue brick that hangs from a pin on the cab's post rests on the 24-tooth gear on the hitch lever's shaft: a pawl that holds the hitch and the cultivator up; lifting it lets them down. (skipped)
 
 **1989, [8854 Power Crane](https://erik-larsen.github.io/kinebrick/?model=8854-Power%20Crane)**
 
@@ -48,9 +54,21 @@ Each detail by the set it first appears in.
 
 - *winch:* A pawl on a 5-long axle beside the winch axle's 16-tooth gear, held by a rubber axle joiner, keeps the hook from running down by itself. (skipped)
 
+**2012, [9395 Pick-Up Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9395-1)**
+
+- *winch:* A pawl hangs on the 24-tooth gear on the winch's reel and keeps the hook from running down by itself; lifting it lets the string out. (skipped)
+
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
 - *winch:* A ratchet on the winch stops it unwinding under load. (skipped)
+
+**2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1)**
+
+- *winch:* A pawl on the 16-tooth gear beside the winch's reel in the front bumper keeps the hook from being pulled out: the lever with the red ball, at the front left under the bonnet, is pulled forward to free it, and a rubber axle joiner puts it back. The hook can be wound in without touching the lever. (skipped)
+
+**2020, [42108 Mobile Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42108-1)**
+
+- *winch and boom extension:* A red lever with a white ball on each side of the superstructure is a pawl on a 24-tooth gear, and lets it turn one way only. The one on the right side holds the hook up: the hook can be raised with it shut, and it must be opened to lower the hook. The one on the left side holds the boom out: the boom can be extended with it shut, and it must be opened to pull the boom in. (skipped)
 
 ---
 
