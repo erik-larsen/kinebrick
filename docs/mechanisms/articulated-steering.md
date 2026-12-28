@@ -24,7 +24,7 @@ Used in 6 of the 186 surveyed sets, by 7 functions. Kinebrick: 6 works, 1 partly
 
 - The knob on the cab roof steers: its vertical shaft drives a 20-tooth gear that turns the turntable between the front and rear halves, so the machine bends in the middle (articulated steering). (works)
 
-**2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
+**2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader)**
 
 - The knob on top behind the cab (the hand-of-god gear) steers the loader by bending it in the middle: its upright shaft's lower 12-tooth bevel gear turns a long shaft running forward, whose 12-tooth gear turns the 60-tooth turntable joining the front half (arm and front wheels) to the rear half (engine and rear wheels). (works)
 

@@ -39,7 +39,7 @@
         "mechanisms": [
           "double-wishbone"
         ],
-        "source": "book: steps 4-6 and 21-22 (the two grey shock absorbers)",
+        "source": "book: book 2 step 5 (one side's arms, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094171.pdf#page=5), step 6 (the other side's, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094171.pdf#page=6) and steps 21-22 (the two grey shock absorbers, https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6094171.pdf#page=30)",
         "control": [
           "p8 15459",
           "p9 15459"
@@ -47,12 +47,16 @@
         "lifted": true,
         "moves": [
           "p11 15459 against p8 15459",
-          "p12 15460"
-        ],
-        "stays": [
+          "p12 15460",
+          "p10 15459 against p9 15459",
           "p13 15460"
         ],
-        "note": "the arms on the other side stay put; each side works alone. lifted: the text has the wheel or arm moved (\"pushing a ski up swings its upper and lower arms together\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel"
+        "note": "each side works alone: p8 moves p11 and p12, and p9 moves p10 and p13. lifted: the text has the wheel or arm moved (\"pushing a ski up swings its upper and lower arms together\"), so it is worked with the model held in the hand, the frame still and no tyre on the ground, its own shock absorber giving through its travel",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the list named two controls and one side's parts; both sides named, as the booklet builds both; the mechanism is unchanged"
+        }
       },
       {
         "does": "The two shock absorbers' springs hold the front up.",
@@ -110,7 +114,7 @@
         "moves": [
           "p0 14720 against p95 41239"
         ],
-        "note": "The tips of the skis p182 and p173 32062 hang free, so they need not come back to where they were."
+        "note": "The tips of the skis p182 and p173 32062 hang free, so they need not come back to where they were. They stand equally far off, and the check names one or both by the last digits: such a tie, not a second part gone astray."
       }
     ],
     "questions": [
@@ -120,16 +124,16 @@
     ]
   },
   "generated": {
-    "commit": "01ef69a5c",
+    "commit": "0d37905c3",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 2,
+    "date": "2026-12-27",
+    "seconds": 3,
     "counts": {
       "no": 1,
-      "partly": 2,
+      "works": 4,
+      "partly": 1,
       "not back": 2,
       "torn": 1,
-      "works": 3,
       "free-turned": 1
     },
     "loose": [],
@@ -239,10 +243,10 @@
             0
           ]
         ],
-        "seconds": 0.2
+        "seconds": 0.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.3,
@@ -252,9 +256,6 @@
             0.2,
             -0.3
           ]
-        ],
-        "moved": [
-          "p13 15460"
         ],
         "rates": [
           {
@@ -266,9 +267,13 @@
               0.0719,
               80
             ],
+            "p10 15459 against p9 15459": [
+              0,
+              0
+            ],
             "p13 15460": [
               0.0509,
-              9.75e-14
+              9.88e-14
             ]
           },
           {
@@ -278,7 +283,11 @@
             ],
             "p12 15460": [
               0.0509,
-              1.01e-13
+              1.04e-13
+            ],
+            "p10 15459 against p9 15459": [
+              1.4e-7,
+              40
             ],
             "p13 15460": [
               0.0719,
@@ -359,20 +368,11 @@
             "p11 15459 against p8 15459",
             "p12 15460"
           ],
-          []
-        ],
-        "wrongBy": [
-          [],
           [
+            "p10 15459 against p9 15459",
             "p13 15460"
           ]
         ],
-        "judged": [
-          0,
-          1
-        ],
-        "cause": "not-driven",
-        "detail": "p11 15459 against p8 15459",
         "seconds": 0.6
       },
       {
@@ -413,13 +413,13 @@
           ]
         ],
         "strayed": [
-          "p182 32062"
+          "p173 32062"
         ],
         "why": [
-          "p182 32062 was left 0.91 LDU, 0.65 degrees from where it was"
+          "p173 32062 was left 0.91 LDU, 0.65 degrees from where it was"
         ],
         "cause": "not-back-sprung",
-        "detail": "p182 32062",
+        "detail": "p173 32062",
         "seconds": 0.2
       },
       {
@@ -442,13 +442,13 @@
             ],
             "p186 32271": [
               0,
-              2.19e-15
+              2.24e-15
             ]
           },
           {
             "p177 32271": [
               0,
-              1.47e-15
+              1.61e-15
             ],
             "p186 32271": [
               1,
@@ -552,7 +552,7 @@
             0.47
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       },
       {
         "result": "works",
@@ -670,7 +670,7 @@
           [],
           []
         ],
-        "seconds": 0.5
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -740,16 +740,16 @@
             1.31
           ]
         ],
-        "seconds": 0.1
+        "seconds": 0.2
       }
     ],
-    "peak": 379,
+    "peak": 405,
     "replay": {
-      "code": "f5eddba7d70e9ed85e58e64521bbed7ebf892d78e1c0b31780986b3a6184af4a",
+      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e29ca11ca9757acb4285fe9cf4a93a2c929c8ea5cac33726f96c1e6fedd5b339"
+      "readings": "5c11e03f4910cd92774f751006b2ac32fed11c125b1597a035a0b8af8ac007e2"
     }
   }
 }

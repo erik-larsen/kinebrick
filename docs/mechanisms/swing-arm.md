@@ -4,7 +4,7 @@ One arm carries the rear wheel, both rear wheels or the whole rear unit, pivotin
 
 First appears in 1988, in [8832 Roadster](https://erik-larsen.github.io/kinebrick/?model=8832-Roadster): The rear wheels ride on a swinging arm: two 1x6 bricks pivot on the long axle under the seat and are joined at the back by an axle that pushes the shock absorber up against the roll bar, so the back wheels can rise and fall together.
 
-Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 14 works, 2 partly.
+Used in 16 of the 186 surveyed sets, by 16 functions. Kinebrick: 15 works, 1 partly.
 
 ## By decade
 
@@ -75,9 +75,9 @@ Each detail by the set it first appears in.
 
 - *rear axle:* The rear axle is a swinging, sprung unit: it pivots at its front end and a single shock absorber above the differential lets it rise and fall. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
-- *rear axle:* The truck's rear axle swings up and down, sprung by a shock absorber. (partly)
+- *rear axle:* The truck's rear axle swings up and down, sprung by a shock absorber. (works)
 
 **2020, [42101 Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42101-1)**
 

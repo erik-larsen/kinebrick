@@ -39,7 +39,7 @@ import { Appearance } from './appearance.ts';
 import { readAutospin, writeAutospin } from './autospin.ts';
 import { placements } from './placed.ts';
 import { alongTheGround } from './along-the-ground.ts';
-import { collisionGeometry, Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom, underIt } from './collisions.ts';
+import { Collisions, connectedPairs, extentOf, INSET, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, layoutPairs, NEAR, packedFileName, pairNumber, PartMesh, partMeshes, shapesFrom, touchingFrom, underIt } from './collisions.ts';
 import { isLayout, Track, trainOnTrack } from './track.ts';
 import { keptPairs, keyFor, storedPairs, storePairs } from './keptPairs.ts';
 import { pointDirections, pushDirections, pushStep } from './push.ts';
@@ -52,7 +52,8 @@ import { leverAngleNow } from './valves.ts';
 import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops } from './mechanism.ts';
+import { findLoosePins } from './loosePins.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -60,7 +61,8 @@ import { ropesOf } from './inference/ropes.ts';
 import { BentShape } from './bentShapes.ts';
 import { Hoses } from './hoses.ts';
 import { carrierCylinders, pathCarrier } from './shapeCarrier.ts';
-import { pinsForShift } from './pinSearch.ts';
+import { onlyAgainstWorm } from './inference/friction.ts';
+import { asksForPins, goesOnPlay, pinsForShift } from './pinSearch.ts';
 import { Outlines } from './outlines.ts';
 import { Instancing, STAND_IN_LAYER } from './instancing.ts';
 import { LoopPath, loopLinks } from './paths.ts';
@@ -326,11 +328,12 @@ function whole(text: string | null): number | null {
 const modelUrls: Record<string, string> = import.meta.glob('../models/*.{ldr,mpd}', { query: '?url', import: 'default', eager: true });
 const packedUrls: Record<string, string> = import.meta.glob('../packed/*.mpd', { query: '?url', import: 'default', eager: true });
 // A set packed from the OMR's own file (scripts/pack-models.ts) has that file, corrected, in packed/omr/.
+// Both by packedFileName, as the build can't take every sign in a file's name.
 const omrUrls: Record<string, string> = import.meta.glob('../packed/omr/*.mpd', { query: '?url', import: 'default', eager: true });
-const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${MODEL}.mpd`];
-const PACKED_URL = packedUrls[`../packed/${MODEL}.mpd`];
+const MODEL_URL = modelUrls[`../models/${MODEL}.ldr`] ?? modelUrls[`../models/${MODEL}.mpd`] ?? omrUrls[`../packed/omr/${packedFileName(MODEL)}.mpd`];
+const PACKED_URL = packedUrls[`../packed/${packedFileName(MODEL)}.mpd`];
 // Whether the model is a set packed from the OMR's own file, not one of the models in models/.
-const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${MODEL}.mpd`];
+const FROM_OMR = !modelUrls[`../models/${MODEL}.ldr`] && !modelUrls[`../models/${MODEL}.mpd`] && !!omrUrls[`../packed/omr/${packedFileName(MODEL)}.mpd`];
 
 // ---------------------------------------------------------------------------
 // Scene
@@ -550,7 +553,7 @@ async function start() {
   // model, loaded. One of Kinebrick's own models comes packed (npm run pack); one opened from
   // your own computer is packed here and now, with the parts it uses fetched from the library.
   let modelText: string;
-  let packed: { primitives: string[]; pieces: Record<string, string[]> } | undefined;
+  let packed: { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] } | undefined;
   let table: ConnectionTable;
   let load: (onProgress: (event: ProgressEvent) => void) => Promise<Group>;
   let missingFiles: string[] = [];
@@ -607,7 +610,7 @@ async function start() {
     };
   } else {
     modelText = await modelFile(MODEL_URL);
-    packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]> }>)[MODEL];
+    packed = (packedModels as Record<string, { primitives: string[]; pieces: Record<string, string[]>; unprinted?: string[] }>)[MODEL];
     // A set packed from the OMR's own file is read with the table of the whole library, as its file
     // is read above and by every check and test: data/connections.json holds only the parts of the
     // models in models/ (scripts/build-connections.ts), and a set read with it lost the connections
@@ -896,18 +899,54 @@ async function start() {
   // on the part it presses (decision 666; the guard of decision 663, which asked the helper again
   // for an empty answer, is taken out). With parts frozen (a row's held ones, or by hand), the helper is
   // asked, and told which: the kept answers were found with nothing held (see pinsForDrag).
+  // A part that goes only by turning a worm from its gear's side gets the pins that let it go with the worm still
+  // (see pinsBehindWorm): no kept answer, which was found by whether the part moves at all.
   const pinsToFree = (part: number, search = true, at?: Vector3, exact = false) => {
+    if (search && !exact && againstWorm(part)) return askPins(part, search, at, exact, true);
     const kept = search && !exact && !kin.frozenBodies().length && !freed.size && !slid.size && !lifted && AIR_HELD ? keptPress?.parts[part] : undefined;
     return kept ? Promise.resolve(kept.slice()) : askPins(part, search, at, exact);
   };
-  const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean) =>
+  // Whether a part goes only by turning a worm from its gear's side, which locks, whatever a drag holds now.
+  const againstWorm = (part: number) => {
+    const holds = kin.drag;
+    kin.letGoAfterDrag();
+    try {
+      return onlyAgainstWorm(mech, kin, part);
+    } finally {
+      kin.drag = holds;
+    }
+  };
+  const askPins = (part: number, search: boolean, at: Vector3 | undefined, exact: boolean, worm = false) =>
     new Promise<number[]>((resolve) => {
       startPinWorker();
       if (!pinWorker) return resolve([]);
       asked++;
       answers.set(asked, (pins) => resolve(pins.filter((pin) => !freed.has(pin))));
-      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
+      pinWorker.postMessage({ ask: asked, part, freed: [...freed], search, lifted, at: at ? [at.x, at.y, at.z] : undefined, exact, worm, air: AIR_HELD, held: frozenParts({ mech, kin }, cardSet.frozen) });
     });
+  // Whether Play works a row's control as the model is read: it hangs on a joint, needs not turn a worm from
+  // its gear's side, and has an exact motion. Else the pins that hold it are asked for first, as the function
+  // check does: the 8110's stabiliser legs, whose gear p2102 turns on its axle, but whose links friction pins
+  // hold. Not for a motor, whose own start asks (see startMotor), one that goes with the scrub Play may allow,
+  // or one that the air in a cylinder holds.
+  const goesAsRead = (part: number) => {
+    const link = kin.parentLink(bodyAt(motorRunPart(mech, part)));
+    if (!link || againstWorm(part)) return false;
+    if (motorRunPart(mech, part) !== part) return true;
+    const holds = kin.drag;
+    kin.letGoAfterDrag();
+    try {
+      const goes = () => kin.jointMotion(link.joint, false) !== null;
+      if (goes()) return true;
+      const needed = kin.scrubNeeded;
+      return (needed !== null && needed <= MAX_SCRUB / 100) || kin.airWhy(goes).length > 0;
+    } finally {
+      kin.drag = holds;
+    }
+  };
+  // The pins freed for a row's control that does not go as read: looked for by trying only where it can't
+  // move on play either (see goesOnPlay).
+  const pinsForPlay = (part: number) => pinsToFree(part, !goesOnPlay(mech, kin, part));
   // The pins a press with Shift frees (see pinsForShift), and if none, why. Once a part asked to
   // slide has moved (see afterSlide), the helper's model, as loaded, is not the one in view: the
   // 42078's door, which its lock bar held, is free of it only now. Then they are found here,
@@ -1084,6 +1123,7 @@ async function start() {
   let scrub = SCRUB_PARAM ?? modelScrub;
   // Whether the model is lifted off the ground (see LIFTED).
   let lifted = LIFTED;
+  mech.loosePins ??= findLoosePins(mech, startParts, shapes);
   let kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
   // For each joint, the turns it made before the mechanism was read afresh from where the parts stood
   // (see turned-before.ts): empty where it is read as loaded.
@@ -1249,6 +1289,7 @@ async function start() {
       });
       return [{ part: i, min: box.min, max: box.max, ...(Number.isFinite(lowest) ? { lowest } : {}) }];
     });
+    mech.loosePins ??= findLoosePins(mech, placed, shapes);
     kin = new Kinematics(mech, { lifted, ...FREE_PARTS });
     if (steering) kin.keepSteeringParts(steering);
     if (frozenIn) keepFrozen(frozenIn, { mech, kin }, cardSet.frozen);
@@ -1263,7 +1304,7 @@ async function start() {
     shapeObjects.forEach((obj) => (obj.userData.startMatrix = obj.matrix.clone()));
     hoses.read(mech.bodyOf);
     // Where each chain's or track's links go as it moves round (see paths.ts).
-    placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined) : null));
+    placeLinks = mech.loops.map((loop) => (loop.wheels.length ? loopLinks(loop.path.points, loop.links.map((i) => partObjects[i].userData.startMatrix), loop.path.byHand && loop.path.halfWidth !== undefined, loop.path.middle) : null));
 
     appearance.setMechanism(mech, (body) => kin.whole(body));
     focusStart = null; // the bodies have changed
@@ -1303,6 +1344,7 @@ async function start() {
     for (const c of catches) for (const ring of c.ring.riders ?? [c.ring.part]) connected.add(c.part < ring ? `${c.part},${ring}` : `${ring},${c.part}`);
     if (collisions) {
       collisions.ignored = neverStops(mech);
+      collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
       // (A train layout's cars, worked out afresh: see layoutPairs.)
@@ -1319,9 +1361,11 @@ async function start() {
       // A pneumatic hose's parts are not tested, as a path's pieces aren't: a hose bends (see
       // collisionsNow in check-functions.ts).
       collisions = new Collisions(shapes.map((s, i) => (mech.roles[i] === 'air hose' ? [] : s)), mech.bodyOf, connected, placedAt, true, obstacles, INSET, NEAR, mech.track ? layoutPairs(mech) : undefined);
+      collisions.like = likeParts(mech, startParts.map((p, i) => ({ name: p.name, matrix: placedAt[i] })));
       for (const key of collisions.faceToFace(mech, placedAt).keys()) connected.add(key);
       // A loose part never stops a motion (see Collisions.ignored).
       collisions.ignored = neverStops(mech);
+      collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       const tested = collisions.candidates(mech.bodyOf, connected, placedAt);
       const n = shapes.length;
       const done = (near: [number, number][]) => {
@@ -1949,6 +1993,11 @@ async function start() {
       const met = collisions!.check(now, kin.movedBy);
       // What only hangs gives way there (see mayStand).
       kin.met = () => met;
+      // And a contact a turn only brushes is let by (see Kinematics.brushesPast).
+      kin.grazes ??= {
+        ...collisions!.grazes(() => placeMoved(kin.poses, mech.bodyOf, partObjects.map((obj) => obj.userData.startMatrix)), () => kin.movedBy),
+        stands: () => setup.blockedBy() === null,
+      };
       // (On a train layout, the ground is the table under the track.)
       return met ?? kin.atLimit() ?? (kin.groundY === null ? null : collisions!.belowGround(now, mech.track ? () => collisions!.table(start) : (i) => kin.groundOf(mech.bodyOf[i]), settledStart()));
     },
@@ -1964,6 +2013,7 @@ async function start() {
     shiftStick,
     shift,
     pinsToFree,
+    againstWorm,
     pinsToShift,
     freePins: (pins: number[], forMotor = false) => freePins(pins, forMotor ? rowPlaying() : -1),
     freeClutches,
@@ -1986,7 +2036,7 @@ async function start() {
   // holds still; on an actuator it turns.
   const inputs = new Set(mech.screws.flatMap((screw) => mech.bodies[screw.input].parts.map((i) => libraryName(startParts[i].name, table))));
   const stuck = placed.filter((name) => name in notMovingYet && !inputs.has(name));
-  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, (mech.airCylinders ?? []).filter((a) => a.past));
+  showWarnings(startParts.map((p) => p.name), mech.loose, unconnected(startParts, table, roles), stuck, missingFiles, packed?.unprinted ?? [], (mech.airCylinders ?? []).filter((a) => a.past));
   // The camera as it was always first pointed, unless the user has moved it while the model was
   // being read (see aimAtShown); the grid on the ground either way. Unmoved within a millionth of an
   // LDU: the camera's controls work its place out afresh each frame, which changes its last digits
@@ -2583,7 +2633,9 @@ async function start() {
         if (!(await unslide(done))) return cardSet.undone === undone ? cannot() : false;
       } else {
         if (!(await runInFrames(firstSteps.shiftOrTurnFirstSteps(viewerApi, done.control, 0, null, FIRST_STEP_SLICE)))) return false;
-        if (!firstSteps.isBack(viewerApi, done.control)) return cannot();
+        // One that this row works itself is played from where it stands: the 8289's gear p794, which raised the
+        // ladder before it slewed, lowers it only as far as the ladder has room now.
+        if (!firstSteps.isBack(viewerApi, done.control) && !controls.includes(done.control)) return cannot();
       }
       cardSet.steps = cardSet.steps.filter((s) => s.control !== done.control);
       return putBack(i + 1);
@@ -2638,6 +2690,11 @@ async function start() {
         // A control friction pins hold, with no joint of its own: a user presses Shift on it first.
         if (firstSteps.heldByPins(viewerApi, f.control)) {
           const { pins } = await pinsToShift(f.control);
+          if (cardSet.undone !== undone) return false;
+          if (pins.length) freePins(pins, row.n);
+        } else if (againstWorm(f.control)) {
+          // One that goes only against its worm: as the check does (the 8289's ladder, raised before it slews).
+          const pins = await pinsToFree(f.control);
           if (cardSet.undone !== undone) return false;
           if (pins.length) freePins(pins, row.n);
         }
@@ -2762,11 +2819,11 @@ async function start() {
         next(text, text.endsWith('…'));
       };
       next(note(), true, tip());
-      if (kin.parentLink(bodyAt(motorRunPart(mech, c.part)))) return why(work(c));
+      if (goesAsRead(c.part)) return why(work(c));
       // Friction pins hold it: they are freed first, as for a row's first control.
       why('Finding the pins that hold it…');
       const ask = interaction.askMotor();
-      pinsToFree(c.part).then((pins) => {
+      pinsForPlay(c.part).then((pins) => {
         if (!interaction.stillAsked(ask)) return;
         if (pins.length) freePins(pins, row.n);
         next(note(), true, tip());
@@ -2862,8 +2919,8 @@ async function start() {
         // A motor is worked by its output (see motorRunPart), which hangs on a joint though the motor sits in the
         // frame: nothing is asked for it here, and where pins do hold its output, startMotor asks. (Asked for the
         // motor, the helper read the 42043 Arocs 8 times, for a pin its output doesn't need freed.)
-        if (kin.parentLink(bodyAt(motorRunPart(mech, row.control)))) return go();
-        return later(pinsToFree(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
+        if (!asksForPins(row, goesAsRead, (part) => goesOnPlay(mech, kin, part))) return go();
+        return later(pinsForPlay(row.control).then((pins) => (!interaction.stillAsked(ask) ? false : pins.length && freePins(pins, row.n))), 'Finding the pins that hold it…');
       },
       pause: (paused) => interaction.pauseMotor(paused),
       stop: () => interaction.stopMotor(),
@@ -2964,10 +3021,10 @@ function unconnected(parts: PlacedPart[], table: ConnectionTable, roles: Record<
 // Lists, if there are any, the parts that aren't attached to the rest of the model (outlined red
 // and marked ⚠ with the Warnings option on), the parts Kinebrick can't connect, the moving parts it can't move yet (from
 // data/not-moving-yet.json, each with what it doesn't do), the files that couldn't be found,
-// so aren't drawn, and each pneumatic piston built past its cylinder's stroke (decision 514: its
+// so aren't drawn, the parts drawn without their print (see plainPart in src/pack.ts), and each pneumatic piston built past its cylinder's stroke (decision 514: its
 // slide's end is where it is built; an erratum candidate): under Warnings, which counts each kind,
 // and opens to the list.
-async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
+async function showWarnings(names: string[], loose: number[], unconnected: string[], stuck: string[], missing: string[], unprinted: string[], past: { cylinder: number; piston: number; past?: number }[] = []) {
   const warnings = document.getElementById('warnings') as HTMLDetailsElement;
   const warning = document.getElementById('warning')!;
   const list = async (parts: string[], count: number, note: (name: string) => string = () => '') => {
@@ -2991,6 +3048,10 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     const what = missing.length === 1 ? "1 file isn't" : `${missing.length} files aren't`;
     lines.push(`${what} in the LDraw library or the model file, so not drawn: ${missing.slice(0, 8).join(', ')}${missing.length > 8 ? `, and ${missing.length - 8} more` : ''}`);
   }
+  if (unprinted.length) {
+    const what = unprinted.length === 1 ? "1 part isn't" : `${unprinted.length} parts aren't`;
+    lines.push(`${what} in the LDraw library or the model file: ${await list(unprinted, 8, () => ' (drawn without its print)')}`);
+  }
   for (const a of past) lines.push(`A pneumatic piston is built ${Math.round(a.past! * 100) / 100} LDU past its cylinder's stroke: ${await list([names[a.piston]], 1)} in ${await list([names[a.cylinder]], 1)}`);
   if (!lines.length) return;
   warning.replaceChildren(...lines.map((line) => Object.assign(document.createElement('p'), { textContent: line })));
@@ -2999,6 +3060,7 @@ async function showWarnings(names: string[], loose: number[], unconnected: strin
     [unconnected.length, 'unknown'],
     [stuck.length, 'not moving yet'],
     [missing.length, 'missing'],
+    [unprinted.length, 'without print'],
     [past.length, 'past its stroke'],
   ].filter(([count]) => count);
   warnings.querySelector('summary')!.textContent = `Warnings: ${counts.map(([count, what]) => `${count} ${what}`).join(' · ')}`;

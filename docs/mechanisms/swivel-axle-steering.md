@@ -22,7 +22,7 @@ Each detail by the set it first appears in.
 | rear wheels and propeller | 1993, [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) | 1 |
 | rear bogie | 2017, [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) | 1 |
 | nose wheel | 2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1) | 1 |
-| propeller pods and wheels | 2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1) | 1 |
+| propeller pods and wheels | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 1 |
 
 ## Sets
 
@@ -38,7 +38,7 @@ Each detail by the set it first appears in.
 
 - *nose wheel:* The black knob on top of the fuselage behind the cockpit steers the nose wheel, through an upright shaft with a universal joint down the nose leg. (works)
 
-**2018, [42076 Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42076-1)**
+**2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft)**
 
 - *propeller pods and wheels:* The black gear on top at the stern steers: it swings both propeller pods together, and the hidden wheels under the stern steer with them, so the hovercraft turns as it's pushed. (works)
 

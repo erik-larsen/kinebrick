@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 | big arm | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
 | front arm | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
 | claw | 1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig) | 1 |
-| wheel-lift arm | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
+| wheel-lift arm | 2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck) | 1 |
 | outer arm | 2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader) | 2 |
 | main boom | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 2 |
 | grab | 2011, [8110 Mercedes-Benz Unimog U 400](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8110-1) | 3 |
@@ -71,7 +71,7 @@ Each detail by the set it first appears in.
 - *boom:* One valve raises and lowers the boom: it feeds the two cylinders low down between the front wheels, which push the boom up about its pivot at the top of the black uprights; the bucket rises and falls with it. (works)
 - *bucket:* The other valve tips the bucket: it feeds the cylinder on top of the boom, which turns the bucket on the end of the boom through a lever and two links. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *wheel-lift arm:* The valve lever on the crane base's right side sends air to the yellow cylinder under the back of the deck, which raises or lowers the wheel-lift arm. (works)
 

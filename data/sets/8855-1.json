@@ -36,6 +36,14 @@
         ],
         "source": "book: main steps 10 (page 5, stick and its gimbal of two pulley wheels), 11 (link and rod), 12 (page 6, bellcrank), 15-16 (pages 10 and 12) and tail steps 3-5 (page 11)",
         "control": "p144 3705",
+        "otherWay": {
+          "function": 3,
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-27",
+            "words": "Accepted under decision 424, after my own look at the booklet's page 5 (our scan 005): step 10 sets the control stick in a gimbal across a shaft of its own with a 16 tooth gear, and step 11 leads a link from the same gimbal back to the elevators. So one stick works the elevators fore and aft (function 2) and the ailerons sideways (function 3). Pushed exactly along the elevators' line the ailerons stay at 0.00 degrees, which the check goes on asking; a hand at a slant takes them a few degrees along, far less than the elevators go."
+          }
+        },
         "moves": [
           "p347 3707",
           "p369 3708",
@@ -47,7 +55,7 @@
           "p556 3795",
           "p561 3795"
         ],
-        "note": "the stick is gimballed and works two things: forward and back for the elevators, side to side for the ailerons (next function); the side-to-side shaft p154 is left free: held, a push a little off the line slides the 3 long axle p136 until it stops the stick; inferred: which way the elevators tilt for which way the stick goes",
+        "note": "the stick is gimballed and works two things: forward and back for the elevators, side to side for the ailerons (next function); the side-to-side shaft p154 is left free: held, a push a little off the line slides the 3 long axle p136 until it stops the stick; a limit of the hand in the viewer: of twelve ways to push the stick, the two that tip it furthest (46 and 57 degrees) do not bring it home when pushed straight back, it stops 39 and 46 LDU short; inferred: which way the elevators tilt for which way the stick goes",
         "lifted": true
       },
       {
@@ -95,9 +103,9 @@
     ]
   },
   "generated": {
-    "commit": "4ec881b58",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-24",
+    "date": "2026-12-28",
     "seconds": 8,
     "counts": {
       "works": 3,
@@ -197,13 +205,13 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.9
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The check tilts the elevators, but by hand in the viewer the stick's linkage does not move (p347 3707, p369 3708, p371 3705, p356 3585, p357 3586 not moved; gate 758's sweep). Held until a drag of the stick is shown to tilt the elevators.",
-          "date": "2026-12-23"
+          "reason": "The check tilts the elevators, and by hand the stick's linkage now moves them (24.5 degrees in gate 762's sweep). But the same drag flings the figure that stands on the float. Held until a drag of the stick leaves the figure standing.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -217,7 +225,7 @@
             {
               "p347 3707": [
                 0.916,
-                5.68e-13
+                3.79e-13
               ],
               "p369 3708": [
                 0.0484,
@@ -323,11 +331,11 @@
             ],
             "p541 3706": [
               0.447,
-              4.47e-14
+              5.96e-14
             ],
             "p520 3737": [
               1.02,
-              5.96e-14
+              8.94e-14
             ],
             "p522 3737": [
               0.447,
@@ -343,11 +351,11 @@
             ],
             "p356 3585": [
               0,
-              5.96e-14
+              5.13e-13
             ],
             "p357 3586": [
               0,
-              5.96e-14
+              5.13e-13
             ]
           }
         ],
@@ -404,7 +412,7 @@
             0.95
           ]
         ],
-        "seconds": 1
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -525,13 +533,13 @@
         "seconds": 4.9
       }
     ],
-    "peak": 654,
+    "peak": 537,
     "replay": {
-      "code": "1ca52b9255d9f1dcec7af73443424cbe4c9d68ea736a4cac7dabeb7062b8ab80",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "14940c858c1831d190a643308a9fd05ce59d85434b3f36cb57467b86c0068b41",
+      "holds": "4e8f677e9fe9e23203191038b3f953dba8cbbea82ecc4a642e9082298cf15f84",
       "plan": "one",
-      "readings": "9947e94777bb222619b47342416ec6fdbb93769d617f40c7d7f38d13c1956dac"
+      "readings": "6b0f27398218aa9fcb28e2e95cba29558447f220250639631ca97d19d6a17d10"
     }
   }
 }

@@ -28,7 +28,8 @@
           "p259 3703 against p102 3709b",
           "p281 3709b against p102 3709b"
         ],
-        "note": "the motor drives the belt wheel through a rubber band, which isn't in the model file"
+        "note": "the motor drives the belt wheel through a rubber band, which isn't in the model file",
+        "name": "Belt drive: turntable"
       },
       {
         "does": "The arm motor, at the back of the arm as a counterweight, opens and closes the gripper: through a rubber band and a worm it turns a train of gears along the arm to the elbow's 40 tooth gear, which turns the long shaft down the forearm; at its foot an 8 tooth gear turns two shafts the opposite way to each other through their 16 tooth gears, and their bevel gears swing the two claws together or apart.",
@@ -44,7 +45,17 @@
           "p305 2825 against p281 3709b",
           "p316 3708 against p281 3709b"
         ],
-        "note": "the motor drives the belt wheel through a rubber band, which isn't in the model file"
+        "note": "The arm (p259) and the forearm (p281) are held by hand: the same motor also lifts the arm (function 3), and in the model the arm's own weight keeps it down until the claws have closed. The motor drives the belt wheel through a rubber band, which isn't in the model file",
+        "held": [
+          "p281 3709b",
+          "p259 3703"
+        ],
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-26",
+          "words": "the arm's own weight keeps it down until the claws have closed; the same motor lifts it afterwards (function 3)"
+        },
+        "name": "Belt drive: gripper"
       },
       {
         "does": "The same arm motor raises and lowers the arm: once the claws have closed on something, the drive turns the whole arm up on its shoulder pivot, and run the other way the arm comes down before the claws open again.",
@@ -98,16 +109,14 @@
     ]
   },
   "generated": {
-    "commit": "61846919c",
+    "commit": "8f9a56a01",
     "freeParts": "wheels",
-    "date": "2026-12-23",
-    "seconds": 6,
+    "date": "2026-12-27",
+    "seconds": 4,
     "counts": {
-      "works": 2,
-      "partly": 1,
+      "works": 4,
       "not checked": 1,
-      "skipped": 1,
-      "no": 1
+      "skipped": 1
     },
     "loose": [
       "p384 2842c01",
@@ -123,6 +132,13 @@
         "tipped": []
       }
     ],
+    "errata": {
+      "applied": [
+        "chute-pillars-upright",
+        "chute-onto-the-uprights-axle"
+      ],
+      "refused": []
+    },
     "functions": [
       {
         "result": "works",
@@ -177,45 +193,40 @@
             ]
           ]
         ],
-        "seconds": 2.6
+        "seconds": 1.9
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.5,
-            -1.5
+            2.1,
+            -2.1
           ]
-        ],
-        "still": [
-          "p297 2825 against p281 3709b",
-          "p305 2825 against p281 3709b",
-          "p316 3708 against p281 3709b"
         ],
         "rates": [
           {
             "p297 2825 against p281 3709b": [
-              2.81e-8,
-              4.07e-13
+              0.00833,
+              1.34e-7
             ],
             "p305 2825 against p281 3709b": [
-              2.81e-8,
-              4.07e-13
+              0.00833,
+              1.34e-7
             ],
             "p316 3708 against p281 3709b": [
-              2.81e-8,
-              1.02e-12
+              0.00833,
+              5.43e-7
             ]
           }
         ],
         "back": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ]
@@ -223,21 +234,16 @@
         "torn": [
           [
             [
-              0.01,
+              0,
               0
             ],
             [
-              0.01,
+              0,
               0
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p297 2825 against p281 3709b",
-        "seconds": 0.9
+        "seconds": 0.8
       },
       {
         "result": "works",
@@ -283,7 +289,7 @@
             ]
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.5
       },
       {
         "result": "not checked",
@@ -294,31 +300,17 @@
         "seconds": 0
       },
       {
-        "result": "no",
-        "moved": [
-          "p60 3703 against p0 367",
-          "p78 3460 against p0 367"
-        ],
-        "why": [
-          "p60 3703 against p0 367 pushed +x moved 19.98 LDU",
-          "p60 3703 against p0 367 pushed -x moved 2 LDU",
-          "p78 3460 against p0 367 pushed +x moved 20 LDU",
-          "p78 3460 against p0 367 pushed -x moved 5 LDU",
-          "p78 3460 against p0 367 pushed +y moved 6.98 LDU",
-          "p78 3460 against p0 367 pushed -y moved 20.04 LDU"
-        ],
-        "cause": "rigid-moves",
-        "detail": "p60 3703 against p0 367",
-        "seconds": 0.4
+        "result": "works",
+        "seconds": 0.1
       }
     ],
-    "peak": 497,
+    "peak": 490,
     "replay": {
-      "code": "9a47a9e9fbc9e40a4747adc7c98e393964e3565d6345cef62af627b21fee1784",
+      "code": "2e8babd2a6663bbf38087b77cdc4e2f5c7950803cb268b8b3014e87dc31fa4b3",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "e61c5c2a4599d3d70d6ac56f9637515a49f5bc526f266365b6206ed9065087dc"
+      "readings": "20bc1b835d60915d09d210950f02659e91a37370b399eabc02add71f57ccf7ee"
     }
   }
 }

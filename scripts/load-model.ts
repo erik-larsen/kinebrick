@@ -12,6 +12,7 @@ import { DEFAULT_SCRUB, Kinematics } from '../src/kinematics.ts';
 import { embeddedParts, modelSettings, parseModel, PlacedPart, type PlacedPath } from '../src/ldr.ts';
 import { collisionKey, INSET, keptFileName, keptTouching, LAYOUT_INSET, LAYOUT_NEAR, NEAR, type PartMesh, shapesFrom, type Touching, touchingFrom } from '../src/collisions.ts';
 import { partShapes } from './part-shapes.ts';
+import { findLoosePins } from '../src/loosePins.ts';
 import { inferMechanism } from '../src/mechanism.ts';
 import { isRope } from '../src/inference/ropes.ts';
 // The type apart: the check's code digest takes the line above out by its exact text (see codeDigest).
@@ -47,6 +48,7 @@ export async function loadModel(file: string, omr: boolean, status: (now: string
   // (see Mechanism.looseBoxes). Read only then, unless the caller gave them.
   const withMechanism = (placed: PlacedPart[], mech: Mechanism) => {
     if (known && mech.loose.length) mech.looseBoxes = looseBoxes(mech, placed, known);
+    if (known) mech.loosePins ??= findLoosePins(mech, placed, known.map((s) => s.shape));
     const kin = new Kinematics(mech);
     kin.scrub = (modelSettings(text).scrub ?? DEFAULT_SCRUB * 100) / 100;
     return { parts: placed, mech, kin };

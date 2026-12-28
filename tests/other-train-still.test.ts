@@ -37,13 +37,17 @@ it.skipIf(!existsSync(layout) || !existsSync('ldraw/parts'))("the test layout's 
   // The other way (nothing here stops it at the cars), about 1,430 LDU on, the train loses its exact motion for a
   // step. A coarser cut finds one that leaves the cars alone (see motionPastLock). Without it a motion that rolls
   // them is found, and another chosen: the count, for the check's records, says the rule still acts.
+  // That was where all of the drag was taken again from its start: from a place on its way (see beginLater) the train comes
+  // by with no such motion, and stands where it did. So the last turn here takes all of it again, as before.
   goes(330, 0.25);
   const pastLock = vi.spyOn(Kinematics.prototype as unknown as { motionPastLock: () => null }, 'motionPastLock').mockReturnValue(null);
+  const beginLater = vi.spyOn(Kinematics.prototype as unknown as { beginLater: () => void }, 'beginLater').mockImplementation(() => {});
   try {
     goes(330, 0.25);
     expect(pastLock).toHaveBeenCalled();
     expect(Kinematics.othersKeptStill).toBeGreaterThan(0);
   } finally {
     pastLock.mockRestore();
+    beginLater.mockRestore();
   }
 }, 300_000);

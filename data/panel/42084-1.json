@@ -1,33 +1,72 @@
 {
   "set": "42084-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T17:51:47.686Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T07:45:30.930Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 2,
       "model": "omr/42084-1 Hook Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 86,
+      "freezeMs": 71,
       "load": 5.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
-        "steps": 491,
-        "frames": 315,
+        "pressMs": 17,
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "steps": 483,
+        "frames": 314,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 5.3,
+        "calib": 1,
+        "load": 5.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:45:02.301Z",
+          "to": "2026-12-28T07:45:07.558Z",
+          "load": [
+            5.2,
+            5.2
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42066-1, slides held only where they stood at their end",
+            "42037-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 16.6,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 14,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T07:45:02.301Z",
+          "to": "2026-12-28T07:45:07.558Z",
+          "load": [
+            5.2,
+            5.2
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42066-1, slides held only where they stood at their end",
+            "42037-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 16.6,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 159.4,
+          "controlMoved": 159.3,
           "moves": [
             [
               81,
@@ -35,11 +74,11 @@
             ],
             [
               96,
-              159.4
+              159.3
             ],
             [
               99,
-              159.4
+              159.3
             ],
             [
               169,
@@ -72,42 +111,60 @@
               0
             ]
           ],
-          "freezeMs": 86,
+          "freezeMs": 71,
           "load": 5.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 491,
-            "frames": 315,
+            "pressMs": 17,
+            "stallMs": 17,
+            "stallAt": 15,
+            "gaps200": 0,
+            "steps": 483,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 5.3,
+            "calib": 1,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:45:02.301Z",
+              "to": "2026-12-28T07:45:07.558Z",
+              "load": [
+                5.2,
+                5.2
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42066-1, slides held only where they stood at their end",
+                "42037-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 16.6,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166,
+          "controlMoved": 156.9,
           "moves": [
             [
               81,
-              198.5
+              195.9
             ],
             [
               96,
-              166
+              156.9
             ],
             [
               99,
-              166
+              156.9
             ],
             [
               169,
-              266.3
+              262.9
             ]
           ],
           "stays": [
@@ -136,21 +193,38 @@
               0
             ]
           ],
-          "freezeMs": 41,
-          "load": 5.5,
+          "freezeMs": 42,
+          "load": 5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 4,
-            "steps": 483,
-            "frames": 314,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 502,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 5.5,
+            "calib": 1,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:45:09.541Z",
+              "to": "2026-12-28T07:45:14.793Z",
+              "load": [
+                5.2,
+                5
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42037-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
@@ -160,26 +234,64 @@
       "function": 3,
       "model": "omr/42084-1 Hook Loader.mpd",
       "verdict": "plays",
-      "freezeMs": 40,
-      "load": 5.2,
+      "freezeMs": 38,
+      "load": 4.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 17,
-        "steps": 314,
-        "frames": 314,
+        "pressMs": 8,
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 315,
+        "frames": 315,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 5.4,
+        "calib": 1,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:45:16.778Z",
+          "to": "2026-12-28T07:45:22.052Z",
+          "load": [
+            5,
+            4.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42037-1, slides held only where they stood at their end",
+            "42096-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 15.7,
+          "othersCores": 3
+        }
       },
-      "seconds": 14,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T07:45:16.778Z",
+          "to": "2026-12-28T07:45:22.052Z",
+          "load": [
+            5,
+            4.8
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42037-1, slides held only where they stood at their end",
+            "42096-1, slides held only where they stood at their end"
+          ],
+          "othersSeconds": 15.7,
+          "othersCores": 3
+        }
+      },
+      "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.8,
+          "controlMoved": 164.9,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -190,37 +302,55 @@
             "played": [
               {
                 "part": 144,
-                "moved": 179.9,
+                "moved": 179.6,
                 "shows": [
                   [
                     144,
-                    179.9
+                    179.6
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 40,
-          "load": 5.2,
+          "freezeMs": 38,
+          "load": 4.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 5.4,
+            "calib": 1,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:45:16.778Z",
+              "to": "2026-12-28T07:45:22.052Z",
+              "load": [
+                5,
+                4.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42037-1, slides held only where they stood at their end",
+                "42096-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 15.7,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.5,
+          "controlMoved": 165.2,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -231,32 +361,49 @@
             "played": [
               {
                 "part": 144,
-                "moved": 179.8,
+                "moved": 179.2,
                 "shows": [
                   [
                     144,
-                    179.8
+                    179.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 40,
-          "load": 5.3,
+          "freezeMs": 32,
+          "load": 4.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 3,
-            "steps": 314,
-            "frames": 314,
+            "stallMs": 17,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 5.3,
+            "calib": 1,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:45:24.027Z",
+              "to": "2026-12-28T07:45:29.298Z",
+              "load": [
+                4.8,
+                4.8
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42096-1, slides held only where they stood at their end"
+              ],
+              "othersSeconds": 15.8,
+              "othersCores": 3
+            }
           },
           "reason": null
         }

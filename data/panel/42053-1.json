@@ -1,41 +1,78 @@
 {
   "set": "42053-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T16:29:40.768Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T06:22:55.566Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 2,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 531,
-      "load": 1.6,
+      "freezeMs": 542,
+      "load": 4.8,
       "fps": {
-        "median": 52,
-        "worst": 36,
-        "longestMs": 283,
-        "pressMs": 233,
-        "steps": 24,
-        "frames": 340,
-        "seconds": 6.9,
-        "calib": 0.98,
-        "load": 1.7,
+        "median": 45,
+        "worst": 29,
+        "longestMs": 350,
+        "pressMs": 271,
+        "stallMs": 350,
+        "stallAt": 0,
+        "gaps200": 1,
+        "steps": 20,
+        "frames": 284,
+        "seconds": 6.8,
+        "calib": 1.01,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:20:47.526Z",
+          "to": "2026-12-28T06:20:54.376Z",
+          "load": [
+            4.8,
+            4.7
+          ],
+          "jobs": [
+            "42062-1 all, new closing with smaller steps on play and the ends mend",
+            "8880-1"
+          ],
+          "othersSeconds": 18.6,
+          "othersCores": 2.7
+        }
       },
-      "seconds": 19,
+      "stall": {
+        "stallMs": 400,
+        "stallAt": 3,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T06:20:37.724Z",
+          "to": "2026-12-28T06:20:44.579Z",
+          "load": [
+            5,
+            4.9
+          ],
+          "jobs": [
+            "42062-1 all, new closing with smaller steps on play and the ends mend",
+            "8880-1"
+          ],
+          "othersSeconds": 19.6,
+          "othersCores": 2.9
+        }
+      },
+      "seconds": 20,
       "runs": [
         {
           "controlMoved": 30,
           "moves": [
             [
               756,
-              181.8
+              188.9
             ],
             [
               793,
-              53.7
+              55.8
             ]
           ],
           "stays": [
@@ -61,26 +98,43 @@
               "up"
             ],
             "strokes": [
-              2677,
-              3185
+              2717,
+              3234
             ],
             "timedOut": false
           },
-          "freezeMs": 401,
-          "load": 1.7,
+          "freezeMs": 457,
+          "load": 4.8,
           "fps": {
-            "median": 52,
-            "worst": 30,
-            "longestMs": 333,
-            "pressMs": 259,
-            "steps": 23,
-            "frames": 336,
-            "seconds": 7,
-            "calib": 0.98,
-            "load": 1.7,
+            "median": 44,
+            "worst": 25,
+            "longestMs": 400,
+            "pressMs": 310,
+            "stallMs": 400,
+            "stallAt": 3,
+            "gaps200": 1,
+            "steps": 19,
+            "frames": 277,
+            "seconds": 6.8,
+            "calib": 1.01,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:20:37.724Z",
+              "to": "2026-12-28T06:20:44.579Z",
+              "load": [
+                5,
+                4.9
+              ],
+              "jobs": [
+                "42062-1 all, new closing with smaller steps on play and the ends mend",
+                "8880-1"
+              ],
+              "othersSeconds": 19.6,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         },
@@ -89,11 +143,11 @@
           "moves": [
             [
               756,
-              182.4
+              190.3
             ],
             [
               793,
-              53.9
+              55.8
             ]
           ],
           "stays": [
@@ -119,26 +173,43 @@
               "up"
             ],
             "strokes": [
-              2705,
-              3180
+              2751,
+              3235
             ],
             "timedOut": false
           },
-          "freezeMs": 531,
-          "load": 1.6,
+          "freezeMs": 542,
+          "load": 4.8,
           "fps": {
-            "median": 52,
-            "worst": 36,
-            "longestMs": 283,
-            "pressMs": 233,
-            "steps": 24,
-            "frames": 340,
-            "seconds": 6.9,
-            "calib": 0.98,
-            "load": 1.7,
+            "median": 45,
+            "worst": 29,
+            "longestMs": 350,
+            "pressMs": 271,
+            "stallMs": 350,
+            "stallAt": 0,
+            "gaps200": 1,
+            "steps": 20,
+            "frames": 284,
+            "seconds": 6.8,
+            "calib": 1.01,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:20:47.526Z",
+              "to": "2026-12-28T06:20:54.376Z",
+              "load": [
+                4.8,
+                4.7
+              ],
+              "jobs": [
+                "42062-1 all, new closing with smaller steps on play and the ends mend",
+                "8880-1"
+              ],
+              "othersSeconds": 18.6,
+              "othersCores": 2.7
+            }
           },
           "reason": null
         }
@@ -148,21 +219,59 @@
       "function": 3,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 494,
-      "load": 1.6,
+      "freezeMs": 735,
+      "load": 5.2,
       "fps": {
-        "median": 48,
-        "worst": 35,
-        "longestMs": 283,
-        "pressMs": 227,
-        "steps": 22,
-        "frames": 269,
-        "seconds": 5.6,
-        "calib": 0.98,
-        "load": 1.6,
+        "median": 42,
+        "worst": 33,
+        "longestMs": 317,
+        "pressMs": 261,
+        "stallMs": 317,
+        "stallAt": 11,
+        "gaps200": 1,
+        "steps": 19,
+        "frames": 222,
+        "seconds": 5.4,
+        "calib": 1.01,
+        "load": 5.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:20:57.343Z",
+          "to": "2026-12-28T06:21:02.774Z",
+          "load": [
+            4.8,
+            5.4
+          ],
+          "jobs": [
+            "42062-1 all, new closing with smaller steps on play and the ends mend",
+            "8880-1",
+            "42063-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.6,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 333,
+        "stallAt": 3,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T06:21:05.622Z",
+          "to": "2026-12-28T06:21:11.059Z",
+          "load": [
+            5.4,
+            5.3
+          ],
+          "jobs": [
+            "8880-1",
+            "42063-1 all, new closing with smaller steps on play and the ends mend",
+            "42075-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 17.3,
+          "othersCores": 3.2
+        }
       },
       "seconds": 16,
       "runs": [
@@ -171,11 +280,11 @@
           "moves": [
             [
               2028,
-              43.1
+              42.5
             ],
             [
               810,
-              28.1
+              28.2
             ]
           ],
           "stays": [
@@ -201,26 +310,44 @@
               "up"
             ],
             "strokes": [
-              1430,
-              2635
+              1465,
+              2662
             ],
             "timedOut": false
           },
-          "freezeMs": 494,
-          "load": 1.6,
+          "freezeMs": 542,
+          "load": 5.4,
           "fps": {
-            "median": 48,
-            "worst": 35,
-            "longestMs": 283,
-            "pressMs": 227,
-            "steps": 22,
-            "frames": 269,
-            "seconds": 5.6,
-            "calib": 0.98,
-            "load": 1.6,
+            "median": 42,
+            "worst": 33,
+            "longestMs": 317,
+            "pressMs": 261,
+            "stallMs": 317,
+            "stallAt": 11,
+            "gaps200": 1,
+            "steps": 19,
+            "frames": 222,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:20:57.343Z",
+              "to": "2026-12-28T06:21:02.774Z",
+              "load": [
+                4.8,
+                5.4
+              ],
+              "jobs": [
+                "42062-1 all, new closing with smaller steps on play and the ends mend",
+                "8880-1",
+                "42063-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.6,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
@@ -229,11 +356,11 @@
           "moves": [
             [
               2028,
-              43.1
+              42.5
             ],
             [
               810,
-              28.1
+              28.2
             ]
           ],
           "stays": [
@@ -259,26 +386,44 @@
               "up"
             ],
             "strokes": [
-              1430,
-              2637
+              1458,
+              2662
             ],
             "timedOut": false
           },
-          "freezeMs": 477,
-          "load": 1.6,
+          "freezeMs": 735,
+          "load": 5.2,
           "fps": {
-            "median": 50,
-            "worst": 35,
-            "longestMs": 299,
-            "pressMs": 233,
-            "steps": 21,
-            "frames": 271,
-            "seconds": 5.6,
-            "calib": 0.98,
-            "load": 1.6,
+            "median": 43,
+            "worst": 30,
+            "longestMs": 333,
+            "pressMs": 267,
+            "stallMs": 333,
+            "stallAt": 3,
+            "gaps200": 1,
+            "steps": 20,
+            "frames": 221,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:05.622Z",
+              "to": "2026-12-28T06:21:11.059Z",
+              "load": [
+                5.4,
+                5.3
+              ],
+              "jobs": [
+                "8880-1",
+                "42063-1 all, new closing with smaller steps on play and the ends mend",
+                "42075-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 17.3,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -288,97 +433,72 @@
       "function": 4,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 434,
-      "load": 1.5,
+      "freezeMs": 684,
+      "load": 5.1,
       "fps": {
-        "median": 53,
-        "worst": 41,
-        "longestMs": 150,
-        "pressMs": 0,
-        "steps": 27,
-        "frames": 258,
-        "seconds": 5,
-        "calib": 0.98,
-        "load": 1.5,
+        "median": 45,
+        "worst": 40,
+        "longestMs": 100,
+        "pressMs": 19,
+        "stallMs": 100,
+        "stallAt": 152,
+        "gaps200": 0,
+        "steps": 21,
+        "frames": 237,
+        "seconds": 5.3,
+        "calib": 1.01,
+        "load": 5.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:21:13.856Z",
+          "to": "2026-12-28T06:21:19.237Z",
+          "load": [
+            5.2,
+            5.2
+          ],
+          "jobs": [
+            "8880-1",
+            "42075-1 all, new closing with smaller steps on play and the ends mend",
+            "42093-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3.3
+        }
       },
-      "seconds": 16,
+      "stall": {
+        "stallMs": 100,
+        "stallAt": 152,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T06:21:13.856Z",
+          "to": "2026-12-28T06:21:19.237Z",
+          "load": [
+            5.2,
+            5.2
+          ],
+          "jobs": [
+            "8880-1",
+            "42075-1 all, new closing with smaller steps on play and the ends mend",
+            "42093-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3.3
+        }
+      },
+      "seconds": 17,
       "runs": [
         {
           "controlMoved": 30,
           "moves": [
             [
               1991,
-              60.1
+              63.6
             ],
             [
               2010,
-              51.6
-            ],
-            [
-              2005,
-              30.4
-            ]
-          ],
-          "stays": [
-            [
-              2028,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              2028,
-              0,
-              0
-            ]
-          ],
-          "air": {
-            "reached": [
-              "down",
-              "up"
-            ],
-            "strokes": [
-              162,
-              1638,
-              1678
-            ],
-            "timedOut": false
-          },
-          "freezeMs": 434,
-          "load": 1.5,
-          "fps": {
-            "median": 53,
-            "worst": 41,
-            "longestMs": 150,
-            "pressMs": 0,
-            "steps": 27,
-            "frames": 258,
-            "seconds": 5,
-            "calib": 0.98,
-            "load": 1.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 30,
-          "moves": [
-            [
-              1991,
-              65
-            ],
-            [
-              2010,
-              53
+              52.9
             ],
             [
               2005,
@@ -408,27 +528,126 @@
               "up"
             ],
             "strokes": [
-              178,
-              1640,
-              1682
+              140,
+              1695,
+              1695
             ],
             "timedOut": false
           },
-          "freezeMs": 353,
-          "load": 1.4,
+          "freezeMs": 684,
+          "load": 5.1,
           "fps": {
-            "median": 54,
-            "worst": 41,
-            "longestMs": 167,
-            "pressMs": 9,
-            "steps": 27,
-            "frames": 260,
-            "seconds": 5.1,
-            "calib": 0.98,
-            "load": 1.4,
+            "median": 45,
+            "worst": 40,
+            "longestMs": 100,
+            "pressMs": 19,
+            "stallMs": 100,
+            "stallAt": 152,
+            "gaps200": 0,
+            "steps": 21,
+            "frames": 237,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:13.856Z",
+              "to": "2026-12-28T06:21:19.237Z",
+              "load": [
+                5.2,
+                5.2
+              ],
+              "jobs": [
+                "8880-1",
+                "42075-1 all, new closing with smaller steps on play and the ends mend",
+                "42093-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 17.7,
+              "othersCores": 3.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              1991,
+              61.9
+            ],
+            [
+              2010,
+              52.3
+            ],
+            [
+              2005,
+              31.4
+            ]
+          ],
+          "stays": [
+            [
+              2028,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              2028,
+              0,
+              0
+            ]
+          ],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              142,
+              1699,
+              1712
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 372,
+          "load": 5.1,
+          "fps": {
+            "median": 45,
+            "worst": 40,
+            "longestMs": 100,
+            "pressMs": 22,
+            "stallMs": 100,
+            "stallAt": 176,
+            "gaps200": 0,
+            "steps": 22,
+            "frames": 235,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 5.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:22.049Z",
+              "to": "2026-12-28T06:21:27.365Z",
+              "load": [
+                5.1,
+                5.1
+              ],
+              "jobs": [
+                "8880-1",
+                "42093-1 all, new closing with smaller steps on play and the ends mend",
+                "42099-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 17,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -438,42 +657,78 @@
       "function": 5,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 726,
-      "load": 1.6,
+      "freezeMs": 517,
+      "load": 4.8,
       "fps": {
         "median": 60,
-        "worst": 46,
-        "longestMs": 250,
-        "pressMs": 236,
-        "steps": 317,
-        "frames": 317,
-        "seconds": 5.5,
-        "calib": 0.98,
-        "load": 1.5,
+        "worst": 45,
+        "longestMs": 267,
+        "pressMs": 260,
+        "stallMs": 267,
+        "stallAt": 11,
+        "gaps200": 1,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.6,
+        "calib": 1.01,
+        "load": 5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:21:30.194Z",
+          "to": "2026-12-28T06:21:35.820Z",
+          "load": [
+            5.1,
+            5
+          ],
+          "jobs": [
+            "8880-1",
+            "42099-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.3,
+          "othersCores": 2.9
+        }
+      },
+      "stall": {
+        "stallMs": 333,
+        "stallAt": 0,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T06:21:38.424Z",
+          "to": "2026-12-28T06:21:44.033Z",
+          "load": [
+            4.8,
+            4.8
+          ],
+          "jobs": [
+            "8880-1",
+            "42099-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.3,
+          "othersCores": 2.9
+        }
       },
       "seconds": 16,
       "runs": [
         {
-          "controlMoved": 156.7,
+          "controlMoved": 157.1,
           "moves": [
             [
               2196,
-              156.7
+              157.1
             ],
             [
               2201,
-              74.6
+              75
             ],
             [
               2222,
-              74.6
+              75
             ],
             [
               2407,
-              193.9
+              194.9
             ]
           ],
           "stays": [
@@ -502,30 +757,47 @@
               0
             ]
           ],
-          "freezeMs": 287,
-          "load": 1.5,
+          "freezeMs": 424,
+          "load": 4.8,
           "fps": {
             "median": 60,
-            "worst": 46,
-            "longestMs": 250,
-            "pressMs": 236,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.5,
-            "calib": 0.98,
-            "load": 1.5,
+            "worst": 45,
+            "longestMs": 267,
+            "pressMs": 260,
+            "stallMs": 267,
+            "stallAt": 11,
+            "gaps200": 1,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.6,
+            "calib": 1.01,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:30.194Z",
+              "to": "2026-12-28T06:21:35.820Z",
+              "load": [
+                5.1,
+                5
+              ],
+              "jobs": [
+                "8880-1",
+                "42099-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.3,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.8,
+          "controlMoved": 172.6,
           "moves": [
             [
               2196,
-              167.8
+              172.6
             ],
             [
               2201,
@@ -537,7 +809,7 @@
             ],
             [
               2407,
-              192.3
+              192.9
             ]
           ],
           "stays": [
@@ -566,21 +838,38 @@
               0
             ]
           ],
-          "freezeMs": 726,
-          "load": 1.6,
+          "freezeMs": 517,
+          "load": 4.8,
           "fps": {
             "median": 60,
             "worst": 41,
             "longestMs": 333,
-            "pressMs": 264,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 256,
+            "stallMs": 333,
+            "stallAt": 0,
+            "gaps200": 1,
+            "steps": 316,
+            "frames": 316,
             "seconds": 5.6,
-            "calib": 0.98,
-            "load": 1.6,
+            "calib": 1.01,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:38.424Z",
+              "to": "2026-12-28T06:21:44.033Z",
+              "load": [
+                4.8,
+                4.8
+              ],
+              "jobs": [
+                "8880-1",
+                "42099-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.3,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         }
@@ -590,97 +879,61 @@
       "function": 6,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 719,
-      "load": 1.5,
+      "freezeMs": 479,
+      "load": 4.6,
       "fps": {
-        "median": 20,
-        "worst": 18,
-        "longestMs": 133,
-        "pressMs": 24,
-        "steps": 622,
-        "frames": 212,
-        "seconds": 10.7,
-        "calib": 0.98,
-        "load": 1.5,
+        "median": 41,
+        "worst": 38,
+        "longestMs": 67,
+        "pressMs": 22,
+        "stallMs": 67,
+        "stallAt": 627,
+        "gaps200": 0,
+        "steps": 633,
+        "frames": 315,
+        "seconds": 7.8,
+        "calib": 1.01,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:21:46.561Z",
+          "to": "2026-12-28T06:21:54.461Z",
+          "load": [
+            4.7,
+            4.6
+          ],
+          "jobs": [
+            "8880-1",
+            "42099-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 22.4,
+          "othersCores": 2.8
+        }
       },
-      "seconds": 26,
+      "stall": {
+        "stallMs": 83,
+        "stallAt": 202,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T06:21:56.604Z",
+          "to": "2026-12-28T06:22:04.356Z",
+          "load": [
+            4.4,
+            4.5
+          ],
+          "jobs": [
+            "8880-1",
+            "42099-1 all, new closing with smaller steps on play and the ends mend",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 23.7,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 20,
       "runs": [
-        {
-          "controlMoved": 49.8,
-          "moves": [
-            [
-              78,
-              49.8
-            ],
-            [
-              66,
-              13.2
-            ],
-            [
-              55,
-              22.8
-            ],
-            [
-              56,
-              22.8
-            ]
-          ],
-          "stays": [
-            [
-              96,
-              0
-            ],
-            [
-              97,
-              0
-            ],
-            [
-              284,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              96,
-              0,
-              0
-            ],
-            [
-              97,
-              0,
-              0
-            ],
-            [
-              284,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 719,
-          "load": 1.5,
-          "fps": {
-            "median": 20,
-            "worst": 18,
-            "longestMs": 133,
-            "pressMs": 24,
-            "steps": 622,
-            "frames": 212,
-            "seconds": 10.7,
-            "calib": 0.98,
-            "load": 1.5,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
         {
           "controlMoved": 49.9,
           "moves": [
@@ -698,6 +951,96 @@
             ],
             [
               56,
+              19.9
+            ]
+          ],
+          "stays": [
+            [
+              96,
+              0
+            ],
+            [
+              97,
+              0
+            ],
+            [
+              284,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              96,
+              0,
+              0
+            ],
+            [
+              97,
+              0,
+              0
+            ],
+            [
+              284,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 479,
+          "load": 4.6,
+          "fps": {
+            "median": 41,
+            "worst": 38,
+            "longestMs": 67,
+            "pressMs": 22,
+            "stallMs": 67,
+            "stallAt": 627,
+            "gaps200": 0,
+            "steps": 633,
+            "frames": 315,
+            "seconds": 7.8,
+            "calib": 1.01,
+            "load": 4.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:46.561Z",
+              "to": "2026-12-28T06:21:54.461Z",
+              "load": [
+                4.7,
+                4.6
+              ],
+              "jobs": [
+                "8880-1",
+                "42099-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 22.4,
+              "othersCores": 2.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 48.2,
+          "moves": [
+            [
+              78,
+              49.9
+            ],
+            [
+              66,
+              12.6
+            ],
+            [
+              55,
+              20.8
+            ],
+            [
+              56,
               22.8
             ]
           ],
@@ -736,21 +1079,39 @@
               0
             ]
           ],
-          "freezeMs": 136,
-          "load": 2,
+          "freezeMs": 109,
+          "load": 4.5,
           "fps": {
-            "median": 20,
-            "worst": 18,
-            "longestMs": 150,
-            "pressMs": 27,
-            "steps": 604,
-            "frames": 208,
-            "seconds": 10.6,
-            "calib": 0.98,
-            "load": 1.8,
+            "median": 42,
+            "worst": 35,
+            "longestMs": 83,
+            "pressMs": 35,
+            "stallMs": 83,
+            "stallAt": 202,
+            "gaps200": 0,
+            "steps": 630,
+            "frames": 314,
+            "seconds": 7.7,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:21:56.604Z",
+              "to": "2026-12-28T06:22:04.356Z",
+              "load": [
+                4.4,
+                4.5
+              ],
+              "jobs": [
+                "8880-1",
+                "42099-1 all, new closing with smaller steps on play and the ends mend",
+                "42100-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 23.7,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -760,30 +1121,66 @@
       "function": 7,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 273,
-      "load": 2,
+      "freezeMs": 299,
+      "load": 4.5,
       "fps": {
-        "median": 53,
-        "worst": 53,
-        "longestMs": 67,
-        "pressMs": 26,
-        "steps": 608,
-        "frames": 323,
-        "seconds": 6,
-        "calib": 0.98,
-        "load": 2.1,
+        "median": 56,
+        "worst": 55,
+        "longestMs": 50,
+        "pressMs": 23,
+        "stallMs": 50,
+        "stallAt": 574,
+        "gaps200": 0,
+        "steps": 623,
+        "frames": 332,
+        "seconds": 5.9,
+        "calib": 1.01,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:22:06.465Z",
+          "to": "2026-12-28T06:22:12.457Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "8880-1",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 574,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T06:22:06.465Z",
+          "to": "2026-12-28T06:22:12.457Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "8880-1",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3
+        }
       },
       "seconds": 17,
       "runs": [
         {
-          "controlMoved": 173.9,
+          "controlMoved": 172.7,
           "moves": [
             [
               726,
-              557.9
+              558.9
             ]
           ],
           "stays": [
@@ -812,30 +1209,47 @@
               0
             ]
           ],
-          "freezeMs": 273,
-          "load": 2,
+          "freezeMs": 299,
+          "load": 4.5,
           "fps": {
-            "median": 53,
-            "worst": 51,
-            "longestMs": 67,
-            "pressMs": 24,
-            "steps": 631,
-            "frames": 324,
-            "seconds": 6.2,
-            "calib": 0.98,
-            "load": 2,
+            "median": 56,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 23,
+            "stallMs": 50,
+            "stallAt": 574,
+            "gaps200": 0,
+            "steps": 623,
+            "frames": 332,
+            "seconds": 5.9,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:22:06.465Z",
+              "to": "2026-12-28T06:22:12.457Z",
+              "load": [
+                4.6,
+                4.5
+              ],
+              "jobs": [
+                "8880-1",
+                "42100-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 17.7,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 169.5,
+          "controlMoved": 165.8,
           "moves": [
             [
               726,
-              553.7
+              551.2
             ]
           ],
           "stays": [
@@ -864,21 +1278,39 @@
               0
             ]
           ],
-          "freezeMs": 252,
-          "load": 2.1,
+          "freezeMs": 294,
+          "load": 4.6,
           "fps": {
-            "median": 53,
-            "worst": 53,
-            "longestMs": 67,
-            "pressMs": 26,
-            "steps": 608,
-            "frames": 323,
+            "median": 57,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 24,
+            "stallMs": 50,
+            "stallAt": 575,
+            "gaps200": 0,
+            "steps": 628,
+            "frames": 339,
             "seconds": 6,
-            "calib": 0.98,
-            "load": 2.1,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:22:15.014Z",
+              "to": "2026-12-28T06:22:21.102Z",
+              "load": [
+                4.5,
+                4.4
+              ],
+              "jobs": [
+                "8880-1",
+                "42100-1 all, new closing with smaller steps on play and the ends mend",
+                "42054-1"
+              ],
+              "othersSeconds": 18.5,
+              "othersCores": 3
+            }
           },
           "reason": null
         }
@@ -888,30 +1320,66 @@
       "function": 8,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 245,
-      "load": 1.7,
+      "freezeMs": 290,
+      "load": 4.3,
       "fps": {
-        "median": 60,
-        "worst": 47,
-        "longestMs": 217,
-        "pressMs": 225,
-        "steps": 345,
-        "frames": 339,
+        "median": 59,
+        "worst": 46,
+        "longestMs": 250,
+        "pressMs": 250,
+        "stallMs": 250,
+        "stallAt": 9,
+        "gaps200": 1,
+        "steps": 343,
+        "frames": 340,
         "seconds": 5.9,
-        "calib": 0.98,
-        "load": 2,
+        "calib": 1.01,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:22:23.658Z",
+          "to": "2026-12-28T06:22:29.627Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "42054-1",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 19.9,
+          "othersCores": 3.3
+        }
       },
-      "seconds": 16,
+      "stall": {
+        "stallMs": 350,
+        "stallAt": 10,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T06:22:31.959Z",
+          "to": "2026-12-28T06:22:37.996Z",
+          "load": [
+            4.5,
+            4.3
+          ],
+          "jobs": [
+            "42054-1",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 18.8,
+          "othersCores": 3.1
+        }
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 103.8,
+          "controlMoved": 108,
           "moves": [
             [
               182,
-              103.8
+              108
             ]
           ],
           "stays": [],
@@ -925,53 +1393,70 @@
             "played": [
               {
                 "part": 154,
-                "moved": 112.8,
+                "moved": 112.9,
                 "offHome": 0,
                 "shows": [
                   [
                     182,
-                    112.8
+                    112.9
                   ]
                 ]
               },
               {
                 "part": 169,
-                "moved": 112,
+                "moved": 111.8,
                 "offHome": 0,
                 "shows": [
                   [
                     183,
-                    112
+                    111.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 236,
-          "load": 1.9,
+          "freezeMs": 288,
+          "load": 4.5,
           "fps": {
-            "median": 60,
-            "worst": 47,
-            "longestMs": 217,
-            "pressMs": 225,
-            "steps": 345,
-            "frames": 339,
+            "median": 59,
+            "worst": 46,
+            "longestMs": 250,
+            "pressMs": 250,
+            "stallMs": 250,
+            "stallAt": 9,
+            "gaps200": 1,
+            "steps": 343,
+            "frames": 340,
             "seconds": 5.9,
-            "calib": 0.98,
-            "load": 2,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:22:23.658Z",
+              "to": "2026-12-28T06:22:29.627Z",
+              "load": [
+                4.6,
+                4.5
+              ],
+              "jobs": [
+                "42054-1",
+                "42100-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 19.9,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 109.9,
+          "controlMoved": 112.9,
           "moves": [
             [
               182,
-              109.9
+              111.6
             ]
           ],
           "stays": [],
@@ -985,44 +1470,61 @@
             "played": [
               {
                 "part": 154,
-                "moved": 112.8,
+                "moved": 112.9,
                 "offHome": 0,
                 "shows": [
                   [
                     182,
-                    112.8
+                    112.9
                   ]
                 ]
               },
               {
                 "part": 169,
-                "moved": 111.9,
+                "moved": 111.6,
                 "offHome": 0,
                 "shows": [
                   [
                     183,
-                    111.9
+                    111.6
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 245,
-          "load": 1.7,
+          "freezeMs": 290,
+          "load": 4.3,
           "fps": {
-            "median": 59,
-            "worst": 44,
-            "longestMs": 267,
-            "pressMs": 214,
+            "median": 60,
+            "worst": 40,
+            "longestMs": 350,
+            "pressMs": 284,
+            "stallMs": 350,
+            "stallAt": 10,
+            "gaps200": 1,
             "steps": 340,
-            "frames": 334,
-            "seconds": 5.9,
-            "calib": 0.98,
-            "load": 1.7,
+            "frames": 338,
+            "seconds": 6,
+            "calib": 1.01,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:22:31.959Z",
+              "to": "2026-12-28T06:22:37.996Z",
+              "load": [
+                4.5,
+                4.3
+              ],
+              "jobs": [
+                "42054-1",
+                "42100-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 18.8,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -1032,67 +1534,62 @@
       "function": 9,
       "model": "omr/42053-1 Volvo EW160E.mpd",
       "verdict": "plays",
-      "freezeMs": 448,
-      "load": 1.6,
+      "freezeMs": 333,
+      "load": 4.3,
       "fps": {
         "median": 60,
         "worst": 59,
         "longestMs": 33,
-        "pressMs": 20,
-        "steps": 316,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 0.98,
-        "load": 1.6,
+        "pressMs": 24,
+        "stallMs": 33,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 321,
+        "frames": 322,
+        "seconds": 5.4,
+        "calib": 1.01,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:22:40.307Z",
+          "to": "2026-12-28T06:22:45.720Z",
+          "load": [
+            4.3,
+            4.4
+          ],
+          "jobs": [
+            "42054-1",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 10,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T06:22:40.307Z",
+          "to": "2026-12-28T06:22:45.720Z",
+          "load": [
+            4.3,
+            4.4
+          ],
+          "jobs": [
+            "42054-1",
+            "42100-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 3.1
+        }
       },
       "seconds": 16,
       "runs": [
         {
-          "controlMoved": 166.9,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 2692,
-                "moved": 179.4,
-                "shows": [
-                  [
-                    2692,
-                    179.4
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 267,
-          "load": 1.6,
-          "fps": {
-            "median": 60,
-            "worst": 59,
-            "longestMs": 33,
-            "pressMs": 20,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 166.1,
+          "controlMoved": 163.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1114,21 +1611,96 @@
             ],
             "all": true
           },
-          "freezeMs": 448,
-          "load": 1.6,
+          "freezeMs": 291,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 22,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 0.98,
-            "load": 1.6,
+            "pressMs": 24,
+            "stallMs": 33,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 321,
+            "frames": 322,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:22:40.307Z",
+              "to": "2026-12-28T06:22:45.720Z",
+              "load": [
+                4.3,
+                4.4
+              ],
+              "jobs": [
+                "42054-1",
+                "42100-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.7,
+              "othersCores": 3.1
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 163.5,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 2692,
+                "moved": 179.5,
+                "shows": [
+                  [
+                    2692,
+                    179.5
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 333,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 27,
+            "stallMs": 33,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 319,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 1.01,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:22:48.267Z",
+              "to": "2026-12-28T06:22:53.646Z",
+              "load": [
+                4.2,
+                4.3
+              ],
+              "jobs": [
+                "42054-1",
+                "42100-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.2,
+              "othersCores": 3
+            }
           },
           "reason": null
         }

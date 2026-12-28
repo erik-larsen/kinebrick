@@ -4,7 +4,7 @@ Each wheel's hub rides between an upper and a lower arm. (Suspension.)
 
 First appears in 1988, in [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car): The front wheels have independent suspension: each rides on two grey suspension arms, upper and lower, with a shock absorber, and moves up and down.
 
-Used in 18 of the 186 surveyed sets, by 27 functions. Kinebrick: 21 works, 4 partly, 1 no, 1 skipped.
+Used in 18 of the 186 surveyed sets, by 27 functions. Kinebrick: 25 works, 1 partly, 1 skipped.
 
 ## By decade
 
@@ -58,7 +58,7 @@ Each detail by the set it first appears in.
 
 **2014, [42021 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42021-1)**
 
-- Each ski rides on its own pair of wishbones (independent front suspension): pushing a ski up swings its upper and lower arms together and slides its shock absorber. (partly)
+- Each ski rides on its own pair of wishbones (independent front suspension): pushing a ski up swings its upper and lower arms together and slides its shock absorber. (works)
 
 **2015, [42037 Formula Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42037-1%20Formula%20Off-Roader)**
 
@@ -80,13 +80,13 @@ Each detail by the set it first appears in.
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
-- Each front wheel has independent suspension: its steering knuckle rides between a lower and an upper suspension arm, with two shock absorbers, so the wheel can rise and fall. (partly)
-- Each rear wheel has independent suspension in the same way: its upright rides between two arms, with two shock absorbers. (no)
+- Each front wheel has independent suspension: its steering knuckle rides between a lower and an upper suspension arm, with two shock absorbers, so the wheel can rise and fall. (works)
+- Each rear wheel has independent suspension in the same way: its upright rides between two arms, with two shock absorbers. (partly)
 
-**2019, [42096 Porsche 911 RSR](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42096-1)**
+**2019, [42096 Porsche 911 RSR](https://erik-larsen.github.io/kinebrick/?model=42096-1%20Porsche%20911%20RSR)**
 
 - The front wheels each have independent suspension: the hub rides between a lower and an upper suspension arm, and a shock absorber lets the wheel rise and fall. (works)
-- *rear:* The rear wheels have independent suspension too, on pairs of arms with a shock absorber each. (partly)
+- *rear:* The rear wheels have independent suspension too, on pairs of arms with a shock absorber each. (works)
 
 **2019, [42110 Land Rover Defender](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42110-1)**
 
@@ -100,9 +100,9 @@ Each detail by the set it first appears in.
 
 - Each front wheel moves up and down on its own pair of suspension arms (independent suspension), sprung by an extra-stiff shock absorber. (works)
 
-**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42125-1)**
+**2021, [42125 Ferrari 488 GTE AF CORSE #51](https://erik-larsen.github.io/kinebrick/?model=42125-1%20Ferrari%20488%20GTE%20AF%20CORSE%20%2351)**
 
-- Each front wheel rides on its own pair of wishbones (independent suspension), sprung by a shock absorber. (partly)
+- Each front wheel rides on its own pair of wishbones (independent suspension), sprung by a shock absorber. (works)
 - *rear:* The rear wheels ride on their own suspension arms with shock absorbers. (works)
 
 ---

@@ -20,7 +20,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import type { Joins } from '../src/joins.ts';
 import { CAUSES } from './causes.ts';
-import { framesOf, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfTrain, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
+import { bucketOf, framesOf, markMisjudged, misjudgedNow, noProof, SPRINGS_COUNT_TOWARDS_GREEN, statusOf, statusOfTrain, workingSets, type Locomotion, type Menu, type Pairs, type Played, type Swept } from './green.ts';
 import { homeByKeptPoses } from './ratchet.ts';
 import { history, setState } from './status-history.ts';
 
@@ -31,7 +31,7 @@ const VIEWER_DIR = join('data', 'viewer');
 // Mechanisms card's test's (scripts/drags/panel.ts), for its Play rows' frames. A set's colour, the
 // frame bar included, is worked out by scripts/green.ts, as for the viewer's Working sets menu.
 const PANEL_DIR = join('data', 'panel');
-const played = (set: string): Played | null => (existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null);
+const played = (set: string): Played | null => markMisjudged(set, existsSync(join(PANEL_DIR, `${set}.json`)) ? JSON.parse(readFileSync(join(PANEL_DIR, `${set}.json`), 'utf-8')) : null, misjudgedNow());
 const menuTested = (set: string): Menu | null => (existsSync(join('data', 'menu', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'menu', `${set}.json`), 'utf-8')) : null);
 // The record of the pairs of rows (scripts/drags/switch.ts), or null where the set has none.
 const paired = (set: string): Pairs | null => (existsSync(join('data', 'pairs', `${set}.json`)) ? JSON.parse(readFileSync(join('data', 'pairs', `${set}.json`), 'utf-8')) : null);
@@ -126,6 +126,8 @@ for (const file of readdirSync(SETS_DIR).filter((f) => f.endsWith('.json'))) {
     uncounted: SPRINGS_COUNT_TOWARDS_GREEN ? [] : curated.flatMap((f: { springBack?: boolean }, i: number) => (f.springBack && ['works', 'partly', 'no'].includes(results[i]?.result) ? [i + 1] : [])),
     // Why it fails the menu's test (scripts/drags/menu.ts), where that alone keeps it from green.
     menu: !trains && statusOf(set, sweep, panel).bucket === 4 ? status.menu : null,
+    // Its rows that do not play, where every function that counts works by the check.
+    play: !trains && bucketOf(results, curated, false) === 4 ? status.play : null,
     // Why it fails the test of the pairs of rows, likewise.
     pairs: !trains && statusOf(set, sweep, panel, menuTested(set.set)).bucket === 4 ? status.pairs : null,
     name: row.name ?? '',

@@ -20,6 +20,7 @@ export interface Packed {
   titles: Record<string, string>; // each part's LDraw title, e.g. "Technic Brick 1 x 4 with Holes"
   files: number; // how many files it holds besides the model
   missing: string[]; // files neither the model file nor the library has, packed empty
+  unprinted: string[]; // patterned or stickered parts neither has, drawn as their plain part (see plainPart)
 }
 
 // The name of the file a submodel's shape (drawn without parts) is packed as.
@@ -33,6 +34,22 @@ export function shapeName(submodel: string): string {
 // directly. The loader draws both so, and parseModel reads them so (see its isPrimitive).
 export function drawnDirectly(name: string, primitives: Set<string>): boolean {
   return primitives.has(name) || /^s[\\/]/i.test(name);
+}
+
+// The plain part of a patterned or stickered part, by LDraw's own naming (ldraw.org's Part Number
+// Specification), or null for any other name. The forms taken, after the plain part's name:
+//   pCC, pCCC    a printed pattern: "p" and 2 or 3 letters or digits (3068bp01, 21019bpde1)
+//   pNNNN        the same, 4 digits, where a part's shorter codes are used up (973p0001)
+//   dCC, dNNNN   a part with its sticker on: "d" and 2 letters or digits, or 4 digits (3068bd0s)
+// The plain part's name may end in a mould's letter (3068b) or be an assembly's (60672c03p01).
+// Left alone: an assembly of a printed part (973p01c01, whose printed parts are files of its own), a
+// sticker by itself (004845a, 6142275adc01), other sites' codes (973pb0042, 973pr0001), a part named for
+// the set that brings it ("42116 - 3068bd01.dat") and a file in a folder (s/3068bp01s01.dat).
+// Every library part of these forms whose plain part the library has, 10,504 of them, is that part with a
+// pattern, a sticker or a second colour (26 December 2026).
+export function plainPart(name: string): string | null {
+  const plain = /^([a-z]?\d{2,}[0-9a-z-]*?)(?:p(?:[0-9a-z]{2,3}|\d{4})|d(?:[0-9a-z]{2}|\d{4}))\.dat$/.exec(name)?.[1];
+  return plain ? `${plain}.dat` : null;
 }
 
 // The files a file refers to, from its type 1 lines.
@@ -96,10 +113,15 @@ export async function packModel(
 ): Promise<Packed> {
   const embedded = embeddedParts(source);
   const missing: string[] = [];
+  const unprinted: string[] = [];
   const read = async (file: string) => {
     const text = embedded.get(file) ?? (await readFile(file));
-    if (text === null) missing.push(file);
-    return text ?? '';
+    if (text !== null) return text;
+    // Drawn without its print, under its own name, so the model is read as it was.
+    const plain = plainPart(file);
+    const drawn = plain && (await readFile(plain));
+    (drawn ? unprinted : missing).push(file);
+    return drawn || '';
   };
 
   // The files the model places directly, and the lines of those read as their pieces, and of
@@ -168,7 +190,7 @@ export async function packModel(
   // (Primitives placed by the pieces of a part read as its pieces too: the monorail motor's
   // shortcut, 2683c01, draws its shaft as a cylinder.)
   const piecesPlace = Object.values(pieces).flat().flatMap((line) => references(line));
-  return { text, parts, shapes, paths, primitives: [...new Set([...placed, ...piecesPlace])].filter(isPrimitive), pieces, titles, files: included.size, missing };
+  return { text, parts, shapes, paths, primitives: [...new Set([...placed, ...piecesPlace])].filter(isPrimitive), pieces, titles, files: included.size, missing, unprinted };
 }
 
 // An embedded copy of a library shortcut read as the library's pieces (decision 562): a model file

@@ -76,7 +76,7 @@
         "stays": [
           "p229 3708"
         ],
-        "note": "unsure which lever part the book's inset shows"
+        "note": "unsure which lever part the book's inset shows. The lever goes one way only from where it stands as built: the body is shut there, and 0.05 rad the other way its bodywork (p669) lies on the chassis (p59), 11 LDU lower; 1.5 rad lifts it 232 LDU, as the page's one arrow shows. Before the braces were joined (27 December 2026) the lever went 0.66 rad that way without the bodywork"
       },
       {
         "does": "Function B: turning the knob just in front of the right rear wheel works the linear actuator under the car, which puts the dragster into a wheelie: its nose rises off the ground and the wheelie bars at the back go down.",
@@ -112,14 +112,13 @@
     ]
   },
   "generated": {
-    "commit": "edc1252",
+    "commit": "0d37905c3",
     "freeParts": "wheels",
-    "date": "2026-12-24",
-    "seconds": 58,
+    "date": "2026-12-27",
+    "seconds": 21,
     "counts": {
-      "works": 4,
-      "pivoted": 1,
-      "partly": 1
+      "works": 5,
+      "pivoted": 1
     },
     "loose": [],
     "standing": [
@@ -159,11 +158,11 @@
           {
             "p229 3708": [
               1,
-              1.17e-12
+              1.08e-12
             ],
             "p230 32198": [
               1,
-              1.17e-12
+              1.08e-12
             ],
             "p214 6589": [
               1.65,
@@ -175,7 +174,7 @@
             ],
             "p89 2853": [
               1.65,
-              4.55e-13
+              4.93e-13
             ],
             "p91 2851": [
               8.43e-8,
@@ -213,11 +212,11 @@
           {
             "p229 3708": [
               1,
-              1.17e-12
+              1.08e-12
             ],
             "p230 32198": [
               1,
-              1.17e-12
+              1.08e-12
             ],
             "p214 6589": [
               1.65,
@@ -229,7 +228,7 @@
             ],
             "p89 2853": [
               1.65,
-              4.55e-13
+              4.93e-13
             ],
             "p91 2851": [
               8.43e-8,
@@ -369,7 +368,7 @@
             "p111 2851"
           ]
         ],
-        "seconds": 21.2
+        "seconds": 7.7
       },
       {
         "result": "works",
@@ -395,10 +394,10 @@
             ],
             "p32 32270": [
               0.998,
-              2.26e-13
+              2.38e-13
             ],
             "p34 87761": [
-              4.16e-8,
+              0,
               15.4
             ],
             "p23 48989": [
@@ -480,36 +479,33 @@
           "rise": 1.04,
           "tyre": "p865 15413"
         },
-        "seconds": 4.6
+        "seconds": 1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            1.25,
-            -0.66
+            1.5,
+            -0.05
           ]
-        ],
-        "still": [
-          "p804 64782"
         ],
         "rates": [
           {
             "p400 32140": [
-              0.111,
-              35.4
+              0.182,
+              30.9
             ],
             "p550 32140": [
-              0.111,
-              35.4
+              0.182,
+              30.9
             ],
             "p398 64451": [
-              0.59,
-              85.2
+              0.515,
+              74.3
             ],
             "p804 64782": [
-              0,
-              0
+              0.207,
+              81.4
             ],
             "p229 3708": [
               0,
@@ -543,34 +539,28 @@
         ],
         "stop": [
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "not-driven",
-        "detail": "p804 64782",
+        "freed": 1,
         "collisionStops": [
           [
             0,
-            1,
-            398,
-            827,
-            1.25,
-            1.25
-          ],
-          [
-            0,
             -1,
-            395,
-            398,
-            0.66,
-            0.66
+            59,
+            669,
+            0.05,
+            0.05
           ]
         ],
-        "seconds": 2.8
+        "freedFor": [
+          {
+            "pin": "p543 2780",
+            "for": "p403 32013"
+          }
+        ],
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -616,7 +606,7 @@
             ]
           ]
         ],
-        "seconds": 3
+        "seconds": 1.1
       },
       {
         "result": "works",
@@ -734,16 +724,16 @@
           [],
           []
         ],
-        "seconds": 22.6
+        "seconds": 8.4
       }
     ],
-    "peak": 628,
+    "peak": 903,
     "replay": {
-      "code": "fb410e5f837f9d782750d913510eedfcb9a130c4038110f8cc4767f214272803",
+      "code": "40b4ae7080bb1163e8b98949d617f08aa7050020cf7a8412f37002d52defc623",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "d853a07ef790f1fa44ef1ad91efbb38b8b7659c2d9d7342baf69e9e9d45c3a69"
+      "readings": "10ec4648f9af1a4a9e5925bd078a21a73a07a7e8d793f147a553aa3d9e379ebb"
     }
   }
 }
