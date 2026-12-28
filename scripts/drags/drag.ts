@@ -72,6 +72,9 @@ export type Viewer = {
   // `closeView` says from where; null where a usual view did.
   reach(part: number, close?: boolean): Promise<number>;
   closeView: CloseView | null;
+  // Where the last reach's close views came to CLOSE_MS: the distance they had come to, in LDU (that one and the
+  // nearer ones not all tried); null where they did not. A part not seen then may still be in sight from there.
+  closeRanOut: number | null;
   // reach()'s usual views alone.
   reachRound(part: number): Promise<number>;
   // Turns the camera round the model by dragging the pointer `dx` pixels across where no part is,
@@ -389,7 +392,11 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     for (const from of new Set(CLOSE_VIEWS.map((v) => v.from))) {
       let [best, most]: [CloseView | null, number] = [null, 0];
       for (const view of CLOSE_VIEWS.filter((v) => v.from === from)) {
-        if (Date.now() > until || most === 7) break;
+        if (most === 7) break;
+        if (Date.now() > until) {
+          viewer.closeRanOut ??= from;
+          break;
+        }
         await lookFrom(part, view);
         const seen = await pointsSeen(part);
         if (seen > most) [best, most] = [view, seen];
@@ -412,6 +419,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     page,
     browser,
     closeView: null,
+    closeRanOut: null,
     moveSettle: null,
     movesLimited: 0,
     airWait: 0,
@@ -564,6 +572,7 @@ export async function open(file: string, settings = ''): Promise<Viewer> {
     },
     async reach(part, close = false) {
       await putBack();
+      viewer.closeRanOut = null;
       const turns = await viewer.reachRound(part);
       return turns >= 0 || !close ? turns : (await reachClose(part)) ? 0 : -1;
     },
