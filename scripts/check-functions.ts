@@ -62,9 +62,9 @@
 // Each set's results are compared with what it had before, and each function that comes out
 // better or worse is listed as the run goes.
 //
-// Each set is checked in a process of its own, and a set that took more than SPLIT_OVER seconds
-// the last time, a function to a process (see main): the whole check then takes about as long as
-// its work shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
+// Each function is checked in a process of its own (see main), so that nothing an earlier function
+// left behind changes how it comes out, and so that the whole check takes about as long as its work
+// shared out over the jobs, not as long as its slowest set. generated has the commit it was checked at (and
 // "uncommitted": true if src/ or data/ had changes not yet committed, and "holds": true if checked
 // with KINEBRICK_LEAST=0), the free-parts rule's mode (`freeParts`, see Options.freeParts), the date, how many functions came out each way, the model's loose
 // parts, and one entry per function, in the same order as curated.functions: its result, how long
@@ -223,8 +223,6 @@ const keptNearOf = new Map<string, [number, number][] | null>();
 // The quick sets: between them, every kind of mechanism the check can work (in the mechanism
 // catalog), but two only the slow 42054 and 42055 have, chosen for the least time the check
 // takes: about 6 minutes of one core's time in all, at 0.850.
-// A set that took more than this many seconds the last time is checked a function to a process.
-const SPLIT_OVER = 300;
 // A set that took more than this many seconds of work the last time is left out of the plain run,
 // which is run whenever it's wanted, and checked by `--slow` (or when named), before a merge to
 // main: 2 hours. Only the 8110 Unimog does (5 to 6 hours of work; 2 hours side by side, as long
@@ -358,7 +356,7 @@ interface Fn {
 // section, but for the commit and date.
 // Given `only`, just that function (by its place in the list) is checked, and only its model is
 // loaded: the others' entries are left out (null), for a set checked a function to a process
-// (see SPLIT_OVER).
+// (see planOf).
 async function check(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[]; obstacles?: Obstacle[] }; generated?: { functions?: Checked[] } }, only: number | null = null) {
   const { model, functions } = set.curated;
   // What each function came to the last time, for --causes: for a held one, what was found (see holds.ts).
@@ -3248,8 +3246,7 @@ function keptProcesses(digest: string): Processes | null {
   return digestOf(text) === digest ? JSON.parse(text) : null;
 }
 
-// Whether every reading a set's record keeps comes out the same today, each process's models
-// loaded afresh as that process loaded them; if not, the first that doesn't, and why.
+// Whether every reading a set's record keeps comes out the same today; if not, the first that doesn't, and why.
 async function replay(set: { curated: { model: string; functions: Fn[]; airPairings?: AirPairing[]; obstacles?: Obstacle[] }; generated?: { functions?: Checked[]; replay?: Kept } }): Promise<{ same: true } | { same: false; why: string }> {
   const kept = set.generated?.replay;
   if (!kept) return { same: false, why: 'no readings kept' };
@@ -3258,6 +3255,9 @@ async function replay(set: { curated: { model: string; functions: Fn[]; airPairi
   const { model, functions } = set.curated;
   const modelOf = (fn: Fn) => fn.model ?? model;
   const priors = (set.generated?.functions ?? []).map(foundOf);
+  // Each model is loaded once, and a reading that several processes asked for is made once: one reading of a
+  // model changes nothing for the next.
+  const loadedOnce = new Map<string, { loaded: Awaited<ReturnType<typeof loadModel>>; answers: Map<string, string> }>();
   for (const p of processes) {
     const wanted = (i: number) => p.only === null || i === p.only;
     let k = 0;
@@ -3266,9 +3266,10 @@ async function replay(set: { curated: { model: string; functions: Fn[]; airPairi
       if (mine.length === 0) continue;
       const kept = p.readings[k++];
       if (!kept || kept.model !== m) return { same: false, why: 'its models are checked otherwise' };
-      const loaded = await loadModel(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(m));
+      const { loaded, answers } = loadedOnce.get(m) ?? { loaded: await loadModel(m, m.startsWith('omr/') || process.env.KINEBRICK_AS_OMR === '1', undefined, shapesOf.get(m)), answers: new Map() };
+      loadedOnce.set(m, { loaded, answers });
       if (inputsOf(m, loaded, mine.map((i) => functions[i]), mine.map((i) => priors[i]), m === model ? { airPairings: set.curated.airPairings, obstacles: set.curated.obstacles } : { airPairings: [], obstacles: [] }) !== kept.inputs) return { same: false, why: `${m}: its text, settings, functions or part data changed` };
-      const same = sameReadings(loaded, kept.log);
+      const same = sameReadings(loaded, kept.log, answers);
       if (!same.same) return { same: false, why: `${m}: ${same.why}` };
     }
     if (k !== p.readings.length) return { same: false, why: 'its models are checked otherwise' };
@@ -3504,30 +3505,35 @@ async function main() {
     done++;
     if ('counts' in found) for (const [k, n] of Object.entries(found.counts)) if (k in RANK) results[k as Result] = (results[k as Result] ?? 0) + n;
   };
-  // The work to do, each piece a process: a set, or one function of a set that took more than
-  // SPLIT_OVER seconds the last time (or timed out). Such a set's functions are checked a function
-  // to a process, the slowest first, side by side with everything else, and put together when
-  // the last is done: each starts from the model as loaded anyway, so the results are the same,
-  // and the set takes as long as its slowest function, not as all of them (the 8110 Unimog, 5
-  // hours in one process). Its `seconds` are its functions' added up, to compare with a set
-  // checked in one.
+  // The work to do, each piece a process: one function of a set, the slowest first, side by side with
+  // everything else, and put together when the set's last is done. Until 28 December 2026 only a set that
+  // took over 300 seconds was checked so, and any other in one process, each function from the model as
+  // loaded but on a solver that the ones before it had worked: the 8859's function 4 went to -0.73 radians
+  // after function 1, and to -0.60 alone. A set takes as long as its slowest function, not as all of them
+  // (the 8110 Unimog, 5 hours in one process). Its `seconds` are its functions' added up.
   // In the slow check, or anywhere with KINEBRICK_SPLIT_WAYS=1 (to try it on a quick set), a split
   // set's function with several controls not worked together goes a control to a process (see
   // combineWays): each control starts from the model as loaded too, so the results are the same,
   // and the function takes as long as its slowest control (the 8110 Unimog's rolling, four
   // wheels, 2 hours in one process). KINEBRICK_SPLIT_WAYS=1 splits every set so.
   const forceWays = process.env.KINEBRICK_SPLIT_WAYS === '1';
-  const waysOf = (fn: Fn) => (slowOnly || forceWays) && !fn.together && Array.isArray(fn.control) && fn.control.length > 1 ? fn.control.length : 0;
-  // How a set's check is shared out among processes: all in one, a function to a process, or
-  // also a control to a process (see waysOf).
-  const planOf = (s: (typeof files)[number]): Plan => {
+  const waysOf = (fn: Fn) => (slowOnly || forceWays) && !withoutChecking(fn) && !fn.together && Array.isArray(fn.control) && fn.control.length > 1 ? fn.control.length : 0;
+  // The functions of a set to check, by their places in its list: those that are checked, and of a model
+  // with none, its first, so that a process loads that model and lists its loose parts.
+  const toCheck = (s: (typeof files)[number]): number[] => {
     const functions: Fn[] = s.data.curated.functions;
     const modelOf = (fn: Fn): string => fn.model ?? s.data.curated.model;
-    // Not a set with a model none of whose functions is checked: no process would load it, to
-    // list its loose parts.
-    const everyModelChecked = [...new Set(functions.map(modelOf))].every((m) => functions.some((fn) => modelOf(fn) === m && !withoutChecking(fn)));
-    if (causes || (functions.length < 2 && !waysOf(functions[0])) || !(took(s) > SPLIT_OVER || forceWays) || !everyModelChecked) return 'one';
-    return functions.some((fn) => !withoutChecking(fn) && waysOf(fn)) ? 'ways' : 'functions';
+    return functions.flatMap((fn, i) => {
+      const alike = functions.filter((other) => modelOf(other) === modelOf(fn));
+      return !withoutChecking(fn) || (alike[0] === fn && alike.every((other) => withoutChecking(other))) ? [i] : [];
+    });
+  };
+  // How a set's check is shared out among processes: a function to a process, or also a control to a
+  // process (see waysOf); all in one only where it has one function, or for --causes, which works none.
+  const planOf = (s: (typeof files)[number]): Plan => {
+    const functions: Fn[] = s.data.curated.functions;
+    if (causes || (functions.length < 2 && !waysOf(functions[0]))) return 'one';
+    return functions.some((fn) => waysOf(fn)) ? 'ways' : 'functions';
   };
   // With --skip, the sets whose check can't have changed, decided first (see Kept): a set's file is
   // then left as it is, with the commit and date of the check that made it.
@@ -3593,7 +3599,7 @@ async function main() {
     }
     const last: Checked[] = (s.data.generated?.functions ?? []).map(foundOf);
     const checked: Checked[] = functions.map((fn) => withoutChecking(fn) ?? { result: 'error' });
-    const todo = functions.flatMap((fn, i) => (withoutChecking(fn) ? [] : [i])).sort((i, j) => (last[j]?.seconds ?? Infinity) - (last[i]?.seconds ?? Infinity));
+    const todo = toCheck(s).sort((i, j) => (last[j]?.seconds ?? Infinity) - (last[i]?.seconds ?? Infinity));
     let left = todo.length;
     let total = 0;
     let failed: Found | null = null;
