@@ -43,7 +43,7 @@ Each detail by the set it first appears in.
 
 - Each wheel has independent suspension: its hub rides on an upper and a lower suspension arm, with a shock absorber from the lower arm up to the frame, so each wheel moves up and down on its own; pressing the body down lowers it between the wheels, which tilt in. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - The left ski has independent suspension: it rides on two wishbones of thin grey beams, upper and lower, and moves up and down, the yellow shock absorber squeezing. (works)
 - The right ski has independent suspension, as the left. (works)

@@ -31,7 +31,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 
 - The two tracks run freely round their sprockets; nothing drives them. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - The track runs round its three black sprockets and the grey wheels beside them as the snowmobile is pushed along; nothing drives it. (works)
 
