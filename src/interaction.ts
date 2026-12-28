@@ -643,8 +643,9 @@ export function setUpInteraction(s: InteractionSetup) {
   // The end it is looking for: how big its steps are now (radians), which way, and in which kinematics (see
   // MOTOR_TRIES).
   // `from`: where the frame that began to look for it stood, `asked` how far that frame was to turn, and `gone` how far it
-  // has turned since. `end`: where it came to with nothing met, which the next frame asks about (see Kinematics.inFull).
-  let motorSearch: { kin: Kinematics; way: number; size: number; from: KinematicsState; asked: number; gone: number; end?: KinematicsState } | null = null;
+  // has turned since. `met`: whether it has met something on the way. `end`: where it came to with nothing met, which the
+  // next frame asks about (see Kinematics.inFull).
+  let motorSearch: { kin: Kinematics; way: number; size: number; from: KinematicsState; asked: number; gone: number; met: boolean; end?: KinematicsState } | null = null;
   let motorGoodStart: { state: KinematicsState; kin: Kinematics; at: number } | null = null;
   let motorPaused = false; // the part kept turning waits (the pause button): it's still the one chosen
   let motorSpeed = (DEFAULT_RPM / 60) * 2 * Math.PI; // radians per second
@@ -2257,15 +2258,21 @@ export function setUpInteraction(s: InteractionSetup) {
       freshHolds();
       turned += timedTurn(angle, largest);
     }
+    // Refused as often as a frame may be, and not yet in the least steps there are: it looks on in the next one. Not where
+    // it has just looked in those and has not moved: it would look there for good.
+    const least = LEAST_TURN_STEP * (1 + 1e-6);
+    const lookedAll = search !== null && !again && search.size <= least && Math.abs(turned) <= 1e-9;
+    const unfinished = spent() && s.kin.triesEndedAt > least && !lookedAll;
     // It fell short with nothing met, and has looked for the end down to the least steps: not yet an end by that, where
     // its loops are closed. Its hurried steps (see Kinematics.inFull) stop at places that a turn's usual ones go past: a crank
     // and its rod in line (the 858's camshaft turned back a twelfth of a turn on, both ways, and rocked there for good;
     // the 8270's knob and the 42113's gearbox stopped so too, on their way back from an end). So the next frame turns on
-    // once more from where the search began, in full. Not where its loops stand open: it came there on play, and
-    // would go on past its end on more of it (the 8081's steering, 0.25 LDU open there and 0.57 a step on, where it
-    // could not turn back).
-    if (!again && tries !== null && !blocked && Math.abs(turned - angle) > 1e-9 && !(spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6)) && s.kin.loopOpening().most <= MOTOR_CLOSED) {
-      motorSearch = { kin: s.kin, way: Math.sign(asked), size: LEAST_TURN_STEP, from: search?.from ?? start, asked: search?.asked ?? asked, gone: (search?.gone ?? 0) + turned, end: s.kin.snapshot() };
+    // once more from where the search began, in full. Not where the search met something on its way (the 851's hitch,
+    // whose dead point lies beside a contact: asked again, it went past both and could not come back). Nor where its
+    // loops stand open: it came there on play, and would go on past its end on more of it (the 8081's steering, 0.25
+    // LDU open there and 0.57 a step on, where it could not turn back).
+    if (!again && tries !== null && !blocked && !search?.met && Math.abs(turned - angle) > 1e-9 && !unfinished && s.kin.loopOpening().most <= MOTOR_CLOSED) {
+      motorSearch = { kin: s.kin, way: Math.sign(asked), size: LEAST_TURN_STEP, from: search?.from ?? start, asked: search?.asked ?? asked, gone: (search?.gone ?? 0) + turned, met: false, end: s.kin.snapshot() };
       if (motorRound) motorRound.round.at += turned;
       if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack, motorTurnedBack] = [true, false, false];
       motorHeldIn = null;
@@ -2278,11 +2285,10 @@ export function setUpInteraction(s: InteractionSetup) {
       s.kin.restore(again.end!);
       turned = again.gone;
     }
+    const looksOn = !ended && unfinished;
     const atDeadPoint = () => ended || s.kin.atDeadPoint(link.joint);
     // A contact it only brushed (see Kinematics.brushesPast), and turned all it was asked: it ran into nothing.
     if (blocked && s.kin.grazesPast > brushed && Math.abs(turned - angle) <= 1e-9) blocked = false;
-    // Refused as often as a frame may be, and not yet in the least steps there are: it looks on in the next one.
-    const looksOn = !ended && spent() && s.kin.triesEndedAt > LEAST_TURN_STEP * (1 + 1e-6);
     // A frame that ran into something and, on its way, held more of the model to go on another way
     // (a step's strayed joints, held for the rest of the drag: see Kinematics.turnJoint) is undone,
     // and those holds let go: it is at the end of its travel, and turns back from where the frame
@@ -2330,7 +2336,7 @@ export function setUpInteraction(s: InteractionSetup) {
       if (!motorInPieces) s.onMoved();
       return false;
     }
-    if (looksOn) motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(s.kin.triesEndedAt / 4, LEAST_TURN_STEP), from: search && !again ? search.from : start, asked: search && !again ? search.asked : asked, gone: (search && !again ? search.gone : 0) + turned };
+    if (looksOn) motorSearch = { kin: s.kin, way: Math.sign(asked), size: Math.max(s.kin.triesEndedAt / 4, LEAST_TURN_STEP), from: search && !again ? search.from : start, asked: search && !again ? search.asked : asked, gone: (search && !again ? search.gone : 0) + turned, met: blocked || (search?.met ?? false) };
     // All it was asked while it looked: nothing there, and it goes on in bigger steps.
     else if (search) motorSearch = !again && Math.abs(turned - angle) <= 1e-9 && !atKnown && 2 * search.size < MOTOR_PIECE ? { ...search, size: 2 * search.size, gone: search.gone + turned } : null;
     const short = atKnown || ended || Math.abs(turned - angle) > 1e-9;
