@@ -5898,6 +5898,44 @@ export class Kinematics {
     return closed;
   }
 
+  // The loops closed after a step that turned joint `keep`, from where the step left the bodies. Returns how far apart the
+  // joints are left.
+  //
+  // A step on play is closed evenly (see evenLoops), whether the loops can be shut there or not: to the pose nearest by
+  // where they are open least. Closed as usual it ended at one of several that shut them, by which joint closes which loop
+  // and whether 0.001 LDU was left: 0.17 LDU apart on the 8274 Combine Harvester's header, dragged on a working set and on
+  // the whole model, and 0.003 so. Any other step is closed as usual, and evenly only where that leaves something open.
+  //
+  // Where something stays open, closing evenly from where the usual closing ends is tried too, and the pose with less open
+  // kept. A linkage in line can't be told which way to give: every way is as good, and it stays where it is, open
+  // (the 42114 6x6 Volvo Articulated Hauler's function 4: 0.33 LDU, where 0.02 is to be had to either side).
+  private closeStep(keep: number): number {
+    const even = this.options.evenLoops && this.options.loopPlay && keep >= 0;
+    const from = even || (this.options.loopPlay && this.closingStill.length) ? this.snapshot() : null;
+    const evenly = () => (this.loopOpening().most < WIDE_OPEN ? evenLoops(this, keep, this.closingTurn) : null);
+    let best: { gap: number; state: KinematicsState } | null = null;
+    const first = even && this.played ? evenly() : null;
+    if (first !== null) {
+      if (first <= DEAD_POINT_GAP) return first;
+      best = { gap: first, state: this.snapshot() };
+      this.restore(from!);
+    }
+    let gap = this.closeLoops(keep);
+    if (from && this.closingStill.length && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, from, gap);
+    if (!even || gap <= DEAD_POINT_GAP) return gap;
+    gap = evenly() ?? gap;
+    if (!this.played) {
+      const usual = { gap, state: this.snapshot() };
+      this.restore(from!);
+      const again = evenly();
+      if (again !== null) best = { gap: again, state: this.snapshot() };
+      this.restore(usual.state);
+    }
+    if (!best || gap < best.gap * (1 - 1e-3)) return gap;
+    this.restore(best.state);
+    return best.gap;
+  }
+
   // Where a step's loops can't close (`gap` LDU is left, taken up as play), they are closed again from
   // where the step left them (`moved`) with every body the step leaves still held still, and left so if
   // that leaves them about as close, within their play, and turns no joint further from where the step left it. Closed as usual, what can't close is shared out over the whole model:
@@ -11709,12 +11747,8 @@ export class Kinematics {
         }
         let gap: number;
         try {
-          const moved = this.options.loopPlay && this.closingStill.length ? this.snapshot() : null;
           if (this.drag.turning?.joint === keep) this.closingStands = this.stillStanding();
-          gap = this.closeLoops(keep);
-          if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
-          // Left open on play, evened out over all the joints. Not where the loops stand wide open, which no play closes.
-          if (this.options.evenLoops && keep >= 0 && this.options.loopPlay && gap > DEAD_POINT_GAP && this.loopOpening().most < WIDE_OPEN) gap = evenLoops(this, keep, this.closingTurn) ?? gap;
+          gap = this.closeStep(keep);
         } finally {
           this.closingTurn = 0;
           this.closingStands = null;
