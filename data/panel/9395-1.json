@@ -1,45 +1,112 @@
 {
   "set": "9395-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T21:42:07.309Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T11:21:03.602Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/9395-1 Pick-Up Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 700,
-      "load": 7.6,
+      "freezeMs": 198,
+      "load": 3.6,
       "fps": {
-        "median": 17,
-        "worst": 11,
-        "longestMs": 617,
-        "pressMs": 2,
-        "steps": 461,
-        "frames": 234,
-        "seconds": 14.1,
-        "calib": 1.05,
-        "load": 8.1,
+        "median": 60,
+        "worst": 57,
+        "longestMs": 33,
+        "pressMs": 17,
+        "stallMs": 33,
+        "stallAt": 11,
+        "gaps200": 0,
+        "steps": 492,
+        "frames": 315,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:18:54.486Z",
+          "to": "2026-12-28T11:18:59.819Z",
+          "load": [
+            3.6,
+            3.9
+          ],
+          "jobs": [
+            "look at the contacts of 41999-1 fn 6",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 3.1
+        }
       },
-      "seconds": 55,
+      "afterAnother": {
+        "after": 4,
+        "median": 60,
+        "worst": 40,
+        "longestMs": 183,
+        "pressMs": 15,
+        "stallMs": 183,
+        "stallAt": 130,
+        "gaps200": 0,
+        "steps": 502,
+        "frames": 321,
+        "seconds": 5.7,
+        "calib": 0.99,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:19:03.669Z",
+          "to": "2026-12-28T11:19:09.405Z",
+          "load": [
+            3.9,
+            3.9
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 10.6,
+          "othersCores": 1.8
+        }
+      },
+      "stall": {
+        "stallMs": 183,
+        "stallAt": 130,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:19:03.669Z",
+          "to": "2026-12-28T11:19:09.405Z",
+          "load": [
+            3.9,
+            3.9
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 10.6,
+          "othersCores": 1.8
+        }
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 90.2,
+          "controlMoved": 90,
           "moves": [
             [
               324,
-              90.3
+              90
             ],
             [
               214,
-              91.4
+              90
             ],
             [
               192,
-              90.9
+              90
             ],
             [
               158,
@@ -47,11 +114,11 @@
             ],
             [
               930,
-              40.8
+              40.7
             ],
             [
               931,
-              40.3
+              40.5
             ]
           ],
           "stays": [
@@ -80,50 +147,67 @@
               0
             ]
           ],
-          "freezeMs": 623,
-          "load": 8.1,
+          "freezeMs": 198,
+          "load": 3.6,
           "fps": {
-            "median": 17,
-            "worst": 11,
-            "longestMs": 617,
-            "pressMs": 2,
-            "steps": 461,
-            "frames": 234,
-            "seconds": 14.1,
-            "calib": 1.05,
-            "load": 8.1,
+            "median": 60,
+            "worst": 54,
+            "longestMs": 67,
+            "pressMs": 34,
+            "stallMs": 67,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 490,
+            "frames": 313,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 3.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:18:47.053Z",
+              "to": "2026-12-28T11:18:52.406Z",
+              "load": [
+                3.6,
+                3.6
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "look at the contacts of 41999-1 fn 6"
+              ],
+              "othersSeconds": 21.2,
+              "othersCores": 4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 90.8,
+          "controlMoved": 90.1,
           "moves": [
             [
               324,
-              90.3
+              86.9
             ],
             [
               214,
-              89.4
+              86.9
             ],
             [
               192,
-              90.8
+              86.9
             ],
             [
               158,
-              25.2
+              23.8
             ],
             [
               930,
-              40.9
+              39.1
             ],
             [
               931,
-              41
+              38.9
             ]
           ],
           "stays": [
@@ -152,50 +236,67 @@
               0
             ]
           ],
-          "freezeMs": 700,
-          "load": 7.6,
+          "freezeMs": 75,
+          "load": 3.9,
           "fps": {
-            "median": 18,
-            "worst": 11,
-            "longestMs": 700,
-            "pressMs": 96,
-            "steps": 458,
-            "frames": 233,
-            "seconds": 14.5,
-            "calib": 1.05,
-            "load": 7.7,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 33,
+            "pressMs": 17,
+            "stallMs": 33,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 492,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:18:54.486Z",
+              "to": "2026-12-28T11:18:59.819Z",
+              "load": [
+                3.6,
+                3.9
+              ],
+              "jobs": [
+                "look at the contacts of 41999-1 fn 6",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 16.7,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 109.9,
+          "controlMoved": 91.1,
           "moves": [
             [
               324,
-              116.6
+              91.1
             ],
             [
               214,
-              115.7
+              91.1
             ],
             [
               192,
-              114.7
+              91.1
             ],
             [
               158,
-              31.2
+              24.8
             ],
             [
               930,
-              51.5
+              40.7
             ],
             [
               931,
-              50.7
+              40.4
             ]
           ],
           "stays": [
@@ -234,23 +335,40 @@
               0
             ]
           ],
-          "freezeMs": 552,
-          "load": 8.3,
+          "freezeMs": 70,
+          "load": 3.7,
           "fps": {
-            "median": 18,
-            "worst": 4,
-            "longestMs": 500,
-            "pressMs": 2,
-            "steps": 468,
-            "frames": 245,
-            "seconds": 15.5,
-            "calib": 1.05,
-            "load": 7.5,
+            "median": 60,
+            "worst": 40,
+            "longestMs": 183,
+            "pressMs": 15,
+            "stallMs": 183,
+            "stallAt": 130,
+            "gaps200": 0,
+            "steps": 502,
+            "frames": 321,
+            "seconds": 5.7,
+            "calib": 0.99,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:03.669Z",
+              "to": "2026-12-28T11:19:09.405Z",
+              "load": [
+                3.9,
+                3.9
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 10.6,
+              "othersCores": 1.8
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 4
         }
       ]
     },
@@ -258,46 +376,116 @@
       "function": 2,
       "model": "omr/9395-1 Pick-Up Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 1839,
-      "load": 10,
+      "freezeMs": 153,
+      "load": 3.6,
       "fps": {
-        "median": 28,
-        "worst": 18,
-        "longestMs": 367,
-        "pressMs": 120,
-        "steps": 412,
-        "frames": 412,
-        "seconds": 15.3,
-        "calib": 1.05,
-        "load": 8.3,
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 18,
+        "stallMs": 33,
+        "stallAt": 3,
+        "gaps200": 0,
+        "steps": 330,
+        "frames": 330,
+        "seconds": 5.5,
+        "calib": 0.99,
+        "load": 3.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:19:11.530Z",
+          "to": "2026-12-28T11:19:17.076Z",
+          "load": [
+            3.7,
+            3.6
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "look at the contacts of 42112-1 fn 6"
+          ],
+          "othersSeconds": 17.5,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 64,
+      "afterAnother": {
+        "after": 4,
+        "median": 60,
+        "worst": 40,
+        "longestMs": 200,
+        "pressMs": 12,
+        "stallMs": 200,
+        "stallAt": 129,
+        "gaps200": 0,
+        "steps": 345,
+        "frames": 340,
+        "seconds": 6,
+        "calib": 0.99,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:19:28.569Z",
+          "to": "2026-12-28T11:19:34.605Z",
+          "load": [
+            3.6,
+            3.7
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "8245-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 2.8
+        }
+      },
+      "stall": {
+        "stallMs": 200,
+        "stallAt": 129,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:19:28.569Z",
+          "to": "2026-12-28T11:19:34.605Z",
+          "load": [
+            3.6,
+            3.7
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "8245-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 2.8
+        }
+      },
+      "seconds": 25,
       "runs": [
         {
-          "controlMoved": 168.9,
+          "controlMoved": 166.7,
           "moves": [
             [
               7,
-              174.3
+              178.6
             ],
             [
               187,
-              178.7
+              178.6
             ],
             [
               306,
-              177
+              178.6
             ],
             [
               283,
-              172.5
+              178.6
             ],
             [
               297,
-              17.6
+              17.3
             ]
           ],
           "stays": [
@@ -314,23 +502,23 @@
             "played": [
               {
                 "part": 932,
-                "moved": 179.5,
+                "moved": 179.8,
                 "shows": [
                   [
                     7,
-                    179.3
+                    179.4
                   ],
                   [
                     187,
-                    179.3
+                    179.4
                   ],
                   [
                     306,
-                    179.3
+                    179.4
                   ],
                   [
                     283,
-                    179.3
+                    179.4
                   ],
                   [
                     297,
@@ -348,46 +536,63 @@
               0
             ]
           ],
-          "freezeMs": 797,
-          "load": 9.3,
+          "freezeMs": 153,
+          "load": 3.6,
           "fps": {
-            "median": 28,
-            "worst": 18,
-            "longestMs": 367,
-            "pressMs": 120,
-            "steps": 412,
-            "frames": 412,
-            "seconds": 15.3,
-            "calib": 1.05,
-            "load": 8.3,
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 18,
+            "stallMs": 33,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 330,
+            "frames": 330,
+            "seconds": 5.5,
+            "calib": 0.99,
+            "load": 3.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:11.530Z",
+              "to": "2026-12-28T11:19:17.076Z",
+              "load": [
+                3.7,
+                3.6
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "look at the contacts of 42112-1 fn 6"
+              ],
+              "othersSeconds": 17.5,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 159.5,
+          "controlMoved": 166.9,
           "moves": [
             [
               7,
-              177.1
+              177.9
             ],
             [
               187,
-              172.4
+              177.9
             ],
             [
               306,
-              167.7
+              177.9
             ],
             [
               283,
-              165.5
+              177.9
             ],
             [
               297,
-              17.4
+              17.3
             ]
           ],
           "stays": [
@@ -404,23 +609,23 @@
             "played": [
               {
                 "part": 932,
-                "moved": 179.9,
+                "moved": 179.7,
                 "shows": [
                   [
                     7,
-                    179.6
+                    180
                   ],
                   [
                     187,
-                    179.6
+                    180
                   ],
                   [
                     306,
-                    179.6
+                    180
                   ],
                   [
                     283,
-                    179.6
+                    180
                   ],
                   [
                     297,
@@ -438,46 +643,63 @@
               0
             ]
           ],
-          "freezeMs": 1837,
-          "load": 11,
+          "freezeMs": 113,
+          "load": 3.6,
           "fps": {
-            "median": 27,
-            "worst": 17,
-            "longestMs": 367,
-            "pressMs": 122,
-            "steps": 408,
-            "frames": 408,
-            "seconds": 15.5,
-            "calib": 1.05,
-            "load": 11,
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 25,
+            "stallMs": 50,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 329,
+            "frames": 329,
+            "seconds": 5.5,
+            "calib": 0.99,
+            "load": 3.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:19.180Z",
+              "to": "2026-12-28T11:19:24.721Z",
+              "load": [
+                3.6,
+                3.6
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 16.1,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 174.5,
+          "controlMoved": 172,
           "moves": [
             [
               7,
-              171.3
+              172.3
             ],
             [
               187,
-              165.8
+              172.3
             ],
             [
               306,
-              165.1
+              172.3
             ],
             [
               283,
-              169.9
+              172.3
             ],
             [
               297,
-              18.7
+              18.2
             ]
           ],
           "stays": [
@@ -494,27 +716,27 @@
             "played": [
               {
                 "part": 932,
-                "moved": 179.9,
+                "moved": 179.6,
                 "shows": [
                   [
                     7,
-                    179.3
+                    179.4
                   ],
                   [
                     187,
-                    179.3
+                    179.4
                   ],
                   [
                     306,
-                    179.3
+                    179.4
                   ],
                   [
                     283,
-                    179.3
+                    179.4
                   ],
                   [
                     297,
-                    19.9
+                    18.4
                   ]
                 ]
               }
@@ -534,23 +756,357 @@
               0
             ]
           ],
-          "freezeMs": 1839,
-          "load": 10,
+          "freezeMs": 74,
+          "load": 3.7,
           "fps": {
-            "median": 22,
-            "worst": 4,
-            "longestMs": 517,
-            "pressMs": 5,
-            "steps": 408,
-            "frames": 409,
-            "seconds": 20.2,
-            "calib": 1.05,
-            "load": 10.1,
+            "median": 60,
+            "worst": 40,
+            "longestMs": 200,
+            "pressMs": 12,
+            "stallMs": 200,
+            "stallAt": 129,
+            "gaps200": 0,
+            "steps": 345,
+            "frames": 340,
+            "seconds": 6,
+            "calib": 0.99,
+            "load": 3.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:28.569Z",
+              "to": "2026-12-28T11:19:34.605Z",
+              "load": [
+                3.6,
+                3.7
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "8245-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 16.7,
+              "othersCores": 2.8
+            }
+          },
+          "reason": null,
+          "after": 4
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/9395-1 Pick-Up Tow Truck.mpd",
+      "verdict": "plays",
+      "freezeMs": 137,
+      "load": 3.7,
+      "fps": {
+        "median": 20,
+        "worst": 18,
+        "longestMs": 167,
+        "pressMs": 10,
+        "stallMs": 167,
+        "stallAt": 254,
+        "gaps200": 0,
+        "steps": 235,
+        "frames": 159,
+        "seconds": 7.8,
+        "calib": 0.99,
+        "load": 3.7,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:19:36.744Z",
+          "to": "2026-12-28T11:19:44.663Z",
+          "load": [
+            3.7,
+            3.7
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "8245-1 all step 0.035, closings near 0.001 LDU",
+            "8257-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 19.8,
+          "othersCores": 2.5
+        }
+      },
+      "afterAnother": {
+        "after": 4,
+        "median": 24,
+        "worst": 17,
+        "longestMs": 200,
+        "pressMs": 4,
+        "stallMs": 200,
+        "stallAt": 102,
+        "gaps200": 0,
+        "steps": 268,
+        "frames": 167,
+        "seconds": 7.5,
+        "calib": 0.99,
+        "load": 4,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:19:58.329Z",
+          "to": "2026-12-28T11:20:05.881Z",
+          "load": [
+            3.7,
+            4
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "8257-1 all step 0.035, closings near 0.001 LDU",
+            "8273-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 20.9,
+          "othersCores": 2.8
+        }
+      },
+      "stall": {
+        "stallMs": 200,
+        "stallAt": 102,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:19:58.329Z",
+          "to": "2026-12-28T11:20:05.881Z",
+          "load": [
+            3.7,
+            4
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "8257-1 all step 0.035, closings near 0.001 LDU",
+            "8273-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 20.9,
+          "othersCores": 2.8
+        }
+      },
+      "seconds": 31,
+      "runs": [
+        {
+          "controlMoved": 17.4,
+          "moves": [
+            [
+              60,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              58,
+              0
+            ],
+            [
+              62,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              58,
+              0,
+              0
+            ],
+            [
+              62,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 132,
+          "load": 3.7,
+          "fps": {
+            "median": 20,
+            "worst": 18,
+            "longestMs": 167,
+            "pressMs": 10,
+            "stallMs": 167,
+            "stallAt": 254,
+            "gaps200": 0,
+            "steps": 235,
+            "frames": 159,
+            "seconds": 7.8,
+            "calib": 0.99,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:36.744Z",
+              "to": "2026-12-28T11:19:44.663Z",
+              "load": [
+                3.7,
+                3.7
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "8245-1 all step 0.035, closings near 0.001 LDU",
+                "8257-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 19.8,
+              "othersCores": 2.5
+            }
           },
           "reason": null
+        },
+        {
+          "controlMoved": 17.4,
+          "moves": [
+            [
+              60,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              58,
+              0
+            ],
+            [
+              62,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              58,
+              0,
+              0
+            ],
+            [
+              62,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 137,
+          "load": 3.7,
+          "fps": {
+            "median": 21,
+            "worst": 18,
+            "longestMs": 117,
+            "pressMs": 10,
+            "stallMs": 117,
+            "stallAt": 1504,
+            "gaps200": 0,
+            "steps": 240,
+            "frames": 156,
+            "seconds": 7.5,
+            "calib": 0.99,
+            "load": 3.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:46.778Z",
+              "to": "2026-12-28T11:19:54.470Z",
+              "load": [
+                3.7,
+                3.7
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "8257-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 20,
+              "othersCores": 2.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30.7,
+          "moves": [
+            [
+              60,
+              10
+            ]
+          ],
+          "stays": [
+            [
+              58,
+              0
+            ],
+            [
+              62,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "putBack": [
+            [
+              58,
+              0
+            ],
+            [
+              62,
+              0
+            ]
+          ],
+          "eachFrame": [
+            [
+              58,
+              0,
+              0
+            ],
+            [
+              62,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 95,
+          "load": 4,
+          "fps": {
+            "median": 24,
+            "worst": 17,
+            "longestMs": 200,
+            "pressMs": 4,
+            "stallMs": 200,
+            "stallAt": 102,
+            "gaps200": 0,
+            "steps": 268,
+            "frames": 167,
+            "seconds": 7.5,
+            "calib": 0.99,
+            "load": 4,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:19:58.329Z",
+              "to": "2026-12-28T11:20:05.881Z",
+              "load": [
+                3.7,
+                4
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "8257-1 all step 0.035, closings near 0.001 LDU",
+                "8273-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 20.9,
+              "othersCores": 2.8
+            }
+          },
+          "reason": null,
+          "after": 4
         }
       ]
     },
@@ -558,58 +1114,95 @@
       "function": 4,
       "model": "omr/9395-1 Pick-Up Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 1830,
-      "load": 9.5,
+      "freezeMs": 196,
+      "load": 3.9,
       "fps": {
         "median": 60,
-        "worst": 6,
-        "longestMs": 400,
-        "pressMs": 3,
-        "steps": 353,
-        "frames": 355,
-        "seconds": 7.8,
-        "calib": 1.05,
-        "load": 9.5,
+        "worst": 51,
+        "longestMs": 67,
+        "pressMs": 10,
+        "stallMs": 67,
+        "stallAt": 57,
+        "gaps200": 0,
+        "steps": 327,
+        "frames": 324,
+        "seconds": 5.6,
+        "calib": 0.99,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:20:15.973Z",
+          "to": "2026-12-28T11:20:21.551Z",
+          "load": [
+            4,
+            3.9
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "8273-1 all step 0.035, closings near 0.001 LDU",
+            "8274-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 14.6,
+          "othersCores": 2.6
+        }
       },
-      "seconds": 23,
+      "stall": {
+        "stallMs": 117,
+        "stallAt": 130,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:20:08.081Z",
+          "to": "2026-12-28T11:20:13.669Z",
+          "load": [
+            4,
+            4
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "8273-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 14,
+          "othersCores": 2.5
+        }
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 170.5,
+          "controlMoved": 154.5,
           "moves": [
             [
               76,
-              170.5
+              160.4
             ],
             [
               55,
-              176.5
+              160.4
             ],
             [
               58,
-              177.5
+              160.4
             ],
             [
               374,
-              177.5
+              160.4
             ],
             [
               405,
-              177.5
+              160.4
             ],
             [
               409,
-              177.5
+              160.4
             ],
             [
               413,
-              172.8
+              175.7
             ],
             [
               414,
-              172.8
+              175.7
             ]
           ],
           "stays": [
@@ -629,58 +1222,75 @@
               0
             ]
           ],
-          "freezeMs": 1830,
-          "load": 9.5,
+          "freezeMs": 165,
+          "load": 4,
           "fps": {
             "median": 60,
-            "worst": 6,
-            "longestMs": 400,
-            "pressMs": 3,
-            "steps": 353,
-            "frames": 355,
-            "seconds": 7.8,
-            "calib": 1.05,
-            "load": 9.5,
+            "worst": 50,
+            "longestMs": 117,
+            "pressMs": 16,
+            "stallMs": 117,
+            "stallAt": 130,
+            "gaps200": 0,
+            "steps": 327,
+            "frames": 324,
+            "seconds": 5.6,
+            "calib": 0.99,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:08.081Z",
+              "to": "2026-12-28T11:20:13.669Z",
+              "load": [
+                4,
+                4
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "8273-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 14,
+              "othersCores": 2.5
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 179.7,
+          "controlMoved": 154.9,
           "moves": [
             [
               76,
-              179.7
+              154.9
             ],
             [
               55,
-              179.7
+              154.9
             ],
             [
               58,
-              179.7
+              154.9
             ],
             [
               374,
-              173.7
+              154.9
             ],
             [
               405,
-              173.7
+              154.9
             ],
             [
               409,
-              173.7
+              159.7
             ],
             [
               413,
-              176.3
+              176.1
             ],
             [
               414,
-              176.3
+              176.1
             ]
           ],
           "stays": [
@@ -700,21 +1310,39 @@
               0
             ]
           ],
-          "freezeMs": 1461,
-          "load": 9.3,
+          "freezeMs": 196,
+          "load": 3.9,
           "fps": {
             "median": 60,
-            "worst": 6,
-            "longestMs": 383,
-            "pressMs": 8,
-            "steps": 351,
-            "frames": 353,
-            "seconds": 7.7,
-            "calib": 1.05,
-            "load": 9.3,
+            "worst": 51,
+            "longestMs": 67,
+            "pressMs": 10,
+            "stallMs": 67,
+            "stallAt": 57,
+            "gaps200": 0,
+            "steps": 327,
+            "frames": 324,
+            "seconds": 5.6,
+            "calib": 0.99,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:15.973Z",
+              "to": "2026-12-28T11:20:21.551Z",
+              "load": [
+                4,
+                3.9
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "8273-1 all step 0.035, closings near 0.001 LDU",
+                "8274-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 14.6,
+              "othersCores": 2.6
+            }
           },
           "reason": null
         }
@@ -724,50 +1352,86 @@
       "function": 5,
       "model": "omr/9395-1 Pick-Up Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 1397,
-      "load": 9.1,
+      "freezeMs": 186,
+      "load": 3.9,
       "fps": {
-        "median": 14,
-        "worst": 6,
-        "longestMs": 400,
-        "pressMs": 2,
-        "steps": 189,
-        "frames": 197,
-        "seconds": 16.2,
-        "calib": 1.05,
-        "load": 9,
+        "median": 60,
+        "worst": 49,
+        "longestMs": 133,
+        "pressMs": 0,
+        "stallMs": 133,
+        "stallAt": 116,
+        "gaps200": 0,
+        "steps": 358,
+        "frames": 333,
+        "seconds": 5.7,
+        "calib": 0.99,
+        "load": 4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:20:31.713Z",
+          "to": "2026-12-28T11:20:37.484Z",
+          "load": [
+            3.9,
+            4
+          ],
+          "jobs": [
+            "8274-1 all step 0.035, closings near 0.001 LDU",
+            "look at the contacts of 42077-1 fn 7"
+          ],
+          "othersSeconds": 18.1,
+          "othersCores": 3.1
+        }
       },
-      "seconds": 43,
+      "stall": {
+        "stallMs": 217,
+        "stallAt": 112,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T11:20:23.784Z",
+          "to": "2026-12-28T11:20:29.647Z",
+          "load": [
+            3.9,
+            4
+          ],
+          "jobs": [
+            "look at the contacts of 42112-1 fn 6",
+            "8274-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 14.8,
+          "othersCores": 2.5
+        }
+      },
+      "seconds": 16,
       "runs": [
         {
-          "controlMoved": 175.7,
+          "controlMoved": 166.3,
           "moves": [
             [
               62,
-              172.5
+              166.3
             ],
             [
               438,
-              167.8
+              166.3
             ],
             [
               441,
-              165.5
+              166.3
             ],
             [
               451,
-              21.1
+              61.9
             ],
             [
               888,
-              14.6
+              41.3
             ],
             [
               890,
-              14.7
+              41.3
             ]
           ],
           "stays": [
@@ -787,50 +1451,67 @@
               0
             ]
           ],
-          "freezeMs": 1397,
-          "load": 9.1,
+          "freezeMs": 186,
+          "load": 3.9,
           "fps": {
-            "median": 9,
-            "worst": 4,
-            "longestMs": 717,
-            "pressMs": 9,
-            "steps": 169,
-            "frames": 177,
-            "seconds": 19.1,
-            "calib": 1.05,
-            "load": 9.1,
+            "median": 60,
+            "worst": 44,
+            "longestMs": 217,
+            "pressMs": 13,
+            "stallMs": 217,
+            "stallAt": 112,
+            "gaps200": 1,
+            "steps": 360,
+            "frames": 332,
+            "seconds": 5.8,
+            "calib": 0.99,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:23.784Z",
+              "to": "2026-12-28T11:20:29.647Z",
+              "load": [
+                3.9,
+                4
+              ],
+              "jobs": [
+                "look at the contacts of 42112-1 fn 6",
+                "8274-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 14.8,
+              "othersCores": 2.5
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 171.6,
+          "controlMoved": 168.6,
           "moves": [
             [
               62,
-              169.3
+              168.6
             ],
             [
               438,
-              167.9
+              168.6
             ],
             [
               441,
-              165.8
+              168.6
             ],
             [
               451,
-              16.9
+              62.2
             ],
             [
               888,
-              11.6
+              41.5
             ],
             [
               890,
-              11.6
+              41.5
             ]
           ],
           "stays": [
@@ -850,21 +1531,38 @@
               0
             ]
           ],
-          "freezeMs": 676,
-          "load": 8.9,
+          "freezeMs": 128,
+          "load": 4,
           "fps": {
-            "median": 14,
-            "worst": 6,
-            "longestMs": 400,
-            "pressMs": 2,
-            "steps": 189,
-            "frames": 197,
-            "seconds": 16.2,
-            "calib": 1.05,
-            "load": 9,
+            "median": 60,
+            "worst": 49,
+            "longestMs": 133,
+            "pressMs": 0,
+            "stallMs": 133,
+            "stallAt": 116,
+            "gaps200": 0,
+            "steps": 358,
+            "frames": 333,
+            "seconds": 5.7,
+            "calib": 0.99,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:31.713Z",
+              "to": "2026-12-28T11:20:37.484Z",
+              "load": [
+                3.9,
+                4
+              ],
+              "jobs": [
+                "8274-1 all step 0.035, closings near 0.001 LDU",
+                "look at the contacts of 42077-1 fn 7"
+              ],
+              "othersSeconds": 18.1,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -874,67 +1572,93 @@
       "function": 7,
       "model": "omr/9395-1 Pick-Up Tow Truck.mpd",
       "verdict": "plays",
-      "freezeMs": 651,
-      "load": 9,
+      "freezeMs": 125,
+      "load": 4.2,
       "fps": {
-        "median": 27,
-        "worst": 17,
-        "longestMs": 383,
-        "pressMs": 126,
-        "steps": 266,
-        "frames": 266,
-        "seconds": 10.2,
-        "calib": 1.05,
-        "load": 9,
+        "median": 60,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 19,
+        "stallMs": 33,
+        "stallAt": 0,
+        "gaps200": 0,
+        "steps": 320,
+        "frames": 320,
+        "seconds": 5.3,
+        "calib": 0.99,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:20:39.563Z",
+          "to": "2026-12-28T11:20:44.938Z",
+          "load": [
+            4,
+            4.1
+          ],
+          "jobs": [
+            "look at the contacts of 42077-1 fn 7",
+            "8466-1 all step 0.035, closings near 0.001 LDU",
+            "look at the contacts of 42037-1 fn 5"
+          ],
+          "othersSeconds": 17.8,
+          "othersCores": 3.3
+        }
       },
-      "seconds": 44,
+      "afterAnother": {
+        "after": 4,
+        "median": 60,
+        "worst": 42,
+        "longestMs": 200,
+        "pressMs": 5,
+        "stallMs": 200,
+        "stallAt": 103,
+        "gaps200": 0,
+        "steps": 330,
+        "frames": 325,
+        "seconds": 5.7,
+        "calib": 0.99,
+        "load": 3.9,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:20:56.192Z",
+          "to": "2026-12-28T11:21:01.944Z",
+          "load": [
+            4.1,
+            3.9
+          ],
+          "jobs": [
+            "8466-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.9,
+          "othersCores": 1.7
+        }
+      },
+      "stall": {
+        "stallMs": 200,
+        "stallAt": 103,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:20:56.192Z",
+          "to": "2026-12-28T11:21:01.944Z",
+          "load": [
+            4.1,
+            3.9
+          ],
+          "jobs": [
+            "8466-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.9,
+          "othersCores": 1.7
+        }
+      },
+      "seconds": 24,
       "runs": [
         {
-          "controlMoved": 169.7,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 930,
-                "moved": 179.3,
-                "shows": [
-                  [
-                    930,
-                    179.3
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 651,
-          "load": 9,
-          "fps": {
-            "median": 27,
-            "worst": 17,
-            "longestMs": 383,
-            "pressMs": 126,
-            "steps": 266,
-            "frames": 266,
-            "seconds": 10.2,
-            "calib": 1.05,
-            "load": 9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 173.6,
+          "controlMoved": 163.5,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -956,26 +1680,44 @@
             ],
             "all": true
           },
-          "freezeMs": 298,
-          "load": 9.2,
+          "freezeMs": 125,
+          "load": 4.2,
           "fps": {
-            "median": 27,
-            "worst": 17,
-            "longestMs": 383,
-            "pressMs": 126,
-            "steps": 269,
-            "frames": 269,
-            "seconds": 10.3,
-            "calib": 1.05,
-            "load": 9.2,
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 19,
+            "stallMs": 33,
+            "stallAt": 0,
+            "gaps200": 0,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.3,
+            "calib": 0.99,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:39.563Z",
+              "to": "2026-12-28T11:20:44.938Z",
+              "load": [
+                4,
+                4.1
+              ],
+              "jobs": [
+                "look at the contacts of 42077-1 fn 7",
+                "8466-1 all step 0.035, closings near 0.001 LDU",
+                "look at the contacts of 42037-1 fn 5"
+              ],
+              "othersSeconds": 17.8,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 178,
+          "controlMoved": 163.6,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -986,34 +1728,109 @@
             "played": [
               {
                 "part": 930,
-                "moved": 179.9,
+                "moved": 179.5,
                 "shows": [
                   [
                     930,
-                    179.9
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 344,
-          "load": 9.3,
+          "freezeMs": 68,
+          "load": 4.1,
           "fps": {
-            "median": 22,
-            "worst": 4,
-            "longestMs": 517,
-            "pressMs": 1,
-            "steps": 263,
-            "frames": 264,
-            "seconds": 13.7,
-            "calib": 1.05,
-            "load": 9.2,
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 20,
+            "stallMs": 33,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 320,
+            "frames": 320,
+            "seconds": 5.4,
+            "calib": 0.99,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:46.967Z",
+              "to": "2026-12-28T11:20:52.352Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "8466-1 all step 0.035, closings near 0.001 LDU",
+                "look at the contacts of 42037-1 fn 5"
+              ],
+              "othersSeconds": 16.3,
+              "othersCores": 3
+            }
           },
           "reason": null
+        },
+        {
+          "controlMoved": 164.7,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 930,
+                "moved": 179.8,
+                "shows": [
+                  [
+                    930,
+                    179.8
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 68,
+          "load": 3.9,
+          "fps": {
+            "median": 60,
+            "worst": 42,
+            "longestMs": 200,
+            "pressMs": 5,
+            "stallMs": 200,
+            "stallAt": 103,
+            "gaps200": 0,
+            "steps": 330,
+            "frames": 325,
+            "seconds": 5.7,
+            "calib": 0.99,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:20:56.192Z",
+              "to": "2026-12-28T11:21:01.944Z",
+              "load": [
+                4.1,
+                3.9
+              ],
+              "jobs": [
+                "8466-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 9.9,
+              "othersCores": 1.7
+            }
+          },
+          "reason": null,
+          "after": 4
         }
       ]
     }

@@ -25,15 +25,15 @@ Each detail by the set it first appears in.
 | stand | 1991, [8838 Shock Cycle](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8838-1) | 1 |
 | landing gear | 1992, [8836 Sky Ranger](https://erik-larsen.github.io/kinebrick/?model=8836-1%20Sky%20Ranger) | 1 |
 | roll cage | 1998, [8203 Rover Discovery](https://erik-larsen.github.io/kinebrick/?model=8203-1%20Rover%20Discovery) | 1 |
-| head | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
-| arms | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
+| head | 1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge) | 1 |
+| arms | 1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge) | 1 |
 | trigger | 1998, [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) | 1 |
 | unfolding | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
 | knees | 2000, [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) | 1 |
 | back leg | 2000, [8002 Destroyer Droid](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8002-1) | 1 |
 | door struts | 2001, [8466 4 X 4 Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8466-1) | 1 |
 | blaster frame | 2002, [8012 Super Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8012-1%20Super%20Battle%20Droid) | 1 |
-| wheel forks | 2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1) | 1 |
+| wheel forks | 2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck) | 1 |
 | paddle return | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
 | track idler | 2019, [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) | 1 |
 
@@ -92,7 +92,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The shock absorber's spring holds the rear end up, so the car stands on its rear wheels and springs back when pushed down. (skipped)
 
-**1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1)**
+**1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge)**
 
 - *head:* Two black rubber bands from the head down to the body pull the head back once it's let go. (skipped)
 - *arms:* Black rubber bands across the front of the body, round the arms' pins, spring the arms. (skipped)
@@ -124,7 +124,7 @@ Each detail by the set it first appears in.
 
 - *blaster frame:* A rubber band at the right arm's blasters holds the blaster frame. (skipped)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *wheel forks:* The wheel forks hang from the end of the wheel-lift arm on a hinge, sprung by a shock absorber, so they tilt and spring back. (works)
 
@@ -217,7 +217,7 @@ Each detail by the set it first appears in.
 
 - *suspension:* The rear wheels have independent suspension too, on pairs of arms with a shock absorber each. (works)
 
-**2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1)**
+**2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader)**
 
 - *suspension:* Four red shock absorbers, two on each axle, spring the axles against the chassis. (skipped)
 

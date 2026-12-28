@@ -40,7 +40,7 @@ Each detail by the set it first appears in.
 
 - *winch:* A pawl rests on the winch crank's 16-tooth gear, so the hook stays where it is wound to. (skipped)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *winch:* A ratchet holds the hook up: the yellow lever over the winch drum carries a pawl, held down by a rubber axle joiner, on the drum's gear; lifting the lever lets the hook be lowered. (skipped)
 

@@ -1,37 +1,109 @@
 {
   "set": "42107-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T18:13:50.484Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T08:08:38.380Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 185,
-      "load": 12.8,
+      "freezeMs": 117,
+      "load": 4.1,
       "fps": {
-        "median": 59,
-        "worst": 59,
+        "median": 58,
+        "worst": 57,
         "longestMs": 33,
-        "pressMs": 8,
-        "steps": 481,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.05,
-        "load": 13.2,
+        "pressMs": 9,
+        "stallMs": 33,
+        "stallAt": 718,
+        "gaps200": 0,
+        "steps": 464,
+        "frames": 304,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:06:43.173Z",
+          "to": "2026-12-28T08:06:48.435Z",
+          "load": [
+            4.1,
+            4.1
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another",
+            "second worker: tests of the 42122's sets"
+          ],
+          "othersSeconds": 26,
+          "othersCores": 4.9
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 57,
+        "worst": 42,
+        "longestMs": 67,
+        "pressMs": 8,
+        "stallMs": 67,
+        "stallAt": 206,
+        "gaps200": 0,
+        "steps": 549,
+        "frames": 333,
+        "seconds": 6.1,
+        "calib": 1.01,
+        "load": 4.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:06:52.251Z",
+          "to": "2026-12-28T08:06:58.348Z",
+          "load": [
+            4.4,
+            4.5
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122-1 function 0 way home",
+            "second worker: tests of the 42122's sets"
+          ],
+          "othersSeconds": 29.7,
+          "othersCores": 4.9
+        }
+      },
+      "stall": {
+        "stallMs": 67,
+        "stallAt": 152,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:06:35.903Z",
+          "to": "2026-12-28T08:06:41.180Z",
+          "load": [
+            4.2,
+            4.1
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "second worker: tests of the 42122's sets",
+            "42122-1 function 0 way home"
+          ],
+          "othersSeconds": 22.8,
+          "othersCores": 4.3
+        }
       },
       "seconds": 25,
       "runs": [
         {
-          "controlMoved": 117.8,
+          "controlMoved": 117.4,
           "moves": [
             [
               137,
-              117.8
+              117.4
             ],
             [
               127,
@@ -64,30 +136,48 @@
               0
             ]
           ],
-          "freezeMs": 149,
-          "load": 13.7,
+          "freezeMs": 117,
+          "load": 4.1,
           "fps": {
             "median": 57,
-            "worst": 49,
+            "worst": 51,
             "longestMs": 67,
             "pressMs": 21,
-            "steps": 461,
+            "stallMs": 67,
+            "stallAt": 152,
+            "gaps200": 0,
+            "steps": 454,
             "frames": 296,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 13.7,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:06:35.903Z",
+              "to": "2026-12-28T08:06:41.180Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "second worker: tests of the 42122's sets",
+                "42122-1 function 0 way home"
+              ],
+              "othersSeconds": 22.8,
+              "othersCores": 4.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 126.6,
+          "controlMoved": 123.1,
           "moves": [
             [
               137,
-              126.6
+              123.1
             ],
             [
               127,
@@ -120,30 +210,48 @@
               0
             ]
           ],
-          "freezeMs": 185,
-          "load": 12.8,
+          "freezeMs": 51,
+          "load": 4.1,
           "fps": {
-            "median": 59,
-            "worst": 59,
+            "median": 58,
+            "worst": 57,
             "longestMs": 33,
-            "pressMs": 8,
-            "steps": 481,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 13.2,
+            "pressMs": 9,
+            "stallMs": 33,
+            "stallAt": 718,
+            "gaps200": 0,
+            "steps": 464,
+            "frames": 304,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:06:43.173Z",
+              "to": "2026-12-28T08:06:48.435Z",
+              "load": [
+                4.1,
+                4.1
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another",
+                "second worker: tests of the 42122's sets"
+              ],
+              "othersSeconds": 26,
+              "othersCores": 4.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 130.6,
+          "controlMoved": 164,
           "moves": [
             [
               137,
-              130.6
+              164
             ],
             [
               127,
@@ -186,23 +294,42 @@
               0
             ]
           ],
-          "freezeMs": 179,
-          "load": 12.5,
+          "freezeMs": 61,
+          "load": 4.5,
           "fps": {
-            "median": 58,
-            "worst": 33,
+            "median": 57,
+            "worst": 42,
             "longestMs": 67,
-            "pressMs": 1,
-            "steps": 563,
-            "frames": 343,
-            "seconds": 6.4,
-            "calib": 1.05,
-            "load": 12.8,
+            "pressMs": 8,
+            "stallMs": 67,
+            "stallAt": 206,
+            "gaps200": 0,
+            "steps": 549,
+            "frames": 333,
+            "seconds": 6.1,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:06:52.251Z",
+              "to": "2026-12-28T08:06:58.348Z",
+              "load": [
+                4.4,
+                4.5
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122-1 function 0 way home",
+                "second worker: tests of the 42122's sets"
+              ],
+              "othersSeconds": 29.7,
+              "othersCores": 4.9
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -210,38 +337,76 @@
       "function": 2,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 218,
-      "load": 11.6,
+      "freezeMs": 91,
+      "load": 4.6,
       "fps": {
         "median": 60,
-        "worst": 50,
+        "worst": 52,
         "longestMs": 67,
-        "pressMs": 7,
-        "steps": 356,
-        "frames": 338,
-        "seconds": 5.8,
-        "calib": 1.05,
-        "load": 12.3,
+        "pressMs": 1,
+        "stallMs": 67,
+        "stallAt": 148,
+        "gaps200": 0,
+        "steps": 353,
+        "frames": 334,
+        "seconds": 5.7,
+        "calib": 1.01,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:07:00.358Z",
+          "to": "2026-12-28T08:07:06.081Z",
+          "load": [
+            4.5,
+            4.4
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122-1 function 0 way home",
+            "second worker: tests of the 42122's sets"
+          ],
+          "othersSeconds": 19.2,
+          "othersCores": 3.4
+        }
+      },
+      "stall": {
+        "stallMs": 67,
+        "stallAt": 148,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:07:00.358Z",
+          "to": "2026-12-28T08:07:06.081Z",
+          "load": [
+            4.5,
+            4.4
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122-1 function 0 way home",
+            "second worker: tests of the 42122's sets"
+          ],
+          "othersSeconds": 19.2,
+          "othersCores": 3.4
+        }
       },
       "seconds": 16,
       "runs": [
         {
-          "controlMoved": 164.4,
+          "controlMoved": 164.2,
           "moves": [
             [
               288,
-              176.6
+              167.7
             ],
             [
               289,
-              176.6
+              167.7
             ],
             [
               185,
-              176.6
+              167.7
             ],
             [
               190,
@@ -249,15 +414,15 @@
             ],
             [
               191,
-              17.2
-            ],
-            [
-              192,
               17.5
             ],
             [
+              192,
+              17.6
+            ],
+            [
               193,
-              18.3
+              18.4
             ]
           ],
           "stays": [],
@@ -265,38 +430,56 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 57,
-          "load": 12.3,
+          "freezeMs": 62,
+          "load": 4.6,
           "fps": {
             "median": 60,
-            "worst": 50,
+            "worst": 52,
             "longestMs": 67,
-            "pressMs": 7,
-            "steps": 356,
-            "frames": 338,
-            "seconds": 5.8,
-            "calib": 1.05,
-            "load": 12.3,
+            "pressMs": 1,
+            "stallMs": 67,
+            "stallAt": 148,
+            "gaps200": 0,
+            "steps": 353,
+            "frames": 334,
+            "seconds": 5.7,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:00.358Z",
+              "to": "2026-12-28T08:07:06.081Z",
+              "load": [
+                4.5,
+                4.4
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122-1 function 0 way home",
+                "second worker: tests of the 42122's sets"
+              ],
+              "othersSeconds": 19.2,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 170,
+          "controlMoved": 159.3,
           "moves": [
             [
               288,
-              177.5
+              170.5
             ],
             [
               289,
-              177.5
+              170.5
             ],
             [
               185,
-              177.5
+              170.5
             ],
             [
               190,
@@ -304,7 +487,7 @@
             ],
             [
               191,
-              17.2
+              17.5
             ],
             [
               192,
@@ -312,7 +495,7 @@
             ],
             [
               193,
-              17.8
+              18.4
             ]
           ],
           "stays": [],
@@ -320,21 +503,39 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 218,
-          "load": 11.6,
+          "freezeMs": 91,
+          "load": 4.6,
           "fps": {
             "median": 60,
-            "worst": 50,
+            "worst": 52,
             "longestMs": 67,
-            "pressMs": 10,
-            "steps": 356,
-            "frames": 337,
-            "seconds": 5.8,
-            "calib": 1.05,
-            "load": 11.9,
+            "pressMs": 1,
+            "stallMs": 67,
+            "stallAt": 149,
+            "gaps200": 0,
+            "steps": 353,
+            "frames": 334,
+            "seconds": 5.7,
+            "calib": 1.01,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:08.157Z",
+              "to": "2026-12-28T08:07:13.891Z",
+              "load": [
+                4.6,
+                4.6
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "second worker: tests of the 42122's sets",
+                "42122-1 function 0 way home"
+              ],
+              "othersSeconds": 28,
+              "othersCores": 4.9
+            }
           },
           "reason": null
         }
@@ -344,34 +545,70 @@
       "function": 3,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 218,
-      "load": 12,
+      "freezeMs": 66,
+      "load": 4.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
-        "steps": 628,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.05,
-        "load": 12,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 1,
+        "gaps200": 0,
+        "steps": 616,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:07:15.954Z",
+          "to": "2026-12-28T08:07:21.203Z",
+          "load": [
+            4.6,
+            4.4
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "second worker: tests of the 42122's sets"
+          ],
+          "othersSeconds": 16.8,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 1,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:07:15.954Z",
+          "to": "2026-12-28T08:07:21.203Z",
+          "load": [
+            4.6,
+            4.4
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "second worker: tests of the 42122's sets"
+          ],
+          "othersSeconds": 16.8,
+          "othersCores": 3.2
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 25,
+          "controlMoved": 24.5,
           "moves": [
             [
               247,
-              61
+              59.7
             ],
             [
               284,
-              21.9
+              20.2
             ]
           ],
           "stays": [
@@ -400,21 +637,38 @@
               0
             ]
           ],
-          "freezeMs": 218,
-          "load": 12,
+          "freezeMs": 66,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 628,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 12,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 616,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:15.954Z",
+              "to": "2026-12-28T08:07:21.203Z",
+              "load": [
+                4.6,
+                4.4
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "second worker: tests of the 42122's sets"
+              ],
+              "othersSeconds": 16.8,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
@@ -456,21 +710,38 @@
               0
             ]
           ],
-          "freezeMs": 57,
-          "load": 11.4,
+          "freezeMs": 56,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
-            "steps": 620,
+            "pressMs": 10,
+            "stallMs": 17,
+            "stallAt": 8,
+            "gaps200": 0,
+            "steps": 625,
             "frames": 313,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 11.8,
+            "calib": 1.01,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:23.198Z",
+              "to": "2026-12-28T08:07:28.444Z",
+              "load": [
+                4.3,
+                4.2
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 14.3,
+              "othersCores": 2.7
+            }
           },
           "reason": null
         }
@@ -480,21 +751,57 @@
       "function": 4,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 88,
-      "load": 11,
+      "freezeMs": 80,
+      "load": 4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 6,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
         "steps": 112,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 1.05,
-        "load": 11.1,
+        "calib": 1.01,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:07:30.449Z",
+          "to": "2026-12-28T08:07:35.673Z",
+          "load": [
+            4.2,
+            4.1
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 13.7,
+          "othersCores": 2.6
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:07:30.449Z",
+          "to": "2026-12-28T08:07:35.673Z",
+          "load": [
+            4.2,
+            4.1
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 13.7,
+          "othersCores": 2.6
+        }
       },
       "seconds": 15,
       "runs": [
@@ -511,30 +818,47 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 75,
-          "load": 11.1,
+          "freezeMs": 70,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
             "steps": 112,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 11.1,
+            "calib": 1.01,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:30.449Z",
+              "to": "2026-12-28T08:07:35.673Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 13.7,
+              "othersCores": 2.6
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 12,
+          "controlMoved": 14,
           "moves": [
             [
               284,
-              9.7
+              11.4
             ]
           ],
           "stays": [],
@@ -542,21 +866,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 88,
-          "load": 11,
+          "freezeMs": 80,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
             "steps": 112,
-            "frames": 312,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 11,
+            "calib": 1.01,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:37.759Z",
+              "to": "2026-12-28T08:07:42.974Z",
+              "load": [
+                4.1,
+                4
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122-1 function 0 way home"
+              ],
+              "othersSeconds": 12.2,
+              "othersCores": 2.3
+            }
           },
           "reason": null
         }
@@ -566,38 +907,74 @@
       "function": 5,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 95,
-      "load": 11,
+      "freezeMs": 103,
+      "load": 4.5,
       "fps": {
         "median": 60,
         "worst": 58,
         "longestMs": 50,
-        "pressMs": 57,
-        "steps": 515,
-        "frames": 318,
+        "pressMs": 54,
+        "stallMs": 50,
+        "stallAt": 3,
+        "gaps200": 0,
+        "steps": 491,
+        "frames": 315,
         "seconds": 5.3,
-        "calib": 1.05,
-        "load": 11,
+        "calib": 1.01,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:07:45.085Z",
+          "to": "2026-12-28T08:07:50.387Z",
+          "load": [
+            4,
+            4.5
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 17.2,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 3,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:07:45.085Z",
+          "to": "2026-12-28T08:07:50.387Z",
+          "load": [
+            4,
+            4.5
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 17.2,
+          "othersCores": 3.2
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 28.3,
+          "controlMoved": 28.1,
           "moves": [
             [
               351,
-              26.2
+              28.1
             ],
             [
               372,
-              26.2
+              28.1
             ],
             [
               379,
-              26.2
+              28.4
             ]
           ],
           "stays": [
@@ -626,38 +1003,55 @@
               0
             ]
           ],
-          "freezeMs": 92,
-          "load": 11,
+          "freezeMs": 103,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 58,
             "longestMs": 50,
-            "pressMs": 57,
-            "steps": 515,
-            "frames": 318,
+            "pressMs": 54,
+            "stallMs": 50,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 491,
+            "frames": 315,
             "seconds": 5.3,
-            "calib": 1.05,
-            "load": 11,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:45.085Z",
+              "to": "2026-12-28T08:07:50.387Z",
+              "load": [
+                4,
+                4.5
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 17.2,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 26.2,
+          "controlMoved": 28.5,
           "moves": [
             [
               351,
-              28.4
+              28.5
             ],
             [
               372,
-              26.2
+              28.5
             ],
             [
               379,
-              28.4
+              28.5
             ]
           ],
           "stays": [
@@ -686,21 +1080,38 @@
               0
             ]
           ],
-          "freezeMs": 95,
-          "load": 11,
+          "freezeMs": 96,
+          "load": 4.5,
           "fps": {
             "median": 60,
-            "worst": 57,
-            "longestMs": 67,
-            "pressMs": 61,
-            "steps": 513,
-            "frames": 321,
-            "seconds": 5.4,
-            "calib": 1.05,
-            "load": 11.1,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 56,
+            "stallMs": 50,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 480,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 1.01,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:52.451Z",
+              "to": "2026-12-28T08:07:57.757Z",
+              "load": [
+                4.5,
+                4.5
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 19.8,
+              "othersCores": 3.7
+            }
           },
           "reason": null
         }
@@ -711,33 +1122,69 @@
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
       "freezeMs": 94,
-      "load": 10.7,
+      "load": 4.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
         "pressMs": 8,
-        "steps": 629,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 1.05,
-        "load": 10.7,
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 616,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.01,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:07:59.827Z",
+          "to": "2026-12-28T08:08:05.105Z",
+          "load": [
+            4.5,
+            4.6
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 20.8,
+          "othersCores": 3.9
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:07:59.827Z",
+          "to": "2026-12-28T08:08:05.105Z",
+          "load": [
+            4.5,
+            4.6
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 20.8,
+          "othersCores": 3.9
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 38.3,
+          "controlMoved": 38.1,
           "moves": [
             [
               372,
-              38.3
+              38.1
             ],
             [
               379,
-              38.3
+              38.1
             ]
           ],
           "stays": [
@@ -767,33 +1214,50 @@
             ]
           ],
           "freezeMs": 94,
-          "load": 10.7,
+          "load": 4.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 8,
-            "steps": 629,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 10.7,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 616,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:07:59.827Z",
+              "to": "2026-12-28T08:08:05.105Z",
+              "load": [
+                4.5,
+                4.6
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 20.8,
+              "othersCores": 3.9
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 39.3,
+          "controlMoved": 39.6,
           "moves": [
             [
               372,
-              39.3
+              39.6
             ],
             [
               379,
-              39.3
+              39.6
             ]
           ],
           "stays": [
@@ -822,21 +1286,38 @@
               0
             ]
           ],
-          "freezeMs": 49,
-          "load": 11.4,
+          "freezeMs": 57,
+          "load": 5.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 629,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.05,
-            "load": 11.4,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 623,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.01,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:08:07.116Z",
+              "to": "2026-12-28T08:08:12.376Z",
+              "load": [
+                4.9,
+                5.3
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 19,
+              "othersCores": 3.6
+            }
           },
           "reason": null
         }
@@ -846,101 +1327,221 @@
       "function": 7,
       "model": "omr/42107-1 Ducati Panigale V4 R.mpd",
       "verdict": "plays",
-      "freezeMs": 71,
-      "load": 11.3,
+      "freezeMs": 55,
+      "load": 5.3,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
+        "pressMs": 12,
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
         "steps": 312,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 1.05,
-        "load": 11.3,
+        "calib": 1.01,
+        "load": 5.3,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:08:14.382Z",
+          "to": "2026-12-28T08:08:19.609Z",
+          "load": [
+            5.3,
+            5.3
+          ],
+          "jobs": [
+            "42122-1 function 0 way home",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 18.4,
+          "othersCores": 3.5
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 59,
+        "worst": 40,
+        "longestMs": 117,
+        "pressMs": 10,
+        "stallMs": 117,
+        "stallAt": 374,
+        "gaps200": 0,
+        "steps": 389,
+        "frames": 335,
+        "seconds": 6,
+        "calib": 1.01,
+        "load": 5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T08:08:30.662Z",
+          "to": "2026-12-28T08:08:36.729Z",
+          "load": [
+            5.2,
+            5
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122-1 function 0 way home"
+          ],
+          "othersSeconds": 22.2,
+          "othersCores": 3.7
+        }
+      },
+      "stall": {
+        "stallMs": 117,
+        "stallAt": 374,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T08:08:30.662Z",
+          "to": "2026-12-28T08:08:36.729Z",
+          "load": [
+            5.2,
+            5
+          ],
+          "jobs": [
+            "pieces measure, 170 sets one after another",
+            "42122-1 function 0 way home"
+          ],
+          "othersSeconds": 22.2,
+          "othersCores": 3.7
+        }
       },
       "seconds": 24,
       "runs": [
         {
-          "controlMoved": 170.7,
+          "controlMoved": 171.1,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 71,
-          "load": 11.3,
+          "freezeMs": 55,
+          "load": 5.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
             "steps": 312,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 11.3,
+            "calib": 1.01,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:08:14.382Z",
+              "to": "2026-12-28T08:08:19.609Z",
+              "load": [
+                5.3,
+                5.3
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 18.4,
+              "othersCores": 3.5
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 168.8,
+          "controlMoved": 169.6,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 56,
-          "load": 11,
+          "freezeMs": 55,
+          "load": 5.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 5,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1.05,
-            "load": 11,
+            "calib": 1.01,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:08:21.614Z",
+              "to": "2026-12-28T08:08:26.845Z",
+              "load": [
+                5.3,
+                5.2
+              ],
+              "jobs": [
+                "42122-1 function 0 way home",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 19,
+              "othersCores": 3.6
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 173.3,
+          "controlMoved": 173.9,
           "moves": [],
           "stays": [],
           "paused": 0,
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 52,
-          "load": 10.5,
+          "freezeMs": 54,
+          "load": 5,
           "fps": {
-            "median": 60,
-            "worst": 32,
-            "longestMs": 100,
-            "pressMs": 2,
-            "steps": 391,
-            "frames": 339,
-            "seconds": 6.2,
-            "calib": 1.05,
-            "load": 10.5,
+            "median": 59,
+            "worst": 40,
+            "longestMs": 117,
+            "pressMs": 10,
+            "stallMs": 117,
+            "stallAt": 374,
+            "gaps200": 0,
+            "steps": 389,
+            "frames": 335,
+            "seconds": 6,
+            "calib": 1.01,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T08:08:30.662Z",
+              "to": "2026-12-28T08:08:36.729Z",
+              "load": [
+                5.2,
+                5
+              ],
+              "jobs": [
+                "pieces measure, 170 sets one after another",
+                "42122-1 function 0 way home"
+              ],
+              "othersSeconds": 22.2,
+              "othersCores": 3.7
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     }
