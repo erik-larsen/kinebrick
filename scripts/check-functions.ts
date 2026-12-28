@@ -73,8 +73,8 @@
 // but didn't move; "moved": in `stays` but did).
 
 import { execFileSync, execSync, spawn } from 'node:child_process';
-import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
-import { availableParallelism, homedir, tmpdir } from 'node:os';
+import { appendFileSync, closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { availableParallelism, homedir, loadavg, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Line3, Matrix4, Quaternion, Vector3 } from 'three';
@@ -224,6 +224,7 @@ const keptNearOf = new Map<string, [number, number][] | null>();
 // catalog), but two only the slow 42054 and 42055 have, chosen for the least time the check
 // takes: about 6 minutes of one core's time in all, at 0.850.
 // A set that took more than this many seconds the last time is checked a function to a process.
+const PIECES_TRIED = process.env.KINEBRICK_PIECES; // (see piecesTried)
 const SPLIT_OVER = 300;
 // A set that took more than this many seconds of work the last time is left out of the plain run,
 // which is run whenever it's wanted, and checked by `--slow` (or when named), before a merge to
@@ -597,6 +598,47 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     [stoppedBy, limitBy] = [by, limit];
     return may;
   };
+  // TRIAL: contacts tested inside a step too, every `by` radians of the turn of `joint`, each body placed on the screw
+  // that takes it from where it last stood to where the step puts it.
+  let inside: { joint: number; by: number; ms: number; tests: number; hits: number } | null = null;
+  const onTheWay = (from: Matrix4, to: Matrix4): ((share: number) => Matrix4) => {
+    if (from.elements.every((x, i) => Math.abs(x - to.elements[i]) < 1e-9)) return () => to;
+    const d = to.clone().multiply(from.clone().invert());
+    const q = new Quaternion().setFromRotationMatrix(d);
+    if (q.w < 0) q.set(-q.x, -q.y, -q.z, -q.w);
+    const half = Math.atan2(Math.hypot(q.x, q.y, q.z), q.w);
+    const t = new Vector3().setFromMatrixPosition(d);
+    if (half < 1e-7) return (share) => new Matrix4().makeTranslation(t.clone().multiplyScalar(share)).multiply(from);
+    const axis = new Vector3(q.x, q.y, q.z).normalize();
+    const along = axis.clone().multiplyScalar(t.dot(axis));
+    const across = t.clone().sub(along);
+    const point = across.clone().add(axis.clone().cross(across).divideScalar(Math.tan(half))).multiplyScalar(0.5);
+    return (share) =>
+      new Matrix4()
+        .makeTranslation(point.clone().add(along.clone().multiplyScalar(share)))
+        .multiply(new Matrix4().makeRotationAxis(axis, 2 * half * share))
+        .multiply(new Matrix4().makeTranslation(point.clone().negate()))
+        .multiply(from);
+  };
+  const hitInside = (): [number, number] | null => {
+    kin.hitAt = null;
+    const was = kin.stepFrom;
+    const wasPoses = was ? kin.posesIn(was.state) : [];
+    const n = was ? Math.ceil(Math.abs(kin.jointAngles[inside!.joint] - was.angle) / inside!.by - 1e-6) : 1;
+    if (!was || n < 2) return null;
+    const t0 = performance.now();
+    const ways = kin.poses.map((m, i) => onTheWay(wasPoses[i], m));
+    let hit: [number, number] | null = null;
+    for (let i = 1; i < n && !hit; i++) {
+      const by = new Vector3().lerpVectors(was.movedBy ?? new Vector3(), kin.movedBy ?? new Vector3(), i / n);
+      hit = stopping!.check(placeMoved(ways.map((w) => w(i / n)), mech.bodyOf, parts.map((p) => p.matrix)), was.movedBy || kin.movedBy ? by : null);
+      inside!.tests++;
+      if (hit) kin.hitAt = was.angle + ((kin.jointAngles[inside!.joint] - was.angle) * i) / n;
+    }
+    if (hit) inside!.hits++;
+    inside!.ms += performance.now() - t0;
+    return hit;
+  };
   const mayGo = (): boolean => {
     kin.met = null;
     const limit = kin.atLimit();
@@ -608,7 +650,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const now = matricesNow();
     if (grazesOf?.kin !== kin || grazesOf.stopping !== stopping) grazesOf = { kin, stopping, grazes: { ...stopping.grazes(matricesNow, () => kin.movedBy), stands } };
     kin.grazes = grazesOf.grazes;
-    const hit = stopping.check(now, kin.movedBy) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
+    const hit = (inside ? hitInside() : null) ?? stopping.check(now, kin.movedBy) ?? (kin.groundY === null ? null : stopping.belowGround(now, (i) => kin.groundOf(mech.bodyOf[i]), startMatrices));
     if (hit && !stoppedBy) stoppedBy = hit;
     // What only hangs gives way there (see mayStand), as in the viewer.
     kin.met = () => hit;
@@ -847,6 +889,175 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     scrubRaised = Math.max(scrubRaised, raised);
     return true;
   };
+  // KINEBRICK_PIECES=<file> (a trial, never to be merged): the same turn in pieces of 2, 6, 9 and 20 degrees, each
+  // piece one step, as the page's motor takes one (fixed-pieces-design.md). A line for each size: how many whole
+  // pieces, how many of them the solver took again in short steps, the ms and the steps tried of each, and where the
+  // turn ended. The model and the solver are put back after each.
+  const piecesDone = new Set<string>();
+  const piecesTried = (body: number, joint: number, amount: number) => {
+    const k = kin as any;
+    const start = kin.snapshot();
+    const counted = { again: 0, steps: 0, depth: 0 };
+    const [near, plain, advance] = [k.turnJointNearOrigin, k.turnJointPlain, k.advance];
+    k.turnJointNearOrigin = function (...a: any[]) {
+      counted.depth++;
+      try {
+        return near.apply(this, a);
+      } finally {
+        counted.depth--;
+      }
+    };
+    k.turnJointPlain = function (...a: any[]) {
+      if (counted.depth > 0) counted.again++;
+      return plain.apply(this, a);
+    };
+    k.advance = function (...a: any[]) {
+      counted.steps++;
+      return advance.apply(this, a);
+    };
+    // KINEBRICK_PIECES_NEAR="from;size,size,…": to `from` degrees in pieces of 1, then pieces of each size, with what gave way.
+    if (process.env.KINEBRICK_PIECES_NEAR) {
+      const [to, sizes] = process.env.KINEBRICK_PIECES_NEAR.split(';');
+      const out: string[] = [];
+      for (const size of sizes.split(',').map(Number)) {
+        kin.letGoAfterDrag();
+        kin.restore(start);
+        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+        let at = 0;
+        const go = (d: number) => {
+          const r = (d * Math.PI) / 180;
+          const was = [kin.grazesPast, kin.stopsGivenWay];
+          const joints = kin.jointAngles.slice();
+          stoppedBy = null;
+          const went = (kin.turnJoint(joint, Math.sign(amount) * r, mayGo, r * (1 + 1e-9)) * 180) / Math.PI;
+          at += Math.abs(went);
+          return `${d}: at ${at.toFixed(2)} past ${kin.grazesPast - was[0]} gave ${kin.stopsGivenWay - was[1]} aside ${[...kin.aside.turns].map(([j, x]) => `j${j} ${((x * 180) / Math.PI).toFixed(2)}`).join(',') || '-'} let ${[...(stopping as any).letBy].map((n: number) => `${Math.floor(n / parts.length)},${n % parts.length}`)} met ${kin.met?.() ?? '-'} first ${stoppedBy ?? '-'} ${kin.jointAngles.reduce((n, x, i) => n + (Math.abs(x - joints[i]) > 1e-6 ? 1 : 0), 0)} joints moved`;
+        };
+        while (at < Number(to) - 1e-6) if (go(Math.min(1, Number(to) - at)).includes('at 0.00')) break;
+        for (let i = 0; i < (size < 1 ? 14 : 5); i++) out.push(go(size));
+        out.push('--');
+      }
+      appendFileSync(PIECES_TRIED!, JSON.stringify({ joint, amount, near: out, hanging: [...kin.hangingParts()].filter(([b]) => stoppedBy && (stoppedBy as number[]).some((p) => mech.bodyOf[p] === b)) }) + '\n');
+      kin.letGoAfterDrag();
+      kin.restore(start);
+    }
+    // KINEBRICK_PIECES_FIRST=1: which size of a first piece goes, from where the drag begins, what stands aside after it,
+    // and whether one of 2 degrees goes after one of 20 that did not, with what the solver remembers of it taken away.
+    if (process.env.KINEBRICK_PIECES_FIRST) {
+      const tryOne = (sizes: number[], between: (k: any) => void = () => {}) => {
+        kin.letGoAfterDrag();
+        kin.restore(start);
+        kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+        return sizes.map((d, i) => {
+          if (i) between(k);
+          const size = (d * Math.PI) / 180;
+          const went = kin.turnJoint(joint, Math.sign(amount) * size, mayGo, size * (1 + 1e-9));
+          return `${d}: ${((went * 180) / Math.PI).toFixed(2)} aside ${[...kin.aside.turns].map(([j, r]) => `j${j} ${((r * 180) / Math.PI).toFixed(1)}`).join(',') || '-'} met ${kin.met?.() ?? '-'}`;
+        });
+      };
+      const out: any = { joint, amount, hanging: [...kin.hangingParts()].length };
+      out.first = [1, 2, 4, 6, 9, 12, 14, 15, 16, 17, 18, 20].map((d) => tryOne([d])[0]);
+      out.after = tryOne([20, 2]);
+      out.noWay = tryOne([20, 2], (k) => (k.noWay = null));
+      out.held = tryOne([20, 2], (k) => k.contactsHeld.clear());
+      out.both = tryOne([20, 2], (k) => (k.contactsHeld.clear(), (k.noWay = null)));
+      out.letGo = tryOne([20, 2], () => (kin.letGoAfterDrag(), kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint)));
+      out.twice = tryOne([2, 2, 2, 20, 2]);
+      appendFileSync(PIECES_TRIED!, JSON.stringify(out) + '\n');
+      kin.letGoAfterDrag();
+      kin.restore(start);
+    }
+    // KINEBRICK_PIECES_LOOK="step degrees;part,part;…": the turn in steps of that size with no contact stopping it, and
+    // at each where the pairs named are in each other, and how deep (LDU, to a few steps), and the first pair met.
+    const look = process.env.KINEBRICK_PIECES_LOOK;
+    if (look && stopping) {
+      const [by, ...pairs] = look.split(';');
+      const size = (Number(by) * Math.PI) / 180;
+      const g = stopping.grazes(matricesNow, () => kin.movedBy);
+      kin.letGoAfterDrag();
+      kin.restore(start);
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      const lines: string[] = [];
+      for (let i = 0; Math.abs(i * size) < Math.abs(amount) - 1e-9; i++) {
+        if (i) {
+          kin.met = null;
+          const went = kin.turnJoint(joint, Math.sign(amount) * size, () => ((kin.met = () => null), kin.atLimit() === null), size * (1 + 1e-9));
+          if (Math.abs(went) < size - 1e-9) {
+            lines.push(`ended after ${i - 1} steps`);
+            break;
+          }
+        }
+        const deep = pairs.map((x) => {
+          const [a, b] = x.split(',').map(Number);
+          return g.overlap(a, b) ? [5, 2, 1, 0.5, 0.25, 0.1, 0.05, 0.02, 0.01, 0.001, 0].find((d) => d === 0 || g.deeper(d, a, b)) : '-';
+        });
+        const first = stopping.check(matricesNow(), kin.movedBy);
+        lines.push(`${(i * Number(by)).toFixed(2)}: ${deep.join(' ')} first ${first ?? '-'}`);
+      }
+      appendFileSync(PIECES_TRIED!, JSON.stringify({ joint, amount, names: pairs.map((x) => x.split(',').map((i) => parts[Number(i)].name)), lines }) + '\n');
+      kin.letGoAfterDrag();
+      kin.restore(start);
+    }
+    const sizes: any[] = [];
+    // The first run only warms the solver, and is not kept.
+    // The last two by the rule the page would have: after a piece that was taken again in short steps, or that did not
+    // go its whole way, 15 pieces of 2 degrees before the next large one; the turn has ended where one of 2 does not go.
+    // Then: whether a shorter step asks again where nothing gave way, and how far apart (degrees) contacts are tested inside a step.
+    for (const [degrees, rule, byLength, every] of [[6, false, true, 0], [2, false, true, 0], [6, true, true, 0], [6, true, true, 3], [6, true, true, 2], [9, true, true, 0], [9, true, true, 3], [9, true, true, 2.25]] as [number, boolean, boolean, number][]) {
+      const large = (degrees * Math.PI) / 180;
+      const small = (2 * Math.PI) / 180;
+      let size = large;
+      let left = 0; // pieces of 2 degrees still to take
+      let smalls = 0;
+      kin.letGoAfterDrag();
+      kin.restore(start);
+      stoppedBy = null;
+      inside = every ? { joint, by: (every * Math.PI) / 180, ms: 0, tests: 0, hits: 0 } : null;
+      kin.stepFrom = null;
+      kin.hitAt = null;
+      const t0 = performance.now();
+      kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
+      const holdMs = performance.now() - t0;
+      const [ms, steps, angles]: [number[], number[], number[]] = [[], [], []];
+      let [turned, again, spent, last]: [number, number, number, number | null] = [0, 0, 0, null];
+      while (Math.abs(amount) - Math.abs(turned) > size - 1e-9 && spent < (sizes.length ? 20_000 : 3_000)) {
+        const [a, n, t] = [counted.again, counted.steps, performance.now()];
+        const went = kin.turnJoint(joint, Math.sign(amount) * size, mayGo, size * (1 + 1e-9));
+        const took = performance.now() - t;
+        turned += went;
+        spent += took;
+        if (Math.abs(went) < size - 1e-9) {
+          if (rule && size === large) {
+            [size, left] = [small, 15];
+            ms.push(took);
+            continue;
+          }
+          last = took;
+          break;
+        }
+        if (rule && size === small) {
+          smalls++;
+          if (--left === 0) size = large;
+        } else if (rule && counted.again > a) [size, left] = [small, 15];
+        if (counted.again > a) [again, angles[angles.length]] = [again + 1, turned];
+        ms.push(took);
+        steps.push(counted.steps - n);
+      }
+      const sorted = [...ms].sort((x, y) => x - y);
+      const at = (share: number) => (sorted.length ? Math.round(10 * sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))]) / 10 : null);
+      const inner = inside as any;
+      sizes.push({ degrees, byLength, every, ...(inner ? { insideMs: Math.round(inner.ms), insideTests: inner.tests, insideHits: inner.hits } : {}), ...(rule ? { rule, smalls } : {}), pieces: ms.length, again, againAt: angles.slice(0, 12).map((x) => Math.round(1000 * x) / 1000), ms: at(0.5), ms90: at(0.9), msMost: at(1), msAll: Math.round(spent), steps: steps.reduce((x, y) => x + y, 0), holdMs: Math.round(holdMs), end: Math.round(1e5 * turned) / 1e5, stopped: last !== null, lastMs: last === null ? null : Math.round(last), met: stoppedBy ? [...(stoppedBy as [number, number])] : null });
+    }
+    inside = null;
+    [kin.stepFrom, kin.hitAt] = [null, null];
+    delete k.turnJointNearOrigin;
+    delete k.turnJointPlain;
+    delete k.advance;
+    kin.letGoAfterDrag();
+    kin.restore(start);
+    stoppedBy = null;
+    appendFileSync(PIECES_TRIED!, JSON.stringify({ model, function: Number(process.env.KINEBRICK_PIECES_OF), joint, amount: Math.round(1e4 * amount) / 1e4, load: Math.round(10 * loadavg()[0]) / 10, sizes: sizes.slice(1) }) + '\n');
+  };
   const turnMeasuring = (body: number, amount: number, parts: { part: number; body: number }[], each = () => {}, enough = (_turned: number) => false) => {
     // Two wheels worked together across one differential: their drive (see acrossOf), `turned` kept in
     // the wheel's radians straight ahead.
@@ -856,6 +1067,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const joint = kin.parentLink(dragged)!.joint;
     if (together.length && !across) kin.turnTogether(body, together);
     kin.holdWhatTheDragDoesntNeed(dragged, () => kin.jointMotion(joint) !== null, joint);
+    if (PIECES_TRIED && stopping && !piecesDone.has(`${joint} ${Math.sign(amount)}`)) {
+      piecesDone.add(`${joint} ${Math.sign(amount)}`);
+      piecesTried(dragged, joint, amount * scale);
+      kin.holdWhatTheDragDoesntNeed(dragged, () => kin.jointMotion(joint) !== null, joint);
+    }
     const went = parts.map(() => [0, 0]);
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let turned = 0;
