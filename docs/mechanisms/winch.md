@@ -44,7 +44,7 @@ Each detail by the set it first appears in.
 
 - *hook:* The small crank low on the left side winds the winch: a 16-tooth gear and a bevel pair turn the drum behind the seats, and the rope runs up over the tip of the hoist arm to the hook, which rises or falls. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *hook:* The front knob on the crane base's left side winds the winch: a 12-tooth gear on its shaft turns the 20-tooth gear on the yellow drum, raising or lowering the hook, whose string runs up over the boom tip. (works)
 

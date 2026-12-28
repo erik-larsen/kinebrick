@@ -204,7 +204,7 @@ Each detail by the set it first appears in.
 
 **2021, [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1)**
 
-- *4 functions:* One of the two L motors in the gearbox only shifts it: it turns the selector, with its orange rotary catch and orange levers, which slides two driving rings so that the other L motor drives one of four functions: blade lift, blade tilt, ripper or ladder. The app shifts it by itself when a function is picked. (partly)
+- *4 functions:* One of the two L motors in the gearbox only shifts it: it turns the selector, with its orange rotary catch and orange levers, which slides two driving rings so that the other L motor drives one of four functions: blade lift, blade tilt, ripper or ladder. The app shifts it by itself when a function is picked. (works)
 - With the gearbox set to the ripper, the function L motor raises and lowers the ripper at the back: its drive runs across the gearbox in a row of 16 tooth gears to 20 tooth gears at both sides, back to two linear actuators that push the ripper's arms. (partly)
 - With the gearbox set to blade lift, the function L motor raises and lowers the blade: a shaft runs forward from the gearbox through universal joints and up to a cross shaft at the front, which drives the two linear actuators standing on turntables either side of the radiator; they lift the blade on its push arms. (works)
 - With the gearbox set to blade tilt, the function L motor tilts the blade forward and back: its drive runs out to both sides, through CV joints at the push arms' pivots on the track frames and along each push arm, to a linear actuator on each arm that pushes the top of the blade. (works)

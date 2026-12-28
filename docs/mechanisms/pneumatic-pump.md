@@ -48,7 +48,7 @@ Each detail by the set it first appears in.
 
 - *hand:* Pushing the pump's black knob in and out 30-35 times fills the blue air tank. (skipped)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *hand:* Pumping the yellow hand pump on the deck fills the pneumatic system with air. (skipped)
 
