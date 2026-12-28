@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
-import { Vector3 } from 'three';
+import { Matrix4, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
+import type { PlacedPart } from '../src/ldr.ts';
 import type { Connection } from '../src/mechanism.ts';
 import { slidingOnAxles, slidingOnParallelAxles } from '../src/inference/axleSlides.ts';
 import type { WorldCylinder } from '../src/inference/shared.ts';
@@ -72,6 +73,49 @@ describe("a link's hub on a crank's stub", () => {
     kin.holdWhatTheDragDoesntNeed(wheel, () => kin.jointMotion(joint) !== null, joint);
     expect(kin.turnJoint(joint, 0.5)).toBeCloseTo(0.5, 6);
     expect(Math.abs(kin.jointAngles[kin.parentLink(arm)!.joint])).toBeLessThan(0.001);
+  }, 240000);
+});
+
+describe("a link's hub on the stub of a crank in a rocking axle", () => {
+  const Z = new Vector3(0, 0, 1);
+  const at = (x: number, y: number, z: number) => new Vector3(x, y, z);
+  // Parts, each its own body: 0 the frame; 1 the front axle, which rocks on it about z; 2 the crank, which turns in the
+  // axle on that line; 3 the shaft that drives it; 4 the hub on the crank's stub; 5 the steering bar on the hub's own
+  // stub, held there by 6, a half bush on the same stub; 7 a steering arm, from the bar back to the axle.
+  const bodyOf = [0, 1, 2, 3, 4, 5, 4, 6];
+  const parts = bodyOf.map((_, i) => ({ name: '', matrix: new Matrix4().makeTranslation(0, i === 4 ? 30 : 0, 0) }) as PlacedPart);
+  const cyls = [cylinder(2, 'M', Y, at(0, 0, 0), 10, 40), cylinder(4, 'F', Y, at(0, 0, 0), 20, 40), cylinder(4, 'M', Z, at(0, 30, 0), 10, 30), cylinder(5, 'F', Z, at(0, 30, 0), 10, 20), cylinder(6, 'F', Z, at(0, 30, 0), 20, 30)];
+  const read = (joint: boolean) => {
+    const connections = [hinge(2, 4, Y, at(0, 0, 0), 22, 38), hinge(4, 5, Z, at(0, 30, 0), 12, 18), hinge(1, 0, Z, at(0, 0, 0), -60, -50), hinge(2, 1, Z, at(0, 0, 0), -30, -20), hinge(3, 0, Z, at(0, 0, 0), -90, -80), hinge(7, 5, Y, at(80, 0, 15), 0, 10), hinge(7, 1, Y, at(80, 0, -25), 0, 10)];
+    if (joint) connections.push({ male: 2, female: 3, kind: 'coupling', from: at(0, 0, -70), to: at(0, 0, -70) });
+    slidingOnAxles(parts, bodyOf.map(() => 'structure'), cyls, connections, bodyOf);
+    return connections;
+  };
+  it('slides out along the crank, and the bar stays where the bush holds it', () => {
+    const connections = read(true);
+    expect(connections.slice(0, 3).map((c) => c.kind)).toEqual(['slide', 'revolute', 'revolute']);
+  });
+  it('only turns where no universal joint drives the crank', () => {
+    expect(read(false).every((c) => c.kind === 'revolute')).toBe(true);
+  });
+
+  // The 42122's steering: the crank (6553 p144) in the front axle, the hub (22961 p155) and the bar (p145). Page 30 of its
+  // booklet, step 53, shows the crank's stub open at its end, and the half bush on the hub's own stub: along that one the
+  // bar is held, and only the linkage's play lets the steering arms carry it back.
+  const file = 'omr/42122-1 Jeep Wrangler.mpd';
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(file))("slides on the 42122's steering crank, which turns in its rocking axle", async () => {
+    const { mech } = await loadModel(file, true);
+    const between = (p: number, q: number) => mech.joints.filter((j) => [j.bodyA, j.bodyB].includes(mech.bodyOf[p]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[q])).map((j) => [j.kind, !!j.turns]);
+    expect(between(144, 155)).toEqual([['slide', true]]);
+    expect(between(155, 145)).toEqual([['revolute', false]]);
+    // Nor do the hinge pieces of its seat back (10197 p404 and p414), which nothing drives.
+    for (const p of [404, 414]) expect(between(p, 401)).toEqual([['revolute', false]]);
+  }, 240000);
+  // The 42123's doors: the hinge pieces (27940 p870 and p877) turn in links that turn on the frame, and are no cranks.
+  const doors = 'omr/42123-1 McLaren Senna GTR.mpd';
+  it.skipIf(!existsSync('ldraw/parts') || !existsSync(doors))("leaves the 42123's door hinges turning only", async () => {
+    const { mech } = await loadModel(doors, true);
+    for (const [p, q] of [[870, 873], [877, 880]]) expect(mech.joints.filter((j) => [j.bodyA, j.bodyB].includes(mech.bodyOf[p]) && [j.bodyA, j.bodyB].includes(mech.bodyOf[q])).map((j) => j.kind)).toEqual(['revolute']);
   }, 240000);
 });
 

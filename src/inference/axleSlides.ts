@@ -366,7 +366,6 @@ function cylindersNear(cyls: WorldCylinder[]): (c: WorldCylinder) => WorldCylind
 // the need (the 8865 Test Car's seats, each on two loose axles in the floor, moved by a knob).
 export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cyls: WorldCylinder[], connections: Connection[], count: number): void {
   const TOUCH = 0.5; // LDU: parts along an axle this close touch
-  const CLEARANCE = 2; // LDU, 0.6 mm: what a link clamped on a steering hub's stub still gives along it
   const group = rigidGroups(count, connections);
   const axles = cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle');
   const onLine = (axle: WorldCylinder, c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, axle.start).cross(axle.dir).length())) < AXIS_TOLERANCE;

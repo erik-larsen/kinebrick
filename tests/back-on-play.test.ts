@@ -8,6 +8,9 @@ import { Kinematics } from '../src/kinematics.ts';
 const model = 'omr/42122-1 Jeep Wrangler.mpd';
 it.skipIf(!existsSync(model))("the 42122's steering knob, turned back, takes the model back the way it came", async () => {
   const { mech, kin: loaded } = await loadModel(model, true);
+  // Its hub (p155) held on the steering crank's stub, as it was read until 28 December 2026: these are the poses on play
+  // that this test was made for.
+  for (const j of mech.joints) if (j.kind === 'slide' && j.turns && [j.bodyA, j.bodyB].includes(mech.bodyOf[155])) Object.assign(j, { kind: 'revolute', turns: undefined, sliding: undefined, range: undefined });
   const kin = new Kinematics(mech, { lifted: false });
   kin.scrub = loaded.scrub;
   const body = mech.bodyOf[85];
