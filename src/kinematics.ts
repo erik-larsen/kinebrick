@@ -5989,7 +5989,10 @@ export class Kinematics {
       if (one && !plain && (fresh || !correction || madeIn === 0 || !this.options.keepCorrection)) {
         madeIn = round;
         const { turning, rateOf, size } = this.measures(keep, basis);
+        // TRIAL (KINEBRICK_SUM_CLOSE=1): after a push's step by the least sum, the loops are closed by that sum's own weights.
+        if (this.closeBy) this.sparse = this.closeBy;
         const tiers = this.leastTiers(keep, turning, rateOf, size, basis);
+        if (this.closeBy) this.sparse = null;
         // The free motions where the bodies are now: the step's own, from where it started, are
         // free only to first order here, and a mix of them can open the gaps again (the 42062
         // Container Yard's spreader, whose linkage fits only as it lies). Tyres may scrub and
@@ -7453,6 +7456,7 @@ export class Kinematics {
           const { turning, rateOf, size } = this.measures(-1, basis);
           // KINEBRICK_SPARSE_HOME=2: every way home by the sum; =3: only after a push, from the start that push took.
           const homeBy = process.env.KINEBRICK_SPARSE_HOME === '2' ? (this.pushedFrom ?? 'today') : process.env.KINEBRICK_SPARSE_HOME === '3' ? this.pushedFrom : null;
+          this.closeBy = null;
           if (homeBy) this.leastSum = { start: homeBy, rounds: 7, margin: 0.95, known: [], took: new Map() };
           const home = () => leastTurning(left, () => 0, this.leastTiers(-1, turning, rateOf, size, basis), asked, 0) ?? asked;
           try {
@@ -9715,8 +9719,14 @@ export class Kinematics {
         if (process.env.KINEBRICK_SPARSE === '2') {
           const kept = this.startOf.get(this.drag);
           this.leastSum = { start: kept, rounds: kept ? 6 : 20, margin: 0.95, known: [], took: new Map() };
+          this.closeBy = null;
           try {
             z = choose();
+            if (z && process.env.KINEBRICK_SUM_CLOSE === '1') {
+              const turns = size(z).map(Math.abs);
+              const most = Math.max(...turns, 1e-12);
+              this.closeBy = turns.map((v) => 1 / Math.sqrt(v / most + 0.0001));
+            }
             const took = z && this.leastSum.took.get(z);
             if (z && !kept) this.startOf.set(this.drag, took ? took.start : 'today');
             if (z) this.pushedFrom = this.startOf.get(this.drag)!;
@@ -10738,6 +10748,7 @@ export class Kinematics {
   private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
   private pushedFrom: 'today' | 'equal' | null = null; // TRIAL: the start of the last push, until a joint is turned: the springs go home by it
   lastPick = '';
+  private closeBy: number[] | null = null; // TRIAL: see KINEBRICK_SUM_CLOSE
   private leastSum: LeastSum | null = null; // TRIAL: the cheap form of the sum of sizes (KINEBRICK_SPARSE=2)
   private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
@@ -11200,7 +11211,8 @@ export class Kinematics {
     const ownFrame = joint < 0 ? -1 : this.frameOf[this.mech.joints[joint].bodyA];
     const others = this.frames.filter((f) => f !== ownFrame);
     const otherFrames = (z: number[]) => others.flatMap((f) => [0, 1, 2, 3, 4, 5].map((k) => dot(basis[6 * f + k], z)));
-    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, ...(this.sparse ? [{ cost: (z: number[]) => sizeHere(z).map((v, i) => v * (this.sparse![i] ?? 1)) }] : []), ...(this.leastSum ? [{ cost: sizeHere, sum: this.leastSum }] : []), turning4, { cost: sizeHere, joints: true }, { cost: moves }];
+    const sparse = this.sparse;
+    return [{ cost: otherFrames }, { cost: mounted }, { cost: steered }, { cost: pins }, { cost: housed }, { cost: frameTurning }, { cost: groundTurning }, { cost: twisting }, { cost: parting }, ...(sparse ? [{ cost: (z: number[]) => sizeHere(z).map((v, i) => v * (sparse[i] ?? 1)) }] : []), ...(this.leastSum ? [{ cost: sizeHere, sum: this.leastSum }] : []), turning4, { cost: sizeHere, joints: true }, { cost: moves }];
   }
 
   // For each two spur gears in mesh whose middles can come apart, how fast they do, as a row in the tree
