@@ -19,6 +19,12 @@ describe('jointLeftOpen', () => {
     expect(open('slide', 0.33)).toBe(false);
     expect(open('revolute', 0.7)).toBe(false);
   });
+  // The 42024's gearbox handle: its link's pin was left 2.1 degrees askew by row 3's first step.
+  it('is not so where a hinge stands more askew than one is read', () => {
+    const askew = (degrees: number) => jointLeftOpen({ joints: [hinge] } as unknown as Mechanism, [new Matrix4(), new Matrix4().makeRotationX((degrees * Math.PI) / 180)]);
+    expect(askew(1.5)).toBe(true);
+    expect(askew(2.1)).toBe(false);
+  });
 });
 
 const file = existsSync('omr') ? readdirSync('omr').find((f) => f.startsWith('9395-1')) : undefined;
