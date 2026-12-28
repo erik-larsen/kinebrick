@@ -4,7 +4,7 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 15 works, 1 partly, 1 skipped, 1 not checked.
+Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 16 works, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | boom | 2012, [9390 Mini Tow Truck](https://erik-larsen.github.io/kinebrick/?model=9390-1%20Mini%20Tow%20Truck) | 1 |
-| hulls | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
+| hulls | 2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran) | 1 |
 | bucket | 2021, [42121 Heavy Duty Excavator](https://erik-larsen.github.io/kinebrick/?model=42121-1%20Heavy%20Duty%20Excavator) | 1 |
 
 ## Sets
@@ -57,7 +57,7 @@ Each detail by the set it first appears in.
 
 - The chute stands fixed beside the baseplate: its two grey pillars and the sloping ramp on top of them don't move. (works)
 
-**1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
+**1990, [8825 Night Chopper](https://erik-larsen.github.io/kinebrick/?model=8825-1%20Night%20Chopper)**
 
 - The airframe holds its shape: the two skids, their four grey struts and the grey canopy frame of thin liftarms stay fixed to the body whatever is turned. (works)
 
@@ -79,7 +79,7 @@ Each detail by the set it first appears in.
 
 **1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
-- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (partly)
+- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (works)
 
 **2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator)**
 
@@ -89,7 +89,7 @@ Each detail by the set it first appears in.
 
 - *boom:* The red boom is fixed to the back of the frame; it doesn't luff or slew. (works)
 
-**2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
+**2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran)**
 
 - *hulls:* The boat floats on its two hollow hull shells. (skipped)
 

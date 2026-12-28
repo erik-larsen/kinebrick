@@ -43,8 +43,13 @@ describe('the motion kept for the next turn', () => {
     return kept;
   };
   const forklift = 'omr/42079-1 Heavy Duty Forklift.mpd';
-  it.skipIf(!existsSync(forklift))("the 42079 Heavy Duty Forklift's mast tilt, on play", async () => {
-    expect((await same(forklift, 448, 0.21, 1e-4)).onPlay).toBeGreaterThan(0);
+  // On play until a shaft of its drive, drawn 0.01 LDU beside the line it turns on, was put on it (see lineUpTurningSlides).
+  it.skipIf(!existsSync(forklift))("the 42079 Heavy Duty Forklift's mast tilt, exact", async () => {
+    expect((await same(forklift, 448, 0.21)).onPlay).toBe(0);
+  }, 300_000);
+  const helicopter = 'omr/8844-1 Helicopter.mpd';
+  it.skipIf(!existsSync(helicopter))("the 8844 Helicopter's handwheel, on play", async () => {
+    expect((await same(helicopter, 128, 0.21, 1e-4)).onPlay).toBeGreaterThan(0);
   }, 300_000);
   const telehandler = 'omr/42061-1 Telehandler.mpd';
   it.skipIf(!existsSync(telehandler))("the 42061 Telehandler's boom, exact", async () => {

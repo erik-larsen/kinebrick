@@ -1,45 +1,84 @@
 {
   "set": "42047-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T16:21:47.396Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T06:14:42.710Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42047-1 Police Interceptor.mpd",
       "verdict": "plays",
-      "freezeMs": 61,
-      "load": 1.1,
+      "freezeMs": 69,
+      "load": 3.9,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
-        "steps": 324,
-        "frames": 324,
-        "seconds": 5.4,
-        "calib": 0.97,
-        "load": 1.1,
+        "pressMs": 12,
+        "stallMs": 17,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 316,
+        "frames": 316,
+        "seconds": 5.3,
+        "calib": 0.98,
+        "load": 4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:14:14.062Z",
+          "to": "2026-12-28T06:14:19.363Z",
+          "load": [
+            4,
+            4
+          ],
+          "jobs": [
+            "8416-1",
+            "9395-1 all, new closing with smaller steps on play and the ends mend",
+            "8862-1"
+          ],
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 10,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T06:14:14.062Z",
+          "to": "2026-12-28T06:14:19.363Z",
+          "load": [
+            4,
+            4
+          ],
+          "jobs": [
+            "8416-1",
+            "9395-1 all, new closing with smaller steps on play and the ends mend",
+            "8862-1"
+          ],
+          "othersSeconds": 16.5,
+          "othersCores": 3.1
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 165.7,
+          "controlMoved": 165.1,
           "moves": [
             [
               166,
-              165.7
+              165.1
             ],
             [
               172,
-              165.7
+              165.1
             ],
             [
               176,
-              165.7
+              163.6
             ]
           ],
           "stays": [
@@ -56,19 +95,19 @@
             "played": [
               {
                 "part": 171,
-                "moved": 179.3,
+                "moved": 179.4,
                 "shows": [
                   [
                     166,
-                    179.3
+                    179.4
                   ],
                   [
                     172,
-                    179.3
+                    179.4
                   ],
                   [
                     176,
-                    179.3
+                    179.4
                   ]
                 ]
               }
@@ -82,38 +121,56 @@
               0
             ]
           ],
-          "freezeMs": 61,
-          "load": 1.1,
+          "freezeMs": 69,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 324,
-            "frames": 324,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1.1,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 316,
+            "frames": 316,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:14:14.062Z",
+              "to": "2026-12-28T06:14:19.363Z",
+              "load": [
+                4,
+                4
+              ],
+              "jobs": [
+                "8416-1",
+                "9395-1 all, new closing with smaller steps on play and the ends mend",
+                "8862-1"
+              ],
+              "othersSeconds": 16.5,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.1,
+          "controlMoved": 165,
           "moves": [
             [
               166,
-              166.1
+              165
             ],
             [
               172,
-              166.1
+              165
             ],
             [
               176,
-              166.1
+              165
             ]
           ],
           "stays": [
@@ -156,21 +213,39 @@
               0
             ]
           ],
-          "freezeMs": 51,
-          "load": 1,
+          "freezeMs": 39,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 0,
-            "steps": 325,
-            "frames": 326,
-            "seconds": 5.4,
-            "calib": 0.97,
-            "load": 1,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 0.98,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:14:21.347Z",
+              "to": "2026-12-28T06:14:26.633Z",
+              "load": [
+                3.9,
+                4.1
+              ],
+              "jobs": [
+                "8862-1",
+                "9395-1 all, new closing with smaller steps on play and the ends mend",
+                "42048-1"
+              ],
+              "othersSeconds": 15.7,
+              "othersCores": 3
+            }
           },
           "reason": null
         }
@@ -180,30 +255,70 @@
       "function": 2,
       "model": "omr/42047-1 Police Interceptor.mpd",
       "verdict": "plays",
-      "freezeMs": 58,
-      "load": 0.9,
+      "freezeMs": 39,
+      "load": 4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
-        "steps": 320,
-        "frames": 320,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1,
+        "pressMs": 15,
+        "stallMs": 17,
+        "stallAt": 13,
+        "gaps200": 0,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.98,
+        "load": 4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:14:28.609Z",
+          "to": "2026-12-28T06:14:33.856Z",
+          "load": [
+            4.1,
+            4
+          ],
+          "jobs": [
+            "42048-1",
+            "9395-1 all, new closing with smaller steps on play and the ends mend",
+            "956-1",
+            "9396-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.9,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 13,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T06:14:28.609Z",
+          "to": "2026-12-28T06:14:33.856Z",
+          "load": [
+            4.1,
+            4
+          ],
+          "jobs": [
+            "42048-1",
+            "9395-1 all, new closing with smaller steps on play and the ends mend",
+            "956-1",
+            "9396-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 16.9,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 163.3,
+          "controlMoved": 166.7,
           "moves": [
             [
               165,
-              163.3
+              166.7
             ]
           ],
           "stays": [],
@@ -215,41 +330,60 @@
             "played": [
               {
                 "part": 173,
-                "moved": 179.7,
+                "moved": 179.3,
                 "shows": [
                   [
                     165,
-                    179.7
+                    179.3
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 55,
-          "load": 0.9,
+          "freezeMs": 39,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 14,
-            "steps": 320,
-            "frames": 320,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 13,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:14:28.609Z",
+              "to": "2026-12-28T06:14:33.856Z",
+              "load": [
+                4.1,
+                4
+              ],
+              "jobs": [
+                "42048-1",
+                "9395-1 all, new closing with smaller steps on play and the ends mend",
+                "956-1",
+                "9396-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.9,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 164.3,
+          "controlMoved": 166.2,
           "moves": [
             [
               165,
-              164.3
+              166.2
             ]
           ],
           "stays": [],
@@ -261,32 +395,49 @@
             "played": [
               {
                 "part": 173,
-                "moved": 179.2,
+                "moved": 179.8,
                 "shows": [
                   [
                     165,
-                    179.2
+                    179.8
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 58,
-          "load": 0.9,
+          "freezeMs": 32,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 13,
-            "steps": 319,
-            "frames": 319,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 0.9,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.98,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:14:35.828Z",
+              "to": "2026-12-28T06:14:41.075Z",
+              "load": [
+                4.1,
+                4
+              ],
+              "jobs": [
+                "8464-1",
+                "9396-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
