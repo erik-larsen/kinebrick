@@ -149,7 +149,14 @@ export function holdForPush(kin: Kinematics, body: number, grab: Vector3, sparin
   kin.letGoAfterDrag();
   const now = () => grab.clone().applyMatrix4(kin.poses[body]);
   const directions = sparing ? sparingDirections(kin, body, now()) : pushDirections(kin, body, now());
-  if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  if (directions === 0) return 0;
+  kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, now()) === directions);
+  // The holds chosen can still leave the point no way to go, where a rank lies at the cut: a hold that only
+  // repeats what is still already, or the model asked about where it stands rather than near the origin, tips
+  // it. The 7745's car p188, dragged round a curve, stopped so after 219 LDU, its last way to go cut off by a
+  // row 1 to 2 times RANK_TOLERANCE. Asked again, the push goes by a coarser cut there, as one that starts
+  // locked does.
+  pushDirections(kin, body, now());
   return directions;
 }
 

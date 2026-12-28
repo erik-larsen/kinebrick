@@ -97,6 +97,22 @@ describe('a push past a lock', () => {
     expect(drag(true)).toEqual(drag(false));
   });
 
+  // The holds chosen can tip a rank that lies at the cut, and leave the push no way to go (the 7745 train's car
+  // on a curve, 219 LDU on): it is asked again then. Here the third link's pin comes to lie off as they are chosen.
+  it('goes on where the holds chosen leave it no way but by a coarser cut', () => {
+    const kin = new Kinematics(threeLinks(0));
+    const grab = new Vector3(20, 40, 0);
+    const choose = kin.holdWhatTheDragDoesntNeed.bind(kin);
+    kin.holdWhatTheDragDoesntNeed = (...asked) => {
+      const held = choose(...asked);
+      for (const p of [kin.mech.joints[5].from, kin.mech.joints[5].to]) p.x += 0.002;
+      return held;
+    };
+    expect(holdForPush(kin, 4, grab)).toBe(1);
+    expect(kin.drag.pushCut).toBe(true);
+    expect(pointDirections(kin, 4, grab)).toBe(1);
+  });
+
   // Ways that only a coarser cut finds and that are none: a drive that closing the loops takes back, and one
   // that opens them. The first has its black pins loose, as its file draws them (see pins-as-drawn.ts): read as holding,
   // they leave the arm no way for a coarser cut to find.
