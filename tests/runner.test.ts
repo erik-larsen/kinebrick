@@ -30,7 +30,8 @@ afterAll(() => {
 
 // The made-up check: each set's functions work, but where the runner's folder says otherwise. A file
 // "lose" there kills the runner's script once the first set is done, as a machine that goes down does; "digits"
-// gives another verdict for the set it names; "fail" makes the check of the set it names fail.
+// gives another verdict for the set it names; "fail" makes the check of the set it names fail; "alone" holds
+// what the check says of the functions that it compared with themselves alone.
 const CHECK = `
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 const said = (name) => (existsSync('../' + name) ? readFileSync('../' + name, 'utf-8') : '');
@@ -64,6 +65,8 @@ for (const set of sets) {
   }
   if (existsSync('../hang')) await new Promise((r) => setTimeout(r, 60_000));
 }
+if (said('alone')) console.log(said('alone'));
+if (said('alone').includes('NOT THE SAME')) process.exitCode = 1;
 `;
 // The made-up vitest: writes the summary that the project's file "summary.json" holds, or, in a folder that
 // has one beside it, that one.
@@ -185,7 +188,9 @@ describe('the function check over two machines', () => {
   it.concurrent("brings the runner to the commit, and stores the records of a runner with this machine's chip", async () => {
     const w = world();
     const here = hereMachine(w.checkout, 1, 1000);
+    writeFileSync(join(w.runner.folder, 'alone'), "1-1 function 2: NOT THE SAME in a process of its own as after its set's other functions");
     const o = await w.run([runnerMachine(w.runner, 1, w.checkout), here], here);
+    expect(functionsReport(o, here)).toMatch(/^- 1-1 function 2: NOT THE SAME/m);
     expect(o.shares.map((s) => [s.machine.name, s.sets, s.records.size, s.problem])).toEqual([['second', ['1-1'], 1, undefined], ['here', ['2-1', '3-1'], 2, undefined]]);
     expect(git(join(w.runner.folder, 'kinebrick'), 'rev-parse', 'HEAD')).toBe(w.commit);
     // It shares this machine's pool, and so has no limit of its own.
@@ -370,6 +375,32 @@ describe('the proof of a branch', () => {
     expect(refused.stdout).toMatch(/left out: its ldraw\/ has other files/);
     expect(refused.stderr).toMatch(/no runner can take it now/);
     expect(refused.status).not.toBe(0);
+  });
+
+  it.concurrent('says whether functions came out the same alone in a process, and tells that from none compared', () => {
+    const w = world();
+    const alone = join(w.runner.folder, 'alone');
+    const none = start(w, 'check', w.commit);
+    expect(none.stdout).toMatch(/No function was compared with itself alone/);
+    expect(none.stdout).not.toMatch(/all the same/);
+    expect(none.status).toBe(0);
+    writeFileSync(alone, '2 functions that shared a process checked in one of their own too: all the same');
+    const same = start(w, 'check', w.commit);
+    expect(same.stdout).toMatch(/^2 functions that shared a process checked .*: all the same\.$/m);
+    expect(same.status).toBe(0);
+    // One that differs: all the records are there, so the run did finish, but the command fails.
+    writeFileSync(alone, "2-1 function 2: NOT THE SAME in a process of its own as after its set's other functions, first at \"turned\"\n2 functions that shared a process checked in one of their own too: 1 NOT THE SAME: 2-1 function 2");
+    const other = start(w, 'check', w.commit);
+    expect(other.stdout).toMatch(/3 of 3 sets/);
+    expect(other.stdout).toMatch(/\*\*A function comes out otherwise[^]*^- 2-1 function 2: NOT THE SAME/m);
+    expect(other.stdout).not.toMatch(/did not finish|No function was compared/);
+    expect(other.status).toBe(1);
+    // The report made again from the kept records says it too, until the next check of the commit.
+    const again = start(w, 'compare', w.commit);
+    expect(again.stdout).toMatch(/- 2-1 function 2: NOT THE SAME/);
+    expect(again.status).toBe(1);
+    rmSync(alone);
+    expect(start(w, 'check', w.commit).stdout).toMatch(/No function was compared with itself alone/);
   });
 
   it.concurrent('runs the tests of a commit there, and names those that fail without running them here', () => {
