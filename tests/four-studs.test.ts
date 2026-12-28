@@ -26,7 +26,8 @@ describe('a round foot between four studs', () => {
 // The level's allowance is 1 LDU for the 8868's two horns alone. Another set's part that comes to be held
 // only because of it is named here, to be looked at. (Every bush is asked, also one held otherwise.)
 describe('the four studs allowed 1 LDU off the level', () => {
-  it("hold the 8868's two horns and nothing else that 0.5 LDU does not", () => {
+  // The OMR's files and the LDraw library are not in the repository; where they are, all must be read (`read`).
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("hold the 8868's two horns and nothing else that 0.5 LDU does not", () => {
     const roleOf: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
     const more: string[] = [];
     let read = 0;
