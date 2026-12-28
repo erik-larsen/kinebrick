@@ -27,6 +27,7 @@ export interface Goes {
   to: Side; // where it goes: "above" is up
   source: string; // the page that shows it, or what on the page says it
   control?: string; // for a function with several controls, whose way this is; else its first
+  signedOff?: { by: string; date: string; words: string }; // who looked at the page, and what they saw there
 }
 
 export const sideOf = (side: Side): Vector3 => {
