@@ -64,21 +64,21 @@ describe('a loose group that clasps a beam (onBeams)', () => {
 
 // Part 0 is the model, with a block of beam at each place given. Part 1 is a beam 160 LDU long along
 // x, its middle line on the x axis, joined to part 2 and part 3 by the kinds of joint given at its
-// ends. Parts 4 on are blocks that each turn on the model about their own hole's line, or about a line
-// 40 LDU off it.
-function track(fixed: [number, number, number][], ends: Connection['kind'][] = ['ball', 'ball'], collars: [number, number, number][] = [], off = 0) {
+// ends, a hinge about a line `axis`. Parts 4 on are blocks that each turn on the model about their own
+// hole's line, or about a line 40 LDU off it.
+function track(fixed: [number, number, number][], ends: Connection['kind'][] = ['ball', 'ball'], collars: [number, number, number][] = [], off = 0, axis = new Vector3(0, 0, 1)) {
   const hole = (part: number, [x, y, z]: [number, number, number]) => ({ part, gender: 'F', secs: [{ shape: 'R', radius: 6, length: 20 }], start: new Vector3(x, y - 10, z), dir: new Vector3(0, 1, 0) });
   const beam = { part: 1, gender: 'M', secs: [{ shape: 'S', radius: 10, length: 160 }], start: new Vector3(-80, 0, 0), dir: new Vector3(1, 0, 0) };
   const cyls = [beam, ...fixed.map((at) => hole(0, at)), ...collars.map((at, i) => hole(4 + i, at))] as unknown as WorldCylinder[];
   const connections: Connection[] = [
-    ...ends.map((kind, i): Connection => ({ male: 1, female: 2 + i, kind, from: new Vector3(i ? 80 : -80, -20, 0), to: new Vector3(i ? 80 : -80, -20, 0) })),
+    ...ends.map((kind, i): Connection => ({ male: 1, female: 2 + i, kind, from: new Vector3(i ? 80 : -80, -20, 0), to: new Vector3(i ? 80 : -80, -20, 0).add(axis) })),
     ...collars.map(([x, y, z], i): Connection => ({ male: 0, female: 4 + i, kind: 'revolute', from: new Vector3(x + off, y - 10, z), to: new Vector3(x + off, y + 10, z) })),
   ];
   const slides = beamsInTracks(4 + collars.length, new Array(4 + collars.length).fill('structure'), cyls, connections);
   return slides.map((s) => ({ kind: s.kind, parts: [s.male, s.female], travel: s.extents!.female.map(Math.round), along: s.to.clone().sub(s.from).toArray() }));
 }
 
-describe('a beam hung on ball joints alone, in a straight track (beamsInTracks)', () => {
+describe('a beam hung on ball joints, in a straight track (beamsInTracks)', () => {
   const below: [number, number, number][] = [[-80, 20, 0], [80, 20, 0]];
   const front: [number, number, number][] = [[-40, 0, 20], [40, 0, 20]];
   const behind: [number, number, number][] = [[-60, 0, -20], [60, 0, -20]];
@@ -101,9 +101,28 @@ describe('a beam hung on ball joints alone, in a straight track (beamsInTracks)'
   it('does not slide under its track, as nothing holds it up', () => {
     expect(track([[-80, -20, 0], [80, -20, 0], ...front, ...behind])).toEqual([]);
   });
-  it('is left to its own joint, where one of them is no ball', () => {
-    expect(track([...below, ...front, ...behind], ['ball', 'revolute'])).toEqual([]);
+  it('slides with two blocks on one side and one between them on the other', () => {
+    expect(track([...below, ...behind, front[0]])).toEqual([{ ...slide, travel: [-120, 40] }]);
   });
+  it('slides hinged too, where the hinge stands upright on it', () => {
+    expect(track([...below, ...front, ...behind], ['ball', 'revolute'], [], 0, new Vector3(0, 1, 0))).toHaveLength(1);
+  });
+  it('is left to its own joints, where it is hinged another way, or slides, or hangs on no ball', () => {
+    expect(track([...below, ...front, ...behind], ['ball', 'revolute'])).toEqual([]);
+    expect(track([...below, ...front, ...behind], ['ball', 'slide'], [], 0, new Vector3(0, 1, 0))).toEqual([]);
+    expect(track([...below, ...front, ...behind], ['revolute', 'revolute'], [], 0, new Vector3(0, 1, 0))).toEqual([]);
+  });
+
+  // The 8272's steering arm, a bent beam between two thin plates in front and one beam's end behind.
+  const snowmobile = 'omr/8272-1 Snowmobile.mpd';
+  it.skipIf(!existsSync(snowmobile) || !existsSync('ldraw/parts'))('has the 8272 steering arm slide across the frame', async () => {
+    const { mech } = await loadModel(snowmobile, true);
+    const [arm, frame] = [mech.bodyOf[76], mech.bodyOf[98]];
+    const slides = mech.joints.filter((j) => j.kind === 'slide' && [j.bodyA, j.bodyB].includes(arm));
+    expect(slides).toHaveLength(1);
+    expect([slides[0].bodyA, slides[0].bodyB]).toContain(frame);
+    expect(Math.abs(slides[0].to.clone().sub(slides[0].from).normalize().x)).toBeCloseTo(1, 3);
+  }, 120_000);
 
   // The 42105's steering crossbar, on two blocks of the deck and between four round collars.
   const catamaran = 'omr/42105-1 Catamaran.mpd';
