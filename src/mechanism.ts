@@ -1072,7 +1072,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   // 3. Bodies, from every connection above: first, a part riding on parallel axles that a
   // linkage slides along them, which two hinges would otherwise hold fast.
   slidingOnParallelAxles(roles, frameRoles, cyls, connections, parts.length);
-  // And a beam hung on ball joints alone, which the track it lies in keeps straight.
+  // And a beam hung on ball joints, which the track it lies in keeps straight.
   connections.push(...beamsInTracks(parts.length, frameRoles, cyls, connections));
   // Then the slides asked for (see slidesAsked), for the same reason.
   const asked = slidesAsked(parts.map((p) => p.name), roles, cyls, connections, slid, parts.map((p) => new Vector3().setFromMatrixPosition(p.matrix)));
