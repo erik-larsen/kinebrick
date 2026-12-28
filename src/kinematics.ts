@@ -7869,6 +7869,8 @@ export class Kinematics {
 
   // Where the last step of a turn began: for who asks whether the parts may stand after it, and may want to know what
   // they pass through on the way there. The pose they last stood in need not be it, as the solver may have undone that.
+  // Null where no step of a turn is under way: as a turn goes back on its kept trail, as weight or springs move the
+  // model, and in a push, the pose alone is asked about.
   // And, told by them, where the control stood in that step as two parts met, if that was before its end.
   stepFrom: { joint: number; angle: number; state: KinematicsState; movedBy: Vector3 | null } | null = null;
   hitAt: number | null = null;
@@ -9099,6 +9101,7 @@ export class Kinematics {
     // A kept motion was chosen with the slides it held at their ends: they hold for its step too.
     this.endHeld = new Set(kept?.endHeld ?? []);
     let turned: number;
+    const outer = this.stepFrom; // a turn asked for within another's step hands that step back
     // A piece of a long call (see turnInPieces) is worked where that call put the model: moved
     // near the origin, or not, once for the whole call, as one call's steps are.
     const where = <T>(work: (toModel: (motion: number[]) => number[], fromModel: (motion: number[]) => number[]) => T): T => (this.piece ? work((m) => m, (m) => m) : this.nearOrigin(work));
@@ -9110,6 +9113,7 @@ export class Kinematics {
       );
     } finally {
       if (this.piece) this.piece.turnHeld = new Set(this.turnHeld);
+      this.stepFrom = outer;
       this.turnWay = 0;
       this.endHeld = new Set();
       this.turnHeld = new Set();

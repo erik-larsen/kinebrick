@@ -84,4 +84,18 @@ describe('while a turn asks whether the parts may stand', () => {
     }, 0.02);
     expect(began.map((a) => Number(a.toFixed(9)))).toEqual([0, 0.02, 0.02, 0.04, 0.04, 0.06]);
   });
+
+  it('names no step once the turn is over, however it ended', () => {
+    for (const stop of [Infinity, 0.02]) {
+      const kin = new Kinematics(mech);
+      const joint = kin.parentLink(mech.bodyOf[1])!.joint;
+      const during: boolean[] = [];
+      kin.turnJoint(joint, 0.1, () => {
+        during.push(kin.stepFrom !== null);
+        return Math.abs(kin.jointAngles[joint]) <= stop;
+      });
+      expect(during).toContain(true);
+      expect(kin.stepFrom).toBeNull();
+    }
+  });
 });
