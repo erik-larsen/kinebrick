@@ -579,6 +579,23 @@ describe('the ends a part kept turning finds', () => {
     expect(running).toBe(true);
   }, 120_000);
 
+  // Asked again in full from where a hurried turn had stopped, the solver answered with that turn's dead point and
+  // tried nothing: the 42113's nacelles stopped as jammed, both ways, where either way was free.
+  it.skipIf(missing(INLINE_ENGINE))("are not taken from a hurried turn's word by one that is not hurried", async () => {
+    const { mech } = await loadModel(INLINE_ENGINE, true);
+    const kin = new Kinematics(mech) as any;
+    const joint = kin.parentLink(mech.bodyOf[43]).joint;
+    for (const [tries, stops] of [[null, false], [1, true]] as const) {
+      kin.deadPoint = { joint, way: 1, angles: kin.jointAngles.slice(), hurried: true };
+      kin.triesLeft = tries;
+      expect(kin.turnJoint(joint, 0.01)).toBeCloseTo(stops ? 0 : 0.01, 6);
+    }
+    // In full, asked by the motor (see inFull).
+    kin.deadPoint = { joint, way: 1, angles: kin.jointAngles.slice(), hurried: true };
+    kin.inFull = true;
+    expect(kin.turnJoint(joint, 0.01)).toBeCloseTo(0.01, 6);
+  }, 60_000);
+
   // Each step past the end left its loops open and was refused: up to 102 closings in one frame.
   it.skipIf(missing(CRANE_TRUCK))("costs no frame more than a dozen closings of the loops (the 8258's winch)", async () => {
     const { ends, most, running } = await played(CRANE_TRUCK, 3966, 3);

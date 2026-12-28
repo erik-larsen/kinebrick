@@ -1001,7 +1001,8 @@ export class Kinematics {
   // The slack a turn's step gives a slide's end (see END_CLOSE): none while a step is made again for it.
   private endSlack = END_CLOSE;
   endReached = false;
-  private deadPoint: { joint: number; way: number; angles: number[] } | null = null; // where a turn last stopped at one (see turnJoint)
+  // Where a turn last stopped at one (see turnJoint), and whether that turn was hurried (see inFull).
+  private deadPoint: { joint: number; way: number; angles: number[]; hurried: boolean } | null = null;
   private couplingBodies: Set<number> | null = null; // the bodies of train couplings' holders (see turnJoint, leastTiers)
   private ringBodies: Set<number> | null = null; // the bodies that carry a driving ring (see leastTiers)
   private pivotLeaves: Pivots | null = null; // the bodies hanging free on an upright pivot as built (see leafBodies, leastTiers)
@@ -9098,11 +9099,13 @@ export class Kinematics {
   // `kept`: the motion the last turn found for this one's first step (see turnJoint); `keep` hears
   // the motion found for the step after this turn's last, if it ends with one.
   private turnJointNearOrigin(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number, kept: { motion: number[]; played: boolean; stepByTiers: boolean; gripped: boolean } | null = null, keep: (ahead: number[]) => void = () => {}): number {
-    // Stopped at a dead point already, and nothing has moved since: no further that way.
+    // Stopped at a dead point already, and nothing has moved since: no further that way. Not by a hurried turn's word
+    // where this one is not hurried: the 42113's motor, asked again in full from where a hurried turn had stopped, got
+    // that answer both ways, and stopped as jammed where either way was free.
     const dead = this.deadPoint;
-    if (dead && dead.joint === joint && dead.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === dead.angles[k])) return 0;
+    if (dead && (!dead.hurried || this.hurried()) && dead.joint === joint && dead.way === Math.sign(angle) && this.jointAngles.every((a, k) => a === dead.angles[k])) return 0;
     const stop = (turned: number) => {
-      this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice() };
+      this.deadPoint = { joint, way: Math.sign(angle), angles: this.jointAngles.slice(), hurried: this.hurried() };
       return turned;
     };
     this.drag.springsFrom ??= this.springsAt();
