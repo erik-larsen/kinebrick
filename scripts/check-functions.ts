@@ -97,6 +97,7 @@ import { slidePart, staysWhereSlid } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
+import { farthestOf, TYRE_BAND } from './farthest.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
 import { Catch, catchShifts, findCatches, findSliders, nearestPosition, positionToward, Slider, sliderMovedTo, sliderPosition } from '../src/shift.ts';
@@ -260,6 +261,11 @@ const AIR_HELD = process.env.KINEBRICK_AIR_HELD !== 'off' && process.env.KINEBRI
 // KINEBRICK_MOVED_ON_THE_WAY=0, for measuring.
 const ON_THE_WAY = process.env.KINEBRICK_MOVED_ON_THE_WAY !== '0';
 type Result = 'works' | 'partly' | 'no' | 'skipped' | 'not checked' | 'error';
+// How far out the springs are left once let go, in LDU: come home through the poses the drag had kept (see
+// Kinematics.springsBackOnTrail), and beside it how far by the solver's own way alone; or, where they came home
+// by the solver's own way and no kept pose was needed, that and how far.
+type SpringsHome = [number, number] | ['by its own way', number];
+
 interface Checked {
   result: Result;
   seconds?: number; // how long the function took to check
@@ -275,12 +281,13 @@ interface Checked {
   wrong?: string[];
   back?: [number, number][][]; // for each control, each way: the furthest a part is left after there and back (LDU, degrees)
   ownBack?: ([number, number] | null)[][]; // the ways whose way back went through the poses the drag had kept (see Kinematics.trail), null for the others: how far out the solver's own way back ends, without them. A person meets it where the poses no longer hold: another control worked in between, or anything moved. It doesn't decide the result
-  springsHome?: ([number, number] | null)[][]; // for each control, each way: let go at the way's end, its springs came home through the poses the drag had kept (see Kinematics.springsBackOnTrail): how far out they are left (LDU), and how far by the solver's own way alone; null for the others. It doesn't decide the result
+  springsHome?: (SpringsHome | null)[][]; // for each control, each way: how far out its springs are left (LDU), let go at the way's end (see SpringsHome); null where no spring was out. It doesn't decide the result
   homeOpen?: (number | null)[][]; // for each control, each way: the springs let go at the way's end, how much further open than the turn left them any step of their way home had the loops (LDU); null where no spring was out. Not there: no way left a spring out, or it was not measured. It doesn't decide the result
   torn?: [number, number][][]; // `back` again, against the part's frame: how far the model came back torn, wherever it stands
   freeTurned?: boolean; // torn, but only where the model moves freely with the control held: put back by hand, every part is back (see freeBack)
   lock?: [number, number, Stop][][]; // for each steering control, each way: its steered parts' most turn (degrees), its own turn (radians), and what stopped it (see LOCK)
   strayed?: string[];
+  nearTie?: string[]; // parts almost as far as a named one, not near enough to tie: none is expected (see farthest.ts)
   why?: string[];
   stop?: (Halt | null)[][]; // for each control, each way: what stopped it short of its reach, if anything did
   pushed?: boolean[]; // for each control: whether it was worked by a push, as the viewer would, not a turn (see isPushed)
@@ -1218,8 +1225,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // in its holes, a free wheel on its axle), is back, as a user sees it: only its turn off that
   // axis counts. Not a gear's: whatever it meshes with would be left turned too (decision of
   // 2026-11-15).
+  // Of several as far as each other, the lowest-numbered (see farthest.ts); `band`, those almost as far.
   const furthest = (poses: Matrix4[], onFrame = false) => {
-    let most = { ldu: 0, degrees: 0, part: -1, by: 0 };
+    let most = { ldu: 0, degrees: 0, part: -1, by: 0, band: [] as number[] };
+    const far: [number, number][] = [];
     // From the mechanism as it is now: freeing friction pins reads it afresh.
     const geared = new Set(mech.gears.map((g) => g.body));
     const freeOn = new Map<number, Joint[]>();
@@ -1237,9 +1246,18 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       const degrees = (turned * 180) / Math.PI;
       const by = Math.max(ldu, degrees);
-      most = { ldu: Math.max(most.ldu, ldu), degrees: Math.max(most.degrees, degrees), part: by > most.by ? i : most.part, by: Math.max(by, most.by) };
+      far.push([i, by]);
+      most = { ...most, ldu: Math.max(most.ldu, ldu), degrees: Math.max(most.degrees, degrees), by: Math.max(by, most.by) };
     });
-    return most;
+    if (most.by === 0) return most;
+    const { named, band } = farthestOf(far);
+    return { ...most, part: named, band };
+  };
+  // The part named as the one left out of place; those almost as far are kept for the record (`nearTie`).
+  const nearTie = new Set<string>(); // of the function being checked
+  const leftOut = (most: { part: number; band: number[] }) => {
+    most.band.forEach((i) => nearTie.add(name(i)));
+    return name(most.part);
   };
 
   // Whether every part left torn after there and back (more than BACK LDU from where it was in
@@ -1587,7 +1605,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let settledMost = 0;
     let opened = 0; // how far a return on play opened the loops, for each LDU of slide (Kinematics.returnOpened)
     let notAtRest = false;
-    let most = { ldu: 0, degrees: 0, part: -1, by: 0 };
+    let most = { ldu: 0, degrees: 0, part: -1, by: 0, band: [] as number[] };
     let apartMost = { ldu: 0, degrees: 0, part: -1, by: 0 };
     let anyGoes = false;
     for (const ref of controls) {
@@ -1708,7 +1726,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (shortOf.size) why.push(`${[...shortOf].join(', ')} went less than half its travel from rest, short of its end`);
     if (forced.size) why.push(`${[...forced].join(', ')} moved, which should stay`);
     if (notAtRest) why.push(`not every spring was at rest after ${SETTLE_STEPS} steps`);
-    if (!back) why.push(`${name(most.part)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it was`);
+    if (!back) why.push(`${leftOut(most)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it was`);
     const springs: Record<string, number> = {};
     shocks.forEach((s, k) => (springs[s.ref] = round(share[k])));
     const works = anyGoes && turned.every(([l]) => l > 0) && !shortOf.size && !forced.size && !notAtRest && back && !onPlay.length && !still.length;
@@ -1864,7 +1882,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (tilt > HANG_TILT) why.push(`a hanging part tilted ${round(tilt)} degrees, at the control's step ${tiltAt}`);
     if (unsettled) why.push(`${unsettled} of the control's ${steps} steps left the hanging parts not at rest after ${HANG_SETTLE} settling steps`);
     if (forced.size) why.push(`${[...forced].join(', ')} moved, which should stay`);
-    if (!back) why.push(`${name(most.part)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it hung`);
+    if (!back) why.push(`${leftOut(most)} was left ${round(most.ldu)} LDU, ${round(most.degrees)} degrees from where it hung`);
     const proved = carried >= HANG_PROVED;
     if (goes && !proved) why.push(`what carries the hanging parts turned only ${round(carried)} degrees: nothing proved`);
     const works = goes && reach && proved && tilt <= HANG_TILT && !unsettled && !forced.size && back && released.rest;
@@ -2671,13 +2689,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // Let go there, do the springs come home only through the poses the drag kept? Then how far out they are left,
         // and how far by the solver's own way (see Kinematics.springsHomeAsLetGo), stopped as the viewer stops them.
         // And how far the loops opened on the way, whichever it was.
-        let springsHome: [number, number] | null = null;
+        let springsHome: SpringsHome | null = null;
         let homeOpen: number | null = null;
         if (!stepping.length && !strike && kin.springsOut() > SPRUNG_OUT) {
           [stopping, stoppedBy] = [collide ? watching : null, null];
           const home = kin.springsHomeAsLetGo(SETTLE_STEPS, mayGo);
           if (home) homeOpen = round(home.opened);
-          if (home && home.own !== null) springsHome = [round(home.left), round(home.own)];
+          if (home) springsHome = home.own === null ? ['by its own way', round(home.left)] : [round(home.left), round(home.own)];
           [stopping, stoppedBy] = [null, null];
         }
         const away = (x: number) => Math.abs(x) > 1e-9;
@@ -2722,7 +2740,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         }
         const back: [number, number] = [round(most.ldu), round(most.degrees)];
         const torn: [number, number] = [round(apart.ldu), round(apart.degrees)];
-        const strayed = most.ldu > BACK || most.degrees > BACK ? [name(most.part)] : [];
+        const strayed = most.ldu > BACK || most.degrees > BACK ? [leftOut(most)] : [];
         // For a function whose controls share out the parts, a way does its share if it moves
         // at least one of them (if it lists any).
         // Far enough: half the reach, or as far as it can go, to an end stop from part data (a
@@ -2954,19 +2972,27 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     // read afresh, and the loaded one with what earlier functions counted there (the 42024's function 5,
     // whose wheels roll freely, was said to go 0.5 radians on play, which its functions 3 and 4 had).
     for (const k of new Set([kin, asLoaded.kin])) {
-      k.pivoted = null;
+      k.pivoted.clear();
       k.onPlay = 0;
       k.scrub = modelScrub;
     }
     plungedPast.clear();
+    nearTie.clear();
     scrubRaised = 0;
     try {
       found = checkOne(fn, priors[i]);
       if (scrubRaised > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, scrub: scrubRaised };
       if (kin.onPlay > 0 && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, onPlay: round(kin.onPlay) };
       if (plungedPast.size && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, plungedPast: Object.fromEntries([...plungedPast].map(([i, ldu]) => [name(i), round(ldu)])) };
-      const p = kin.pivoted as { slide: number; rise: number; tread: number } | null;
-      if (p && found.result !== 'skipped' && found.result !== 'not checked') found = { ...found, pivoted: { slide: round(p.slide), rise: round(p.rise), tyre: name(mech.treads[p.tread].part) } };
+      if (kin.pivoted.size && found.result !== 'skipped' && found.result !== 'not checked') {
+        const by = (p: { slide: number; rise: number }) => Math.max(p.slide, p.rise);
+        const { named, band } = farthestOf([...kin.pivoted].map(([tread, x]) => [mech.treads[tread].part, by(x)]), TYRE_BAND);
+        // Its own slide and rise: of two tyres that tie by the larger, the smaller may differ.
+        const [, p] = [...kin.pivoted].find(([tread]) => mech.treads[tread].part === named)!;
+        found = { ...found, pivoted: { slide: round(p.slide), rise: round(p.rise), tyre: name(named) } };
+        band.forEach((i) => nearTie.add(name(i)));
+      }
+      if (nearTie.size) found = { ...found, nearTie: [...nearTie] };
     } catch (err) {
       found = { result: 'error', cause: 'bad-reference', why: [(err as Error).message] };
     }
@@ -3049,7 +3075,7 @@ interface WayShare {
   off: string[];
   back: [number, number][];
   ownBack?: ([number, number] | null)[]; // where a way back went through kept poses, how far out the solver's own way back ends
-  springsHome?: ([number, number] | null)[]; // where the springs, let go, came home through kept poses: how far out they are left, and how far by the solver's own way
+  springsHome?: (SpringsHome | null)[]; // where a spring was let go: how far out the springs are left
   homeOpen?: (number | null)[]; // where a spring was let go: how much further open the loops stood on its way home
   torn: [number, number][];
   free: boolean[];

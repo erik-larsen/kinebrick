@@ -2429,9 +2429,9 @@ export class Kinematics {
 
   // A drag's steps that pivot a steered tyre on the ground about its steering axis (see
   // steeringPivot and tyres.ts): the most its contact was carried sideways and up or down, in LDU
-  // for each radian of the dragged joint, and the tyre. The function check stores it with the
-  // function's result and sets it back to null, so a result that leaned on the pivot shows it.
-  pivoted: { slide: number; rise: number; tread: number } | null = null;
+  // for each radian of the dragged joint, by the tyre's tread. The function check stores the farthest
+  // with the function's result and clears it, so a result that leaned on the pivot shows it.
+  pivoted = new Map<number, { slide: number; rise: number }>();
   // How far drags have gone on play (radians, or LDU for a push) since this was last set to 0: a
   // record for the check, as pivoted is.
   onPlay = 0;
@@ -2454,7 +2454,8 @@ export class Kinematics {
       if (!pivot) continue;
       const carried = new Vector3().crossVectors(pivot.axis, p.clone().sub(pivot.at)).multiplyScalar(this.jointRate(motion, pivot.joint) / rate);
       const [slide, rise] = [Math.abs(carried.dot(sideways)), Math.abs(carried.dot(DOWN))];
-      if (Math.max(slide, rise) > 1e-3 && (!this.pivoted || Math.max(slide, rise) > Math.max(this.pivoted.slide, this.pivoted.rise))) this.pivoted = { slide, rise, tread: i };
+      const most = this.pivoted.get(i);
+      if (Math.max(slide, rise) > Math.max(1e-3, most?.slide ?? 0, most?.rise ?? 0)) this.pivoted.set(i, { slide, rise });
     }
   }
 
