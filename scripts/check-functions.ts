@@ -1122,8 +1122,11 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         halt = 'no motion';
         break;
       }
+      // The last step is as long as what is left to turn ("dir" is still as long as the point is far from the
+      // line): whole ones went past, and brought the 42063's fork back up to a step from where it began.
+      const step = Math.min(PUSH_STEP, Math.max(PUSH_LEAST, (Math.abs(amount) - Math.abs(turnedNow())) * dir.length()));
       dir.normalize().multiplyScalar(Math.sign(amount));
-      const { how, went: pushed } = pushAsFarAs(kin, body, grab, dir, PUSH_STEP, mayGo);
+      const { how, went: pushed } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
       if (how !== 'moved') halt = how === 'blocked' ? 'limit' : 'stuck';
       if (halt && pushed === 0) break;
       length += pushed;
