@@ -182,14 +182,19 @@ const WS_RING = 1e-9;
 // on play, turned a joint 27.7 radians off its way and moved 506 parts up to 140 LDU, and only the
 // collision test stopped it there, naming the pair it met first (2026-11-20).
 const PLAY_STRAY = Math.PI / 2;
+// KINEBRICK_STEP_PART, for the scripts: every step this part of its usual length (0.5, 0.25), and so what a
+// step is halved down to. What a control does should not hang on it: the check, run at three lengths,
+// says which functions still do (scripts/step-lengths.ts).
+export const STEP_PART = Number((typeof process !== 'undefined' && process.env?.KINEBRICK_STEP_PART) || 1);
 // Largest turn per step in turnJoint, in radians (about 2 degrees).
-const MAX_TURN_STEP = 0.035;
+const USUAL_TURN_STEP = 0.035;
+const MAX_TURN_STEP = USUAL_TURN_STEP * STEP_PART;
 // The smallest step a turn is cut down to, a step at a time, to leave a jam ahead (see turnJoint).
 export const LEAST_TURN_STEP = MAX_TURN_STEP / 16;
 // The air's drive (see Kinematics.driveSlides): how far a driven slide goes in one step at most,
 // in LDU, as a push step goes at its grabbed point; and the least step a refused step is halved
 // down to before a slide is dropped from the drive.
-const MAX_SLIDE_STEP = 1;
+const MAX_SLIDE_STEP = STEP_PART;
 const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
 // How near an end of its travel a driven slide stops, in LDU: closing the loops after a step that
 // takes it to its end leaves it a hair short.
@@ -10016,7 +10021,7 @@ export class Kinematics {
     // pieces small enough for a drag's step instead, a push of the 42125 Ferrari 488 GTE's rear
     // wheels, with its suspension's friction pins free, cut one step into 256,000.
     const geared = this.gearedTo(body, true);
-    if (this.options.pushWild && this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(predicted[k]) > WILD_RATE * MAX_TURN_STEP * Math.abs(step))) {
+    if (this.options.pushWild && this.mech.joints.some((j, k) => k !== joint && checked(j) && !geared.has(j.bodyA) && !geared.has(j.bodyB) && Math.abs(predicted[k]) > WILD_RATE * USUAL_TURN_STEP * Math.abs(step))) {
       if (TRACE) trace({ event: 'push stuck', body, byTiers: true, why: 'wild' });
       return 'stuck';
     }
