@@ -150,13 +150,13 @@
     ]
   },
   "generated": {
-    "commit": "be19a63ec",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 17,
+    "seconds": 28,
     "counts": {
-      "works": 6,
-      "partly": 1
+      "works": 5,
+      "partly": 2
     },
     "loose": [
       "p212 4519",
@@ -274,7 +274,7 @@
             1.48
           ]
         ],
-        "seconds": 2.6
+        "seconds": 4.6
       },
       {
         "result": "works",
@@ -342,7 +342,7 @@
             ]
           ]
         ],
-        "seconds": 4.2
+        "seconds": 7.4
       },
       {
         "result": "works",
@@ -418,7 +418,7 @@
           [],
           []
         ],
-        "seconds": 0.9
+        "seconds": 1.5
       },
       {
         "result": "works",
@@ -740,84 +740,91 @@
             0.2
           ]
         ],
-        "seconds": 1.3
+        "seconds": 2.2
       },
       {
-        "result": "works",
-        "turned": [
-          [
-            0.5,
-            0
-          ]
-        ],
-        "rates": [
-          {
-            "p808 18944": [
-              1,
-              120
-            ]
-          }
-        ],
-        "back": [
-          [
+        "result": "partly",
+        "hold": {
+          "reason": "The booklet lifts the bonnet until it stands up at the windscreen (page 180), by eye about 1 rad. The check's 0.7 rad goes through the nose flap: with the stops kept the bonnet opens 0.10 rad, and 0.50 once the flap is first tipped 0.35 rad the other way (parts 780 and 790). In the viewer it stops at 0.197 rad (11.4 degrees by hand). The flap should give way. Held until the bonnet pushes it aside and stands up as the page shows.",
+          "date": "2026-12-28"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
             [
-              0,
-              0
-            ],
-            [
-              0,
+              0.7,
               0
             ]
-          ]
-        ],
-        "torn": [
-          [
-            [
-              0,
-              0
-            ],
-            [
-              0,
-              0
-            ]
-          ]
-        ],
-        "stop": [
-          [
-            "limit",
-            "limit"
-          ]
-        ],
-        "freed": 2,
-        "collisionStops": [
-          [
-            0,
-            1,
-            780,
-            790,
-            0.5,
-            0.5
           ],
-          [
-            0,
-            -1,
-            704,
-            794,
-            0,
-            0
-          ]
-        ],
-        "freedFor": [
-          {
-            "pin": "p793 6558",
-            "for": "p796 32525"
-          },
-          {
-            "pin": "p809 6558",
-            "for": "p796 32525"
-          }
-        ],
-        "seconds": 1.7
+          "rates": [
+            {
+              "p808 18944": [
+                1,
+                120
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "freed": 2,
+          "collisionStops": [
+            [
+              0,
+              1,
+              789,
+              813,
+              0.7,
+              0.7
+            ],
+            [
+              0,
+              -1,
+              704,
+              794,
+              0,
+              0
+            ]
+          ],
+          "freedFor": [
+            {
+              "pin": "p793 6558",
+              "for": "p796 32525"
+            },
+            {
+              "pin": "p809 6558",
+              "for": "p796 32525"
+            }
+          ],
+          "seconds": 2.8
+        }
       },
       {
         "result": "partly",
@@ -966,7 +973,7 @@
               "for": "p904 64394"
             }
           ],
-          "seconds": 2.9
+          "seconds": 4.5
         }
       },
       {
@@ -1072,16 +1079,16 @@
             "for": "p912 64782"
           }
         ],
-        "seconds": 1.8
+        "seconds": 2.5
       }
     ],
-    "peak": 988,
+    "peak": 948,
     "replay": {
-      "code": "b752e9cb26b41d136b688c2d5538c94ca6a088046f28f73e05d367e1de1e91ac",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "2f0ec99f574df5b1c0099b1807b793305be5e3d3bb00b7870558448b2edf8f4d",
+      "holds": "5cb453f81d0fa8ff3ee529afb2501b0bfe73965b25e6cbd9f790a0c4a3c06b70",
       "plan": "one",
-      "readings": "6efd524e97cc4e44e0779d09e148c9a50379c5a42897cc00f2ec66b25e28680f"
+      "readings": "708336129d02e4a3edfad432a1365745f5b606dd1a1244b6f48370304998e47a"
     }
   }
 }

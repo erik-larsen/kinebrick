@@ -40,7 +40,7 @@ import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { cables } from './constraints/cables.ts';
 import { tyres } from './constraints/tyres.ts';
 import { TRACE, trace, traceJam } from './trace.ts';
-import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without } from './linalg.ts';
+import { allFinite, BodyRow, combine, dampedSolution, dot, EPSILON, fromBasis, gramOf, inBasis, leastTurning, mixes, preparedTurning, dotsWith, NotFinite, nullSpace, orthonormalize, rowsTimes, RANK_TOLERANCE, Row, smallestTurning, solveSymmetric, sortedPlaces, supportOf, symmetricEigen, Tier, without, withoutDirections } from './linalg.ts';
 import { GROUND_TOLERANCE } from './inference/treads.ts';
 import { SPRING_CLASSES, SPRING_REST } from './springs.ts';
 import { type Aside, mayStand, meetsHanging, NONE_ASIDE, noteNoWay, type NoWay, noWayHere } from './givesWay.ts';
@@ -399,9 +399,9 @@ export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number
 // the cut-off: then the two differ by a motion, and not by rounding.
 const INSIDE = 1e-4;
 // With KINEBRICK_APART_COUNT=1, for the check's log (see check-functions): how often it was asked, how often `part` lay
-// off whole's span within a hundred times the cut-off either way, the motions too many it did away with, those it left
+// off whole's span within a hundred times the cut-off either way, the motions too many it did away with, how often that took reflections, those it left
 // (the two differed by a motion), and the furthest off. Else null, and nothing is worked out for it.
-export const apartCount = typeof process !== 'undefined' && process.env?.KINEBRICK_APART_COUNT === '1' ? { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 } : null;
+export const apartCount = typeof process !== 'undefined' && process.env?.KINEBRICK_APART_COUNT === '1' ? { asked: 0, near: 0, surplus: 0, byCount: 0, differ: 0, off: 0 } : null;
 export function apart(whole: number[][], part: number[][]): number[][] {
   const left = orthonormalize(whole.map((m) => without(m, part)), 1e-6);
   const surplus = left.length - (whole.length - part.length);
@@ -414,7 +414,16 @@ export function apart(whole: number[][], part: number[][]): number[][] {
   }
   if (surplus <= 0 || part.some((m) => Math.hypot(...without(m, whole)) > INSIDE)) return left;
   const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }));
-  return orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+  const right = orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+  if (right.length <= whole.length - part.length) return right;
+  // Still too many, with both lists clean to the last digits: then the sum itself let one back in. Where a motion of
+  // `part` is all but one of whole's own, what is left of the others comes to slivers, taken one after another; one
+  // of 2.2e-6 passed the cut-off, and the rounding it was scaled up with let the next be `part`'s own motion again.
+  // The 42080 Forest Machine's roll came back so, among its motions on its suspension, with all its tyres sliding: a
+  // push took its front hub for one that can stand still, held the bar p270 to it, and stopped after 11 LDU of 733.
+  // So they are taken out by reflections, which leave as many as there are.
+  if (apartCount) apartCount.byCount++;
+  return withoutDirections(whole, orthonormalize(inside.map((m) => whole.map((w) => dot(w, m)))));
 }
 
 // The null space of the rows behind `n` (orthonormal, their null space) and the rows `h` together:

@@ -119,16 +119,14 @@ describe("the gate's report", () => {
     expect(lines([['plays', fps(9, 40)]])).toContain(`${sets} (1): 6-1`);
   });
 
-  it('names each row that works by the check and does not play, with what the card said, and counts none against green', () => {
+  it('names each row that works by the check and does not play, with what the card said, and counts it against green', () => {
     const row = (n: number, notes: string[]) => ({ function: n, verdict: 'does not play', reason: 'the control did not move', load: 3, fps: fps(60), runs: [{ notes }] });
     const panel = { set: '1-1', functions: [row(1, ['1 of 2']), { ...row(2, []), verdict: 'plays' }, row(3, ["Stopped: it's jammed"]), row(4, [])] };
     const r = records({ 'sets/1-1.json': set('1-1', [works, works, works, { result: 'partly' }]), 'panel/1-1.json': panel });
     const rows = ['fn 1 does not play: the control did not move; the card gave no reason', `fn 3 does not play: the control did not move; the card said "Stopped: it's jammed"`];
     expect(under(playSection(r, then, []), 'Rows that work by the check and do not play')).toEqual(rows.map((x) => `1-1 ${x}`));
-    expect(lacksOf(r, '1-1')!.card).toEqual(rows);
-    // Green with such a row, as without.
-    const green = { ...now, panel: new Map([...now.panel, ['1-1', { set: '1-1', functions: [row(1, [])] }]]) } as typeof now;
-    expect(greenSection(green, then)[0]).toBe(greenSection(now, then)[0]);
+    // The two count against green.
+    expect([...lacksOf(r, '1-1')!.functions].filter(([, what]) => what.some((w) => w.startsWith('its row does not play'))).map(([n]) => n)).toEqual([1, 3]);
   });
 
   it('has a row under the bar after another row played twice, and counts it only then', () => {
@@ -148,7 +146,7 @@ describe("the gate's report", () => {
     expect([...lacksOf(files({ ...fps(4), twice: true }), '6-1')!.functions]).toEqual([[1, ['4 frames in the worst second (at load 3) after fn 2']]]);
     // Twice under load is no proof still; over the bar, once is enough.
     expect(listed({ ...fps(4, 15), twice: true })).toHaveLength(1);
-    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [], card: [] });
+    expect(lacksOf(files(fps(12, 15)), '6-1')).toEqual({ functions: new Map(), set: [], again: [] });
   });
 
   it('has such a row played again only where it decides green', () => {
@@ -192,14 +190,14 @@ describe("the gate's report", () => {
   });
 
   it('leaves a spring function out of green, and says what each other set lacks', () => {
-    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [], card: [] });
+    expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
-    expect(under(lines, 'No longer green')[0]).toContain('fn 2 not shown by the sweep');
+    // Two things are wrong with it, by function: a row that does not play, and a function that is not shown.
+    expect(under(lines, 'No longer green')[0]).toBe('2-1: fn 1 its row does not play: the control did not move; fn 2 not shown by the sweep and 8 frames in the worst second (at load 12); menu: 2-1: Crank: nothing moved; locomotion: push');
     expect(under(lines, 'Spring functions of these sets')).toEqual(['1-1 fn 2: no by the check, shown']);
     const short = under(lines, 'One function short of green');
-    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 8 frames in the worst second \(at load 12\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push; and not counted: fn 1 does not play: the control did not move; the card gave no reason$/);
-    expect(short[1]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
+    expect(short[0]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
   });
 
   it('takes 10 frames at any load as green, and keeps apart a set that is green but for figures without proof', () => {
@@ -213,6 +211,23 @@ describe("the gate's report", () => {
     const stands = greenSection(at(9, 12), at(60, 3));
     expect(under(stands, 'Green but for figures without proof')).toEqual([]);
     expect(under(stands, 'No longer green')).toEqual(['5-1: fn 1 9 frames in the worst second (at load 12)']);
+  });
+
+  it('names the sets that only a row that does not play keeps from green, and the rows the Play test misjudges', () => {
+    const one = (name: string, verdict: string, sweep = 'shown') => ({
+      [`sets/${name}.json`]: set(name, [works]),
+      [`viewer/${name}.json`]: swept(name, [[sweep, fps(60)]]),
+      [`panel/${name}.json`]: played(name, [[verdict, fps(60), 'the boom did not move']]),
+      [`menu/${name}.json`]: menu(name),
+    });
+    const wrong = (name: string, mend: string) => ({ set: name, function: 1, why: 'measured against itself', mend });
+    const r = records({ ...one('1-1', 'plays'), ...one('2-1', 'does not play'), ...one('3-1', 'does not play'), ...one('4-1', 'does not play'), ...one('5-1', 'does not play', 'not shown'), 'play-misjudged.json': [wrong('3-1', '0123456789abcdef0123456789abcdef01234567'), wrong('4-1', 'HEAD')] });
+    const lines = greenSection(r, r);
+    expect(lines).toContain('Green now: 1-1 3-1');
+    expect(under(lines, 'Not green only because a row')).toEqual(['2-1', '4-1'].map((name) => `${name}: fn 1 its row does not play: the boom did not move`));
+    expect(under(lines, 'Rows that the Play test misjudges').map((l) => l.split(':')[0])).toEqual(['3-1 fn 1']);
+    expect(under(lines, 'Of that file, lapsed').map((l) => l.split(':')[0])).toEqual(['4-1 fn 1']);
+    expect(under(lines, 'Where the status page says otherwise')).toEqual([]);
   });
 });
 
