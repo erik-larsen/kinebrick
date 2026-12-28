@@ -398,7 +398,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     const work = (r: Float64Array, rounds: number, settled: (sum: number, bound: number) => boolean) => {
       let y: number[] | null = null;
       let sum = total(r);
-      let bound = 0;
+      let bound = othersSum; // what no free direction changes is there in any case
       const sums: number[] = [sum];
       for (let k = 0; k < rounds; k++) {
         const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
@@ -460,19 +460,30 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     let today: ReturnType<typeof work> | null = null;
     let equal: ReturnType<typeof work> | null = null;
     let start: 'today' | 'equal';
+    let tieTook = {};
     if (before) {
       start = before.start;
       const once = work(before.sizes, 1, () => true);
       if (start === 'today') today = once;
       else equal = once;
     } else {
-      if (how.start !== 'equal') today = work(todayStart(), how.rounds - 1, (sum, bound) => bound >= how.margin * sum);
-      if (how.start !== 'today' && (FULL || !today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
+      // TRIAL, KINEBRICK_SUM_TIE=1: both starts to their end, and of two answers with sums within a hundredth of each other the one with the smaller squares.
+      const tie = process.env.KINEBRICK_SUM_TIE === '1' && !how.start;
+      if (how.start !== 'equal') today = work(todayStart(), how.rounds - 1, (sum, bound) => bound >= (tie ? 0.995 : how.margin) * sum);
+      if (how.start !== 'today' && (FULL || tie || !today || !(today.bound >= how.margin * today.sum))) equal = work(e0, how.rounds - 1, (sum, bound) => tie ? bound >= 0.995 * sum : !today || sum < how.margin * today.sum || bound >= how.margin * today.sum);
       start = how.start ?? (equal && equal.sum < how.margin * today!.sum ? 'equal' : 'today');
+      if (today && equal) {
+        const squares = (r: Float64Array) => r.reduce((q, x) => q + x * x, 0);
+        const [t, e] = [squares(today.r), squares(equal.r)];
+        const apart = today.r.reduce((q, x, i) => Math.max(q, Math.abs(x - equal!.r[i])), 0) / today.r.reduce((q, x) => Math.max(q, Math.abs(x)), 1e-12);
+        const tied = Math.abs(today.sum - equal.sum) <= 0.01 * Math.min(today.sum, equal.sum);
+        tieTook = { tied, squaresToday: t, squaresEqual: e, apart };
+        if (tie && tied) start = e < 0.999 * t ? 'equal' : 'today';
+      }
     }
     const best = (start === 'equal' ? equal : today)!;
     if (!before && best.y) how.known.push({ live, equal: e0, start, sizes: best.r });
-    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, groups: first.length, leak: worstLeak, unused, again: !!before, sure: today ? today.bound >= how.margin * today.sum : false, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
+    sumTook = { start, today: today?.sum, equal: equal?.sum, bound: today?.bound, rounds: count, second: !!equal, m: rows.length, c, groups: first.length, leak: worstLeak, unused, again: !!before, ...tieTook, sure: today ? today.bound >= how.margin * today.sum : false, ...(FULL ? { sumsToday: today?.sums, sumsEqual: equal?.sums } : {}) };
     if (!best.y) return;
     const move = combine(costly, best.y);
     a = a.map((x, i) => x + free.reduce((sum, f, j) => sum + move[j] * f[i], 0));

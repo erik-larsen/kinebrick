@@ -135,7 +135,7 @@ const LIMIT_MINUTES = 60;
 const PIECE = 0.1;
 // A control the viewer would push, not turn (see pushMeasuring), is pushed in steps of up to this
 // many LDU, as the viewer's are (MAX_STEP in src/interaction.ts).
-const PUSH_STEP = 1;
+const PUSH_STEP = Number(process.env.KINEBRICK_STEP_PART ?? 1);
 // Pushed back, a control stops within BACK_ANGLE (radians) of where its joint began, and the
 // last steps that shorten to get there are at least PUSH_LEAST (LDU).
 const BACK_ANGLE = 1e-4;

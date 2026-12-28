@@ -9679,12 +9679,13 @@ export class Kinematics {
           const any = suspension.length ? this.chooseMotion(joint, orthonormalize([...usual, ...suspension]), along, size, tiers) : plain;
           const length = (z: number[]) => Math.hypot(...size(z));
           let z = plain && (!any || length(plain) < SUSPENSION_GAIN * length(any)) ? plain : any;
+          this.lastPick = z === any && z !== plain ? 'suspension' : 'plain';
           // chooseMotion keeps the frame still, and the tyres from scrubbing, if any motion that does
           // turns the joint, before the tiers choose: for a push, that may leave the point going well
           // off the way it's pushed (the 8049 Tractor's steering knob, a quarter of the way). Then
           // the tiers choose from every motion.
           const off = (m: number[] | null) => !m || velocity(m).length() < 1e-9 || velocity(m).normalize().dot(dir) < 0.5;
-          if (off(z)) z = leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z;
+          if (off(z)) [z, this.lastPick] = [leastTurning(orthonormalize([...usual, ...suspension]), along, tiers) ?? z, 'every motion'];
           return z;
         };
         // TRIAL, KINEBRICK_SPARSE_SUMS=<file>: the sum of the joints' turning today, and by the sum of sizes from both starts, after 6 and after 20 rounds. The push itself stays as it is.
@@ -9697,6 +9698,7 @@ export class Kinematics {
               let m: number[] | null = null;
               for (let k = 1; k <= 20; k++) {
                 m = choose() ?? m;
+                (line[from + 'Picks'] ??= []).push([this.lastPick, m && Math.round(sum(m)! * 1e6) / 1e6]);
                 if (!m) break;
                 const turns = size(m).map(Math.abs);
                 const most = Math.max(...turns, 1e-12);
@@ -9718,7 +9720,7 @@ export class Kinematics {
             const took = z && this.leastSum.took.get(z);
             if (z && !kept) this.startOf.set(this.drag, took ? took.start : 'today');
             if (z) this.pushedFrom = this.startOf.get(this.drag)!;
-            this.lastStart = { chose: !kept, ...(took || { start: 'none' }), starts: [...new Set([...this.leastSum.took.values()].map((q) => q.start))] };
+            this.lastStart = { chose: !kept, ...(took || { start: 'none' }), pick: this.lastPick, starts: [...new Set([...this.leastSum.took.values()].map((q) => q.start))] };
           } finally {
             this.leastSum = null;
           }
@@ -10735,6 +10737,7 @@ export class Kinematics {
   private lastStart: any = null;
   private seenPush = new WeakSet<object>(); // TRIAL: the pushes already logged
   private pushedFrom: 'today' | 'equal' | null = null; // TRIAL: the start of the last push, until a joint is turned: the springs go home by it
+  lastPick = '';
   private leastSum: LeastSum | null = null; // TRIAL: the cheap form of the sum of sizes (KINEBRICK_SPARSE=2)
   private sparse: number[] | null = null; // TRIAL: each joint's weight in the sum of sizes
   private playOpened = 0; // how far the last motion on play opens the loops, in LDU for each radian of the joint
