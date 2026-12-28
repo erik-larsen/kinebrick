@@ -43,7 +43,7 @@ it.skipIf(!existsSync(LOGGING_TRUCK))('what was taken again in vain is not forgo
   expect(kin.drag.noneFreer.get(1)).toBe(1.5);
 }, 60_000);
 
-it.skipIf(!curated || !existsSync(curated.model))('a train that has run far takes its last stretch again, not all of its run (10233)', async () => {
+it.skipIf(!curated || !existsSync(curated.model) || !existsSync('ldraw/parts'))('a train that has run far takes its last stretch again, not all of its run (10233)', async () => {
   const { mech, parts, kin: read } = await loadModel(curated.model, true);
   const part = Number([curated.functions[1].control].flat()[0].match(/^p(\d+)/)![1]);
   const body = mech.bodyOf[part];
