@@ -5,7 +5,7 @@
 
 import { Vector2, Vector3 } from 'three';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
-import { Drag, Kinematics } from './kinematics.ts';
+import { Drag, Kinematics, LEAST_SLIDE_STEP } from './kinematics.ts';
 import { heldCount, trace, TRACE, withoutHolds } from './trace.ts';
 import { combine, mixes, NotFinite, nullSpace, orthonormalize } from './linalg.ts';
 
@@ -524,8 +524,9 @@ export function beforeStep(kin: Kinematics): BeforeStep {
 // moves the whole model, by the body it stands on: the 42077 pushed by its chassis then went on down onto its shock
 // absorbers, 27 LDU, and stuck on the way back 18 LDU from home. Null too where a shock absorber is what ends the step:
 // that is an end the hand feels, not play to take up. Brought to it, the 8110's axle (p951) went on sideways, and as
-// the springs came back and that did not, it ended 19 LDU from home, another part 82.
-export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
+// the springs came back and that did not, it ended 19 LDU from home, another part 82. With `atSpring`, only where one
+// ends it: a push goes to that end, and no further (see pushAsFarAs).
+export function shareToEnd(kin: Kinematics, before: BeforeStep, atSpring = false): number | null {
   let share: number | null = null;
   let sprung = false;
   const stands = kin.poses[kin.standingBody(0)].elements;
@@ -539,7 +540,7 @@ export function shareToEnd(kin: Kinematics, before: BeforeStep): number | null {
     share = Math.min(share ?? 1, Math.max(0, room / went));
     sprung ||= j.spring !== undefined;
   });
-  return sprung ? null : share;
+  return sprung === atSpring ? share : null;
 }
 
 // A push's step that an end of a slide's travel refused, taken again as long as brings the slide to that end: it
@@ -556,4 +557,38 @@ export function stepToEnd(share: number, take: (share: number) => number | null)
     length *= left;
   }
   return false;
+}
+
+// A push's step that ends where something stops it, not up to a whole step short of it (step 2 of the stepping join,
+// decision 772): the step whole where it may stand; refused by the end of a slide's travel, as far as that end, from
+// which the next step goes on with the slide held (see stepToEnd), but for a shock absorber's end, where the push ends
+// too; refused otherwise, closed on by halves, each half the last whether it stood or not, so that the point never goes
+// past the step that was refused. Halved and then gone on with in small steps, a push went on past its stop another way
+// (the 8002's back leg by 0.15 rad).
+// Returns how far the point was pushed, and how it ended: 'moved' where the next step may go on.
+export function pushAsFarAs(kin: Kinematics, body: number, grab: Vector3, dir: Vector3, step: number, allowed: () => boolean): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+  const before = beforeStep(kin);
+  // The share of the step refused last that brings a slide to its end, a shock absorber's or another's.
+  let toEnd = 0;
+  let toSpring = 0;
+  const take = (length: number) => {
+    [toEnd, toSpring] = [0, 0];
+    return pushStep(kin, body, grab, dir, length, () => {
+      if (allowed()) return true;
+      if (kin.atLimit() !== null) [toEnd, toSpring] = [shareToEnd(kin, before) ?? 0, shareToEnd(kin, before, true) ?? 0];
+      return false;
+    });
+  };
+  const how = take(step);
+  if (how !== 'blocked') return { how, went: how === 'moved' ? step : 0 };
+  let went = 0;
+  const atSpring = toSpring > 0;
+  const there = stepToEnd(atSpring ? toSpring : toEnd, (share) => {
+    if (take(share * step) !== 'moved') return atSpring ? toSpring : toEnd;
+    went = share * step;
+    return null;
+  });
+  if (there) return { how: atSpring ? 'blocked' : 'moved', went };
+  for (let half = step / 2; 2 * half > LEAST_SLIDE_STEP * (1 + 1e-6); half /= 2) if (take(half) === 'moved') went += half;
+  return { how, went };
 }

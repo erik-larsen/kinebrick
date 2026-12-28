@@ -90,7 +90,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { canMove, heldInBodyByPins, pinsForDrag, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, goesByPushOnly, holdForPush, pointDirections, pushDirections, pushGoes, pushStep, wayOnJoint } from '../src/push.ts';
+import { aimJoint, goesByPushOnly, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushGoes, pushStep, wayOnJoint } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -1039,15 +1039,13 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const dir = axis.clone().transformDirection(kin.poses[other]).multiplyScalar(Math.sign(amount));
       const step = Math.min(PUSH_STEP, Math.abs(amount) - Math.abs(along() - start));
       const before = along();
-      const how = pushStep(kin, body, grab, dir, step, mayGo);
+      const { how, went: far } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
       if (how === 'stuck' && raiseScrub()) {
         if (directions > 0) kin.holdWhatTheDragDoesntNeed(body, () => pointDirections(kin, body, grabNow()) === directions);
         continue;
       }
-      if (how !== 'moved') {
-        halt = how === 'blocked' ? 'limit' : 'stuck';
-        break;
-      }
+      if (how !== 'moved') halt = how === 'blocked' ? 'limit' : 'stuck';
+      if (halt && far === 0) break;
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -1057,7 +1055,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       was = is;
       // A step that moved, but hardly along the slide (the push carries the body and what it
       // slides on along together), would go on for ever: it is stuck.
-      if (Math.abs(along() - before) < 0.01 * step) {
+      if (halt) break;
+      if (Math.abs(along() - before) < 0.01 * far) {
         halt = 'stuck';
         break;
       }
@@ -1124,12 +1123,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         break;
       }
       dir.normalize().multiplyScalar(Math.sign(amount));
-      const how = pushStep(kin, body, grab, dir, PUSH_STEP, mayGo);
-      if (how !== 'moved') {
-        halt = how === 'blocked' ? 'limit' : 'stuck';
-        break;
-      }
-      length += PUSH_STEP;
+      const { how, went: pushed } = pushAsFarAs(kin, body, grab, dir, PUSH_STEP, mayGo);
+      if (how !== 'moved') halt = how === 'blocked' ? 'limit' : 'stuck';
+      if (halt && pushed === 0) break;
+      length += pushed;
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -1137,6 +1134,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         went[k][1] += at[p.part].clone().applyMatrix4(is[k]).distanceTo(at[p.part].clone().applyMatrix4(was[k]));
       });
       was = is;
+      if (halt) break;
     }
     if (!halt && Math.abs(turnedNow()) < Math.abs(amount) - 1e-9) halt = 'push ran out';
     kin.letGoAfterDrag();
@@ -1210,14 +1208,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       if (way) dir.copy(way.dot(dir) >= 0 ? way : way.negate());
       const step = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
       const angleWas = kin.jointAngles[joint];
-      const how = pushStep(kin, body, grab, dir, step, mayGo);
-      if (how !== 'moved') {
-        halt = how === 'blocked' ? 'limit' : kin.jointMotion(joint, false) === null ? 'no motion' : 'stuck';
-        break;
-      }
-      length += step;
-      if (mending) mended += step;
-      if (Math.abs(kin.jointAngles[joint] - angleWas) > 1e-9) rate = Math.abs(kin.jointAngles[joint] - angleWas) / step;
+      const { how, went: pushed } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
+      if (how !== 'moved') halt = how === 'blocked' ? 'limit' : kin.jointMotion(joint, false) === null ? 'no motion' : 'stuck';
+      if (halt && pushed === 0) break;
+      length += pushed;
+      if (mending) mended += pushed;
+      if (Math.abs(kin.jointAngles[joint] - angleWas) > 1e-9) rate = Math.abs(kin.jointAngles[joint] - angleWas) / pushed;
       each();
       const is = parts.map((p) => relative(p.part, p.body, kin.poses));
       parts.forEach((p, k) => {
@@ -1640,12 +1636,12 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         else {
           dir.normalize();
           while (length < PUSH_FAR - 1e-9 && !ks.every(far)) {
-            const how = pushStep(kin, body, grab, dir, PUSH_STEP, mayGo);
+            const { how, went } = pushAsFarAs(kin, body, grab, dir, PUSH_STEP, mayGo);
+            length += went;
             if (how !== 'moved') {
               halt = how === 'blocked' ? 'limit' : 'stuck';
               break;
             }
-            length += PUSH_STEP;
           }
         }
       } else halt = 'no motion';

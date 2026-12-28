@@ -1,0 +1,102 @@
+import { Vector3 } from 'three';
+import { describe, expect, it } from 'vitest';
+import { Kinematics, LEAST_SLIDE_STEP, LEAST_TURN_STEP } from '../src/kinematics.ts';
+import { Joint, Mechanism } from '../src/mechanism.ts';
+import { pushAsFarAs } from '../src/push.ts';
+
+// Where something stops a control is found to the least step there is, and does not hang on where its whole steps
+// happen to fall (step 2 of the stepping join, decision 772): a push's step refused is closed on by halves
+// (pushAsFarAs in src/push.ts), and so is a turn's very first (Kinematics.turnPastGrazes).
+
+// A lever (1) on a pin through the frame (0), along z.
+const pin: Joint = { kind: 'revolute', bodyA: 0, bodyB: 1, from: new Vector3(0, 0, 3), to: new Vector3(0, 0, -3), stiff: false };
+const lever = (joint = pin): Mechanism => ({
+  roles: ['structure', 'structure'],
+  bodyOf: [0, 1],
+  bodies: [0, 1].map((i) => ({ name: `body ${i}`, parts: [i] })),
+  joints: [joint],
+  connections: [],
+  treads: [],
+  gears: [],
+  meshes: [],
+  loose: [],
+  couplings: [],
+  loops: [],
+  strings: [],
+  screws: [],
+  rests: [],
+});
+
+describe("a turn's first step refused", () => {
+  const turn = (stop: number, angle: number) => {
+    const kin = new Kinematics(lever());
+    const asked: number[] = [];
+    const turned = kin.turnJoint(0, angle, () => {
+      asked.push(kin.jointAngles[0]);
+      return Math.abs(kin.jointAngles[0]) <= stop;
+    });
+    return { kin, turned, asked };
+  };
+
+  it('ends at what it meets, within the least step', () => {
+    for (const stop of [0.004, 0.012, 0.021, 0.03]) {
+      for (const way of [1, -1]) {
+        const { turned } = turn(stop, way * 0.1);
+        expect(Math.sign(turned)).toBe(way);
+        expect(Math.abs(turned)).toBeLessThanOrEqual(stop);
+        expect(Math.abs(turned)).toBeGreaterThan(stop - LEAST_TURN_STEP - 1e-9);
+      }
+    }
+  });
+
+  it('never tries past the step that was refused', () => {
+    const { asked } = turn(0.012, 0.1);
+    expect(Math.max(...asked)).toBeLessThanOrEqual(0.1 / 3 + 1e-9);
+  });
+
+  it('stays where it is against something it touches already', () => {
+    const { kin, turned } = turn(0, 0.1);
+    expect(turned).toBe(0);
+    expect(kin.jointAngles[0]).toBe(0);
+  });
+});
+
+describe("a push's step refused", () => {
+  // The lever pushed at 20 LDU from its pin, a step at a time, until it is stopped.
+  const push = (stop: number, step: number) => {
+    const kin = new Kinematics(lever());
+    const dir = new Vector3(0, 1, 0);
+    let length = 0;
+    let furthest = 0;
+    for (let k = 0; k < 100; k++) {
+      const from = kin.jointAngles[0];
+      const { how, went } = pushAsFarAs(kin, 1, new Vector3(20, 0, 0), dir, step, () => {
+        furthest = Math.max(furthest, Math.abs(kin.jointAngles[0] - from));
+        return Math.abs(kin.jointAngles[0]) <= stop;
+      });
+      length += went;
+      if (how !== 'moved') return { how, length, turned: Math.abs(kin.jointAngles[0]), furthest };
+    }
+    throw new Error('not stopped');
+  };
+
+  it('ends at what it meets, whatever its length', () => {
+    for (const step of [1, 0.5, 0.25]) {
+      const { how, turned, length, furthest } = push(0.18, step);
+      expect(how).toBe('blocked');
+      expect(turned).toBeLessThanOrEqual(0.18);
+      expect(turned).toBeGreaterThan(0.18 - (1.1 * LEAST_SLIDE_STEP) / 20);
+      expect(length / 20).toBeCloseTo(turned, 2);
+      expect(furthest).toBeLessThan((1.01 * step) / 20);
+    }
+  });
+
+  it('says that nothing went where it stands against it already', () => {
+    expect(push(0, 1)).toMatchObject({ how: 'blocked', length: 0, turned: 0 });
+  });
+
+  it('takes a whole step where nothing is in its way', () => {
+    const kin = new Kinematics(lever());
+    expect(pushAsFarAs(kin, 1, new Vector3(20, 0, 0), new Vector3(0, 1, 0), 1, () => true)).toEqual({ how: 'moved', went: 1 });
+  });
+});

@@ -195,7 +195,7 @@ export const LEAST_TURN_STEP = MAX_TURN_STEP / 16;
 // in LDU, as a push step goes at its grabbed point; and the least step a refused step is halved
 // down to before a slide is dropped from the drive.
 const MAX_SLIDE_STEP = STEP_PART;
-const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
+export const LEAST_SLIDE_STEP = MAX_SLIDE_STEP / 64;
 // How near an end of its travel a driven slide stops, in LDU: closing the loops after a step that
 // takes it to its end leaves it a hair short.
 const SLIDE_END_NEAR = 1e-3;
@@ -7823,9 +7823,11 @@ export class Kinematics {
   private turnPastGrazes(joint: number, angle: number, allowed: (() => boolean) | undefined, maxStep: number): number {
     if (!allowed) return this.turnJointAsked(joint, angle, allowed, maxStep);
     let stop: [number, number] | null = null;
+    let refused = false;
     const asked = () => {
       if (allowed()) return true;
       stop = this.met?.() ?? null;
+      refused = true;
       return false;
     };
     const tries = this.triesLeft;
@@ -7839,9 +7841,23 @@ export class Kinematics {
       this.grazesPast++;
       turned += this.turnJointAsked(joint, angle - turned, asked, maxStep);
     }
+    // Refused its very first step, nothing giving way and no graze: closed on by halves as a later
+    // step is, and never past the step that was refused. So too the first step of a turn that goes on from the last,
+    // where a turn on the working set fell back to the full one and gave nothing. (A motor's frame looks for its end in its own way.)
+    if (turned === 0 && refused && this.triesLeft === null) {
+      this.closesFirst = true;
+      try {
+        turned = this.turnJointAsked(joint, angle / Math.ceil(Math.abs(angle) / maxStep), asked, maxStep);
+      } finally {
+        this.closesFirst = false;
+      }
+    }
     this.grazes?.forgetClear();
     return turned;
   }
+
+  // Whether a turn's first step, refused, is closed on by halves (see turnPastGrazes).
+  private closesFirst = false;
 
   // Whether the contact that stopped a turn is one it only brushes: turned on, neither part goes more than
   // GRAZE_DEEP into the other, and within GRAZE_REACH they are clear of each other again (Erik's rule for the
@@ -8272,9 +8288,11 @@ export class Kinematics {
       turned += this.turnJointGuarded(joint, angle - turned, asked, maxStep);
     }
     // Still stopped by what it meets: what only hangs gives way there (see mayStand).
-    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [Math.sign(angle)])) {
+    // Asked by the length of its steps: where a whole one finds no way, a shorter one may (the 8012's function 3).
+    const inSteps = (angle - turned) / Math.ceil(Math.abs(angle - turned) / maxStep);
+    if (allowed && hangingMet && Math.sign(angle) * (angle - turned) > 1e-12 && !noWayHere(this, joint, [inSteps])) {
       const more = this.turnJointGuarded(joint, angle - turned, () => mayStand(this, allowed, joint, from), maxStep);
-      if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [Math.sign(angle)]);
+      if (Math.abs(more) < 1e-12) noteNoWay(this, joint, [inSteps]);
       turned += more;
     }
     return turned;
@@ -9442,21 +9460,19 @@ export class Kinematics {
       }
       if (allowed && !allowed()) {
         this.refusedMotion = { joint, way: Math.sign(angle), motion };
-        // A step refused by `allowed` for a collision, once the drag has moved, closes on what it met:
-        // undone and tried again at half the size, then half that (see `closing`), down to
-        // LEAST_TURN_STEP, so that a part stops at what it meets and not up to a step short of it (a
+        // A step refused by `allowed`, once the drag has moved, closes on what it met or on the end of
+        // its travel: undone and tried again at half the size, then half that (see `closing`), down to
+        // LEAST_TURN_STEP or less, whatever the step's own size, so that a part stops at what it meets and not up to a step short of it (a
         // door closing onto its frame, a motor turning to its stop). The smallest step refused ends the
-        // turn. Not a step refused at an end of travel (atLimit): taken to the very end, the 42037's
-        // front suspension stood with its shock absorber at its end, and the way back's first step, on
-        // play, pushed it past, held it there and could not go. Nor before the drag has moved (the
-        // orchestrator's ruling (A) of 2026-12-09): halved from 0, five ways crept out by a path the way
-        // back, in whole steps, did not retrace (the 42124's steering, 0.08 rad out and 9.74 LDU off).
+        // turn. Before the drag has moved only last of all (see turnPastGrazes), and then too by halves
+        // that stay inside the step refused: halved from 0 and gone on with in small steps, five ways crept
+        // out by a path the way back, in whole steps, did not retrace (the 42124's steering, 0.08 rad out
+        // and 9.74 LDU off; the orchestrator's ruling (A) of 2026-12-09, which decision 772 replaces).
         // The step's own motion takes the smaller step: put back where that motion was found, with
         // nothing else changed, the search would find it again (the 8110's steering met its stop in
         // 9 tries of about 1.3 s each).
-        const atEnd = this.atLimit() !== null;
         const moved = Math.abs(turned) > 1e-12 || underWay;
-        if (!atEnd && moved && most / 2 >= LEAST_TURN_STEP && !this.outOfTries(step)) {
+        if ((moved || this.closesFirst) && most > LEAST_TURN_STEP * (1 + 1e-6) && !this.outOfTries(step)) {
           if (TRACE) trace({ event: 'undone', joint, turned, why: 'not allowed' });
           this.restore(before);
           this.refusedAt = Math.abs(step);
@@ -9543,7 +9559,7 @@ export class Kinematics {
       // way back in whole steps does not take (as a push did, halved the same way: the 8002's back
       // leg went on 0.15 rad past its stop, a free axle turned 122 degrees and was left there).
       if (closing) {
-        if (most / 2 < LEAST_TURN_STEP) {
+        if (most <= LEAST_TURN_STEP * (1 + 1e-6)) {
           if (TRACE) trace({ event: 'stopped', joint, turned, why: 'met' });
           break;
         }
