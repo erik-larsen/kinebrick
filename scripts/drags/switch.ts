@@ -149,6 +149,18 @@ async function playFar(page: Page, control: number) {
   }
 }
 
+// The part a row's control is measured against: the frame (-1), or, where the control is itself on the frame and so
+// cannot move against it, what the Play test measures it against (see panel.ts): the part the list measures it
+// against, or else the first part, not on the frame, that a listed part moves against (the 8419's p212: its
+// switch failed at gate 762 on "the new row's control did not move").
+async function measuredAgainst(page: Page, row: PanelRow): Promise<number> {
+  const own = row.moves.find(([p, a]) => p === row.control && a >= 0);
+  if (own) return own[1];
+  const onFrame = (part: number) => page.evaluate(`window.kinebrick.mech.bodyOf[${part}] === 0`) as Promise<boolean>;
+  if (await onFrame(row.control)) for (const [, a] of row.moves) if (a >= 0 && !(await onFrame(a))) return a;
+  return -1;
+}
+
 // One switch: from `from` (playing, or paused) to `to`. Null where it passes, else why.
 async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, pause: boolean, alones: Map<number, Alone>, far = false): Promise<string | null> {
   // How far the new row alone, from Reset, moves the earlier row's control (a coupling the model has
@@ -202,11 +214,12 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
     await click(page, from);
     await page.waitForTimeout(300);
   }
+  const toAgainst = await measuredAgainst(page, rows[to]);
   // The click and the two controls' poses in one task of the page, so that the earlier row's motor
   // can't move its control between the reading and the click.
   const [fromAt, toAt, ...leftAt] = (await page.evaluate(`(() => {
     document.querySelectorAll('${buttons}')[${to}].click();
-    return ${placesOf([[rows[from].control, -1], [rows[to].control, -1], ...left])};
+    return ${placesOf([[rows[from].control, -1], [rows[to].control, toAgainst], ...left])};
   })()`)) as number[][];
   const leftMoved = left.map(() => 0);
   const asked = Date.now();
@@ -230,7 +243,7 @@ async function switchTo(page: Page, rows: PanelRow[], from: number, to: number, 
       const output = (await page.evaluate(`window.kinebrick.interaction.motorPart()`)) as number;
       if (output >= 0) [toPart, toFrom] = [output, await poseOf(page, output)];
     }
-    if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart)));
+    if (toPart >= 0) toMoved = Math.max(toMoved, moved(toFrom, await poseOf(page, toPart, toPart === rows[to].control ? toAgainst : -1)));
     if (!(await marked(page, to))) unmarked = true;
     await page.waitForTimeout(200);
     // Asked last: a page busy with a step answers late, and that time is the step's.
