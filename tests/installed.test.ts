@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { allowed, notAsAsked } from '../scripts/installed.ts';
+import { allowed, installedPlugin, notAsAsked } from '../scripts/installed.ts';
 
 const root = mkdtempSync(join(tmpdir(), 'kinebrick-installed-'));
 afterAll(() => rmSync(root, { recursive: true }));
@@ -33,5 +33,16 @@ describe('the installed three-mesh-bvh', () => {
     expect(notAsAsked(root)).toMatch(/^three-mesh-bvh 0\.9\.16 is installed here, [^\n]*$/);
     writeFileSync(join(root, 'node_modules', 'three-mesh-bvh', 'package.json'), JSON.stringify({ version: '0.10.1' }));
     expect(notAsAsked(root)).toBeNull();
+  });
+
+  it('is told of in the console of a page the dev server serves, where it is another', () => {
+    const version = (v: string) => writeFileSync(join(root, 'node_modules', 'three-mesh-bvh', 'package.json'), JSON.stringify({ version: v }));
+    const plugin = installedPlugin(root);
+    const tags = plugin.transformIndexHtml as () => { tag: string; children: string }[];
+    version('0.10.1');
+    expect(tags()).toEqual([]);
+    version('0.9.16');
+    expect(tags()).toEqual([expect.objectContaining({ tag: 'script', children: expect.stringMatching(/^console\.error\("three-mesh-bvh 0\.9\.16 is installed here, .*"\);$/) })]);
+    expect(plugin.apply).toBe('serve'); // never in the built site
   });
 });

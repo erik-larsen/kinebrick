@@ -1,12 +1,13 @@
 // Whether the installed three-mesh-bvh is the one package.json asks for. A worktree whose node_modules
 // come from another folder can have an older one, and then nothing fails: on 28 December 2026 version
 // 0.9.16 under code that needs 0.10.1 measured some distances too long, and records and tests were made
-// with it. So these stop where it is another: whatever runs through the machine's pool
-// and the function check and the sweep themselves (check-pool.ts), the other scripts that drive the viewer
-// (drags/drag.ts), and the tests (tests/global-setup.ts).
+// with it. So these stop where it is another: whatever runs through the machine's pool, the function check,
+// the sweep and the other scripts that drive the viewer (all of them import check-pool.ts), and the tests
+// (tests/global-setup.ts). The viewer's dev server says so and goes on (see installedPlugin).
 
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { Plugin } from 'vite';
 
 const PACKAGE = 'three-mesh-bvh';
 
@@ -38,4 +39,22 @@ export function stopIfNotAsAsked(): void {
   if (wrong === null) return;
   console.error(wrong);
   process.exit(1);
+}
+
+// The viewer's part of it (see vite.config.ts): the dev server says the line in its own output as it
+// starts, and in the console of each page it serves, which goes on. The built site needs none: its library is
+// the one it was built with.
+export function installedPlugin(root: string): Plugin {
+  return {
+    name: 'installed-packages',
+    apply: 'serve',
+    configureServer(server) {
+      const wrong = notAsAsked(root);
+      if (wrong !== null) server.config.logger.error(wrong);
+    },
+    transformIndexHtml() {
+      const wrong = notAsAsked(root);
+      return wrong === null ? [] : [{ tag: 'script', children: `console.error(${JSON.stringify(wrong).replaceAll('<', '\\u003c')});`, injectTo: 'head-prepend' }];
+    },
+  };
 }
