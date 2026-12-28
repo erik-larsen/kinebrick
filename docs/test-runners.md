@@ -53,9 +53,10 @@ It takes a branch as it stands on GitHub, or a commit's id. Set names after it c
 - **Against the stored records:** a verdict or count near a limit can still differ for a digit alone. It can also differ because the branch changed its code after it stored its records.
 - **Against the runner's own records:** both were made on the same chip, so what differs comes from the code or the data. This is the sharper of the two comparisons. It takes the nearest earlier commit of the branch whose records the runner has for all these sets. `--base <commit>` names another one. So check a gate's join first, and its branches after it have something to be compared with.
 - **A setting for the check:** `--with KINEBRICK_SOMETHING=1` runs the check with it, for example to write a count along. What the check writes to its error output is in the runner's `log.txt`. The report names the setting, as a difference can come from it. If the runner's records of that commit are kept already, the command refuses, as other branches may be compared with them; `--replace` lets the new ones take their place. Never do that with a setting that changes results.
+- **Functions alone:** where functions share a process, the check also runs some of them in a process of their own (one in twenty; all with `--with KINEBRICK_ALONE=1`), and both must come out the same. The report says whether they did, and names each that differs. If the check said nothing of it, the report says that no function was compared. That setting changes no result, so `--replace` is safe with it.
 - **The records** are kept in `~/.cache/kinebrick/records/<runner>/<commit>/` on the main machine. `compare claude/some-branch --on imac` writes the report again from them, without the runner.
 - **The parts library and the model files** must be the same on both machines, file by file and by what is in them; otherwise the check does not start. The report names a digest of each beside the commit, and says so if the earlier records were made with other files.
-- **The command fails** (exit code 1) if a verdict or count differs, if something is worse, or if a set has no whole record. That means that the branch's owner has to look, not that the branch is wrong. Every figure that moved is in `figures.txt`, beside `report.md`.
+- **The command fails** (exit code 1) if a verdict or count differs, if something is worse, if a function comes out otherwise alone in a process, or if a set has no whole record. That means that the branch's owner has to look, not that the branch is wrong. Every figure that moved is in `figures.txt`, beside `report.md`.
 
 All the tests at a branch's commit, on one runner:
 
@@ -64,6 +65,20 @@ npx tsx scripts/runner/dispatch.ts tests claude/some-branch --on imac
 ```
 
 A test that fails there is named and not run again on the main machine. On the Intel iMac one is known to fail for its chip's digits alone: the 8826's handlebars, below.
+
+### The tests without the models
+
+GitHub's "Test the preview branches" runs the tests on what the repository holds and no more: there is no `ldraw/` and no `omr/` in it. A test that reads a model there without asking first whether it is there passes on the main machine and on a runner, and fails on GitHub. This finds it before a push:
+
+```bash
+npx tsx scripts/runner/dispatch.ts tests claude/some-branch --without-models --on imac
+```
+
+- **When:** at each step of a gate's join and at the gate's close, right after the tests with the models at the same commit.
+- **How:** the runner makes a second checkout of the commit beside its clone and removes it afterwards. The clone keeps its models.
+- **The report** names each test that fails. It compares the run with the runner's last whole run with the models at that commit: how many tests ran only there (each named in `skipped.txt`), which were skipped there too, and which failed there too. If there is no such run, it says so.
+- **Measured** on 28 December 2026 on the iMac, on the `preview` that GitHub had failed (0329e82ea): it names the same 15 tests as GitHub, with as many passed (1,629) and skipped (1,273), in 100 seconds. On the next `preview`, with those tests mended, none fails.
+- **What it does not find:** a difference that comes from GitHub's own machine, which has another Node and another system.
 
 ## Time single functions
 

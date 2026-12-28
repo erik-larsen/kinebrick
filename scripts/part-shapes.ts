@@ -74,6 +74,7 @@ export async function partShapes(file: string, modelText?: string, parts?: { nam
   const rest = lines.slice(end).filter((line) => !/^\s*[25]\s/.test(line));
   const loader = new LDrawLoader();
   loader.setConditionalLineMaterial(LDrawConditionalLineMaterial);
+  loader.smoothNormals = false; // for drawing only: a third of the time the shapes take (the 42115)
   const model = await new Promise<Object3D>((resolve, reject) => loader.parse([...placed, ...rest].join('\n'), resolve, reject));
   model.updateMatrixWorld(true);
   // Each child the loader made, matched to its line by what it is (its file and its colour),
