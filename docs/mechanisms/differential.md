@@ -219,7 +219,7 @@ Each detail by the set it first appears in.
 - The eight wheels roll. The four rear wheels drive through a differential on each rear axle; the front wheels roll freely on their steering knuckles. (works)
 - Rolling the truck turns the small engine under the cab: the rear differentials drive a shaft running forward under the chassis, whose 16 tooth gear at the front drives an idler and then a camshaft that pumps four pistons up and down. (works)
 
-**2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler)**
+**2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
 
 - *centre:* The XL motor in the rear frame, just behind the articulation, drives all six wheels through the gearbox: the gearbox's output runs back to a centre differential, which drives the front axle's differential through a shaft with universal joints across the articulation, and both rear axles' differentials by a shaft running back between them, to the portal hubs. (works)
 

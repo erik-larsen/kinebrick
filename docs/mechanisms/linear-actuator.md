@@ -171,7 +171,7 @@ Each detail by the set it first appears in.
 - *landing gear:* With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (works)
 - *ramp:* With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door. (works)
 
-**2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler)**
+**2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
 
 - *dump body:* With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back. (works)
 

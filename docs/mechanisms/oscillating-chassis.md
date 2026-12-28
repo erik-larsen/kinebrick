@@ -19,7 +19,7 @@ Used in 2 of the 186 surveyed sets, by 2 functions. Kinebrick: 1 works, 1 not ch
 
 - The front half of the chassis (front axle, both front motors) twists against the rear half (rear axle, its motor, the hub and the body) about a lengthwise axis, on two large turntables, one at the very front and one in the middle, so all four wheels stay on rough ground. (not checked)
 
-**2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler)**
+**2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
 
 - The rear half can roll against the front half on a turntable lying on its side in the hitch, so all six wheels stay on uneven ground. (works)
 

@@ -104,9 +104,7 @@
         ],
         "stays": [
           "p4617 15038 against p919 92908"
-        ],
-        "lifted": true,
-        "note": "lifted: its list holds still a wheel that the floor would turn (a steered wheel rolls as it swivels, or the model rolls), so it is checked with the model off the floor (decision 89)"
+        ]
       },
       {
         "does": "The rear half can roll against the front half on a turntable lying on its side in the hitch, so all six wheels stay on uneven ground.",
@@ -166,12 +164,13 @@
     ]
   },
   "generated": {
-    "commit": "e31ccec82",
+    "commit": "f07d02665",
     "freeParts": "wheels",
-    "date": "2026-12-28",
-    "seconds": 69,
+    "date": "2026-12-25",
+    "seconds": 58,
     "counts": {
-      "works": 7
+      "works": 6,
+      "partly": 1
     },
     "loose": [
       "p428 23816c02",
@@ -222,51 +221,51 @@
           {
             "p275 6573": [
               0.333,
-              0.00648
+              0.0116
             ],
             "p84 65414": [
               0.143,
-              0.0202
+              0.0327
             ],
             "p318 65414": [
               0.143,
-              0.0133
+              0.02
             ],
             "p2352 65414": [
               0.143,
-              1.6e-12
+              1.68e-12
             ],
             "p4615 15038": [
               0.0472,
-              0.0533
+              0.0572
             ],
             "p4616 15038": [
               0.0477,
-              0.0483
+              0.0484
             ],
             "p4617 15038": [
               0.0477,
-              1.53e-12
+              1.59e-12
             ],
             "p4621 15038": [
-              0.048,
-              0.0533
+              0.0481,
+              0.0572
             ],
             "p4622 15038": [
               0.0476,
-              0.0483
+              0.0484
             ],
             "p4623 15038": [
               0.0475,
-              9.96e-13
+              1.57e-12
             ]
           }
         ],
         "back": [
           [
             [
-              0.02,
-              0.01
+              0.03,
+              0.02
             ],
             [
               0.02,
@@ -277,16 +276,16 @@
         "torn": [
           [
             [
-              0.04,
-              0.01
+              0.05,
+              0.02
             ],
             [
-              0.06,
+              0.08,
               0.01
             ]
           ]
         ],
-        "seconds": 13.2
+        "seconds": 12.3
       },
       {
         "result": "works",
@@ -340,7 +339,7 @@
             ]
           ]
         ],
-        "seconds": 1.9
+        "seconds": 1.4
       },
       {
         "result": "works",
@@ -354,7 +353,7 @@
           {
             "p779 32198": [
               1,
-              1.91e-13
+              2.3e-13
             ],
             "p808 4519": [
               1,
@@ -447,37 +446,40 @@
           ]
         ],
         "onPlay": 10.28,
-        "seconds": 24.8
+        "seconds": 20.1
       },
       {
-        "result": "works",
+        "result": "partly",
         "turned": [
           [
-            0.77,
-            -0.77
+            0.43,
+            -0.53
           ]
+        ],
+        "moved": [
+          "p4617 15038 against p919 92908"
         ],
         "rates": [
           {
             "p2038 32140": [
-              0.0197,
-              19
+              0.025,
+              19.5
             ],
             "p2043 32140": [
-              0.019,
-              18.4
+              0.0288,
+              19.7
             ],
             "p994 99010": [
-              0.447,
-              17.9
+              0.442,
+              17.7
             ],
             "p0 64179": [
-              0.447,
-              357
+              0.443,
+              353
             ],
             "p4617 15038 against p919 92908": [
-              0,
-              0
+              0.259,
+              3.74e-13
             ]
           }
         ],
@@ -496,12 +498,12 @@
         "ownBack": [
           [
             [
-              0.43,
-              0.06
+              3.33,
+              153.2
             ],
             [
-              0.58,
-              0.08
+              286.2,
+              147.24
             ]
           ]
         ],
@@ -523,8 +525,13 @@
             "dead point"
           ]
         ],
-        "onPlay": 3,
-        "seconds": 12.3
+        "judged": [
+          1
+        ],
+        "cause": "stay-forced",
+        "detail": "p4617 15038 against p919 92908",
+        "onPlay": 1.63,
+        "seconds": 9.7
       },
       {
         "result": "works",
@@ -590,7 +597,7 @@
             0.22
           ]
         ],
-        "seconds": 1.1
+        "seconds": 2
       },
       {
         "result": "works",
@@ -722,16 +729,16 @@
             1.37
           ]
         ],
-        "seconds": 10.8
+        "seconds": 9
       }
     ],
-    "peak": 1528,
+    "peak": 2132,
     "replay": {
-      "code": "8729797df396cd9b0d813c063a7b8222b2bec44c99fe53608d98dc2e634135ec",
+      "code": "e7742ff4233d48acd5da4dd1fdef6be3fc0b4bcb7a04d35cc9a359d45166d6ea",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "6917ae313244c7540ee179cf0b010ada06296e46dc3f93e85318a9734b75a65c"
+      "readings": "cdc8a892d9f58c2ede53ec65a31a6a6496586ab5174a8fc6278e9d4976621787"
     }
   }
 }
