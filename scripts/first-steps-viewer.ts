@@ -10,7 +10,7 @@ import { Collisions, connectedPairs, pairNumber } from '../src/collisions.ts';
 import { shiftOrTurnFirstSteps, slideFirstSteps, turnToUpright, uprightSteps } from '../src/first-steps.ts';
 import { Kinematics } from '../src/kinematics.ts';
 import type { PlacedPart } from '../src/ldr.ts';
-import { inferMechanism, jointLeftOpen, meshesChanged, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import { inferMechanism, jointLeftOpen, meshedOtherwise, meshNames, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { NextSlide } from '../src/next-slide.ts';
 import { turnFar } from '../src/pieces.ts';
 import { placements } from '../src/placed.ts';
@@ -61,12 +61,13 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   }
   const start = whole ? all : kept.map((i) => ({ ...all[i] }));
   const roles: Record<string, string> = JSON.parse(readFileSync('data/roles.json', 'utf-8'));
-  const readModel = (placed: PlacedPart[], slid: Set<number>) => {
-    if (whole) return (model as any).read(placed, new Set(), new Set(slid));
-    const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid));
+  const readModel = (placed: PlacedPart[], slid: Set<number>, built: Set<string> | null = null) => {
+    if (whole) return (model as any).read(placed, new Set(), new Set(slid), built);
+    const mech = inferMechanism(placed, table, roles, [], new Set(), false, null, new Set(slid), null, built);
     return { parts: placed, mech, kin: new Kinematics(mech) };
   };
   let { mech, kin, parts } = whole ? (model as any) : readModel(start, new Set());
+  const builtMeshes = meshNames(mech.gears, mech.meshes); // as main.ts's
   // A few parts' shapes are read from a text of their own, under a name no packed file has: partShapes
   // reads the packed file of a set that has one, and that holds the whole model.
   const line = ({ color, name, matrix: { elements: e } }: PlacedPart) => ['1', color, e[12], e[13], e[14], e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10], name].join(' ');
@@ -110,8 +111,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
   collisions.setNear(collisions.candidates(mech.bodyOf, connected0, built), new Set(nearNow), built, matrices());
   collisions.prepare(1e9);
 
-  const read = (placed: PlacedPart[], shifted = new Set<number>()) => {
-    timed('read', () => ({ mech, kin, parts } = readModel(placed, slid)));
+  const read = (placed: PlacedPart[], shifted = new Set<number>(), geared: [Set<number>, Set<number>][] = []) => {
+    timed('read', () => ({ mech, kin, parts } = readModel(placed, slid, builtMeshes)));
     sliders = findSliders(parts, mech, table, slides);
     catches = findCatches(parts, sliders, mech.roles, catches);
     timed('watch', () => {
@@ -119,7 +120,7 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       collisions.ignored = neverStops(mech);
       collisions.turning = turnsWithAWheel(mech, parts.map((p: PlacedPart) => p.matrix));
       for (const key of collisions.faceToFace(mech, matrices()).keys()) connected.add(key);
-      collisions.watch(mech.bodyOf, connected, matrices(), mech.bodyOf.map((b: number) => kin.whole(b)), null, shifted);
+      collisions.watch(mech.bodyOf, connected, matrices(), mech.bodyOf.map((b: number) => kin.whole(b)), null, shifted, geared);
     });
   };
   const partsNow = (): PlacedPart[] => {
@@ -138,10 +139,10 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
     before = turnedBefore(mech, was, was.joints.map((_: unknown, j: number) => wasBefore[j] ?? 0));
     kin.poseAsRead(was, wasKin.poses, wasKin.jointAngles, posedAs);
   };
-  const readWhereItIs = (shifted = new Set<number>()) => {
+  const readWhereItIs = (shifted = new Set<number>(), geared: [Set<number>, Set<number>][] = []) => {
     const [was, turns, places] = [mech, kin.jointAngles.map((a: number, j: number) => a + (before[j] ?? 0)), kin.poses.map((pose: Matrix4) => kin.poses[0].clone().invert().multiply(pose))];
     collisions.keepNearAsLoaded = true;
-    read(partsNow(), shifted);
+    read(partsNow(), shifted, geared);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
   };
   // As main.ts's afterSlide.
@@ -162,7 +163,8 @@ export async function firstStepsViewer(row: { file: string; steps: FirstStep[]; 
       }
       readAsBuilt(moves);
     }
-    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(new Set(moves.keys()));
+    const geared = meshedOtherwise(mech, kin.poses, builtMeshes);
+    if (geared.length || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(new Set(moves.keys()), geared);
   };
   const sliderOf = (part: number) => sliders.find((s) => s.part === part || s.riders?.includes(part));
   const nextSlide = new NextSlide(slid, () => mech, (part) => turnToUpright(k, part) === null, () => readAsBuilt(new Map()), () => {});

@@ -55,7 +55,7 @@ import { anchorsOf, findRails, findRiders, magnetCouplings, railJoins, smallGrou
 import { findSliders, type Slider } from './inference/sliders.ts';
 import { readAs } from './pinColours.ts';
 import { findTreads, trackTreads } from './inference/treads.ts';
-export { axesCrossing, closestPoints, findMeshes, meshesChanged } from './inference/gears.ts';
+export { axesCrossing, closestPoints, findMeshes, meshedOtherwise, meshesChanged, meshNames } from './inference/gears.ts';
 export { jointLeftOpen, withoutSlidesOnCouplers } from './inference/joints.ts';
 export { lineUpBalls } from './inference/lineUp.ts';
 export { pinsToFree } from './inference/friction.ts';
@@ -470,8 +470,9 @@ const SHOCK_PIVOTS = typeof process !== 'undefined' && process.env?.KINEBRICK_SH
 // rideAlong): every caller that gives results passes it, made from the parts' shapes; without it
 // (hand-built models in tests) a loose part rides on the nearest connection point, as before
 // decision 259 of 2026-11-20.
-export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], freed = new Set<number>(), allFree = false, kept: number[] | null = null, slid = new Set<number>(), touching: Touching | null = null): Mechanism {
-  return infer(parts, table, roleList, paths, freed, allFree, kept, slid, touching).mech;
+// `built`: the meshes the model has as built, where the page reads a model in use (see findMeshes).
+export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], freed = new Set<number>(), allFree = false, kept: number[] | null = null, slid = new Set<number>(), touching: Touching | null = null, built: Set<string> | null = null): Mechanism {
+  return infer(parts, table, roleList, paths, freed, allFree, kept, slid, touching, built).mech;
 }
 
 // The pins the rule for stuck actuators frees in a model as read, an empty list if none: what
@@ -525,7 +526,7 @@ interface Solved {
   motions: number[][];
 }
 
-function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null): { mech: Mechanism; pivots: number[] } {
+function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null, built: Set<string> | null = null): { mech: Mechanism; pivots: number[] } {
   const asked = freed; // the pins the caller freed, before this reading adds its own
   parts = parts.map((p) => ({ ...p, name: libraryName(p.name, table) }));
   // Friction pins hold what they join in place, unless they're the only way the model can
@@ -543,7 +544,7 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
     // KINEBRICK_FRICTION_RIGID=0 skips that first try: friction pins are always stiff joints.
     // For measuring what the rule does; unset, nothing changes.
     if (FRICTION_RIGID && !allFree) {
-      const rigid = buildMechanism(parts, table, roleList, true, guide, allPaths, free, slid, touching, onGear, lastBuild);
+      const rigid = buildMechanism(parts, table, roleList, true, guide, allPaths, free, slid, touching, onGear, lastBuild, built);
       if (!rigid.connections.some((c) => c.held)) return rigid;
       const kin = new Kinematics(rigid);
       const motions = kin.freeMotions();
@@ -552,7 +553,7 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
         return rigid;
       }
     }
-    return buildMechanism(parts, table, roleList, false, guide, allPaths, free, slid, touching, onGear, lastBuild);
+    return buildMechanism(parts, table, roleList, false, guide, allPaths, free, slid, touching, onGear, lastBuild, built);
   };
   const useKept = kept !== null && FRICTION_RIGID && !allFree;
   let pivots: number[] = useKept ? kept : [];
@@ -564,7 +565,7 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   // model couldn't move otherwise. Once per reading, with only the friction pins near the
   // actuator freed to find them (see pivotsOfStuckSlides).
   if (!useKept && FRICTION_RIGID && !allFree && mech.connections.some((c) => c.held)) {
-    const found = pivotsOfStuckSlides(mech, parts, table, (pins) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...pins]), slid, touching, new Set(), lastBuild), solvedOf(mech));
+    const found = pivotsOfStuckSlides(mech, parts, table, (pins) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...pins]), slid, touching, new Set(), lastBuild, built), solvedOf(mech));
     if (found) {
       pivots = found.pins;
       freed = new Set([...freed, ...found.pins]);
@@ -1047,7 +1048,7 @@ function attached(parts: PlacedPart[], table: ConnectionTable, roleList: Record<
   return a;
 }
 
-function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null, onGear = new Set<number>(), kept: KeptBuild | null = null): Mechanism {
+function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, frictionRigid: boolean, guide: Set<number>, paths: PlacedPath[], freed: Set<number>, slid = new Set<number>(), touching: Touching | null = null, onGear = new Set<number>(), kept: KeptBuild | null = null, built: Set<string> | null = null): Mechanism {
   const { roles, frameRoles, cyls, connections, rails, airPairs, air, toFrame, actuators, joined, clasps, models, carried, accessories, missedJoints, shapes, ropes, hanging, hooked, loose, ridingOnHung } = attached(parts, table, roleList, frictionRigid, guide, paths, freed, touching, onGear, kept);
 
   // Parts that only a pin at the end of a driven shaft carries go round with it: read of the bodies as
@@ -1069,7 +1070,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   let framePart = -1;
   if (parts.some((p) => p.path?.byHand && p.path.halfWidth)) {
     const asParts = parts.map((p) => (p.path?.byHand && p.path.halfWidth ? { ...p, path: undefined } : p));
-    const before = buildMechanism(asParts, table, roleList, frictionRigid, guide, paths.filter((p) => !(p.byHand && p.halfWidth)), freed, slid, touching, onGear);
+    const before = buildMechanism(asParts, table, roleList, frictionRigid, guide, paths.filter((p) => !(p.byHand && p.halfWidth)), freed, slid, touching, onGear, null, built);
     framePart = before.bodyOf.findIndex((b, i) => b === 0 && roles[i] !== 'path' && !parts[i].removed);
   }
   // The hoses on no port, with a part of the frame as the rest make it.
@@ -1129,7 +1130,7 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   const riders = rails.length ? findRiders(treads) : [];
   const gears = findGears(cyls, bodyOf);
   markMeshes(parts, gears);
-  const allMeshes = findMeshes(gears);
+  const allMeshes = findMeshes(gears, built);
   const differentials = findDifferentials(allMeshes, gears, joints, roles, bodyOf);
   const meshes = satelliteMeshesKept(allMeshes, gears, joints, roles, bodyOf);
   stiffBearings(parts.map((p) => p.name), connections, joints, gears, meshes, bodyOf);

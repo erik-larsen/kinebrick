@@ -52,7 +52,7 @@ import { makeJointAxes } from './jointAxes.ts';
 import { DEFAULT_SCRUB, experiments, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from './kinematics.ts';
 import { modelSettings, parseModel, PathPoint, PlacedPart } from './ldr.ts';
 import { findLoosePins } from './loosePins.ts';
-import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
+import { holdAgain, inferMechanism, Joint, jointLeftOpen, libraryName, Mechanism, meshedOtherwise, meshNames, motorRunPart, movePaths, neverStops, turnsWithAWheel } from './mechanism.ts';
 import { KeptReadings, readingAsked, readingBack, readingKey } from './readings.ts';
 import { NextSlide } from './next-slide.ts';
 import { pinOf } from './inference/pins.ts';
@@ -756,6 +756,8 @@ async function start() {
   // The parts' shapes, for a rope drawn with no wind round a drum (decision 466, see ropes.ts).
   touching.shapes = shapesFrom(shapes);
   let mech = inferMechanism(startParts, table, roles, paths, new Set(FREE.filter((p) => p < startParts.length)), false, keptFor(new Set(FREE.filter((p) => p < startParts.length))), new Set(), touching);
+  // Its meshes as built, which last in a model in use while the teeth are in each other (see findMeshes).
+  const builtMeshes = meshNames(mech.gears, mech.meshes);
   // The strings the loader was told of are the mechanism's (see stringPaths): else a rope's shape
   // would be drawn in part, or built whole for nothing.
   // A rope read from its ends (see ropes.ts) is found only now, with the shapes: it is drawn whole.
@@ -925,7 +927,7 @@ async function start() {
   // from the model with every friction pin free as the parts now are.
   const pinsToShift = (part: number) =>
     slidMoved
-      ? Promise.resolve(((answer) => ({ pins: answer.pins.filter((pin) => !freed.has(pin)), why: answer.why }))(pinsForShift(mech, inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching), part)))
+      ? Promise.resolve(((answer) => ({ pins: answer.pins.filter((pin) => !freed.has(pin)), why: answer.why }))(pinsForShift(mech, inferMechanism(parts, table, roles, paths, new Set(), true, null, new Set(), touching, builtMeshes), part)))
       : new Promise<{ pins: number[]; why: 'more' | 'joints' | null }>((resolve) => {
       startPinWorker();
       if (!pinWorker) return resolve({ pins: [], why: 'more' });
@@ -979,7 +981,7 @@ async function start() {
     startPinWorker();
     if (!pinWorker) return;
     aside.add(key);
-    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null), key });
+    pinWorker.postMessage({ reading: readingAsked(parts, paths, free, slid, isLoaded(parts) ? keptForFree(clutches) : null, builtMeshes), key });
   };
   // The parts asked to slide on their axles (decision 206 of 2026-11-18; see slidesAsked), until
   // Reset; the address keeps them (see SLIDE).
@@ -1184,15 +1186,15 @@ async function start() {
   const keptForFree = (more: number[] = []) => keptFor(new Set([...freed, ...holding, ...more]));
   // The key a reading of the parts so placed is kept by, with the pins `free` freed.
   const keyOfReading = (placed: PlacedPart[], free: Set<number>) => `${isLoaded(placed) ? 'loaded;' : ''}${readingKey(placed, paths, free, slid)}`;
-  // `shifted`: see Collisions.watch.
-  function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null) {
+  // `shifted` and `geared`: see Collisions.watch.
+  function read(placed: PlacedPart[], known?: Mechanism, shifted: Set<number> | null = null, geared: [Set<number>, Set<number>][] = []) {
     const wasMech = mech;
     parts = placed;
     // The model's kept pins (see keptFor) are given only for the parts as loaded: a reading with them is its own.
     const asLoaded = isLoaded(placed);
     // The pins that hold again are read as free, as they were when their parts turned, then held fast.
     const free = readFree();
-    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching));
+    mech = known ?? keptReadings.mechanism(keyOfReading(parts, free), () => inferMechanism(parts, table, roles, paths, free, false, asLoaded ? keptForFree() : null, slid, touching, builtMeshes));
     if (holding.size) mech = holdAgain(mech, holding);
     // Read afresh from the model moved, the solver keeps the steering bodies it had as built (see
     // Kinematics.steeringParts); read as built, it finds its own.
@@ -1294,7 +1296,7 @@ async function start() {
       collisions.turning = turnsWithAWheel(mech, partObjects.map((obj) => obj.userData.startMatrix as Matrix4));
       // Nor two parts that turn face to face on one joint (see Collisions.faceToFace).
       for (const key of collisions.faceToFace(mech, partMatrices()).keys()) connected.add(key);
-      collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)), null, shifted);
+      collisions.watch(mech.bodyOf, connected, partMatrices(), mech.bodyOf.map((body) => kin.whole(body)), null, shifted, geared);
       prepareCollisions();
     } else {
       // The pairs of parts that already touch as built are found beside the page (see
@@ -1533,7 +1535,7 @@ async function start() {
   // a part turns as seen from the camera, where the frame's middle is for the camera to follow).
   // Shifting the 956 Auto Chassis's gear lever once it had driven off threw its input shaft back
   // to where the model file has it, and left the camera behind.
-  function readWhereItIs(now: PlacedPart[], shifted = new Set<number>()) {
+  function readWhereItIs(now: PlacedPart[], shifted = new Set<number>(), geared: [Set<number>, Set<number>][] = []) {
     // Drawn where everything now is, which is what the parts' places are taken from below: a first step that
     // slides in one go is not drawn, and the 8837's knob, pulled up, stayed drawn down, then went 16 LDU too low.
     showPoses();
@@ -1553,7 +1555,7 @@ async function start() {
     for (const obj of [...partObjects, ...shapeObjects]) obj.matrix.premultiply(back);
     const partsBefore = parts;
     if (collisions) collisions.keepNearAsLoaded = true;
-    read(now, undefined, shifted);
+    read(now, undefined, shifted, geared);
     before = turnedBefore(mech, was, turns, (body) => places[body]);
     if (stoodAt) stoodAt = stoodOver(stoodAt, partsBefore, mech, parts, before);
     kin.carry(moved);
@@ -1702,7 +1704,8 @@ async function start() {
       }
       readAsBuilt(moves);
     }
-    if (meshesChanged(mech, kin.poses) || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow(), new Set(moves.keys()));
+    const geared = meshedOtherwise(mech, kin.poses, builtMeshes);
+    if (geared.length || (firstStep && jointLeftOpen(mech, kin.poses))) readWhereItIs(partsNow(), new Set(moves.keys()), geared);
   }
 
   // Where a sliding part is and how it slides, or null if it doesn't.
@@ -2296,7 +2299,8 @@ async function start() {
               stoodAt = null;
               showPoses();
               // Gears that came into mesh while it was lifted are out of it again, or the other way round.
-              if (meshesChanged(mech, kin.poses)) readWhereItIs(partsNow());
+              const geared = meshedOtherwise(mech, kin.poses, builtMeshes);
+              if (geared.length) readWhereItIs(partsNow(), new Set(), geared);
             }
             cannotStand = !stands();
           }

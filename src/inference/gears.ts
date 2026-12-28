@@ -16,6 +16,16 @@ const RACK_TOLERANCE = 4.5;
 // How far a gear's axle may tip about the way a rack runs, from square to its teeth, and still
 // mesh (radians): the 1972 Go-Kart's steering column meets its rack at 26 degrees.
 const RACK_TILT = 0.55;
+// A mesh the model has as built, in a model in use (see findMeshes' `built`): it lasts while the teeth are in
+// each other, which is longer than a mesh is looked for in a file. Teeth are 5 LDU deep (a pitch radius is 1.25
+// LDU for each tooth), so two gears part once their axles are that much farther apart than their pitch radii.
+const TEETH_DEEP = 5;
+// And how far aslant they may come to stand, in radians (5 degrees): the 42069's steering rack swings 2.3
+// degrees on its links from one lock to the other, its gear in its teeth all the way.
+const KEPT_ASLANT = 0.087;
+// And how far past the last tooth of a rack a gear's middle may go, half a tooth: the 956's seats slide until
+// their gears are 0.31 LDU past. The 8466's outer steering gears go 7.5 past, and are out of the rack.
+const KEPT_PAST = 3.9;
 // How far a bevel gear's cone tip may be from where its axle crosses the other gear's, in LDU.
 // Teeth still overlap a tooth's depth (4 LDU, on the old 14 tooth bevel gear) apart: an
 // official model sets one of a pair 20 LDU from where the axles cross, the other at 17.
@@ -79,19 +89,46 @@ export function findGears(cyls: WorldCylinder[], bodyOf: number[]): Gear[] {
 // Whether gears now mesh that didn't, or no longer do, with each body moved by its pose (the
 // 952 Tractor's harrow lowered onto its power take-off): if so, the mechanism wants working out
 // afresh from where everything now is.
-export function meshesChanged(mech: Mechanism, poses: Matrix4[]): boolean {
+// `built`: see findMeshes.
+export function meshesChanged(mech: Mechanism, poses: Matrix4[], built: Set<string> | null = null): boolean {
+  return meshedOtherwise(mech, poses, built).length > 0;
+}
+
+// The meshes that have come or gone so, each as the parts of its one gear's body and those of its other's:
+// read afresh, the two move against each other otherwise than before.
+export function meshedOtherwise(mech: Mechanism, poses: Matrix4[], built: Set<string> | null = null): [Set<number>, Set<number>][] {
   const moved = mech.gears.map((g) => {
     const pose = poses[g.body];
     return { ...g, center: g.center.clone().applyMatrix4(pose), axis: g.axis.clone().transformDirection(pose), face: g.face ? g.face.clone().transformDirection(pose) : null };
   });
   const key = (m: Mesh) => `${m.gearA} ${m.gearB} ${m.kind}`;
-  const now = new Set(satelliteMeshesKept(findMeshes(moved), moved, mech.joints, mech.roles, mech.bodyOf).map(key));
+  const meshes = satelliteMeshesKept(findMeshes(moved, built), moved, mech.joints, mech.roles, mech.bodyOf);
+  const now = new Set(meshes.map(key));
   const before = new Set(mech.meshes.map(key));
-  return now.size !== before.size || [...now].some((k) => !before.has(k));
+  const other = [...meshes.filter((m) => !before.has(key(m))), ...mech.meshes.filter((m) => !now.has(key(m)))];
+  const partsOf = (gear: number) => new Set(mech.bodyOf.flatMap((body, part) => (body === mech.gears[gear].body ? [part] : [])));
+  return other.map((m) => [partsOf(m.gearA), partsOf(m.gearB)]);
 }
 
-// Which gears mesh, by where each is (gears on one body never do).
-export function findMeshes(gears: Gear[]): Mesh[] {
+// The meshes by their gears' parts, which every reading of a model has the same: each gear as its part and
+// which of that part's gears it is.
+export function meshNames(gears: Gear[], meshes: Mesh[]): Set<string> {
+  const names = gears.map((g, i) => `${g.part}.${gears.slice(0, i).filter((o) => o.part === g.part).length}`);
+  return new Set(meshes.map((m) => `${names[m.gearA]} ${names[m.gearB]} ${m.kind}`));
+}
+
+// Whether two gears that meshed as built still do, with their teeth in each other (see TEETH_DEEP).
+function stillMesh(ga: Gear, gb: Gear, kind: Mesh['kind']): boolean {
+  if (kind === 'rack') return rackMesh(ga, gb, true, true);
+  if (kind === 'spur') return new Vector3().crossVectors(ga.axis, gb.axis).length() < KEPT_ASLANT && spurMesh(ga, gb, TEETH_DEEP);
+  return false;
+}
+
+// Which gears mesh, by where each is (gears on one body never do). `built`, where a model in use is read
+// afresh: its meshes as built (see meshNames), which last while the teeth are in each other; no other is
+// found so. Read by the measure for a file, the 42069's steering rack was out of mesh at its lock, 2.3 degrees
+// aslant: let go there, its knob turned on and steered nothing.
+export function findMeshes(gears: Gear[], built: Set<string> | null = null): Mesh[] {
   const meshes: Mesh[] = [];
   for (let a = 0; a < gears.length; a++) {
     for (let b = a + 1; b < gears.length; b++) {
@@ -122,6 +159,22 @@ export function findMeshes(gears: Gear[]): Mesh[] {
     }
   }
   meshes.push(...meshesByHand(gears, meshes));
+  if (built) {
+    const found = new Set(meshes.map((m) => `${m.gearA} ${m.gearB} ${m.kind}`));
+    const byName = new Map<string, number>();
+    const count = new Map<number, number>();
+    gears.forEach((g, i) => {
+      const nth = count.get(g.part) ?? 0;
+      count.set(g.part, nth + 1);
+      byName.set(`${g.part}.${nth}`, i);
+    });
+    for (const name of built) {
+      const [a, b, kind] = name.split(' ') as [string, string, Mesh['kind']];
+      const [gearA, gearB] = [byName.get(a), byName.get(b)];
+      if (gearA === undefined || gearB === undefined || found.has(`${gearA} ${gearB} ${kind}`)) continue;
+      if (gears[gearA].body !== gears[gearB].body && stillMesh(gears[gearA], gears[gearB], kind)) meshes.push({ gearA, gearB, kind });
+    }
+  }
   // Racks lined up end to end on one body (two 1x4 racks on a plate) make one long row of
   // teeth: a gear meshing with one of them also meshes with the rest, though it isn't over
   // them yet, so it can roll from one to the next.
@@ -194,7 +247,8 @@ export function findDifferentials(meshes: Mesh[], gears: Gear[], joints: Joint[]
 
 // Spur gears on parallel axes mesh when their teeth are the same size, line up along the
 // axis, and their axes are exactly their two pitch radii apart.
-function spurMesh(ga: Gear, gb: Gear): boolean {
+// `farther`: how much farther apart than their pitch radii they may be.
+function spurMesh(ga: Gear, gb: Gear, farther = MESH_TOLERANCE): boolean {
   if (!ga.spur || !gb.spur) return false;
   if (Math.abs(ga.radius / ga.teeth - gb.radius / gb.teeth) > 0.01) return false; // different tooth sizes
   const offset = new Vector3().subVectors(gb.center, ga.center);
@@ -205,7 +259,8 @@ function spurMesh(ga: Gear, gb: Gear): boolean {
   const width = (g: Gear) => (g.crown ? CROWN_TEETH : g.width);
   if ((width(ga) + width(gb)) / 2 - Math.abs(along + middle(gb) - middle(ga)) < MIN_OVERLAP) return false; // teeth don't face each other
   // Inclusive, with a hair to spare: the 8850's 24 and 8 tooth gears sit exactly 2 LDU short.
-  return Math.abs(across - (ga.radius + gb.radius)) <= MESH_TOLERANCE + 0.01;
+  const apart = across - (ga.radius + gb.radius);
+  return apart >= -(MESH_TOLERANCE + 0.01) && apart <= farther + 0.01;
 }
 
 // A ring whose teeth face inward (a turntable base's, 24 teeth at a 30 LDU pitch radius) meshes
@@ -276,7 +331,7 @@ export function wormRacks(gears: Gear[]): Screw[] {
 // face every way), its pitch circle touches the rack's pitch line, on the side its teeth face,
 // within the rack's length (unless `within` is false), and their teeth overlap across their
 // widths.
-export function rackMesh(gear: Gear, rack: Gear, within = true): boolean {
+export function rackMesh(gear: Gear, rack: Gear, within = true, still = false): boolean {
   // A bevel gear's teeth mesh a rack too, where its pitch circle reaches the rack's pitch line:
   // the 8854 Power Crane's 14 tooth bevel gear (4143) on its boom's 2428 rack, the only such
   // place in the sets (decision 545).
@@ -284,9 +339,9 @@ export function rackMesh(gear: Gear, rack: Gear, within = true): boolean {
   const face = rack.face!;
   // Tooth size: the distance between teeth along the pitch line.
   if (Math.abs((2 * Math.PI * gear.radius) / gear.teeth - rack.length / rack.teeth) > 0.25) return false;
-  if (Math.abs(gear.axis.dot(rack.axis)) > 0.01) return false;
+  if (Math.abs(gear.axis.dot(rack.axis)) > (still ? KEPT_ASLANT : 0.01)) return false;
   const offset = new Vector3().subVectors(gear.center, rack.center);
-  if (within && Math.abs(offset.dot(rack.axis)) > rack.length / 2) return false;
+  if (within && Math.abs(offset.dot(rack.axis)) > rack.length / 2 + (still ? KEPT_PAST : 0)) return false;
   // From the pitch line (a round rack's axis) to the gear's axis, in the gear's own plane.
   const apart = offset.clone().addScaledVector(rack.axis, -offset.dot(rack.axis)).addScaledVector(gear.axis, -offset.dot(gear.axis));
   if (!rack.radius && apart.dot(face) < Math.cos(RACK_TILT) * apart.length()) return false;

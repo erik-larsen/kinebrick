@@ -77,15 +77,17 @@ export interface ReadingAsked {
   freed: number[];
   slid: number[];
   kept: number[] | null; // the kept pins the page would read with
+  built: string[] | null; // and the meshes as built (see findMeshes)
 }
 
-export function readingAsked(parts: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, kept: number[] | null): ReadingAsked {
+export function readingAsked(parts: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, kept: number[] | null, built: Set<string> | null = null): ReadingAsked {
   return {
     matrices: parts.map((p) => p.matrix.toArray()),
     points: paths.map((path) => path.points.map((q) => ({ center: q.center.toArray(), axis: q.axis.toArray() }))),
     freed: [...freed],
     slid: [...slid],
     kept,
+    built: built && [...built],
   };
 }
 
@@ -105,7 +107,7 @@ export function readAside(asked: ReadingAsked, model: ModelAside, touching: Touc
     points: path.points.map((q, k): PathPoint => ({ ...q, center: new Vector3().fromArray(asked.points[i][k].center), axis: new Vector3().fromArray(asked.points[i][k].axis) })),
   }));
   const parts = model.parts.map((p, i) => ({ ...p, matrix: p.matrix.clone().fromArray(asked.matrices[i]), ...(p.path ? { path: paths[model.paths.indexOf(p.path)] } : {}) }));
-  const mech = inferMechanism(parts, model.table, model.roles, paths, new Set(asked.freed), false, asked.kept, new Set(asked.slid), touching);
+  const mech = inferMechanism(parts, model.table, model.roles, paths, new Set(asked.freed), false, asked.kept, new Set(asked.slid), touching, asked.built && new Set(asked.built));
   return copies(mech) ? { mech, paths } : null;
 }
 
