@@ -37,6 +37,9 @@
 // that comes back whole but stands somewhere else (rolled away, or tipped over) is far out by
 // `back`, but not by `torn`.
 //
+// A steering function that is checked with the model lifted is run on the floor too, and the run
+// says and stores what came out there (`floor`; see on-floor.ts). Only a report: no result reads it.
+//
 //   npm run functions                 every set with functions, but for the slowest (SLOW_OVER)
 //   npm run functions -- --slow       only the slowest sets, left out of the plain run: hours,
 //                                     before a merge to main
@@ -106,6 +109,7 @@ import { turnOffAxis } from './back.ts';
 import { loadModel, readParts } from './load-model.ts';
 import { modelsOf, unreadTracks } from './unread-tracks.ts';
 import { applyHolds, foundOf, readHolds } from './holds.ts';
+import { alsoOnFloor, floorLine, floorRow, keepOnFloor, type OnFloor } from './on-floor.ts';
 import { endlessKinds, endlessPart } from './endless.ts';
 import { normalizePartName } from '../src/connections.ts';
 import { BUDGET_MB, estimateMb, partCounts, peakMb, Pool, poolDir } from './check-pool.ts';
@@ -302,6 +306,7 @@ interface Checked {
   plungedPast?: Record<string, number>; // each drive shaft's sliding end that went further along than its axles' holes give, and by how much at most (LDU; see Kinematics.notePlunged): a record, nothing stops it there
   cause?: Cause; // for a function that doesn't work: why (see causes.ts)
   detail?: string; // the part the cause is about
+  floor?: OnFloor; // a lifted steering row, run on the floor too (see on-floor.ts): only a report
   air?: { place: 'down' | 'up'; drove: Record<string, number>; stopped: Record<string, string>; movedParts: string[] }[]; // a function worked by a valve's lever (see checkByLever): for each place, how far each driven cylinder went (LDU, + out, - in), why each stopped, and the listed parts it moved
   way?: WayShare & { why: string[]; freed: number }; // (internal) with --way: that control's share, its notes and freed pins, for the process that put it to work (see combineWays)
 }
@@ -3334,6 +3339,8 @@ if (replayAt >= 0) {
   const set = JSON.parse(readFileSync(args[one + 1], 'utf-8'));
   await prepare(set);
   const onlyAt = args.indexOf('--only'); // (internal) only this function, by its place in the list
+  // (internal) with --only: that function as it is run on the floor (see on-floor.ts)
+  if (args.includes('--floor')) set.curated.functions[Number(args[onlyAt + 1])] = floorRow(set.curated.functions[Number(args[onlyAt + 1])]);
   const found = await check(set, onlyAt >= 0 ? Number(args[onlyAt + 1]) : null);
   // With the most memory it took (see check-pool.ts), for the next run to expect. Let the output
   // drain before the process ends: a pipe takes it in pieces.
@@ -3429,11 +3436,11 @@ async function main() {
   };
   // Checks a set in a process of its own, or with `only`, one of its functions: what it found,
   // and how long it took (not counting the wait for room in the pool).
-  const inProcess = async (s: (typeof files)[number], only: number | null, way: number | null = null) => {
-    const entry = await pool.reserve(expectedMb(s, only), `${s.data.set}${only === null ? '' : ` function ${only + 1}`}${way === null ? '' : ` control ${way + 1}`}`);
+  const inProcess = async (s: (typeof files)[number], only: number | null, way: number | null = null, onFloor = false) => {
+    const entry = await pool.reserve(expectedMb(s, only), `${s.data.set}${only === null ? '' : ` function ${only + 1}`}${way === null ? '' : ` control ${way + 1}`}${onFloor ? ' on the floor' : ''}`);
     return new Promise<{ found: Found; seconds: number }>((resolve) => {
       const started = Date.now();
-      const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--one', s.file, ...(only === null ? [] : ['--only', String(only)]), ...(way === null ? [] : ['--way', String(way)])], { stdio: ['ignore', 'pipe', 'inherit'] });
+      const child = spawn(process.execPath, [...process.execArgv, heap, process.argv[1], '--one', s.file, ...(only === null ? [] : ['--only', String(only)]), ...(way === null ? [] : ['--way', String(way)]), ...(onFloor ? ['--floor'] : [])], { stdio: ['ignore', 'pipe', 'inherit'] });
       if (child.pid) pool.started(entry, child.pid);
       else pool.release(entry);
       let out = '';
@@ -3460,6 +3467,19 @@ async function main() {
         resolve({ found, seconds });
       });
     });
+  };
+  // Runs a set's lifted steering rows on the floor too, each in a process of its own so that the lifted
+  // check stays as it is, and keeps what came out in their `floor` (see on-floor.ts). A run that fails
+  // is kept as an error, and fails nothing else.
+  const alsoFloor = async (s: (typeof files)[number], found: Found) => {
+    if (causes || !('functions' in found)) return;
+    const functions: Fn[] = s.data.curated.functions;
+    for (let i = 0; i < functions.length; i++) {
+      if (!alsoOnFloor(functions[i]) || !found.functions[i]) continue;
+      const there = (await inProcess(s, i, null, true)).found;
+      found.functions[i].floor = 'functions' in there ? keepOnFloor(there.functions[i]) : { result: 'error' };
+      console.log(`${s.data.set}: on the floor: function ${i + 1} ${floorLine(found.functions[i], found.functions[i].floor!)}`);
+    }
   };
   // Writes what a set's check found into its file, and says it.
   const finish = (s: (typeof files)[number], found: Found, seconds: number, processes: (Process | null)[]) => {
@@ -3587,6 +3607,7 @@ async function main() {
       queue.push(async () => {
         checking.set(s.data.set, Date.now());
         const { found, seconds } = await inProcess(s, null);
+        await alsoFloor(s, found);
         finish(s, found, seconds, ['functions' in found && found.readings ? { only: null, way: null, readings: found.readings } : null]);
       });
       continue;
@@ -3603,13 +3624,16 @@ async function main() {
     const stands = new Map<string, Standing[]>(); // how each model stands
     const airTraced = new Map<string, string[]>(); // each model's cylinder ports followed back to their valves
     const errata = new Map<string, { applied: string[]; refused: string[] }>(); // each model's errata
-    const functionDone = () => {
+    const functionDone = async () => {
       const applied = [...errata.values()].flatMap((e) => e.applied);
       const refused = [...errata.values()].flatMap((e) => e.refused);
       const ofErrata = applied.length || refused.length ? { errata: { applied: [...new Set(applied)], refused: [...new Set(refused)] } } : {};
       const past = models.flatMap((m) => airPast.get(m) ?? []);
       const traced = models.flatMap((m) => airTraced.get(m) ?? []);
-      if (--left === 0) finish(s, failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked }, total, processes);
+      if (--left > 0) return;
+      const whole: Found = failed ?? { counts: countsOf(checked), loose: models.flatMap((m) => loose.get(m) ?? []), standing: models.flatMap((m) => stands.get(m) ?? []), ...(past.length ? { airPast: past } : {}), ...(traced.length ? { airTraced: traced } : {}), ...ofErrata, functions: checked };
+      await alsoFloor(s, whole);
+      finish(s, whole, total, processes);
     };
     // Checks function i in a process (its control `way` only, if given): its entry, or null if the
     // process failed.
@@ -3637,7 +3661,7 @@ async function main() {
       if (!n) {
         queue.push(async () => {
           checked[i] = (await run(i)) ?? checked[i];
-          functionDone();
+          await functionDone();
         });
         continue;
       }
@@ -3664,7 +3688,7 @@ async function main() {
             const error = shares.find((c) => c && !c.way);
             if (error) checked[i] = error;
           }
-          functionDone();
+          await functionDone();
         });
       }
     }
