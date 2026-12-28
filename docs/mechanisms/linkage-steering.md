@@ -29,7 +29,7 @@ Each detail by the set it first appears in.
 
 - The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms. (works)
 
-**2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
+**2007, [8272 Snowmobile](https://erik-larsen.github.io/kinebrick/?model=8272-1%20Snowmobile)**
 
 - The handlebars steer the two skis: the steering column turns the red steering arm at its foot, whose two steering links push the skis' spindles round. (works)
 
