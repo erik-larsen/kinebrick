@@ -600,8 +600,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   };
   // TRIAL: contacts tested inside a step too, every `by` radians of the turn of `joint`, each body placed on the screw
   // that takes it from where it last stood to where the step puts it.
-  let inside: { joint: number; by: number; ms: number; tests: number; hits: number; at: { angle: number; poses: Matrix4[]; movedBy: Vector3 | null } | null } | null = null;
-  const standsHere = () => ({ angle: kin.jointAngles[inside!.joint], poses: kin.poses.map((m) => m.clone()), movedBy: kin.movedBy?.clone() ?? null });
+  let inside: { joint: number; by: number; ms: number; tests: number; hits: number } | null = null;
   const onTheWay = (from: Matrix4, to: Matrix4): ((share: number) => Matrix4) => {
     if (from.elements.every((x, i) => Math.abs(x - to.elements[i]) < 1e-9)) return () => to;
     const d = to.clone().multiply(from.clone().invert());
@@ -622,7 +621,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         .multiply(from);
   };
   const hitInside = (): [number, number] | null => {
-    const was = inside!.at;
+    kin.hitAt = null;
+    const was = kin.stepBegan;
     const n = was ? Math.ceil(Math.abs(kin.jointAngles[inside!.joint] - was.angle) / inside!.by - 1e-6) : 1;
     if (!was || n < 2) return null;
     const t0 = performance.now();
@@ -632,6 +632,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const by = new Vector3().lerpVectors(was.movedBy ?? new Vector3(), kin.movedBy ?? new Vector3(), i / n);
       hit = stopping!.check(placeMoved(ways.map((w) => w(i / n)), mech.bodyOf, parts.map((p) => p.matrix)), was.movedBy || kin.movedBy ? by : null);
       inside!.tests++;
+      if (hit) kin.hitAt = was.angle + ((kin.jointAngles[inside!.joint] - was.angle) * i) / n;
     }
     if (hit) inside!.hits++;
     inside!.ms += performance.now() - t0;
@@ -652,7 +653,6 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     if (hit && !stoppedBy) stoppedBy = hit;
     // What only hangs gives way there (see mayStand), as in the viewer.
     kin.met = () => hit;
-    if (inside && hit === null) inside.at = standsHere();
     return hit === null;
   };
   // The parts' shapes, read with the model (see partShapes), one for each part: if they don't
@@ -1010,8 +1010,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       kin.letGoAfterDrag();
       kin.restore(start);
       stoppedBy = null;
-      inside = every ? { joint, by: (every * Math.PI) / 180, ms: 0, tests: 0, hits: 0, at: null } : null;
-      if (inside) inside.at = standsHere();
+      inside = every ? { joint, by: (every * Math.PI) / 180, ms: 0, tests: 0, hits: 0 } : null;
+      Kinematics.tellsStart = every > 0;
+      kin.stepBegan = null;
+      kin.hitAt = null;
       const t0 = performance.now();
       kin.holdWhatTheDragDoesntNeed(body, () => kin.jointMotion(joint) !== null, joint);
       const holdMs = performance.now() - t0;
@@ -1046,6 +1048,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       sizes.push({ degrees, byLength, every, ...(inner ? { insideMs: Math.round(inner.ms), insideTests: inner.tests, insideHits: inner.hits } : {}), ...(rule ? { rule, smalls } : {}), pieces: ms.length, again, againAt: angles.slice(0, 12).map((x) => Math.round(1000 * x) / 1000), ms: at(0.5), ms90: at(0.9), msMost: at(1), msAll: Math.round(spent), steps: steps.reduce((x, y) => x + y, 0), holdMs: Math.round(holdMs), end: Math.round(1e5 * turned) / 1e5, stopped: last !== null, lastMs: last === null ? null : Math.round(last), met: stoppedBy ? [...(stoppedBy as [number, number])] : null });
     }
     inside = null;
+    Kinematics.tellsStart = false;
+    [kin.stepBegan, kin.hitAt] = [null, null];
     Kinematics.noWayByLength = false;
     delete k.turnJointNearOrigin;
     delete k.turnJointPlain;

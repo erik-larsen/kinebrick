@@ -7796,7 +7796,7 @@ export class Kinematics {
     const asked = () => {
       if (allowed()) return true;
       stop = this.met?.() ?? null;
-      stopAt = this.jointAngles[joint];
+      stopAt = this.hitAt ?? this.jointAngles[joint]; // TRIAL: the place of a hit inside the step
       return false;
     };
     const tries = this.triesLeft;
@@ -7939,6 +7939,9 @@ export class Kinematics {
   private contactsHeld = new Map<string, number>();
   // The parts that gave way where something met them, and how far aside they stand now.
   aside: Aside = NONE_ASIDE;
+  static tellsStart = false; // TRIAL: whether each step of a turn says where it began
+  stepBegan: { angle: number; poses: Matrix4[]; movedBy: Vector3 | null } | null = null;
+  hitAt: number | null = null; // TRIAL: where the control stood in the step last refused where it hit, if that was inside it
   static noWayByLength = false; // TRIAL: where nothing gave way, a shorter step may still find a way
   noWay: NoWay | null = null; // where nothing could give way last (see noWayHere)
   stood: number[] | null = null; // the joints' angles where the model last stood, before the step under way
@@ -9213,6 +9216,7 @@ export class Kinematics {
       const played = this.played;
       const opens = played ? this.playOpened : 0;
       const before = this.snapshot();
+      if (Kinematics.tellsStart) this.stepBegan = { angle: this.jointAngles[joint], poses: this.poses.map((m) => m.clone()), movedBy: this.movedBy?.clone() ?? null }; // TRIAL
       const hasMoved = Math.abs(turned) > 1e-12 || underWay;
       const wasClosed = !played && this.loopOpening().most <= DEAD_POINT_GAP;
       const asFound = motion;
