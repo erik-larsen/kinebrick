@@ -27,7 +27,9 @@ const LINE_NEAR = 0.5;
 // without: a motion that moves the part and turns them, and no other friction pin. A motor named
 // as the part is taken by its output, as the check works it. Pins are parts, as fixPins knows
 // them (a connection's male part); none if no motion moves the part even with every pin free.
-// The parts `heldStill` stand still meanwhile, so no motion that moves them counts.
+// The parts `heldStill` stand still meanwhile, so no motion that moves them counts. Nor, where there
+// is another, does one that turns a worm from its gear's side, which locks (see wormsLocked): the 8289's
+// side gear, asked without that, raised no ladder but slewed it, and no pin was named for it.
 export function pinsToFree(allFree: Mechanism, part: number, heldStill: number[] = []): number[] {
   const kin = new Kinematics(allFree);
   kin.frozen = new Set(heldStill.map((p) => allFree.bodyOf[p]));
@@ -35,7 +37,39 @@ export function pinsToFree(allFree: Mechanism, part: number, heldStill: number[]
   const link = kin.parentLink(body);
   if (!freeWithEveryPin(allFree, part) || !link) return [];
   const against = pastHeadPins(allFree, kin, body, link.parent);
-  return pinsFor(allFree, kin, body, (m) => apart(m, body, against));
+  return pinsFor(allFree, kin, body, (m) => apart(m, body, against), wormsLocked(allFree, kin, body));
+}
+
+// Whether `part` moves only by turning a worm from its gear's side, which locks: with every such worm
+// still, no motion of the model as `kin` has it moves the part against what it turns in.
+export function onlyAgainstWorm(mech: Mechanism, kin: Kinematics, part: number): boolean {
+  const body = bodyToMove(mech, part);
+  const parent = kin.parentLink(body)?.parent;
+  if (parent === undefined) return false;
+  const worms = wormsLocked(mech, kin, body);
+  if (!worms.length) return false;
+  const motions = kin.freeMotions().map(scaled);
+  return motions.some((m) => apart(m, body, parent)) && !wormsStill(motions, worms).some((m) => apart(m, body, parent));
+}
+
+// The motions, among mixes of `motions`, in which these worms stand still.
+function wormsStill(motions: number[][], worms: [number, number][]): number[][] {
+  const rows = worms.flatMap(([a, b]) => [0, 1, 2, 3, 4, 5].map((k) => motions.map((m) => m[6 * a + k] - m[6 * b + k])));
+  return mixes(motions, nullSpace(rows, motions.length)).map(scaled);
+}
+
+// For each worm that a drag of `body` could only turn from its gear's side, which locks (see
+// Kinematics.wormsAgainst): the worm, and what it is held still against.
+function wormsLocked(mech: Mechanism, kin: Kinematics, body: number): [number, number][] {
+  const locked: [number, number][] = [];
+  for (const mesh of mech.meshes) {
+    if (mesh.kind !== 'worm') continue;
+    const worm = mech.gears[mesh.gearA].body;
+    const joint = kin.wormJoint(worm) ?? kin.parentLink(worm)?.joint;
+    if (joint === undefined || kin.gearedTo(worm, true).has(body)) continue;
+    locked.push([mech.joints[joint].bodyA, mech.joints[joint].bodyB]);
+  }
+  return locked;
 }
 
 // What `body` is to move against: `parent`, but where it is held still against that by way of a
@@ -92,9 +126,14 @@ const apart = (m: number[], a: number, b: number) => [0, 1, 2, 3, 4, 5].some((k)
 // The fewest friction pins, among those turning in the motions in which `moves` holds, without
 // which it holds in none; `body` is where the motion is wanted, from which pins are counted near
 // or far (see pinsToFree).
-function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (m: number[]) => boolean): number[] {
+function pinsFor(allFree: Mechanism, kin: Kinematics, body: number, movesPart: (m: number[]) => boolean, worms: [number, number][] = []): number[] {
   let motions = kin.freeMotions().map(scaled);
   if (!motions.some(movesPart)) return [];
+  // Only the motions in which these worms stand still, if any of those moves the part.
+  if (worms.length) {
+    const still = wormsStill(motions, worms);
+    if (still.some(movesPart)) motions = still;
+  }
 
   // Each friction pin, with the pairs of bodies it joins (a pin may sit in more than one hole).
   // A fit is named by the part that frees it, as the reading has it (see pinOf): a friction pin's

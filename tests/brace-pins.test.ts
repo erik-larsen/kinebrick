@@ -1,5 +1,5 @@
 // A brace whose free hole misses its pin by a hair is joined to it (bracePins in src/inference/bracePins.ts).
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
@@ -29,4 +29,47 @@ describe('braces that miss their pin by a hair', () => {
       }
     }
   }, 120_000);
+
+  // The brace carries the pin, and the hole is in the other part.
+  const racer = 'omr/42050-1 Drag Racer.mpd';
+  it.skipIf(!existsSync(racer) || !existsSync('ldraw/parts'))("the 42050's two links hang from the bodywork into the lever's bent links, 1.03 LDU off", async () => {
+    const loaded = await loadModel(racer, true);
+    for (const [pin, hole] of [[833, 548], [834, 398]]) {
+      expect(loaded.mech.connections.filter((c) => c.male === pin && c.female === hole).map((c) => c.kind)).toEqual(['revolute']);
+    }
+    // The lever (p403), the friction pin that holds it (p543) let go, lifts the bodywork (p804) and lets it down again.
+    const { mech, kin } = loaded.read(loaded.parts, new Set([543]));
+    const lever = kin.parentLink(mech.bodyOf[403])!.joint;
+    const start = kin.poses[mech.bodyOf[804]].clone();
+    const turned = () => {
+      const e = kin.poses[mech.bodyOf[804]].clone().multiply(start.clone().invert()).elements;
+      return Math.acos(Math.max(-1, Math.min(1, (e[0] + e[5] + e[10] - 1) / 2)));
+    };
+    for (let k = 0; k < 10; k++) kin.turnJoint(lever, 0.05);
+    expect(turned()).toBeGreaterThan(0.05);
+    for (let k = 0; k < 10; k++) kin.turnJoint(lever, -0.05);
+    expect(turned()).toBeLessThan(0.001);
+  }, 120_000);
+
+  const pickup = 'omr/42029-1 Customized Pick up Truck.mpd';
+  it.skipIf(!existsSync(pickup) || !existsSync('ldraw/parts'))("the two halves of the 42029's universal joint are not joined as a brace, 0.75 LDU off at 10 LDU", async () => {
+    const { mech } = await loadModel(pickup, true);
+    expect(mech.connections.some((c) => c.male === 654 && c.female === 650)).toBe(false);
+  }, 120_000);
+});
+
+// What the limit for long braces adds (BRACE_SHARE), in all the sets: a new name here is a brace joined by its length
+// alone, to be looked at before it is taken. It reads every set, two minutes' work, wherever the model files are (not on
+// GitHub, which has none).
+describe('long braces that miss their pin by a share of their length', () => {
+  const sets = readdirSync('data/sets').filter((f) => /^\d.*-\d+\.json$/.test(f));
+  const models = sets.map((f) => JSON.parse(readFileSync(`data/sets/${f}`, 'utf-8')).curated.model as string | null).filter((m): m is string => !!m);
+  it.skipIf(!existsSync('ldraw/parts') || !models.every((m) => existsSync(m)))("are the 8289's ladder rod, and no other", async () => {
+    const found: string[] = [];
+    for (const model of models) {
+      const { mech, parts } = await loadModel(model, true);
+      for (const c of mech.connections) if (c.stretched) found.push(`${model.replace(/^.*\//, '').split(/[ -]/)[0]}: p${c.female} ${parts[c.female].name} on p${c.male} ${parts[c.male].name}, ${c.stretched.toFixed(2)} LDU`);
+    }
+    expect(found).toEqual(['8289: p931 32524.dat on p927 32556.dat, 1.73 LDU']);
+  }, 1_200_000);
 });

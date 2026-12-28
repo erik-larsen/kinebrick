@@ -27,8 +27,8 @@ export const NONE_ASIDE: Aside = { turns: new Map(), dragged: -1, way: [] };
 const LONGEST = 2000;
 
 // Whether a step of a drag may stand, as `allowed` says, a part that only hangs giving way where it is
-// what stops it. `dragged` is the joint dragged, or that carries the body pushed (-1: none), and `from`
-// its angle before the step.
+// what stops it. `dragged` is the joint dragged, or the one that tells how far a push has gone (-1: none, see
+// pushMayStand), and `from` its angle before the step.
 //
 // - A step that meets a part that hangs freely on one joint: that part is turned aside on its own joint,
 //   the least that clears the contact, and the step stands. Each angle tried is asked of `allowed`, the
@@ -42,11 +42,13 @@ const LONGEST = 2000;
 // Nothing gives way with `gives` false: a turn first tries what it had before this rule, the holds of
 // free parts let go (see turnJointGivingWay), so that a part only held too fast is not pushed aside (the
 // 956's gear lever, met by its own engine where it was held on the shaft it hangs on).
-export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: number, from: number, gives = true): boolean {
+//
+// `own`: the joint of what is dragged or pushed itself, which never gives way.
+export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: number, from: number, gives = true, own = dragged): boolean {
   if (!kin.hangingParts().size) return allowed();
   const at = kin.jointAngles[dragged] ?? 0;
   if (kin.aside.way.length && kin.aside.dragged === dragged && goneBack(kin, allowed, at)) return true;
-  const stands = allowed() ? comeBack(kin, allowed) : gives && giveWay(kin, allowed, dragged);
+  const stands = allowed() ? comeBack(kin, allowed) : gives && giveWay(kin, allowed, own);
   if (stands) {
     // What has weight is brought down by that (Kinematics.weightStep), so it isn't kept as standing aside: both would bring it back.
     if (kin.weights.size) kin.aside = { ...kin.aside, turns: new Map([...kin.aside.turns].filter(([joint]) => ![...kin.weightBodies()].some((b) => kin.hangingParts().get(b) === joint))) };
@@ -54,6 +56,31 @@ export function mayStand(kin: Kinematics, allowed: () => boolean, dragged: numbe
     kin.stood = kin.jointAngles.slice();
   }
   return stands;
+}
+
+// mayStand for a step that pushes `body`; made before the step, asked after it. How far a push has gone is told
+// by a joint's angle: the body's own joint, or where the step hardly turned that one, the joint further up
+// towards the frame that it turned most. A body that moves on its joints always turns one of them, but not always
+// its own: the 42065 Tracked Racer's body hangs on an axle that turns with it, so by its own joint it stood where it
+// was through a whole tilt of 21.6 degrees, and none of the 95 steps home followed the way kept, where 92 do. Not
+// by the body's own turn: one carried in parallel, on two arms, has none.
+// The joint that the way kept is told by stays the one for as long as it turns at all: with another the way
+// begins anew, at a place where parts stand aside already, and on the way home they are taken to hang there.
+const HARDLY = 0.1; // of the most any of those joints turned, for a way that begins
+const AT_ALL = 0.001; // the same, for the joint that the way kept is told by
+export function pushMayStand(kin: Kinematics, body: number, allowed: () => boolean): (gives: boolean) => boolean {
+  const before = kin.jointAngles.slice();
+  const up: number[] = [];
+  for (let link = kin.parentLink(body); link; link = kin.parentLink(link.parent)) up.push(link.joint);
+  const own = up[0] ?? -1;
+  return (gives) => {
+    const turned = (joint: number) => Math.abs(kin.jointAngles[joint] - before[joint]);
+    const most = Math.max(0, ...up.map(turned));
+    const { way, dragged } = kin.aside;
+    const kept = way.length > 0 && up.includes(dragged) && turned(dragged) >= AT_ALL * most;
+    const joint = kept ? dragged : own < 0 || turned(own) >= HARDLY * most ? own : up.find((j) => turned(j) === most)!;
+    return mayStand(kin, allowed, joint, before[joint] ?? 0, gives, own);
+  };
 }
 
 // Whether what the last step met is a part that only hangs. Where it isn't, no turn is tried again.
@@ -147,8 +174,8 @@ const TOGETHER = 4;
 // The step met something: if either part of it only hangs, that part is turned the least that clears it:
 // carried along at the angle it had before the step, or else aside, the way it stands aside already
 // first. Where that brings up a contact of another part that only hangs, that one gives way too. False,
-// and nothing turned, if that can't be. `gave`: the joints that gave way in this step already.
-function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave: number[] = []): boolean {
+// and nothing turned, if that can't be. `own`: see mayStand; `gave`: the joints that gave way in this step already.
+function giveWay(kin: Kinematics, allowed: () => boolean, own: number, gave: number[] = []): boolean {
   const met = kin.met?.();
   if (!met || gave.length === TOGETHER) return false;
   // A pawl on a pin wheel's lobe is what steps the wheel (see pawlStrike in steps.ts): the pull ends there.
@@ -157,7 +184,7 @@ function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave:
   for (const part of met) {
     const body = kin.mech.bodyOf[part];
     const joint = kin.hangingParts().get(body);
-    if (joint === undefined || joint === dragged || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
+    if (joint === undefined || joint === own || gave.includes(joint) || kin.drag.together.includes(body) || kin.drag.turning?.grabbed === body) continue;
     const already = was.get(joint) ?? 0;
     const first = already < 0 ? -1 : 1;
     const tries = [];
@@ -174,7 +201,7 @@ function giveWay(kin: Kinematics, allowed: () => boolean, dragged: number, gave:
       const other = kin.met?.();
       if (!next || !other || other.some((p) => kin.mech.bodyOf[p] === body)) continue;
       next = false;
-      if (giveWay(kin, allowed, dragged, [...gave, joint])) return true;
+      if (giveWay(kin, allowed, own, [...gave, joint])) return true;
     }
     setAside(kin, was);
   }

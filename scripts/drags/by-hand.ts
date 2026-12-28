@@ -10,6 +10,11 @@ export const MOVED = 1; // LDU or degrees, as the check's MOVED
 //   function 3, whose part turned 0.99 degrees by hand).
 // - TENTH_RULE, by hand: a part listed to stay counts as moved by hand only if it moved at least a
 //   tenth as far as the least-moved listed part (each part's motion its larger figure, LDU or degrees).
+// - OTHER_WAY, by hand (27 December 2026): one hand on one part may work two functions, one for each way it
+//   goes (the 8855's stick: elevators fore and aft, ailerons sideways), and a hand a little aslant works both
+//   a little. A function so marked in its list (`otherWay`, signed) names the other one; a part listed to stay is
+//   then pardoned where the other lists it to move, and only while it goes less far than the function's own parts.
+export const OTHER_WAY = 'other way: a part listed to stay that the same hand moves the other way';
 export const RATE_RULE = 'rate: under 1 degree predicted by the check\'s rate, half of it counts as moved';
 export const TENTH_RULE = 'tenth: a part listed to stay counts as moved by hand only at a tenth of the least-moved listed part';
 
@@ -39,7 +44,8 @@ export function slowlyMoved(ref: string, rate: Figures | undefined, control: num
 // turn takes every control, A judges, as before. Records swept before B measured the parts listed to
 // stay (staysMoved) can't be judged so where the list has stays: they keep their verdict and say why
 // (byHandOpen), for a new sweep.
-export function judgedByHand(fn: any, given: Record<string, any>, rates: Rates): Record<string, any> {
+// `functions`: the set's list, for the function that `otherWay` names.
+export function judgedByHand(fn: any, given: Record<string, any>, rates: Rates, functions: any[] = []): Record<string, any> {
   const refs = (list: string[] | undefined): string[] => list ?? [];
   const controls: string[] = [fn.control ?? []].flat();
   const [moves, stays] = [refs(fn.moves), refs(fn.stays)];
@@ -90,18 +96,28 @@ export function judgedByHand(fn: any, given: Record<string, any>, rates: Rates):
   // TENTH_RULE: a stay counts as moved by hand only at a tenth of the least-moved listed part.
   const mostOf = (key: 'went' | 'staysWent', ref: string) => Math.max(0, ...hands.map((b) => size(b[key]?.[ref])), ...(key === 'went' ? turns.map((a) => size(a.moved?.[ref])) : []));
   const least = moves.length ? Math.min(...moves.map((m) => mostOf('went', m))) : 0;
+  // OTHER_WAY: the furthest any of the function's own parts went by hand, in LDU and in degrees, each against its
+  // like. The furthest of them and not the least: a rod may slide far and hardly turn (the 8855's p371, 17 LDU and 0.9 degrees).
+  const furthest = (key: 'went' | 'staysWent', refs: string[]): Figures => [0, 1].map((u) => Math.max(0, ...hands.flatMap((b) => refs.map((r) => b[key]?.[r]?.[u] ?? 0)))) as Figures;
+  const own = furthest('went', moves);
+  const others: string[] = fn.otherWay ? refs(functions[fn.otherWay.function - 1]?.moves) : [];
+  const pardoned: Record<string, Figures> = {};
   const staysMoved = new Set<string>(stays.filter((s) => turns.some((a) => size(a.moved?.[s]) >= MOVED)));
-  const decidedBy: string[] = [...(line.decidedBy ?? []).filter((d: string) => !d.startsWith(TENTH_RULE)), ...slow.filter((d) => !(line.decidedBy ?? []).includes(d))];
+  const decidedBy: string[] = [...(line.decidedBy ?? []).filter((d: string) => !d.startsWith(TENTH_RULE) && !d.startsWith(OTHER_WAY)), ...slow.filter((d) => !(line.decidedBy ?? []).includes(d))];
   for (const s of stays) {
     const went = mostOf('staysWent', s);
     if (went < MOVED) continue;
     if (moves.length && went < least / 10) decidedBy.push(`${TENTH_RULE}: ${s} moved ${went}, the least-moved listed part ${least}`);
-    else staysMoved.add(s);
+    // (Under MOVED in one of the two is no motion in it, as everywhere here.)
+    else if (others.includes(s) && furthest('staysWent', [s]).every((x, u) => x < MOVED || x < own[u])) {
+      pardoned[s] = furthest('staysWent', [s]);
+      decidedBy.push(`${OTHER_WAY}: ${s} went ${pardoned[s].join(' LDU, ')} degrees, the function's own parts up to ${own.join(' LDU, ')} degrees (function ${fn.otherWay.function})`);
+    } else staysMoved.add(s);
   }
   const notMoved = moves.filter((m) => !moved.has(m));
   const rest = words(line).filter((w) => !w.startsWith('A: ') && !w.startsWith('by hand: ') && !w.endsWith('listed to stay moved'));
   const shown = !rest.some((w) => w.startsWith('B: ')) && notMoved.length === 0 && staysMoved.size === 0;
   const why = [...(notMoved.length ? [`by hand: ${notMoved.join(', ')} not moved`] : []), ...(staysMoved.size ? [`by hand: ${[...staysMoved].join(', ')} listed to stay moved`] : []), ...rest].join('; ');
-  const { why: _, decidedBy: __, ...out } = line;
-  return { ...out, verdict: shown ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy: [...new Set(decidedBy)] } : {}), judgedByHand: how };
+  const { why: _, decidedBy: __, pardoned: ___, ...out } = line;
+  return { ...out, verdict: shown ? 'shown' : 'not shown', ...(why ? { why } : {}), ...(decidedBy.length ? { decidedBy: [...new Set(decidedBy)] } : {}), ...(Object.keys(pardoned).length ? { pardoned } : {}), judgedByHand: how };
 }

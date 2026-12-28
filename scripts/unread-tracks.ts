@@ -18,9 +18,9 @@ import { LINK_FIT, linkKind, type PlacedPart } from '../src/ldr.ts';
 import { readParts } from './load-model.ts';
 
 // The parts that are links of a track (LDraw's "Technic Chain Tread" parts, and 15379, LDraw's
-// alias of 3873). A track is made of
+// alias of 3873, and the segments of a rubber tread, see TREAD_SEGMENTS in src/ldr.ts). A track is made of
 // many of them, so one alone (the 8835 Forklift has one 3873 as a step) is not a track.
-const TRACK_LINK = /^(3873|15379|57518(c\d+)?|88323(c\d+)?|69900|69910)\.dat$/;
+const TRACK_LINK = /^(3873|15379|57518(c\d+)?|88323(c\d+)?|69900|69910|71372k0\d|68[012])\.dat$/;
 
 export interface UnreadTracks {
   links: number; // how many track links are on no path
@@ -36,9 +36,10 @@ const FEWEST_TEETH = Math.min(...Object.values(SPROCKETS).map((s) => s.teeth));
 function inShortRings(links: PlacedPart[]): Set<PlacedPart> {
   const end = (p: PlacedPart) => new Vector3().setFromMatrixPosition(p.matrix);
   const next = links.map((p) => {
-    const kind = linkKind(p.name)!;
+    const kind = linkKind(p.name);
+    if (!kind) return -1; // a rubber tread's segment
     const pin = kind.pin.clone().applyMatrix4(p.matrix);
-    return links.findIndex((q) => q !== p && linkKind(q.name)!.kind === kind.kind && end(q).distanceTo(pin) <= LINK_FIT);
+    return links.findIndex((q) => q !== p && linkKind(q.name)?.kind === kind.kind && end(q).distanceTo(pin) <= LINK_FIT);
   });
   const short = new Set<PlacedPart>();
   links.forEach((_, first) => {
@@ -56,7 +57,7 @@ export function unreadTracks(models: string[]): UnreadTracks | null {
   for (const model of new Set(models)) {
     if (!existsSync(model)) continue;
     // Most models have no track link at all: don't read those.
-    if (!/\b(3873|15379|57518|88323|69900|69910)(c\d+)?\.dat/i.test(readFileSync(model, 'utf-8'))) continue;
+    if (!/\b(3873|15379|57518|88323|69900|69910|71372|68[012])([ck-]\S*)?\.dat/i.test(readFileSync(model, 'utf-8'))) continue;
     const unread = readParts(model, model.startsWith('omr/')).parts.filter((part) => TRACK_LINK.test(part.name.replace(/^.* - /, '')) && !part.path);
     const short = inShortRings(unread);
     for (const part of unread) {
