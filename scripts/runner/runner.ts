@@ -23,11 +23,11 @@
 
 import { type ChildProcess, execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { availableParallelism, hostname, loadavg, tmpdir } from 'node:os';
 import { delimiter, dirname, isAbsolute, join } from 'node:path';
 import { createInterface } from 'node:readline';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // Raised when the requests or the messages change, so that a runner with an older copy of this file is
 // seen and left out.
@@ -45,7 +45,9 @@ const INSTALLED = 'node_modules/.installed-from';
 
 export interface Job {
   commit: string;
-  kind: 'functions' | 'tests' | 'times' | 'script'; // viewer sweeps can be a fifth kind
+  // bare-tests: the tests in a checkout with no parts library and no models (see bareCheckout). A kind of its own, so
+  // that a runner with an older copy of this file refuses it, and does not run them with the models.
+  kind: 'functions' | 'tests' | 'bare-tests' | 'times' | 'script'; // viewer sweeps can be another kind
   sets?: string[]; // functions: the sets to check
   skip?: boolean; // functions: leave out the sets whose check can't have changed (the check's --skip)
   limit?: number; // functions: the check's --limit, in minutes
@@ -102,7 +104,7 @@ export type Emit = (message: Message) => void;
 export function wrongWith(job: Job): string | null {
   const whole = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
   if (!/^[0-9a-f]{40}$/.test(job.commit)) return 'its commit is not a full commit id';
-  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'times' && job.kind !== 'script') return `its kind "${job.kind}" is not known`;
+  if (job.kind !== 'functions' && job.kind !== 'tests' && job.kind !== 'bare-tests' && job.kind !== 'times' && job.kind !== 'script') return `its kind "${job.kind}" is not known`;
   // Never with no set named: the check would take them all.
   if ((job.kind === 'functions' || job.kind === 'script') && !(job.sets?.length && job.sets.every((s) => /^\w+-\w+$/.test(s)))) return 'it names no sets, or not by their whole names';
   if (job.kind === 'times' && !(job.timed?.length && job.timed.every((t) => /^\w+-\w+$/.test(t.set) && whole(t.number)))) return 'it names no functions, or not as a set and a number from 1';
@@ -342,6 +344,7 @@ export async function runScript(checkout: string, job: Job, env: NodeJS.ProcessE
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const CLONE = join(HERE, 'kinebrick');
+const BARE = join(HERE, 'bare');
 const LOCK = join(HERE, 'job.json');
 
 // The commands a job needs (npm, npx, node) lie beside Node, which a plain SSH command has no path to.
@@ -389,9 +392,24 @@ function status(): Status {
   return { type: 'status', protocol: PROTOCOL, machine: hostname(), chip: process.arch, node: process.version, threads: availableParallelism(), load: Math.round(loadavg()[0] * 10) / 10, busy: busy(), libraries: librariesOf(CLONE) };
 }
 
+// Makes a checkout beside the clone that holds what the repository holds and no more, as GitHub's machines have it for
+// "Test the preview branches" (.github/workflows/test.yml): no ldraw/, no omr/, and only the last commit. A test that
+// reads a model there without asking first fails. The clone's own folders stay where they are: moved aside, they would
+// be lost to the next job if this one were cut off. It gives the exit code of the step that failed, or 0.
+async function bareCheckout(commit: string, step: (command: string, args: string[]) => Promise<number>): Promise<number> {
+  rmSync(BARE, { recursive: true, force: true });
+  const git = (...args: string[]) => step('git', ['-C', BARE, '-c', 'core.autocrlf=false', '-c', 'advice.detachedHead=false', ...args]);
+  const failed =
+    (await step('git', ['init', '--quiet', BARE])) ||
+    (await git('fetch', '--quiet', '--depth=1', pathToFileURL(CLONE).href, `refs/runner/${commit}`)) ||
+    (await git('checkout', '--quiet', '--detach', 'FETCH_HEAD'));
+  if (!failed) symlinkSync(join(CLONE, 'node_modules'), join(BARE, 'node_modules'), 'junction');
+  return failed;
+}
+
 async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, stopped: () => boolean): Promise<{ code: number; problem?: string; took?: Took }> {
   // The function check compares with the readings in the repository, as GitHub's branch check does.
-  const env = { ...environment(), ...(job.kind !== 'tests' ? { KINEBRICK_READINGS: 'data/readings' } : {}), ...(job.kind === 'functions' ? job.ways?.[0] : {}) };
+  const env = { ...environment(), ...(job.kind !== 'tests' && job.kind !== 'bare-tests' ? { KINEBRICK_READINGS: 'data/readings' } : {}), ...(job.kind === 'functions' ? job.ways?.[0] : {}) };
   const log = (text: string) => emit({ type: 'log', text });
   const step = (command: string, args: string[], onLine = log) => {
     const running = start(command, args, CLONE, env, onLine);
@@ -421,9 +439,12 @@ async function doJob(job: Job, emit: Emit, onStart: (running: Running) => void, 
   if (!lstatSync(pool, { throwIfNoEntry: false })?.isSymbolicLink()) writeFileSync(`${pool}-limits.json`, JSON.stringify({ ...(job.measured ? { processes: job.processes, measured: job.measured } : {}), mb: job.memoryMb }));
   if (job.kind === 'times') return { code: await runTimes(CLONE, job, env, emit, onStart, stopped) };
   if (job.kind === 'script') return { code: await runScript(CLONE, job, env, emit, onStart, stopped) };
-  const running = runCommand(CLONE, job, env, emit);
+  if (job.kind === 'bare-tests' && (await bareCheckout(job.commit, step))) return { code: 1, problem: 'the checkout without the models could not be made' };
+  const running = runCommand(job.kind === 'bare-tests' ? BARE : CLONE, job, env, emit);
   onStart(running);
-  return { code: await running.done, took: running.took() };
+  const code = await running.done;
+  rmSync(BARE, { recursive: true, force: true });
+  return { code, took: running.took() };
 }
 
 async function takeJob() {
@@ -446,7 +467,7 @@ async function takeJob() {
   }
   const wrong = wrongWith(job);
   if (wrong) return end(2, `the job is refused: ${wrong}`);
-  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : `the check of ${job.sets!.length} sets`;
+  const what = job.kind === 'tests' ? 'the tests' : job.kind === 'bare-tests' ? 'the tests without the models' : job.kind === 'times' ? `the times of ${job.timed!.length} functions` : job.kind === 'script' ? `${job.script} for ${job.sets!.length} sets` : `the check of ${job.sets!.length} sets`;
   const taken = take(what);
   if (taken) return end(3, taken);
   let current: Running | null = null;

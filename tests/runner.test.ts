@@ -69,10 +69,10 @@ if (said('alone')) console.log(said('alone'));
 if (said('alone').includes('NOT THE SAME')) process.exitCode = 1;
 `;
 // The made-up vitest: writes the summary that the project's file "summary.json" holds, or, in a folder that
-// has one beside it, that one.
+// has one beside it, that one; or, where there are no models, the one "bare.json" beside it.
 const VITEST = `
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-const summary = readFileSync(existsSync('../summary.json') ? '../summary.json' : 'summary.json', 'utf-8');
+const summary = readFileSync(existsSync('../bare.json') && !existsSync('omr') ? '../bare.json' : existsSync('../summary.json') ? '../summary.json' : 'summary.json', 'utf-8');
 writeFileSync(process.argv.find((a) => a.startsWith('--outputFile.json=')).split('=')[1], summary);
 process.exitCode = summary.includes('"failed"') ? 1 : 0;
 `;
@@ -410,6 +410,33 @@ describe('the proof of a branch', () => {
     expect(stdout).toMatch(/1 tests passed, 1 failed, 1 skipped/);
     expect(stdout).toMatch(/- tests\/turns.test.ts: turns far enough/);
     expect(status).toBe(1);
+  });
+
+  it.concurrent('runs them without the models too, and compares that with the run that had them', () => {
+    const w = world();
+    const clone = join(w.runner.folder, 'kinebrick');
+    for (const at of [w.checkout, clone]) {
+      mkdirSync(join(at, 'omr'));
+      writeFileSync(join(at, 'omr/1-1.mpd'), '0 a model');
+    }
+    const results = (rolls: string, drives: string) => JSON.stringify({ testResults: [{ name: '/x/tests/a.test.ts', status: 'passed', assertionResults: [{ fullName: 'rolls', status: rolls }, { fullName: 'drives', status: drives }, { fullName: 'waits', status: 'skipped' }] }] });
+    writeFileSync(join(w.runner.folder, 'summary.json'), results('passed', 'passed'));
+    writeFileSync(join(w.runner.folder, 'bare.json'), results('failed', 'skipped'));
+    // Before there is a run to compare with, it says so.
+    expect(start(w, 'tests', w.commit, '--without-models').stdout).toMatch(/Without the parts library and the models: 0 tests passed, 1 failed, 2 skipped[^]*Not compared/);
+    expect(start(w, 'tests', w.commit).stdout).toMatch(/2 tests passed, 0 failed, 1 skipped/);
+    const { stdout, status } = start(w, 'tests', w.commit, '--without-models');
+    expect(stdout).toMatch(/- tests\/a.test.ts: rolls/);
+    expect(stdout).toMatch(/With the models, at the same commit: 2 passed, 0 failed, 1 skipped\. 1 of those that ran there, in 1 file, did not/);
+    expect(stdout).toMatch(/Skipped with the models too:\n\n- tests\/a.test.ts: waits/);
+    expect(status).toBe(1);
+    expect(readFileSync(join(w.runner.folder, '..', 'out/skipped.txt'), 'utf-8')).toBe('tests/a.test.ts: drives\n');
+    // The clone keeps its models, and the other checkout is gone.
+    expect(existsSync(join(clone, 'omr/1-1.mpd'))).toBe(true);
+    expect(existsSync(join(clone, 'node_modules/vitest/vitest.mjs'))).toBe(true);
+    expect(existsSync(join(w.runner.folder, 'bare'))).toBe(false);
+    // It is for all the tests of a named commit.
+    expect(start(w, 'check', w.commit, '--without-models').stderr).toMatch(/--without-models goes with/);
   });
 });
 

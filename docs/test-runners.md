@@ -66,6 +66,20 @@ npx tsx scripts/runner/dispatch.ts tests claude/some-branch --on imac
 
 A test that fails there is named and not run again on the main machine. On the Intel iMac one is known to fail for its chip's digits alone: the 8826's handlebars, below.
 
+### The tests without the models
+
+GitHub's "Test the preview branches" runs the tests on what the repository holds and no more: there is no `ldraw/` and no `omr/` in it. A test that reads a model there without asking first whether it is there passes on the main machine and on a runner, and fails on GitHub. This finds it before a push:
+
+```bash
+npx tsx scripts/runner/dispatch.ts tests claude/some-branch --without-models --on imac
+```
+
+- **When:** at each step of a gate's join and at the gate's close, right after the tests with the models at the same commit.
+- **How:** the runner makes a second checkout of the commit beside its clone and removes it afterwards. The clone keeps its models.
+- **The report** names each test that fails. It compares the run with the runner's last whole run with the models at that commit: how many tests ran only there (each named in `skipped.txt`), which were skipped there too, and which failed there too. If there is no such run, it says so.
+- **Measured** on 28 December 2026 on the iMac, on the `preview` that GitHub had failed (0329e82ea): it names the same 15 tests as GitHub, with as many passed (1,629) and skipped (1,273), in 100 seconds. On the next `preview`, with those tests mended, none fails.
+- **What it does not find:** a difference that comes from GitHub's own machine, which has another Node and another system.
+
 ## Time single functions
 
 The runner times functions one after the other, one process at a time. It first waits until the machine is quiet (a load below 1, for at most 10 minutes; `--wait` changes that).
