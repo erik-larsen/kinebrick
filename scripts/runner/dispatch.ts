@@ -10,6 +10,8 @@
 //   npx tsx scripts/runner/dispatch.ts tests                       all the tests, an equal share to each machine
 //       --shard 1/3    only this share of them, on one machine
 //   npx tsx scripts/runner/dispatch.ts tests <branch or commit>    all the tests there, on one runner, nothing here
+//       --without-models   in a checkout with no ldraw/ and no omr/, as GitHub's test of the preview branches has it,
+//                      compared with the last run with the models at that commit
 //   npx tsx scripts/runner/dispatch.ts check <branch or commit>    the proof of a branch: see compare.ts
 //       All sets at that commit (or only the sets named after it) on one runner, compared with what the
 //       commit stores and with the runner's own records of an earlier commit. Nothing is stored in the
@@ -420,6 +422,9 @@ export function functionsReport(o: FunctionsOutcome, here: Machine): string {
 // ---------------------------------------------------------------------------
 // The tests
 
+// A test file named from the checkout, whatever folder that is there.
+const fileName = (path: string) => path.replaceAll('\\', '/').replace(/^.*\/(?=tests\/)/, '');
+
 // The summary that vitest's json reporter writes.
 export function summaryOf(text: string): TestSummary {
   const all: { testResults: { name: string; status: string; assertionResults: { fullName: string; status: string }[] }[] } = JSON.parse(text);
@@ -432,8 +437,7 @@ export function summaryOf(text: string): TestSummary {
       else summary.skipped++;
     }
     summary.failed += failed.length;
-    // Named from the checkout, whatever folder that is there.
-    const name = file.name.replaceAll('\\', '/').replace(/^.*\/(?=tests\/)/, '');
+    const name = fileName(file.name);
     // A file may fail without a test of it failing: where it can't be read at all.
     if (failed.length || file.status === 'failed') summary.failures.push({ file: name, tests: failed });
   }
@@ -573,14 +577,48 @@ export async function checkBranch(o: { checkout: string; commit: string; sets: s
   return { text: `${head}\n\n${proof.text}`, toLookAt: proof.toLookAt || !!share.problem };
 }
 
-// All the tests at a commit on one runner. A file that fails is not run again here.
-export async function testBranch(o: { commit: string; machine: Machine; shard: string | null; out: string; minutes: number; say: Say }): Promise<Proof> {
-  const share = await runShare(o.machine, { commit: o.commit, kind: 'tests', processes: o.machine.processes, minutes: o.minutes, ...(o.shard ? { shard: o.shard } : {}) }, o.out, o.say);
+// How each test came out, by its file and name, from the summary that vitest writes.
+function testsBy(text: string): Map<string, string> {
+  const all: { testResults: { name: string; assertionResults: { fullName: string; status: string }[] }[] } = JSON.parse(text);
+  return new Map(all.testResults.flatMap((file) => file.assertionResults.map((test) => [`${fileName(file.name)}: ${test.fullName}`, test.status === 'passed' || test.status === 'failed' ? test.status : 'skipped'] as const)));
+}
+
+// The tests without the models against those with them, at the same commit. `names` is a list of every test that ran
+// with the models only.
+export function againstModels(bare: string, whole: string): { text: string; names: string } {
+  const [without, withThem] = [testsBy(bare), testsBy(whole)];
+  const those = (of: Map<string, string>, is: string) => [...of].filter(([, how]) => how === is).map(([name]) => name);
+  const ran = [...withThem].filter(([name, how]) => how !== 'skipped' && (without.get(name) ?? 'skipped') === 'skipped').map(([name]) => name);
+  const files = new Set(ran.map((name) => name.slice(0, name.indexOf(': '))));
+  const count = (of: Map<string, string>) => `${those(of, 'passed').length} passed, ${those(of, 'failed').length} failed, ${those(of, 'skipped').length} skipped`;
+  const both = those(withThem, 'skipped');
+  const failing = those(without, 'failed').filter((name) => withThem.get(name) === 'failed');
+  const lines = [`With the models, at the same commit: ${count(withThem)}. ${ran.length} of those that ran there, in ${files.size} ${files.size === 1 ? 'file' : 'files'}, did not run without the models; each is named in skipped.txt.`];
+  if (both.length) lines.push('', 'Skipped with the models too:', '', ...both.map((name) => `- ${name}`));
+  if (failing.length) lines.push('', 'Failing with the models too:', '', ...failing.map((name) => `- ${name}`));
+  return { text: lines.join('\n'), names: ran.map((name) => `${name}\n`).join('') };
+}
+
+// All the tests at a commit on one runner. A file that fails is not run again here. A whole run with the models is
+// kept (`kept`/<runner>/<commit>.json), for one without them to be compared with.
+export async function testBranch(o: { commit: string; machine: Machine; shard: string | null; bare?: boolean; kept: string; out: string; minutes: number; say: Say }): Promise<Proof> {
+  const share = await runShare(o.machine, { commit: o.commit, kind: o.bare ? 'bare-tests' : 'tests', processes: o.machine.processes, minutes: o.minutes, ...(o.shard ? { shard: o.shard } : {}) }, o.out, o.say);
   const t = share.tests;
   if (!t) return { text: `**No summary of the tests came back: ${share.problem ?? 'the runner did not say why'}.**`, toLookAt: true };
-  const lines = [`${t.passed} tests passed, ${t.failed} failed, ${t.skipped} skipped, in ${minutesOf(share.seconds)}.`];
+  const lines = [`${o.bare ? 'Without the parts library and the models: ' : ''}${t.passed} tests passed, ${t.failed} failed, ${t.skipped} skipped, in ${minutesOf(share.seconds)}.`];
   if (share.problem) lines.push('', `**${share.problem}**`);
   if (t.failures.length) lines.push('', ...t.failures.map((f) => `- ${f.file}: ${f.tests.join('; ') || 'the file as a whole'}`), '', "Not run again here. On another chip than this machine's a test can fail for its digits alone.");
+  const whole = join(o.kept, o.machine.name, `${o.commit}.json`);
+  const found = join(o.out, o.machine.name, 'tests.json');
+  if (!o.bare && !o.shard && !share.problem) {
+    mkdirSync(dirname(whole), { recursive: true });
+    writeFileSync(whole, readFileSync(found));
+  }
+  if (o.bare && existsSync(whole)) {
+    const { text, names } = againstModels(readFileSync(found, 'utf-8'), readFileSync(whole, 'utf-8'));
+    writeFileSync(join(o.out, 'skipped.txt'), names);
+    lines.push('', text);
+  } else if (o.bare) lines.push('', `Not compared with the tests with the models: ${o.machine.name} has no whole run of them at this commit. Run them first (the same command without --without-models), then this again.`);
   return { text: lines.join('\n'), toLookAt: t.failures.length > 0 || !!share.problem };
 }
 
@@ -828,12 +866,14 @@ async function main() {
   const valued = ['--on', '--minutes', '--out', '--list', '--limit', '--shard', '--at', '--base', '--kept', '--with', '--rounds', '--wait', '--processes'];
   const value = (name: string) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
   const named = args.filter((a, i) => !a.startsWith('--') && !valued.includes(args[i - 1]));
-  const known = [...valued, '--all', '--skip', '--replace'];
+  const known = [...valued, '--all', '--skip', '--replace', '--without-models'];
   const strange = args.find((a) => a.startsWith('--') && !known.includes(a));
   if (strange || !['status', 'functions', 'tests', 'check', 'compare', 'times', 'script', 'renew', 'files', 'knee'].includes(what) || (['check', 'compare'].includes(what) && !named.length) || (['times', 'script'].includes(what) && named.length < 2) || (what === 'knee' && !/^[\w.-]+$/.test(value('--on') ?? '')) || (what === 'functions' && !named.length && !args.includes('--all'))) {
-    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
+    console.error(`${strange ? `${strange} is not known. ` : ''}Usage: npx tsx scripts/runner/dispatch.ts status | functions <set …>|--all [--skip] [--limit n] | tests [branch or commit [--without-models]] [--shard 1/3] | check <branch or commit> [set …] [--base commit] [--with KINEBRICK_A=1,… [--replace]] | compare <branch or commit> [set …] [--base commit] | times <branch or commit> <set:number …> [--with KINEBRICK_A=0,…] [--rounds n] [--wait minutes] | script <branch or commit> scripts/<name>.ts [set …] [--processes n] [--with KINEBRICK_A=1,…] | renew | files | knee --on <one machine> [--at 8,10,14], with [--on a,here] [--minutes n] [--out folder] [--list file]`);
     process.exit(2);
   }
+  const bare = args.includes('--without-models');
+  if (bare && (what !== 'tests' || !named.length || value('--shard'))) throw new Error('--without-models goes with all the tests of a named branch or commit: tests <branch or commit> --without-models');
   const say: Say = (line) => console.log(`${new Date().toTimeString().slice(0, 8)} ${line}`);
   const checkout = process.cwd();
   const list = readList(value('--list') ?? LIST);
@@ -904,7 +944,7 @@ async function main() {
     if (what === 'times') {
       return finish(await timeFunctions({ ...one, timed: timedOf(named.slice(1)), ways: settings ? [settingsOf(settings), {}] : [{}], rounds: Number(value('--rounds') ?? 1), wait: Number(value('--wait') ?? 10) }));
     }
-    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base, ...(settings ? { settings: settingsOf(settings) } : {}), replace: args.includes('--replace') })));
+    return finish(await (what === 'tests' ? testBranch({ ...one, shard: value('--shard') ?? null, bare, kept: join(dirname(kept), 'tests') }) : checkBranch({ ...one, checkout, libraries, sets: named.slice(1), kept, base, ...(settings ? { settings: settingsOf(settings) } : {}), replace: args.includes('--replace') })));
   }
 
   const git = (...a: string[]) => execFileSync('git', a, { encoding: 'utf-8' }).trim();

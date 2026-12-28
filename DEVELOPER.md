@@ -150,7 +150,7 @@ What a branch needs before it is merged into `preview` depends on what it change
 | A value at a module's top or on a class itself, added or changed, in code the function check runs | Besides the proof for the rest of the branch, every function that shares a process compared with itself alone, once: the check of the sets it touches with `--alone`, or the branch's one proof run on a test runner with the setting for it (`check <branch> --with KINEBRICK_ALONE=1`). The report says how they came out, and the command fails if one differs. If the runner has checked that commit already, add `--replace`. Such a value can carry from one function to the next, and a plain check compares only one function in twenty with itself alone |
 | Scripts and tests only | The type check and all the tests, on GitHub's machines with [`[tests only]`](docs/branch-check/README.md#what-happens-after-the-merge) in the last commit's message |
 | Documents only | The type check and the tests, which GitHub runs by itself for such a push |
-| Everything at once: the join of a gate's branches | The whole run on GitHub's machines, once |
+| Everything at once: the join of a gate's branches | The whole run on GitHub's machines, once. At each step of the join and at the gate's close, also all the tests on a test runner [without the model files](docs/test-runners.md#the-tests-without-the-models), as GitHub has them when `preview` is pushed |
 
 Each report says which of these proofs its branch has. A test runner with another kind of chip gives the same verdicts as the main machine, but other last digits, so its records are never stored in `data/sets/`.
 
