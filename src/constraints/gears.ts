@@ -30,7 +30,7 @@ export function gears(solver: Kinematics, eq: Equations) {
       for (const i of [...places].sort((x, y) => x - y)) row.add(i, across.getComponent(k) * (ra.get(i) + rb.get(i)));
     }
     if (mesh.kind === 'rack') racks?.add(row);
-    add(row, gaps && mesh.kind === 'rack' ? -rackSlip(solver, contact) : 0, DRIVE_WEIGHT);
+    add(row, gaps && mesh.kind === 'rack' ? -rackSlip(solver, contact) : mesh.kind === 'rack' ? 0 : null, DRIVE_WEIGHT);
     // A rack kept on its gear by its mesh alone (see Mechanism.racksOnGear): at the pitch point it moves
     // neither towards the gear's axle nor away from it, whatever else it does. Its gap: how much nearer
     // the axle than as built the rack's pitch line is.

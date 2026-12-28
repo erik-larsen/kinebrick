@@ -36,7 +36,7 @@ export function screws(solver: Kinematics, eq: Equations) {
     }
     const thread = threadOf(solver, screw);
     if (thread) add(row, eq.gaps ? offThread(solver, screw) : 0, 1, solver.inTree(thread.slide) ? 0 : 1);
-    else add(row, 0, DRIVE_WEIGHT);
+    else add(row, null, DRIVE_WEIGHT);
   }
 }
 

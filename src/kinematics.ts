@@ -35,6 +35,7 @@ import { loops } from './constraints/loops.ts';
 import { rails } from './constraints/rails.ts';
 import { caught } from './constraints/caught.ts';
 import { rests, restingOn } from './constraints/rests.ts';
+import { evenLoops, type LoopRound, loopsRound, withinLoops } from './evenLoops.ts';
 import { screws, threadOpening } from './constraints/screws.ts';
 import { headingOf, hungFrom, strings } from './constraints/strings.ts';
 import { cables } from './constraints/cables.ts';
@@ -320,6 +321,8 @@ const PAST_WIDER = 3;
 const PAST_TURN = 0.05;
 // Nor where it takes back more than this share of the dragged joint's turn in the step.
 const PAST_TAKES = 0.1;
+// Loops that stand open further than this (LDU) are not evened out (see evenLoops).
+const WIDE_OPEN = 3;
 // How many times as far leaving them still may open the loops, but for QUIET_LEAST LDU for each radian.
 const QUIET_OPENS = 1.001;
 const QUIET_LEAST = 1e-4;
@@ -616,6 +619,9 @@ export interface Options {
   // Whether closing the loops ends once a round tried again on a basis worked out afresh still
   // doesn't halve the gaps (see closeLoops); off, it goes on to its last round.
   endRetried: boolean;
+  // Whether what a step on play leaves open in the loops is spread evenly over their joints, and each loop's play
+  // counted once (see src/evenLoops.ts).
+  evenLoops: boolean;
   // A working set's ring by the tree path between a row's bodies, not their whole chains, and a
   // step's motion searched on a wider set than the one its loops are closed on (see makeWorkingSet;
   // decisions 393 and 403); off with KINEBRICK_WS_PATHS=0.
@@ -680,6 +686,7 @@ export const experiments: Options = {
   quickRacks: setting('KINEBRICK_QUICK_RACKS') !== '0',
   nestNulls: setting('KINEBRICK_NEST_NULLS') !== '0',
   endRetried: setting('KINEBRICK_END_RETRIED') !== '0',
+  evenLoops: setting('KINEBRICK_EVEN_LOOPS') !== '0',
   wsPaths: setting('KINEBRICK_WS_PATHS') !== '0',
   wsFrame: (setting('KINEBRICK_WS_FRAME') ?? 'none') as Options['wsFrame'],
   wsPush: setting('KINEBRICK_WS_PUSH') !== '0',
@@ -956,7 +963,7 @@ export class Kinematics {
   // gear moves, or holds) and no universal joint (a half shaft on a ball in its wheel's hub,
   // which the differential turns).
   mounts = new Map<number, number>();
-  private basisOrders = new WeakMap<number[][], number[]>(); // each basis's columns, deepest bodies' first (see leastSquares)
+  basisOrders = new WeakMap<number[][], number[]>(); // each basis's columns, deepest bodies' first (see leastSquares)
   private basisSmall: number[][] | null = null; // the basis on a working set's columns (see Options.workingSet)
   // The free-parts rule's holds bind a step's motion only (decision 447): closing the loops works on
   // every column, those the rule leaves out included (see closingLoops). These are the two bases so.
@@ -2161,7 +2168,7 @@ export class Kinematics {
   //
   // It depends only on where the bodies are, so it's kept until they move (see updatePoses):
   // a drag asks for the free motions many times over at one pose, holding different bodies.
-  private treeBasis(): number[][] {
+  treeBasis(): number[][] {
     // Closing the loops: every column, the free-parts rule's held joints' too (see closingLoops).
     if (this.closingLoops && this.droppedColumns.size) {
       if (this.wsActive && this.ws) return (this.basisCloseSmall ??= this.makeBasis(this.ws.columns));
@@ -2711,12 +2718,20 @@ export class Kinematics {
 
   // Whether one step of a turn of the joint the way `way` (1 or -1) goes at all, with the drag's holds as
   // they are. The step is undone, and with it what a turn leaves behind.
+  private refusedOnPlay = false; // whether the last step refused for its loops was one on play
   private stepGoes(joint: number, way: number): boolean {
     const before = this.snapshot();
     const [deadPoint, lastStep, onPlay] = [this.deadPoint, this.lastStep, this.onPlay];
-    const went = this.turnJointPlain(joint, way * MAX_TURN_STEP);
-    this.restore(before);
-    [this.deadPoint, this.lastStep, this.onPlay] = [deadPoint, lastStep, onPlay];
+    let went = 0;
+    // Refused on play, a whole step may only open a loop past its play, and a smaller one go: the 42111 Dom's Dodge
+    // Charger's function 7, asked with a whole step alone, was called jammed and had two of its pins freed.
+    for (let step = MAX_TURN_STEP; step >= LEAST_TURN_STEP * (1 - 1e-9); step /= 2) {
+      this.refusedOnPlay = false;
+      went = this.turnJointPlain(joint, way * step);
+      this.restore(before);
+      [this.deadPoint, this.lastStep, this.onPlay] = [deadPoint, lastStep, onPlay];
+      if (Math.abs(went) > 1e-9 || !this.refusedOnPlay || !this.options.evenLoops) break;
+    }
     return Math.abs(went) > 1e-9;
   }
 
@@ -5269,7 +5284,7 @@ export class Kinematics {
   // `play`, if given, gets for each row of a joint that closes a loop how much it counts in
   // taking up play (1, or STUD for a turning row), and 0 for every other row (see playMotion).
   // `racks`, if given, gets the rows of the gears that mesh with a rack.
-  private buildEquations(gaps: number[] | null, slip: Slip<BodyRow> | null, skipTree = false, weights: number[] | null = null, play: number[] | null = null, racks: Set<BodyRow> | null = null): BodyRow[] {
+  buildEquations(gaps: number[] | null, slip: Slip<BodyRow> | null, skipTree = false, weights: number[] | null = null, play: number[] | null = null, racks: Set<BodyRow> | null = null): BodyRow[] {
     const rows: BodyRow[] = [];
     // What a drag can't reach is held where it is on the frame (see holds), so a row on nothing
     // but those bodies and the frame has nothing left to say, but its rounding: left out, so that
@@ -5296,11 +5311,12 @@ export class Kinematics {
       skipTree,
       racks,
       slip,
-      add: (row: BodyRow, gap = 0, weight = 1, playScale = 0) => {
+      add: (row: BodyRow, gap: number | null = null, weight = 1, playScale = 0) => {
         if (!all && onlyHeld(row)) return;
         rows.push(row);
         this.traceNames?.push(this.traceName);
-        gaps?.push(gap);
+        gaps?.push(gap ?? 0);
+        this.rowsKept?.push(gap !== null);
         weights?.push(weight);
         play?.push(playScale);
       },
@@ -7867,6 +7883,10 @@ export class Kinematics {
     return turned;
   }
 
+  // While what the loops leave open is evened out (see evenLoops): for each row of the equations, whether it has a gap
+  // of its own, that a later round can put back.
+  rowsKept: boolean[] | null = null;
+
   // Where the last step of a turn began: for who asks whether the parts may stand after it, and may want to know what
   // they pass through on the way there. The pose they last stood in need not be it, as the solver may have undone that.
   // And, told by them, where the control stood in that step as two parts met, if that was before its end.
@@ -9400,6 +9420,7 @@ export class Kinematics {
         this.restoreStepState(after);
       }
       if (took.refused || (overreached && Math.abs(step) > MAX_TURN_STEP + 1e-12)) {
+        this.refusedOnPlay = played;
         if (TRACE) trace({ event: 'refused', joint, turned, played, gap, strayed: strayed.length, ownTurnLost });
         this.restore(before);
         this.refusedAt = Math.abs(step);
@@ -9511,7 +9532,12 @@ export class Kinematics {
       if (past.length) {
         if (TRACE) trace({ event: 'undone', joint, turned, why: 'slide past its end' });
         this.restore(before);
-        for (const j of past) this.turnHeld.add(j);
+        // Held where it is, a slide that stood short of its end can't come to it any more: only those that stood at
+        // theirs are held, or all where none did. The 8865 Test Car's seat yaws on its two rails within their play, one
+        // at its end and one 1.5 LDU short: a step back put both past for a moment, and the second then jammed it.
+        const resting = this.slidesNearEnds(PUSH_END_REST);
+        const stood = past.filter((j) => resting.includes(j));
+        for (const j of stood.length ? stood : past) this.turnHeld.add(j);
         ahead = null;
         continue;
       }
@@ -10850,17 +10876,20 @@ export class Kinematics {
     return this.mech.joints.flatMap((j, i) => (j.stiff && j.kind === 'revolute' && !(own.includes(j.bodyA) && own.includes(j.bodyB)) ? [i] : []));
   }
 
+  // How far a joint's parts may stand off each other (LDU): see loopBudgets.
+  private clearance(joint: number): number {
+    const { kind } = this.mech.joints[joint];
+    return kind === 'revolute' ? RADIAL + AXIAL : kind === 'slide' ? RADIAL : kind === 'ball' ? BALL : 0;
+  }
+
   // With loopPlay: how far each joint that closes a loop may open, in LDU. A loop may open as far
   // as its joints' clearances add up to, all round it: the joint that closes it and the tree's
   // joints between its two bodies. A turning joint (a pin or axle in a round hole) gives RADIAL
   // and AXIAL, a slide RADIAL, a ball BALL; gears, tyres, universal joints and holds none (they
   // aren't joints, or stay firm). Worked out once: the tree doesn't change.
-  private loopBudgets(): Map<number, number> {
+  loopBudgets(): Map<number, number> {
     if (this.budgets) return this.budgets;
-    const clearance = (j: number) => {
-      const kind = this.mech.joints[j].kind;
-      return kind === 'revolute' ? RADIAL + AXIAL : kind === 'slide' ? RADIAL : kind === 'ball' ? BALL : 0;
-    };
+    const clearance = (j: number) => this.clearance(j);
     // The joints from a body up the tree to the root, in order.
     const up = (body: number) => {
       const path: number[] = [];
@@ -11009,6 +11038,7 @@ export class Kinematics {
     return gaps.reduce((most, g, i) => (play[i] ? most : Math.max(most, Math.abs(g))), 0);
   }
 
+  private loopsRound: LoopRound[] | null = null;
   private withinPlay(): boolean {
     if (this.firmOpening() > DEAD_POINT_GAP) return false;
     for (const [j, budget] of this.loopBudgets()) {
@@ -11024,7 +11054,10 @@ export class Kinematics {
       }
       if (apart.length() + out > budget) return false;
     }
-    return true;
+    if (!this.options.evenLoops) return true;
+    // And each loop as a whole, however many joints close it.
+    this.loopsRound ??= loopsRound(this, new Set(this.loopBudgets().keys()), (joint) => this.clearance(joint));
+    return withinLoops(this, this.loopsRound);
   }
 
   // A motion that turns the joint (at rate 1, by `rate`) when none does exactly, taking up play
@@ -11680,6 +11713,8 @@ export class Kinematics {
           if (this.drag.turning?.joint === keep) this.closingStands = this.stillStanding();
           gap = this.closeLoops(keep);
           if (moved && gap > DEAD_POINT_GAP) gap = this.closeQuietly(keep, moved, gap);
+          // Left open on play, evened out over all the joints. Not where the loops stand wide open, which no play closes.
+          if (this.options.evenLoops && keep >= 0 && this.options.loopPlay && gap > DEAD_POINT_GAP && this.loopOpening().most < WIDE_OPEN) gap = evenLoops(this, keep, this.closingTurn) ?? gap;
         } finally {
           this.closingTurn = 0;
           this.closingStands = null;
@@ -11827,7 +11862,7 @@ export class Kinematics {
     }
   }
 
-  private move(motion: number[], amount: number) {
+  move(motion: number[], amount: number) {
     // Whether the model goes anywhere: steering a parked car drags its tyres round, but that
     // isn't rolling, and doesn't count towards their scrub rate (see freeMotions).
     const rolls = motion.slice(0, 6).some((x) => Math.abs(x * amount) > 1e-9);

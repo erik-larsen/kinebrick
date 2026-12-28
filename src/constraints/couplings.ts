@@ -81,7 +81,7 @@ export function couplings(solver: Kinematics, eq: Equations) {
         row.sub(6 * shaft.mount + k, weight * shaft.away * d.getComponent(k));
       }
     });
-    add(row, 0, DRIVE_WEIGHT);
+    add(row, null, DRIVE_WEIGHT);
   });
 }
 

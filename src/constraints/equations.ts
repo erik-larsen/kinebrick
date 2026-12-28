@@ -20,7 +20,7 @@ export interface Equations {
   // connection has come apart (0 for a connection that can't come apart); its weight: how much
   // it counts in closing the loops (1, or DRIVE_WEIGHT); and its play: how much it counts in
   // taking up play (see playMotion), 0 for a row that may not open.
-  add(row: BodyRow, gap?: number, weight?: number, play?: number): void;
+  add(row: BodyRow, gap?: number | null, weight?: number, play?: number): void;
 }
 
 // A kind of connection: adds its rows to the equations, where the bodies are now.

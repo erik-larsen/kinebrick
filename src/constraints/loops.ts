@@ -18,7 +18,7 @@ export function loops(solver: Kinematics, eq: Equations) {
       }
       return row;
     });
-    for (let r = 1; r < rims.length; r++) add(BodyRow.elementwise(n, [rims[0], rims[r]], ([x, y]) => x - y), 0, DRIVE_WEIGHT);
+    for (let r = 1; r < rims.length; r++) add(BodyRow.elementwise(n, [rims[0], rims[r]], ([x, y]) => x - y), null, DRIVE_WEIGHT);
     // What's hooked to it slides along its joint at the speed of the loop's run there: as fast
     // as its wheel's rim turns in what it slides on. Its gap: how far it has slid short of how
     // far the loop has moved.
