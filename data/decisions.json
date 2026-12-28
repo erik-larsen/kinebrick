@@ -28,6 +28,14 @@
   },
   "waiting": [
     {
+      "id": "solver-owner-trees",
+      "kind": "For your word, not urgent",
+      "title": "The solver owner's 124 old scratch worktrees: the app wants your word before they are deleted",
+      "what": "The solver owner session has 141 temporary working folders (git worktrees) in the Mac mini's temporary folder, made for its trials since 27 December. 57 of them are damaged: the Mac's own cleaning emptied 56 after three unused days, and one holds an unfinished merge. It has saved everything unsaved that it could find, as patches and files in its notes folder (solver-2026-12-07-lone-joint/trees-2026-12-28/, with list.md), and listed the 124 folders it no longer needs in to-remove.txt there. When it went to remove them, the app's own safety check stopped the command and said that deleting needs the user. Claude does not do it for that session, since that would go round the check. Nothing is held up by it: the folders cost disk space and clutter in git's list of worktrees, and nothing reads them. The other sessions removed their own without a prompt (the third worker 81, Claude 1).",
+      "reply": "Tell the solver owner in its own window to remove the folders in its to-remove.txt, or say here that they stay until the next restart clears the temporary folder",
+      "since": "2026-12-28"
+    },
+    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
@@ -39,8 +47,8 @@
   "coming": [
     {
       "when": "Now",
-      "title": "Erik's reboot of the iMac Pro: Claude says when",
-      "what": "On 28 December Erik said that he needs to reboot the iMac that works as the test runner, not urgently, and asked to be told when. The iMac is in the middle of a queue of checks. Claude has asked the runners' session to hold the queue at the next clean gap, the end of the next join's first step at about 13:45, and tells Erik \"now\" in the chat the moment the iMac is idle. A reboot in the middle of a job would lose only that job, which is then run again."
+      "title": "Erik's reboot of the iMac Pro: it is idle now and waits for you",
+      "what": "On 28 December Erik said that he needs to reboot the iMac that works as the test runner, not urgently, and asked to be told when. Claude wrote \"now\" in the chat at 13:38: the iMac is idle since 13:37, after the next join's first step, and the runners' session starts nothing on it until Erik says that it is up again. FileVault is off, so it needs no login at its screen after the reboot. If Erik would rather reboot later, he says so and the queue goes on at once; next in it are the solver owner's second step of the stepping join and the third worker's five branches as one head."
     },
     {
       "when": "Now",
