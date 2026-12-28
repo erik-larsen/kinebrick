@@ -20,7 +20,7 @@ Each detail by the set it first appears in.
 | Detail | First in | Sets |
 |---|---|---|
 | engines | 1981, [8844 Helicopter](https://erik-larsen.github.io/kinebrick/?model=8844-Helicopter) | 1 |
-| light | 1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1) | 1 |
+| light | 1990, [8825 Night Chopper](https://erik-larsen.github.io/kinebrick/?model=8825-1%20Night%20Chopper) | 1 |
 | pulley | 1990, [8850 Rally Support Truck](https://erik-larsen.github.io/kinebrick/?model=8850-1%20Rally%20Support%20Truck) | 1 |
 | saw blade | 1994, [8032 Universal Set](https://erik-larsen.github.io/kinebrick/?model=8032-1%20Universal%20Set) | 2 |
 | tail rotor | 1998, [8217 The Wasp](https://erik-larsen.github.io/kinebrick/?model=8217-1%20The%20Wasp) | 1 |
@@ -30,7 +30,7 @@ Each detail by the set it first appears in.
 | propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 | container rollers | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
 | front | 2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck) | 1 |
-| fan | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
+| fan | 2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft) | 1 |
 
 ## Sets
 
@@ -125,7 +125,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; nothing drives them. (works)
 
-**1990, [8825 Night Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8825-1)**
+**1990, [8825 Night Chopper](https://erik-larsen.github.io/kinebrick/?model=8825-1%20Night%20Chopper)**
 
 - *light:* The round white light on the nose turns freely on its pin. (works)
 
@@ -195,7 +195,7 @@ Each detail by the set it first appears in.
 - Pushed along, the four rear wheels, doubled up on one long axle, roll together. (works)
 - The front wheels, doubled up on a short axle in each steering arm, roll freely. (works)
 
-**1998, [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1)**
+**1998, [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper)**
 
 - The twin front wheels roll freely together on their short axle at the end of the long fork; there's no steering. (works)
 
@@ -220,7 +220,7 @@ Each detail by the set it first appears in.
 - The left rear wheel turns freely on its own axle pin and doesn't drive the engine. (skipped)
 - The front wheel rolls freely on its axle between the fork's tips. (works)
 
-**1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1)**
+**1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge)**
 
 - The buggy rolls on three wheels with yellow hubs: two on one axle at the back and one at the front, held in a fork; there's no steering. (works)
 - The two small black wheels at the end of the purple tail roll freely. (works)
@@ -249,7 +249,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; nothing drives them. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - The second pair of rear wheels and the front wheels roll freely. (works)
 
@@ -266,7 +266,7 @@ Each detail by the set it first appears in.
 
 - The six wheels roll freely; nothing drives them. (works)
 
-**2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
+**2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester)**
 
 - The four wheels roll freely; only the front pair drives anything. (works)
 
@@ -347,7 +347,7 @@ Each detail by the set it first appears in.
 
 - The two front wheels roll freely on their axle; there's no steering. (works)
 
-**2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1)**
+**2015, [42031 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42031-1%20Cherry%20Picker)**
 
 - The four wheels roll freely, each on its own pin; there's no steering. (works)
 
@@ -392,7 +392,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll; the rear wheels share one axle (made of two 7-long axles joined by the driving ring's joiner), and the front wheels turn on their hubs. (works)
 
-**2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
+**2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader)**
 
 - The two rear wheels turn together, geared to the same shaft; the two front wheels roll freely. (works)
 
@@ -532,7 +532,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely: each front wheel on its own short axle in its steering knuckle, the two rear wheels together on the 7-long rear axle that drives the rake. (works)
 
-**2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1)**
+**2020, [42106 Stunt Show Truck & Bike](https://erik-larsen.github.io/kinebrick/?model=42106-1%20Stunt%20Show%20Truck%20%26%20Bike)**
 
 - The truck's four wheels roll freely; there's no drive. The two rear wheels turn together on one axle; each front wheel turns on its own short axle in its steering knuckle. (works)
 - The trailer's two wheels roll freely together on one axle line. (works)
@@ -562,7 +562,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there's no steering and no drive to them. (works)
 
-**2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
+**2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft)**
 
 - The two small front wheels under the bow roll freely. (works)
 - *fan:* The small fan on the front deck spins freely on its pin. (works)

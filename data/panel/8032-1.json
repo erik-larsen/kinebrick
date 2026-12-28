@@ -1,41 +1,80 @@
 {
   "set": "8032-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T19:16:25.107Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T09:08:15.349Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/8032-1 Universal Set.mpd",
       "verdict": "plays",
-      "freezeMs": 45,
-      "load": 7.2,
+      "freezeMs": 41,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
-        "steps": 665,
-        "frames": 313,
+        "pressMs": 4,
+        "stallMs": 17,
+        "stallAt": 1,
+        "gaps200": 0,
+        "steps": 634,
+        "frames": 312,
         "seconds": 5.2,
-        "calib": 1.06,
-        "load": 7.2,
+        "calib": 1.02,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T09:07:46.919Z",
+          "to": "2026-12-28T09:07:52.149Z",
+          "load": [
+            4.4,
+            4.4
+          ],
+          "jobs": [
+            "42122-1 fn 0, today new quiet 3 step 0.0175",
+            "pieces measure by the rule, 172 sets one after another",
+            "42122-1 fn 0, today new quiet 3 step 0.00875"
+          ],
+          "othersSeconds": 15.6,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 899,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T09:07:54.120Z",
+          "to": "2026-12-28T09:07:59.342Z",
+          "load": [
+            4.4,
+            4.5
+          ],
+          "jobs": [
+            "42122-1 fn 0, today new quiet 3 step 0.00875",
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.035"
+          ],
+          "othersSeconds": 16.7,
+          "othersCores": 3.2
+        }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 151,
+          "controlMoved": 149.8,
           "moves": [
             [
               37,
-              46.6
+              34.7
             ],
             [
               42,
-              27
+              24.8
             ]
           ],
           "stays": [
@@ -55,68 +94,104 @@
               0
             ]
           ],
-          "freezeMs": 45,
-          "load": 7.2,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 8,
-            "steps": 665,
-            "frames": 313,
-            "seconds": 5.2,
-            "calib": 1.06,
-            "load": 7.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 175.8,
-          "moves": [
-            [
-              37,
-              40.2
-            ],
-            [
-              42,
-              22.5
-            ]
-          ],
-          "stays": [
-            [
-              0,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              0,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 36,
-          "load": 7.1,
+          "freezeMs": 41,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 4,
-            "steps": 655,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 634,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1.06,
-            "load": 7.1,
+            "calib": 1.02,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:46.919Z",
+              "to": "2026-12-28T09:07:52.149Z",
+              "load": [
+                4.4,
+                4.4
+              ],
+              "jobs": [
+                "42122-1 fn 0, today new quiet 3 step 0.0175",
+                "pieces measure by the rule, 172 sets one after another",
+                "42122-1 fn 0, today new quiet 3 step 0.00875"
+              ],
+              "othersSeconds": 15.6,
+              "othersCores": 3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 140.7,
+          "moves": [
+            [
+              37,
+              30.9
+            ],
+            [
+              42,
+              25
+            ]
+          ],
+          "stays": [
+            [
+              0,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 33,
+          "load": 4.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 50,
+            "pressMs": 1,
+            "stallMs": 50,
+            "stallAt": 899,
+            "gaps200": 0,
+            "steps": 637,
+            "frames": 310,
+            "seconds": 5.2,
+            "calib": 1.02,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:54.120Z",
+              "to": "2026-12-28T09:07:59.342Z",
+              "load": [
+                4.4,
+                4.5
+              ],
+              "jobs": [
+                "42122-1 fn 0, today new quiet 3 step 0.00875",
+                "pieces measure by the rule, 172 sets one after another",
+                "42114-1 fn 3, today new quiet 3 step 0.035"
+              ],
+              "othersSeconds": 16.7,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -126,26 +201,62 @@
       "function": 2,
       "model": "omr/8032-1 Universal Set.mpd",
       "verdict": "plays",
-      "freezeMs": 39,
-      "load": 7.3,
+      "freezeMs": 40,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 7,
-        "steps": 312,
+        "pressMs": 16,
+        "stallMs": 17,
+        "stallAt": 14,
+        "gaps200": 0,
+        "steps": 311,
         "frames": 312,
         "seconds": 5.2,
-        "calib": 1.06,
-        "load": 7,
+        "calib": 1.02,
+        "load": 4.3,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T09:08:01.322Z",
+          "to": "2026-12-28T09:08:06.539Z",
+          "load": [
+            4.5,
+            4.3
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.035"
+          ],
+          "othersSeconds": 15.8,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 14,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T09:08:01.322Z",
+          "to": "2026-12-28T09:08:06.539Z",
+          "load": [
+            4.5,
+            4.3
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.035"
+          ],
+          "othersSeconds": 15.8,
+          "othersCores": 3
+        }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 173,
+          "controlMoved": 173.7,
           "moves": [],
           "stays": [
             [
@@ -164,26 +275,43 @@
               0
             ]
           ],
-          "freezeMs": 28,
-          "load": 7,
+          "freezeMs": 40,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
-            "steps": 312,
+            "pressMs": 16,
+            "stallMs": 17,
+            "stallAt": 14,
+            "gaps200": 0,
+            "steps": 311,
             "frames": 312,
             "seconds": 5.2,
-            "calib": 1.06,
-            "load": 7,
+            "calib": 1.02,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:08:01.322Z",
+              "to": "2026-12-28T09:08:06.539Z",
+              "load": [
+                4.5,
+                4.3
+              ],
+              "jobs": [
+                "pieces measure by the rule, 172 sets one after another",
+                "42114-1 fn 3, today new quiet 3 step 0.035"
+              ],
+              "othersSeconds": 15.8,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 166.9,
+          "controlMoved": 173.2,
           "moves": [],
           "stays": [
             [
@@ -202,21 +330,38 @@
               0
             ]
           ],
-          "freezeMs": 39,
-          "load": 7.3,
+          "freezeMs": 30,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 5,
-            "steps": 312,
-            "frames": 312,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 311,
+            "frames": 311,
             "seconds": 5.2,
-            "calib": 1.06,
-            "load": 7.3,
+            "calib": 1.02,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:08:08.508Z",
+              "to": "2026-12-28T09:08:13.716Z",
+              "load": [
+                4.4,
+                4.4
+              ],
+              "jobs": [
+                "42114-1 fn 3, today new quiet 3 step 0.0175",
+                "pieces measure by the rule, 172 sets one after another"
+              ],
+              "othersSeconds": 17.1,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
