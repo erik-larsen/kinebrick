@@ -457,29 +457,33 @@ describe('the ends a part kept turning finds', () => {
     });
   }
 
-  // Come to its end in a whole frame, the next one finds no motion there and takes no step. Asked once more in full, as
-  // before, that end cost the 42115's scissor doors a second long frame for the same answer.
-  it.skipIf(missing(INLINE_ENGINE))('are not asked about in full where the frame took no step at all', async () => {
-    const v = await viewer(INLINE_ENGINE);
-    const kin = v.s.kin;
-    const { joint } = kin.parentLink(v.mech.bodyOf[43])!;
-    const from = kin.jointAngles[joint];
-    const turnJoint = kin.turnJoint.bind(kin);
-    const atEnd: boolean[] = [];
-    kin.turnJoint = (j, by, allowed, maxStep) => {
-      const at = kin.jointAngles[j] - from;
-      if (Math.abs(at) < 0.3 || Math.sign(by) !== Math.sign(at)) return turnJoint(j, by, allowed, maxStep);
-      atEnd.push(kin.inFull);
-      return 0;
-    };
-    expect(v.interaction.startMotor(43, v.seenFrom, false, undefined, false, undefined, [], false, true)).toBeNull();
-    const seen: number[] = [];
-    await v.run(60, () => seen.push(kin.jointAngles[joint] - from));
-    expect(atEnd.length).toBeGreaterThan(0);
-    expect(atEnd).not.toContain(true);
-    const furthest = seen.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
-    expect(Math.abs(seen.at(-1)! - furthest)).toBeGreaterThan(0.1);
-  });
+  // A hurried turn ends where the same turn in full goes on only by giving up a closing that came slowly. Asked about
+  // each end, a motor stood for one more long frame at both ends of the 42115's scissor doors, for the same answer.
+  for (const gaveUp of [false, true]) {
+    it.skipIf(missing(INLINE_ENGINE))(`are ${gaveUp ? '' : 'not '}asked about in full where a closing was ${gaveUp ? '' : 'not '}given up`, async () => {
+      const v = await viewer(INLINE_ENGINE);
+      const kin = v.s.kin;
+      const { joint } = kin.parentLink(v.mech.bodyOf[43])!;
+      const from = kin.jointAngles[joint];
+      const turnJoint = kin.turnJoint.bind(kin);
+      const atEnd: boolean[] = [];
+      kin.turnJoint = (j, by, allowed, maxStep) => {
+        const at = kin.jointAngles[j] - from;
+        if (Math.abs(at) < 0.3 || Math.sign(by) !== Math.sign(at)) return turnJoint(j, by, allowed, maxStep);
+        atEnd.push(kin.inFull);
+        if (gaveUp && !kin.inFull) kin.gaveUp = true;
+        [kin.triesLeft, kin.triesEndedAt, kin.refusedAt] = [-1, LEAST_TURN_STEP, LEAST_TURN_STEP];
+        return 0;
+      };
+      expect(v.interaction.startMotor(43, v.seenFrom, false, undefined, false, undefined, [], false, true)).toBeNull();
+      const seen: number[] = [];
+      await v.run(60, () => seen.push(kin.jointAngles[joint] - from));
+      expect(atEnd.length).toBeGreaterThan(0);
+      expect(atEnd.includes(true)).toBe(gaveUp);
+      const furthest = seen.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
+      expect(Math.abs(seen.at(-1)! - furthest)).toBeGreaterThan(0.1);
+    });
+  }
 
   // Asked again in full from where a hurried turn had stopped, the solver answered with that turn's dead point and
   // tried nothing: the 42113's nacelles stopped as jammed, both ways, where either way was free.

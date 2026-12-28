@@ -2195,6 +2195,7 @@ export function setUpInteraction(s: InteractionSetup) {
     // runMotor), against how far it went (see costWith: the 42000's creep up to an end took 200 to
     // 500 ms for 2 to 6 degrees).
     let turning = 0;
+    s.kin.gaveUp = false;
     const start = s.kin.snapshot();
     const brushed = s.kin.grazesPast;
     // (Read again wherever the frame chooses its holds afresh, below.)
@@ -2204,7 +2205,6 @@ export function setUpInteraction(s: InteractionSetup) {
     // turn back from there. One just started may be at an end and look for a way on, with as many as it takes.
     let tries = motorMoved || turnsBack ? MOTOR_TRIES : null;
     const spent = () => tries !== null && tries < 0;
-    let refused = false; // whether a step of the frame was refused
     const timedTurn = (by: number, maxStep?: number) => {
       const t0 = performance.now();
       s.kin.triesLeft = tries;
@@ -2215,7 +2215,6 @@ export function setUpInteraction(s: InteractionSetup) {
         tries = s.kin.triesLeft;
         s.kin.triesLeft = null;
         s.kin.inFull = false;
-        refused ||= s.kin.refusedAt > 0 || spent();
         turning += performance.now() - t0;
       }
     };
@@ -2276,11 +2275,10 @@ export function setUpInteraction(s: InteractionSetup) {
     // whose dead point lies beside a contact: asked again, it went past both and could not come back). Nor where its
     // loops stand open: it came there on play, and would go on past its end on more of it (the 8081's steering, 0.25
     // LDU open there and 0.57 a step on, where it could not turn back).
-    // Nor where the frame took no step at all, from where it now stands: it found no motion there, and hurrying concerns
-    // only how steps are taken. In full it gives the same answer, at the cost of another long frame (the 42115's scissor
-    // doors, open).
-    const noStep = !search && !refused && Math.abs(turned) <= 1e-9;
-    if (!again && !noStep && tries !== null && !blocked && !search?.met && Math.abs(turned - angle) > 1e-9 && !unfinished && s.kin.loopOpening().most <= MOTOR_CLOSED) {
+    // Nor where no hurried step of this frame gave up closing the loops: every turn seen to go on in full had one that
+    // did, and the others gave the same answer at the cost of another long frame (the 42115's scissor doors, at both
+    // their ends).
+    if (!again && s.kin.gaveUp && tries !== null && !blocked && !search?.met && Math.abs(turned - angle) > 1e-9 && !unfinished && s.kin.loopOpening().most <= MOTOR_CLOSED) {
       motorSearch = { kin: s.kin, way: Math.sign(asked), size: LEAST_TURN_STEP, from: search?.from ?? start, asked: search?.asked ?? asked, gone: (search?.gone ?? 0) + turned, met: false, end: s.kin.snapshot() };
       if (motorRound) motorRound.round.at += turned;
       if (Math.abs(turned) > 1e-9) [motorMoved, motorTriedBack, motorTurnedBack] = [true, false, false];

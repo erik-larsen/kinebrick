@@ -6076,7 +6076,10 @@ export class Kinematics {
       // In a motor's frame (see triesLeft), loops that three rounds have not brought to half of what the step left
       // are no step to take: it will be tried smaller.
       nearest = Math.min(nearest, biggest);
-      if (round >= 3 && this.hurried() && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) return last;
+      if (round >= 3 && this.hurried() && keep >= 0 && nearest > opened / 2 && nearest > DEAD_POINT_GAP) {
+        this.gaveUp = true;
+        return last;
+      }
       // One problem: a step that opened the loops more than a stud is no step to take, and is left
       // for turnJoint to refuse. The tiers' mix can close
       // what plain closing can't, and a wild step, closed so, kept what's free to go anywhere
@@ -7941,6 +7944,9 @@ export class Kinematics {
   // model rolled least; after a smaller step the strayed joints are not held; and a hold that leaves the motion as it
   // was is not tried. Look there first where a motor still turns back with nothing met.
   inFull = false;
+  // Whether a hurried turn has given up closing its loops, as they came too slowly (see closeLoopsRounds), since this
+  // was cleared: wherever the same turn in full was seen to go on, it had.
+  gaveUp = false;
   private hurried(): boolean {
     return this.triesLeft !== null && !this.inFull;
   }
