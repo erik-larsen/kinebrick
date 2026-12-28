@@ -28,6 +28,14 @@
   },
   "waiting": [
     {
+      "id": "solver-owner-trees",
+      "kind": "Answered",
+      "title": "The solver owner's 124 old scratch worktrees: you said \"Remove them\"",
+      "what": "On 28 December at about 17:20 Erik answered in the main chat: \"Remove them\". Claude passed his words on to the solver owner session, quoted. It removes the 124 folders named in its to-remove.txt one by one and keeps the 17 it still uses. If the app's own safety check stops the command there again, it needs Erik's yes in the solver owner's own window; Claude says so here if that happens. The entry comes off when the solver owner reports the count removed.",
+      "reply": "Nothing to answer, unless the solver owner's window shows a prompt",
+      "since": "2026-12-28"
+    },
+    {
       "id": "sessions-waiting",
       "kind": "For your look",
       "title": "Sessions with a prompt in their own window: none now",
@@ -39,8 +47,8 @@
   "coming": [
     {
       "when": "Now",
-      "title": "Erik's reboot of the iMac Pro: Claude says when",
-      "what": "On 28 December Erik said that he needs to reboot the iMac that works as the test runner, not urgently, and asked to be told when. The iMac is in the middle of a queue of checks. Claude has asked the runners' session to hold the queue at the next clean gap, the end of the next join's first step at about 13:45, and tells Erik \"now\" in the chat the moment the iMac is idle. A reboot in the middle of a job would lose only that job, which is then run again."
+      "title": "Erik's reboot of the iMac Pro: at any time, and say when it is up",
+      "what": "On 28 December Erik said that he needs to reboot the iMac that works as the test runner, not urgently, and asked to be told when. Claude wrote \"now\" in the chat at 13:38, with the iMac idle. After an hour without an answer Claude let the queue go on at 14:36, since an idle iMac costs more than a reboot in the middle of a job. So Erik may reboot it at any time: that loses only the job then running, which the runners send again. FileVault is off, so it needs no login at its screen. When it is up, Erik says so in the chat, and the runners ask it for its status and go on."
     },
     {
       "when": "Now",
@@ -258,6 +266,11 @@
       "what": "You agreed to this on 26 December. Today a frame's motion is cut into pieces by size (6 degrees of a motor's turn, 2 degrees or 1 LDU of a drag), but how it is cut follows when the frames came and how long they took, so a row can end in slightly different places on a quiet and on a busy machine. The aim: the same motion cut into the same pieces whatever the frame time, with the remainder carried to the next frame. Not Studio's 240 steps a second, which our step is too slow for. Its place here is Claude's own judgement: it mends no function and moves results a little, so it stands behind the work that gets a set right or a frame faster. The third worker writes a design note first, when its other work waits on a machine: every place where a step follows the frame, what the fixed pieces would be, what happens when the machine cannot keep up, which stored results would move, and the proof (one row played at two frame rates must give the same places). The solver owner must agree before anything is built. It moves results a little, so it needs a full check and a sweep."
     },
     {
+      "when": "After that",
+      "title": "One first row on every mobile model's card: \"Travel: on wheels\", \"on tracks\", \"on skis\"",
+      "what": "Decision 776, Erik's idea of 28 December. Every model that stands on a tread gets one first row on its Mechanisms card, named by what is between the ground and the model: wheels, tracks or skis, and both where a model stands on two kinds. A train travels on wheels; the rails are the ground and are not named. The row comes from the reading, where the locomotion test finds the model standing on a tread (164 sets pass that test today), so no function list changes. Play rolls the model forward by about its own length and back; a train along its track. It takes the place of today's plain rows that say the same thing. It comes after the stepping join, since Play of the row rests on the push, which that join changes. The card's side is the third worker's, the trains' side the train owner's."
+    },
+    {
       "when": "Later",
       "title": "Speed: the solver on a worker thread for Play",
       "what": "From the review of Kinebrick Studio: its play runs on a worker, so a slow model does not freeze its window. Ours runs on the page's own thread. It makes the page smooth; it does not make a slow model move sooner, so it comes after the mends that do. A large change to how the page and the solver talk; not started and not yet given to a session."
@@ -324,6 +337,16 @@
     }
   ],
   "done": [
+    {
+      "date": "2026-12-28",
+      "n": "776",
+      "what": "One first row on the Mechanisms card of every model that stands on a tread, named by what is between the ground and the model: \"Travel: on wheels\", \"Travel: on tracks\", \"Travel: on skis\"; a train travels on wheels, not on rails (Erik's idea and his rule for the name). It comes from the reading, Play rolls the model about its own length and back, and it replaces today's plain rows that say the same."
+    },
+    {
+      "date": "2026-12-28",
+      "n": "775",
+      "what": "The stepping join's yardstick starts from 89 functions that hang on the step's length, not 88: the count had read the held figure of functions on hold. The forecast after step 2, written before its run was read: 57, between 54 and 62."
+    },
     {
       "date": "2026-11-17",
       "n": "140, 143",
@@ -2228,7 +2251,7 @@
       "what": "Four measures that ask more of a row, each found because a row read \"works\" for the wrong reason: the way a control goes (two winches wound their hooks the wrong way); steering also run on the floor (two of eleven lifted rows turn less there); a stop that a first step has reached; and a report of rows that pass by turning little. Corrections: decision 67 on the 42122's steering crank was wrong in its ground; the 41999's body shell is a function, freed by opening both doors; a pawl is no function of its own where LEGO shows it as a step of the winch it locks."
     }
   ],
-  "qaNext": 19,
+  "qaNext": 20,
   "qa": [
     {
       "n": 18,
