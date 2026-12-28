@@ -53,10 +53,10 @@ Each kind by the year it first appears, the newest last.
 | 1993 | [Swivelling axle steering](swivel-axle-steering.md) | Steering | [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) |
 | 1994 | [Driving-ring gearbox](driving-ring-gearbox.md) | Gearboxes | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
 | 1994 | [Pop-up headlights](pop-up-headlights.md) | Moving and lifting | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
-| 1998 | [Swinging idler clutch](swinging-idler-clutch.md) | Drivetrain | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1) |
-| 1998 | [Scissor linkage](scissor-linkage.md) | Moving and lifting | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
-| 1998 | [Pull-back motor](pull-back-motor.md) | Power | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) |
-| 1998 | [Stored-energy launcher](launcher.md) | Power | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
+| 1998 | [Swinging idler clutch](swinging-idler-clutch.md) | Drivetrain | [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper) |
+| 1998 | [Scissor linkage](scissor-linkage.md) | Moving and lifting | [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
+| 1998 | [Pull-back motor](pull-back-motor.md) | Power | [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge) |
+| 1998 | [Stored-energy launcher](launcher.md) | Power | [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 1998 | [Friction brake](friction-brake.md) | Holding | [8208 Custom Cruiser](https://erik-larsen.github.io/kinebrick/?model=8208-1%20Custom%20Cruiser), [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer) |
 | 1998 | [Catch](catch.md) | Holding | [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 2000 | [Accessory](accessory.md) | Not mechanisms | [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) |
@@ -80,9 +80,9 @@ Each kind by the year it first appears, the newest last.
 | 2017 | [Telelever suspension](telelever.md) | Suspension | [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) |
 | 2017 | [Removable part](removable.md) | Not mechanisms | [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) |
 | 2018 | [Hook lift](hook-lift.md) | Moving and lifting | [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) |
-| 2019 | [Oscillating chassis suspension](oscillating-chassis.md) | Suspension | [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) |
+| 2019 | [Oscillating chassis suspension](oscillating-chassis.md) | Suspension | [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) |
 | 2019 | [Track suspension](track-suspension.md) | Suspension | [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) |
-| 2019 | [Planetary hub](planetary-hub.md) | Drivetrain | [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) |
+| 2019 | [Planetary hub](planetary-hub.md) | Drivetrain | [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) |
 | 2021 | [Differential lock](differential-lock.md) | Drivetrain | [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1) |
 | 2021 | [Track tensioner](track-tensioner.md) | Drivetrain | [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1) |
 

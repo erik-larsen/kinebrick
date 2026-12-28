@@ -122,7 +122,7 @@ Each detail by the set it first appears in.
 
 - *V8:* Pushing the off-roader along turns all four wheels together and runs the V8 engine: the front and rear differentials drive shafts to a third, central differential, which drives the five-speed gearbox's output; through whichever gear is engaged, the gearbox turns the engine's input shaft, whose 24-tooth gear turns the crankshaft, so the eight pistons go up and down. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *V6:* Pushing the truck along turns the V6 engine: the first pair of rear wheels drives a differential, whose bevel gears turn a long shaft forward under the deck; at the front a row of three 16-tooth gears (the middle one idling on the steering shaft) turns the crankshaft, so the six pistons go up and down. (works)
 
@@ -212,7 +212,7 @@ Each detail by the set it first appears in.
 
 - *1 cylinder:* With a gear engaged, pushing the kart along runs its one-cylinder engine: the rear axle turns the engaged clutch gear, which drives a 16-tooth gear on one of two short shafts; one shaft drives the upper shaft through a pair of 16-tooth gears, the other through an 8-tooth gear on the upper shaft's 24-tooth gear, and the 24-tooth gear turns the 12-tooth bevel gear on the crankshaft, so the piston goes up and down. One gear runs the engine three times as fast as the other; in N the engine stays still. (works)
 
-**2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
+**2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader)**
 
 - *2 cylinders:* Pushing the loader along runs its two-cylinder engine: both rear wheels' half axles carry 20-tooth bevel gears that turn a 12-tooth bevel gear on a shaft running back, whose 20-tooth gear turns the crankshaft's 12-tooth gear, so the two pistons go up and down and the fan at the back spins. (works)
 

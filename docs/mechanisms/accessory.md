@@ -28,7 +28,7 @@ Each detail by the set it first appears in.
 | wall frames | 2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1) | 1 |
 | overnight bag | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
 | container | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
-| stand | 2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1) | 1 |
+| stand | 2020, [42106 Stunt Show Truck & Bike](https://erik-larsen.github.io/kinebrick/?model=42106-1%20Stunt%20Show%20Truck%20%26%20Bike) | 1 |
 | paddock stand | 2020, [42107 Ducati Panigale V4 R](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42107-1) | 1 |
 
 ## Sets
@@ -69,7 +69,7 @@ Each detail by the set it first appears in.
 
 - *container:* The container comes off: it rests on the bed held only by the hook through the loop at its front, and rolls on the two small rollers at its back end when set down. (not checked)
 
-**2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1)**
+**2020, [42106 Stunt Show Truck & Bike](https://erik-larsen.github.io/kinebrick/?model=42106-1%20Stunt%20Show%20Truck%20%26%20Bike)**
 
 - *stand:* The bike stands on a removable stand on the trailer; it lifts off for its run. (not checked)
 

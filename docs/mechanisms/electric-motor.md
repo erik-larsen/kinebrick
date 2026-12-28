@@ -26,9 +26,9 @@ Each detail by the set it first appears in.
 | PF servo | 2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1) | 1 |
 | PF L | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 4 |
 | XL | 2016, [42055 Bucket Wheel Excavator](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42055-1) | 3 |
-| M | 2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1) | 3 |
-| Control+ XL | 2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) | 3 |
-| Control+ L | 2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) | 3 |
+| M | 2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer) | 3 |
+| Control+ XL | 2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) | 3 |
+| Control+ L | 2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) | 3 |
 | L | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 3 |
 | large angular | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 1 |
 | medium | 2021, [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1) | 1 |
@@ -122,7 +122,7 @@ Each detail by the set it first appears in.
 - *XL:* The orange switch on the battery box, at the back end of the counterweight boom, switches the Power Functions XL motor on, one way. (skipped)
 - *XL:* The XL motor, beside the gearbox on the counterweight boom, drives a gearbox whose three red knobs, on top, choose what it works; with the middle knob pulled back (towards the knob's lower arrow) it turns the bucket wheel and runs the conveyor belts: the boom's belt carrying the spoil from the wheel to the middle, and the discharge belt carrying it out over the back. (works)
 
-**2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
+**2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer)**
 
 - *M:* The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (works)
 - *M:* The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)
@@ -159,7 +159,7 @@ Each detail by the set it first appears in.
 - *PF L:* The left track: a Power Functions L motor, worked by one lever on the remote through the IR receiver, turns a 16 tooth gear on its shaft, which drives the 16 tooth gear on the big yellow sprocket at the back of the left track, running the track forward or back. (works)
 - *PF L:* The right track: the other L motor, worked by the remote's other lever, drives the right track's big yellow sprocket the same way. (works)
 
-**2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1)**
+**2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader)**
 
 - *Control+ XL:* The front XL motor drives the front wheels: the 20 tooth gear on its shaft drives a 12 tooth gear on a long shaft running forward to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the front differential; constant velocity joints take the drive out to the planetary reduction hubs. (works)
 - *Control+ XL:* The rear XL motor drives the rear wheels the same way: the 20 tooth gear on its shaft drives a 12 tooth gear on a shaft running back to another 20 tooth gear, which drives a 12 tooth gear whose shaft carries the 20 tooth gear that turns the rear differential, then constant velocity joints and the planetary reduction hubs. (works)

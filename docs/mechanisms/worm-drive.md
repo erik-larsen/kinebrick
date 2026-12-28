@@ -23,10 +23,10 @@ Each detail by the set it first appears in.
 | gripper | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
 | arm | 1990, [8094 Control Center](https://erik-larsen.github.io/kinebrick/?model=8094-1%20Control%20Center) | 1 |
 | grab | 2010, [8049 Tractor with Log Loader](https://erik-larsen.github.io/kinebrick/?model=8049-1%20Tractor%20with%20Log%20Loader) | 2 |
-| boom | 2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1) | 1 |
+| boom | 2015, [42031 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42031-1%20Cherry%20Picker) | 1 |
 | engine cover | 2015, [42039 24 Hours Race Car](https://erik-larsen.github.io/kinebrick/?model=42039-1%2024%20Hours%20Race%20Car) | 1 |
 | outrigger feet | 2015, [42043 Mercedes-Benz Arocs 3245](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42043-1) | 1 |
-| claw | 2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1) | 1 |
+| claw | 2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader) | 1 |
 
 ## Sets
 
@@ -89,7 +89,7 @@ Each detail by the set it first appears in.
 - The right of the two knobs at the back (a 12-tooth double bevel gear) extends and retracts the boom: it turns a second worm, which turns an 8-tooth gear at the boom's foot; a crank on its axle and a link push the inner boom with the bucket out of the outer one. (works)
 - Turning the axle end at the boom's head tilts the bucket: a worm on that axle turns an 8-tooth gear on the bucket's pivot axle. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - The knob on top of the sleeper box lowers and raises the two outriggers at the back: a worm on its shaft turns a 24-tooth gear, a long shaft runs back under the deck, and bevel gears turn a cross shaft whose links swing the two black legs down until their feet stand on the ground. (works)
 - The rear knob on the crane base's left side raises and lowers the boom: a worm turns a 24-tooth gear in a hinged bracket, and the gear's two arms push the long black strut up under the boom. (works)
@@ -108,7 +108,7 @@ Each detail by the set it first appears in.
 - The front of the two gear knobs on the chassis's left side raises and lowers the crane's red arm: a shaft up through the turntable's middle turns a worm, which turns the 24-tooth crown gear on the arm's pivot. (works)
 - The gear knob at the top of the red arm folds the black jib up and down: it turns a worm inside the arm, which drives an 8-tooth gear and a linkage to the jib. (works)
 
-**2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
+**2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester)**
 
 - The 20-tooth gear on top at the front raises and lowers the header: its shaft runs down to a knob gear, which turns a worm, which turns a 24-tooth gear that lifts the feeder holding the header. (works)
 
@@ -169,7 +169,7 @@ Each detail by the set it first appears in.
 
 - With the winch chosen, turning the black gear low on the right side, under the door, winds the front winch in or out: the drive goes through 16-tooth gears to the gearbox, then by a shaft and two universal joints forward to a worm, which turns a 24-tooth gear, an 8-tooth gear and the winch reel behind the front bumper. (works)
 
-**2015, [42031 Cherry Picker](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42031-1)**
+**2015, [42031 Cherry Picker](https://erik-larsen.github.io/kinebrick/?model=42031-1%20Cherry%20Picker)**
 
 - *boom:* The black knob at the back of the boom's yellow mount turns a worm, which turns the 24-tooth gear on the boom's pivot and raises or lowers the boom; the worm holds the boom wherever it's left. (works)
 
@@ -191,7 +191,7 @@ Each detail by the set it first appears in.
 
 - *outrigger feet:* Function L: each outrigger's foot is lowered or raised by hand: turning the black 12-tooth gear knob on top of the outrigger's end turns a worm gear, which turns an 8-tooth gear that swings the foot down to the ground. (works)
 
-**2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
+**2016, [42049 Mine Loader](https://erik-larsen.github.io/kinebrick/?model=42049-1%20Mine%20Loader)**
 
 - *claw:* The 12-tooth gear knob at the back of the top, on the left, opens and closes the claw: it turns a 20-tooth gear on a shaft along the top, whose other 20-tooth gear turns a 16-tooth gear on a long shaft running forward through two universal joints (so it follows the arm and the articulation) to a worm gear in the gripper head; the worm turns a 24-tooth gear that swings the two claw jaws together or apart. (works)
 
@@ -257,7 +257,7 @@ Each detail by the set it first appears in.
 
 - The 12 tooth gear on the end of the long axle at the back of the boom's mount raises and lowers the boom: a worm on that axle turns the 24 tooth gear on the boom's pivot, and holds the boom wherever it's left. (works)
 
-**2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
+**2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran)**
 
 - The handle on top of the right hull's tower raises and lowers its daggerboard: the handle turns a worm, which drives a 20 tooth gear and a 12 tooth gear on one axle, and that gear runs the rack on the upright 15-long beam that carries the lime board below the hull. (works)
 - The handle on top of the left hull's tower raises and lowers its daggerboard the same way, through its own worm, gears and rack. (works)

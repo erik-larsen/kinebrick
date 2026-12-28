@@ -23,7 +23,7 @@ Each detail by the set it first appears in.
 | harrow | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | harrow rotors | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | tedder | 2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor) | 1 |
-| header reel | 2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1) | 1 |
+| header reel | 2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester) | 1 |
 | hay tedder | 2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1) | 1 |
 | rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
 | drum | 2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck) | 1 |
@@ -56,7 +56,7 @@ Each detail by the set it first appears in.
 
 - *tedder:* Pushing the tractor along spins the tedder's three toothed rotors: the rear axle's 20-tooth bevel gear drives a 12-tooth bevel gear on a shaft running back along the lever, through an offset axle joiner to a 16-tooth gear in the tedder, which turns the middle 24-tooth crown gear rotor, and that turns the two outer ones the other way. (works)
 
-**2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
+**2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester)**
 
 - *header reel:* Pushing the combine along turns the header's reel: the front axle's differential turns a 24-tooth gear on a cross shaft, whose knob gear drives a shaft running forward through a universal joint to a knob gear at the front, which meshes with the header's knob gear; through two 24-tooth gears at the header's right end it turns the reel's red bars round, sweeping the crop down. (works)
 

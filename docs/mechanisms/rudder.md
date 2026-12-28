@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| rudders | 2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1) | 1 |
+| rudders | 2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran) | 1 |
 
 ## Sets
 
@@ -31,7 +31,7 @@ Each detail by the set it first appears in.
 
 - The helm, a small steering wheel on the deck, turns the rudder at the stern: its 16 tooth gear drives, through a 16 tooth idler, a 16 tooth gear on the long shaft down the hull, whose 12 tooth bevel gear at the stern turns the 20 tooth bevel gear on the rudder's upright axle. (works)
 
-**2020, [42105 Catamaran](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42105-1)**
+**2020, [42105 Catamaran](https://erik-larsen.github.io/kinebrick/?model=42105-1%20Catamaran)**
 
 - *rudders:* The black 12 tooth gear at the back of the deck, between the hulls, steers: turning it swings a black arm on its fore-and-aft axle, which shifts the white crossbar sideways, and black link rods from the crossbar's ball joints turn both rudders together. (works)
 

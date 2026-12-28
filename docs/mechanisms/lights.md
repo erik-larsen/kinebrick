@@ -19,7 +19,7 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| battery box switch | 2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1) | 1 |
+| battery box switch | 2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer) | 1 |
 
 ## Sets
 
@@ -27,7 +27,7 @@ Each detail by the set it first appears in.
 
 - The headlights (two Power Functions LEDs) light up when the battery box's orange slide switch, on its side under the cab, is switched on. (skipped)
 
-**2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
+**2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer)**
 
 - *battery box switch:* The battery box's switch turns the power on and off. (skipped)
 
