@@ -8,8 +8,10 @@
 // A switch passes where, from the click on the new row for WATCH_MS: the earlier row's control does
 // not move against the frame by MOVED more than the new row moves it when played alone from Reset
 // (measured first), the new row's control does (within WAIT_MS of the end of its first
-// steps, shift or pin search; for a motor, the part it keeps turning), and the card marks the new row as the one playing from the
-// click on. Pairs where the earlier row's control is one the new row lists to move (or the other way)
+// steps, shift or pin search; for a motor, the part it keeps turning; for a control on the frame, against the
+// part it moves against, see measuredAgainst), and the card marks the new row as the one playing from the
+// click on. Not covered: an earlier row whose control is itself on the frame. It is measured against the
+// frame, where it cannot move, so if such a row goes on after the switch, this test does not see it. Pairs where the earlier row's control is one the new row lists to move (or the other way)
 // are passed over: there it moves by right. A switch that fails is played once more, after the model's
 // others, and counts where it fails twice. Prints a line a switch and a sum; with --pairs it also writes
 // each set's record, which the green rule reads (see below).
