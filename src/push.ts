@@ -71,11 +71,15 @@ function goesPastLock(kin: Kinematics, body: number, g: Vector3): boolean {
     const v = kin.pointVelocity(m, body, g);
     if (v.length() > dir.length()) dir.copy(v);
   }
-  // In a drag of its own, that has the point's body for its grabbed one, as the push will have.
+  // In a drag of its own, that has the point's body for its grabbed one, as the push will have, and holds what
+  // the push holds by now: asked again once those are chosen (see holdForPush), a way that goes only without
+  // them, or tears the loops under them, is none.
   const drag = kin.drag;
   const joint = kin.parentLink(body)?.joint;
   kin.drag = new Drag(drag.together);
   [kin.drag.cut, kin.drag.pushCut, kin.drag.springs] = [drag.cut, true, drag.springs];
+  const { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo } = drag.copy();
+  Object.assign(kin.drag, { held, heldToFrame, carried, heldJoints, wormJoints, loosePins, pinsLetGo });
   if (joint !== undefined) kin.drag.turning = { joint, grabbed: body };
   const before = kin.snapshot();
   try {

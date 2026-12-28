@@ -108,9 +108,28 @@ describe('a push past a lock', () => {
       for (const p of [kin.mech.joints[5].from, kin.mech.joints[5].to]) p.x += 0.002;
       return held;
     };
+    // The step that tries the coarser cut's way holds what the push holds, as copies: a way that goes only
+    // without them is none.
+    const tried: [number[], number[], boolean][] = [];
+    const past = kin.openPastLock.bind(kin);
+    kin.openPastLock = () => {
+      tried.push([[...kin.drag.held], [...kin.drag.heldToFrame], kin.drag.held === held]);
+      return past();
+    };
+    let held = new Set<number>();
+    const chosen = kin.holdWhatTheDragDoesntNeed.bind(kin);
+    kin.holdWhatTheDragDoesntNeed = (...asked) => {
+      const locked = chosen(...asked);
+      kin.drag.held.add(0); // the frame, that a hold of changes nothing here
+      held = kin.drag.held;
+      return locked;
+    };
     expect(holdForPush(kin, 4, grab)).toBe(1);
     expect(kin.drag.pushCut).toBe(true);
     expect(pointDirections(kin, 4, grab)).toBe(1);
+    expect(tried.length).toBeGreaterThan(0);
+    expect(tried.at(-1)).toEqual([[...held], [...kin.drag.heldToFrame], false]);
+    expect(held.has(0)).toBe(true);
   });
 
   // Ways that only a coarser cut finds and that are none: a drive that closing the loops takes back, and one
