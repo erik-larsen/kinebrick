@@ -405,6 +405,20 @@ export function cleanNulls(spaces: NullSpaces, rows: number[][], springs: number
 // of 1e-4 cut through the 42115's: the same steps kept a false motion or lost it by the last digits. Should there be a
 // motion that is not whole's, less of it than OWN lies in whole's span; it takes nothing out, and the count is not met.
 const OWN = 0.5;
+// At most `count` unit motions at right angles that span what `rest` does: each time the one of which most is left,
+// taken out of all the others twice, as once leaves the rounding of a motion nearly the same in it.
+function largestFirst(rest: number[][], count: number): number[][] {
+  const out: number[][] = [];
+  let left = rest;
+  while (out.length < count) {
+    const sizes = left.map((m) => Math.hypot(...m));
+    const most = Math.max(0, ...sizes);
+    if (most <= 1e-6) break;
+    out.push(left[sizes.indexOf(most)].map((x) => x / most));
+    left = left.map((m) => without(without(m, out), out));
+  }
+  return out;
+}
 // With KINEBRICK_APART_COUNT=1, for the check's log (see check-functions): how often it was asked, how often `part` lay
 // off whole's span within a hundred times the cut-off either way, the motions too many it did away with, those it left
 // (a motion of `part` was not whole's), and the furthest off. Else null, and nothing is worked out for it.
@@ -415,7 +429,13 @@ export function apart(whole: number[][], part: number[][]): number[][] {
   let left = plain;
   if (plain.length > count) {
     const inside = orthonormalize(part.map((m) => { const off = without(m, whole); return m.map((x, i) => x - off[i]); }), OWN);
-    left = orthonormalize(whole.map((m) => without(m, inside)), 1e-6);
+    const rest = whole.map((m) => without(m, inside));
+    left = orthonormalize(rest, 1e-6);
+    // Still too many, with `part` in whole's span to the last digit: made units one after another in the order they
+    // come, motions of which next to nothing is left are scaled up in turn, and the rounding with them, until it is over
+    // the cut-off itself (the 42080 Forest Machine's function 3: 11 motions less 2, and 10 left). So the one of which
+    // most is left comes first each time, and there are no more than the count.
+    if (left.length > whole.length - inside.length) left = largestFirst(rest, whole.length - inside.length);
   }
   if (apartCount) {
     const off = Math.max(0, ...part.map((m) => Math.hypot(...without(m, whole))));
