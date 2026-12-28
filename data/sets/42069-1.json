@@ -147,7 +147,13 @@
           "hinge: rear door",
           "slide: tray"
         ],
-        "source": "book: page 389 (middle right inset: door open, tray sliding out)",
+        "source": "book: page 389 (middle right inset: door open, tray sliding out) First step: the rear door p1300 opened by 1.5 rad, as the same inset has it standing open with the tray out; shut, it stops the tray after 16 LDU (p754 against p1300)",
+        "first": [
+          {
+            "control": "p1300 64782",
+            "by": 1.5
+          }
+        ],
         "control": [
           "p1300 64782",
           "p722 64782"
@@ -189,10 +195,11 @@
     ]
   },
   "generated": {
-    "commit": "d42e4216e",
+    "commit": "0329e82ea",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 208,
+    "seconds": 148,
     "counts": {
       "works": 7,
       "skipped": 2,
@@ -437,8 +444,7 @@
             ]
           ]
         ],
-        "seconds": 9.3,
-        "peak": 1645
+        "seconds": 6.3
       },
       {
         "result": "works",
@@ -521,11 +527,11 @@
             0.68
           ]
         ],
-        "seconds": 5.1,
-        "peak": 1433
+        "seconds": 3.5
       },
       {
-        "result": "skipped"
+        "result": "skipped",
+        "seconds": 0
       },
       {
         "result": "works",
@@ -612,8 +618,7 @@
             0.33
           ]
         ],
-        "seconds": 6.3,
-        "peak": 1607
+        "seconds": 3.6
       },
       {
         "result": "works",
@@ -669,8 +674,7 @@
             ]
           ]
         ],
-        "seconds": 51.6,
-        "peak": 1480
+        "seconds": 41.9
       },
       {
         "result": "works",
@@ -1288,8 +1292,7 @@
             0.93
           ]
         ],
-        "seconds": 55.7,
-        "peak": 2154
+        "seconds": 49.9
       },
       {
         "result": "works",
@@ -1431,8 +1434,7 @@
             0
           ]
         ],
-        "seconds": 12.1,
-        "peak": 1768
+        "seconds": 9.2
       },
       {
         "result": "partly",
@@ -1444,11 +1446,11 @@
           "result": "works",
           "turned": [
             [
-              1.5,
-              0
+              0.3,
+              -1.49
             ],
             [
-              16,
+              20,
               -2
             ]
           ],
@@ -1520,11 +1522,11 @@
           ],
           "stop": [
             [
-              null,
+              "limit",
               "limit"
             ],
             [
-              "limit",
+              null,
               "limit"
             ]
           ],
@@ -1539,19 +1541,19 @@
           "collisionStops": [
             [
               0,
-              -1,
-              802,
-              1302,
-              0,
-              0
+              1,
+              1296,
+              2273,
+              0.3,
+              0.3
             ],
             [
-              1,
-              1,
-              754,
-              1300,
-              16,
-              16
+              0,
+              -1,
+              778,
+              1304,
+              1.49,
+              1.49
             ],
             [
               1,
@@ -1562,8 +1564,7 @@
               2
             ]
           ],
-          "seconds": 10.9,
-          "peak": 1591
+          "seconds": 15.3
         }
       },
       {
@@ -1699,19 +1700,20 @@
             "for": "p901 32140"
           }
         ],
-        "seconds": 23.4,
-        "peak": 1945
+        "seconds": 15.1
       },
       {
-        "result": "skipped"
+        "result": "skipped",
+        "seconds": 0
       }
     ],
+    "peak": 2624,
     "replay": {
-      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
+      "code": "0be455503e1385942ce28110015b8fe0edc3d42cb748b9157cb55540601b7b06",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d2f68b4c1558fbf51a2c07dbc9a5c98f421d4513a7e031049144954babecfb9d",
-      "plan": "functions",
-      "readings": "3782ff9be8c12b4c9a25251c9148021453886d9091e1e040088b380bcf3caa7b"
+      "plan": "one",
+      "readings": "8d0c207e08093aa23c18b7e6d3cbace68d93f097876353fd4ac42d8ebb0baffc"
     }
   }
 }
