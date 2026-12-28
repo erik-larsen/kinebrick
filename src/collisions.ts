@@ -17,7 +17,7 @@
 // little towards its middle (by INSET at each face of its box), so parts that only touch,
 // face to face, don't count.
 
-import { Box3, BufferAttribute, BufferGeometry, Line3, Matrix4, Mesh, Object3D, Vector3 } from 'three';
+import { Box3, BufferAttribute, BufferGeometry, Matrix4, Mesh, Object3D, Quaternion, Vector3 } from 'three';
 import type { Grazes } from './kinematics.ts';
 import type { Joint, Mechanism } from './mechanism.ts';
 import type { PartShapes } from './inference/ropes.ts';
@@ -32,6 +32,13 @@ export const NEAR = 1;
 // How deep (LDU) a part may go into another that a turn only brushes past: with the shapes drawn in by
 // INSET, a corner that passes 0.1 deep is one that real parts, with their play, pass (see Kinematics.brushesPast).
 export const GRAZE_DEEP = 0.1;
+// How deep (LDU) a part that touches one of two like parts may go into either as they turn round under it
+// (see Collisions.goesRound). It stands in a wide gap of the 187 set files: of the 23 pairs
+// that touch at every angle and overlap at some, the two of the 42112 Concrete Mixer Truck's drum go 0.12 deep at
+// most, and the other 21, solid parts through each other, 8 and more (looked at every 4 degrees).
+export const ROUND_DEEP = 0.4;
+// How finely that turn is looked at, in radians: 4 degrees.
+const ROUND_STEP = Math.PI / 45;
 
 // A copy of a mesh's geometry for collision checks: its positions and its index.
 export function collisionGeometry(source: BufferGeometry): BufferGeometry {
@@ -153,7 +160,7 @@ function shrink(list: PartMesh[]) {
     }
   }
 }
-import { ExtendedTriangle, MeshBVH, OrientedBox } from 'three-mesh-bvh';
+import { ExtendedTriangle, MeshBVH } from 'three-mesh-bvh';
 
 // Two triangles that lie in one plane do not cross (decision 246 of 2026-11-20). three-mesh-bvh's
 // triangle test (ExtendedTriangle.intersectsTriangle, which MeshBVH.intersectsGeometry and the
@@ -199,63 +206,6 @@ export function inOnePlane(t1: { a: Vector3; b: Vector3; c: Vector3 }, t2: { a: 
   const two = off(t2, [t1.a, t1.b, t1.c]);
   return one !== null && two !== null && one <= tolerance && two <= tolerance;
 }
-
-// How far a turned box is from a box along the axes. This mends three-mesh-bvh 0.9.16, the version
-// installed: its OrientedBox.distanceToBox sets the edges of the box along the axes wrongly (in
-// `start[ f3 ] = i2 ? min[ f3 ] : max[ f2 ]`, and the same for `end[ f3 ]`, max[ f2 ] stands for
-// max[ f3 ]), so that some boxes seem further away than they are. closestPointToGeometry, which
-// shapesNear asks, skips a box that seems further than NEAR, and so missed about 1 in 100 of the
-// pairs of parts that are near as built: those were watched, and could stop a motion at once
-// (found on the 4563's wagon, 23 December 2026: two of its four end flaps, each 0.5 LDU from the
-// brick beside it). The library has it right in 0.10.1: take this out once that is installed
-// (tests/collisions.test.ts fails then). Set once here, as the triangle test above is.
-//
-// Two boxes that don't overlap are nearest at a corner of one or between an edge of each. (Whether
-// they overlap is the library's quick test, which takes some that are only close for overlapping:
-// then the search looks closer than it need, and misses nothing.)
-export const libraryDistanceToBox = OrientedBox.prototype.distanceToBox;
-const EDGES = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => [1, 2, 4].filter((bit) => !(i & bit)).map((bit) => [i, i | bit]));
-OrientedBox.prototype.distanceToBox = function (this: OrientedBox, box: Box3, threshold = 0, target1?: Vector3 | null, target2?: Vector3 | null) {
-  // The library's own fields, which its types leave out: the box's corners, numbered by which of
-  // x, y and z is at its largest (bits 1, 2 and 4), brought up to date by update.
-  const own = this as OrientedBox & { points: Vector3[]; update(): void };
-  if (own.needsUpdate) own.update();
-  const onThis = new Vector3();
-  const onBox = new Vector3();
-  if (this.intersectsBox(box)) {
-    if (target1 || target2) {
-      box.getCenter(onBox);
-      this.closestPointToPoint(onBox, onThis);
-      box.clampPoint(onThis, onBox);
-      target1?.copy(onThis);
-      target2?.copy(onBox);
-    }
-    return 0;
-  }
-  let least = Infinity;
-  // Whether the two points found are near enough to stop at (less than the threshold apart).
-  const enough = (squared: number) => {
-    if (squared < least) {
-      least = squared;
-      target1?.copy(onThis);
-      target2?.copy(onBox);
-    }
-    return least < threshold * threshold;
-  };
-  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => new Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
-  for (const p of own.points) if (enough(box.clampPoint(onThis.copy(p), onBox).distanceToSquared(p))) return Math.sqrt(least);
-  for (const p of corners) {
-    this.closestPointToPoint(onBox.copy(p), onThis);
-    if (enough(onThis.distanceToSquared(p))) return Math.sqrt(least);
-  }
-  const edge = new Line3();
-  const other = new Line3();
-  for (const [a, b] of EDGES) {
-    edge.set(own.points[a], own.points[b]);
-    for (const [c, d] of EDGES) if (enough(edge.distanceSqToLine3(other.set(corners[c], corners[d]), onThis, onBox))) return Math.sqrt(least);
-  }
-  return Math.sqrt(least);
-};
 
 // One mesh of a part, in the part's own coordinates.
 export interface PartMesh {
@@ -465,11 +415,11 @@ export function shapesNear(a: { meshes: { geometry: BufferGeometry; bvh: MeshBVH
       const toA = aMeshInverse.clone().multiply(bToA).multiply(mb.matrix);
       if (ma.bvh.intersectsGeometry(mb.geometry, toA)) return true;
       // Asked of the mesh whose tree has more than one box, if either has. The library (0.9.16, and
-      // still its newest source of 24 December 2026) skips the other mesh's boxes by their distance
-      // from the box it is in, but sets that box only on its way down the tree: in a tree of one box
-      // it still holds the box of whatever was asked before. So a pair could be near or not by what
-      // was tested before it (the 10001's 5306 and 3817, 0.5 LDU apart). Where both have one box,
-      // nothing is skipped.
+      // still 0.10.1, whose closestPointToGeometry is the same) skips the other mesh's boxes by their
+      // distance from the box it is in, but sets that box only on its way down the tree: in a tree of
+      // one box it still holds the box of whatever was asked before. So a pair could be near or not by
+      // what was tested before it (the 10001's 5306 and 3817, 0.5 LDU apart). Where both have one
+      // box, nothing is skipped.
       const turned = oneBox(ma.bvh);
       // The closest points found, if any: the search skips boxes further than NEAR, but within a
       // box it keeps the closest triangles it meets, however far (on the 8838, two parts 5.3 LDU
@@ -520,7 +470,8 @@ export function meetingPairs(boxes: Box3[], partMatrices: Matrix4[], keep: (a: n
 // that the files kept by an older test go stale. 2 since decision 246 of 2026-11-20 (faces in one
 // plane don't cross), which the files kept before it on 2026-11-18 didn't know: the 9397's had 3
 // near pairs fewer than the test finds now. 3 since 23 December 2026 (the distance between two boxes
-// mended, see libraryDistanceToBox), which left about 1 near pair in 100 out. Still 3
+// mended: three-mesh-bvh 0.9.16 had it too large for some, and about 1 near pair in 100 was left
+// out; right in the library itself since 0.9.17). Still 3
 // with a mesh of one box asked the other way round (24 December 2026, see shapesNear): all 190 kept
 // files were made again with it, and not one pair changed.
 export const PASS = 3;
@@ -887,6 +838,15 @@ export class Collisions {
   // The pairs, by number, let by for now, though they overlap, as long as neither is more than GRAZE_DEEP
   // into the other: a turn only brushes past them (see grazes, and Kinematics.brushesPast).
   private letBy = new Set<number>();
+  // Which parts are the same part, by name, the lines the joints turn on, and where the parts stood, all as
+  // loaded (see likeParts in mechanism.ts): for goesRound, which finds nothing without them. Set once, by
+  // whoever loads the model.
+  like: { names: string[]; lines: { at: Vector3; way: Vector3 }[]; built: Matrix4[] } | null = null;
+  // What goesRound found, by pair: asked once for each.
+  private round = new Map<number, boolean>();
+
+  // Where the parts stand as built: as they were given first, unless whoever made this says otherwise.
+  asBuilt: Matrix4[];
 
   // `meshes[i]` are part i's meshes; `bodyOf[i]` its body; `connected` holds "i,j" (i < j)
   // for parts that are directly connected; `partMatrices` gives each part's current
@@ -895,6 +855,7 @@ export class Collisions {
   // meanwhile. `obstacles`: the parts that stand in the model's way (see above).
   constructor(meshes: PartMesh[][], bodyOf: number[], connected: Set<string>, partMatrices: Matrix4[], later = false, obstacles: Map<number, Matrix4> = new Map()) {
     this.obstacles = obstacles;
+    this.asBuilt = partMatrices;
     this.shapes = meshes.map(shapeOf);
     this.waiting = later;
     this.watch(bodyOf, connected, partMatrices);
@@ -1101,6 +1062,17 @@ export class Collisions {
   // met once rocked, and stopped each unit at +0.30 / -0.06 rad. `matrices` place the parts as the
   // mechanism was worked out from (its joints' axes are given there). Only pairs whose boxes come
   // within NEAR of each other are listed: others can't meet. Each with its overlap along the axis.
+  //
+  // And a turning part with what one of its twins, or itself, is near as built (see `asBuilt`;
+  // its twins: see alikeRound). The twin's own pair with that other part isn't tested, as no pair that close
+  // is (see watch); the turn brings this part to where the twin stood, no nearer to the other part than
+  // the twin was, so its pair with that same part isn't tested either. The 8856 Whirlwind Rescue's rotor has
+  // four blades alike; as built one is over the rod that tilts the rotor, 0.3 LDU into it once shrunk,
+  // and each of the others stopped the rotor there. Only that is excused: a part that no twin was
+  // near as built still stops each of them, also where a twin stands against it as the mechanism is
+  // worked out afresh, which is where a drag left it and not how the set is built. But, as for the
+  // twin's own pair, it is the pair that isn't tested, wherever the two meet, not one place alone. These
+  // with an overlap of 0.
   faceToFace(mech: { joints: Joint[]; bodyOf: number[] }, matrices: Matrix4[]): Map<string, number> {
     const bodyKey = (x: number, y: number) => (x < y ? `${x},${y}` : `${y},${x}`);
     const between = new Map<string, Joint[]>();
@@ -1112,6 +1084,13 @@ export class Collisions {
     const one = new Map<string, Joint>();
     for (const [key, list] of between) if (list.length === 1 && list[0].kind === 'revolute') one.set(key, list[0]);
     const pairs = new Map<string, number>();
+    const alike = alikeRound(mech, matrices, this.shapeBoxes());
+    if (alike.size) {
+      for (const [a, b] of meetingPairs(this.shapeBoxes(), this.asBuilt, (a, b) => mech.bodyOf[a] !== mech.bodyOf[b] && (alike.has(a) || alike.has(b)))) {
+        if (!this.nearNow(a, b, this.asBuilt)) continue;
+        for (const [turning, other] of [[a, b], [b, a]]) for (const like of alike.has(turning) ? [turning, ...alike.get(turning)!] : []) pairs.set(like < other ? `${like},${other}` : `${other},${like}`, 0);
+      }
+    }
     if (!one.size) return pairs;
     // Each part's extent along a joint's axis, from its shrunk meshes.
     const extents = new Map<string, [number, number]>();
@@ -1345,7 +1324,7 @@ export class Collisions {
           group.tree!.query(box.clone().applyMatrix4(toTree), met);
           for (const t of met) {
             const [a, b] = group.treeOnA ? [t, q] : [q, t];
-            if (b <= a || this.skip.has(a * n + b) || passes(a) || passes(b)) continue;
+            if (b <= a || this.skip.has(a * n + b) || this.round.get(a * n + b) || passes(a) || passes(b)) continue;
             found.push(a * n + b);
           }
         }
@@ -1354,8 +1333,8 @@ export class Collisions {
           const a = Math.floor(key / n);
           const b = key % n;
           if (!boxOf(a).intersectsBox(boxOf(b)) || !this.overlap(a, b, partMatrices)) continue;
-          if (!this.letBy.has(key) || this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) return [a, b];
-          brushed = true;
+          if (this.letBy.has(key) && !this.deeperThan(GRAZE_DEEP, a, b, partMatrices)) brushed = true;
+          else if (!this.goesRound(a, b)) return [a, b];
         }
       }
       group.lastClear = brushed ? null : relative;
@@ -1385,6 +1364,62 @@ export class Collisions {
         for (const key of this.letBy) if (!overlaps(Math.floor(key / n), key % n, at)) this.letBy.delete(key);
       },
     };
+  }
+
+  // Whether two parts that overlap touch as a ring in pieces turns under what runs on it: one of them touches,
+  // as built, a part like the other, a turn about a joint's line brings that one to where the other is, and at
+  // every angle between the contact holds, never more than ROUND_DEEP deep. Then the other may be touched as
+  // well as the one that was built there. The 42112 Concrete Mixer Truck's drum runs on four rollers, and
+  // its ring is two like halves: each roller touches one as built, and stopped the drum where the other came
+  // round, a hair further in. Both conditions are needed. A blade or a tooth comes round to the same place with
+  // nothing touched on the way, and solid beams may go through each other all the way. Asked only of a
+  // contact that would stop a turn, and once: the answer is about the parts as built.
+  private goesRound(a: number, b: number): boolean {
+    const key = pairNumber(a, b, this.shapes.length);
+    let known = this.round.get(key);
+    if (known === undefined) this.round.set(key, (known = !this.atObstacle(a, b) && (this.runsOn(a, b) || this.runsOn(b, a))));
+    return known;
+  }
+  private runsOn(a: number, c: number): boolean {
+    if (!this.like || !this.nearAsLoaded) return false;
+    const { names, lines, built } = this.like;
+    for (let b = 0; b < names.length; b++) {
+      if (b === a || b === c || names[b] !== names[c] || !this.nearAsLoaded.has(pairNumber(a, b, names.length))) continue;
+      const turn = built[c].clone().multiply(built[b].clone().invert());
+      if (turn.determinant() < 0) continue;
+      const q = new Quaternion().setFromRotationMatrix(turn);
+      const angle = 2 * Math.acos(Math.min(1, Math.abs(q.w)));
+      if (angle < ROUND_STEP) continue;
+      const way = new Vector3(q.x, q.y, q.z).normalize().multiplyScalar(q.w < 0 ? -1 : 1);
+      const line = lines.find((l) => Math.abs(l.way.dot(way)) > 0.9998 && l.at.clone().applyMatrix4(turn).distanceTo(l.at) < 0.5);
+      if (!line) continue;
+      // Turned back until c stands where b was built, or on the other way round to there.
+      const back = -angle * Math.sign(line.way.dot(way));
+      if (this.holdsAlong(a, [b, c], line, back) || this.holdsAlong(a, [b, c], line, back - Math.sign(back) * 2 * Math.PI)) return true;
+    }
+    return false;
+  }
+  // Whether part a touches one of `like` at every angle as they turn `by` radians about `line` from as built,
+  // and is never more than ROUND_DEEP into either.
+  private holdsAlong(a: number, like: number[], line: { at: Vector3; way: Vector3 }, by: number): boolean {
+    const { built } = this.like!;
+    const steps = Math.ceil(Math.abs(by) / ROUND_STEP);
+    const there = new Matrix4().makeTranslation(line.at);
+    const back = new Matrix4().makeTranslation(line.at.clone().negate());
+    for (let k = 0; k <= steps; k++) {
+      const turned = there.clone().multiply(new Matrix4().makeRotationAxis(line.way, (by * k) / steps)).multiply(back);
+      const at = built.slice();
+      for (const x of like) at[x] = turned.clone().multiply(built[x]);
+      let touches = false;
+      for (const x of like) {
+        if (this.overlap(a, x, at)) {
+          if (this.deeperThan(ROUND_DEEP, a, x, at)) return false;
+          touches = true;
+        } else touches ||= this.nearNow(a, x, at);
+      }
+      if (!touches) return false;
+    }
+    return true;
   }
 
   // Whether two parts that overlap are more than `by` LDU into each other: whether they still overlap with the
@@ -1418,6 +1453,34 @@ export class Collisions {
     }
     return false;
   }
+}
+
+// For each part of a body that turns on one joint only: the other parts of that body that a turn about
+// the joint's axis brings to where it is, being the same shape (the same box round them).
+function alikeRound(mech: { joints: Joint[]; bodyOf: number[] }, matrices: Matrix4[], boxes: Box3[]): Map<number, number[]> {
+  const alike = new Map<number, number[]>();
+  const jointsOf = new Map<number, Joint[]>();
+  for (const j of mech.joints) for (const b of [j.bodyA, j.bodyB]) jointsOf.set(b, [...(jointsOf.get(b) ?? []), j]);
+  const partsOf = new Map<number, number[]>();
+  mech.bodyOf.forEach((b, p) => {
+    if (b !== 0 && jointsOf.get(b)?.length === 1 && jointsOf.get(b)![0].kind === 'revolute' && !boxes[p].isEmpty()) partsOf.set(b, [...(partsOf.get(b) ?? []), p]);
+  });
+  const close = (a: Vector3, b: Vector3, by: number) => a.distanceTo(b) < by;
+  for (const [body, parts] of partsOf) {
+    const { from, to } = jointsOf.get(body)![0];
+    const along = to.clone().sub(from).normalize();
+    for (const a of parts) {
+      const back = matrices[a].clone().invert();
+      for (const b of parts) {
+        if (a === b || !close(boxes[a].min, boxes[b].min, 0.01) || !close(boxes[a].max, boxes[b].max, 0.01)) continue;
+        // What brings a to b is a turn about the axis if it leaves the axis where it is.
+        const turn = matrices[b].clone().multiply(back);
+        if (!close(from.clone().applyMatrix4(turn), from, 0.2) || !close(along.clone().transformDirection(turn), along, 0.01)) continue;
+        alike.set(a, [...(alike.get(a) ?? []), b]);
+      }
+    }
+  }
+  return alike;
 }
 
 // The number of the obstacles' own body (see Collisions.obstacles): no body of a mechanism has it.

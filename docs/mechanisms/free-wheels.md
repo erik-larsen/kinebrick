@@ -29,7 +29,7 @@ Each detail by the set it first appears in.
 | fans | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 2 |
 | propellers | 2018, [42081 Volvo Concept Wheel Loader ZEUX](https://erik-larsen.github.io/kinebrick/?model=42081-1%20Volvo%20Concept%20Wheel%20Loader%20ZEUX) | 1 |
 | container rollers | 2018, [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) | 1 |
-| front | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
+| front | 2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck) | 1 |
 | fan | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
 
 ## Sets
@@ -158,7 +158,7 @@ Each detail by the set it first appears in.
 
 - The front wheel rolls freely on its 6-long axle. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - The three landing gear wheels roll freely. (works)
 
@@ -311,7 +311,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely, the rear ones turning the engine as they go; the front ones steer. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - The wheels roll freely when the landing gear is down. (works)
 
@@ -516,7 +516,7 @@ Each detail by the set it first appears in.
 
 - The four wheels roll freely; there's no steering. (works)
 
-**2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
+**2019, [42093 Chevrolet Corvette ZR1](https://erik-larsen.github.io/kinebrick/?model=42093-1%20Chevrolet%20Corvette%20ZR1)**
 
 - The front wheels roll freely and turn with the steering. (works)
 
@@ -550,7 +550,7 @@ Each detail by the set it first appears in.
 
 - The front wheels roll freely, each on its own axle in its steering knuckle. (works)
 
-**2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1)**
+**2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck)**
 
 - *front:* The eight wheels roll. The four rear wheels drive through a differential on each rear axle; the front wheels roll freely on their steering knuckles. (works)
 
