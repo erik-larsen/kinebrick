@@ -20,6 +20,9 @@
 // most, decision 402), and stops with the sets not yet measured left as they were. Each set's
 // figures keep the load they were measured at, and as `beside` what else ran on the machine while the frames
 // were counted (scripts/beside.ts): up to about 0.6 cores is the empty Mac mini. Nothing is judged by it yet.
+// And the stalls from the press of Play to the last counted second (see stallFigures in scripts/drags/drag.ts):
+// the press's own freeze, the longest gap between frames after it and when it began, and the gaps over 200 ms.
+// Those are a report only.
 //
 // The viewer must be running (port 5183 is preview-train's). Each set's browser runs in the
 // machine's pool (scripts/check-pool.ts), one set at a time, so no two browsers share the graphics
@@ -32,7 +35,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { execSync } from 'node:child_process';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
-import { LAUNCH, LIBRARY } from './drags/drag.ts';
+import { FRAME_HOOK, LAUNCH, LIBRARY, STALLS_NOT_JUDGED, stallFigures, type FrameWindow } from './drags/drag.ts';
 import { poolDir } from './check-pool.ts';
 import { besideEnd, besideStart } from './beside.ts';
 
@@ -65,6 +68,7 @@ if (oneAt >= 0) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
     // tsx names functions with a helper the page does not have.
     await page.addInitScript('window.__name = (f) => f');
+    await page.addInitScript(FRAME_HOOK);
     const name = run.model.replace(/^.*\//, '');
     // (option=paneltest: the card lists the Run row before its record says it plays, for this test.)
     await page.goto(`${base}/?train=${encodeURIComponent(name)}&option=debug,paneltest${LIBRARY}`);
@@ -72,6 +76,8 @@ if (oneAt >= 0) {
     await page.waitForFunction((play) => document.querySelector(play) || /^Error/.test(document.getElementById('summary')?.textContent ?? ''), play, { timeout: 600_000 });
     // Started by the card's Play button, as a visitor starts it (clicked in the page: the card may
     // be closed). Let the train get going, then count the frames each second.
+    // (The window for the stalls opens just before the press, and closes after the counted seconds.)
+    await page.evaluate('window.kbFrames.openWindow(true)');
     const pressed = await page.evaluate((play) => {
       const button = document.querySelector(play) as HTMLButtonElement | null;
       button?.click();
@@ -115,7 +121,9 @@ if (oneAt >= 0) {
       return { perSecond, running: k.interaction.motorRunning(), moved, round, turning };
     }, [SECONDS, run.part] as [number, number]);
     const beside = besideEnd(start);
-    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, pressed, ...result, beside }));
+    await page.evaluate('window.kbFrames.closeWindow(false)');
+    const stalls = stallFigures((await page.evaluate('window.kbFrames.take()')) as FrameWindow[]);
+    console.log(JSON.stringify({ set, part: run.part, n: run.n, model: run.model, pressed, ...result, ...stalls, beside }));
   } finally {
     await browser.close();
   }
@@ -191,7 +199,7 @@ if (oneAt >= 0) {
       console.log(`${set}: the train did not run (part ${found.part}, moved ${Math.round(found.moved)} LDU); not kept`);
       continue;
     }
-    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), load, ...(found.beside ? { beside: found.beside } : {}), date, commit };
+    kept[set] = { average, lowest, part: found.part, perSecond: perSecond.map((x) => Math.round(x)), load, pressMs: found.pressMs, stallMs: found.stallMs, stallAt: found.stallAt, gaps200: found.gaps200, stalls: STALLS_NOT_JUDGED, ...(found.beside ? { beside: found.beside } : {}), date, commit };
     console.log(`${set}: ${average} fps on average, ${lowest} at the lowest (part ${found.part}, moved ${Math.round(found.moved)} LDU, load ${load}${found.beside ? `, ${found.beside.othersCores} cores busy with other work` : ''})`);
   }
   const sorted = Object.fromEntries(Object.keys(kept).sort().map((k) => [k, kept[k]]));
