@@ -54,7 +54,8 @@
 //                                     doesn't work doesn't (see causes.ts), from the results
 //                                     already written, and writes each one's `cause`
 //   npm run functions -- 855 --alone  every function that shares its set's process checked in one of its
-//                                     own too, and compared (see alsoAlone), not one in twenty
+//                                     own too, and compared (see alsoAlone), not one in twenty;
+//                                     KINEBRICK_ALONE=1 asks the same, for a test runner
 //   npm run functions -- --quick      only the quick sets (QUICK): a couple of minutes, for every
 //                                     change; the whole check takes about an hour
 //
@@ -3414,7 +3415,7 @@ async function main() {
   // (see Kept). What it's compared on: the check's code, its options, the set's holds.
   const skipping = args.includes('--skip');
   const code = await codeDigest();
-  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
+  const options = digestOf(Object.entries(process.env).filter(([k]) => k.startsWith('KINEBRICK_') && k !== 'KINEBRICK_SHAPES_SHOWN' && k !== 'KINEBRICK_TIMES' && k !== 'KINEBRICK_ALONE' && k !== 'KINEBRICK_READINGS').sort(([a], [b]) => (a < b ? -1 : 1)));
   const holdsOf = (set: string) => digestOf(heldResults.filter((h) => h.set === set));
 
   // The sets with functions, slowest first, by how long each took the last time (a set that timed
@@ -3704,7 +3705,7 @@ async function main() {
       const these = [...todo].sort((i, j) => i - j);
       const nameOf = (i: number) => `${s.data.set} function ${i + 1}`;
       // The first of them has none before it: nothing to compare.
-      const alone = these.slice(1).filter((i) => args.includes('--alone') || alsoAlone(s.data.set, i));
+      const alone = these.slice(1).filter((i) => args.includes('--alone') || process.env.KINEBRICK_ALONE === '1' || alsoAlone(s.data.set, i));
       queue.push(async () => {
         for (const [k, entry] of (await runAll(these, null, (i, found) => alone.includes(i) && compare(nameOf(i), found))).entries()) {
           checked[these[k]] = entry ?? checked[these[k]];
