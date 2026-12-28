@@ -1,7 +1,8 @@
 // Whether a set is green, and its colour bucket, as the status page shows it (ruled 2026-12-10):
 // every checked function that counts works (spring functions don't yet: SPRINGS_COUNT_TOWARDS_GREEN), its track (if any) is read as a track, and nothing it was seen to
 // do in the viewer is below Erik's bar of 10 frames a second (decision 730; see noProof below),
-// and every row of its Mechanisms card plays when the model is opened from the menu (the menu's test,
+// and no row of its Mechanisms card fails the Play test (see playFaults), and every row with a Play button
+// plays when the model is opened from the menu (the menu's test,
 // decision 739), and a model that stands on tyres or tracks moves as a whole when they move (the
 // locomotion gate, Erik's word of 2026-12-12), and each function of it that a control works was shown
 // in the viewer and has a frame figure (see notProven), and no row of its card fails after another
@@ -9,6 +10,7 @@
 // Used by the status page (scripts/status-page.ts) for its boxes, and for the viewer's Working sets
 // menu (data/working-sets.json, see workingSets below), so that the two agree.
 
+import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Beside } from './beside.ts';
@@ -48,7 +50,11 @@ export type Swept = { functions: { function: number; msOneCall?: number; msPerSt
 // `afterAnother`: a row's frames played right after another row (function `after`), a condition of its own beside
 // `fps`, which is the better of two plays from Reset; in records from gate 762 on.
 export type AfterAnother = Frames & { after: number; twice?: true };
-export type Played = { functions: { function: number; verdict?: string; fps?: Frames; afterAnother?: AfterAnother }[] };
+// `misjudged`: why the Play test itself misjudges the row (see markMisjudged).
+export type Played = { functions: { function: number; verdict?: string; reason?: string; fps?: Frames; afterAnother?: AfterAnother; misjudged?: string }[] };
+// A row that plays, but that the Play test says does not (data/play-misjudged.json): `why` it is misjudged,
+// and the commit that mends the test, `mend`.
+export type Misjudged = { set: string; function: number; why: string; mend: string };
 // The menu's test (scripts/drags/menu.ts, data/menu/<set>.json; Erik, 2026-12-11): each packed model
 // of the set opened as the menu opens it, Play pressed on each row of its card. A row passes when no
 // message shows and something moves; `error` where the model did not open or the page failed.
@@ -74,6 +80,35 @@ export const menuFaults = (menu: Menu | null): string[] | null => {
   const faults = menu.models.flatMap((m) => [...(m.error ? [`${m.model}: ${m.error}`] : []), ...m.rows.filter((r) => !r.passes).map((r) => `${m.model}: ${r.name}: ${r.why}`)]);
   return faults.length ? faults : null;
 };
+
+// The entries that still stand at a commit: one lapses once the mend of the test is in it, and the row is
+// then judged by its record, to be made again with the mended test. A mend that this clone does not know is not in.
+export const misjudgedAt = (all: Misjudged[], at = 'HEAD') => all.filter((m) => spawnSync('git', ['merge-base', '--is-ancestor', m.mend, at]).status !== 0);
+
+// A set's Play record, with its rows that the test misjudges marked so.
+export function markMisjudged(set: string, panel: Played | null, misjudged: Misjudged[]): Played | null {
+  const why = new Map(misjudged.filter((m) => m.set === set).map((m) => [m.function, m.why]));
+  if (!panel || !why.size) return panel;
+  return { ...panel, functions: panel.functions.map((f) => (why.has(f.function) ? { ...f, misjudged: why.get(f.function) } : f)) };
+}
+
+// The rows that keep a set from green by the Play test (from gate 762 on; the orchestrator, 28 December 2026): the
+// function works by the check and is not held (a held one has another result), and its row does not play. The
+// card greys such a row, so neither the menu's test nor that of the pairs ever presses it: until gate 762 a set
+// was green because its bad rows were hidden. A function with no row has no record, and is not asked; nor is
+// a row that the test misjudges, nor a spring function while those don't count.
+export function rowsNotPlaying(record: SetRecord, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): { function: number; reason: string }[] {
+  const rows = (panel?.functions ?? []).filter((f) => {
+    const fn = record.curated.functions[f.function - 1];
+    return record.generated?.functions?.[f.function - 1]?.result === 'works' && (springsCount || !fn?.springBack) && !f.verdict?.startsWith('plays') && !f.misjudged;
+  });
+  return rows.map((f) => ({ function: f.function, reason: f.reason ?? 'no reason given' }));
+}
+// The same, one line for each, or null where there are none.
+export function playFaults(record: SetRecord, panel: Played | null, springsCount = SPRINGS_COUNT_TOWARDS_GREEN): string[] | null {
+  const faults = rowsNotPlaying(record, panel, springsCount).map((f) => `function ${f.function} does not play: ${f.reason}`);
+  return faults.length ? faults : null;
+}
 
 // Why a set fails the test of the pairs of rows, or null where it passes (the orchestrator's rule of gate
 // 759): a line for each pair that failed twice, each model that did not open, and each row that plays now
@@ -146,6 +181,8 @@ export type Status = {
   locomotion: string[] | null;
   // Why it fails the test of the pairs of rows (see pairFaults); null where it passes or was not asked.
   pairs: string[] | null;
+  // Its rows that do not play (see playFaults); null where there are none.
+  play: string[] | null;
   // Its functions that work in the check and are not proved in the viewer (see notProven).
   notProven: string[];
 };
@@ -191,19 +228,25 @@ export function statusOf(record: SetRecord, sweep: Swept | null, panel: Played |
   const pairsWhy = pairs === undefined ? null : pairFaults(record, panel, pairs);
   // Nor one with a function that was never shown in the viewer, or that has no frame figure.
   const unproved = notProven(record, sweep, panel, springsCount);
-  const heldBack = unproved.length > 0 || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
+  // Nor one with a row of its card that does not play.
+  const playWhy = playFaults(record, panel, springsCount);
+  const heldBack = unproved.length > 0 || playWhy !== null || !!record.generated?.unreadTracks || slow.below.length > 0 || slow.loaded.length > 0 || (!measured && !UNMEASURED_COUNTS_GREEN) || menuWhy !== null || locomotionWhy !== null || pairsWhy !== null;
   const bucket = bucketOf(results, record.curated.functions, heldBack, springsCount);
-  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, notProven: unproved };
+  return { works, partly, no, share, bucket, slow, measured, menu: menuWhy, locomotion: locomotionWhy, pairs: pairsWhy, play: playWhy, notProven: unproved };
 }
 
 const read = (path: string) => (existsSync(path) ? JSON.parse(readFileSync(path, 'utf-8')) : null);
+
+// The rows the Play test misjudges, by the file, that still stand in this tree.
+let misjudgedHere: Misjudged[] | null = null;
+export const misjudgedNow = () => (misjudgedHere ??= misjudgedAt(read(join('data', 'play-misjudged.json')) ?? []));
 
 // A set's status from the files on disk (its name as data/sets has it: "852-1"); with `withMenu`
 // false, without the menu's test and that of the pairs of rows (see statusOf).
 export function statusOfSet(set: string, withMenu = true): Status {
   const menu = withMenu ? (read(join('data', 'menu', `${set}.json`)) as Menu | null) : undefined;
   const pairs = withMenu ? (read(join('data', 'pairs', `${set}.json`)) as Pairs | null) : undefined;
-  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), read(join('data', 'panel', `${set}.json`)), menu, read(join('data', 'locomotion', `${set}.json`)), pairs);
+  return statusOf(read(join('data', 'sets', `${set}.json`)), read(join('data', 'viewer', `${set}.json`)), markMisjudged(set, read(join('data', 'panel', `${set}.json`)), misjudgedNow()), menu, read(join('data', 'locomotion', `${set}.json`)), pairs);
 }
 
 // A model file's name as the viewer knows it: "models/855-Mobile Crane.mpd" is "855-Mobile Crane".
@@ -220,7 +263,7 @@ export function workingSets(): string[] {
     if (!(record.generated?.functions ?? []).length) continue;
     const status = statusOfSet(record.set);
     // Said for the one who writes the list: the sets that all but this would make green.
-    const why = [...status.notProven, ...(status.pairs ?? [])];
+    const why = [...status.notProven, ...(status.play ?? []), ...(status.pairs ?? [])];
     if (why.length && bucketOf(record.generated!.functions!, record.curated.functions, false) === 4) console.log(`${record.set} held back: ${why.join('; ')}`);
     if (status.bucket !== 4) continue;
     for (const model of [record.curated.model, ...record.curated.functions.map((f) => f.model)]) if (model && packed.has(modelName(model))) out.add(modelName(model));
