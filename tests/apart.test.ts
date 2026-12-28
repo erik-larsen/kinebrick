@@ -34,6 +34,28 @@ describe('apart', () => {
     expect(outside(left)).toBeLessThan(1e-12);
   });
 
+  // Of the first of these motions next to nothing is left without the part, of the next next to nothing without the
+  // first, and so on, as in the 42080 Forest Machine's function 3, all of it in whole's span to the last digit.
+  it('makes none of it where next to nothing is left of one motion after another', () => {
+    let seed = 7;
+    const random = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) - 0.5;
+    const some = (n: number, long: number) => orthonormalize(Array.from({ length: n }, () => Array.from({ length: long }, random)));
+    const own = 4;
+    const n = 9;
+    // The share of each motion in the four that are not the part's: a staircase, each step 1e-4 wide.
+    const shares = Array.from({ length: own }, (_, c) => Array.from({ length: n }, (_, r) => (r === c ? 1e-4 : r === c + 1 ? 1 : r > c + 1 ? random() : 0)));
+    const columns = orthonormalize([...shares.reverse(), ...some(n, n)]).slice(0, n);
+    const space = some(n, 40);
+    const inSpace = (weights: number[]) => space[0].map((_, i) => weights.reduce((sum, w, k) => sum + w * space[k][i], 0));
+    const all = Array.from({ length: n }, (_, r) => inSpace(columns.map((c) => c[r])));
+    const taken = space.slice(own);
+    expect(orthonormalize(all.map((m) => without(m, taken)), 1e-6).length).toBeGreaterThan(own);
+    const left = apart(all, taken);
+    expect(left.length).toBe(own);
+    // They are the four that are not the part's.
+    for (const m of space.slice(0, own)) expect(Math.hypot(...without(m, left))).toBeLessThan(1e-9);
+  });
+
   it('leaves the rest as it was, to the last digit', () => {
     const exact = [unit(0), unit(1)];
     expect(apart(whole, exact)).toEqual(orthonormalize(whole.map((m) => without(m, exact)), 1e-6));
