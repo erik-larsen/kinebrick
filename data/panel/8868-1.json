@@ -1,37 +1,76 @@
 {
   "set": "8868-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T21:26:12.419Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T11:07:46.489Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 468,
-      "load": 9.3,
+      "freezeMs": 427,
+      "load": 4.2,
       "fps": {
         "median": 60,
-        "worst": 58,
-        "longestMs": 50,
-        "pressMs": 31,
-        "steps": 317,
-        "frames": 317,
+        "worst": 59,
+        "longestMs": 33,
+        "pressMs": 19,
+        "stallMs": 33,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 315,
+        "frames": 316,
         "seconds": 5.3,
-        "calib": 1.1,
-        "load": 9.1,
+        "calib": 1.03,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:05:47.051Z",
+          "to": "2026-12-28T11:05:52.358Z",
+          "load": [
+            4.2,
+            4.1
+          ],
+          "jobs": [
+            "42042-1 function 6",
+            "42129-1 all step 0.035, closings near 0.001 LDU",
+            "42042-1 function 9"
+          ],
+          "othersSeconds": 16.3,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 67,
+        "stallAt": 11,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:05:39.534Z",
+          "to": "2026-12-28T11:05:44.870Z",
+          "load": [
+            3.9,
+            4.2
+          ],
+          "jobs": [
+            "42042-1 function 11",
+            "42129-1 all step 0.035, closings near 0.001 LDU",
+            "42042-1 function 6"
+          ],
+          "othersSeconds": 17.7,
+          "othersCores": 3.3
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 156.5,
+          "controlMoved": 169.3,
           "moves": [
             [
               2557,
-              156.5
+              169.3
             ],
             [
               2721,
@@ -39,7 +78,7 @@
             ],
             [
               3360,
-              19.3
+              19.8
             ]
           ],
           "stays": [],
@@ -47,30 +86,48 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 468,
-          "load": 9.3,
+          "freezeMs": 427,
+          "load": 4.2,
           "fps": {
             "median": 60,
-            "worst": 55,
-            "longestMs": 100,
-            "pressMs": 41,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.4,
-            "calib": 1.1,
-            "load": 9.3,
+            "worst": 57,
+            "longestMs": 67,
+            "pressMs": 33,
+            "stallMs": 67,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.3,
+            "calib": 1.03,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:05:39.534Z",
+              "to": "2026-12-28T11:05:44.870Z",
+              "load": [
+                3.9,
+                4.2
+              ],
+              "jobs": [
+                "42042-1 function 11",
+                "42129-1 all step 0.035, closings near 0.001 LDU",
+                "42042-1 function 6"
+              ],
+              "othersSeconds": 17.7,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 159.9,
+          "controlMoved": 169.5,
           "moves": [
             [
               2557,
-              159.9
+              169.5
             ],
             [
               2721,
@@ -78,7 +135,7 @@
             ],
             [
               3360,
-              19.5
+              19.9
             ]
           ],
           "stays": [],
@@ -86,21 +143,39 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 247,
-          "load": 9.1,
+          "freezeMs": 198,
+          "load": 4.2,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 50,
-            "pressMs": 31,
-            "steps": 317,
-            "frames": 317,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 19,
+            "stallMs": 33,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 1.1,
-            "load": 9.1,
+            "calib": 1.03,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:05:47.051Z",
+              "to": "2026-12-28T11:05:52.358Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "42042-1 function 6",
+                "42129-1 all step 0.035, closings near 0.001 LDU",
+                "42042-1 function 9"
+              ],
+              "othersSeconds": 16.3,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -110,38 +185,76 @@
       "function": 2,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 270,
-      "load": 9.1,
+      "freezeMs": 162,
+      "load": 4.2,
       "fps": {
-        "median": 48,
-        "worst": 46,
-        "longestMs": 100,
+        "median": 60,
+        "worst": 57,
+        "longestMs": 50,
         "pressMs": 16,
-        "steps": 504,
-        "frames": 294,
-        "seconds": 6,
-        "calib": 1.1,
-        "load": 8.8,
+        "stallMs": 50,
+        "stallAt": 354,
+        "gaps200": 0,
+        "steps": 491,
+        "frames": 319,
+        "seconds": 5.4,
+        "calib": 1.03,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:05:54.511Z",
+          "to": "2026-12-28T11:05:59.929Z",
+          "load": [
+            4.2,
+            4.2
+          ],
+          "jobs": [
+            "42042-1 function 9",
+            "42129-1 all step 0.035, closings near 0.001 LDU",
+            "42042-1 function 8"
+          ],
+          "othersSeconds": 17.2,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 17,
+      "stall": {
+        "stallMs": 50,
+        "stallAt": 354,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:05:54.511Z",
+          "to": "2026-12-28T11:05:59.929Z",
+          "load": [
+            4.2,
+            4.2
+          ],
+          "jobs": [
+            "42042-1 function 9",
+            "42129-1 all step 0.035, closings near 0.001 LDU",
+            "42042-1 function 8"
+          ],
+          "othersSeconds": 17.2,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 95.4,
           "moves": [
             [
               75,
-              24.4
+              23.4
             ],
             [
               80,
-              24.4
+              22.3
             ],
             [
               132,
-              16.9
+              15.5
             ]
           ],
           "stays": [
@@ -170,21 +283,39 @@
               0
             ]
           ],
-          "freezeMs": 198,
-          "load": 8.8,
+          "freezeMs": 162,
+          "load": 4.2,
           "fps": {
-            "median": 48,
-            "worst": 46,
-            "longestMs": 100,
+            "median": 60,
+            "worst": 57,
+            "longestMs": 50,
             "pressMs": 16,
-            "steps": 504,
-            "frames": 294,
-            "seconds": 6,
-            "calib": 1.1,
-            "load": 8.8,
+            "stallMs": 50,
+            "stallAt": 354,
+            "gaps200": 0,
+            "steps": 491,
+            "frames": 319,
+            "seconds": 5.4,
+            "calib": 1.03,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:05:54.511Z",
+              "to": "2026-12-28T11:05:59.929Z",
+              "load": [
+                4.2,
+                4.2
+              ],
+              "jobs": [
+                "42042-1 function 9",
+                "42129-1 all step 0.035, closings near 0.001 LDU",
+                "42042-1 function 8"
+              ],
+              "othersSeconds": 17.2,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
@@ -193,15 +324,15 @@
           "moves": [
             [
               75,
-              22.3
+              21.4
             ],
             [
               80,
-              24
+              21.4
             ],
             [
               132,
-              17
+              14.8
             ]
           ],
           "stays": [
@@ -230,21 +361,40 @@
               0
             ]
           ],
-          "freezeMs": 270,
-          "load": 9.1,
+          "freezeMs": 94,
+          "load": 4.3,
           "fps": {
-            "median": 50,
-            "worst": 46,
-            "longestMs": 117,
-            "pressMs": 2,
-            "steps": 531,
-            "frames": 315,
-            "seconds": 6.4,
-            "calib": 1.1,
-            "load": 9.1,
+            "median": 60,
+            "worst": 55,
+            "longestMs": 50,
+            "pressMs": 16,
+            "stallMs": 50,
+            "stallAt": 342,
+            "gaps200": 0,
+            "steps": 497,
+            "frames": 317,
+            "seconds": 5.4,
+            "calib": 1.03,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:01.990Z",
+              "to": "2026-12-28T11:06:07.410Z",
+              "load": [
+                4.2,
+                4.2
+              ],
+              "jobs": [
+                "42042-1 function 8",
+                "42129-1 all step 0.035, closings near 0.001 LDU",
+                "42042-1 function 5",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 18.8,
+              "othersCores": 3.5
+            }
           },
           "reason": null
         }
@@ -254,26 +404,64 @@
       "function": 3,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 273,
-      "load": 9.3,
+      "freezeMs": 259,
+      "load": 4.6,
       "fps": {
-        "median": 56,
-        "worst": 53,
+        "median": 60,
+        "worst": 59,
         "longestMs": 33,
         "pressMs": 17,
-        "steps": 362,
-        "frames": 362,
-        "seconds": 6.6,
-        "calib": 1.1,
-        "load": 9.3,
+        "stallMs": 33,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 352,
+        "frames": 352,
+        "seconds": 5.9,
+        "calib": 1.03,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:06:09.636Z",
+          "to": "2026-12-28T11:06:15.594Z",
+          "load": [
+            4.3,
+            4.6
+          ],
+          "jobs": [
+            "42042-1 function 5",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "42042-1 function 7"
+          ],
+          "othersSeconds": 20.4,
+          "othersCores": 3.4
+        }
       },
-      "seconds": 18,
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 9,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:06:09.636Z",
+          "to": "2026-12-28T11:06:15.594Z",
+          "load": [
+            4.3,
+            4.6
+          ],
+          "jobs": [
+            "42042-1 function 5",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "42042-1 function 7"
+          ],
+          "othersSeconds": 20.4,
+          "othersCores": 3.4
+        }
+      },
+      "seconds": 17,
       "runs": [
         {
-          "controlMoved": 165.7,
+          "controlMoved": 176.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -284,37 +472,55 @@
             "played": [
               {
                 "part": 3338,
-                "moved": 179.6,
+                "moved": 179.7,
                 "shows": [
                   [
                     3338,
-                    179.6
+                    179.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 271,
-          "load": 9.3,
+          "freezeMs": 259,
+          "load": 4.6,
           "fps": {
-            "median": 56,
-            "worst": 53,
+            "median": 60,
+            "worst": 59,
             "longestMs": 33,
             "pressMs": 17,
-            "steps": 362,
-            "frames": 362,
-            "seconds": 6.6,
-            "calib": 1.1,
-            "load": 9.3,
+            "stallMs": 33,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 352,
+            "frames": 352,
+            "seconds": 5.9,
+            "calib": 1.03,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:09.636Z",
+              "to": "2026-12-28T11:06:15.594Z",
+              "load": [
+                4.3,
+                4.6
+              ],
+              "jobs": [
+                "42042-1 function 5",
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "42042-1 function 7"
+              ],
+              "othersSeconds": 20.4,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.3,
+          "controlMoved": 176.1,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -325,32 +531,50 @@
             "played": [
               {
                 "part": 3338,
-                "moved": 179.9,
+                "moved": 179.5,
                 "shows": [
                   [
                     3338,
-                    179.9
+                    179.5
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 273,
-          "load": 9.3,
+          "freezeMs": 134,
+          "load": 4.6,
           "fps": {
-            "median": 54,
-            "worst": 53,
-            "longestMs": 50,
-            "pressMs": 19,
-            "steps": 361,
-            "frames": 361,
-            "seconds": 6.7,
-            "calib": 1.1,
-            "load": 9.3,
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 17,
+            "stallMs": 33,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 368,
+            "frames": 368,
+            "seconds": 6.2,
+            "calib": 1.03,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:17.719Z",
+              "to": "2026-12-28T11:06:23.959Z",
+              "load": [
+                4.6,
+                4.6
+              ],
+              "jobs": [
+                "42042-1 function 7",
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "42042-1 function 1"
+              ],
+              "othersSeconds": 22.5,
+              "othersCores": 3.6
+            }
           },
           "reason": null
         }
@@ -360,38 +584,157 @@
       "function": 4,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 253,
-      "load": 10.3,
+      "freezeMs": 248,
+      "load": 4.5,
       "fps": {
-        "median": 52,
-        "worst": 50,
-        "longestMs": 50,
-        "pressMs": 19,
-        "steps": 616,
-        "frames": 616,
-        "seconds": 11.9,
-        "calib": 1.1,
-        "load": 11.4,
+        "median": 60,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 18,
+        "stallMs": 33,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 572,
+        "frames": 572,
+        "seconds": 9.6,
+        "calib": 1.03,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:06:26.188Z",
+          "to": "2026-12-28T11:06:35.794Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "8110-1 function 3",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 34.1,
+          "othersCores": 3.6
+        }
       },
-      "seconds": 28,
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 9,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:06:26.188Z",
+          "to": "2026-12-28T11:06:35.794Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "8110-1 function 3",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 34.1,
+          "othersCores": 3.6
+        }
+      },
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 176.7,
+          "controlMoved": 155.8,
           "moves": [
             [
               27,
-              162.6
+              179.2
             ],
             [
               1975,
-              165.7
+              179.5
             ],
             [
               2898,
-              161.1
+              171
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "controls": {
+            "played": [
+              {
+                "part": 3342,
+                "moved": 179.7,
+                "shows": [
+                  [
+                    27,
+                    180
+                  ],
+                  [
+                    1975,
+                    180
+                  ],
+                  [
+                    2898,
+                    179.6
+                  ],
+                  [
+                    2910,
+                    17.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 248,
+          "load": 4.5,
+          "fps": {
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 18,
+            "stallMs": 33,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 572,
+            "frames": 572,
+            "seconds": 9.6,
+            "calib": 1.03,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:26.188Z",
+              "to": "2026-12-28T11:06:35.794Z",
+              "load": [
+                4.6,
+                4.5
+              ],
+              "jobs": [
+                "8110-1 function 3",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 34.1,
+              "othersCores": 3.6
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 170.4,
+          "moves": [
+            [
+              27,
+              179.8
+            ],
+            [
+              1975,
+              179.8
+            ],
+            [
+              2898,
+              111.1
             ]
           ],
           "stays": [],
@@ -415,7 +758,7 @@
                   ],
                   [
                     2898,
-                    179.8
+                    179.9
                   ],
                   [
                     2910,
@@ -426,87 +769,38 @@
             ],
             "all": true
           },
-          "freezeMs": 253,
-          "load": 10.3,
+          "freezeMs": 216,
+          "load": 4.7,
           "fps": {
-            "median": 52,
-            "worst": 49,
-            "longestMs": 34,
-            "pressMs": 18,
-            "steps": 618,
-            "frames": 618,
-            "seconds": 11.9,
-            "calib": 1.1,
-            "load": 10.3,
+            "median": 60,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 16,
+            "stallMs": 33,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 502,
+            "frames": 502,
+            "seconds": 8.4,
+            "calib": 1.03,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 178.1,
-          "moves": [
-            [
-              27,
-              162.1
-            ],
-            [
-              1975,
-              162.7
-            ],
-            [
-              2898,
-              163.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "controls": {
-            "played": [
-              {
-                "part": 3342,
-                "moved": 179.8,
-                "shows": [
-                  [
-                    27,
-                    179.9
-                  ],
-                  [
-                    1975,
-                    179.9
-                  ],
-                  [
-                    2898,
-                    179.8
-                  ],
-                  [
-                    2910,
-                    17.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 242,
-          "load": 11.4,
-          "fps": {
-            "median": 52,
-            "worst": 50,
-            "longestMs": 50,
-            "pressMs": 19,
-            "steps": 616,
-            "frames": 616,
-            "seconds": 11.9,
-            "calib": 1.1,
-            "load": 11.4,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:37.969Z",
+              "to": "2026-12-28T11:06:46.410Z",
+              "load": [
+                4.5,
+                4.7
+              ],
+              "jobs": [
+                "8110-1 function 3",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 29.9,
+              "othersCores": 3.5
+            }
           },
           "reason": null
         }
@@ -516,21 +810,57 @@
       "function": 5,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 271,
-      "load": 11.3,
+      "freezeMs": 260,
+      "load": 4.8,
       "fps": {
         "median": 60,
-        "worst": 59,
-        "longestMs": 33,
-        "pressMs": 7,
-        "steps": 26,
-        "frames": 310,
-        "seconds": 5.2,
-        "calib": 1.1,
-        "load": 11.5,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 11,
+        "stallMs": 17,
+        "stallAt": 9,
+        "gaps200": 0,
+        "steps": 27,
+        "frames": 306,
+        "seconds": 5.1,
+        "calib": 1.03,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:06:56.053Z",
+          "to": "2026-12-28T11:07:01.192Z",
+          "load": [
+            4.6,
+            4.8
+          ],
+          "jobs": [
+            "8110-1 function 8",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.4,
+          "othersCores": 3.4
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 18,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:06:48.595Z",
+          "to": "2026-12-28T11:06:53.807Z",
+          "load": [
+            4.7,
+            4.8
+          ],
+          "jobs": [
+            "8110-1 function 8",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 19.2,
+          "othersCores": 3.7
+        }
       },
       "seconds": 15,
       "runs": [
@@ -539,19 +869,19 @@
           "moves": [
             [
               2045,
-              171.6
+              177.6
             ],
             [
               2420,
-              186.4
+              187
             ],
             [
               1409,
-              59.3
+              62
             ],
             [
               1412,
-              59
+              62
             ]
           ],
           "stays": [
@@ -586,26 +916,43 @@
               "up"
             ],
             "strokes": [
-              201,
-              3308
+              213,
+              3300
             ],
             "timedOut": false
           },
-          "freezeMs": 232,
-          "load": 11.5,
+          "freezeMs": 209,
+          "load": 4.6,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 7,
+            "pressMs": 8,
+            "stallMs": 33,
+            "stallAt": 18,
+            "gaps200": 0,
             "steps": 26,
-            "frames": 310,
+            "frames": 308,
             "seconds": 5.2,
-            "calib": 1.1,
-            "load": 11.5,
+            "calib": 1.03,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:48.595Z",
+              "to": "2026-12-28T11:06:53.807Z",
+              "load": [
+                4.7,
+                4.8
+              ],
+              "jobs": [
+                "8110-1 function 8",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 19.2,
+              "othersCores": 3.7
+            }
           },
           "reason": null
         },
@@ -614,19 +961,19 @@
           "moves": [
             [
               2045,
-              173.8
+              176.6
             ],
             [
               2420,
-              186.8
+              186.9
             ],
             [
               1409,
-              61.4
+              62
             ],
             [
               1412,
-              61.7
+              62
             ]
           ],
           "stays": [
@@ -662,25 +1009,42 @@
             ],
             "strokes": [
               203,
-              3292
+              3318
             ],
             "timedOut": false
           },
-          "freezeMs": 271,
-          "load": 11.3,
+          "freezeMs": 260,
+          "load": 4.8,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 6,
-            "steps": 26,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.1,
-            "load": 11.3,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 27,
+            "frames": 306,
+            "seconds": 5.1,
+            "calib": 1.03,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:06:56.053Z",
+              "to": "2026-12-28T11:07:01.192Z",
+              "load": [
+                4.6,
+                4.8
+              ],
+              "jobs": [
+                "8110-1 function 8",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 17.4,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         }
@@ -690,34 +1054,146 @@
       "function": 6,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 255,
-      "load": 11.2,
+      "freezeMs": 271,
+      "load": 5.1,
       "fps": {
         "median": 60,
-        "worst": 58,
-        "longestMs": 33,
-        "pressMs": 11,
-        "steps": 26,
-        "frames": 306,
-        "seconds": 5.1,
-        "calib": 1.1,
-        "load": 11.4,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 27,
+        "frames": 301,
+        "seconds": 5,
+        "calib": 1.03,
+        "load": 5,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:07:10.573Z",
+          "to": "2026-12-28T11:07:15.632Z",
+          "load": [
+            5.1,
+            5
+          ],
+          "jobs": [
+            "8110-1 function 14",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "8110-1 function 7"
+          ],
+          "othersSeconds": 18.6,
+          "othersCores": 3.7
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 4026,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:07:03.434Z",
+          "to": "2026-12-28T11:07:08.497Z",
+          "load": [
+            4.8,
+            4.7
+          ],
+          "jobs": [
+            "8110-1 function 14",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 20.1,
+          "othersCores": 4
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
           "controlMoved": 30,
           "moves": [
             [
               2459,
-              31.3
+              30.9
             ],
             [
               2185,
-              55
+              54.3
+            ]
+          ],
+          "stays": [
+            [
+              2420,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              2420,
+              0,
+              0
+            ]
+          ],
+          "air": {
+            "reached": [
+              "down",
+              "up"
+            ],
+            "strokes": [
+              602,
+              3363
+            ],
+            "timedOut": false
+          },
+          "freezeMs": 271,
+          "load": 5.1,
+          "fps": {
+            "median": 60,
+            "worst": 59,
+            "longestMs": 33,
+            "pressMs": 12,
+            "stallMs": 33,
+            "stallAt": 4026,
+            "gaps200": 0,
+            "steps": 27,
+            "frames": 300,
+            "seconds": 5,
+            "calib": 1.03,
+            "load": 4.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:07:03.434Z",
+              "to": "2026-12-28T11:07:08.497Z",
+              "load": [
+                4.8,
+                4.7
+              ],
+              "jobs": [
+                "8110-1 function 14",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 20.1,
+              "othersCores": 4
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 30,
+          "moves": [
+            [
+              2459,
+              31.1
+            ],
+            [
+              2185,
+              54.6
             ]
           ],
           "stays": [
@@ -744,83 +1220,43 @@
             ],
             "strokes": [
               601,
-              3349
+              3364
             ],
             "timedOut": false
           },
-          "freezeMs": 255,
-          "load": 11.2,
+          "freezeMs": 96,
+          "load": 5,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 11,
-            "steps": 26,
-            "frames": 306,
-            "seconds": 5.1,
-            "calib": 1.1,
-            "load": 11.4,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 27,
+            "frames": 301,
+            "seconds": 5,
+            "calib": 1.03,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": true
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 30,
-          "moves": [
-            [
-              2459,
-              31.3
-            ],
-            [
-              2185,
-              55
-            ]
-          ],
-          "stays": [
-            [
-              2420,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              2420,
-              0,
-              0
-            ]
-          ],
-          "air": {
-            "reached": [
-              "down",
-              "up"
-            ],
-            "strokes": [
-              605,
-              3355
-            ],
-            "timedOut": false
-          },
-          "freezeMs": 126,
-          "load": 11.2,
-          "fps": {
-            "median": 60,
-            "worst": 57,
-            "longestMs": 33,
-            "pressMs": 1,
-            "steps": 26,
-            "frames": 304,
-            "seconds": 5.1,
-            "calib": 1.1,
-            "load": 11.2,
-            "cores": 12,
-            "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:07:10.573Z",
+              "to": "2026-12-28T11:07:15.632Z",
+              "load": [
+                5.1,
+                5
+              ],
+              "jobs": [
+                "8110-1 function 14",
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "8110-1 function 7"
+              ],
+              "othersSeconds": 18.6,
+              "othersCores": 3.7
+            }
           },
           "reason": null
         }
@@ -830,21 +1266,57 @@
       "function": 7,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 187,
-      "load": 11.5,
+      "freezeMs": 182,
+      "load": 4.9,
       "fps": {
         "median": 60,
-        "worst": 58,
-        "longestMs": 33,
-        "pressMs": 6,
-        "steps": 26,
-        "frames": 309,
-        "seconds": 5.2,
-        "calib": 1.1,
-        "load": 11.3,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 12,
+        "stallMs": 17,
+        "stallAt": 10,
+        "gaps200": 0,
+        "steps": 27,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 1.03,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:07:17.702Z",
+          "to": "2026-12-28T11:07:23.057Z",
+          "load": [
+            5,
+            4.8
+          ],
+          "jobs": [
+            "8110-1 function 7",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.3,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 10,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:07:17.702Z",
+          "to": "2026-12-28T11:07:23.057Z",
+          "load": [
+            5,
+            4.8
+          ],
+          "jobs": [
+            "8110-1 function 7",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.3,
+          "othersCores": 3.2
+        }
       },
       "seconds": 15,
       "runs": [
@@ -853,11 +1325,11 @@
           "moves": [
             [
               2831,
-              62.3
+              63.4
             ],
             [
               2744,
-              57.2
+              58.6
             ]
           ],
           "stays": [
@@ -883,26 +1355,43 @@
               "up"
             ],
             "strokes": [
-              53,
-              2987
+              45,
+              2998
             ],
             "timedOut": false
           },
-          "freezeMs": 126,
-          "load": 11.3,
+          "freezeMs": 96,
+          "load": 4.9,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 6,
-            "steps": 26,
-            "frames": 309,
-            "seconds": 5.2,
-            "calib": 1.1,
-            "load": 11.3,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 27,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 1.03,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:07:17.702Z",
+              "to": "2026-12-28T11:07:23.057Z",
+              "load": [
+                5,
+                4.8
+              ],
+              "jobs": [
+                "8110-1 function 7",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 17.3,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
@@ -911,11 +1400,11 @@
           "moves": [
             [
               2831,
-              61.9
+              63.4
             ],
             [
               2744,
-              57.2
+              58.6
             ]
           ],
           "stays": [
@@ -941,26 +1430,43 @@
               "up"
             ],
             "strokes": [
-              47,
+              55,
               2987
             ],
             "timedOut": false
           },
-          "freezeMs": 187,
-          "load": 11.5,
+          "freezeMs": 182,
+          "load": 4.9,
           "fps": {
             "median": 60,
-            "worst": 58,
-            "longestMs": 33,
-            "pressMs": 6,
-            "steps": 25,
-            "frames": 306,
-            "seconds": 5.2,
-            "calib": 1.1,
-            "load": 11.5,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 28,
+            "frames": 302,
+            "seconds": 5,
+            "calib": 1.03,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:07:25.218Z",
+              "to": "2026-12-28T11:07:30.289Z",
+              "load": [
+                4.9,
+                4.9
+              ],
+              "jobs": [
+                "8110-1 function 11",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 18.6,
+              "othersCores": 3.7
+            }
           },
           "reason": null
         }
@@ -970,21 +1476,59 @@
       "function": 8,
       "model": "omr/8868-1 Air Tech Claw Rig.mpd",
       "verdict": "plays",
-      "freezeMs": 234,
-      "load": 11.4,
+      "freezeMs": 153,
+      "load": 4.8,
       "fps": {
         "median": 59,
-        "worst": 51,
-        "longestMs": 50,
-        "pressMs": 8,
-        "steps": 62,
-        "frames": 313,
-        "seconds": 5.4,
-        "calib": 1.1,
-        "load": 11.2,
+        "worst": 58,
+        "longestMs": 33,
+        "pressMs": 11,
+        "stallMs": 33,
+        "stallAt": 208,
+        "gaps200": 0,
+        "steps": 65,
+        "frames": 301,
+        "seconds": 5.1,
+        "calib": 1.03,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
-        "loaded": true
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:07:32.419Z",
+          "to": "2026-12-28T11:07:37.538Z",
+          "load": [
+            4.9,
+            4.8
+          ],
+          "jobs": [
+            "8110-1 function 11",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "8110-1 function 5"
+          ],
+          "othersSeconds": 19.1,
+          "othersCores": 3.7
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 208,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:07:32.419Z",
+          "to": "2026-12-28T11:07:37.538Z",
+          "load": [
+            4.9,
+            4.8
+          ],
+          "jobs": [
+            "8110-1 function 11",
+            "42131-1 all step 0.035, closings near 0.001 LDU",
+            "8110-1 function 5"
+          ],
+          "othersSeconds": 19.1,
+          "othersCores": 3.7
+        }
       },
       "seconds": 15,
       "runs": [
@@ -1001,7 +1545,7 @@
             ],
             [
               3206,
-              12.7
+              13.3
             ]
           ],
           "stays": [
@@ -1027,30 +1571,48 @@
               "up"
             ],
             "strokes": [
-              683,
-              621,
-              625,
+              620,
+              632,
               638,
-              626,
-              631
+              624,
+              634,
+              633
             ],
             "timedOut": false
           },
-          "freezeMs": 234,
-          "load": 11.4,
+          "freezeMs": 153,
+          "load": 4.8,
           "fps": {
             "median": 59,
-            "worst": 49,
-            "longestMs": 83,
-            "pressMs": 8,
-            "steps": 57,
-            "frames": 315,
-            "seconds": 5.5,
-            "calib": 1.1,
-            "load": 11.4,
+            "worst": 58,
+            "longestMs": 33,
+            "pressMs": 11,
+            "stallMs": 33,
+            "stallAt": 208,
+            "gaps200": 0,
+            "steps": 65,
+            "frames": 301,
+            "seconds": 5.1,
+            "calib": 1.03,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:07:32.419Z",
+              "to": "2026-12-28T11:07:37.538Z",
+              "load": [
+                4.9,
+                4.8
+              ],
+              "jobs": [
+                "8110-1 function 11",
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "8110-1 function 5"
+              ],
+              "othersSeconds": 19.1,
+              "othersCores": 3.7
+            }
           },
           "reason": null
         },
@@ -1093,30 +1655,48 @@
               "up"
             ],
             "strokes": [
-              637,
               625,
-              629,
-              626,
-              632,
-              623
+              633,
+              638,
+              633,
+              636,
+              619
             ],
             "timedOut": false
           },
-          "freezeMs": 149,
-          "load": 11.2,
+          "freezeMs": 92,
+          "load": 4.8,
           "fps": {
             "median": 59,
-            "worst": 51,
-            "longestMs": 50,
-            "pressMs": 8,
-            "steps": 62,
-            "frames": 313,
-            "seconds": 5.4,
-            "calib": 1.1,
-            "load": 11.2,
+            "worst": 55,
+            "longestMs": 33,
+            "pressMs": 11,
+            "stallMs": 33,
+            "stallAt": 93,
+            "gaps200": 0,
+            "steps": 63,
+            "frames": 305,
+            "seconds": 5.2,
+            "calib": 1.03,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": true
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:07:39.597Z",
+              "to": "2026-12-28T11:07:44.818Z",
+              "load": [
+                4.8,
+                4.8
+              ],
+              "jobs": [
+                "8110-1 function 5",
+                "42131-1 all step 0.035, closings near 0.001 LDU",
+                "8110-1 function 15"
+              ],
+              "othersSeconds": 19.7,
+              "othersCores": 3.8
+            }
           },
           "reason": null
         }

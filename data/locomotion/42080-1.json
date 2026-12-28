@@ -1,8 +1,8 @@
 {
   "set": "42080-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T09:19:53.487Z",
-  "load": 5.6,
+  "commit": "f48457447",
+  "date": "2026-12-27T23:37:59.740Z",
+  "load": 8.5,
   "model": "42080-1 Forest Machine",
   "opened": "model",
   "loadSeconds": 1.2,
@@ -28,47 +28,51 @@
     "strokeLdu": 892.2,
     "straight": {
       "asked": 732.6,
-      "went": 725,
+      "went": 11,
       "sideways": 0,
       "turned": 0,
       "steered": 0,
       "tracks": false
     },
     "caughtUp": true,
-    "travel": 725,
+    "travel": 11,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": true,
-    "stops": [],
+    "passes": false,
+    "stops": [
+      "p105 32526.dat / p270 32525.dat ×123"
+    ],
     "back": {
       "part": 295,
       "way": -1,
       "strokeLdu": 892.2,
       "straight": {
         "asked": 1182.8,
-        "went": 1170.5,
+        "went": 102.5,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": false
       },
       "caughtUp": true,
-      "travel": 1170.5,
+      "travel": 102.5,
       "least": 446.1,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": true,
-      "stops": []
+      "passes": false,
+      "stops": [
+        "p99 32293.dat / p270 32525.dat ×112"
+      ]
     }
   },
   "wheel": {
     "part": 1074,
     "wheelTurned": 15.5,
     "caughtUp": true,
-    "travel": 1103.5,
+    "travel": 1097.6,
     "least": 446.1,
     "standingBody": 0,
     "behind": [],
@@ -81,11 +85,11 @@
     "started": true,
     "seconds": 4.6,
     "verdict": "passes",
-    "tread": 1076,
-    "rolled": 478.2,
+    "tread": 1082,
+    "rolled": 482,
     "turn": 446.1,
-    "travel": 478.2,
-    "least": 358.6,
+    "travel": 482,
+    "least": 361.5,
     "share": 1,
     "seen": true,
     "standingBody": 0,
@@ -96,21 +100,26 @@
   },
   "rows": [
     {
+      "name": "Pneumatic pump",
+      "drives": false,
+      "playedAt": "f48457447"
+    },
+    {
       "name": "Pneumatic cylinder: boom",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "f48457447"
     },
     {
       "name": "Pneumatic cylinder: gripper arms",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "f48457447"
     },
     {
       "name": "Turntable: cab and boom",
       "drives": false,
       "turnsWheel": true,
-      "note": "carries a ground wheel, not held to rolling: p1074 carried 5260.1, rolled 330.8; p1076 carried 4257, rolled 330.8; p1078 carried 11380.1, rolled 330.8; p1080 carried 15936.5, rolled 330.8; p1082 carried 5260.1, rolled 330.8; p1084 carried 4257, rolled 330.8; p1086 carried 11380.1, rolled 330.8; p1088 carried 15936.5, rolled 330.8",
-      "playedAt": "1c94226c2"
+      "note": "carries a ground wheel, not held to rolling: p1074 carried 5265.7, rolled 330.9; p1076 carried 4261.5, rolled 330.9; p1078 carried 11392.2, rolled 330.9; p1080 carried 15953.5, rolled 330.9; p1082 carried 5265.7, rolled 330.9; p1084 carried 4261.5, rolled 330.9; p1086 carried 11392.2, rolled 330.9; p1088 carried 15953.5, rolled 330.9",
+      "playedAt": "f48457447"
     },
     {
       "name": "Articulated steering",
@@ -119,23 +128,23 @@
     {
       "name": "Turntable: harvester head",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "f48457447"
     },
     {
       "name": "Free wheels: saw blade",
       "drives": false,
-      "playedAt": "1c94226c2"
+      "playedAt": "f48457447"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 1.9,
+      "seconds": 2,
       "verdict": "passes",
-      "tread": 1080,
-      "rolled": 224,
+      "tread": 1076,
+      "rolled": 235.4,
       "halfTurn": 223.1,
-      "travel": 224,
-      "least": 168,
+      "travel": 235.4,
+      "least": 176.5,
       "share": 1,
       "seen": true,
       "standingBody": 0,
@@ -143,10 +152,12 @@
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "1c94226c2"
+      "playedAt": "f48457447"
     }
   ],
-  "seconds": 96.3,
-  "passes": true,
-  "fails": []
+  "seconds": 96.6,
+  "passes": false,
+  "fails": [
+    "push"
+  ]
 }

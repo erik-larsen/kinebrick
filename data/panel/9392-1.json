@@ -1,30 +1,67 @@
 {
   "set": "9392-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T21:34:29.829Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T11:15:41.176Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/9392-1 Quad Bike.mpd",
       "verdict": "plays",
-      "freezeMs": 135,
-      "load": 9,
+      "freezeMs": 75,
+      "load": 5,
       "fps": {
-        "median": 26,
-        "worst": 23,
-        "longestMs": 133,
-        "pressMs": 16,
-        "steps": 538,
-        "frames": 233,
-        "seconds": 9,
-        "calib": 1.01,
-        "load": 9.2,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 13,
+        "stallMs": 17,
+        "stallAt": 11,
+        "gaps200": 0,
+        "steps": 507,
+        "frames": 319,
+        "seconds": 5.3,
+        "calib": 1.05,
+        "load": 5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:14:19.817Z",
+          "to": "2026-12-28T11:14:25.170Z",
+          "load": [
+            4.7,
+            5
+          ],
+          "jobs": [
+            "tests of the check and the reading",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 18.8,
+          "othersCores": 3.5
+        }
       },
-      "seconds": 23,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 11,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:14:19.817Z",
+          "to": "2026-12-28T11:14:25.170Z",
+          "load": [
+            4.7,
+            5
+          ],
+          "jobs": [
+            "tests of the check and the reading",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 18.8,
+          "othersCores": 3.5
+        }
+      },
+      "seconds": 15,
       "runs": [
         {
           "controlMoved": 12.7,
@@ -35,15 +72,15 @@
             ],
             [
               114,
-              13.8
+              14
             ],
             [
               107,
-              41.5
+              42.3
             ],
             [
               109,
-              41.8
+              42.3
             ]
           ],
           "stays": [
@@ -72,21 +109,38 @@
               0
             ]
           ],
-          "freezeMs": 135,
-          "load": 9,
+          "freezeMs": 75,
+          "load": 5,
           "fps": {
-            "median": 25,
-            "worst": 21,
-            "longestMs": 133,
-            "pressMs": 19,
-            "steps": 547,
-            "frames": 230,
-            "seconds": 9.3,
-            "calib": 1.01,
-            "load": 8.7,
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 507,
+            "frames": 319,
+            "seconds": 5.3,
+            "calib": 1.05,
+            "load": 5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:14:19.817Z",
+              "to": "2026-12-28T11:14:25.170Z",
+              "load": [
+                4.7,
+                5
+              ],
+              "jobs": [
+                "tests of the check and the reading",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 18.8,
+              "othersCores": 3.5
+            }
           },
           "reason": null
         },
@@ -95,19 +149,19 @@
           "moves": [
             [
               121,
-              12.6
+              12.7
             ],
             [
               114,
-              13.8
+              14
             ],
             [
               107,
-              41.4
+              41.8
             ],
             [
               109,
-              41.1
+              42.3
             ]
           ],
           "stays": [
@@ -136,21 +190,38 @@
               0
             ]
           ],
-          "freezeMs": 121,
-          "load": 9.3,
+          "freezeMs": 49,
+          "load": 4.9,
           "fps": {
-            "median": 26,
-            "worst": 23,
-            "longestMs": 133,
-            "pressMs": 16,
-            "steps": 538,
-            "frames": 233,
-            "seconds": 9,
-            "calib": 1.01,
-            "load": 9.2,
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "stallMs": 17,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 498,
+            "frames": 318,
+            "seconds": 5.3,
+            "calib": 1.05,
+            "load": 4.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:14:27.176Z",
+              "to": "2026-12-28T11:14:32.496Z",
+              "load": [
+                5,
+                4.9
+              ],
+              "jobs": [
+                "tests of the check and the reading",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 16.4,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -160,93 +231,74 @@
       "function": 2,
       "model": "omr/9392-1 Quad Bike.mpd",
       "verdict": "plays",
-      "freezeMs": 51,
-      "load": 9.1,
+      "freezeMs": 43,
+      "load": 4.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 15,
-        "steps": 317,
-        "frames": 317,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 9.1,
+        "pressMs": 6,
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.05,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:14:34.490Z",
+          "to": "2026-12-28T11:14:39.741Z",
+          "load": [
+            4.9,
+            4.7
+          ],
+          "jobs": [
+            "tests of the check and the reading",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.6,
+          "othersCores": 3.4
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:14:34.490Z",
+          "to": "2026-12-28T11:14:39.741Z",
+          "load": [
+            4.9,
+            4.7
+          ],
+          "jobs": [
+            "tests of the check and the reading",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 17.6,
+          "othersCores": 3.4
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 156.7,
+          "controlMoved": 167.3,
           "moves": [
             [
               17,
-              156.7
+              167.3
             ],
             [
               146,
-              166.6
+              171.1
             ],
             [
               137,
-              166.6
-            ],
-            [
-              140,
-              19.8
-            ]
-          ],
-          "stays": [
-            [
-              134,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              134,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 51,
-          "load": 9.1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 9.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 157.2,
-          "moves": [
-            [
-              17,
-              157.2
-            ],
-            [
-              146,
-              170.3
-            ],
-            [
-              137,
-              170.3
+              171.1
             ],
             [
               140,
@@ -270,66 +322,59 @@
               0
             ]
           ],
-          "freezeMs": 50,
-          "load": 9,
+          "freezeMs": 43,
+          "load": 4.7,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 318,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 9.2,
+            "pressMs": 6,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:14:34.490Z",
+              "to": "2026-12-28T11:14:39.741Z",
+              "load": [
+                4.9,
+                4.7
+              ],
+              "jobs": [
+                "tests of the check and the reading",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 17.6,
+              "othersCores": 3.4
+            }
           },
           "reason": null
-        }
-      ]
-    },
-    {
-      "function": 3,
-      "model": "omr/9392-1 Quad Bike.mpd",
-      "verdict": "plays",
-      "freezeMs": 75,
-      "load": 9.4,
-      "fps": {
-        "median": 60,
-        "worst": 60,
-        "longestMs": 17,
-        "pressMs": 10,
-        "steps": 318,
-        "frames": 318,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 9.1,
-        "cores": 12,
-        "pages": 1,
-        "loaded": false
-      },
-      "seconds": 24,
-      "runs": [
+        },
         {
-          "controlMoved": 159.1,
+          "controlMoved": 167.4,
           "moves": [
             [
-              140,
-              19.5
+              17,
+              167.4
             ],
             [
               146,
-              159.1
+              171
             ],
             [
-              17,
-              155
+              137,
+              171
             ],
             [
-              182,
-              155
+              140,
+              19.9
             ]
           ],
           "stays": [
@@ -350,41 +395,149 @@
             ]
           ],
           "freezeMs": 41,
-          "load": 9.1,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
             "pressMs": 10,
-            "steps": 318,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 9.1,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:14:41.720Z",
+              "to": "2026-12-28T11:14:46.981Z",
+              "load": [
+                4.7,
+                4.5
+              ],
+              "jobs": [
+                "tests of the check and the reading",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 16.8,
+              "othersCores": 3.2
+            }
           },
           "reason": null
-        },
+        }
+      ]
+    },
+    {
+      "function": 3,
+      "model": "omr/9392-1 Quad Bike.mpd",
+      "verdict": "plays",
+      "freezeMs": 54,
+      "load": 4.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 6,
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.05,
+        "load": 4.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:14:48.973Z",
+          "to": "2026-12-28T11:14:54.233Z",
+          "load": [
+            4.5,
+            4.5
+          ],
+          "jobs": [
+            "tests of the check and the reading",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 18.8,
+          "othersCores": 3.6
+        }
+      },
+      "afterAnother": {
+        "after": 1,
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 9,
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 314,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 1.05,
+        "load": 4.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:15:05.303Z",
+          "to": "2026-12-28T11:15:10.564Z",
+          "load": [
+            4.2,
+            4.1
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.9,
+          "othersCores": 1.9
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 4,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:14:48.973Z",
+          "to": "2026-12-28T11:14:54.233Z",
+          "load": [
+            4.5,
+            4.5
+          ],
+          "jobs": [
+            "tests of the check and the reading",
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 18.8,
+          "othersCores": 3.6
+        }
+      },
+      "seconds": 24,
+      "runs": [
         {
-          "controlMoved": 157.5,
+          "controlMoved": 165.3,
           "moves": [
             [
               140,
-              19.4
+              19.8
             ],
             [
               146,
-              157.5
+              165.3
             ],
             [
               17,
-              145.3
+              141.6
             ],
             [
               182,
-              145.3
+              141.6
             ]
           ],
           "stays": [
@@ -405,41 +558,130 @@
             ]
           ],
           "freezeMs": 42,
-          "load": 9.2,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 317,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 9.4,
+            "pressMs": 6,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:14:48.973Z",
+              "to": "2026-12-28T11:14:54.233Z",
+              "load": [
+                4.5,
+                4.5
+              ],
+              "jobs": [
+                "tests of the check and the reading",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 18.8,
+              "othersCores": 3.6
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 174.9,
+          "controlMoved": 165.2,
           "moves": [
             [
               140,
-              18.9
+              19.8
             ],
             [
               146,
-              170.2
+              165.2
             ],
             [
               17,
-              169.8
+              141.1
             ],
             [
               182,
-              169.8
+              141.1
+            ]
+          ],
+          "stays": [
+            [
+              134,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              134,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 54,
+          "load": 4.2,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 13,
+            "stallMs": 17,
+            "stallAt": 11,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 4.2,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:14:56.249Z",
+              "to": "2026-12-28T11:15:01.497Z",
+              "load": [
+                4.3,
+                4.2
+              ],
+              "jobs": [
+                "tests of the check and the reading",
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 12.9,
+              "othersCores": 2.5
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 172.5,
+          "moves": [
+            [
+              140,
+              19.7
+            ],
+            [
+              146,
+              172.5
+            ],
+            [
+              17,
+              142.4
+            ],
+            [
+              182,
+              142.4
             ]
           ],
           "stays": [
@@ -465,23 +707,40 @@
               0
             ]
           ],
-          "freezeMs": 75,
-          "load": 9.4,
+          "freezeMs": 42,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 12,
-            "steps": 335,
-            "frames": 335,
-            "seconds": 5.6,
-            "calib": 1.01,
-            "load": 9.4,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 314,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:15:05.303Z",
+              "to": "2026-12-28T11:15:10.564Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 9.9,
+              "othersCores": 1.9
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 1
         }
       ]
     },
@@ -489,34 +748,68 @@
       "function": 4,
       "model": "omr/9392-1 Quad Bike.mpd",
       "verdict": "plays",
-      "freezeMs": 57,
-      "load": 9.3,
+      "freezeMs": 56,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 6,
-        "steps": 314,
-        "frames": 314,
+        "pressMs": 14,
+        "stallMs": 17,
+        "stallAt": 1,
+        "gaps200": 0,
+        "steps": 307,
+        "frames": 313,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 9.3,
+        "calib": 1.05,
+        "load": 4.1,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:15:12.575Z",
+          "to": "2026-12-28T11:15:17.815Z",
+          "load": [
+            4.1,
+            4.1
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.2,
+          "othersCores": 1.8
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 1,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:15:12.575Z",
+          "to": "2026-12-28T11:15:17.815Z",
+          "load": [
+            4.1,
+            4.1
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.2,
+          "othersCores": 1.8
+        }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 22.7,
+          "controlMoved": 23.2,
           "moves": [
             [
               13,
-              32.4
+              33.2
             ],
             [
               182,
-              32.4
+              33.2
             ]
           ],
           "stays": [
@@ -536,34 +829,50 @@
               0
             ]
           ],
-          "freezeMs": 53,
-          "load": 9.3,
+          "freezeMs": 56,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 6,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 307,
+            "frames": 313,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 9.3,
+            "calib": 1.05,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:15:12.575Z",
+              "to": "2026-12-28T11:15:17.815Z",
+              "load": [
+                4.1,
+                4.1
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 9.2,
+              "othersCores": 1.8
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 22.8,
+          "controlMoved": 23.6,
           "moves": [
             [
               13,
-              32.6
+              33.8
             ],
             [
               182,
-              32.6
+              33.8
             ]
           ],
           "stays": [
@@ -583,21 +892,37 @@
               0
             ]
           ],
-          "freezeMs": 57,
-          "load": 9.3,
+          "freezeMs": 48,
+          "load": 3.9,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 7,
-            "steps": 315,
-            "frames": 315,
+            "pressMs": 17,
+            "stallMs": 17,
+            "stallAt": 15,
+            "gaps200": 0,
+            "steps": 308,
+            "frames": 314,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 9.3,
+            "calib": 1.05,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:15:19.810Z",
+              "to": "2026-12-28T11:15:25.058Z",
+              "load": [
+                3.9,
+                3.9
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 9.5,
+              "othersCores": 1.8
+            }
           },
           "reason": null
         }
@@ -607,96 +932,58 @@
       "function": 5,
       "model": "omr/9392-1 Quad Bike.mpd",
       "verdict": "plays",
-      "freezeMs": 62,
-      "load": 8.8,
+      "freezeMs": 59,
+      "load": 3.7,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 7,
-        "steps": 310,
-        "frames": 317,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 8.9,
+        "pressMs": 14,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 306,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 1.05,
+        "load": 3.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T11:15:27.063Z",
+          "to": "2026-12-28T11:15:32.311Z",
+          "load": [
+            3.9,
+            3.7
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.6,
+          "othersCores": 1.8
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T11:15:27.063Z",
+          "to": "2026-12-28T11:15:32.311Z",
+          "load": [
+            3.9,
+            3.7
+          ],
+          "jobs": [
+            "42131-1 all step 0.035, closings near 0.001 LDU"
+          ],
+          "othersSeconds": 9.6,
+          "othersCores": 1.8
+        }
+      },
+      "seconds": 14,
       "runs": [
-        {
-          "controlMoved": 28.9,
-          "moves": [
-            [
-              106,
-              28.9
-            ],
-            [
-              107,
-              39.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "2 of 2"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 95,
-                "moved": 30.4,
-                "offHome": 0,
-                "shows": [
-                  [
-                    106,
-                    30.4
-                  ],
-                  [
-                    107,
-                    41.9
-                  ]
-                ]
-              },
-              {
-                "part": 99,
-                "moved": 30.4,
-                "offHome": 0,
-                "shows": [
-                  [
-                    104,
-                    30.4
-                  ],
-                  [
-                    109,
-                    41.9
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 47,
-          "load": 8.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 7,
-            "steps": 310,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 8.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
         {
           "controlMoved": 30.4,
           "moves": [
@@ -751,21 +1038,125 @@
             ],
             "all": true
           },
-          "freezeMs": 62,
-          "load": 8.8,
+          "freezeMs": 59,
+          "load": 3.7,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 19,
-            "pressMs": 0,
-            "steps": 309,
-            "frames": 317,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 8.8,
+            "longestMs": 17,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 306,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 3.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:15:27.063Z",
+              "to": "2026-12-28T11:15:32.311Z",
+              "load": [
+                3.9,
+                3.7
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 9.6,
+              "othersCores": 1.8
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 28.9,
+          "moves": [
+            [
+              106,
+              28.9
+            ],
+            [
+              107,
+              39.9
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "2 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 95,
+                "moved": 30.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    106,
+                    30.4
+                  ],
+                  [
+                    107,
+                    41.9
+                  ]
+                ]
+              },
+              {
+                "part": 99,
+                "moved": 30.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    104,
+                    30.4
+                  ],
+                  [
+                    109,
+                    41.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 32,
+          "load": 3.8,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 9,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 307,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.05,
+            "load": 3.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T11:15:34.285Z",
+              "to": "2026-12-28T11:15:39.543Z",
+              "load": [
+                3.7,
+                3.5
+              ],
+              "jobs": [
+                "42131-1 all step 0.035, closings near 0.001 LDU"
+              ],
+              "othersSeconds": 9.4,
+              "othersCores": 1.8
+            }
           },
           "reason": null
         }

@@ -1,125 +1,90 @@
 {
   "set": "8024-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T19:15:55.741Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T09:07:45.932Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "models/8024-Universal Set.mpd",
       "verdict": "plays",
-      "freezeMs": 97,
-      "load": 7.1,
+      "freezeMs": 88,
+      "load": 4.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 9,
-        "steps": 472,
+        "pressMs": 15,
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "steps": 479,
         "frames": 315,
-        "seconds": 5.3,
-        "calib": 1.01,
-        "load": 7.1,
+        "seconds": 5.2,
+        "calib": 1.04,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T09:07:02.823Z",
+          "to": "2026-12-28T09:07:08.098Z",
+          "load": [
+            4.1,
+            4.2
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.0175"
+          ],
+          "othersSeconds": 16,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T09:07:02.823Z",
+          "to": "2026-12-28T09:07:08.098Z",
+          "load": [
+            4.1,
+            4.2
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.0175"
+          ],
+          "othersSeconds": 16,
+          "othersCores": 3
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 84.6,
+          "controlMoved": 90.5,
           "moves": [
             [
               107,
-              84.6
+              90.5
             ],
             [
               98,
-              15
+              16.1
             ],
             [
               37,
-              21.7
+              23.3
             ],
             [
               52,
-              21.7
+              23.3
             ],
             [
               39,
-              35.2
-            ],
-            [
-              54,
-              35.2
-            ]
-          ],
-          "stays": [
-            [
-              16,
-              0
-            ],
-            [
-              45,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              16,
-              0,
-              0
-            ],
-            [
-              45,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 97,
-          "load": 7.1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 9,
-            "steps": 472,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 7.1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 89.4,
-          "moves": [
-            [
-              107,
-              89.4
-            ],
-            [
-              98,
-              15.9
-            ],
-            [
-              37,
-              23
-            ],
-            [
-              52,
-              23
-            ],
-            [
-              39,
-              37.2
+              37.7
             ],
             [
               54,
@@ -152,21 +117,128 @@
               0
             ]
           ],
-          "freezeMs": 32,
-          "load": 6.9,
+          "freezeMs": 88,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 17,
-            "steps": 473,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 1.01,
-            "load": 7.1,
+            "pressMs": 15,
+            "stallMs": 17,
+            "stallAt": 15,
+            "gaps200": 0,
+            "steps": 479,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 1.04,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:02.823Z",
+              "to": "2026-12-28T09:07:08.098Z",
+              "load": [
+                4.1,
+                4.2
+              ],
+              "jobs": [
+                "pieces measure by the rule, 172 sets one after another",
+                "42114-1 fn 3, today new quiet 3 step 0.0175"
+              ],
+              "othersSeconds": 16,
+              "othersCores": 3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 90.3,
+          "moves": [
+            [
+              107,
+              90.3
+            ],
+            [
+              98,
+              16.1
+            ],
+            [
+              37,
+              23.2
+            ],
+            [
+              52,
+              23
+            ],
+            [
+              39,
+              37.2
+            ],
+            [
+              54,
+              37.2
+            ]
+          ],
+          "stays": [
+            [
+              16,
+              0
+            ],
+            [
+              45,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              16,
+              0,
+              0
+            ],
+            [
+              45,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 40,
+          "load": 4.1,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 10,
+            "gaps200": 0,
+            "steps": 487,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 1.04,
+            "load": 4.1,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:10.079Z",
+              "to": "2026-12-28T09:07:15.343Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "pieces measure by the rule, 172 sets one after another",
+                "42114-1 fn 3, today new quiet 3 step 0.0175",
+                "42114-1 fn 3, today new quiet 3 step 0.00875"
+              ],
+              "othersSeconds": 17.8,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         }
@@ -176,30 +248,66 @@
       "function": 2,
       "model": "models/8024-Universal Set.mpd",
       "verdict": "plays",
-      "freezeMs": 44,
-      "load": 6.9,
+      "freezeMs": 45,
+      "load": 4.4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 3,
-        "steps": 313,
-        "frames": 313,
+        "pressMs": 8,
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "steps": 312,
+        "frames": 312,
         "seconds": 5.2,
-        "calib": 1.01,
-        "load": 6.9,
+        "calib": 1.04,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T09:07:17.332Z",
+          "to": "2026-12-28T09:07:22.565Z",
+          "load": [
+            4.5,
+            4.4
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.00875"
+          ],
+          "othersSeconds": 15.9,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 7,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T09:07:17.332Z",
+          "to": "2026-12-28T09:07:22.565Z",
+          "load": [
+            4.5,
+            4.4
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42114-1 fn 3, today new quiet 3 step 0.00875"
+          ],
+          "othersSeconds": 15.9,
+          "othersCores": 3
+        }
       },
       "seconds": 14,
       "runs": [
         {
-          "controlMoved": 169.7,
+          "controlMoved": 167.3,
           "moves": [
             [
               17,
-              169.7
+              167.3
             ],
             [
               18,
@@ -207,7 +315,7 @@
             ],
             [
               28,
-              19.9
+              19.8
             ]
           ],
           "stays": [],
@@ -215,34 +323,51 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 44,
-          "load": 6.9,
+          "freezeMs": 45,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 3,
-            "steps": 313,
-            "frames": 313,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 7,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 6.9,
+            "calib": 1.04,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:17.332Z",
+              "to": "2026-12-28T09:07:22.565Z",
+              "load": [
+                4.5,
+                4.4
+              ],
+              "jobs": [
+                "pieces measure by the rule, 172 sets one after another",
+                "42114-1 fn 3, today new quiet 3 step 0.00875"
+              ],
+              "othersSeconds": 15.9,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 165.2,
+          "controlMoved": 167.8,
           "moves": [
             [
               17,
-              165.2
+              167.8
             ],
             [
               18,
-              19.8
+              19.9
             ],
             [
               28,
@@ -254,21 +379,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 36,
-          "load": 7.1,
+          "freezeMs": 40,
+          "load": 4.3,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 16,
-            "steps": 314,
-            "frames": 314,
+            "pressMs": 11,
+            "stallMs": 17,
+            "stallAt": 9,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 312,
             "seconds": 5.2,
-            "calib": 1.01,
-            "load": 7.2,
+            "calib": 1.04,
+            "load": 4.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:24.546Z",
+              "to": "2026-12-28T09:07:29.781Z",
+              "load": [
+                4.4,
+                4.3
+              ],
+              "jobs": [
+                "pieces measure by the rule, 172 sets one after another",
+                "42114-1 fn 3, today new quiet 3 step 0.00875"
+              ],
+              "othersSeconds": 16,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -278,26 +420,64 @@
       "function": 3,
       "model": "models/8024-Universal Set.mpd",
       "verdict": "plays",
-      "freezeMs": 36,
-      "load": 7.4,
+      "freezeMs": 40,
+      "load": 4.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 2,
-        "steps": 322,
-        "frames": 322,
-        "seconds": 5.4,
-        "calib": 1.01,
-        "load": 7.4,
+        "pressMs": 8,
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 315,
+        "frames": 315,
+        "seconds": 5.2,
+        "calib": 1.04,
+        "load": 4.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T09:07:31.765Z",
+          "to": "2026-12-28T09:07:37.039Z",
+          "load": [
+            4.3,
+            4.6
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42122-1 fn 0, rule new quiet 3 step 0.035",
+            "42122-1 fn 0, rule new quiet 3 step 0.00875"
+          ],
+          "othersSeconds": 18,
+          "othersCores": 3.4
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 6,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T09:07:31.765Z",
+          "to": "2026-12-28T09:07:37.039Z",
+          "load": [
+            4.3,
+            4.6
+          ],
+          "jobs": [
+            "pieces measure by the rule, 172 sets one after another",
+            "42122-1 fn 0, rule new quiet 3 step 0.035",
+            "42122-1 fn 0, rule new quiet 3 step 0.00875"
+          ],
+          "othersSeconds": 18,
+          "othersCores": 3.4
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.5,
+          "controlMoved": 164.8,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -308,37 +488,55 @@
             "played": [
               {
                 "part": 255,
-                "moved": 179.5,
+                "moved": 179.7,
                 "shows": [
                   [
                     255,
-                    179.5
+                    179.7
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 36,
-          "load": 7.4,
+          "freezeMs": 40,
+          "load": 4.5,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 2,
-            "steps": 322,
-            "frames": 322,
-            "seconds": 5.4,
-            "calib": 1.01,
-            "load": 7.4,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 315,
+            "frames": 315,
+            "seconds": 5.2,
+            "calib": 1.04,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:31.765Z",
+              "to": "2026-12-28T09:07:37.039Z",
+              "load": [
+                4.3,
+                4.6
+              ],
+              "jobs": [
+                "pieces measure by the rule, 172 sets one after another",
+                "42122-1 fn 0, rule new quiet 3 step 0.035",
+                "42122-1 fn 0, rule new quiet 3 step 0.00875"
+              ],
+              "othersSeconds": 18,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 164.5,
+          "controlMoved": 165.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -349,32 +547,50 @@
             "played": [
               {
                 "part": 255,
-                "moved": 179.5,
+                "moved": 179.4,
                 "shows": [
                   [
                     255,
-                    179.5
+                    179.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 35,
-          "load": 7.1,
+          "freezeMs": 30,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 0,
-            "steps": 319,
-            "frames": 320,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 316,
+            "frames": 316,
             "seconds": 5.3,
-            "calib": 1.01,
-            "load": 7.1,
+            "calib": 1.04,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T09:07:39.015Z",
+              "to": "2026-12-28T09:07:44.297Z",
+              "load": [
+                4.5,
+                4.4
+              ],
+              "jobs": [
+                "42122-1 fn 0, rule new quiet 3 step 0.00875",
+                "pieces measure by the rule, 172 sets one after another",
+                "42122-1 fn 0, today new quiet 3 step 0.035"
+              ],
+              "othersSeconds": 18.8,
+              "othersCores": 3.5
+            }
           },
           "reason": null
         }
