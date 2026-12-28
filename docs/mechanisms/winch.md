@@ -4,7 +4,7 @@ A drum winds a string or cable, over pulleys, to a hook, a grab or a boom. (Movi
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane): The crank at the back of the cab's left side winds the winch, raising or lowering the hook, which hangs on its string over a pulley at the boom tip and round its own pulley.
 
-Used in 27 of the 186 surveyed sets, by 30 functions. Kinebrick: 28 works, 2 partly.
+Used in 27 of the 186 surveyed sets, by 30 functions. Kinebrick: 30 works.
 
 ## By decade
 
@@ -40,13 +40,13 @@ Each detail by the set it first appears in.
 
 - *hook:* The handwheel with the half-pin handle, low on the tower's side, winds the winch: its 12-long axle across the bottom of the tower is the drum, and the string runs up through the tower and the turntable, along the jib and down the arm at the jib's tip to the hook's pulley, raising or lowering the hook. (works)
 
-**1991, [8856 Whirlwind Rescue](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8856-1)**
+**1991, [8856 Whirlwind Rescue](https://erik-larsen.github.io/kinebrick/?model=8856-1%20Whirlwind%20Rescue)**
 
 - *hook:* The small crank low on the left side winds the winch: a 16-tooth gear and a bevel pair turn the drum behind the seats, and the rope runs up over the tip of the hoist arm to the hook, which rises or falls. (works)
 
 **2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
 
-- *hook:* The front knob on the crane base's left side winds the winch: a 12-tooth gear on its shaft turns the 20-tooth gear on the yellow drum, raising or lowering the hook, whose string runs up over the boom tip. (partly)
+- *hook:* The front knob on the crane base's left side winds the winch: a 12-tooth gear on its shaft turns the 20-tooth gear on the yellow drum, raising or lowering the hook, whose string runs up over the boom tip. (works)
 
 **2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
 
@@ -76,7 +76,7 @@ Each detail by the set it first appears in.
 
 - *hook:* With the selector set for the winch, the black gear on the side behind the cab winds the winch: knob gears carry the turn to the gearbox shaft, its clutch gear drives a 16-tooth gear, bevel gears turn the 24-tooth gear on the reel, and the string over the boom tip raises or lowers the hook. (works)
 
-**2012, [9396 Helicopter](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9396-1)**
+**2012, [9396 Helicopter](https://erik-larsen.github.io/kinebrick/?model=9396-1%20Helicopter)**
 
 - *hook:* With the other lever toward the hoist symbol, the knob winds the rescue winch above the side door, raising or lowering the hook on its string. (works)
 
@@ -103,7 +103,7 @@ Each detail by the set it first appears in.
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
-- *hook:* The knob on the right side of the body (the side with the right door) winds the winch in the front bumper: through bevel gears, an upright shaft and a shaft forward with universal joints, it turns a 20 tooth bevel gear that turns the reel, pulling the hook in or letting it out. (partly)
+- *hook:* The knob on the right side of the body (the side with the right door) winds the winch in the front bumper: through bevel gears, an upright shaft and a shaft forward with universal joints, it turns a 20 tooth bevel gear that turns the reel, pulling the hook in or letting it out. (works)
 
 **2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
 

@@ -79,7 +79,7 @@ import { loadavg } from 'node:os';
 import { resolve } from 'node:path';
 import { chromium } from 'playwright';
 import { partCounts } from '../check-pool.ts';
-import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, VIEWER_SETTINGS, SETTLE_POLL, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
+import { AGAIN_FPS, betterFigures, frameFigures, frames, letGoFigures, type LetGoFigures, LAUNCH, LIBRARY, open, slowestFigures, STALLS_NOT_JUDGED, VIEWER_SETTINGS, SETTLE_POLL, type CloseView, type FrameFigures, type Viewer, turnsFromHere, waitAirDrive, watchMotor, turnFellShort } from './drag.ts';
 import { progress } from '../progress.ts';
 import { foundOf } from '../holds.ts';
 import { judgedByHand, MOVED, slowlyMoved } from './by-hand.ts';
@@ -339,7 +339,7 @@ async function sweepSet(set: string) {
   // `load`: the machine's load average when the set's timing starts (decision 261): the times
   // hold as ratios on a loaded machine, not as times.
   if (framesAgain) return againFrames(set, data, model);
-  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; parts: number | null; seconds: number; functions: unknown[]; roll?: unknown } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
+  const out: { set: string; commit: string; date: string; load: number; part: string; mode: Mode; stalls: string; parts: number | null; seconds: number; functions: unknown[]; roll?: unknown } = { set, commit, date: new Date().toISOString(), load: Math.round(loadavg()[0] * 10) / 10, part, mode, stalls: STALLS_NOT_JUDGED, parts: partCounts().get(set) ?? null, seconds: 0, functions: [] };
   const differs = quiet ? null : modeDiffers(set);
   if (differs) console.log(`${differs}: the verdicts below are this mode's, not the record's`);
   // Part A alone: one viewer per model file, kept open between functions (see --a).
@@ -722,14 +722,14 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
   const v = own(await timed('open', open(file, listed && fn.lifted ? 'lifted=1' : '')));
   await timed('collisions', collisionsReady(v));
   v.moveSettle = settleMoves ? MOVE_SETTLE_MS : null;
-  const B: { part: string; seen: boolean; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
+  const B: { part: string; seen: boolean; closeView?: CloseView; strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] }[] = [];
   const said: string[] = [];
   const played: string[] = [];
   const onPlayNow = () => v.page.evaluate(() => ((window as any).kinebrick.kin.onPlay as number) ?? 0);
   for (const s of (fn.stays as string[]).map(refOf)) {
     progress(`${fnKey} rigid ${s.ref}`);
     const parts = [s.part, ...(s.against >= 0 ? [s.against] : [])];
-    const seen = (await timed('reach', v.reach(s.part))) >= 0;
+    const seen = (await timed('reach', v.reach(s.part, true))) >= 0;
     const strokes: { dx: number; dy: number; ldu: number; onPlay?: number }[] = [];
     if (seen) {
       const tB = Date.now();
@@ -745,7 +745,7 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
       }
       time.B += (Date.now() - tB) / 1000;
     }
-    B.push({ part: s.ref, seen, strokes });
+    B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), strokes });
     // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
     // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
     // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
@@ -1111,8 +1111,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (freeAskedB?.length) await v.page.evaluate((pins) => (window as any).kinebrick.setup.freePins(pins), freeAskedB);
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const shiftedOthersB = g.freed ? await shiftOthers(v, freedForOthers(g, control)) : [];
-    const turns = await timed('reach', v.reach(control));
-    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen after ${turns} camera steps`}`);
+    const turns = await timed('reach', v.reach(control, true));
+    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
     const tB = Date.now();
     if (turns < 0) {
       B.push({ control: ref, seen: false });
@@ -1120,6 +1120,8 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
       await v.close();
       continue;
     }
+    // Seen only from close by, within the model it may be: the record says from where (see CLOSE_VIEWS in drag.ts).
+    const { closeView } = v;
     const parts = [...moves, ...stays].flatMap((m: Ref) => [m.part, m.against].filter((p) => p >= 0));
     // The frame measure counts this control's strokes only (not the first steps' or the Shift presses').
     await v.takeFrames();
@@ -1296,9 +1298,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     const stops = await v.stops();
     await v.letGoDone(); // the last stroke's, after all that is measured of it (see Viewer)
     const windows = await v.takeFrames();
-    const fps = frameFigures(windows, v.calibMs);
+    const measured = frameFigures(windows, v.calibMs);
+    // Drawn from close by, where few people look from: the figures say so, here and as the function's.
+    const fps = measured && closeView ? { ...measured, closeFrom: closeView.from } : measured;
     const letGo = letGoFigures(windows);
-    B.push({ control: ref, seen: true, cameraTurns: turns, motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
+    B.push({ control: ref, seen: true, cameraTurns: turns, ...(closeView ? { closeView } : {}), motor: isMotor, ...(fps ? { fps } : {}), ...(letGo ? { letGo } : {}), ...(pinsAskedB.length ? { pinsAsked: pinsAskedB } : {}), ...(shiftedOthersB.length ? { shiftOthers: shiftedOthersB } : {}), shift, drags, controlWent: c, moved, went: Object.fromEntries(moves.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysWent: Object.fromEntries(stays.map((m: Ref) => [m.ref, most.get(m.ref) ?? [0, 0]])), staysMoved, stops });
     time.B += (Date.now() - tB) / 1000;
     await v.close();
   }

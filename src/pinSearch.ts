@@ -2,8 +2,9 @@
 // pinWorker.ts), in a function of its own so that a test can ask it as the viewer does.
 
 import { motorOutput, pinsToFree, type Mechanism } from './mechanism.ts';
-import { freeWithEveryPin, heldPins, pinsByTrial } from './inference/friction.ts';
+import { freeWithEveryPin, heldPins, onlyAgainstWorm, pinsByTrial } from './inference/friction.ts';
 import { Kinematics } from './kinematics.ts';
+import { goesByPushOnly, pushGoes } from './push.ts';
 import { Vector3 } from 'three';
 
 // Whether `part` can move in `mech`: it isn't part of a frame, and the joint it turns on has a
@@ -25,6 +26,27 @@ export function canMove(mech: Mechanism, part: number, at: Vector3, lifted = fal
   if (kin.frames.includes(body) || !link || kin.hingeStuck(body, pressPoints(at))) return false;
   return kin.jointMotion(link.joint, false) !== null || kin.dragMoves(body, !exact);
 }
+
+// Whether Play can work `part` on play as the model is read (see Kinematics.dragMoves): then only the pins
+// named for it are freed (see pinsToFree), and none are looked for by trying, as in the function check
+// (decision 139 of 2026-11-17). Looked for, one was found for controls that go without: the 8844's p128,
+// which got its pin p100 freed. A control that goes only against a worm is not worked so.
+export function goesOnPlay(mech: Mechanism, kin: Kinematics, part: number): boolean {
+  const [holds, before] = [kin.drag, kin.snapshot()];
+  kin.letGoAfterDrag();
+  try {
+    return !onlyAgainstWorm(mech, kin, part) && kin.dragMoves(kin.whole(mech.bodyOf[part]), true);
+  } finally {
+    kin.restore(before);
+    kin.drag = holds;
+  }
+}
+
+// Whether Play on a row looks for the friction pins that hold its control: where that does not go as the model
+// is read (`goesAsRead`). For a spring row, whose control is pushed, only where it can't move on play either
+// (`onPlay`, see goesOnPlay), as in the function check (see checkSpring): the 42111's rear axle, whose two pins
+// (p93, p96) its own row needs freed, gives its springs the same result with and without them.
+export const asksForPins = (row: { control: number; spring?: boolean }, goesAsRead: (part: number) => boolean, onPlay: (part: number) => boolean): boolean => !goesAsRead(row.control) && !(row.spring && onPlay(row.control));
 
 // The points a press may grab the part by: `at`, and 4 LDU from it along each axis. A point the
 // part's motion doesn't move (on the line it turns about) counts its hinge as stuck there, and no
@@ -100,7 +122,40 @@ export function pinsForDrag(build: (freed: Set<number>) => Mechanism, allFree: M
   if (!search && !exact) return pins;
   if (pins.length && canMove(build(new Set([...freed, ...pins])), part, at, lifted, exact, air, held)) return pins;
   if (!search) return [];
-  return pinsByTrial(heldPins(build(freed), part, freed), (more) => canMove(build(new Set([...freed, ...more])), part, at, lifted, exact, air, held));
+  const read = build(freed);
+  const candidates = heldPins(read, part, freed);
+  const free = (more: Set<number>) => build(new Set([...freed, ...more]));
+  let byPush = false;
+  const found = pinsByTrial(candidates, (more) => {
+    const mech = free(more);
+    if (canMove(mech, part, at, lifted, exact, air, held)) return true;
+    byPush ||= !exact && pushed(mech, part, at, lifted, goesByPushOnly, air, held);
+    return false;
+  });
+  // The last resort: pins with which only a push moves it, where none does as read.
+  if (found.length || !byPush || pushed(read, part, at, lifted, pushGoes, air, held)) return found;
+  return pinsByTrial(candidates, (more) => pushed(free(more), part, at, lifted, goesByPushOnly, air, held));
+}
+
+// Whether a push of `part` by `at` moves it, by the test `goes` (see push.ts), asked as canMove asks.
+function pushed(mech: Mechanism, part: number, at: Vector3, lifted: boolean, goes: typeof pushGoes, air?: (mech: Mechanism) => number[], held: number[] = []): boolean {
+  const kin = new Kinematics(mech, { lifted });
+  kin.frozen = new Set(held.map((p) => mech.bodyOf[p]));
+  if (air) kin.holdByAir(air(mech));
+  return mech.roles[part] !== 'motor' && goes(kin, mech.bodyOf[part], at);
+}
+
+// The pins to free, besides `freed`, for a part that goes only by turning a worm from its gear's side, which
+// locks (see onlyAgainstWorm): those pinsToFree names, if with them it goes with the worm still. Never by the
+// trial search: none if it names none, and the part is then locked by its worm, as before. The function check
+// frees them so too: the 8289's side gear p794 raises the ladder once the pins of its folding links can turn.
+export function pinsBehindWorm(build: (freed: Set<number>) => Mechanism, allFree: Mechanism, part: number, at: Vector3, freed: Set<number>, lifted = false, air?: (mech: Mechanism) => number[], held: number[] = []): number[] {
+  const pins = pinsToFree(allFree, part, held).filter((p) => !freed.has(p));
+  if (!pins.length) return [];
+  const mech = build(new Set([...freed, ...pins]));
+  const kin = new Kinematics(mech, { lifted });
+  kin.frozen = new Set(held.map((p) => mech.bodyOf[p]));
+  return canMove(mech, part, at, lifted, false, air, held) && !onlyAgainstWorm(mech, kin, part) ? pins : [];
 }
 
 // The friction pins a press with Shift frees (decision 173 of 2026-11-17): those that hold `part`

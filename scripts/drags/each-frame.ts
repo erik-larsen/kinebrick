@@ -15,7 +15,7 @@ export const EACH_FRAME = `(() => {
   const w = window;
   if (w.kbEach) return;
   const k = w.kinebrick;
-  let pairs = [], waiting = false, watched = null, reading = null;
+  let frame = -1, pairs = [], waiting = false, watched = null, reading = null;
   // Each part from its body's pose: the places of all the parts (matrices) take too long for each frame, and
   // are asked for only where the mechanism has been read afresh.
   const places = (all) => {
@@ -42,6 +42,9 @@ export const EACH_FRAME = `(() => {
   const started = () => {
     if (!waiting) return;
     waiting = false;
+    // Freed pins may have left the part measured against in another body than the frame (see kbFrame in drag.ts).
+    const first = k.mech.bodyOf.indexOf(0);
+    pairs = pairs.map(([part, ref]) => [part, ref === frame && k.mech.bodyOf[ref] !== 0 ? first : ref]);
     w.placesAtStart = k.matrices();
     const at = places(w.placesAtStart);
     watched = pairs.map(([part, ref]) => ({ before: against(at, part, ref), most: 0, frames: 0 }));
@@ -56,7 +59,7 @@ export const EACH_FRAME = `(() => {
   }
   w.kbEach = {
     watch: (list) => {
-      const frame = k.mech.bodyOf.indexOf(0);
+      frame = k.mech.bodyOf.indexOf(0);
       pairs = list.map(([part, ref]) => [part, ref < 0 ? frame : ref]);
       [waiting, watched, reading, w.placesAtStart, w.kbFrames.onFrame] = [true, null, null, null, null];
     },
