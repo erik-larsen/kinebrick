@@ -3,6 +3,7 @@ import { createReadStream, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineConfig } from 'vite';
 import { configDefaults } from 'vitest/config';
+import { installedPlugin } from './scripts/installed.ts';
 import { panelsPlugin } from './src/panels-plugin.ts';
 
 export default defineConfig({
@@ -19,6 +20,8 @@ export default defineConfig({
   plugins: [
     // The Mechanisms panel's data, from the sets' records (see src/panels-plugin.ts).
     panelsPlugin(import.meta.dirname),
+    // Says so where the installed collision library is not the one asked for (see scripts/installed.ts).
+    installedPlugin(import.meta.dirname),
     {
       // The dev server serves a file whose name has a # or an & in it (the 42125 Ferrari 488 GTE AF
       // CORSE #51's; the 42106 Stunt Show Truck & Bike's): the viewer asks for it with the # written
@@ -45,5 +48,5 @@ export default defineConfig({
   // .claude/, have tests of their own, which aren't this checkout's.
   // At most 6 test processes at a time: on a 12-core machine the default of 11 took about 12,500 MB
   // at the peak against 9,500 MB with 6, for the same 105 seconds (measured 2026-12-03).
-  test: { testTimeout: 120000, maxWorkers: 6, setupFiles: ['tests/setup.ts'], exclude: [...configDefaults.exclude, '.claude/**'] },
+  test: { testTimeout: 120000, maxWorkers: 6, globalSetup: ['tests/global-setup.ts'], setupFiles: ['tests/setup.ts'], exclude: [...configDefaults.exclude, '.claude/**'] },
 });
