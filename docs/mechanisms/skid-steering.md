@@ -19,7 +19,7 @@ Used in 5 of the 186 surveyed sets, by 5 functions. Kinebrick: 4 works, 1 not ch
 
 - With both tracks driven the same way the bulldozer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot. (works)
 
-**2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
+**2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer)**
 
 - With both tracks driven the same way the racer drives straight forwards or back; with one track driven it turns; with the tracks driven opposite ways it spins on the spot. (works)
 

@@ -183,11 +183,11 @@ describe("the gate's report", () => {
     expect(lacksOf(now, '1-1')).toEqual({ functions: new Map(), set: [], again: [] });
     const lines = greenSection(now, then);
     expect(lines[0]).toBe('Green by every rule: 1 now, 2 at the ref.');
-    expect(under(lines, 'No longer green')[0]).toContain('fn 2 not shown by the sweep');
+    // Two things are wrong with it, by function: a row that does not play, and a function that is not shown.
+    expect(under(lines, 'No longer green')[0]).toBe('2-1: fn 1 its row does not play: the control did not move; fn 2 not shown by the sweep and 8 frames in the worst second (at load 12); menu: 2-1: Crank: nothing moved; locomotion: push');
     expect(under(lines, 'Spring functions of these sets')).toEqual(['1-1 fn 2: no by the check, shown']);
     const short = under(lines, 'One function short of green');
-    expect(short[0]).toMatch(/^2-1 fn 2: not shown by the sweep and 8 frames in the worst second \(at load 12\): .*; and for the set: menu: 2-1: Crank: nothing moved; locomotion: push$/);
-    expect(short[1]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
+    expect(short[0]).toMatch(/^3-1 fn 1: held at partly \(the sweep now: shown\): /);
   });
 
   it('takes 10 frames at any load as green, and keeps apart a set that is green but for figures without proof', () => {
@@ -201,5 +201,22 @@ describe("the gate's report", () => {
     const stands = greenSection(at(9, 12), at(60, 3));
     expect(under(stands, 'Green but for figures without proof')).toEqual([]);
     expect(under(stands, 'No longer green')).toEqual(['5-1: fn 1 9 frames in the worst second (at load 12)']);
+  });
+
+  it('names the sets that only a row that does not play keeps from green, and the rows the Play test misjudges', () => {
+    const one = (name: string, verdict: string, sweep = 'shown') => ({
+      [`sets/${name}.json`]: set(name, [works]),
+      [`viewer/${name}.json`]: swept(name, [[sweep, fps(60)]]),
+      [`panel/${name}.json`]: played(name, [[verdict, fps(60), 'the boom did not move']]),
+      [`menu/${name}.json`]: menu(name),
+    });
+    const wrong = (name: string, mend: string) => ({ set: name, function: 1, why: 'measured against itself', mend });
+    const r = records({ ...one('1-1', 'plays'), ...one('2-1', 'does not play'), ...one('3-1', 'does not play'), ...one('4-1', 'does not play'), ...one('5-1', 'does not play', 'not shown'), 'play-misjudged.json': [wrong('3-1', '0123456789abcdef0123456789abcdef01234567'), wrong('4-1', 'HEAD')] });
+    const lines = greenSection(r, r);
+    expect(lines).toContain('Green now: 1-1 3-1');
+    expect(under(lines, 'Not green only because a row')).toEqual(['2-1', '4-1'].map((name) => `${name}: fn 1 its row does not play: the boom did not move`));
+    expect(under(lines, 'Rows that the Play test misjudges').map((l) => l.split(':')[0])).toEqual(['3-1 fn 1']);
+    expect(under(lines, 'Of that file, lapsed').map((l) => l.split(':')[0])).toEqual(['4-1 fn 1']);
+    expect(under(lines, 'Where the status page says otherwise')).toEqual([]);
   });
 });

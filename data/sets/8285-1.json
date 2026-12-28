@@ -285,13 +285,12 @@
     ]
   },
   "generated": {
-    "commit": "96712687c",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
     "date": "2026-12-28",
     "seconds": 89,
     "counts": {
-      "works": 11,
-      "partly": 2,
+      "works": 13,
       "skipped": 2
     },
     "loose": [
@@ -463,7 +462,7 @@
             "p732 2851"
           ]
         ],
-        "seconds": 17.2
+        "seconds": 17.6
       },
       {
         "result": "works",
@@ -555,7 +554,7 @@
           [],
           []
         ],
-        "seconds": 23.4
+        "seconds": 24.4
       },
       {
         "result": "works",
@@ -613,7 +612,7 @@
             ]
           ]
         ],
-        "seconds": 3.1
+        "seconds": 3.3
       },
       {
         "result": "works",
@@ -655,87 +654,80 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 1.2
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The bonnet tilts 0.15 rad and stops at a collision (parts 1140 and 1167), in the check and by hand in the viewer (8.7 degrees), where the real bonnet tilts forward over the engine. Both parts are in bodies that hang freely on the bonnet. Held until a freely hanging part gives way at a contact (decisions 726, 727, 729). Lifted on gate 758's tree for the hanging-parts rule and put back at the gate's close on 2026-12-23: the sweep still does not show it.",
-          "date": "2026-12-10"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.51,
+        "result": "works",
+        "turned": [
+          [
+            1.51,
+            0
+          ]
+        ],
+        "rates": [
+          {
+            "p1074 3707": [
+              0.891,
+              28.3
+            ],
+            "p720 3705": [
+              0,
               0
             ]
-          ],
-          "rates": [
-            {
-              "p1074 3707": [
-                0.891,
-                28.3
-              ],
-              "p720 3705": [
-                0,
-                0
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              null,
-              "limit"
-            ]
-          ],
-          "pushed": [
-            true
-          ],
-          "collisionStops": [
+          }
+        ],
+        "back": [
+          [
             [
               0,
-              1,
-              1140,
-              1167,
-              0.16,
-              1.51
+              0
             ],
             [
               0,
-              -1,
-              502,
-              1129,
+              0
+            ]
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
               0,
               0
             ]
+          ]
+        ],
+        "stop": [
+          [
+            null,
+            "limit"
+          ]
+        ],
+        "pushed": [
+          true
+        ],
+        "collisionStops": [
+          [
+            0,
+            1,
+            1140,
+            1167,
+            0.16,
+            1.51
           ],
-          "seconds": 2
-        }
+          [
+            0,
+            -1,
+            502,
+            1129,
+            0,
+            0
+          ]
+        ],
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -799,10 +791,10 @@
             ]
           ]
         ],
-        "seconds": 2.3
+        "seconds": 2.8
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             1.5,
@@ -834,9 +826,6 @@
             "p1877 70496 against p1733 32278": 10.2
           }
         ],
-        "goes": [
-          -10.2
-        ],
         "back": [
           [
             [
@@ -861,12 +850,7 @@
             ]
           ]
         ],
-        "judged": [
-          0
-        ],
-        "cause": "wrong-way",
-        "detail": "p1877 70496 should go down as the control turns anticlockwise, seen from +x",
-        "seconds": 3.6
+        "seconds": 3.5
       },
       {
         "result": "skipped",
@@ -935,7 +919,7 @@
             "for": "p1719 2654"
           }
         ],
-        "seconds": 7.1
+        "seconds": 7.4
       },
       {
         "result": "works",
@@ -985,7 +969,7 @@
             ]
           ]
         ],
-        "seconds": 3.8
+        "seconds": 3.4
       },
       {
         "result": "skipped",
@@ -1027,7 +1011,7 @@
             ]
           }
         ],
-        "seconds": 1.7
+        "seconds": 1.6
       },
       {
         "result": "works",
@@ -1140,7 +1124,7 @@
             1.45
           ]
         ],
-        "seconds": 15.6
+        "seconds": 14.3
       },
       {
         "result": "works",
@@ -1275,16 +1259,16 @@
             "for": "p2252 6178"
           }
         ],
-        "seconds": 3.8
+        "seconds": 3.5
       }
     ],
-    "peak": 2697,
+    "peak": 2667,
     "replay": {
-      "code": "4bcb9af89f35277c4d70a70e3fafffad94fe21716c8a72d5e41ab07dd0932f9f",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "d2ac68d1301a69a5b61f9e1e83fa81de9eb9b52fbd8650a27d7bfd58bb4f18b6",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8111927cc55f3651d4003ae5a37505a825ed336566d539ff7d1c9ddf31a12445"
+      "readings": "70c66b54e6d30388b091b7ed9f7028dec15262e665948960f876bc96a1492e1d"
     }
   }
 }

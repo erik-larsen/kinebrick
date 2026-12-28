@@ -196,14 +196,14 @@
     ]
   },
   "generated": {
-    "commit": "96712687c",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 177,
+    "seconds": 208,
     "counts": {
-      "works": 6,
-      "partly": 2,
-      "skipped": 2
+      "works": 7,
+      "skipped": 2,
+      "partly": 1
     },
     "loose": [
       "p877 87989",
@@ -444,11 +444,11 @@
             ]
           ]
         ],
-        "seconds": 7,
-        "peak": 1561
+        "seconds": 9.3,
+        "peak": 1645
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
             0.68,
@@ -488,9 +488,6 @@
             "p317 42069 - 30395": 16.2
           }
         ],
-        "goes": [
-          -16.2
-        ],
         "back": [
           [
             [
@@ -521,11 +518,6 @@
             null
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "wrong-way",
-        "detail": "p317 42069 - 30395 should go up as the control turns anticlockwise, seen from -x",
         "collisionStops": [
           [
             0,
@@ -536,8 +528,8 @@
             0.68
           ]
         ],
-        "seconds": 6.7,
-        "peak": 1794
+        "seconds": 5.1,
+        "peak": 1433
       },
       {
         "result": "skipped"
@@ -627,8 +619,8 @@
             0.33
           ]
         ],
-        "seconds": 4.8,
-        "peak": 1569
+        "seconds": 6.3,
+        "peak": 1607
       },
       {
         "result": "works",
@@ -684,8 +676,8 @@
             ]
           ]
         ],
-        "seconds": 45.3,
-        "peak": 1461
+        "seconds": 51.6,
+        "peak": 1480
       },
       {
         "result": "works",
@@ -1303,158 +1295,8 @@
             0.93
           ]
         ],
-        "seconds": 51,
-        "peak": 2062
-      },
-      {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the controls p1172 and p1055 at once and at 0.07 rad (parts 231/462, 106/458, 628/2405); the door should swing up and the step lower. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              0
-            ],
-            [
-              1.5,
-              0
-            ]
-          ],
-          "rates": [
-            {
-              "p1150 62531": [
-                0.607,
-                27.1
-              ],
-              "p1033 62531": [
-                0,
-                0
-              ]
-            },
-            {
-              "p1150 62531": [
-                0,
-                0
-              ],
-              "p1033 62531": [
-                0.607,
-                27.1
-              ]
-            }
-          ],
-          "back": [
-            [
-              [
-                0,
-                0.13
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0.13
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "springsHome": [
-            [
-              [
-                0,
-                6.91
-              ],
-              null
-            ],
-            [
-              [
-                0,
-                6.91
-              ],
-              null
-            ]
-          ],
-          "homeOpen": [
-            [
-              0,
-              null
-            ],
-            [
-              0,
-              null
-            ]
-          ],
-          "torn": [
-            [
-              [
-                0,
-                0.13
-              ],
-              [
-                0,
-                0
-              ]
-            ],
-            [
-              [
-                0,
-                0.13
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "stop": [
-            [
-              null,
-              "limit"
-            ],
-            [
-              null,
-              "limit"
-            ]
-          ],
-          "movedBy": [
-            [
-              "p1150 62531"
-            ],
-            [
-              "p1033 62531"
-            ]
-          ],
-          "collisionStops": [
-            [
-              0,
-              -1,
-              231,
-              462,
-              0,
-              0
-            ],
-            [
-              1,
-              -1,
-              106,
-              458,
-              0,
-              0
-            ]
-          ],
-          "seconds": 8.8,
-          "peak": 1732
-        }
+        "seconds": 55.7,
+        "peak": 2154
       },
       {
         "result": "works",
@@ -1464,29 +1306,29 @@
             0
           ],
           [
-            16,
-            -2
+            1.5,
+            0
           ]
         ],
         "rates": [
           {
-            "p1306 57519": [
-              1,
-              223
+            "p1150 62531": [
+              0.607,
+              27.1
             ],
-            "p743 32524": [
+            "p1033 62531": [
               0,
               0
             ]
           },
           {
-            "p1306 57519": [
+            "p1150 62531": [
               0,
               0
             ],
-            "p743 32524": [
-              0,
-              1
+            "p1033 62531": [
+              0.607,
+              27.1
             ]
           }
         ],
@@ -1494,7 +1336,7 @@
           [
             [
               0,
-              0
+              0.13
             ],
             [
               0,
@@ -1504,7 +1346,7 @@
           [
             [
               0,
-              0
+              0.13
             ],
             [
               0,
@@ -1512,11 +1354,37 @@
             ]
           ]
         ],
+        "springsHome": [
+          [
+            [
+              0,
+              6.91
+            ],
+            null
+          ],
+          [
+            [
+              0,
+              6.91
+            ],
+            null
+          ]
+        ],
+        "homeOpen": [
+          [
+            0,
+            null
+          ],
+          [
+            0,
+            null
+          ]
+        ],
         "torn": [
           [
             [
               0,
-              0
+              0.13
             ],
             [
               0,
@@ -1526,7 +1394,7 @@
           [
             [
               0,
-              0
+              0.13
             ],
             [
               0,
@@ -1540,46 +1408,170 @@
             "limit"
           ],
           [
-            "limit",
+            null,
             "limit"
           ]
         ],
         "movedBy": [
           [
-            "p1306 57519"
+            "p1150 62531"
           ],
           [
-            "p743 32524"
+            "p1033 62531"
           ]
         ],
         "collisionStops": [
           [
             0,
             -1,
-            802,
-            1302,
+            231,
+            462,
             0,
             0
           ],
           [
             1,
-            1,
-            754,
-            1300,
-            16,
-            16
-          ],
-          [
-            1,
             -1,
-            102,
-            728,
-            2,
-            2
+            106,
+            458,
+            0,
+            0
           ]
         ],
-        "seconds": 7.7,
-        "peak": 1673
+        "seconds": 12.1,
+        "peak": 1768
+      },
+      {
+        "result": "partly",
+        "hold": {
+          "reason": "The tray meets the shut rear door after 16 LDU (parts 754 and 1300); page 389 shows the door open first and the tray well out. Held until the list opens the door first.",
+          "date": "2026-12-28"
+        },
+        "found": {
+          "result": "works",
+          "turned": [
+            [
+              1.5,
+              0
+            ],
+            [
+              16,
+              -2
+            ]
+          ],
+          "rates": [
+            {
+              "p1306 57519": [
+                1,
+                223
+              ],
+              "p743 32524": [
+                0,
+                0
+              ]
+            },
+            {
+              "p1306 57519": [
+                0,
+                0
+              ],
+              "p743 32524": [
+                0,
+                1
+              ]
+            }
+          ],
+          "back": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "torn": [
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ],
+          "stop": [
+            [
+              null,
+              "limit"
+            ],
+            [
+              "limit",
+              "limit"
+            ]
+          ],
+          "movedBy": [
+            [
+              "p1306 57519"
+            ],
+            [
+              "p743 32524"
+            ]
+          ],
+          "collisionStops": [
+            [
+              0,
+              -1,
+              802,
+              1302,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              754,
+              1300,
+              16,
+              16
+            ],
+            [
+              1,
+              -1,
+              102,
+              728,
+              2,
+              2
+            ]
+          ],
+          "seconds": 10.9,
+          "peak": 1591
+        }
       },
       {
         "result": "works",
@@ -1714,19 +1706,19 @@
             "for": "p901 32140"
           }
         ],
-        "seconds": 19.7,
-        "peak": 2070
+        "seconds": 23.4,
+        "peak": 1945
       },
       {
         "result": "skipped"
       }
     ],
     "replay": {
-      "code": "4bcb9af89f35277c4d70a70e3fafffad94fe21716c8a72d5e41ab07dd0932f9f",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "bd55e9572c9f1a6c1b881652e78a472e4c8f7ca14056166ca24e8cf3845613f9",
+      "holds": "d2f68b4c1558fbf51a2c07dbc9a5c98f421d4513a7e031049144954babecfb9d",
       "plan": "functions",
-      "readings": "2b69fbf63efd07f16455bd12a43262d0f705d71ef3d101b35732d62f9b5d1353"
+      "readings": "3782ff9be8c12b4c9a25251c9148021453886d9091e1e040088b380bcf3caa7b"
     }
   }
 }

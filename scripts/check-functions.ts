@@ -3037,7 +3037,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // (`i` counts within the functions asked for of this model.)
       const only = args.indexOf('--only');
       console.error(`apart-count ${basename(String(args[one + 1] ?? ''))} function ${only >= 0 ? Number(args[only + 1]) + 1 : i + 1} of ${basename(model)}: ${JSON.stringify(apartCount)}`);
-      Object.assign(apartCount, { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 });
+      Object.assign(apartCount, { asked: 0, near: 0, surplus: 0, byCount: 0, differ: 0, off: 0 });
     }
     if (process.env.KINEBRICK_REUSE_SEARCH === 'check') {
       console.error(`search-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify(Kinematics.searchShared)}`);

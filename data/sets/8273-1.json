@@ -241,14 +241,13 @@
     ]
   },
   "generated": {
-    "commit": "96712687c",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 27,
+    "seconds": 28,
     "counts": {
-      "works": 9,
+      "works": 10,
       "no": 1,
-      "partly": 1,
       "skipped": 1
     },
     "loose": [
@@ -358,7 +357,7 @@
             ]
           ]
         ],
-        "seconds": 1.8
+        "seconds": 1.7
       },
       {
         "result": "no",
@@ -388,7 +387,7 @@
           0
         ],
         "cause": "control-fixed",
-        "seconds": 0.3
+        "seconds": 0.4
       },
       {
         "result": "works",
@@ -414,9 +413,6 @@
           {
             "p3954 30395": -15.2
           }
-        ],
-        "goes": [
-          15.2
         ],
         "back": [
           [
@@ -448,7 +444,7 @@
             null
           ]
         ],
-        "seconds": 2.3
+        "seconds": 2.1
       },
       {
         "result": "works",
@@ -633,40 +629,33 @@
             ]
           ]
         ],
-        "seconds": 0.9
+        "seconds": 1
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The fork hangs level as the jib folds by the hangs rule in the check (decision 424, stage 2 of dynamics: settled under its weight after each step), but the viewer does not yet settle hanging parts under their weight (the Weight tick is not built), so a drag there carries the fork round with the jib. Held from the viewer's count until the viewer part of stage 2 is built.",
-          "date": "2026-12-21"
+        "result": "works",
+        "turned": [
+          [
+            4.2,
+            -4.2
+          ]
+        ],
+        "hung": {
+          "drop": 0.12,
+          "settled": 8,
+          "tilt": 0.02,
+          "tiltAt": 1,
+          "unsettled": 0,
+          "carried": 30.09
         },
-        "found": {
-          "result": "works",
-          "turned": [
+        "back": [
+          [
             [
-              4.2,
-              -4.2
+              0.06,
+              0
             ]
-          ],
-          "hung": {
-            "drop": 0.12,
-            "settled": 8,
-            "tilt": 0.02,
-            "tiltAt": 1,
-            "unsettled": 0,
-            "carried": 30.09
-          },
-          "back": [
-            [
-              [
-                0.06,
-                0
-              ]
-            ]
-          ],
-          "seconds": 6.5
-        }
+          ]
+        ],
+        "seconds": 6.6
       },
       {
         "result": "works",
@@ -740,7 +729,7 @@
             0
           ]
         ],
-        "seconds": 1
+        "seconds": 0.9
       },
       {
         "result": "works",
@@ -805,7 +794,7 @@
             0
           ]
         ],
-        "seconds": 0.7
+        "seconds": 0.6
       },
       {
         "result": "works",
@@ -1049,20 +1038,20 @@
           [],
           []
         ],
-        "seconds": 8.8
+        "seconds": 9.8
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 935,
+    "peak": 848,
     "replay": {
-      "code": "4bcb9af89f35277c4d70a70e3fafffad94fe21716c8a72d5e41ab07dd0932f9f",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "54cbc09af84e925b096d1801e6d3c334ed9e0359899b73b34d2720a97f9c6fbb",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "3a8d071e03519c2f68bbb06a0511800a86de010d6db1209a7bb01371b7bb39a5"
+      "readings": "dcb95f14787edd46d8fb7ac62714727140b0f34e9e3302afee12cf3b5fee036a"
     }
   }
 }

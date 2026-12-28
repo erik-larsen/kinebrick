@@ -1,45 +1,82 @@
 {
   "set": "42055-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T16:40:04.602Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T06:32:52.349Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 2,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 1492,
-      "load": 1.9,
+      "freezeMs": 1648,
+      "load": 4.6,
       "fps": {
-        "median": 31,
-        "worst": 16,
-        "longestMs": 667,
-        "pressMs": 8,
-        "steps": 277,
-        "frames": 270,
-        "seconds": 9.3,
-        "calib": 0.97,
-        "load": 2.1,
+        "median": 27,
+        "worst": 17,
+        "longestMs": 717,
+        "pressMs": 7,
+        "stallMs": 717,
+        "stallAt": 405,
+        "gaps200": 1,
+        "steps": 261,
+        "frames": 250,
+        "seconds": 9.7,
+        "calib": 1.02,
+        "load": 4.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:27:36.622Z",
+          "to": "2026-12-28T06:27:46.429Z",
+          "load": [
+            4.6,
+            4.5
+          ],
+          "jobs": [
+            "42000-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 32,
+          "othersCores": 3.3
+        }
       },
-      "seconds": 28,
+      "stall": {
+        "stallMs": 2017,
+        "stallAt": 617,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T06:27:21.015Z",
+          "to": "2026-12-28T06:27:32.369Z",
+          "load": [
+            4.5,
+            4.6
+          ],
+          "jobs": [
+            "42000-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 38.1,
+          "othersCores": 3.4
+        }
+      },
+      "seconds": 29,
       "runs": [
         {
-          "controlMoved": 174.6,
+          "controlMoved": 179,
           "moves": [
             [
               2426,
-              250.3
+              257.3
             ],
             [
               2339,
-              171.2
+              174.3
             ],
             [
               1869,
-              171.3
+              175.5
             ]
           ],
           "stays": [
@@ -68,38 +105,55 @@
               0
             ]
           ],
-          "freezeMs": 1492,
-          "load": 1.9,
+          "freezeMs": 1648,
+          "load": 4.6,
           "fps": {
-            "median": 30,
+            "median": 27,
             "worst": 0,
-            "longestMs": 1850,
-            "pressMs": 0,
-            "steps": 277,
-            "frames": 279,
-            "seconds": 10.8,
-            "calib": 0.97,
-            "load": 1.9,
+            "longestMs": 2017,
+            "pressMs": 17,
+            "stallMs": 2017,
+            "stallAt": 617,
+            "gaps200": 1,
+            "steps": 263,
+            "frames": 263,
+            "seconds": 11.2,
+            "calib": 1.02,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:27:21.015Z",
+              "to": "2026-12-28T06:27:32.369Z",
+              "load": [
+                4.5,
+                4.6
+              ],
+              "jobs": [
+                "42000-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 38.1,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 172.9,
+          "controlMoved": 178.7,
           "moves": [
             [
               2426,
-              249.5
+              258.4
             ],
             [
               2339,
-              174.8
+              171.4
             ],
             [
               1869,
-              168.4
+              174.6
             ]
           ],
           "stays": [
@@ -128,21 +182,38 @@
               0
             ]
           ],
-          "freezeMs": 358,
-          "load": 2.1,
+          "freezeMs": 714,
+          "load": 4.4,
           "fps": {
-            "median": 31,
-            "worst": 16,
-            "longestMs": 667,
-            "pressMs": 8,
-            "steps": 277,
-            "frames": 270,
-            "seconds": 9.3,
-            "calib": 0.97,
-            "load": 2.1,
+            "median": 27,
+            "worst": 17,
+            "longestMs": 717,
+            "pressMs": 7,
+            "stallMs": 717,
+            "stallAt": 405,
+            "gaps200": 1,
+            "steps": 261,
+            "frames": 250,
+            "seconds": 9.7,
+            "calib": 1.02,
+            "load": 4.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:27:36.622Z",
+              "to": "2026-12-28T06:27:46.429Z",
+              "load": [
+                4.6,
+                4.5
+              ],
+              "jobs": [
+                "42000-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 32,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
@@ -152,30 +223,66 @@
       "function": 3,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 383,
-      "load": 2.2,
+      "freezeMs": 1088,
+      "load": 4.6,
       "fps": {
-        "median": 23,
-        "worst": 23,
-        "longestMs": 267,
-        "pressMs": 9,
-        "steps": 190,
-        "frames": 182,
-        "seconds": 7.6,
-        "calib": 0.97,
-        "load": 2,
+        "median": 22,
+        "worst": 21,
+        "longestMs": 283,
+        "pressMs": 7,
+        "stallMs": 283,
+        "stallAt": 856,
+        "gaps200": 3,
+        "steps": 189,
+        "frames": 179,
+        "seconds": 7.9,
+        "calib": 1.02,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:27:49.306Z",
+          "to": "2026-12-28T06:27:57.327Z",
+          "load": [
+            4.4,
+            4.7
+          ],
+          "jobs": [
+            "42000-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 25.4,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 20,
+      "stall": {
+        "stallMs": 283,
+        "stallAt": 856,
+        "gaps200": 3,
+        "beside": {
+          "from": "2026-12-28T06:27:49.306Z",
+          "to": "2026-12-28T06:27:57.327Z",
+          "load": [
+            4.4,
+            4.7
+          ],
+          "jobs": [
+            "42000-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 25.4,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 179.6,
+          "controlMoved": 177.2,
           "moves": [
             [
               418,
-              6.8
+              6.7
             ]
           ],
           "stays": [],
@@ -183,21 +290,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 383,
-          "load": 2.2,
+          "freezeMs": 657,
+          "load": 4.7,
           "fps": {
-            "median": 23,
-            "worst": 22,
-            "longestMs": 267,
-            "pressMs": 11,
-            "steps": 191,
-            "frames": 174,
-            "seconds": 7.5,
-            "calib": 0.97,
-            "load": 2.2,
+            "median": 22,
+            "worst": 21,
+            "longestMs": 283,
+            "pressMs": 7,
+            "stallMs": 283,
+            "stallAt": 856,
+            "gaps200": 3,
+            "steps": 189,
+            "frames": 179,
+            "seconds": 7.9,
+            "calib": 1.02,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:27:49.306Z",
+              "to": "2026-12-28T06:27:57.327Z",
+              "load": [
+                4.4,
+                4.7
+              ],
+              "jobs": [
+                "42000-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 25.4,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
@@ -214,21 +338,38 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 343,
-          "load": 2,
+          "freezeMs": 1088,
+          "load": 4.6,
           "fps": {
-            "median": 23,
-            "worst": 23,
-            "longestMs": 267,
-            "pressMs": 9,
-            "steps": 190,
-            "frames": 182,
-            "seconds": 7.6,
-            "calib": 0.97,
-            "load": 2,
+            "median": 22,
+            "worst": 21,
+            "longestMs": 233,
+            "pressMs": 8,
+            "stallMs": 233,
+            "stallAt": 389,
+            "gaps200": 3,
+            "steps": 189,
+            "frames": 187,
+            "seconds": 8.1,
+            "calib": 1.02,
+            "load": 4.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:28:00.622Z",
+              "to": "2026-12-28T06:28:08.819Z",
+              "load": [
+                4.7,
+                4.6
+              ],
+              "jobs": [
+                "42000-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 25.8,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -238,42 +379,79 @@
       "function": 4,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 430,
-      "load": 2.3,
+      "freezeMs": 1033,
+      "load": 4.7,
       "fps": {
         "median": 23,
         "worst": 16,
-        "longestMs": 567,
-        "pressMs": 4,
-        "steps": 236,
-        "frames": 222,
-        "seconds": 10.9,
-        "calib": 0.97,
-        "load": 2.2,
+        "longestMs": 700,
+        "pressMs": 8,
+        "stallMs": 700,
+        "stallAt": 322,
+        "gaps200": 3,
+        "steps": 241,
+        "frames": 240,
+        "seconds": 11.3,
+        "calib": 1.02,
+        "load": 4.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:28:29.073Z",
+          "to": "2026-12-28T06:28:40.529Z",
+          "load": [
+            4.7,
+            4.8
+          ],
+          "jobs": [
+            "42000-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend",
+            "8865-1"
+          ],
+          "othersSeconds": 38.6,
+          "othersCores": 3.4
+        }
       },
-      "seconds": 29,
+      "stall": {
+        "stallMs": 2083,
+        "stallAt": 322,
+        "gaps200": 3,
+        "beside": {
+          "from": "2026-12-28T06:28:12.053Z",
+          "to": "2026-12-28T06:28:26.291Z",
+          "load": [
+            4.6,
+            4.7
+          ],
+          "jobs": [
+            "42000-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 45.8,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 32,
       "runs": [
         {
           "controlMoved": 179.5,
           "moves": [
             [
               911,
-              177.5
+              177.6
             ],
             [
               1018,
-              176.4
+              176.6
             ],
             [
               910,
-              175.4
+              175.5
             ],
             [
               1019,
-              174.3
+              174.4
             ]
           ],
           "stays": [
@@ -293,21 +471,38 @@
               0
             ]
           ],
-          "freezeMs": 430,
-          "load": 2.3,
+          "freezeMs": 1033,
+          "load": 4.7,
           "fps": {
-            "median": 23,
+            "median": 22,
             "worst": 0,
-            "longestMs": 1633,
-            "pressMs": 11,
-            "steps": 236,
-            "frames": 222,
-            "seconds": 13,
-            "calib": 0.97,
-            "load": 2.3,
+            "longestMs": 2083,
+            "pressMs": 7,
+            "stallMs": 2083,
+            "stallAt": 322,
+            "gaps200": 3,
+            "steps": 244,
+            "frames": 241,
+            "seconds": 14.1,
+            "calib": 1.02,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:28:12.053Z",
+              "to": "2026-12-28T06:28:26.291Z",
+              "load": [
+                4.6,
+                4.7
+              ],
+              "jobs": [
+                "42000-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 45.8,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
@@ -316,19 +511,19 @@
           "moves": [
             [
               911,
-              179.6
+              179.7
             ],
             [
               1018,
-              178.5
+              178.7
             ],
             [
               910,
-              177.5
+              177.6
             ],
             [
               1019,
-              176.4
+              176.5
             ]
           ],
           "stays": [
@@ -348,21 +543,39 @@
               0
             ]
           ],
-          "freezeMs": 318,
-          "load": 2,
+          "freezeMs": 569,
+          "load": 5.1,
           "fps": {
             "median": 23,
             "worst": 16,
-            "longestMs": 567,
-            "pressMs": 4,
-            "steps": 236,
-            "frames": 222,
-            "seconds": 10.9,
-            "calib": 0.97,
-            "load": 2.2,
+            "longestMs": 700,
+            "pressMs": 8,
+            "stallMs": 700,
+            "stallAt": 322,
+            "gaps200": 3,
+            "steps": 241,
+            "frames": 240,
+            "seconds": 11.3,
+            "calib": 1.02,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:28:29.073Z",
+              "to": "2026-12-28T06:28:40.529Z",
+              "load": [
+                4.7,
+                4.8
+              ],
+              "jobs": [
+                "42000-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend",
+                "8865-1"
+              ],
+              "othersSeconds": 38.6,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         }
@@ -372,26 +585,96 @@
       "function": 5,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 1034,
-      "load": 2,
+      "freezeMs": 2548,
+      "load": 5.5,
       "fps": {
-        "median": 18,
-        "worst": 14,
-        "longestMs": 367,
-        "pressMs": 75,
-        "steps": 292,
-        "frames": 168,
-        "seconds": 9.2,
-        "calib": 0.97,
-        "load": 2,
+        "median": 17,
+        "worst": 13,
+        "longestMs": 283,
+        "pressMs": 82,
+        "stallMs": 283,
+        "stallAt": 1587,
+        "gaps200": 3,
+        "steps": 271,
+        "frames": 159,
+        "seconds": 9.3,
+        "calib": 1.02,
+        "load": 5.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:28:56.324Z",
+          "to": "2026-12-28T06:29:05.727Z",
+          "load": [
+            4.8,
+            5.2
+          ],
+          "jobs": [
+            "8865-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 30.4,
+          "othersCores": 3.2
+        }
       },
-      "seconds": 41,
+      "afterAnother": {
+        "after": 2,
+        "median": 17,
+        "worst": 11,
+        "longestMs": 383,
+        "pressMs": 8,
+        "stallMs": 383,
+        "stallAt": 5972,
+        "gaps200": 3,
+        "steps": 314,
+        "frames": 196,
+        "seconds": 10.4,
+        "calib": 1.02,
+        "load": 5.5,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:29:12.297Z",
+          "to": "2026-12-28T06:29:22.876Z",
+          "load": [
+            5.5,
+            5.5
+          ],
+          "jobs": [
+            "8865-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend",
+            "8466-1"
+          ],
+          "othersSeconds": 35.9,
+          "othersCores": 3.4
+        }
+      },
+      "stall": {
+        "stallMs": 383,
+        "stallAt": 5972,
+        "gaps200": 3,
+        "beside": {
+          "from": "2026-12-28T06:29:12.297Z",
+          "to": "2026-12-28T06:29:22.876Z",
+          "load": [
+            5.5,
+            5.5
+          ],
+          "jobs": [
+            "8865-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend",
+            "8466-1"
+          ],
+          "othersSeconds": 35.9,
+          "othersCores": 3.4
+        }
+      },
+      "seconds": 42,
       "runs": [
         {
-          "controlMoved": 170.9,
+          "controlMoved": 178.9,
           "moves": [
             [
               1616,
@@ -399,11 +682,11 @@
             ],
             [
               1599,
-              90.1
+              90
             ],
             [
               1869,
-              808.5
+              809.2
             ]
           ],
           "stays": [
@@ -423,38 +706,55 @@
               0
             ]
           ],
-          "freezeMs": 1034,
-          "load": 2,
+          "freezeMs": 1302,
+          "load": 4.8,
           "fps": {
-            "median": 18,
-            "worst": 14,
-            "longestMs": 367,
-            "pressMs": 75,
-            "steps": 292,
-            "frames": 168,
-            "seconds": 9.2,
-            "calib": 0.97,
-            "load": 2,
+            "median": 17,
+            "worst": 12,
+            "longestMs": 200,
+            "pressMs": 113,
+            "stallMs": 200,
+            "stallAt": 5,
+            "gaps200": 0,
+            "steps": 271,
+            "frames": 159,
+            "seconds": 9.1,
+            "calib": 1.02,
+            "load": 4.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:28:43.303Z",
+              "to": "2026-12-28T06:28:52.570Z",
+              "load": [
+                5.1,
+                4.8
+              ],
+              "jobs": [
+                "8865-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 31.2,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 136.7,
+          "controlMoved": 178.3,
           "moves": [
             [
               1616,
-              8.8
+              8.7
             ],
             [
               1599,
-              89.8
+              89.9
             ],
             [
               1869,
-              809
+              809.3
             ]
           ],
           "stays": [
@@ -474,26 +774,43 @@
               0
             ]
           ],
-          "freezeMs": 442,
-          "load": 1.8,
+          "freezeMs": 362,
+          "load": 5.4,
           "fps": {
-            "median": 19,
-            "worst": 12,
-            "longestMs": 467,
-            "pressMs": 77,
-            "steps": 293,
-            "frames": 168,
-            "seconds": 9.5,
-            "calib": 0.97,
-            "load": 2,
+            "median": 17,
+            "worst": 13,
+            "longestMs": 283,
+            "pressMs": 82,
+            "stallMs": 283,
+            "stallAt": 1587,
+            "gaps200": 3,
+            "steps": 271,
+            "frames": 159,
+            "seconds": 9.3,
+            "calib": 1.02,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:28:56.324Z",
+              "to": "2026-12-28T06:29:05.727Z",
+              "load": [
+                4.8,
+                5.2
+              ],
+              "jobs": [
+                "8865-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 30.4,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 172.7,
+          "controlMoved": 166.9,
           "moves": [
             [
               1616,
@@ -501,11 +818,11 @@
             ],
             [
               1599,
-              84.7
+              83.6
             ],
             [
               1869,
-              765.6
+              747.9
             ]
           ],
           "stays": [
@@ -531,23 +848,42 @@
               0
             ]
           ],
-          "freezeMs": 777,
-          "load": 1.8,
+          "freezeMs": 2548,
+          "load": 5.5,
           "fps": {
-            "median": 18,
-            "worst": 10,
-            "longestMs": 1333,
-            "pressMs": 2,
-            "steps": 321,
-            "frames": 198,
-            "seconds": 11.8,
-            "calib": 0.97,
-            "load": 1.8,
+            "median": 17,
+            "worst": 11,
+            "longestMs": 383,
+            "pressMs": 8,
+            "stallMs": 383,
+            "stallAt": 5972,
+            "gaps200": 3,
+            "steps": 314,
+            "frames": 196,
+            "seconds": 10.4,
+            "calib": 1.02,
+            "load": 5.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:29:12.297Z",
+              "to": "2026-12-28T06:29:22.876Z",
+              "load": [
+                5.5,
+                5.5
+              ],
+              "jobs": [
+                "8865-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend",
+                "8466-1"
+              ],
+              "othersSeconds": 35.9,
+              "othersCores": 3.4
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -555,26 +891,94 @@
       "function": 6,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 2355,
-      "load": 1.7,
+      "freezeMs": 2670,
+      "load": 5.3,
       "fps": {
-        "median": 9,
-        "worst": 8,
-        "longestMs": 300,
-        "pressMs": 9,
-        "steps": 164,
-        "frames": 75,
-        "seconds": 8.4,
-        "calib": 0.97,
-        "load": 1.7,
+        "median": 8,
+        "worst": 6,
+        "longestMs": 283,
+        "pressMs": 42,
+        "stallMs": 283,
+        "stallAt": 522,
+        "gaps200": 17,
+        "steps": 174,
+        "frames": 74,
+        "seconds": 8.9,
+        "calib": 1.02,
+        "load": 5.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:29:39.451Z",
+          "to": "2026-12-28T06:29:48.696Z",
+          "load": [
+            5.3,
+            5.2
+          ],
+          "jobs": [
+            "8466-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 29.1,
+          "othersCores": 3.1
+        }
       },
-      "seconds": 40,
+      "afterAnother": {
+        "after": 2,
+        "median": 8,
+        "worst": 4,
+        "longestMs": 383,
+        "pressMs": 9,
+        "stallMs": 383,
+        "stallAt": 3073,
+        "gaps200": 21,
+        "steps": 194,
+        "frames": 97,
+        "seconds": 9.9,
+        "calib": 1.02,
+        "load": 5.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:29:53.495Z",
+          "to": "2026-12-28T06:30:03.626Z",
+          "load": [
+            5.6,
+            5.8
+          ],
+          "jobs": [
+            "8466-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 31,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 383,
+        "stallAt": 539,
+        "gaps200": 17,
+        "beside": {
+          "from": "2026-12-28T06:29:27.784Z",
+          "to": "2026-12-28T06:29:36.248Z",
+          "load": [
+            5.4,
+            5.4
+          ],
+          "jobs": [
+            "8466-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 28.5,
+          "othersCores": 3.4
+        }
+      },
+      "seconds": 41,
       "runs": [
         {
-          "controlMoved": 28,
+          "controlMoved": 29.3,
           "moves": [
             [
               1710,
@@ -586,57 +990,43 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 2355,
-          "load": 1.7,
+          "freezeMs": 2670,
+          "load": 5.3,
           "fps": {
-            "median": 9,
-            "worst": 8,
-            "longestMs": 300,
-            "pressMs": 9,
-            "steps": 164,
-            "frames": 75,
-            "seconds": 8.4,
-            "calib": 0.97,
-            "load": 1.7,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 28.3,
-          "moves": [
-            [
-              1710,
-              10
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "freezeMs": 637,
-          "load": 1.7,
-          "fps": {
-            "median": 9,
+            "median": 8,
             "worst": 5,
-            "longestMs": 283,
-            "pressMs": 6,
-            "steps": 164,
-            "frames": 75,
-            "seconds": 8.3,
-            "calib": 0.97,
-            "load": 1.7,
+            "longestMs": 383,
+            "pressMs": 43,
+            "stallMs": 383,
+            "stallAt": 539,
+            "gaps200": 17,
+            "steps": 161,
+            "frames": 63,
+            "seconds": 8.4,
+            "calib": 1.02,
+            "load": 5.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:29:27.784Z",
+              "to": "2026-12-28T06:29:36.248Z",
+              "load": [
+                5.4,
+                5.4
+              ],
+              "jobs": [
+                "8466-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 28.5,
+              "othersCores": 3.4
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 30.2,
+          "controlMoved": 29.3,
           "moves": [
             [
               1710,
@@ -648,23 +1038,89 @@
           "kept": true,
           "alone": true,
           "notes": [],
-          "freezeMs": 629,
-          "load": 1.7,
+          "freezeMs": 747,
+          "load": 5.2,
           "fps": {
-            "median": 10,
-            "worst": 4,
-            "longestMs": 650,
-            "pressMs": 9,
-            "steps": 206,
-            "frames": 108,
-            "seconds": 10.5,
-            "calib": 0.97,
-            "load": 1.7,
+            "median": 8,
+            "worst": 6,
+            "longestMs": 283,
+            "pressMs": 42,
+            "stallMs": 283,
+            "stallAt": 522,
+            "gaps200": 17,
+            "steps": 174,
+            "frames": 74,
+            "seconds": 8.9,
+            "calib": 1.02,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:29:39.451Z",
+              "to": "2026-12-28T06:29:48.696Z",
+              "load": [
+                5.3,
+                5.2
+              ],
+              "jobs": [
+                "8466-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 29.1,
+              "othersCores": 3.1
+            }
           },
           "reason": null
+        },
+        {
+          "controlMoved": 29.7,
+          "moves": [
+            [
+              1710,
+              10
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "freezeMs": 703,
+          "load": 5.8,
+          "fps": {
+            "median": 8,
+            "worst": 4,
+            "longestMs": 383,
+            "pressMs": 9,
+            "stallMs": 383,
+            "stallAt": 3073,
+            "gaps200": 21,
+            "steps": 194,
+            "frames": 97,
+            "seconds": 9.9,
+            "calib": 1.02,
+            "load": 5.8,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:29:53.495Z",
+              "to": "2026-12-28T06:30:03.626Z",
+              "load": [
+                5.6,
+                5.8
+              ],
+              "jobs": [
+                "8466-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 31,
+              "othersCores": 3.1
+            }
+          },
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -672,26 +1128,94 @@
       "function": 7,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 1974,
-      "load": 1.5,
+      "freezeMs": 964,
+      "load": 5.1,
       "fps": {
-        "median": 21,
+        "median": 20,
         "worst": 13,
-        "longestMs": 1100,
-        "pressMs": 90,
-        "steps": 171,
-        "frames": 182,
+        "longestMs": 500,
+        "pressMs": 102,
+        "stallMs": 500,
+        "stallAt": 4889,
+        "gaps200": 1,
+        "steps": 180,
+        "frames": 179,
         "seconds": 9.6,
-        "calib": 0.97,
-        "load": 1.6,
+        "calib": 1.02,
+        "load": 5.6,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:30:19.515Z",
+          "to": "2026-12-28T06:30:29.252Z",
+          "load": [
+            5.3,
+            5.6
+          ],
+          "jobs": [
+            "42112-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 27.3,
+          "othersCores": 2.8
+        }
       },
-      "seconds": 44,
+      "afterAnother": {
+        "after": 2,
+        "median": 20,
+        "worst": 8,
+        "longestMs": 667,
+        "pressMs": 9,
+        "stallMs": 667,
+        "stallAt": 5940,
+        "gaps200": 3,
+        "steps": 218,
+        "frames": 221,
+        "seconds": 11.1,
+        "calib": 1.02,
+        "load": 5.1,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:30:34.162Z",
+          "to": "2026-12-28T06:30:45.415Z",
+          "load": [
+            5.4,
+            5.1
+          ],
+          "jobs": [
+            "42112-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 31.6,
+          "othersCores": 2.8
+        }
+      },
+      "stall": {
+        "stallMs": 667,
+        "stallAt": 5940,
+        "gaps200": 3,
+        "beside": {
+          "from": "2026-12-28T06:30:34.162Z",
+          "to": "2026-12-28T06:30:45.415Z",
+          "load": [
+            5.4,
+            5.1
+          ],
+          "jobs": [
+            "42112-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 31.6,
+          "othersCores": 2.8
+        }
+      },
+      "seconds": 42,
       "runs": [
         {
-          "controlMoved": 175,
+          "controlMoved": 173,
           "moves": [
             [
               1510,
@@ -727,26 +1251,44 @@
               0
             ]
           ],
-          "freezeMs": 888,
-          "load": 1.6,
+          "freezeMs": 741,
+          "load": 5.3,
           "fps": {
-            "median": 21,
-            "worst": 13,
-            "longestMs": 1100,
-            "pressMs": 90,
-            "steps": 171,
-            "frames": 182,
+            "median": 19,
+            "worst": 11,
+            "longestMs": 500,
+            "pressMs": 88,
+            "stallMs": 500,
+            "stallAt": 4989,
+            "gaps200": 1,
+            "steps": 179,
+            "frames": 178,
             "seconds": 9.6,
-            "calib": 0.97,
-            "load": 1.6,
+            "calib": 1.02,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:30:06.699Z",
+              "to": "2026-12-28T06:30:16.470Z",
+              "load": [
+                5.8,
+                5.6
+              ],
+              "jobs": [
+                "8466-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend",
+                "42112-1"
+              ],
+              "othersSeconds": 30.4,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 175,
+          "controlMoved": 179,
           "moves": [
             [
               1510,
@@ -782,26 +1324,43 @@
               0
             ]
           ],
-          "freezeMs": 1954,
-          "load": 1.6,
+          "freezeMs": 924,
+          "load": 5.6,
           "fps": {
             "median": 20,
-            "worst": 11,
-            "longestMs": 1100,
-            "pressMs": 86,
-            "steps": 171,
-            "frames": 183,
-            "seconds": 9.7,
-            "calib": 0.97,
-            "load": 1.6,
+            "worst": 13,
+            "longestMs": 500,
+            "pressMs": 102,
+            "stallMs": 500,
+            "stallAt": 4889,
+            "gaps200": 1,
+            "steps": 180,
+            "frames": 179,
+            "seconds": 9.6,
+            "calib": 1.02,
+            "load": 5.6,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:30:19.515Z",
+              "to": "2026-12-28T06:30:29.252Z",
+              "load": [
+                5.3,
+                5.6
+              ],
+              "jobs": [
+                "42112-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 27.3,
+              "othersCores": 2.8
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 169.4,
+          "controlMoved": 167.1,
           "moves": [
             [
               1510,
@@ -809,15 +1368,15 @@
             ],
             [
               1513,
-              5.9
+              5.8
             ],
             [
               2535,
-              3.5
+              3.4
             ],
             [
               3153,
-              9.4
+              9.5
             ]
           ],
           "stays": [
@@ -843,23 +1402,41 @@
               0
             ]
           ],
-          "freezeMs": 1974,
-          "load": 1.5,
+          "freezeMs": 964,
+          "load": 5.1,
           "fps": {
-            "median": 21,
-            "worst": 4,
-            "longestMs": 933,
+            "median": 20,
+            "worst": 8,
+            "longestMs": 667,
             "pressMs": 9,
-            "steps": 223,
-            "frames": 227,
-            "seconds": 11.4,
-            "calib": 0.97,
-            "load": 1.6,
+            "stallMs": 667,
+            "stallAt": 5940,
+            "gaps200": 3,
+            "steps": 218,
+            "frames": 221,
+            "seconds": 11.1,
+            "calib": 1.02,
+            "load": 5.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:30:34.162Z",
+              "to": "2026-12-28T06:30:45.415Z",
+              "load": [
+                5.4,
+                5.1
+              ],
+              "jobs": [
+                "42112-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 31.6,
+              "othersCores": 2.8
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -867,30 +1444,183 @@
       "function": 8,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 1347,
-      "load": 1.5,
+      "freezeMs": 1022,
+      "load": 4.7,
       "fps": {
-        "median": 9,
-        "worst": 5,
-        "longestMs": 600,
-        "pressMs": 62,
-        "steps": 236,
-        "frames": 155,
-        "seconds": 19.5,
-        "calib": 0.97,
-        "load": 1.7,
+        "median": 18,
+        "worst": 15,
+        "longestMs": 167,
+        "pressMs": 77,
+        "stallMs": 167,
+        "stallAt": 6,
+        "gaps200": 0,
+        "steps": 296,
+        "frames": 197,
+        "seconds": 11.3,
+        "calib": 1.02,
+        "load": 4.7,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:30:48.481Z",
+          "to": "2026-12-28T06:30:59.946Z",
+          "load": [
+            5,
+            4.7
+          ],
+          "jobs": [
+            "42112-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 31.2,
+          "othersCores": 2.7
+        }
       },
-      "seconds": 70,
+      "afterAnother": {
+        "after": 2,
+        "median": 17,
+        "worst": 16,
+        "longestMs": 233,
+        "pressMs": 8,
+        "stallMs": 233,
+        "stallAt": 255,
+        "gaps200": 2,
+        "steps": 330,
+        "frames": 232,
+        "seconds": 13,
+        "calib": 1.02,
+        "load": 5.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:31:19.741Z",
+          "to": "2026-12-28T06:31:32.915Z",
+          "load": [
+            4.9,
+            5.2
+          ],
+          "jobs": [
+            "42114-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 41.7,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 233,
+        "stallAt": 255,
+        "gaps200": 2,
+        "beside": {
+          "from": "2026-12-28T06:31:19.741Z",
+          "to": "2026-12-28T06:31:32.915Z",
+          "load": [
+            4.9,
+            5.2
+          ],
+          "jobs": [
+            "42114-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 41.7,
+          "othersCores": 3.2
+        }
+      },
+      "seconds": 48,
       "runs": [
         {
-          "controlMoved": 50.5,
+          "controlMoved": 54.7,
           "moves": [
             [
               13,
-              49.1
+              53.8
+            ],
+            [
+              51,
+              54.6
+            ],
+            [
+              49,
+              14.5
+            ],
+            [
+              294,
+              26.9
+            ],
+            [
+              303,
+              26.9
+            ]
+          ],
+          "stays": [
+            [
+              297,
+              0
+            ],
+            [
+              300,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              297,
+              0,
+              0
+            ],
+            [
+              300,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 950,
+          "load": 4.7,
+          "fps": {
+            "median": 18,
+            "worst": 15,
+            "longestMs": 167,
+            "pressMs": 77,
+            "stallMs": 167,
+            "stallAt": 6,
+            "gaps200": 0,
+            "steps": 296,
+            "frames": 197,
+            "seconds": 11.3,
+            "calib": 1.02,
+            "load": 4.7,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:30:48.481Z",
+              "to": "2026-12-28T06:30:59.946Z",
+              "load": [
+                5,
+                4.7
+              ],
+              "jobs": [
+                "42112-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 31.2,
+              "othersCores": 2.7
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 54.5,
+          "moves": [
+            [
+              13,
+              54.6
             ],
             [
               51,
@@ -906,7 +1636,7 @@
             ],
             [
               303,
-              26.8
+              26.9
             ]
           ],
           "stays": [
@@ -935,114 +1665,64 @@
               0
             ]
           ],
-          "freezeMs": 1227,
-          "load": 1.7,
+          "freezeMs": 1022,
+          "load": 4.7,
           "fps": {
-            "median": 9,
-            "worst": 5,
-            "longestMs": 600,
-            "pressMs": 62,
-            "steps": 236,
-            "frames": 155,
-            "seconds": 19.5,
-            "calib": 0.97,
-            "load": 1.7,
+            "median": 17,
+            "worst": 15,
+            "longestMs": 183,
+            "pressMs": 77,
+            "stallMs": 183,
+            "stallAt": 1766,
+            "gaps200": 0,
+            "steps": 294,
+            "frames": 195,
+            "seconds": 11.5,
+            "calib": 1.02,
+            "load": 4.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:31:03.072Z",
+              "to": "2026-12-28T06:31:14.752Z",
+              "load": [
+                4.8,
+                4.7
+              ],
+              "jobs": [
+                "42112-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend",
+                "42114-1"
+              ],
+              "othersSeconds": 35.1,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 54.6,
+          "controlMoved": 71.7,
           "moves": [
             [
               13,
-              53.6
+              75.1
             ],
             [
               51,
-              53.1
+              78.9
             ],
             [
               49,
-              14.5
+              20.8
             ],
             [
               294,
-              26.8
+              36.8
             ],
             [
               303,
-              26.3
-            ]
-          ],
-          "stays": [
-            [
-              297,
-              0
-            ],
-            [
-              300,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              297,
-              0,
-              0
-            ],
-            [
-              300,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 1347,
-          "load": 1.5,
-          "fps": {
-            "median": 9,
-            "worst": 4,
-            "longestMs": 600,
-            "pressMs": 0,
-            "steps": 236,
-            "frames": 156,
-            "seconds": 18.4,
-            "calib": 0.97,
-            "load": 1.6,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 72.9,
-          "moves": [
-            [
-              13,
-              78
-            ],
-            [
-              51,
-              79
-            ],
-            [
-              49,
-              20.5
-            ],
-            [
-              294,
-              37.8
-            ],
-            [
-              303,
-              37.2
+              38.3
             ]
           ],
           "stays": [
@@ -1081,23 +1761,41 @@
               0
             ]
           ],
-          "freezeMs": 1343,
-          "load": 1.9,
+          "freezeMs": 954,
+          "load": 5.2,
           "fps": {
-            "median": 10,
-            "worst": 5,
-            "longestMs": 533,
-            "pressMs": 13,
-            "steps": 270,
-            "frames": 185,
-            "seconds": 19.4,
-            "calib": 0.97,
-            "load": 1.8,
+            "median": 17,
+            "worst": 16,
+            "longestMs": 233,
+            "pressMs": 8,
+            "stallMs": 233,
+            "stallAt": 255,
+            "gaps200": 2,
+            "steps": 330,
+            "frames": 232,
+            "seconds": 13,
+            "calib": 1.02,
+            "load": 5.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:31:19.741Z",
+              "to": "2026-12-28T06:31:32.915Z",
+              "load": [
+                4.9,
+                5.2
+              ],
+              "jobs": [
+                "42114-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 41.7,
+              "othersCores": 3.2
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -1105,26 +1803,159 @@
       "function": 9,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 2052,
-      "load": 2.1,
+      "freezeMs": 1022,
+      "load": 5.2,
       "fps": {
-        "median": 8,
-        "worst": 3,
-        "longestMs": 783,
-        "pressMs": 69,
-        "steps": 130,
-        "frames": 84,
-        "seconds": 14.1,
-        "calib": 0.97,
-        "load": 2.2,
+        "median": 11,
+        "worst": 10,
+        "longestMs": 350,
+        "pressMs": 87,
+        "stallMs": 350,
+        "stallAt": 2805,
+        "gaps200": 3,
+        "steps": 159,
+        "frames": 107,
+        "seconds": 9.5,
+        "calib": 1.02,
+        "load": 5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:31:36.065Z",
+          "to": "2026-12-28T06:31:45.802Z",
+          "load": [
+            5.2,
+            5
+          ],
+          "jobs": [
+            "42114-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 29.4,
+          "othersCores": 3
+        }
       },
-      "seconds": 58,
+      "afterAnother": {
+        "after": 2,
+        "median": 12,
+        "worst": 9,
+        "longestMs": 250,
+        "pressMs": 7,
+        "stallMs": 250,
+        "stallAt": 239,
+        "gaps200": 5,
+        "steps": 202,
+        "frames": 146,
+        "seconds": 11.2,
+        "calib": 1.02,
+        "load": 5.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:32:02.912Z",
+          "to": "2026-12-28T06:32:14.387Z",
+          "load": [
+            5.6,
+            5.8
+          ],
+          "jobs": [
+            "42114-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend",
+            "42094-1"
+          ],
+          "othersSeconds": 38,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 350,
+        "stallAt": 2805,
+        "gaps200": 3,
+        "beside": {
+          "from": "2026-12-28T06:31:36.065Z",
+          "to": "2026-12-28T06:31:45.802Z",
+          "load": [
+            5.2,
+            5
+          ],
+          "jobs": [
+            "42114-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 29.4,
+          "othersCores": 3
+        }
+      },
+      "seconds": 42,
       "runs": [
         {
           "controlMoved": 71.4,
+          "moves": [
+            [
+              263,
+              59
+            ],
+            [
+              264,
+              58
+            ]
+          ],
+          "stays": [
+            [
+              300,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              300,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 1022,
+          "load": 5.2,
+          "fps": {
+            "median": 11,
+            "worst": 10,
+            "longestMs": 350,
+            "pressMs": 87,
+            "stallMs": 350,
+            "stallAt": 2805,
+            "gaps200": 3,
+            "steps": 159,
+            "frames": 107,
+            "seconds": 9.5,
+            "calib": 1.02,
+            "load": 5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:31:36.065Z",
+              "to": "2026-12-28T06:31:45.802Z",
+              "load": [
+                5.2,
+                5
+              ],
+              "jobs": [
+                "42114-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 29.4,
+              "othersCores": 3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 71.3,
           "moves": [
             [
               263,
@@ -1152,73 +1983,43 @@
               0
             ]
           ],
-          "freezeMs": 2052,
-          "load": 2.1,
+          "freezeMs": 469,
+          "load": 5.3,
           "fps": {
-            "median": 8,
-            "worst": 3,
-            "longestMs": 783,
-            "pressMs": 69,
-            "steps": 130,
-            "frames": 84,
-            "seconds": 14.1,
-            "calib": 0.97,
-            "load": 2.2,
+            "median": 11,
+            "worst": 10,
+            "longestMs": 267,
+            "pressMs": 85,
+            "stallMs": 267,
+            "stallAt": 2989,
+            "gaps200": 3,
+            "steps": 164,
+            "frames": 110,
+            "seconds": 9.7,
+            "calib": 1.02,
+            "load": 5.3,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:31:48.512Z",
+              "to": "2026-12-28T06:31:58.408Z",
+              "load": [
+                5.2,
+                5.3
+              ],
+              "jobs": [
+                "42114-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 30.2,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 71.5,
-          "moves": [
-            [
-              263,
-              58.6
-            ],
-            [
-              264,
-              59.2
-            ]
-          ],
-          "stays": [
-            [
-              300,
-              0
-            ]
-          ],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [],
-          "eachFrame": [
-            [
-              300,
-              0,
-              0
-            ]
-          ],
-          "freezeMs": 762,
-          "load": 1.9,
-          "fps": {
-            "median": 6,
-            "worst": 3,
-            "longestMs": 800,
-            "pressMs": 83,
-            "steps": 135,
-            "frames": 87,
-            "seconds": 15.3,
-            "calib": 0.97,
-            "load": 1.9,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 59,
+          "controlMoved": 58.9,
           "moves": [
             [
               263,
@@ -1252,23 +2053,42 @@
               0
             ]
           ],
-          "freezeMs": 843,
-          "load": 1.6,
+          "freezeMs": 468,
+          "load": 5.8,
           "fps": {
-            "median": 7,
-            "worst": 3,
-            "longestMs": 850,
-            "pressMs": 2,
-            "steps": 175,
-            "frames": 129,
-            "seconds": 15.8,
-            "calib": 0.97,
-            "load": 1.6,
+            "median": 12,
+            "worst": 9,
+            "longestMs": 250,
+            "pressMs": 7,
+            "stallMs": 250,
+            "stallAt": 239,
+            "gaps200": 5,
+            "steps": 202,
+            "frames": 146,
+            "seconds": 11.2,
+            "calib": 1.02,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:32:02.912Z",
+              "to": "2026-12-28T06:32:14.387Z",
+              "load": [
+                5.6,
+                5.8
+              ],
+              "jobs": [
+                "42114-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend",
+                "42094-1"
+              ],
+              "othersSeconds": 38,
+              "othersCores": 3.3
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     },
@@ -1276,26 +2096,96 @@
       "function": 10,
       "model": "omr/42055-1 Bucket Wheel Excavator.mpd",
       "verdict": "plays",
-      "freezeMs": 489,
-      "load": 1.6,
+      "freezeMs": 521,
+      "load": 5.8,
       "fps": {
-        "median": 51,
-        "worst": 27,
-        "longestMs": 500,
-        "pressMs": 158,
-        "steps": 382,
-        "frames": 382,
-        "seconds": 8,
-        "calib": 0.97,
-        "load": 1.6,
+        "median": 44,
+        "worst": 31,
+        "longestMs": 333,
+        "pressMs": 138,
+        "stallMs": 333,
+        "stallAt": 2,
+        "gaps200": 1,
+        "steps": 357,
+        "frames": 357,
+        "seconds": 8.4,
+        "calib": 1.02,
+        "load": 5.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:32:17.183Z",
+          "to": "2026-12-28T06:32:25.668Z",
+          "load": [
+            5.8,
+            5.8
+          ],
+          "jobs": [
+            "42094-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend",
+            "42039-1"
+          ],
+          "othersSeconds": 27.6,
+          "othersCores": 3.2
+        }
+      },
+      "afterAnother": {
+        "after": 2,
+        "median": 42,
+        "worst": 21,
+        "longestMs": 250,
+        "pressMs": 7,
+        "stallMs": 250,
+        "stallAt": 222,
+        "gaps200": 3,
+        "steps": 392,
+        "frames": 391,
+        "seconds": 10,
+        "calib": 1.02,
+        "load": 5.8,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T06:32:40.556Z",
+          "to": "2026-12-28T06:32:50.614Z",
+          "load": [
+            6.1,
+            5.8
+          ],
+          "jobs": [
+            "42039-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend"
+          ],
+          "othersSeconds": 32.4,
+          "othersCores": 3.2
+        }
+      },
+      "stall": {
+        "stallMs": 333,
+        "stallAt": 2,
+        "gaps200": 1,
+        "beside": {
+          "from": "2026-12-28T06:32:17.183Z",
+          "to": "2026-12-28T06:32:25.668Z",
+          "load": [
+            5.8,
+            5.8
+          ],
+          "jobs": [
+            "42094-1",
+            "42131-1 all, new closing with smaller steps on play and the ends mend",
+            "42039-1"
+          ],
+          "othersSeconds": 27.6,
+          "othersCores": 3.2
+        }
       },
       "seconds": 36,
       "runs": [
         {
-          "controlMoved": 681.8,
+          "controlMoved": 726.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1306,37 +2196,55 @@
             "played": [
               {
                 "part": 294,
-                "moved": 703.1,
+                "moved": 749.2,
                 "shows": [
                   [
                     294,
-                    703.1
+                    749.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 489,
-          "load": 1.6,
+          "freezeMs": 521,
+          "load": 5.8,
           "fps": {
-            "median": 51,
-            "worst": 27,
-            "longestMs": 500,
-            "pressMs": 158,
-            "steps": 382,
-            "frames": 382,
-            "seconds": 8,
-            "calib": 0.97,
-            "load": 1.6,
+            "median": 44,
+            "worst": 31,
+            "longestMs": 333,
+            "pressMs": 138,
+            "stallMs": 333,
+            "stallAt": 2,
+            "gaps200": 1,
+            "steps": 357,
+            "frames": 357,
+            "seconds": 8.4,
+            "calib": 1.02,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:32:17.183Z",
+              "to": "2026-12-28T06:32:25.668Z",
+              "load": [
+                5.8,
+                5.8
+              ],
+              "jobs": [
+                "42094-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend",
+                "42039-1"
+              ],
+              "othersSeconds": 27.6,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 682.7,
+          "controlMoved": 726.4,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1347,37 +2255,54 @@
             "played": [
               {
                 "part": 294,
-                "moved": 702.2,
+                "moved": 749.2,
                 "shows": [
                   [
                     294,
-                    702.2
+                    749.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 487,
-          "load": 1.7,
+          "freezeMs": 283,
+          "load": 6.1,
           "fps": {
-            "median": 51,
-            "worst": 27,
-            "longestMs": 500,
-            "pressMs": 160,
-            "steps": 387,
-            "frames": 387,
-            "seconds": 8,
-            "calib": 0.97,
-            "load": 1.9,
+            "median": 44,
+            "worst": 31,
+            "longestMs": 333,
+            "pressMs": 135,
+            "stallMs": 333,
+            "stallAt": 3,
+            "gaps200": 1,
+            "steps": 354,
+            "frames": 354,
+            "seconds": 8.4,
+            "calib": 1.02,
+            "load": 6.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:32:27.948Z",
+              "to": "2026-12-28T06:32:36.432Z",
+              "load": [
+                5.7,
+                6.2
+              ],
+              "jobs": [
+                "42039-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 27.2,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 714.4,
+          "controlMoved": 769,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -1388,34 +2313,52 @@
             "played": [
               {
                 "part": 294,
-                "moved": 738.5,
+                "moved": 795.2,
                 "shows": [
                   [
                     294,
-                    738.5
+                    795.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 469,
-          "load": 1.9,
+          "freezeMs": 287,
+          "load": 5.8,
           "fps": {
-            "median": 50,
-            "worst": 26,
-            "longestMs": 433,
-            "pressMs": 6,
-            "steps": 427,
-            "frames": 433,
-            "seconds": 9.6,
-            "calib": 0.97,
-            "load": 1.9,
+            "median": 42,
+            "worst": 21,
+            "longestMs": 250,
+            "pressMs": 7,
+            "stallMs": 250,
+            "stallAt": 222,
+            "gaps200": 3,
+            "steps": 392,
+            "frames": 391,
+            "seconds": 10,
+            "calib": 1.02,
+            "load": 5.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T06:32:40.556Z",
+              "to": "2026-12-28T06:32:50.614Z",
+              "load": [
+                6.1,
+                5.8
+              ],
+              "jobs": [
+                "42039-1",
+                "42131-1 all, new closing with smaller steps on play and the ends mend"
+              ],
+              "othersSeconds": 32.4,
+              "othersCores": 3.2
+            }
           },
-          "reason": null
+          "reason": null,
+          "after": 2
         }
       ]
     }
