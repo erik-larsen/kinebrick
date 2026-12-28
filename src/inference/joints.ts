@@ -9,7 +9,10 @@ import { ANGLE_TOLERANCE, AXIS_TOLERANCE } from './shared.ts';
 // where everything now is, as where gears came together (see meshesChanged): worked on with the gap,
 // the 9395 Pick-Up Tow Truck's winch stuck after 0.08 radian (its selector, worked first, leaves a
 // pin 0.33 LDU off its hole). Not where a joint stands further open than a fit is read
-// (AXIS_TOLERANCE): read afresh, that joint would be lost. Slides aren't looked at.
+// (AXIS_TOLERANCE), nor where the two bodies of a hinge stand more askew than one is read (ANGLE_TOLERANCE):
+// read afresh, that joint would be lost (the 42024's gearbox handle p50, worked by row 3, left the pin of its
+// link 0.44 LDU off and 2.1 degrees askew, and the handle, read afresh without that joint, worked nothing from
+// then on). Slides aren't looked at.
 const LEFT_OPEN = 0.01;
 export function jointLeftOpen(mech: Mechanism, poses: Matrix4[]): boolean {
   let widest = 0;
@@ -20,7 +23,10 @@ export function jointLeftOpen(mech: Mechanism, poses: Matrix4[]): boolean {
     // Along a hinge's axis its two bodies may stand anywhere.
     const along = new Vector3().subVectors(j.to, j.from);
     if (along.lengthSq() > 1e-18) {
-      along.normalize().transformDirection(poses[j.bodyA]);
+      along.normalize();
+      const other = along.clone().transformDirection(poses[j.bodyB]);
+      along.transformDirection(poses[j.bodyA]);
+      if (j.kind === 'revolute' && along.angleTo(other) >= ANGLE_TOLERANCE) return false;
       apart.addScaledVector(along, -apart.dot(along));
     }
     widest = Math.max(widest, apart.length());
