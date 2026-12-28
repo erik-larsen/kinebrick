@@ -4,7 +4,7 @@ An arm, crank or gear at the foot of the steering column pushes the tie rods or 
 
 First appears in 2006, in [8283 Telehandler (Front End Loader)](https://erik-larsen.github.io/kinebrick/?model=8283-1%20Telehandler%20(Front%20End%20Loader)): The yellow knob on the cab roof steers the front wheels: its column runs down through the cab to an 8-tooth gear driving a 24-tooth gear, which swings the steering arms.
 
-Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 20 works, 7 partly, 2 no.
+Used in 28 of the 186 surveyed sets, by 29 functions. Kinebrick: 21 works, 6 partly, 2 no.
 
 ## By decade
 
@@ -31,7 +31,7 @@ Each detail by the set it first appears in.
 
 **2007, [8272 Snowmobile](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8272-1)**
 
-- The handlebars steer the two skis: the steering column turns the red steering arm at its foot, whose two steering links push the skis' spindles round. (partly)
+- The handlebars steer the two skis: the steering column turns the red steering arm at its foot, whose two steering links push the skis' spindles round. (works)
 
 **2009, [8256 Super Kart](https://erik-larsen.github.io/kinebrick/?model=8256-1%20Super%20Kart)**
 
