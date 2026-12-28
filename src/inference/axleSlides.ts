@@ -48,19 +48,25 @@ export function slidingOnAxles(parts: PlacedPart[], roles: string[], cyls: World
   // the hinge a linkage swings that part on (see linked), whichever axle comes first in the model: the
   // 8855 Prop Plane's elevator rod, whose hinge had become a slide on an axle before it, was held fast.
   const made = new Set<Connection>();
-  // Also a crank's stub: the axle end of a connector whose body turns in the frame, and only there, on one line
-  // that the stub stands out from (a steering crank, its stub out to the link's hub). As the crank swings, what the link holds at one height
+  // Also a crank's stub: the axle end of a connector whose body turns in the frame, and only there, on one line that the
+  // stub stands out from (a steering crank, its stub out to the link's hub). A universal joint may drive it on that line,
+  // and then it may turn in a body that itself turns on the frame (a rocking front axle, the 42122); without one, such a
+  // body is a piece of a hinge (the 42123's doors), and no crank. As the crank swings, what the link holds at one height
   // must slide along the stub. And the stub of a hub that itself rides on such a stub, in the link it carries.
   const stubs = cyls.filter((c) => c.gender === 'M' && roles[c.part] !== 'axle' && roles[c.part] !== 'motor' && c.secs.every((s) => s.shape === 'A'));
   const onStub = new Set<number>(); // the bodies made to slide on a stub
+  const turnsOnFrame = (body: number) => (byBody.get(body) ?? []).some((c) => c.kind === 'revolute' && (bodyOf[c.male] === 0 || bodyOf[c.female] === 0));
   const standsOut = (stub: WorldCylinder) => {
     const own = bodyOf[stub.part];
     const beside = (c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, stub.start).cross(stub.dir).length())) >= AXIS_TOLERANCE;
     const hinges = (byBody.get(own) ?? []).filter((c) => bodyOf[c.male] !== bodyOf[c.female] && (beside(c) || (c.male !== stub.part && c.female !== stub.part)));
-    if (!hinges.some((c) => bodyOf[c.male] === 0 || bodyOf[c.female] === 0) || !hinges.every((c) => c.kind === 'revolute')) return false;
-    const dir = new Vector3().subVectors(hinges[0].to, hinges[0].from).normalize();
-    const offLine = (p: Vector3) => new Vector3().subVectors(p, hinges[0].from).cross(dir).length();
-    return Math.abs(dir.dot(stub.dir)) < 1e-3 && hinges.every((c) => offLine(c.from) < AXIS_TOLERANCE && offLine(c.to) < AXIS_TOLERANCE) && offLine(stub.start.clone().addScaledVector(stub.dir, new Vector3().subVectors(hinges[0].from, stub.start).dot(stub.dir))) < AXIS_TOLERANCE;
+    const turning = hinges.filter((c) => c.kind === 'revolute');
+    const driven = hinges.some((c) => c.kind === 'coupling');
+    if (!turning.some((c) => { const other = otherBody(c, own, bodyOf); return other === 0 || (driven && turnsOnFrame(other)); }) || !hinges.every((c) => c.kind === 'revolute' || c.kind === 'coupling')) return false;
+    const { from, to } = turning[0];
+    const dir = new Vector3().subVectors(to, from).normalize();
+    const offLine = (p: Vector3) => new Vector3().subVectors(p, from).cross(dir).length();
+    return Math.abs(dir.dot(stub.dir)) < 1e-3 && hinges.every((c) => offLine(c.from) < AXIS_TOLERANCE && offLine(c.to) < AXIS_TOLERANCE) && offLine(stub.start.clone().addScaledVector(stub.dir, new Vector3().subVectors(from, stub.start).dot(stub.dir))) < AXIS_TOLERANCE;
   };
   const isStub = new Set(stubs);
   const stub = (c: WorldCylinder) => isStub.has(c);
@@ -360,6 +366,7 @@ function cylindersNear(cyls: WorldCylinder[]): (c: WorldCylinder) => WorldCylind
 // the need (the 8865 Test Car's seats, each on two loose axles in the floor, moved by a knob).
 export function slidingOnParallelAxles(roles: string[], frameRoles: string[], cyls: WorldCylinder[], connections: Connection[], count: number): void {
   const TOUCH = 0.5; // LDU: parts along an axle this close touch
+  const CLEARANCE = 2; // LDU, 0.6 mm: what a link clamped on a steering hub's stub still gives along it
   const group = rigidGroups(count, connections);
   const axles = cyls.filter((c) => c.gender === 'M' && roles[c.part] === 'axle');
   const onLine = (axle: WorldCylinder, c: Connection) => Math.max(...[c.from, c.to].map((p) => new Vector3().subVectors(p, axle.start).cross(axle.dir).length())) < AXIS_TOLERANCE;
