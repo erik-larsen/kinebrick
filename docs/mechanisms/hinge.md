@@ -4,7 +4,7 @@ A part swings on a hinge or pivot, by hand or turned straight at its pivot: a do
 
 First appears in 1978, in [855 Mobile Crane](https://erik-larsen.github.io/kinebrick/?model=855-Mobile%20Crane) and [956 Auto Chassis](https://erik-larsen.github.io/kinebrick/?model=956-Auto%20Chassis): The four black window shutters on the chassis sides swing open.
 
-Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 98 works, 11 partly, 8 no, 7 skipped, 4 not checked.
+Used in 75 of the 186 surveyed sets, by 128 functions. Kinebrick: 99 works, 11 partly, 7 no, 7 skipped, 4 not checked.
 
 ## By decade
 
@@ -244,7 +244,7 @@ Each detail by the set it first appears in.
 **2013, [41999 4 x 4 Crawler Exclusive Edition](https://www.bricklink.com/v2/catalog/catalogitem.page?S=41999-1)**
 
 - *doors:* The two front doors open. (works)
-- *body:* The whole body shell tilts up on a hinge at the back, for getting at the battery box and switches, and folds back down. (no)
+- *body:* The whole body shell tilts up on a hinge at the back, for getting at the battery box and switches, and folds back down. (works)
 
 **2013, [42004 Mini Backhoe](https://erik-larsen.github.io/kinebrick/?model=42004-1%20Mini%20Backhoe)**
 

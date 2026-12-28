@@ -240,7 +240,7 @@ Each detail by the set it first appears in.
 
 - *V8:* Pushing the vehicle along turns the V8 engine's pistons: the rear differential drives a shaft forward to the crankshaft. (works)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - *V8:* As the truck drives, the V8 engine under the bonnet pumps its pistons, turned from the drive's 16 tooth gear. (works)
 
