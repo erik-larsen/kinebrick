@@ -298,6 +298,8 @@ export interface Band {
 // however the parts have moved, also where the actuator could now do without it. The rule is a second whole
 // build, up to 0.9 s of the 42131's reading each time a part shifts; at none of the 288 readings of moved parts in the
 // function check of all sets did it find other pins than as loaded (28 December 2026).
+// Its limit: a kept answer is used only when the parts were read as loaded with the same pins freed before. With
+// other pins freed first after the shift, the rule is worked out as before.
 export interface Pivots {
   pins: number[]; // the pins it freed
   joined: string[]; // the parts each of them joined, as "male female"
