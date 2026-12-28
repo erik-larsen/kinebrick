@@ -692,6 +692,7 @@ export function setUpInteraction(s: InteractionSetup) {
   // click a paddle rests at its stop for, in the kinematics it was pulled in (see letGoPaddle).
   let motorAt = 0;
   let motorMetLobe = false; // whether it has met a lobe of a pin wheel since it was set going (see letGoPaddle)
+  let motorCarriesPawl: boolean | null = null; // whether it carries a stepper's pawl, as last asked (see holdStepper)
   let motorClick: { kin: Kinematics; click: () => void } | null = null;
   let motorAir: AirRun | null = null;
   // A spring row being played (see startSpring), and the last one's account, for the panel test.
@@ -1594,6 +1595,7 @@ export function setUpInteraction(s: InteractionSetup) {
     motorOnCard = false;
     motorAt = 0;
     motorMetLobe = false;
+    motorCarriesPawl = null;
     motorClick = null;
     if (part >= 0) lastAir = null;
     if (motorHeldIn === s.kin) s.kin.letGoAfterDrag();
@@ -2487,7 +2489,10 @@ export function setUpInteraction(s: InteractionSetup) {
 
   // A card row's control that carries a stepper's pawl pushes the wheel round with it, as a drag does.
   function holdStepper() {
-    if (motorOnCard && s.mech.steppers?.length) holdPawls(s.kin, stepsWorked(s.kin, bodyAt(motorPart)));
+    if (!motorOnCard || !s.mech.steppers?.length) return;
+    const worked = stepsWorked(s.kin, bodyAt(motorPart));
+    motorCarriesPawl = worked.length > 0;
+    holdPawls(s.kin, worked);
   }
 
   // Remembers that the part kept moving met a lobe of a pin wheel (see letGoPaddle).
@@ -2500,13 +2505,13 @@ export function setUpInteraction(s: InteractionSetup) {
   // where the row goes on. Turned back at its stop instead, the paddles of the 42056, the 42083 and the 42115
   // shifted no gear when played. It rests at its stop first, so that the pull is seen. What stops it is asked
   // afresh, a little further on: the pull may have ended a hair before it. False where it is no paddle.
-  // `stopped`: it could go no further. A paddle's stop is a lobe of its wheel (see pawlStrike), so one stopped that has
-  // met no lobe since it was set going is none, and is not asked: that costs a step and the choice
-  // of the holds once more (at each end of the 42115's steering, 13 motions asked for where 9 do).
+  // `stopped`: it could go no further. A paddle carries a pawl, or its stop is a lobe of its wheel (see pawlStrike), so
+  // one stopped that carries none and has met no lobe since it was set going is none, and is not asked: that costs a
+  // step and the choice of the holds once more (at each end of the 42115's steering, 13 motions asked for where 9 do).
   function letGoPaddle(at: number, stopped: boolean): boolean {
     const { steppers, pinWheels } = s.mech;
     if (!motorOnCard || (!steppers?.length && !pinWheels?.length) || Math.abs(at) <= 1e-6) return false;
-    if (!steppers?.length && stopped && !motorMetLobe) return false;
+    if (stopped && !motorMetLobe && (!steppers?.length || motorCarriesPawl === false)) return false;
     const body = bodyAt(motorPart);
     const joint = s.kin.parentLink(body)?.joint;
     if (joint === undefined) return false;

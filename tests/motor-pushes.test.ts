@@ -312,6 +312,26 @@ describe('a paddle on the card', () => {
     }, 60_000);
   }
 
+  // So too in a model with a stepper, where the control carries no pawl: the 42056's rear suspension.
+  it.skipIf(missing(PORSCHE))('is not taken for one where it carries no pawl and meets no lobe', async () => {
+    const v = await viewer(PORSCHE, false);
+    const kin = v.s.kin;
+    const joint = kin.parentLink(v.mech.bodyOf[757])!.joint;
+    const turnJoint = kin.turnJoint.bind(kin);
+    let further = 0;
+    kin.turnJoint = (j, by, allowed, maxStep) => {
+      if (Math.abs(by) === 0.02) further++;
+      return turnJoint(j, by, allowed, maxStep);
+    };
+    const seen: number[] = [];
+    v.s.blockedBy = () => (Math.abs(kin.jointAngles[joint]) > 0.06 ? [0, 757] : null);
+    expect(v.interaction.startMotor(757, v.seenFrom, false, undefined, false, 1, [], false, false)).toBeNull();
+    await v.run(20, () => seen.push(kin.jointAngles[joint]));
+    expect(Math.min(...seen)).toBeLessThan(-0.03);
+    expect(Math.max(...seen)).toBeGreaterThan(0.03);
+    expect(further).toBe(0);
+  }, 60_000);
+
   // The same paddle with no round, as the card plays a row of one control (the 42115's function 2), and as this
   // row goes on once its first control has shown all there is (dropRound).
   for (const dropped of [false, true]) {
