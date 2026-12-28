@@ -427,6 +427,7 @@ export interface StringLine {
   path: PlacedPath;
   drum: LoopWheel | null; // the drum at its start, if it's wound on one
   start: { body: number; at: Vector3 } | null; // else where it's tied at its start
+  before?: Vector3[]; // the stretch before its start, on the start's body and as built: only drawn, and only set where `start` is (see stringsWithSlides)
   pulleys: LoopWheel[]; // in order along it, guides (joint -1) among them
   end: { body: number; at: Vector3 }; // where it's tied at its end
   hook: { body: number; pulley: number } | null; // the body hanging on it, and its pulley (an index into pulleys; pulleys.length if it hangs from the string's end)

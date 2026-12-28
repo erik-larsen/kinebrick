@@ -6,6 +6,7 @@ import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
 import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope, wayRound } from './ropes.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+import { stringLayout } from '../paths.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
 // findStrings): LSynth runs a crane's rope round the edge of a cross block 12 LDU from its middle.
@@ -303,7 +304,9 @@ export function stringsWithSlides(joints: Joint[], find: (joints: Joint[]) => St
     const next = pulleys[0] ? path.points[pulleys[0].point] : path.points[path.points.length - 1];
     const leaves = holes ? path.points[pulleys[holes - 1].point].center : (leavesCircle(drumPoint, next.center) ?? drumPoint.center);
     const start = { body: drum.mount, at: leaves.clone() };
-    if (pulleys.length > holes) return { ...s, drum: null, start, pulleys: pulleys.slice(holes), hook: s.hook && { ...s.hook, pulley: s.hook.pulley - holes } };
+    // The stretch from the drum to that hole goes on being drawn, in the drum's own plane.
+    const before = holes ? stringLayout([drumPoint, ...pulleys.slice(0, holes).map((w) => path.points[w.point])], drumPoint.axis).points : undefined;
+    if (pulleys.length > holes) return { ...s, drum: null, start, ...(before && { before }), pulleys: pulleys.slice(holes), hook: s.hook && { ...s.hook, pulley: s.hook.pulley - holes } };
     // Straight from its drum to its end (the 8273's): a string is laid out square to a pulley's axis, so
     // where it leaves the drum is a guide, and it is tied at the drum's middle.
     const points = [...path.points];

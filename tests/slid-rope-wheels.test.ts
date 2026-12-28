@@ -52,6 +52,9 @@ describe('the strings of a model with parts asked to slide', () => {
     expect(through.start?.at).toEqual(new Vector3(50, 0, 0));
     expect(through.pulleys).toEqual([pulley]);
     expect(through.hook?.pulley).toBe(1);
+    // The stretch from the drum to the hole goes on being drawn, from the drum's rim.
+    expect(through.before?.[0].length()).toBeCloseTo(10, 9);
+    expect(through.before?.at(-1)?.distanceTo(new Vector3(50, 0, 0))).toBeCloseTo(0, 9);
     const [straight] = stringsWithSlides(slid, () => [string([])]);
     expect(straight.pulleys).toEqual([{ body: 0, joint: -1, mount: 0, point: 0 }]);
     expect(straight.path.points[0].radius).toBe(0);
@@ -94,5 +97,19 @@ describe('a crane whose rope runs over a part asked to slide', () => {
     expect(after.drum).toBe(true);
     expect(before.by.length()).toBeGreaterThan(10);
     expect(after.by.distanceTo(before.by)).toBeLessThan(0.05);
+  }, 300_000);
+
+  // Its winch's axle (p88) pulled: the rope is drawn from the drum up through the turntable as before.
+  const TOWER = 'omr/8074-1 Universal Set with Flex System.mpd';
+  it.skipIf(!existsSync(TOWER) || !existsSync('ldraw/parts'))("the 8074's rope is drawn whole", async () => {
+    const loaded = await loadModel(TOWER, true);
+    const [before, after] = [new Set<number>(), new Set([88])].map((asked) => {
+      const { mech } = loaded.read(loaded.parts, new Set(), asked);
+      return { slid: mech.slid ?? [], drum: mech.strings[0].drum !== null, points: new Kinematics(mech).stringPoints(0) };
+    });
+    expect(after.slid).toEqual([88]);
+    expect([before.drum, after.drum]).toEqual([true, false]);
+    expect(after.points.length).toBe(before.points.length);
+    after.points.forEach((p, i) => expect(p.distanceTo(before.points[i])).toBeLessThan(0.01));
   }, 300_000);
 });

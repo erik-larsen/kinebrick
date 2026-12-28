@@ -243,6 +243,8 @@ What hangs on a string, and so isn't loose:
 
 A string that goes round no wheel, or is tied to something attached to nothing that doesn't hang on it (a tow truck's cable run out level to its hook), moves nothing and is left out.
 
+**Parts asked to slide.** Strings are found with every joint as it was before a part was asked to slide on its axle: a pulley pulled along its axle still turns, and stays the string's. A drum pulled out of its drive winds nothing until it is put back, so its string is tied where it leaves the drum, or at the last hole it goes through in what the drum turns in (the 8074's turntable); the stretch from the drum up to that hole is only drawn.
+
 **Grooves.** A plate slid edge first into a groove is held there: one of its anti-studs lies in the groove, the plate facing across it. (The bucket of an official bulldozer is two plates slotted into a pair of tipper ends.) The corrections describe each groove as a box in its part's coordinates.
 
 **Plates on edge.** A plate standing on its edge between two rows of studs is held there: a plate is 8 LDU thick, just the gap between neighbouring studs.
