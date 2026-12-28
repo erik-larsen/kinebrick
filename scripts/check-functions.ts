@@ -79,7 +79,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
 import { Line3, Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
-import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
+import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN, STEP_PART } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
 import { Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
@@ -135,8 +135,8 @@ const LIMIT_MINUTES = 60;
 // tell.
 const PIECE = 0.1;
 // A control the viewer would push, not turn (see pushMeasuring), is pushed in steps of up to this
-// many LDU, as the viewer's are (MAX_STEP in src/interaction.ts).
-const PUSH_STEP = 1;
+// many LDU, as the viewer's are (MAX_STEP in src/interaction.ts), or the part of it that KINEBRICK_STEP_PART asks.
+const PUSH_STEP = STEP_PART;
 // Pushed back, a control stops within BACK_ANGLE (radians) of where its joint began, and the
 // last steps that shorten to get there are at least PUSH_LEAST (LDU).
 const BACK_ANGLE = 1e-4;
