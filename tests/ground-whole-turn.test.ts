@@ -2,7 +2,7 @@
 // the 8218 Trike's front axle p64 reaches the ground as the fork is steered to its end, and by the parts as
 // they stood the end moved with the wheel, and the wheel, rolled on, brought the axle's corner down and stopped
 // the trike.
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import type { Matrix4 } from 'three';
 import { expect, test } from 'vitest';
 import { loadModel } from '../scripts/load-model.ts';
@@ -15,7 +15,8 @@ const FORK = 60; // the handlebar the row turns, freed at its pin p45
 const PIN = 45;
 const WHEEL = 66;
 
-test("the 8218's fork ends at the same place however its front wheel stands, and the wheel rolls on from there", async () => {
+// The OMR's files and the LDraw library are not in the repository.
+test.skipIf(!existsSync(MODEL) || !existsSync('ldraw/parts'))("the 8218's fork ends at the same place however its front wheel stands, and the wheel rolls on from there", async () => {
   const model = JSON.parse(readFileSync('data/sets/8218-1.json', 'utf-8')).curated.model as string;
   expect(model).toBe(MODEL);
   const loaded = await loadModel(MODEL, true);
