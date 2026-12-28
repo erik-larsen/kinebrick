@@ -21,7 +21,7 @@ Each detail by the set it first appears in.
 |---|---|---|
 | rear wheels | 2017, [42062 Container Yard](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42062-1) | 2 |
 | front wheels | 2018, [42076 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42076-1%20Hovercraft) | 1 |
-| fans and front wheels | 2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1) | 1 |
+| fans and front wheels | 2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft) | 1 |
 
 ## Sets
 
@@ -126,7 +126,7 @@ Each detail by the set it first appears in.
 
 - The black 12 tooth gear on top of the cab steers the front two axles (hand of God steering): its upright shaft runs down behind the cab to a shaft along the chassis that works the steering links of both front axles, the first axle turning further than the second. (works)
 
-**2021, [42120 Rescue Hovercraft](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42120-1)**
+**2021, [42120 Rescue Hovercraft](https://erik-larsen.github.io/kinebrick/?model=42120-1%20Rescue%20Hovercraft)**
 
 - *fans and front wheels:* The black knob on top of the cabin steers: turning it swings a crossbar underneath, whose two long beams swivel both fans left and right together, and whose short link turns the two small front wheels and the pilot's handlebars. (works)
 
