@@ -90,7 +90,7 @@ import { AirPlay } from '../src/airPlay.ts';
 import { leverAngleNow, type Place, placeAt, type ValveLever, valveLevers } from '../src/valves.ts';
 import { type AirPairing, type AirTrace, pairTraces } from '../src/inference/air.ts';
 import { canMove, heldInBodyByPins, pinsForDrag, pinsForShift } from '../src/pinSearch.ts';
-import { aimJoint, goesByPushOnly, type Going, goOnJoint, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushGoes, pushStep, turnRound } from '../src/push.ts';
+import { aimJoint, goesByPushOnly, type Going, holdForPush, pointDirections, pushDirections, pushAsFarAs, pushOn, pushGoes, pushStep, turnRound } from '../src/push.ts';
 import { HANG_RELEASE, hangOn, weightStop } from '../src/weigh.ts';
 import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
@@ -1206,11 +1206,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         break;
       }
       // Each step is aimed along the way the grab point now goes on the control's joint (see
-      // goOnJoint), as a hand follows a door round, and not along the line it first went.
-      goOnJoint(kin, body, grabNow(), going, aim >= 0 ? aim : undefined);
+      // goOnJoint and pushOn), as a hand follows a door round, and not along the line it first went.
       const step = mending ? Math.min(PUSH_STEP, rate > 1e-9 ? Math.max(PUSH_LEAST, Math.abs(left()) / rate) : PUSH_STEP) : Math.min(PUSH_STEP, far - length);
       const angleWas = kin.jointAngles[joint];
-      const { how, went: pushed } = pushAsFarAs(kin, body, grab, dir, step, mayGo);
+      const { how, went: pushed } = pushOn(kin, body, grab, going, step, mayGo, aim >= 0 ? aim : undefined);
       if (how !== 'moved') halt = how === 'blocked' ? 'limit' : kin.jointMotion(joint, false) === null ? 'no motion' : 'stuck';
       if (halt && pushed === 0) break;
       length += pushed;

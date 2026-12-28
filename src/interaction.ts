@@ -46,7 +46,7 @@ import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
 import { Appearance } from './appearance.ts';
 import { Kinematics, type KinematicsState, LEAST_SLIDE_STEP, LEAST_TURN_STEP, WEIGHT_REST } from './kinematics.ts';
 import { Mechanism, motorRunPart } from './mechanism.ts';
-import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, goOnJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushAsFarAs, pushDirections, turnRound, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
+import { goesNear, rollStraight, rollsAlong, rollsStraight, sparingDirections, aimJoint, grabOffAxle, holdForPush, jointsToStanding, leastSquares, pointDirections as directionsOf, pushAsFarAs, pushOn, pushDirections, turnRound, waysOnFrame, beforeStep, shareToEnd, stepToEnd } from './push.ts';
 import { letGoOwnSlides } from './slide.ts';
 import { runSteps, turnFar } from './pieces.ts';
 import { noteNoWay, noWayHere, pushMayStand } from './givesWay.ts';
@@ -2410,17 +2410,16 @@ export function setUpInteraction(s: InteractionSetup) {
       while (moved < distance - 1e-9 && (moved === 0 || performance.now() - started < MOTOR_FRAME_BUDGET)) {
         // A part on a joint of its own (a door, a lid) is kept moving the way its joint now
         // carries the point, round its hinge, rather than along the line it first went, which
-        // the push would keep it to by moving other parts (see goOnJoint).
-        goOnJoint(s.kin, body, push.grabStart.clone().applyMatrix4(s.kin.poses[body]), push, aim);
+        // the push would keep it to by moving other parts (see goOnJoint and pushOn).
         // As far as its leg goes, by how far its joint went for each LDU of the step before.
         const jointWas = jointAt();
         const toGo = motorRound && push.jointEach ? toEnd(motorRound.round, jointWas - from) / push.jointEach : Infinity;
         const step = Math.min(MAX_STEP, distance - moved, Math.max(toGo, ROUND_END_STEP));
-        const { how, went } = pushAsFarAs(s.kin, body, push.grabStart, push.dir, step, () => {
+        const { how, went } = pushOn(s.kin, body, push.grabStart, push, step, () => {
           const pair = s.blockedBy();
           if (pair) s.appearance.flashBlocked(pair);
           return !pair;
-        });
+        }, aim);
         moved += went;
         if (how !== 'moved') {
           stuck = true;

@@ -245,6 +245,42 @@ export function turnRound(going: Going): void {
   going.motion = going.motion?.map((x) => -x);
 }
 
+// Where the point pushed goes less than this for each radian of the joint it is pushed on (LDU), it has no lever on
+// the joint, and a push that finds no step turns the joint instead (see pushOn). Less than any part is grabbed with:
+// by its middle only where that goes a tenth as fast as a point PUSH_GRAB from it (see grabOffAxle), so about 1.
+const NO_LEVER = 1;
+// By how much, in radians: a drag's step (MAX_TURN_STEP in kinematics.ts at the usual length), the most that a turn
+// takes without looking again whether the parts may stand. The wing's point has a lever again after one.
+const PAST_NO_LEVER = 0.035;
+
+// A push's next step, aimed (see goOnJoint) and taken (see pushAsFarAs). Where it is stuck because the point
+// hardly goes there while the joint turns, no push of the point takes the joint on, and the joint is turned by
+// one step, the way the push went: the 42056 Porsche's rear wing, pushed by a point its linkage carries to a
+// cusp at -0.96 radians, went past or jammed there by where its steps happened to fall.
+// Not where the push ran into something; and the turn's step is refused like any other where the parts may not
+// stand after it, so no push goes past a stop by it.
+export function pushOn(kin: Kinematics, body: number, grab: Vector3, going: Going, step: number, allowed: () => boolean, aim?: number): { how: 'moved' | 'stuck' | 'blocked'; went: number } {
+  const now = () => grab.clone().applyMatrix4(kin.poses[body]);
+  goOnJoint(kin, body, now(), going, aim);
+  const pushed = pushAsFarAs(kin, body, grab, going.dir, step, allowed);
+  if (pushed.how !== 'stuck' || pushed.went > 0) return pushed;
+  const joint = aim ?? kin.parentLink(body)?.joint;
+  if (joint === undefined || !going.motion || kin.mech.joints[joint].kind !== 'revolute') return pushed;
+  const from = now();
+  const against = kin.frameOf[body] === 0 ? kin.groundBody() : 0;
+  const speed = kin.pointVelocity(going.motion, body, from).sub(kin.pointVelocity(going.motion, against, from)).length();
+  const rate = kin.jointRate(going.motion, joint);
+  if (speed >= NO_LEVER * Math.abs(rate)) return pushed;
+  let refused = false;
+  const turned = kin.turnJoint(joint, Math.sign(rate) * PAST_NO_LEVER, () => {
+    if (allowed()) return true;
+    refused = true;
+    return false;
+  });
+  if (Math.abs(turned) < 1e-6) return { how: refused ? 'blocked' : 'stuck', went: 0 };
+  return { how: refused ? 'blocked' : 'moved', went: Math.max(1e-3, now().distanceTo(from)) };
+}
+
 // How far from a part's middle a card row's push may grab it instead (LDU), as the check's GRAB.
 export const PUSH_GRAB = 10;
 
