@@ -66,7 +66,7 @@ describe('a printed part that is nowhere to be found', () => {
     expect(found.sort()).toEqual(['8094-1 Control Center.mpd: 3068bd0s.dat', '8094-1 Control Center.mpd: 3068bd0t.dat']);
   }, 600000);
 
-  it("has a shape for the check's collisions too", async () => {
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("has a shape for the check's collisions too", async () => {
     const shapes = await partShapes('omr/8094-1 Control Center.mpd');
     const of = (name: string) => shapes.filter((s) => s.name === name).map((s) => s.shape.length > 0);
     expect([of('3068bd0s.dat'), of('3068bd0t.dat')]).toEqual([[true], [true]]);
