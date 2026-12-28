@@ -398,7 +398,7 @@ export function leastTurning(motions: number[][], rate: (m: number[]) => number,
     const work = (r: Float64Array, rounds: number, settled: (sum: number, bound: number) => boolean) => {
       let y: number[] | null = null;
       let sum = total(r);
-      let bound = 0;
+      let bound = othersSum; // what no free direction changes is there in any case
       const sums: number[] = [sum];
       for (let k = 0; k < rounds; k++) {
         const most = r.reduce((q, x) => Math.max(q, Math.abs(x)), othersMost);
