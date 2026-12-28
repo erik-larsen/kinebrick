@@ -17,8 +17,8 @@
     "set": "42083-1",
     "function": 6,
     "result": "partly",
-    "reason": "The booklet shows the key turned both ways to lift the wing (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6257444.pdf#page=310), but in the viewer a collision stops p1938 at once one way (parts 1928/2024) and at 0.14 rad the other (parts 1929/1944). Viewer sweep on today's code, decision 298.",
-    "date": "2026-11-21"
+    "reason": "In the viewer a collision stops the wing's shaft at 0.05 rad (parts 1956 and 3528): the speed key, which a signed erratum had put in its hole, stands in the left wheel and its tyre there; the erratum is withdrawn on a branch for the next join (28 December 2026), and the text is brought up to date with it.",
+    "date": "2026-12-28"
   },
   {
     "set": "8002-1",
@@ -52,8 +52,8 @@
     "set": "42108-1",
     "function": 4,
     "result": "partly",
-    "reason": "The slew turns only 0.03 rad each way before a collision stops it, in the check and by hand in the viewer. Traced on 2026-12-10 (decision 727): both stops are true contacts of the model as built. The boom lies in its rest between two uprights on the chassis (parts 684 and 685 against 861 and 864), and the hook is stowed at the front bumper, caught between the beam p604 and the axle p645. Raising the boom by its knob does not free the hook in the viewer (the knob stops at -3.5 rad, the hook against p604), and no knob lifts the hook off; a user lifts it off by hand. Page 266 draws the slew with the boom raised and the hook hanging free, a state no first step reaches. A slew of under two degrees is not shown as working.",
-    "date": "2026-12-10"
+    "reason": "The slew turns only 0.03 rad each way before the hook stops it: as built the hook hangs on the bumper's axle (step 350, page 213, circled in red), and page 266 slews with the hook hanging free. LEGO's own way is to take the hook off by hand, step 350 backwards; no step that a list has today can move a loose part by hand. Held until the hook can be taken off first.",
+    "date": "2026-12-28"
   },
   {
     "set": "42077-1",
@@ -94,7 +94,7 @@
     "set": "42095-1",
     "function": 4,
     "result": "partly",
-    "reason": "The booklet tips the blue top upright (page 64, step 4). With the two pins pulled 20 LDU, as the list has it, they stay in the blocks, and the check tips the top 0.26 rad, where parts 499 and 513 meet; by hand it goes 14.8 degrees. Pulled 40 LDU the pins are clear, and the top then stops at 0.3 rad, where beam p510 meets the corners of the blocks p243 and p254: by LDraw's shapes they are 2.5 LDU (1 mm) in the way, and the file has them as the booklet builds them. Held until that is settled.",
+    "reason": "The top hangs on two links and opens by leaning on their lower pins first, then their upper ones (step 59, page 46; the upright top on page 64); the solver turns it about the upper pins only, where beam p510 meets the blocks p243 and p254 at 0.3 rad. By the shapes the way by the lower pins is clear but for a brush of about 0.1 LDU from 16 to 23 degrees. Held until the top opens by both lines.",
     "date": "2026-12-28"
   },
   {
