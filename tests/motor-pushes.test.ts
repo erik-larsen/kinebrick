@@ -291,6 +291,26 @@ describe('a paddle on the card', () => {
     expect(seen.filter((s) => s[0] > 3).length).toBeGreaterThan(40);
   }, 60_000);
 
+  // Whatever else a control of such a model meets at its end, it is no paddle: asked what stops it a little further on,
+  // the 42115's steering stood longer at each end.
+  for (const [part, asked] of [[1351, true], [0, false]] as const) {
+    it.skipIf(missing(BUGATTI))(`is ${asked ? 'asked what stops it where it meets a lobe' : 'not taken for one where it meets no lobe'}`, async () => {
+      const v = await viewer(BUGATTI, false);
+      const kin = v.s.kin;
+      const joint = kin.parentLink(v.mech.bodyOf[1366])!.joint;
+      v.s.blockedBy = () => (Math.abs(kin.jointAngles[joint]) > 0.06 ? [part, 1375] : null);
+      const turnJoint = kin.turnJoint.bind(kin);
+      let further = 0;
+      kin.turnJoint = (j, by, allowed, maxStep) => {
+        if (Math.abs(by) === 0.02) further++;
+        return turnJoint(j, by, allowed, maxStep);
+      };
+      expect(v.interaction.startMotor(1366, v.seenFrom, false, undefined, false, 1, [], false, false)).toBeNull();
+      await v.run(60);
+      expect(further > 0).toBe(asked);
+    }, 60_000);
+  }
+
   // The same paddle with no round, as the card plays a row of one control (the 42115's function 2), and as this
   // row goes on once its first control has shown all there is (dropRound).
   for (const dropped of [false, true]) {
