@@ -756,7 +756,7 @@ async function sweepRigid(file: string, fn: any, fnKey: string): Promise<Record<
       }
       time.B += (Date.now() - tB) / 1000;
     }
-    B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), strokes });
+    B.push({ part: s.ref, seen, ...(v.closeView ? { closeView: v.closeView } : {}), ...(!seen && v.closeRanOut ? { closeRanOut: v.closeRanOut } : {}), strokes });
     // A stroke that went on play (the hand's last resort, Kinematics.loopPlay: a loop's clearance)
     // is not counted, as the check's push takes exact motion only: the 852's skids, locked by braces
     // pinned 1.1 LDU off as built, went 0.7 to 1.2 LDU so and no further. Play is a clearance,
@@ -1123,10 +1123,11 @@ async function sweepFunction(file: string, fn: any, g: any, viewerFor: ((file: s
     if (listed) await hold(v, Array.isArray(fn.held) ? fn.held : (fn.held?.[ref] ?? []));
     const shiftedOthersB = g.freed ? await shiftOthers(v, freedForOthers(g, control)) : [];
     const turns = await timed('reach', v.reach(control, true));
-    progress(`${fnKey} B ${ref}: ${turns < 0 ? 'not seen' : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
+    progress(`${fnKey} B ${ref}: ${turns < 0 ? `not seen${v.closeRanOut ? ` (time for the close views ran out at ${v.closeRanOut} LDU)` : ''}` : `seen ${v.closeView ? `from close by (${v.closeView.from} LDU)` : `after ${turns} camera steps`}`}`);
     const tB = Date.now();
     if (turns < 0) {
-      B.push({ control: ref, seen: false });
+      // (Where the time for the close views ran out, at which distance: see closeRanOut in drag.ts.)
+      B.push({ control: ref, seen: false, ...(v.closeRanOut ? { closeRanOut: v.closeRanOut } : {}) });
       time.B += (Date.now() - tB) / 1000;
       await v.close();
       continue;
