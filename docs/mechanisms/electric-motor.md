@@ -4,7 +4,7 @@ An electric motor drives the function. (Power.)
 
 First appears in 1989, in [8054 Universal Motor Set](https://erik-larsen.github.io/kinebrick/?model=8054-Universal%20Motor%20Set): The motor at the back drives the four rear wheels through two rubber-band stages: a band from a half bush on the motor's shaft runs to the big wedge-belt wheel on the left, whose axle carries two half bushes, and two more bands run from those to the two wedge-belt wheels on the rear axle.
 
-Used in 31 of the 186 surveyed sets, by 88 functions. Kinebrick: 75 works, 6 partly, 1 no, 1 skipped, 5 not checked.
+Used in 31 of the 186 surveyed sets, by 88 functions. Kinebrick: 77 works, 4 partly, 1 no, 1 skipped, 5 not checked.
 
 ## By decade
 
@@ -29,8 +29,8 @@ Each detail by the set it first appears in.
 | M | 2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1) | 3 |
 | Control+ XL | 2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) | 3 |
 | Control+ L | 2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) | 3 |
-| L | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 3 |
-| large angular | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 1 |
+| L | 2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler) | 3 |
+| large angular | 2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler) | 1 |
 | medium | 2021, [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1) | 1 |
 | angular | 2021, [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1) | 1 |
 
@@ -133,12 +133,12 @@ Each detail by the set it first appears in.
 - *M:* With the right lever set, the motor raises and lowers the landing gear: a worm on the right output turns a 24 tooth gear whose arms push links that fold the two main legs up into the wings, and a long rod forward folds the nose leg up into the nose. (works)
 - *M:* With the left lever set, the motor opens and closes the canopy, lowers the air brake under the fuselage and swivels the exhaust at the tail, all together: a worm on the left output turns a 24 tooth gear whose arms push links and long rods to all three. (partly)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - *XL:* The XL motor drives all six wheels: through a 16 tooth gear it turns a centre differential, which drives a shaft forward to the front differential and a shaft back to the two rear differentials, and each wheel is driven through an 8 and 24 tooth gear pair in its portal hub. It's worked from the remote's left lever, with the drive/crane lever set to drive. (works)
 - *M:* The M motor steers the front wheels: through a 16 and 20 tooth gear, a 16 tooth clutch gear, an 8 tooth gear and a 24 tooth clutch gear it turns a shaft forward to a 12 tooth bevel gear on the steering rack, which turns both front portal hubs. It's worked from the remote's right lever, with the drive/crane lever set to drive. (works)
 - *XL:* In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable. (works)
-- *XL:* In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (partly)
+- *XL:* In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (works)
 - *M:* In crane mode, the M motor winds the winch: its crane shaft drives up through the turntable's centre, over bevel gears in the boom's foot, to the winch reel's 24 tooth clutch gear, raising or lowering the hook. (works)
 - *M:* In crane mode, the M motor raises and lowers the boom: its crane shaft drives an upright shaft through the turntable's centre to bevel gears that turn the large linear actuator under the boom. (works)
 
@@ -189,12 +189,12 @@ Each detail by the set it first appears in.
 - With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (works)
 - With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door. (works)
 
-**2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
+**2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler)**
 
 - *XL:* The XL motor in the rear frame, just behind the articulation, drives all six wheels through the gearbox: the gearbox's output runs back to a centre differential, which drives the front axle's differential through a shaft with universal joints across the articulation, and both rear axles' differentials by a shaft running back between them, to the portal hubs. (works)
 - *L:* The L motor beside the XL motor shifts the gearbox: it turns a changeover rotary catch, which slides the gearbox's driving rings to give three forward speeds and reverse (1, 2, 3, R), and a further position that sends the XL motor's drive to the dump body's actuators instead of the wheels. (works)
 - *XL:* With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back. (works)
-- *large angular:* The large angular motor at the front steers by bending the truck at its articulation: its two cranks push and pull two links on the rear half's hitch, swinging the front and rear halves about the upright hinge behind the cab. (partly)
+- *large angular:* The large angular motor at the front steers by bending the truck at its articulation: its two cranks push and pull two links on the rear half's hitch, swinging the front and rear halves about the upright hinge behind the cab. (works)
 
 **2021, [42124 Off-Road Buggy](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42124-1)**
 

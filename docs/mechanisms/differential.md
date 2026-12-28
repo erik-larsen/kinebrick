@@ -154,7 +154,7 @@ Each detail by the set it first appears in.
 
 - Pushing the vehicle along turns the V8 engine's pistons: the rear differential drives a shaft forward to the crankshaft. (works)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - *centre:* The XL motor drives all six wheels: through a 16 tooth gear it turns a centre differential, which drives a shaft forward to the front differential and a shaft back to the two rear differentials, and each wheel is driven through an 8 and 24 tooth gear pair in its portal hub. It's worked from the remote's left lever, with the drive/crane lever set to drive. (works)
 
@@ -219,7 +219,7 @@ Each detail by the set it first appears in.
 - The eight wheels roll. The four rear wheels drive through a differential on each rear axle; the front wheels roll freely on their steering knuckles. (works)
 - Rolling the truck turns the small engine under the cab: the rear differentials drive a shaft running forward under the chassis, whose 16 tooth gear at the front drives an idler and then a camshaft that pumps four pistons up and down. (works)
 
-**2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
+**2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler)**
 
 - *centre:* The XL motor in the rear frame, just behind the articulation, drives all six wheels through the gearbox: the gearbox's output runs back to a centre differential, which drives the front axle's differential through a shaft with universal joints across the articulation, and both rear axles' differentials by a shaft running back between them, to the portal hubs. (works)
 

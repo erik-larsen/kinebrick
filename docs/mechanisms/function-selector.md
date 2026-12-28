@@ -4,7 +4,7 @@ A driving ring, sliding gear or lever chooses which function one motor or knob d
 
 First appears in 1992, in [8837 Pneumatic Excavator](https://erik-larsen.github.io/kinebrick/?model=8837-1%20Pneumatic%20Excavator): The yellow round knob on top of the turntable, pushed down and turned, steers the wheels under the boom end: its axle's bottom 8-tooth gear drives the crown gear in the chassis, which turns a lengthwise shaft whose 16-tooth gear moves the steering rack.
 
-Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 89 works, 6 partly, 4 not checked.
+Used in 26 of the 186 surveyed sets, by 99 functions. Kinebrick: 90 works, 5 partly, 4 not checked.
 
 ## By decade
 
@@ -25,11 +25,11 @@ Each detail by the set it first appears in.
 | boom and slewing, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | tracks and hoist, two H gates | 2015, [42042 Crawler Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42042-1) | 1 |
 | 2 functions, forwards or backwards | 2017, [42066 Air Race Jet](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42066-1) | 1 |
-| drive or crane | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
-| crane functions | 2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1) | 1 |
+| drive or crane | 2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck) | 1 |
+| crane functions | 2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck) | 1 |
 | drive, neutral, reverse | 2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1) | 1 |
 | drum | 2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck) | 1 |
-| dump body | 2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1) | 1 |
+| dump body | 2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler) | 1 |
 
 ## Sets
 
@@ -161,14 +161,14 @@ Each detail by the set it first appears in.
 - *2 functions:* The black knob at the back of the truck raises and lowers the boom, with the yellow lever on top set for raising: the lever slides a driving ring into a clutch gear, and a long shaft runs forward and up the turntable's centre to a worm under the boom's 24 tooth gear. (works)
 - *2 functions:* With the yellow lever set the other way, the same black knob slews the boom round on its turntable: a shaft runs forward to a 12 tooth bevel gear on the turntable's teeth. (works)
 
-**2017, [42070 6x6 All Terrain Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42070-1)**
+**2017, [42070 6x6 All Terrain Tow Truck](https://erik-larsen.github.io/kinebrick/?model=42070-1%206x6%20All%20Terrain%20Tow%20Truck)**
 
 - The XL motor drives all six wheels: through a 16 tooth gear it turns a centre differential, which drives a shaft forward to the front differential and a shaft back to the two rear differentials, and each wheel is driven through an 8 and 24 tooth gear pair in its portal hub. It's worked from the remote's left lever, with the drive/crane lever set to drive. (works)
 - The M motor steers the front wheels: through a 16 and 20 tooth gear, a 16 tooth clutch gear, an 8 tooth gear and a 24 tooth clutch gear it turns a shaft forward to a 12 tooth bevel gear on the steering rack, which turns both front portal hubs. It's worked from the remote's right lever, with the drive/crane lever set to drive. (works)
 - *drive or crane:* The drive/crane lever on the side of the cab switches both motors at once, from driving and steering to working the crane. (works)
 - *crane functions:* The crane-function lever behind the cab chooses which two crane functions the motors work: in one position the left remote lever slews the crane and the right one works the winch; in the other the left lever works the outriggers and the right one raises and lowers the boom. (works)
 - In crane mode, the XL motor slews the crane round: its crane shaft drives through a 24 tooth clutch gear to a worm, which turns a 24 tooth gear and an upright shaft whose 20 tooth gear turns the 60 tooth turntable. (works)
-- In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (partly)
+- In crane mode, the XL motor lowers and raises the outriggers: its crane shaft drives a row of 16 tooth gears to three linear actuators, two at the front and one at the back, which push the four outrigger legs down on their racks. (works)
 - In crane mode, the M motor winds the winch: its crane shaft drives up through the turntable's centre, over bevel gears in the boom's foot, to the winch reel's 24 tooth clutch gear, raising or lowering the hook. (works)
 - In crane mode, the M motor raises and lowers the boom: its crane shaft drives an upright shaft through the turntable's centre to bevel gears that turn the large linear actuator under the boom. (works)
 
@@ -197,7 +197,7 @@ Each detail by the set it first appears in.
 - With the landing gear button pushed in, the motor retracts and lowers the three landing gear legs: a linear actuator in the fuselage pushes a linkage that folds the two main legs and the nose leg up into the fuselage. (works)
 - With the ramp button pushed in, the motor opens and closes the rear cargo ramp: a linear actuator at the tail lowers the ramp and lifts the upper tail door. (works)
 
-**2020, [42114 6x6 Volvo Articulated Hauler](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42114-1)**
+**2020, [42114 6x6 Volvo Articulated Hauler](https://erik-larsen.github.io/kinebrick/?model=42114-1%206x6%20Volvo%20Articulated%20Hauler)**
 
 - *dump body:* The L motor beside the XL motor shifts the gearbox: it turns a changeover rotary catch, which slides the gearbox's driving rings to give three forward speeds and reverse (1, 2, 3, R), and a further position that sends the XL motor's drive to the dump body's actuators instead of the wheels. (works)
 - With the gearbox in its tipping position, the XL motor raises and lowers the dump body: a shaft out of the gearbox turns a pair of bevel gears to two cross shafts, each driving one of the two linear actuators on either side, which push the body up about its pivot at the back. (works)
