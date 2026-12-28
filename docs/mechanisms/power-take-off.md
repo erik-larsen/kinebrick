@@ -4,7 +4,7 @@ The vehicle's drive turns an output for an implement: a tractor's power take-off
 
 First appears in 1977, in [851 Tractor](https://erik-larsen.github.io/kinebrick/?model=851-1%20Tractor): The two big rear wheels roll and drive the rotary harrow: the crown gear on the rear half-axle with wheel p239 turns an 8-tooth gear on a short lengthwise axle, whose crown gear at the back drives the harrow's flat 40-tooth gear; that turns an 8-tooth gear on the middle rotor, and the middle rotor's 40-tooth gear turns the two outer rotors, so all three sets of yellow tines spin as the tractor rolls.
 
-Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 12 works, 2 partly.
+Used in 11 of the 186 surveyed sets, by 14 functions. Kinebrick: 13 works, 1 partly.
 
 ## By decade
 
@@ -23,10 +23,10 @@ Each detail by the set it first appears in.
 | harrow | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | harrow rotors | 1978, [952 Tractor](https://erik-larsen.github.io/kinebrick/?model=952-Tractor) | 1 |
 | tedder | 2006, [8281 Mini Tractor](https://erik-larsen.github.io/kinebrick/?model=8281-1%20Mini%20Tractor) | 1 |
-| header reel | 2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1) | 1 |
+| header reel | 2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester) | 1 |
 | hay tedder | 2012, [9393 Tractor](https://www.bricklink.com/v2/catalog/catalogitem.page?S=9393-1) | 1 |
 | rake | 2020, [42102 Mini CLAAS XERION](https://erik-larsen.github.io/kinebrick/?model=42102-1%20Mini%20CLAAS%20XERION) | 1 |
-| drum | 2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1) | 1 |
+| drum | 2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck) | 1 |
 
 ## Sets
 
@@ -56,7 +56,7 @@ Each detail by the set it first appears in.
 
 - *tedder:* Pushing the tractor along spins the tedder's three toothed rotors: the rear axle's 20-tooth bevel gear drives a 12-tooth bevel gear on a shaft running back along the lever, through an offset axle joiner to a 16-tooth gear in the tedder, which turns the middle 24-tooth crown gear rotor, and that turns the two outer ones the other way. (works)
 
-**2007, [8274 Combine Harvester](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8274-1)**
+**2007, [8274 Combine Harvester](https://erik-larsen.github.io/kinebrick/?model=8274-1%20Combine%20Harvester)**
 
 - *header reel:* Pushing the combine along turns the header's reel: the front axle's differential turns a 24-tooth gear on a cross shaft, whose knob gear drives a shaft running forward through a universal joint to a knob gear at the front, which meshes with the header's knob gear; through two 24-tooth gears at the header's right end it turns the reel's red bars round, sweeping the crop down. (works)
 
@@ -73,9 +73,9 @@ Each detail by the set it first appears in.
 
 - *rake:* Pushing the tractor along spins the two rake wheels behind it: the tan 20 tooth bevel gear on the rear axle drives a 12 tooth bevel gear on a shaft running back to the rake, where a 12 tooth gear turns a vertical gear between the two big rake gears, so both turn the same way. (works)
 
-**2020, [42112 Concrete Mixer Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42112-1)**
+**2020, [42112 Concrete Mixer Truck](https://erik-larsen.github.io/kinebrick/?model=42112-1%20Concrete%20Mixer%20Truck)**
 
-- *drum:* With the selector set for driving, rolling the truck turns the drum to mix: the drive shaft's 16 tooth gear turns the 20 tooth clutch gear on the drum drive shaft, which runs back to a 24 tooth gear, a shaft through the drum's support, and a universal joint to a 36 tooth gear that turns the drum on the turntable at its front end. (partly)
+- *drum:* With the selector set for driving, rolling the truck turns the drum to mix: the drive shaft's 16 tooth gear turns the 20 tooth clutch gear on the drum drive shaft, which runs back to a 24 tooth gear, a shaft through the drum's support, and a universal joint to a 36 tooth gear that turns the drum on the turntable at its front end. (works)
 
 ---
 

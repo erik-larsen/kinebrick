@@ -106,13 +106,12 @@
     ]
   },
   "generated": {
-    "commit": "8f9a56a01",
+    "commit": "d42e4216e",
     "freeParts": "wheels",
-    "date": "2026-12-27",
-    "seconds": 3,
+    "date": "2026-12-28",
+    "seconds": 4,
     "counts": {
-      "works": 3,
-      "partly": 1
+      "works": 4
     },
     "loose": [],
     "standing": [
@@ -142,7 +141,7 @@
           {
             "p120 4716 against p101 6632": [
               1,
-              1.89e-14
+              9.47e-15
             ],
             "p133 3648b against p101 6632": [
               0.0417,
@@ -201,61 +200,54 @@
         "seconds": 0.2
       },
       {
-        "result": "partly",
-        "hold": {
-          "reason": "The booklet shows a long travel, but in the viewer a collision stops the control p101 at 0.03 rad each way (parts 92/130 and 91/124); the check stops at the same angle and judges by rates. Viewer sweep, decision 279.",
-          "date": "2026-11-21"
-        },
-        "found": {
-          "result": "works",
-          "turned": [
-            [
-              1.5,
-              -1.5
+        "result": "works",
+        "turned": [
+          [
+            1.5,
+            -1.5
+          ]
+        ],
+        "rates": [
+          {
+            "p101 6632 against p1 64289": [
+              1,
+              40.3
+            ],
+            "p122 11478 against p1 64289": [
+              1,
+              21.3
+            ],
+            "p122 11478 against p101 6632": [
+              0,
+              1.39e-13
             ]
-          ],
-          "rates": [
-            {
-              "p101 6632 against p1 64289": [
-                1,
-                40.3
-              ],
-              "p122 11478 against p1 64289": [
-                1,
-                21.3
-              ],
-              "p122 11478 against p101 6632": [
-                2.81e-8,
-                1.22e-13
-              ]
-            }
-          ],
-          "back": [
+          }
+        ],
+        "back": [
+          [
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
-            ]
-          ],
-          "torn": [
+              0,
+              0
+            ],
             [
-              [
-                0,
-                0
-              ],
-              [
-                0,
-                0
-              ]
+              0,
+              0
             ]
-          ],
-          "seconds": 0.2
-        }
+          ]
+        ],
+        "torn": [
+          [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              0
+            ]
+          ]
+        ],
+        "seconds": 0.3
       },
       {
         "result": "works",
@@ -285,7 +277,7 @@
             ]
           ]
         ],
-        "seconds": 1.4
+        "seconds": 2
       },
       {
         "result": "works",
@@ -403,16 +395,16 @@
           [],
           []
         ],
-        "seconds": 1
+        "seconds": 1.1
       }
     ],
-    "peak": 401,
+    "peak": 431,
     "replay": {
-      "code": "2e8babd2a6663bbf38087b77cdc4e2f5c7950803cb268b8b3014e87dc31fa4b3",
+      "code": "cde4ffd76dfcc777c4f4928ba4f2a79508d0ed836b8601173ee4252dabe1dbbd",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "ea98672469b46b93d95201e492c5483caa0a60ef738f50f9fea0ec6bcf653c9a",
+      "holds": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "plan": "one",
-      "readings": "8d50813d8ffa5cb9df4a60eadfd262c7cd65aca1bbe0e5a360cb12ebbd4f3bdc"
+      "readings": "b671e3ac42ba1d6a8ccfa86691cb91dca3bf3b323ed44840ffd42afdce9a559a"
     }
   }
 }

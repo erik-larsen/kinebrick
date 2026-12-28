@@ -9,7 +9,7 @@ import { motorRunPart } from '../src/mechanism.ts';
 // that turns a differential's ring gear rolls the model; a steering motor doesn't. Needs the library in
 // ldraw/ and the models in omr/.
 const hauler = 'omr/42114-1 6x6 Volvo Articulated Hauler.mpd';
-const offRoader = 'omr/42099-1 4X4 X-treme Off-Roader.mpd';
+const offRoader = 'omr/42099-1 4x4 X-treme Off-Roader.mpd';
 const ready = existsSync('ldraw/parts');
 
 const rollsFor = async (file: string, parts: number[]) => {

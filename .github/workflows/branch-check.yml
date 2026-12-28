@@ -13,6 +13,12 @@
 # commit pushed, or run it by hand (once this file is on main):
 #   gh workflow run branch-check.yml --ref <branch>
 #
+# With "[tests only]" in the message of the last commit pushed, the function check and the comparison
+# with preview are left out: the type check and all the tests, with the sets' model files, in about a
+# quarter of an hour. It is for a push of scripts and tests, in place of [skip ci] or of stopping this
+# run by hand. A green run with it says nothing of the sets, so it is not for a push that changes src/,
+# data/sets or the lists.
+#
 # What it finds is on the run's summary page: what got worse against preview (npm run ratchet), and
 # every function whose result differs. The records are kept for a week as the run's "records" files,
 # and every difference from preview, however small, as its "figures" file; nothing is committed. The frame rates and the viewer sweep aren't here: they need a graphics card.
@@ -120,12 +126,18 @@ jobs:
           path: omr
           key: omr-${{ hashFiles('models/technic-sets.csv') }}
           fail-on-cache-miss: true
-      - run: npm test -- --shard=${{ matrix.part }}/3 --maxWorkers=3
+      - run: npm test -- --shard=${{ matrix.part }}/3 --maxWorkers=3 --reporter=default --reporter=json --outputFile.json=tests.json
+      # So that a skip is read and not found by chance: a test that misses a file is left out without a word.
+      - name: Name the tests that were skipped
+        if: ${{ !cancelled() }}
+        run: |
+          names=$(jq -r --arg here "$PWD/" '[.testResults[] | (.name | ltrimstr($here)) as $file | .assertionResults[] | select(.status != "passed" and .status != "failed") | "- \($file): \(.fullName)"] | sort[]' tests.json) || names="Not known: the tests left no list."
+          printf '### Tests skipped, part ${{ matrix.part }} of 3\n\n%s\n' "${names:-None.}" | tee -a "$GITHUB_STEP_SUMMARY"
 
   functions:
     name: Function check, share ${{ matrix.share }}
     needs: files
-    if: github.ref_name != 'main' && inputs.only != 'tests'
+    if: github.ref_name != 'main' && inputs.only != 'tests' && !contains(github.event.head_commit.message, '[tests only]')
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 90
     strategy:
@@ -184,7 +196,7 @@ jobs:
     name: Compare with preview
     needs: [files, functions]
     # Also when a share failed: what the others found is still worth reading.
-    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' && inputs.only != 'tests' }}
+    if: ${{ !cancelled() && needs.files.result == 'success' && github.ref_name != 'main' && inputs.only != 'tests' && !contains(github.event.head_commit.message, '[tests only]') }}
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 15
     steps:

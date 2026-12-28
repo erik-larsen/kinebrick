@@ -64,7 +64,7 @@ Each detail by the set it first appears in.
 
 - *steering wheel:* The steering wheel in the cab is for show: it sits on a half pin and turns, but isn't linked to the front wheels. (works)
 
-**2006, [8285 Tow Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8285-1)**
+**2006, [8285 Tow Truck](https://erik-larsen.github.io/kinebrick/?model=8285-1%20Tow%20Truck)**
 
 - *steering wheel:* The small steering wheel in the cab turns on its own; it isn't linked to the steering. (works)
 
@@ -156,11 +156,11 @@ Each detail by the set it first appears in.
 
 - *wheel arches:* The two front wheel arches, with their lights, are fixed to the body. (not checked)
 
-**2019, [42093 Chevrolet Corvette ZR1](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42093-1)**
+**2019, [42093 Chevrolet Corvette ZR1](https://erik-larsen.github.io/kinebrick/?model=42093-1%20Chevrolet%20Corvette%20ZR1)**
 
 - *steering wheel:* The steering wheel in the cockpit turns on its pin; it isn't linked to the steering. (works)
 
-**2019, [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1)**
+**2019, [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader)**
 
 - *steering wheel:* The small steering wheel on the dashboard turns freely; it isn't joined to the steering. (works)
 

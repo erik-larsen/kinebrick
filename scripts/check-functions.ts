@@ -77,12 +77,12 @@ import { closeSync, existsSync, mkdirSync, mkdtempSync, openSync, readdirSync, r
 import { availableParallelism, homedir, tmpdir } from 'node:os';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { basename, join } from 'node:path';
-import { Matrix4, Quaternion, Vector3 } from 'three';
+import { Line3, Matrix4, Quaternion, Vector3 } from 'three';
 import { runSteps, turnFar } from '../src/pieces.ts';
 import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
-import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import { Joint, jointLeftOpen, libraryName, likeParts, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { type Obstacle, obstacleParts } from '../src/obstacles.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
@@ -96,6 +96,7 @@ import { drivenSide, slipClutchParts } from '../src/slip.ts';
 import { slidePart, staysWhereSlid } from '../src/slide.ts';
 import { placements } from '../src/placed.ts';
 import { collisionKey, Collisions, connectedPairs, keptFileName, pairNumber, PartMesh } from '../src/collisions.ts';
+import { PUSH_FAR, pushLength } from './push-length.ts';
 import { Cause, causeOf, CAUSES, Explained, Listed, onALoop } from './causes.ts';
 import { endSteps, endStrike, holdPawls, pawlStrike, settleKicks, stepsWorked } from '../src/steps.ts';
 import { slidInstead } from './slid-control.ts';
@@ -144,8 +145,6 @@ const PUSH_LEAST = 1e-3;
 const GRAB = 10;
 // How slow a part's middle may go, against the point GRAB off it, and count as on its hinge (see offHinge).
 const ON_HINGE = 0.01;
-// And pushed this many LDU at most, each way: more than a turn of REACH takes on any Technic lever.
-const PUSH_FAR = 200;
 // A part counts as moving by the wrong amount if its rate is more than this share off what its
 // gears say.
 const RATE_OFF = 0.03;
@@ -240,8 +239,9 @@ type Stop = 'meets' | 'limit' | 'stuck' | 'free';
 // What stopped a drag short of its reach: the end of a slide's or rack's travel, a dead point,
 // no motion left that turns the joint, or a step that couldn't be taken. Or the end of a
 // linkage's travel: a dead point reached once a part the function lists to move has turned far
-// enough (see farEnough).
-type Halt = 'limit' | 'dead point' | 'end of travel' | 'no motion' | 'stuck';
+// enough (see farEnough). Or a push that has gone as far as a push goes (see pushLength), nothing having
+// stopped it: it carries the control along, hardly turning it.
+type Halt = 'limit' | 'dead point' | 'end of travel' | 'no motion' | 'stuck' | 'push ran out';
 // With --causes, nothing is dragged: each failing function's cause is worked out afresh.
 const causesOnly = process.env.KINEBRICK_CAUSES === '1';
 // Whether a turn that stops at a dead point can be at its end of travel (see farEnough; decisions
@@ -632,6 +632,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // Nor two parts that turn face to face on one joint, as in the viewer (see Collisions.faceToFace),
   // measured where the parts were when the mechanism was worked out.
   const faceToFace = (c: Collisions, connected: Set<string>) => {
+    c.asBuilt = loaded.parts.map((p) => p.matrix);
     for (const key of c.faceToFace(mech, parts.map((p) => p.matrix)).keys()) connected.add(key);
     return connected;
   };
@@ -651,6 +652,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // The pairs that touch as built, from the kept file, as the viewer has them.
       const built = loaded.parts.map((p) => p.matrix);
       stopWatch = new Collisions(parts.map((p, i) => (p.path || p.flexible || mech.roles[i] === 'air hose' ? [] : known[i].shape)), mech.bodyOf, connected, built, true, inTheWay);
+      stopWatch.like = likeParts(loaded.mech, loaded.parts);
       faceToFace(stopWatch, connected);
       const n = parts.length;
       stopWatch.setNear(stopWatch.candidates(mech.bodyOf, connected, built), new Set(near.map(([a, b]) => pairNumber(a, b, n))), built, matrices);
@@ -1114,7 +1116,8 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     let was = parts.map((p) => relative(p.part, p.body, kin.poses));
     let halt: Halt | null = null;
     let length = 0;
-    while (Math.abs(turnedNow()) < Math.abs(amount) - 1e-9 && length < PUSH_FAR - 1e-9) {
+    const far = pushLength(amount, grab.distanceTo(j.from));
+    while (Math.abs(turnedNow()) < Math.abs(amount) - 1e-9 && length < far - 1e-9) {
       const dir = axis.clone().transformDirection(kin.poses[other]).cross(grabNow().sub(middle()));
       if (dir.length() < 1e-6) {
         halt = 'no motion';
@@ -1135,6 +1138,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       });
       was = is;
     }
+    if (!halt && Math.abs(turnedNow()) < Math.abs(amount) - 1e-9) halt = 'push ran out';
     kin.letGoAfterDrag();
     return { turned: turnedNow(), went, halt, pushed: null };
   };
@@ -1171,7 +1175,10 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const left = () => ('back' in to ? to.back.from - kin.jointAngles[joint] : 0);
     const backWay = Math.sign(left());
     let rate = 'back' in to && to.back.length > 0 ? Math.abs(left()) / to.back.length : 0;
-    const far = 'back' in to ? to.back.length : PUSH_FAR;
+    // The pushed point's distance from the joint's axis, as built: the joint keeps it.
+    const { from: axisFrom, to: axisTo } = mech.joints[joint];
+    const radius = new Line3(axisFrom, axisTo).closestPointToPoint(grab, false, new Vector3()).distanceTo(grab);
+    const far = 'back' in to ? to.back.length : pushLength(to.reach, radius);
     let mending = false;
     let mendWay = 0;
     let mended = 0;
@@ -1223,7 +1230,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       ownWas = ownIs;
     }
     // The whole length was pushed, and the control didn't turn as far as it should.
-    if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'stuck';
+    if (!halt && !('back' in to) && ownTurned < Math.abs(to.reach) - 1e-9) halt = 'push ran out';
     kin.letGoAfterDrag();
     return { turned: kin.jointAngles[joint] - from, went, halt, pushed: { grab, dir: dir.clone(), length, from, aim } };
   };
@@ -3010,7 +3017,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       // (`i` counts within the functions asked for of this model.)
       const only = args.indexOf('--only');
       console.error(`apart-count ${basename(String(args[one + 1] ?? ''))} function ${only >= 0 ? Number(args[only + 1]) + 1 : i + 1} of ${basename(model)}: ${JSON.stringify(apartCount)}`);
-      Object.assign(apartCount, { asked: 0, near: 0, surplus: 0, differ: 0, off: 0 });
+      Object.assign(apartCount, { asked: 0, near: 0, surplus: 0, byCount: 0, differ: 0, off: 0 });
     }
     if (process.env.KINEBRICK_REUSE_SEARCH === 'check') {
       console.error(`search-stats ${basename(String(args[one + 1] ?? ''))} function ${i + 1}: ${JSON.stringify(Kinematics.searchShared)}`);

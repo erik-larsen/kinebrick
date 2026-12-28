@@ -9,21 +9,16 @@ import { loadPinsAsDrawn } from './pins-as-drawn.ts';
 // time, with no more questions, the model standing where it is for every question; and a push whose
 // loop holds were let go for their detour lets them go again at its next press in the same reading,
 // without working them out, only with the model where it was (the orchestrator's question of
-// 2026-12-12: the 9396's loop holds are let go at 0 to 40 LDU of its roll, and kept at 60).
-// The detour is there only while the helicopter, which stands on one axle, can tip about it: the two tests of it
-// take the model without the rule that keeps its balance (Kinematics.balances). And only while its loose pins
-// turn freely: held (see src/loosePins.ts), the loop holds need no detour, so the two tests let them turn.
+// 2026-12-12). The two tests of that press the 8815 by its frame: the connecting rod and the part p22 held, its engine
+// makes a detour, 4.5 times the motion, at 0 to 64 LDU of its roll, and none from 68 on, where they are kept. (It was the
+// 9396 until December 2026, tipping about its one axle; read as it is now, its holds cost nothing extra and are kept.)
 // Needs omr/ and the library in ldraw/.
 const ready = (file: string) => existsSync(file) && existsSync('ldraw/parts');
 const order = (s: Set<number>) => [...s].sort((a, b) => a - b).join(',');
 
-async function presser(file: string, part: number, tips = false) {
+async function presser(file: string, part: number) {
   const loaded = await loadPinsAsDrawn(file);
   const { mech, kin } = loaded;
-  if (tips) {
-    kin.balances = [];
-    mech.loosePins = [];
-  }
   const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } };
   const grabbed = mech.bodyOf[part];
   const g = new Vector3().setFromMatrixPosition(loaded.parts[part].matrix).applyMatrix4(kin.poses[grabbed]);
@@ -63,8 +58,9 @@ describe('a press keeps its answers', () => {
     }, 60_000);
   }
 
-  it.skipIf(!ready('omr/9396-1 Helicopter.mpd'))("the 9396's loop holds, let go for their detour, are let go at once at its next press", async () => {
-    const press = await presser('omr/9396-1 Helicopter.mpd', 1094, true);
+  const BANDIT = 'omr/8815-1 Speedway Bandit.mpd';
+  it.skipIf(!ready(BANDIT))("the 8815's loop holds, let go for their detour, are let go at once at its next press", async () => {
+    const press = await presser(BANDIT, 0);
     const first = press(true);
     expect(first.detour).not.toBeNull();
     const again = press(true);
@@ -73,11 +69,9 @@ describe('a press keeps its answers', () => {
     expect(again.toFrame).toBe(first.toFrame);
   }, 60_000);
 
-  it.skipIf(!ready('omr/9396-1 Helicopter.mpd'))("the 9396's loop verdict is not kept once the model has moved: pushed 60 LDU, its press holds the loops as a press made there afresh does", async () => {
-    const loaded = await loadPinsAsDrawn('omr/9396-1 Helicopter.mpd');
+  it.skipIf(!ready(BANDIT))("the 8815's loop verdict is not kept once the model has moved: pushed 72 LDU, its press holds the loops as a press made there afresh does", async () => {
+    const loaded = await loadPinsAsDrawn(BANDIT);
     const { mech, kin } = loaded;
-    kin.balances = [];
-    mech.loosePins = [];
     const k = kin as unknown as { drag: { held: Set<number>; heldToFrame: Set<number> } };
     const body = kin.groundBody() > 0 ? kin.groundBody() : 0;
     const grab = new Vector3().setFromMatrixPosition(loaded.parts[mech.bodies[body].parts[0]].matrix);
@@ -86,7 +80,7 @@ describe('a press keeps its answers', () => {
     holdForPush(kin, body, grab);
     const atStart = order(k.drag.held);
     expect(Kinematics.lastLoopDetour).not.toBeNull();
-    for (let n = 0; n < 60; n++) expect(pushStep(kin, body, grab, dir, 1)).toBe('moved');
+    for (let n = 0; n < 72; n++) expect(pushStep(kin, body, grab, dir, 1)).toBe('moved');
     holdForPush(kin, body, grab);
     const kept = order(k.drag.held);
     Kinematics.keptAnswers = false;

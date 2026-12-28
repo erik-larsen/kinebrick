@@ -1,41 +1,78 @@
 {
   "set": "42065-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T16:57:46.516Z",
+  "commit": "036ca8725",
+  "date": "2026-12-28T14:05:55.719Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42065-1 RC Tracked Racer.mpd",
       "verdict": "plays",
-      "freezeMs": 172,
-      "load": 1.3,
+      "freezeMs": 118,
+      "load": 4.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 15,
-        "steps": 316,
-        "frames": 316,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.2,
+        "pressMs": 17,
+        "stallMs": 17,
+        "stallAt": 15,
+        "gaps200": 0,
+        "steps": 312,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.99,
+        "load": 4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:04:36.877Z",
+          "to": "2026-12-28T14:04:42.116Z",
+          "load": [
+            4.2,
+            4
+          ],
+          "jobs": [
+            "42131-1 fn 5 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 15.7,
+          "othersCores": 3
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 3,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:04:29.623Z",
+          "to": "2026-12-28T14:04:34.876Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "42131-1 fn 5 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 14.3,
+          "othersCores": 2.7
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 167.5,
+          "controlMoved": 168.9,
           "moves": [
             [
               521,
-              167.5
+              168.9
             ],
             [
               523,
-              167.5
+              168.9
             ]
           ],
           "stays": [
@@ -55,34 +92,51 @@
               0
             ]
           ],
-          "freezeMs": 172,
-          "load": 1.3,
+          "freezeMs": 118,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 26,
-            "steps": 314,
-            "frames": 314,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.3,
+            "pressMs": 20,
+            "stallMs": 33,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:04:29.623Z",
+              "to": "2026-12-28T14:04:34.876Z",
+              "load": [
+                4.3,
+                4.2
+              ],
+              "jobs": [
+                "42131-1 fn 5 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 14.3,
+              "othersCores": 2.7
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 162.4,
+          "controlMoved": 167.9,
           "moves": [
             [
               521,
-              162.4
+              167.9
             ],
             [
               523,
-              162.4
+              167.9
             ]
           ],
           "stays": [
@@ -102,21 +156,38 @@
               0
             ]
           ],
-          "freezeMs": 76,
-          "load": 1.2,
+          "freezeMs": 55,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 15,
-            "steps": 316,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.2,
+            "pressMs": 17,
+            "stallMs": 17,
+            "stallAt": 15,
+            "gaps200": 0,
+            "steps": 312,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:04:36.877Z",
+              "to": "2026-12-28T14:04:42.116Z",
+              "load": [
+                4.2,
+                4
+              ],
+              "jobs": [
+                "42131-1 fn 5 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 15.7,
+              "othersCores": 3
+            }
           },
           "reason": null
         }
@@ -126,34 +197,70 @@
       "function": 2,
       "model": "omr/42065-1 RC Tracked Racer.mpd",
       "verdict": "plays",
-      "freezeMs": 82,
-      "load": 1,
+      "freezeMs": 64,
+      "load": 3.8,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 13,
-        "steps": 315,
-        "frames": 315,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.1,
+        "pressMs": 5,
+        "stallMs": 17,
+        "stallAt": 2,
+        "gaps200": 0,
+        "steps": 313,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.99,
+        "load": 3.8,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:04:44.125Z",
+          "to": "2026-12-28T14:04:49.360Z",
+          "load": [
+            4,
+            3.8
+          ],
+          "jobs": [
+            "42131-1 fn 5 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 15.7,
+          "othersCores": 3
+        }
       },
-      "seconds": 15,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 2,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:04:44.125Z",
+          "to": "2026-12-28T14:04:49.360Z",
+          "load": [
+            4,
+            3.8
+          ],
+          "jobs": [
+            "42131-1 fn 5 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 15.7,
+          "othersCores": 3
+        }
+      },
+      "seconds": 14,
       "runs": [
         {
-          "controlMoved": 164.2,
+          "controlMoved": 164.8,
           "moves": [
             [
               524,
-              164.2
+              164.8
             ],
             [
               688,
-              167.6
+              156.5
             ]
           ],
           "stays": [
@@ -173,34 +280,51 @@
               0
             ]
           ],
-          "freezeMs": 73,
-          "load": 1.1,
+          "freezeMs": 64,
+          "load": 3.8,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 13,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.1,
+            "pressMs": 5,
+            "stallMs": 17,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 3.8,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:04:44.125Z",
+              "to": "2026-12-28T14:04:49.360Z",
+              "load": [
+                4,
+                3.8
+              ],
+              "jobs": [
+                "42131-1 fn 5 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 15.7,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 167.7,
+          "controlMoved": 167,
           "moves": [
             [
               524,
-              167.7
+              167
             ],
             [
               688,
-              170.4
+              161
             ]
           ],
           "stays": [
@@ -220,21 +344,39 @@
               0
             ]
           ],
-          "freezeMs": 82,
-          "load": 1,
+          "freezeMs": 55,
+          "load": 3.7,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 15,
-            "steps": 315,
-            "frames": 315,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1,
+            "longestMs": 17,
+            "pressMs": 5,
+            "stallMs": 17,
+            "stallAt": 0,
+            "gaps200": 0,
+            "steps": 313,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 3.7,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:04:51.360Z",
+              "to": "2026-12-28T14:04:56.599Z",
+              "load": [
+                3.8,
+                3.7
+              ],
+              "jobs": [
+                "42131-1 fn 5 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint",
+                "42131-1 fn 6 step 0.035, switch 0.003"
+              ],
+              "othersSeconds": 16,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -244,30 +386,66 @@
       "function": 3,
       "model": "omr/42065-1 RC Tracked Racer.mpd",
       "verdict": "plays",
-      "freezeMs": 73,
-      "load": 0.9,
+      "freezeMs": 65,
+      "load": 3.5,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 14,
-        "steps": 526,
-        "frames": 526,
-        "seconds": 8.8,
-        "calib": 0.97,
-        "load": 1,
+        "pressMs": 5,
+        "stallMs": 17,
+        "stallAt": 0,
+        "gaps200": 0,
+        "steps": 520,
+        "frames": 520,
+        "seconds": 8.7,
+        "calib": 0.99,
+        "load": 3.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:04:58.609Z",
+          "to": "2026-12-28T14:05:07.298Z",
+          "load": [
+            3.7,
+            3.5
+          ],
+          "jobs": [
+            "42131-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 25.6,
+          "othersCores": 2.9
+        }
       },
-      "seconds": 22,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 0,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:04:58.609Z",
+          "to": "2026-12-28T14:05:07.298Z",
+          "load": [
+            3.7,
+            3.5
+          ],
+          "jobs": [
+            "42131-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 25.6,
+          "othersCores": 2.9
+        }
+      },
+      "seconds": 21,
       "runs": [
         {
-          "controlMoved": 163.5,
+          "controlMoved": 165.2,
           "moves": [
             [
               521,
-              163.5
+              165.2
             ]
           ],
           "stays": [],
@@ -281,104 +459,138 @@
             "played": [
               {
                 "part": 287,
-                "moved": 179.8,
-                "offHome": 0,
-                "shows": [
-                  [
-                    521,
-                    179.8
-                  ]
-                ]
-              },
-              {
-                "part": 289,
-                "moved": 179.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    524,
-                    179.6
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 73,
-          "load": 0.9,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 14,
-            "steps": 526,
-            "frames": 526,
-            "seconds": 8.8,
-            "calib": 0.97,
-            "load": 1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.1,
-          "moves": [
-            [
-              521,
-              163.9
-            ]
-          ],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "1 of 2"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 287,
-                "moved": 179.6,
-                "offHome": 0,
-                "shows": [
-                  [
-                    521,
-                    179.6
-                  ]
-                ]
-              },
-              {
-                "part": 289,
                 "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
-                    524,
+                    521,
                     179.5
+                  ]
+                ]
+              },
+              {
+                "part": 289,
+                "moved": 179.2,
+                "offHome": 0,
+                "shows": [
+                  [
+                    524,
+                    179.2
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 72,
-          "load": 0.9,
+          "freezeMs": 65,
+          "load": 3.5,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 18,
-            "pressMs": 12,
-            "steps": 525,
-            "frames": 525,
-            "seconds": 8.8,
-            "calib": 0.97,
-            "load": 0.9,
+            "longestMs": 17,
+            "pressMs": 5,
+            "stallMs": 17,
+            "stallAt": 0,
+            "gaps200": 0,
+            "steps": 520,
+            "frames": 520,
+            "seconds": 8.7,
+            "calib": 0.99,
+            "load": 3.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:04:58.609Z",
+              "to": "2026-12-28T14:05:07.298Z",
+              "load": [
+                3.7,
+                3.5
+              ],
+              "jobs": [
+                "42131-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 25.6,
+              "othersCores": 2.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 165,
+          "moves": [
+            [
+              521,
+              165
+            ]
+          ],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 2"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 287,
+                "moved": 179.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    521,
+                    179.4
+                  ]
+                ]
+              },
+              {
+                "part": 289,
+                "moved": 179.9,
+                "offHome": 0,
+                "shows": [
+                  [
+                    524,
+                    179.9
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 63,
+          "load": 3.6,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 4,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 520,
+            "frames": 520,
+            "seconds": 8.7,
+            "calib": 0.99,
+            "load": 3.6,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:05:09.307Z",
+              "to": "2026-12-28T14:05:17.996Z",
+              "load": [
+                3.8,
+                3.6
+              ],
+              "jobs": [
+                "42131-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 25,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         }
@@ -388,26 +600,62 @@
       "function": 4,
       "model": "omr/42065-1 RC Tracked Racer.mpd",
       "verdict": "plays",
-      "freezeMs": 73,
-      "load": 1,
+      "freezeMs": 63,
+      "load": 4,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 10,
-        "steps": 503,
-        "frames": 503,
-        "seconds": 8.4,
-        "calib": 0.97,
-        "load": 0.9,
+        "pressMs": 14,
+        "stallMs": 17,
+        "stallAt": 13,
+        "gaps200": 0,
+        "steps": 524,
+        "frames": 525,
+        "seconds": 8.7,
+        "calib": 0.99,
+        "load": 3.5,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:05:20.010Z",
+          "to": "2026-12-28T14:05:28.785Z",
+          "load": [
+            3.6,
+            3.5
+          ],
+          "jobs": [
+            "42131-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 25.4,
+          "othersCores": 2.9
+        }
       },
-      "seconds": 21,
+      "stall": {
+        "stallMs": 18,
+        "stallAt": 8729,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:05:30.795Z",
+          "to": "2026-12-28T14:05:39.573Z",
+          "load": [
+            4,
+            4.3
+          ],
+          "jobs": [
+            "42131-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 31,
+          "othersCores": 3.5
+        }
+      },
+      "seconds": 22,
       "runs": [
         {
-          "controlMoved": 166,
+          "controlMoved": 165.3,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -420,44 +668,61 @@
             "played": [
               {
                 "part": 523,
-                "moved": 179.5,
+                "moved": 179.4,
                 "offHome": 0,
                 "shows": [
                   [
                     523,
-                    179.5
+                    179.4
                   ]
                 ]
               },
               {
                 "part": 522,
-                "moved": 179.3,
+                "moved": 179.4,
                 "offHome": 0,
                 "shows": [
                   [
                     522,
-                    179.3
+                    179.4
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 73,
-          "load": 1,
+          "freezeMs": 63,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 10,
-            "steps": 503,
-            "frames": 503,
-            "seconds": 8.4,
-            "calib": 0.97,
-            "load": 0.9,
+            "pressMs": 14,
+            "stallMs": 17,
+            "stallAt": 13,
+            "gaps200": 0,
+            "steps": 524,
+            "frames": 525,
+            "seconds": 8.7,
+            "calib": 0.99,
+            "load": 3.5,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:05:20.010Z",
+              "to": "2026-12-28T14:05:28.785Z",
+              "load": [
+                3.6,
+                3.5
+              ],
+              "jobs": [
+                "42131-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 25.4,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         },
@@ -475,44 +740,249 @@
             "played": [
               {
                 "part": 523,
-                "moved": 179.7,
+                "moved": 179.6,
                 "offHome": 0,
                 "shows": [
                   [
                     523,
-                    179.7
+                    179.6
                   ]
                 ]
               },
               {
                 "part": 522,
-                "moved": 179.6,
+                "moved": 180,
                 "offHome": 0,
                 "shows": [
                   [
                     522,
-                    179.6
+                    180
                   ]
                 ]
               }
             ],
             "all": true
           },
-          "freezeMs": 69,
-          "load": 0.8,
+          "freezeMs": 56,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 18,
+            "pressMs": 15,
+            "stallMs": 18,
+            "stallAt": 8729,
+            "gaps200": 0,
+            "steps": 524,
+            "frames": 524,
+            "seconds": 8.7,
+            "calib": 0.99,
+            "load": 4.3,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:05:30.795Z",
+              "to": "2026-12-28T14:05:39.573Z",
+              "load": [
+                4,
+                4.3
+              ],
+              "jobs": [
+                "42131-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 31,
+              "othersCores": 3.5
+            }
+          },
+          "reason": null
+        }
+      ]
+    },
+    {
+      "function": 5,
+      "model": "omr/42065-1 RC Tracked Racer.mpd",
+      "verdict": "plays",
+      "freezeMs": 67,
+      "load": 4.2,
+      "fps": {
+        "median": 60,
+        "worst": 60,
+        "longestMs": 17,
+        "pressMs": 8,
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
+        "steps": 574,
+        "frames": 313,
+        "seconds": 5.2,
+        "calib": 0.99,
+        "load": 4.2,
+        "cores": 12,
+        "pages": 1,
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T14:05:41.587Z",
+          "to": "2026-12-28T14:05:46.826Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "42131-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 15.2,
+          "othersCores": 2.9
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 3,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T14:05:41.587Z",
+          "to": "2026-12-28T14:05:46.826Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "42131-1 fn 6 step 0.035, switch 0.003",
+            "third worker: the motor's tests, the 42024's joint"
+          ],
+          "othersSeconds": 15.2,
+          "othersCores": 2.9
+        }
+      },
+      "seconds": 15,
+      "runs": [
+        {
+          "controlMoved": 292.2,
+          "moves": [
+            [
+              529,
+              129.4
+            ],
+            [
+              627,
+              497.4
+            ]
+          ],
+          "stays": [
+            [
+              400,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              400,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 67,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 0,
-            "steps": 529,
-            "frames": 530,
-            "seconds": 8.8,
-            "calib": 0.97,
-            "load": 0.8,
+            "pressMs": 8,
+            "stallMs": 17,
+            "stallAt": 3,
+            "gaps200": 0,
+            "steps": 574,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:05:41.587Z",
+              "to": "2026-12-28T14:05:46.826Z",
+              "load": [
+                4.3,
+                4.2
+              ],
+              "jobs": [
+                "42131-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 15.2,
+              "othersCores": 2.9
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 292.2,
+          "moves": [
+            [
+              529,
+              129.4
+            ],
+            [
+              627,
+              497.5
+            ]
+          ],
+          "stays": [
+            [
+              400,
+              0
+            ]
+          ],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [],
+          "eachFrame": [
+            [
+              400,
+              0,
+              0
+            ]
+          ],
+          "freezeMs": 63,
+          "load": 4.3,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 6,
+            "stallMs": 17,
+            "stallAt": 1,
+            "gaps200": 0,
+            "steps": 571,
+            "frames": 313,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4.5,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T14:05:48.839Z",
+              "to": "2026-12-28T14:05:54.079Z",
+              "load": [
+                4.2,
+                4.5
+              ],
+              "jobs": [
+                "42131-1 fn 6 step 0.035, switch 0.003",
+                "third worker: the motor's tests, the 42024's joint"
+              ],
+              "othersSeconds": 15.4,
+              "othersCores": 2.9
+            }
           },
           "reason": null
         }

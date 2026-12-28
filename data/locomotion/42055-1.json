@@ -1,11 +1,11 @@
 {
   "set": "42055-1",
-  "commit": "e69214278",
-  "date": "2026-12-27T01:14:59.338Z",
-  "load": 2.6,
+  "commit": "f48457447",
+  "date": "2026-12-27T23:30:34.168Z",
+  "load": 9.8,
   "model": "42055-1 Bucket Wheel Excavator",
   "opened": "file",
-  "loadSeconds": 2.7,
+  "loadSeconds": 3.7,
   "ground": {
     "wheels": [
       295,
@@ -40,7 +40,7 @@
     "standingBody": 0,
     "behind": [],
     "behindCount": 0,
-    "passes": false,
+    "passes": true,
     "stops": [],
     "back": {
       "part": 785,
@@ -48,31 +48,38 @@
       "strokeLdu": 778.1,
       "straight": {
         "asked": 702.5,
-        "went": 100.5,
+        "went": 119.5,
         "sideways": 0,
         "turned": 0,
         "steered": 0,
         "tracks": true
       },
       "caughtUp": true,
-      "travel": 100.5,
-      "least": 389,
+      "travel": 119.5,
+      "least": 96.2,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
-      "passes": false,
+      "passes": true,
+      "freeWay": 97.2,
+      "stoppedBy": [
+        186,
+        3607
+      ],
       "stops": [
-        "p294 56145.dat / p3621 6020.dat ×102"
+        "p186 6636.dat / p3607 32140.dat ×92",
+        "p295 15413.dat / p3621 6020.dat ×44",
+        "p294 56145.dat / p3621 6020.dat ×18"
       ]
     }
   },
   "wheel": {
     "part": 295,
-    "wheelTurned": 0.8,
+    "wheelTurned": 0.6,
     "caughtUp": true,
-    "travel": 0,
+    "travel": 38,
     "least": 389,
-    "standingBody": 0,
+    "standingBody": 1,
     "behind": [],
     "behindCount": 0,
     "passes": false,
@@ -81,13 +88,13 @@
   "motor": {
     "part": 295,
     "started": true,
-    "seconds": 4.8,
+    "seconds": 4.4,
     "verdict": "passes",
     "tread": 295,
-    "rolled": 436.9,
+    "rolled": 397.6,
     "turn": 389,
-    "travel": 436.9,
-    "least": 327.7,
+    "travel": 397.6,
+    "least": 298.2,
     "share": 1,
     "seen": true,
     "standingBody": 1,
@@ -100,49 +107,49 @@
     {
       "name": "Rotary tool: bucket wheel",
       "drives": false,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Worm drive",
       "drives": false,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Crawler tracks",
       "drives": true,
-      "seconds": 5.9,
+      "seconds": 6.7,
       "verdict": "passes",
-      "tread": 924,
-      "rolled": 79.4,
+      "tread": 1032,
+      "rolled": 80.3,
       "halfTurn": 78.5,
-      "travel": 79.4,
-      "least": 59.6,
+      "travel": 80.3,
+      "least": 60.2,
       "share": 1,
       "seen": true,
       "standingBody": 0,
       "behind": [],
       "behindCount": 0,
       "stops": [
-        "p3250 6641.dat / p3251 32316.dat ×16",
-        "p3259 6641.dat / p3260 32316.dat ×16"
+        "p3250 6641.dat / p3251 32316.dat ×24",
+        "p3259 6641.dat / p3260 32316.dat ×24"
       ],
       "passes": true,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Turntable: discharge belt",
       "drives": false,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Catch: discharge belt",
       "drives": false,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Linear actuator: boom",
       "drives": false,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Rack and pinion steering",
@@ -151,18 +158,18 @@
     {
       "name": "Crank and link: dump body",
       "drives": false,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     },
     {
       "name": "Free wheels",
       "drives": true,
-      "seconds": 2,
+      "seconds": 1.9,
       "verdict": "passes",
-      "tread": 304,
-      "rolled": 205.4,
+      "tread": 295,
+      "rolled": 206.1,
       "halfTurn": 194.5,
-      "travel": 205.4,
-      "least": 154.1,
+      "travel": 206.1,
+      "least": 154.6,
       "share": 1,
       "seen": true,
       "standingBody": 1,
@@ -170,13 +177,12 @@
       "behindCount": 0,
       "stops": [],
       "passes": true,
-      "playedAt": "e69214278"
+      "playedAt": "f48457447"
     }
   ],
-  "seconds": 107.2,
+  "seconds": 131.6,
   "passes": false,
   "fails": [
-    "push",
     "wheel"
   ]
 }

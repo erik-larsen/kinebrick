@@ -53,10 +53,10 @@ Each kind by the year it first appears, the newest last.
 | 1993 | [Swivelling axle steering](swivel-axle-steering.md) | Steering | [8824 Hovercraft](https://erik-larsen.github.io/kinebrick/?model=8824-1%20Hovercraft) |
 | 1994 | [Driving-ring gearbox](driving-ring-gearbox.md) | Gearboxes | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
 | 1994 | [Pop-up headlights](pop-up-headlights.md) | Moving and lifting | [8880 Super Car](https://erik-larsen.github.io/kinebrick/?model=8880-Super%20Car) |
-| 1998 | [Swinging idler clutch](swinging-idler-clutch.md) | Drivetrain | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1) |
-| 1998 | [Scissor linkage](scissor-linkage.md) | Moving and lifting | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
-| 1998 | [Pull-back motor](pull-back-motor.md) | Power | [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) |
-| 1998 | [Stored-energy launcher](launcher.md) | Power | [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
+| 1998 | [Swinging idler clutch](swinging-idler-clutch.md) | Drivetrain | [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper) |
+| 1998 | [Scissor linkage](scissor-linkage.md) | Moving and lifting | [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
+| 1998 | [Pull-back motor](pull-back-motor.md) | Power | [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge) |
+| 1998 | [Stored-energy launcher](launcher.md) | Power | [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper), [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 1998 | [Friction brake](friction-brake.md) | Holding | [8208 Custom Cruiser](https://erik-larsen.github.io/kinebrick/?model=8208-1%20Custom%20Cruiser), [8218 Trike Tourer](https://erik-larsen.github.io/kinebrick/?model=8218-1%20Trike%20Tourer) |
 | 1998 | [Catch](catch.md) | Holding | [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) |
 | 2000 | [Accessory](accessory.md) | Not mechanisms | [8001 Battle Droid](https://erik-larsen.github.io/kinebrick/?model=8001-1%20Battle%20Droid) |
@@ -80,9 +80,9 @@ Each kind by the year it first appears, the newest last.
 | 2017 | [Telelever suspension](telelever.md) | Suspension | [42063 BMW R 1200 GS Adventure](https://erik-larsen.github.io/kinebrick/?model=42063-1%20BMW%20R%201200%20GS%20Adventure) |
 | 2017 | [Removable part](removable.md) | Not mechanisms | [42064 Ocean Explorer](https://erik-larsen.github.io/kinebrick/?model=42064-1%20Ocean%20Explorer) |
 | 2018 | [Hook lift](hook-lift.md) | Moving and lifting | [42084 Hook Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42084-1) |
-| 2019 | [Oscillating chassis suspension](oscillating-chassis.md) | Suspension | [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) |
+| 2019 | [Oscillating chassis suspension](oscillating-chassis.md) | Suspension | [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) |
 | 2019 | [Track suspension](track-suspension.md) | Suspension | [42094 Tracked Loader](https://erik-larsen.github.io/kinebrick/?model=42094-1%20Tracked%20Loader) |
-| 2019 | [Planetary hub](planetary-hub.md) | Drivetrain | [42099 4x4 X-treme Off-Roader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42099-1) |
+| 2019 | [Planetary hub](planetary-hub.md) | Drivetrain | [42099 4x4 X-treme Off-Roader](https://erik-larsen.github.io/kinebrick/?model=42099-1%204x4%20X-treme%20Off-Roader) |
 | 2021 | [Differential lock](differential-lock.md) | Drivetrain | [42129 4x4 Mercedes-Benz Zetros Trial Truck](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42129-1) |
 | 2021 | [Track tensioner](track-tensioner.md) | Drivetrain | [42131 Cat D11 Bulldozer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42131-1) |
 
@@ -94,15 +94,15 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Rack and pinion steering](rack-steering.md) | 74 | 1977 | 6 | 13 | 11 | 8 | 29 | 7 | 74 works, 2 partly |
-| [Linkage steering](linkage-steering.md) | 28 | 2006 |  |  |  | 4 | 18 | 6 | 19 works, 8 partly, 2 no |
+| [Rack and pinion steering](rack-steering.md) | 74 | 1977 | 6 | 13 | 11 | 8 | 29 | 7 | 75 works, 1 partly |
+| [Linkage steering](linkage-steering.md) | 28 | 2006 |  |  |  | 4 | 18 | 6 | 20 works, 7 partly, 2 no |
 | [Swivelling axle steering](swivel-axle-steering.md) | 4 | 1993 |  |  | 1 |  | 3 |  | 4 works |
 | [Articulated steering](articulated-steering.md) | 6 | 2001 |  |  |  | 1 | 4 | 1 | 6 works, 1 partly |
-| [Multi-axle steering](multi-axle-steering.md) | 12 | 1990 |  |  | 2 | 1 | 7 | 2 | 11 works, 3 partly |
+| [Multi-axle steering](multi-axle-steering.md) | 12 | 1990 |  |  | 2 | 1 | 7 | 2 | 12 works, 2 partly |
 | [Steering mode selector](steering-mode-selector.md) | 1 | 2016 |  |  |  |  | 1 |  | 1 partly |
 | [Fork steering](fork-steering.md) | 8 | 1991 |  |  | 5 |  | 2 | 1 | 8 works |
 | [Skid steering](skid-steering.md) | 5 | 2007 |  |  |  | 1 | 3 | 1 | 4 works, 1 not checked |
-| [Rudder](rudder.md) | 3 | 2017 |  |  |  |  | 2 | 1 | 2 works, 1 partly |
+| [Rudder](rudder.md) | 3 | 2017 |  |  |  |  | 2 | 1 | 3 works |
 
 ### Suspension
 
@@ -110,7 +110,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 |---|---|---|---|---|---|---|---|---|---|
 | [Swing arm suspension](swing-arm.md) | 16 | 1988 |  | 1 | 6 | 1 | 5 | 3 | 15 works, 1 partly |
 | [Trailing arm suspension](trailing-arm.md) | 1 | 1981 |  | 1 |  |  |  |  | 1 works |
-| [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 26 works, 1 skipped |
+| [Double wishbone suspension](double-wishbone.md) | 18 | 1988 |  | 1 | 2 | 2 | 10 | 3 | 25 works, 1 partly, 1 skipped |
 | [Pushrod suspension](pushrod-suspension.md) | 3 | 2013 |  |  |  |  | 2 | 1 | 4 works |
 | [Pendular axle suspension](pendular-axle.md) | 7 | 1986 |  | 1 |  |  | 5 | 1 | 4 works, 2 no, 2 skipped |
 | [Oscillating chassis suspension](oscillating-chassis.md) | 2 | 2019 |  |  |  |  | 1 | 1 | 1 works, 1 not checked |
@@ -132,10 +132,10 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Belt drive](belt-drive.md) | 7 | 1980 |  | 3 | 3 |  | 1 |  | 12 works |
 | [Crawler tracks](crawler-tracks.md) | 22 | 1979 | 1 | 1 | 1 | 4 | 13 | 2 | 29 works |
 | [Track tensioner](track-tensioner.md) | 1 | 2021 |  |  |  |  |  | 1 | 1 skipped |
-| [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 79 works, 2 partly, 2 skipped |
+| [Worm drive](worm-drive.md) | 53 | 1986 |  | 4 | 4 | 13 | 29 | 3 | 77 works, 4 partly, 2 skipped |
 | [Slip clutch](slip-clutch.md) | 10 | 1989 |  | 1 |  | 1 | 7 | 1 | 12 works, 3 skipped |
 | [Swinging idler clutch](swinging-idler-clutch.md) | 1 | 1998 |  |  | 1 |  |  |  | 1 skipped |
-| [Power take-off](power-take-off.md) | 11 | 1977 | 2 | 2 | 1 | 3 | 1 | 2 | 12 works, 2 partly |
+| [Power take-off](power-take-off.md) | 11 | 1977 | 2 | 2 | 1 | 3 | 1 | 2 | 13 works, 1 partly |
 
 ### Gearboxes
 
@@ -144,7 +144,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Sliding-gear gearbox](sliding-gear-gearbox.md) | 2 | 1978 | 1 | 1 |  |  |  |  | 4 works |
 | [Driving-ring gearbox](driving-ring-gearbox.md) | 8 | 1994 |  |  | 2 | 1 | 4 | 1 | 11 works, 1 no, 1 not checked |
 | [Sequential gearbox](sequential-gearbox.md) | 6 | 2016 |  |  |  |  | 3 | 3 | 10 works, 1 partly |
-| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 88 works, 7 partly, 4 not checked |
+| [Function selector](function-selector.md) | 26 | 1992 |  |  | 1 | 1 | 20 | 4 | 90 works, 5 partly, 4 not checked |
 
 ### Moving and lifting
 
@@ -153,7 +153,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Rack and pinion](rack-and-pinion.md) | 24 | 1977 | 5 | 4 | 1 | 3 | 9 | 2 | 29 works |
 | [Linear actuator](linear-actuator.md) | 29 | 2009 |  |  |  | 2 | 22 | 5 | 46 works, 3 partly |
 | [Pneumatic cylinder](pneumatic-cylinder.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 30 works, 2 skipped |
-| [Crank and link](crank-and-link.md) | 58 | 1979 | 1 | 6 | 6 | 10 | 28 | 7 | 64 works, 12 partly, 2 no, 2 skipped, 1 not checked |
+| [Crank and link](crank-and-link.md) | 58 | 1979 | 1 | 6 | 6 | 10 | 28 | 7 | 65 works, 11 partly, 2 no, 2 skipped, 1 not checked |
 | [Scissor linkage](scissor-linkage.md) | 2 | 1998 |  |  | 2 |  |  |  | 3 works |
 | [Push-pull cable](push-pull-cable.md) | 1 | 1991 |  |  | 1 |  |  |  | 2 works |
 | [Winch](winch.md) | 27 | 1978 | 1 | 1 | 2 | 4 | 17 | 2 | 30 works |
@@ -161,7 +161,7 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | [Three-point hitch](three-point-hitch.md) | 7 | 1977 | 2 | 2 |  | 1 | 2 |  | 7 works, 1 not checked |
 | [Telescopic mast](telescopic-mast.md) | 2 | 2005 |  |  |  | 1 | 1 |  | 2 works |
 | [Hook lift](hook-lift.md) | 1 | 2018 |  |  |  |  | 1 |  | 1 works |
-| [Rotary tool](rotary-tool.md) | 2 | 2016 |  |  |  |  | 1 | 1 | 2 works, 1 partly |
+| [Rotary tool](rotary-tool.md) | 2 | 2016 |  |  |  |  | 1 | 1 | 3 works |
 | [Conveyor](conveyor.md) | 1 | 2016 |  |  |  |  | 1 |  | 1 works |
 | [Pop-up headlights](pop-up-headlights.md) | 2 | 1994 |  |  | 2 |  |  |  | 2 works |
 
@@ -169,10 +169,10 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Piston engine](piston-engine.md) | 65 | 1978 | 2 | 6 | 9 | 7 | 34 | 7 | 70 works, 1 skipped |
+| [Piston engine](piston-engine.md) | 65 | 1978 | 2 | 6 | 9 | 7 | 34 | 7 | 69 works, 1 partly, 1 skipped |
 | [Valve train](valve-train.md) | 1 | 1980 |  | 1 |  |  |  |  | 3 works |
-| [Driven rotor](driven-rotor.md) | 20 | 1977 | 1 | 1 | 6 |  | 10 | 2 | 23 works, 2 partly |
-| [Rotor blade pitch](rotor-pitch.md) | 3 | 1977 | 1 |  | 1 |  | 1 |  | 3 works, 1 partly |
+| [Driven rotor](driven-rotor.md) | 20 | 1977 | 1 | 1 | 6 |  | 10 | 2 | 25 works |
+| [Rotor blade pitch](rotor-pitch.md) | 3 | 1977 | 1 |  | 1 |  | 1 |  | 4 works |
 | [Control surfaces](control-surfaces.md) | 6 | 1988 |  | 1 | 1 |  | 4 |  | 7 works, 1 partly |
 | [Retractable landing gear](retractable-landing-gear.md) | 4 | 1981 |  | 1 | 1 |  | 2 |  | 4 works |
 | [Swing wings](swing-wing.md) | 1 | 2012 |  |  |  |  | 1 |  | 1 works |
@@ -181,8 +181,8 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Electric motor](electric-motor.md) | 31 | 1989 |  | 1 | 2 | 2 | 20 | 6 | 75 works, 6 partly, 1 no, 1 skipped, 5 not checked |
-| [Remote control](remote-control.md) | 11 | 2007 |  |  |  | 1 | 6 | 4 | 18 works, 1 partly, 2 not checked |
+| [Electric motor](electric-motor.md) | 31 | 1989 |  | 1 | 2 | 2 | 20 | 6 | 77 works, 4 partly, 1 no, 1 skipped, 5 not checked |
+| [Remote control](remote-control.md) | 11 | 2007 |  |  |  | 1 | 6 | 4 | 19 works, 2 not checked |
 | [Pneumatic pump](pneumatic-pump.md) | 12 | 1984 |  | 3 | 2 | 2 | 5 |  | 6 works, 7 skipped |
 | [Pull-back motor](pull-back-motor.md) | 11 | 1998 |  |  | 1 |  | 9 | 1 | 11 works, 11 skipped |
 | [Stored-energy launcher](launcher.md) | 2 | 1998 |  |  | 2 |  |  |  | 1 works, 2 skipped |
@@ -201,16 +201,16 @@ How many sets use each kind, by decade (with how many sets of that decade are su
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
 | [Free wheels](free-wheels.md) | 132 | 1977 | 7 | 15 | 25 | 15 | 56 | 14 | 148 works, 1 partly, 3 skipped, 1 not checked |
-| [Hinge](hinge.md) | 75 | 1978 | 2 | 2 | 10 | 11 | 38 | 12 | 94 works, 15 partly, 8 no, 7 skipped, 4 not checked |
-| [Slide](slide.md) | 8 | 1978 | 1 |  | 1 | 2 | 4 |  | 6 works, 1 no, 1 skipped, 1 not checked |
+| [Hinge](hinge.md) | 75 | 1978 | 2 | 2 | 10 | 11 | 38 | 12 | 98 works, 11 partly, 8 no, 7 skipped, 4 not checked |
+| [Slide](slide.md) | 8 | 1978 | 1 |  | 1 | 2 | 4 |  | 5 works, 1 partly, 1 no, 1 skipped, 1 not checked |
 | [Posable joint](posable-joint.md) | 10 | 1988 |  | 3 |  | 4 | 3 |  | 10 works, 1 skipped |
-| [Hangs free](hangs-free.md) | 16 | 1978 | 1 | 1 | 2 | 3 | 9 |  | 7 works, 2 partly, 6 skipped, 1 not checked |
+| [Hangs free](hangs-free.md) | 16 | 1978 | 1 | 1 | 2 | 3 | 9 |  | 8 works, 1 partly, 6 skipped, 1 not checked |
 
 ### Not mechanisms
 
 | Kind | Sets | First | 1970s (9) | 1980s (18) | 1990s (32) | 2000s (23) | 2010s (83) | 2020s (21) | Kinebrick |
 |---|---|---|---|---|---|---|---|---|---|
-| [Rigid](rigid.md) | 18 | 1977 | 3 | 4 | 7 | 1 | 1 | 2 | 15 works, 1 partly, 1 skipped, 1 not checked |
+| [Rigid](rigid.md) | 18 | 1977 | 3 | 4 | 7 | 1 | 1 | 2 | 16 works, 1 skipped, 1 not checked |
 | [For show](for-show.md) | 37 | 1977 | 2 |  | 2 | 9 | 20 | 4 | 27 works, 1 skipped, 9 not checked |
 | [Driven detail](driven-detail.md) | 3 | 1986 |  | 1 |  |  | 1 | 1 | 3 works |
 | [Accessory](accessory.md) | 11 | 2000 |  |  |  | 2 | 7 | 2 | 1 partly, 2 skipped, 8 not checked |

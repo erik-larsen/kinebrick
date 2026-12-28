@@ -2,6 +2,8 @@
 
 After release 0.850 (named after the 850 Fork Lift, the first Technic set), work moved from fixing sets one at a time to making the solver itself general. This page is the solver's own plan. It was worked on the `solver` branch, which went into `main` on 2026-11-10; the plan for the whole project since then is [plan.md](plan.md).
 
+**Read it as history.** Lines 1 and 2 below are largely done, and line 3 in part: loops are closed by the tiers, and the rest of it is not built. For line 4, [the MuJoCo spike](mujoco-spike.md) was made, and decision 755 of 2026-12-20 in the plan then put forces into Kinebrick's own solver.
+
 ## Why
 
 Set by set, each fix made one mechanism in one set work: the 8849 Tractor's hitch, the 8835 Forklift's forks, the 8865 Test Car's V4. Each was real, but together they hardly moved the totals: of the functions checked, half work, and 13 of 186 sets work in full. Many of those fixes were special cases, and about 30 sets are named in the solver's comments, most of them in how a drag chooses its holds.

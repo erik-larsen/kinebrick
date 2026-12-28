@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { endStroke, FRAME_HOOK, frameFigures, letGoFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
+import { endStroke, FRAME_HOOK, frameFigures, letGoFigures, longestStall, stallFigures, type FrameWindow, workedOff } from '../scripts/drags/drag.ts';
 
 // The sweep's frame window round a stroke (see endStroke): open until the page has drawn two frames
 // with nothing left to do, and for a valve's lever until its cylinders have stopped. On a made page
@@ -21,9 +21,9 @@ function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late:
   let letGo = false;
   let drives = [...air];
   let callbacks: ((t: number) => void)[] = [];
-  const released: (() => void)[] = []; // what listens for the pointer's letting go
+  const heard: Record<string, (() => void)[]> = {}; // what listens for the pointer, by event
   const window: any = {
-    addEventListener: (name: string, f: () => void) => name === 'pointerup' && released.push(f),
+    addEventListener: (name: string, f: () => void) => (heard[name] ??= []).push(f),
     requestAnimationFrame: (cb: (t: number) => void) => callbacks.push(cb),
     kinebrick: {
       kin: {},
@@ -87,11 +87,13 @@ function madePage({ moves, late, air = [], atLetGo = 0 }: { moves: number; late:
       owed = true;
     },
     letGo: async () => {
-      for (const f of released) f();
+      for (const f of heard.pointerup) f();
       letGo = true;
       now += atLetGo;
     },
     frame,
+    hear: (name: string) => heard[name].forEach((f) => f()),
+    work: (ms: number) => (now += ms),
     now: () => now,
   };
 }
@@ -219,5 +221,60 @@ describe('the frame window round a stroke', () => {
     const answer = page.evaluate(workedOff(10_000, 2));
     await answer;
     expect(page.now() / FRAME).toBeCloseTo(3, 6);
+  });
+});
+
+describe('the stalls', () => {
+  // On the made page: frames, a press, work of `answer` ms before the frame that answers it, frames, then a
+  // standstill of 900 ms and one of 300, and frames again.
+  const stalled = async (play: boolean, events: string[], answer = 400) => {
+    const page = madePage({ moves: 0, late: 0 });
+    const frames = (n: number) => { for (let i = 0; i < n; i++) page.frame(); };
+    await page.evaluate(`window.kbFrames.openWindow(${play})`);
+    frames(5);
+    page.work(700); // before the press: no stall
+    const at = page.now();
+    for (const name of events) page.hear(name);
+    page.work(answer);
+    frames(30);
+    const from = page.now();
+    page.work(900);
+    frames(10);
+    page.work(300);
+    frames(10);
+    await page.evaluate('window.kbFrames.closeWindow(false)');
+    return { windows: (await page.evaluate('window.kbFrames.take()')) as FrameWindow[], from: from - at };
+  };
+  it('keeps the longest gap after the first frame that follows the press, and when it began', async () => {
+    const { windows, from } = await stalled(false, ['pointerdown', 'pointerup', 'click']);
+    const figures = frameFigures(windows, 22)!;
+    expect(figures.pressMs).toBeGreaterThanOrEqual(400);
+    expect(figures.pressMs).toBeLessThan(400 + 2 * FRAME);
+    expect(figures.stallMs).toBeGreaterThanOrEqual(900);
+    expect(figures.stallMs).toBeLessThan(900 + 2 * FRAME);
+    expect(Math.abs(figures.stallAt! - from)).toBeLessThan(2);
+    expect(figures.gaps200).toBe(2);
+  });
+  it('counts a Play from the click on its button, not from the window’s opening', async () => {
+    const { windows, from } = await stalled(true, ['click']);
+    const figures = frameFigures(windows, 22)!;
+    expect(windows[0].press).toHaveLength(1);
+    expect(figures.pressMs).toBeGreaterThanOrEqual(400);
+    expect(figures.pressMs).toBeLessThan(400 + 2 * FRAME);
+    expect(Math.abs(figures.stallAt! - from)).toBeLessThan(2);
+    // A click that no press was awaited of says nothing.
+    expect(stallFigures((await stalled(false, ['click'])).windows)).toEqual({ pressMs: null, stallMs: null, stallAt: null, gaps200: null });
+  });
+  it('leaves the answer to a second press out: that is its pressMs', () => {
+    // Presses at 0 and 1000, each answered after 500 ms; the longest gap between is 100.
+    const window: FrameWindow = { at: 0, end: 1700, t: [500, 600, 700, 800, 900, 1000, 1500, 1600], press: [500, 500], pressed: [[0, 500], [1000, 1500]], steps: 0 };
+    expect(stallFigures([window])).toEqual({ pressMs: 500, stallMs: 100, stallAt: 500, gaps200: 0 });
+    expect(stallFigures([{ ...window, letGo: true }])).toEqual({ pressMs: null, stallMs: null, stallAt: null, gaps200: null });
+  });
+  it('gives a row the longest of its runs, with what else ran in that run', () => {
+    const beside = (jobs: string[]) => ({ from: '', to: '', load: [1, 1], jobs, othersSeconds: 0, othersCores: 0 });
+    const run = (stallMs: number | null, jobs: string[] = []) => ({ stallMs, stallAt: 40, gaps200: 1, worst: 60, beside: beside(jobs) }) as any;
+    expect(longestStall([run(300, ['a']), null, run(700, ['b']), run(null)])).toEqual({ stallMs: 700, stallAt: 40, gaps200: 1, beside: beside(['b']) });
+    expect(longestStall([null, run(null)])).toBeNull();
   });
 });
