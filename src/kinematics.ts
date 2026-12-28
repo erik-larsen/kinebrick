@@ -1606,6 +1606,12 @@ export class Kinematics {
       const f = this.frameOf[t.body];
       if (p) lowest.set(f, Math.max(lowest.get(f) ?? -Infinity, p.y));
     }
+    // TRIAL: a model whose treads are one track alone stands on its skis too, if it has any.
+    const skis = this.mech.skis ?? [];
+    if (skis.length) {
+      this.mech.sliders = [...(this.mech.sliders ?? []).filter((s) => !skis.some((k) => k.part === s.part)), ...skis];
+      for (const s of skis) lowest.set(this.frameOf[s.body], Math.max(lowest.get(this.frameOf[s.body]) ?? -Infinity, s.center.y + s.radius));
+    }
     // A detached assembly (Mechanism.detached) stands on the floor beside the main model, so where
     // one reaches below its tyres the floor is there, and the model comes down onto it (see
     // settleFooting): the 42058 Stunt Bike, drawn mid-jump with its rear tyre on its ramp (Erik,
@@ -1642,7 +1648,7 @@ export class Kinematics {
     for (const f of this.frames) {
       const own = this.contactTreads.filter((i) => this.frameOf[this.mech.treads[i].body] === f);
       const track = own.length ? this.mech.treads[own[0]].track : undefined;
-      if (track === undefined || !own.every((i) => this.mech.treads[i].track === track)) continue;
+      if (skis.length || track === undefined || !own.every((i) => this.mech.treads[i].track === track)) continue;
       this.contactTreads = this.contactTreads.filter((i) => !own.includes(i));
       lowest.delete(f);
       if (f === 0) this.fixedBody = 0;
@@ -1653,7 +1659,7 @@ export class Kinematics {
       const f = this.frameOf[s.body];
       const height = s.center.y + s.radius;
       const stands = this.contactTreads.some((i) => this.frameOf[this.mech.treads[i].body] === f);
-      return stands && Math.abs(height - lowest.get(f)!) < GROUND_TOLERANCE ? [{ ...s, height }] : [];
+      return (stands || skis.length) && Math.abs(height - lowest.get(f)!) < GROUND_TOLERANCE ? [{ ...s, height }] : [];
     });
   }
 
@@ -1793,7 +1799,7 @@ export class Kinematics {
         // small wheels, its own wheels 4 LDU up) stays as it stands.
         const touching = own.filter((i) => this.contactTreads.includes(i) && this.bears(i));
         const at = this.footing(f, touching).map((x) => x.point()).filter((p): p is Vector3 => p !== null);
-        if (touching.length === 0 || this.footingComplete(own, at)) break;
+        if ((touching.length === 0 && !this.mech.skis?.length) || this.footingComplete(own, at)) break;
         const next = this.nextSupport(own.filter((i) => !this.contactTreads.includes(i) && this.bears(i)), at, ground);
         if (!next) break;
         // Tipped about the axis through `next.through`, a few times over: a tread's lowest point
@@ -1816,7 +1822,7 @@ export class Kinematics {
           this.updatePoses();
           // Its lowest tread back on the floor: turned about an axis that isn't their axles, the
           // treads' lowest points move round their circles, and the model sinks or rises a hair.
-          const lowest = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity));
+          const lowest = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity), ...(this.mech.skis ?? []).map((s) => this.sliderPoint(s).y));
           if (Number.isFinite(lowest) && lowest !== ground) {
             const lift = new Matrix4().makeTranslation(0, ground - lowest, 0);
             for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(lift);

@@ -300,6 +300,7 @@ export interface Mechanism {
   joints: Joint[];
   connections: Connection[];
   treads: Tread[];
+  skis?: Slider[]; // TRIAL
   sliders?: Slider[]; // parts made to slide on the ground (the 42045 Hydroplane Racer's two dishes under its hull)
   gears: Gear[];
   meshes: Mesh[];
@@ -1202,7 +1203,13 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   leverStops(parts, bodyOf, joints);
   moveExactly(parts, joints, gears);
   const sliders = findSliders(parts, baseName, bodyOf);
+  // TRIAL: the skis by hand, `part:x,y,z:radius`, the pin each rocks on.
+  const skis: Slider[] = (process.env.KB_SKIS ?? '').split(';').filter(Boolean).map((s) => {
+    const [part, at, radius] = s.split(':');
+    const [x, y, z] = at.split(',').map(Number);
+    return { part: Number(part), body: bodyOf[Number(part)], center: new Vector3(x, y, z), radius: Number(radius) };
+  });
   // Found only for the last of a reading's builds (see infer).
   const mayCatch = () => mayBeCaught(parts, cyls, bodyOf, joints, loose);
-  return { roles, bodyOf, bodies, joints, connections, treads, ...(sliders.length ? { sliders } : {}), gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), ...(selectors.length ? { selectors } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, ...(cables.length ? { cables } : {}), screws, rests, mayCatch, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, ...(asked.pulled.length ? { pulled: asked.pulled } : {}), slideWhy: Object.fromEntries(asked.why) } : {}) };
+  return { roles, bodyOf, bodies, joints, connections, treads, ...(skis.length ? { skis } : {}), ...(sliders.length ? { sliders } : {}), gears, meshes, ...(onGear.size ? { racksOnGear: [...onGear] } : {}), ...(differentials.length ? { differentials } : {}), ...(selectors.length ? { selectors } : {}), loose, ...(ridingOnHung.length ? { riding: ridingOnHung } : {}), ...(detached.length ? { detached } : {}), frames, frameParts: models, ...(drawnOn.length ? { drawnOn } : {}), carried, accessories, missedJoints, couplings, loops, strings, ...(cables.length ? { cables } : {}), screws, rests, mayCatch, centers, ...(steppers.length ? { steppers } : {}), ...(air.lines.length ? { airLines: air.lines } : {}), ...(airPairs.length ? { airCylinders: airPairs.map((a) => ({ cylinder: a.cylinder, piston: a.piston, ...(a.past ? { past: a.past } : {}) })) } : {}), ...(air.misses.length ? { airMisses: air.misses } : {}), ...(air.traces.length ? { airTraces: air.traces } : {}), ...(air.junctionRides.size ? { junctionRides: [...air.junctionRides] } : {}), ...(air.gates.length ? { airGates: air.gates } : {}), ...(air.sources.length ? { airSources: air.sources } : {}), ...(pinWheels.length ? { pinWheels } : {}), ...(kickers.length ? { kickers } : {}), ...(rails.length ? { rails, riders } : {}), ...(slid.size ? { slid: asked.slid, ...(asked.pulled.length ? { pulled: asked.pulled } : {}), slideWhy: Object.fromEntries(asked.why) } : {}) };
 }
