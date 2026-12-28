@@ -2310,9 +2310,12 @@ export function setUpInteraction(s: InteractionSetup) {
     // A big step that ran into something: creep up to it in a drag's small steps, so the
     // motor gets as far as a drag would.
     // One that was moving may have closed on it by halves already (not at a slide's end): a few of the least steps, then.
+    // So too where it looks for an end and met something in its smaller steps: refused in one of the usual size, the
+    // search would begin again at the size it had, until a frame happened to be short (a door of the 8466 stood at its
+    // end for nine frames, 6.6 s).
     if (blocked && !spent()) {
       const rest = angle - turned;
-      if (tries === null || s.kin.refusedAt === 0) turned += timedTurn(rest);
+      if (tries === null || (s.kin.refusedAt === 0 && !search)) turned += timedTurn(rest);
       else if (Math.abs(rest) > 1e-9) turned += timedTurn(Math.sign(rest) * Math.min(Math.abs(rest), SEARCH_STEPS * LEAST_TURN_STEP), LEAST_TURN_STEP);
     }
     // Nothing turned, and no end or dead point to say why: the motor would stop here. Never by the limit alone: it

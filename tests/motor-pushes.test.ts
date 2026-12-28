@@ -602,33 +602,40 @@ describe('the ends a part kept turning finds', () => {
   // In the least steps it met something at once, which counts as no refused try; the rest, in one step four times that
   // size, was refused, its loops open. So each frame took the end as not yet looked for in the least steps, and began
   // again: a door of the 8466 stood at its end for good, at 4 frames a second, in 4 of 60 Plays with uneven frames.
-  it.skipIf(missing(INLINE_ENGINE))('are turned back from where the least steps meet something and a bigger one is refused', async () => {
-    const v = await viewer(INLINE_ENGINE);
-    const kin = v.s.kin;
-    const { joint } = kin.parentLink(v.mech.bodyOf[43])!;
-    const [from, end] = [kin.jointAngles[joint], 0.3];
-    let meets = false;
-    v.s.blockedBy = () => (meets ? [1, 2] : null);
-    const turnJoint = kin.turnJoint.bind(kin);
-    kin.turnJoint = (j, by, allowed, maxStep = 0.035) => {
-      const at = kin.jointAngles[j] - from;
-      if (Math.abs(at + by) <= end) return turnJoint(j, by, allowed, maxStep);
-      const step = Math.min(Math.abs(by), maxStep);
-      if (step <= LEAST_TURN_STEP * (1 + 1e-6)) {
-        meets = true;
-        allowed!();
-        meets = false;
-      } else [kin.triesLeft, kin.triesEndedAt, kin.refusedAt] = [-1, step, step];
-      return 0;
-    };
-    expect(v.interaction.startMotor(43, v.seenFrom, false, undefined, false, undefined, [], false, true)).toBeNull();
-    const seen: number[] = [];
-    await v.run(120, () => seen.push(kin.jointAngles[joint] - from));
-    // To its end, and well back from there.
-    const furthest = seen.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
-    expect(Math.abs(furthest)).toBeGreaterThan(end - 0.1);
-    expect(Math.abs(seen.at(-1)! - furthest)).toBeGreaterThan(0.1);
-  });
+  // Nor in steps a little bigger than those, where the next, of the usual size, was refused each time (the other door).
+  for (const meetsBelow of [LEAST_TURN_STEP, 0.007]) {
+    it.skipIf(missing(INLINE_ENGINE))(`are turned back from where steps of ${meetsBelow.toFixed(4)} meet something and a bigger one is refused`, async () => {
+      const v = await viewer(INLINE_ENGINE);
+      const kin = v.s.kin;
+      const { joint } = kin.parentLink(v.mech.bodyOf[43])!;
+      const [from, end] = [kin.jointAngles[joint], 0.3];
+      let meets = false;
+      v.s.blockedBy = () => (meets ? [1, 2] : null);
+      const turnJoint = kin.turnJoint.bind(kin);
+      kin.turnJoint = (j, by, allowed, maxStep = 0.035) => {
+        const at = kin.jointAngles[j] - from;
+        if (Math.abs(at + by) <= end) return turnJoint(j, by, allowed, maxStep);
+        const step = Math.min(Math.abs(by), maxStep);
+        if (step <= meetsBelow * (1 + 1e-6)) {
+          meets = true;
+          allowed!();
+          meets = false;
+        } else [kin.triesLeft, kin.triesEndedAt, kin.refusedAt] = [-1, step, step];
+        return 0;
+      };
+      expect(v.interaction.startMotor(43, v.seenFrom, false, undefined, false, undefined, [], false, true)).toBeNull();
+      const seen: number[] = [];
+      await v.run(120, () => seen.push(kin.jointAngles[joint] - from));
+      // It stands there for a frame or two, not until a short frame happens to come.
+      let [stands, longest] = [0, 0];
+      for (const [i, at] of seen.entries()) longest = Math.max(longest, (stands = at === seen[i - 1] ? stands + 1 : 0));
+      expect(longest).toBeLessThanOrEqual(3);
+      // To its end, and well back from there.
+      const furthest = seen.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a));
+      expect(Math.abs(furthest)).toBeGreaterThan(end - 0.1);
+      expect(Math.abs(seen.at(-1)! - furthest)).toBeGreaterThan(0.1);
+    });
+  }
 
   // Come to its end in a whole frame, the next one finds no motion there and takes no step. Asked once more in full, as
   // before, that end cost the 42115's scissor doors a second long frame for the same answer.
