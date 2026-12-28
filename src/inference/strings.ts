@@ -6,6 +6,7 @@ import type { Connection, Joint, LoopWheel, StringLine } from '../mechanism.ts';
 import { findWheel } from './loops.ts';
 import { type Drum, drumAt, guidesOf, hangsFrom, leavesCircle, leavesDrum, type PartShapes, rimsOf, type Rope, wayRound } from './ropes.ts';
 import { ALIGN_TOLERANCE, type WorldCylinder } from './shared.ts';
+import { stringLayout } from '../paths.ts';
 
 // How far beyond a string's circle the middle of the part it goes round may be, in LDU (see
 // findStrings): LSynth runs a crane's rope round the edge of a cross block 12 LDU from its middle.
@@ -278,6 +279,41 @@ export function findStrings(parts: PlacedPart[], roles: string[], bodyOf: number
       };
       return read();
     }), ...wound];
+}
+
+// The strings of a model some of whose parts were asked to slide (see slidesAsked). A pulley's joint is
+// then a slide that turns, and findStrings, which knows a pulley and a drum by the joint they turn on,
+// lost them: the 42108's rope ran over 12 pulleys for 13 with one of them pulled, so its hook stayed
+// where it was as the boom rose; and with its winch's axle pulled the 8258's rope was gone. So they are
+// found with the joints as they were before (`find` is findStrings, given the joints to read by): the
+// joints stand in the same order, and a slid pulley still turns on its own.
+//
+// A slid drum winds nothing until it is put back: its joint counts no turns (see Kinematics.poseAs), so
+// what it wound would be taken back at the next step. Its string is tied where it leaves the drum, or, where
+// it goes on through holes of what the drum turns in (the 8074's, up through its turntable), at the last
+// of those: up to there its length can't change. It keeps its length, and its hook hangs as it hung.
+export function stringsWithSlides(joints: Joint[], find: (joints: Joint[]) => StringLine[]): StringLine[] {
+  const slid = (j: Joint) => j.kind === 'slide' && j.asked === true && j.turns === true;
+  if (!joints.some(slid)) return find(joints);
+  return find(joints.map((j) => (slid(j) ? { ...j, kind: 'revolute' as const } : j))).map((s) => {
+    const { drum, pulleys, path } = s;
+    if (!drum || !slid(joints[drum.joint])) return s;
+    let holes = 0;
+    while (holes < pulleys.length && pulleys[holes].joint < 0 && pulleys[holes].mount === drum.mount && path.points[pulleys[holes].point].radius === 0) holes++;
+    const drumPoint = path.points[drum.point];
+    const next = pulleys[0] ? path.points[pulleys[0].point] : path.points[path.points.length - 1];
+    const leaves = holes ? path.points[pulleys[holes - 1].point].center : (leavesCircle(drumPoint, next.center) ?? drumPoint.center);
+    const start = { body: drum.mount, at: leaves.clone() };
+    // The stretch from the drum to that hole goes on being drawn, in the drum's own plane.
+    const before = holes ? stringLayout([drumPoint, ...pulleys.slice(0, holes).map((w) => path.points[w.point])], drumPoint.axis).points : undefined;
+    if (pulleys.length > holes) return { ...s, drum: null, start, ...(before && { before }), pulleys: pulleys.slice(holes), hook: s.hook && { ...s.hook, pulley: s.hook.pulley - holes } };
+    // Straight from its drum to its end (the 8273's): a string is laid out square to a pulley's axis, so
+    // where it leaves the drum is a guide, and it is tied at the drum's middle.
+    const points = [...path.points];
+    points[drum.point] = { ...drumPoint, center: leaves.clone(), radius: 0 };
+    const guide: LoopWheel = { body: drum.mount, joint: -1, mount: drum.mount, point: drum.point };
+    return { ...s, path: { ...path, points }, pieces: s.pieces ?? [path], drum: null, start: { body: drum.mount, at: drumPoint.center.clone() }, pulleys: [guide], hook: s.hook && { ...s.hook, pulley: 1 } };
+  });
 }
 
 // The studs at the ends of a string (LDraw has them as a part, "String End Stud").
