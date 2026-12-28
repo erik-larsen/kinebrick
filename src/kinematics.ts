@@ -1778,7 +1778,7 @@ export class Kinematics {
       if (onLoose) continue;
       // Drawn above the floor, on a detached assembly that reaches below its tyres (see findGround),
       // the model comes straight down onto the floor first; then it tips onto its footing as below.
-      const lowestTread = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity));
+      const lowestTread = Math.max(...own.map((i) => this.contactPoint(i)?.y ?? -Infinity), ...(this.mech.skis ?? []).map((s) => this.sliderPoint(s).y));
       if (Number.isFinite(lowestTread) && ground - lowestTread > 1e-6) {
         const drop = new Matrix4().makeTranslation(0, ground - lowestTread, 0);
         for (const [root, pose] of this.rootPoses) if (this.modelOfRoot(root) === f) pose.premultiply(drop);
