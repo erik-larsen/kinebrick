@@ -7931,9 +7931,14 @@ export class Kinematics {
   // several that go, and the finer search for an end is the check's. Only once the motor has moved that way: a
   // turn that starts against something may need every way there is to go on.
   triesLeft: number | null = null;
-  // Whether such a turn takes its steps as any other does all the same, but for the count of those refused: its loops
-  // closed however slowly they come (see closeLoopsRounds), and its steps, smaller after a refused one, growing again as
-  // it goes on. Set for the one frame that asks whether a place where nothing was met is an end at all.
+  // Whether such a turn asks for its way on nearly as any other turn does, but for the count of its refused steps: its
+  // loops closed however slowly they come (see closeLoopsRounds), the whole mechanism asked in steps of the usual size
+  // where the working set ends short, a refused step tried at half its size and not a quarter, and its steps growing
+  // again as it goes on. Set for the one frame that asks whether a place where nothing was met is an end at all.
+  // In four places a motor's turn still does less, in such a frame too, as they ask triesLeft alone: loops more than
+  // PLAY open are not closed on their firm rows (closeFirmRows); loops that stand open are not closed again with the
+  // model rolled least; after a smaller step the strayed joints are not held; and a hold that leaves the motion as it
+  // was is not tried. Look there first where a motor still turns back with nothing met.
   inFull = false;
   private hurried(): boolean {
     return this.triesLeft !== null && !this.inFull;
