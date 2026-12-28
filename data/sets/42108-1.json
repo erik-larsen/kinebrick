@@ -114,7 +114,19 @@
         "stays": [
           "p431 18939",
           "p1195 2654"
-        ]
+        ],
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "-x",
+          "part": "p810 11954",
+          "to": "above",
+          "source": "book page 267 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6310950.pdf#page=267), middle panel: the arrow on the knob and the arrow up at the boom",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws an arrow on the control and an arrow at the string or the hook; looked at by me."
+          }
+        }
       },
       {
         "does": "The black knob at the back of the superstructure's right side winds the winch, raising or lowering the hook on its string over the boom tip's pulleys: turned anticlockwise (seen from its own side) it lowers the hook, playing the string out.",
@@ -132,7 +144,19 @@
         "stays": [
           "p810 11954",
           "p959 2730"
-        ]
+        ],
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "-x",
+          "part": "p1047 30395",
+          "to": "below",
+          "source": "book page 267 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6310950.pdf#page=267), left panel: the arrow on the knob and the arrow down at the hook",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws an arrow on the control and an arrow at the string or the hook; looked at by me."
+          }
+        }
       },
       {
         "does": "The black knob on the superstructure's left side extends the boom, turned anticlockwise (seen from its own side): it turns a red 16 tooth gear and a blue 20 tooth gear at the boom's pivot, which drive a shaft along the boom to a gear at the outer section's tip, and that gear runs the rack on top of the inner section.",
@@ -152,20 +176,37 @@
         "stays": [
           "p810 11954",
           "p431 18939"
-        ]
+        ],
+        "goes": {
+          "turned": "anticlockwise",
+          "seenFrom": "+x",
+          "part": "p959 2730",
+          "to": "-z",
+          "source": "book page 267 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6310950.pdf#page=267), right panel: the arrow on the knob and the arrow out along the boom, whose tip lies towards -z",
+          "signedOff": {
+            "by": "orchestrator (decision 424)",
+            "date": "2026-12-28",
+            "words": "The page draws an arrow on the control and an arrow at the string or the hook; looked at by me."
+          }
+        }
       },
       {
-        "does": "A red lever with a white ball on each side of the superstructure locks a drive: one locks the winch, the other the boom extension, and each must be unlocked to lower the hook or work the boom.",
+        "does": "A red lever with a white ball on each side of the superstructure is a pawl on a 24-tooth gear, and lets it turn one way only. The one on the right side holds the hook up: the hook can be raised with it shut, and it must be opened to lower the hook. The one on the left side holds the boom out: the boom can be extended with it shut, and it must be opened to pull the boom in.",
         "mechanisms": [
-          "catch: winch and boom extension"
+          "ratchet: winch and boom extension"
         ],
-        "source": "book: page 267 lock insets (locked and unlocked, with arrows on the lever)",
+        "source": "book: page 267 (https://www.lego.com/cdn/product-assets/product.bi.core.pdf/6310950.pdf#page=267), the lock insets: the levers shut and open, with an arrow on the lever; inferred: that they work one way, and which way, from how each lies on its gear",
         "control": [
           "p1216 2736",
           "p1220 2736"
         ],
-        "skip": "the locks only hold against gravity",
-        "note": "inferred: which lever locks which drive, and whether they're ratchets (one way only) or full locks"
+        "skip": "a pawl only matters under force",
+        "note": "p1216 is the winch's, p1220 the boom extension's. Page 267 draws the left lever open in the panel that extends the boom, though by the parts it need not be",
+        "signedOff": {
+          "by": "orchestrator (decision 424)",
+          "date": "2026-12-27",
+          "words": "page 267: two locks, each drawn open with its motion; skipped until pawls are read"
+        }
       }
     ],
     "questions": [
@@ -175,10 +216,11 @@
     ]
   },
   "generated": {
-    "commit": "a70d3b7b1",
+    "commit": "901061055",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 51,
+    "seconds": 50,
     "counts": {
       "works": 6,
       "partly": 1,
@@ -475,7 +517,7 @@
             1.2
           ]
         ],
-        "seconds": 6.6
+        "seconds": 7
       },
       {
         "result": "works",
@@ -697,7 +739,7 @@
           [],
           []
         ],
-        "seconds": 18.9
+        "seconds": 19.5
       },
       {
         "result": "works",
@@ -1007,7 +1049,7 @@
             0.18
           ]
         ],
-        "seconds": 6.8
+        "seconds": 6.1
       },
       {
         "result": "partly",
@@ -1094,7 +1136,7 @@
               0.03
             ]
           ],
-          "seconds": 4.1
+          "seconds": 3.6
         }
       },
       {
@@ -1133,6 +1175,9 @@
             ]
           }
         ],
+        "goes": [
+          1.17
+        ],
         "back": [
           [
             [
@@ -1163,7 +1208,7 @@
             null
           ]
         ],
-        "seconds": 5.6
+        "seconds": 5.1
       },
       {
         "result": "works",
@@ -1201,6 +1246,9 @@
           {
             "p1047 30395": 26.6
           }
+        ],
+        "goes": [
+          24.9
         ],
         "back": [
           [
@@ -1250,7 +1298,7 @@
             0.42
           ]
         ],
-        "seconds": 2.5
+        "seconds": 2.3
       },
       {
         "result": "works",
@@ -1291,6 +1339,9 @@
               8.4e-15
             ]
           }
+        ],
+        "goes": [
+          20
         ],
         "back": [
           [
@@ -1340,20 +1391,20 @@
             1.5
           ]
         ],
-        "seconds": 4.3
+        "seconds": 4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1600,
+    "peak": 2506,
     "replay": {
-      "code": "0be455503e1385942ce28110015b8fe0edc3d42cb748b9157cb55540601b7b06",
+      "code": "a4a92e9a47c9492a3422406985d441798ac4a5892173c9969c615784906f5f62",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "85afff0b8f3f271945673e3ec7b9b386dff617777da7636492f9a6ca8f501d67",
       "plan": "one",
-      "readings": "dfe36313edc548a760ebf16cee0769521fad7afcfbef90f10624dbfa28aac863"
+      "readings": "7ac84e3e8c73af67270d77b71bca4308b8ed93bce99d38784dc40ac3221cf000"
     }
   }
 }
