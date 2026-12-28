@@ -90,6 +90,7 @@ async function viewer(file: string, lifted = true) {
 
 const CAFE_RACER = 'omr/8810-1 Cafe Racer.mpd';
 const BMW = 'omr/42063-1 BMW R 1200 GS Adventure.mpd';
+const INLINE_ENGINE = 'models/858-Auto Engines-Inline Engine.mpd';
 const CRANE_TRUCK = 'omr/8258-1 Crane Truck.mpd';
 const GRAND_PRIX = 'omr/42000-1 Grand Prix Racer.mpd';
 const TELEHANDLER = 'omr/8283-1 Telehandler (Front End Loader).mpd';
@@ -406,8 +407,17 @@ describe('the ends a part kept turning finds', () => {
       most = Math.max(most, closings);
       [closings, last] = [0, now];
     });
-    return { ends, most, running: v.interaction.motorRunning() };
+    return { ends, most, at: last, running: v.interaction.motorRunning() };
   };
+
+  // Where a crank and its rod stand in line, the motor's hurried steps found no way on, with nothing met, and took
+  // that for an end, both ways: the row rocked there for good, and the pistons stood still.
+  it.skipIf(missing(INLINE_ENGINE))("are not where a turn's usual steps go on (the 858's camshaft)", async () => {
+    const { ends, running, at } = await played(INLINE_ENGINE, 43, 5);
+    expect(ends).toHaveLength(0);
+    expect(at).toBeGreaterThan(20);
+    expect(running).toBe(true);
+  }, 120_000);
 
   // Each step past the end left its loops open and was refused: up to 102 closings in one frame.
   it.skipIf(missing(CRANE_TRUCK))("costs no frame more than a dozen closings of the loops (the 8258's winch)", async () => {
