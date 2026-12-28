@@ -165,20 +165,21 @@ Every [milestone](#milestones) of version 1.0, the kinematics, is done but M7.
 
 | Result | Functions | Share |
 |---|---|---|
-| Works | 981 | 80% |
-| Partly | 87 | 7% |
-| Doesn't work | 25 | 2% |
-| Skipped or not checked | 139 | 11% |
+| Works | 1,015 | 82% |
+| Partly | 57 | 5% |
+| Doesn't work | 19 | 2% |
+| Skipped or not checked | 141 | 11% |
 
-Counted from the records in `data/sets/` on `preview` on 27 December 2026; the [status page](https://erik-larsen.github.io/kinebrick/preview/status.html) has today's. Of the functions checked, 90% work in full. In 110 of the 186 sets every function checked works, and in 58 of those none is skipped or unchecked either.
+Counted from the records in `data/sets/` on `preview` on 28 December 2026; the [status page](https://erik-larsen.github.io/kinebrick/preview/status.html) has today's. Of the functions checked, 93% work in full. In 134 of the 186 sets every function checked works, and in 67 of those none is skipped or unchecked either.
 
 **Major things left:**
 
-1. **The functions that don't work in full**, 112 of them. The check gives most of them a [cause](ARCHITECTURE.md#causes). The commonest is that nothing Kinebrick reads joins the control to the part it should move.
-2. **Speed.** A set is green on the status page if every function that counts works and is shown in the viewer, its rows on the Mechanisms card play, alone and one after another, it moves as a whole on its tyres or tracks, and nothing it does falls below 10 frames a second. The largest sets are still too slow (`scripts/green.ts` has the whole rule).
-3. **Parts Kinebrick connects but can't move yet**, listed in `data/not-moving-yet.json`: 57 of them, 39 of which are tyres and wheels that don't roll.
-4. **Forces, in our own solver** (decision 755 in [the plan](docs/plan.md)). Springs, the weight of named parts and slip clutches are in. Ratchets, pull-back motors, air under pressure and momentum come next. [MuJoCo](https://mujoco.org) is to be measured in the browser before anything is built on it.
-5. **[Later](#later):** people's own models and BrickLink Studio's parts, other LEGO lines (Creator, trains), marching ants on loose parts, and suggested fixes for loose parts.
+1. **The functions that don't work in full**, 76 of them. The check found 26 of these better than the viewer shows them, so each is held at a lower result until the viewer shows it (`data/holds.json`). The check gives each of the others a [cause](ARCHITECTURE.md#causes). The commonest is that nothing Kinebrick reads joins the control to the part it should move.
+2. **Results that hang on the length of a step** (decisions 767 and 772 in [the plan](docs/plan.md)). Worked in longer or shorter steps, 88 of the 1,232 functions differ: mostly in where a control's travel ends or in how it comes home, and 8 of them in their result. The next large change to the solver is to mend that. Until it's in `preview`, no new solver rule is added for the sake of one function.
+3. **Speed.** A set is green on the status page if every function that counts works and is shown in the viewer, every row of its Mechanisms card plays, alone and after another row, it moves as a whole on its tyres or tracks, and nothing it does falls below 10 frames a second (`scripts/green.ts` has the whole rule). On 28 December 2026, 118 of the 186 sets are green, and 18 sets, most of them large, have at least one function below 10 frames a second.
+4. **Parts Kinebrick connects but can't move yet**, listed in `data/not-moving-yet.json`: 57 of them, 39 of which are tyres and wheels that don't roll.
+5. **Forces, in our own solver** (decision 755 in [the plan](docs/plan.md)). Springs, the weight of named parts and slip clutches are in. Ratchets, pull-back motors, air under pressure and momentum come next. [MuJoCo](https://mujoco.org) is to be measured in the browser before anything is built on it.
+6. **[Later](#later):** people's own models and BrickLink Studio's parts, other LEGO lines (Creator, trains), marching ants on loose parts, and suggested fixes for loose parts.
 
 **Done:**
 
