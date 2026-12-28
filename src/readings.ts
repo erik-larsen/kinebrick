@@ -9,7 +9,7 @@
 import { Vector3 } from 'three';
 import type { Touching } from './collisions.ts';
 import type { ConnectionTable } from './connections.ts';
-import { inferMechanism, type Mechanism } from './mechanism.ts';
+import { inferMechanism, type Mechanism, type Pivots } from './mechanism.ts';
 import type { PathPoint, PlacedPart, PlacedPath } from './ldr.ts';
 
 // How many readings are kept, the newest: each a whole mechanism, a few megabytes on a big model.
@@ -76,11 +76,11 @@ export interface ReadingAsked {
   points: { center: number[]; axis: number[] }[][]; // each path's points, which move (see movePaths)
   freed: number[];
   slid: number[];
-  kept: number[] | null; // the kept pins the page would read with
+  kept: number[] | Pivots | null; // the kept pins the page would read with, or the pins found as loaded
   built: string[] | null; // and the meshes as built (see findMeshes)
 }
 
-export function readingAsked(parts: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, kept: number[] | null, built: Set<string> | null = null): ReadingAsked {
+export function readingAsked(parts: PlacedPart[], paths: PlacedPath[], freed: Set<number>, slid: Set<number>, kept: number[] | Pivots | null, built: Set<string> | null = null): ReadingAsked {
   return {
     matrices: parts.map((p) => p.matrix.toArray()),
     points: paths.map((path) => path.points.map((q) => ({ center: q.center.toArray(), axis: q.axis.toArray() }))),

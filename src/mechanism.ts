@@ -286,6 +286,17 @@ export interface Band {
   cls: SpringClass;
 }
 
+// What the rule for stuck actuators found in one reading (see pivotsOfStuckSlides), for the readings after it of the
+// same model with the same pins freed, its parts moved: a pin is a pivot by how the set is built, so it stays one
+// however the parts have moved, also where the actuator could now do without it. The rule is a second whole
+// build, up to 0.9 s of the 42131's reading each time a part shifts; at none of the 288 readings of moved parts in the
+// function check of all sets did it find other pins than as loaded (28 December 2026).
+export interface Pivots {
+  pins: number[]; // the pins it freed
+  joined: string[]; // the parts each of them joined, as "male female"
+  stuck: string[]; // the actuators it left stuck all the same, as "cylinder rod"
+}
+
 export interface Mechanism {
   roles: string[]; // role of each part
   bodyOf: number[]; // body index of each part
@@ -361,6 +372,7 @@ export interface Mechanism {
   kickers?: Kicker[]; // intermittent drives (see findKickers); only where there are some
   screws: Screw[]; // linear actuators' screws, each driving a piston as its input turns
   rests: Rest[]; // parts resting on others under gravity: push rods on a camshaft, rockers on the rods
+  pivots?: Pivots; // what the rule for stuck actuators found, for a later reading (see Pivots)
   caught?: Caught[]; // arms' ends caught between two walls (see caughtArms); only where there are some
   mayCatch?: () => Caught[]; // while a model is read: finds the places an arm's end may be caught, before the test of need
   centers?: Vector3[]; // each body's middle as built: the mean of its parts' origins
@@ -463,7 +475,10 @@ const SHOCK_PIVOTS = typeof process !== 'undefined' && process.env?.KINEBRICK_SH
 // `kept`: the pins the rule for stuck actuators frees in this model with the pins `freed` freed,
 // kept for it (see pivotsOfStuckSlides, keptPivots.ts and npm run pivots for none freed, keptPins.ts
 // and npm run pins for the pins a press frees), so the rule isn't worked out again. The caller
-// gives it only for the freed set it was kept for; else null, and the rule is worked out.
+// gives it only for the freed set it was kept for; else null, and the rule is worked out. Or, for parts that
+// have moved since, what the reading as loaded found with those pins freed (its `pivots`): the rule is
+// then worked out only where one of its pins slid or no longer joins what it joined, or an actuator is stuck
+// that was not.
 // `slid`: parts asked to slide on their axles (see slidesAsked): a function's first step, or the
 // viewer's user, names them; none, and the reading is as it was.
 // `touching` says what the loose parts touch as built (see touchingFrom in collisions.ts, and
@@ -471,7 +486,7 @@ const SHOCK_PIVOTS = typeof process !== 'undefined' && process.env?.KINEBRICK_SH
 // (hand-built models in tests) a loose part rides on the nearest connection point, as before
 // decision 259 of 2026-11-20.
 // `built`: the meshes the model has as built, where the page reads a model in use (see findMeshes).
-export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], freed = new Set<number>(), allFree = false, kept: number[] | null = null, slid = new Set<number>(), touching: Touching | null = null, built: Set<string> | null = null): Mechanism {
+export function inferMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[] = [], freed = new Set<number>(), allFree = false, kept: number[] | Pivots | null = null, slid = new Set<number>(), touching: Touching | null = null, built: Set<string> | null = null): Mechanism {
   return infer(parts, table, roleList, paths, freed, allFree, kept, slid, touching, built).mech;
 }
 
@@ -526,7 +541,7 @@ interface Solved {
   motions: number[][];
 }
 
-function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | null, slid = new Set<number>(), touching: Touching | null = null, built: Set<string> | null = null): { mech: Mechanism; pivots: number[] } {
+function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<string, string>, paths: PlacedPath[], freed: Set<number>, allFree: boolean, kept: number[] | Pivots | null, slid = new Set<number>(), touching: Touching | null = null, built: Set<string> | null = null): { mech: Mechanism; pivots: number[] } {
   const asked = freed; // the pins the caller freed, before this reading adds its own
   parts = parts.map((p) => ({ ...p, name: libraryName(p.name, table) }));
   // Friction pins hold what they join in place, unless they're the only way the model can
@@ -555,16 +570,31 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
     }
     return buildMechanism(parts, table, roleList, false, guide, allPaths, free, slid, touching, onGear, lastBuild, built);
   };
-  const useKept = kept !== null && FRICTION_RIGID && !allFree;
-  let pivots: number[] = useKept ? kept : [];
-  if (useKept) freed = new Set([...freed, ...kept]);
+  const useRule = FRICTION_RIGID && !allFree;
+  const asLoaded = useRule && kept && !Array.isArray(kept) ? kept : null; // from a reading before the parts moved
+  let pivots: number[] = (useRule && (asLoaded ? asLoaded.pins : (kept as number[] | null))) || [];
+  if (pivots.length) freed = new Set([...freed, ...pivots]);
   let mech = build(new Set());
+  // The actuators stuck in this build, and what the pins join in it. With no pin held there is nothing more to free.
+  const stuckNow = () => {
+    const at = solvedOf(mech);
+    return at && mech.connections.some((c) => c.held) ? stuckSlides(mech, parts, table, at).map((j) => j.sliding!.join(' ')) : [];
+  };
+  const joinedBy = (pins: number[]) => mech.connections.filter((c) => c.freed && pins.includes(pinOf(c))).map((c) => `${c.male} ${c.female}`).sort();
+  let useKept = useRule && kept !== null;
+  if (asLoaded && (pivots.some((pin) => slid.has(pin)) || joinedBy(pivots).join() !== asLoaded.joined.join() || stuckNow().some((name) => !asLoaded.stuck.includes(name)))) {
+    useKept = false;
+    if (pivots.length) {
+      [freed, pivots] = [asked, []];
+      mech = build(new Set());
+    }
+  }
   // A linear actuator exists to change its length: where its slide can't move at all with the
   // friction pins held, the pins that hold it are real pivots (the 42070's front outrigger
   // arms), and stay joints, stiff ones, as a linkage built on friction pins does when the whole
   // model couldn't move otherwise. Once per reading, with only the friction pins near the
   // actuator freed to find them (see pivotsOfStuckSlides).
-  if (!useKept && FRICTION_RIGID && !allFree && mech.connections.some((c) => c.held)) {
+  if (!useKept && useRule && mech.connections.some((c) => c.held)) {
     const found = pivotsOfStuckSlides(mech, parts, table, (pins) => buildMechanism(parts, table, roleList, true, new Set(), allPaths, new Set([...freed, ...pins]), slid, touching, new Set(), lastBuild, built), solvedOf(mech));
     if (found) {
       pivots = found.pins;
@@ -572,6 +602,9 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
       mech = found.mech ?? build(new Set());
     }
   }
+  // For the readings after this one, once the parts have moved. Where the rule's own build is taken as it is, no motions
+  // are at hand to say what is still stuck: such a reading (a file of the user's, with nothing kept) keeps none.
+  const forLater = asLoaded && useKept ? asLoaded : useRule && (solvedOf(mech) || !mech.connections.some((c) => c.held)) ? { pins: pivots, joined: joinedBy(pivots), stuck: stuckNow() } : undefined;
   // Friction pins that turn, stiffly, though nothing about the pin itself says so: a link's one pin,
   // where holding it locks a triangle (see onePinLinks), and an upright pin that alone joins two
   // halves of the model, each standing on wheels (see steeredPins). Both are asked of this same
@@ -604,8 +637,22 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
   // The arms' ends caught between two walls, of the places the last reading found (see caughtArms).
   const { mayCatch, ...read } = mech;
   const caught = caughtArms(read, mayCatch?.() ?? []);
-  return { mech: caught.length ? { ...read, caught } : read, pivots };
+  return { mech: { ...read, ...(forLater ? { pivots: forLater } : {}), ...(caught.length ? { caught } : {}) }, pivots };
 }
+
+// The slides of linear actuators that no free motion slides.
+function stuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, solved: Solved | null): Joint[] {
+  // Shock absorbers are left out for now: freeing their arms' pins made the drag far slower in
+  // the 42039 and the 42125 (decision 103). KINEBRICK_SHOCK_PIVOTS=1 takes them in again, for a trial.
+  const shockParts = new Set(SHOCK_PIVOTS ? Object.entries(table.shocks ?? {}).flatMap(([cylinder, list]) => [cylinder, ...list.map((s) => s.rod)]) : []);
+  const pistons = new Set((mech.screws ?? []).map((s) => s.piston));
+  const slides = mech.joints.filter((j) => j.kind === 'slide' && j.sliding && (pistons.has(j.bodyA) || pistons.has(j.bodyB) || j.sliding.some((p) => shockParts.has(parts[p].name))));
+  if (!slides.length) return [];
+  const kin = solved?.kin ?? new Kinematics(mech);
+  const motions = (solved?.motions ?? kin.freeMotions()).map((m) => Array.from(m));
+  return slides.filter((j) => !motions.some((m) => Math.abs(kin.pointVelocity(m, j.bodyA, j.from).sub(kin.pointVelocity(m, j.bodyB, j.from)).dot(alongSlide(j))) > 1e-6));
+}
+const alongSlide = (j: Joint) => new Vector3().subVectors(j.to, j.from).normalize();
 
 // The friction pins that hold a linear actuator's slide still (see inferMechanism), with the
 // mechanism built with them freed when that build is already at hand; null if there are none.
@@ -624,16 +671,7 @@ function infer(parts: PlacedPart[], table: ConnectionTable, roleList: Record<str
 const NEAR = 1;
 const FAR = 6;
 function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: ConnectionTable, withFreed: (pins: Set<number>) => Mechanism, solved: Solved | null): { pins: number[]; mech: Mechanism | null } | null {
-  // Shock absorbers are left out for now: freeing their arms' pins made the drag far slower in
-  // the 42039 and the 42125 (decision 103). KINEBRICK_SHOCK_PIVOTS=1 takes them in again, for a trial.
-  const shockParts = new Set(SHOCK_PIVOTS ? Object.entries(table.shocks ?? {}).flatMap(([cylinder, list]) => [cylinder, ...list.map((s) => s.rod)]) : []);
-  const pistons = new Set((mech.screws ?? []).map((s) => s.piston));
-  const slides = mech.joints.filter((j) => j.kind === 'slide' && j.sliding && (pistons.has(j.bodyA) || pistons.has(j.bodyB) || j.sliding.some((p) => shockParts.has(parts[p].name))));
-  if (!slides.length) return null;
-  const axisOf = (j: Joint) => new Vector3().subVectors(j.to, j.from).normalize();
-  const kin = solved?.kin ?? new Kinematics(mech);
-  const motions = (solved?.motions ?? kin.freeMotions()).map((m) => Array.from(m));
-  const stuck = slides.filter((j) => !motions.some((m) => Math.abs(kin.pointVelocity(m, j.bodyA, j.from).sub(kin.pointVelocity(m, j.bodyB, j.from)).dot(axisOf(j))) > 1e-6));
+  const stuck = stuckSlides(mech, parts, table, solved);
   if (!stuck.length) return null;
 
   // The pieces: each part's piece, by the first part of it (joined through connections that
@@ -682,7 +720,7 @@ function pivotsOfStuckSlides(mech: Mechanism, parts: PlacedPart[], table: Connec
   // Adds the pins that let each of the slides slide in the build `tried`; gives the slides with none.
   const search = (of: Joint[], tried: Mechanism) =>
     of.filter((j) => {
-      const found = pinsToSlide(tried, j.sliding![0], j.sliding![1], j.from, axisOf(j));
+      const found = pinsToSlide(tried, j.sliding![0], j.sliding![1], j.from, alongSlide(j));
       for (const pin of found) pins.add(pin);
       return !found.length;
     });
