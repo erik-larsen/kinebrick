@@ -6275,7 +6275,11 @@ export class Kinematics {
     }
     const gaps: number[] = [];
     this.buildEquations(gaps, null, true);
-    return gaps.reduce((max, g) => Math.max(max, Math.abs(g)), 0);
+    const left = gaps.reduce((max, g) => Math.max(max, Math.abs(g)), 0);
+    // The last round too is undone where it opened the gaps up: in 3 of the 1,559 closings of the 42000's function 3 it stood.
+    if (!before || left <= previous) return left;
+    this.restore(before);
+    return previous;
   }
 
   // Where a tyre touches the ground now.

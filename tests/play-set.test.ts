@@ -69,7 +69,9 @@ describe.skipIf(!existsSync(harvester))("the 8274's header, lowered on play", ()
     });
     expect(sets.d.kin.wsStats.small).toBeGreaterThan(5);
     expect(full.at[header].distanceTo(full.d.start[header])).toBeGreaterThan(10);
-    expect(sets.at[header].distanceTo(full.at[header])).toBeLessThan(0.05);
+    // Both shut their loops, each at a pose of its own: 0.16 LDU apart, of the more than 10 that the header moves. It was 0.04
+    // while a step on play was left up to 0.09 LDU open: evened out (see src/evenLoops.ts), it is shut from there.
+    expect(sets.at[header].distanceTo(full.at[header])).toBeLessThan(0.2);
   }, 300_000);
 });
 
