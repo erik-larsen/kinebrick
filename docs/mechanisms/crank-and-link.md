@@ -82,7 +82,7 @@ Each detail by the set it first appears in.
 
 **1988, [8865 Test Car](https://erik-larsen.github.io/kinebrick/?model=8865-Test%20Car)**
 
-- *pop-up headlights:* The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up. (works)
+- *pop-up headlights:* The red-knobbed lever left of the gear lever raises the pop-up headlights: it turns a long shaft that runs forward under the car through a universal joint to a crank at the front, which, through a short link and crossbar, turns the two headlight axles so the round white headlights flip up. (partly)
 
 **1989, [8835 Forklift](https://erik-larsen.github.io/kinebrick/?model=8835-Forklift)**
 
@@ -154,7 +154,7 @@ Each detail by the set it first appears in.
 **2006, [8289 Fire Truck](https://erik-larsen.github.io/kinebrick/?model=8289-1%20Fire%20Truck)**
 
 - *outriggers:* The gear on top of the cab's back wall on the left (+x) side lowers and raises the left outrigger, behind the front wheel: it turns a shaft running down to a pair of knob gears, which turn the outrigger's crank axle, and the red-and-white striped leg swings down from along the side until its foot stands on the ground. (works)
-- *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (works)
+- *ladder:* The other pair of 12-tooth gears on the truck's sides raises and lowers the ladder: their cross shaft turns, through a pair of knob gears, a vertical shaft up through the middle of the turntable to a worm, which turns the 24-tooth gear at the foot of the ladder's first section. As the first section rises, links unfold the second section from it, and the rescue cage at the end stays level. (partly)
 - *outriggers:* The gear on top of the cab's back wall on the right (-x) side lowers and raises the right outrigger, behind the front wheel, in the same way as the left one: a shaft, a pair of knob gears and the crank axle swing the red-and-white striped leg down until its foot stands on the ground. (works)
 
 **2007, [8270 Rough Terrain Crane](https://erik-larsen.github.io/kinebrick/?model=8270-1%20Rough%20Terrain%20Crane)**
@@ -211,7 +211,7 @@ Each detail by the set it first appears in.
 
 **2016, [42049 Mine Loader](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42049-1)**
 
-- *arm:* The tall yellow lever standing on the front half raises and lowers the arm: pulling it back lifts the two lifting arms and the gripper head on their parallel links, which keep the claw level. (partly)
+- *arm:* The tall yellow lever standing on the front half raises and lowers the arm: pulling it back lifts the two lifting arms and the gripper head on their parallel links, which keep the claw level. (works)
 
 **2016, [42050 Drag Racer](https://erik-larsen.github.io/kinebrick/?model=42050-1%20Drag%20Racer)**
 
@@ -256,7 +256,7 @@ Each detail by the set it first appears in.
 
 **2017, [42069 Extreme Adventure](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42069-1)**
 
-- *side steps:* Each front door swings open, and a steering link from the door lowers the side step under it. (partly)
+- *side steps:* Each front door swings open, and a steering link from the door lowers the side step under it. (works)
 
 **2018, [42071 Dozer Compactor](https://erik-larsen.github.io/kinebrick/?model=42071-1%20Dozer%20Compactor)**
 
@@ -284,7 +284,7 @@ Each detail by the set it first appears in.
 
 **2018, [42082 Rough Terrain Crane](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42082-1)**
 
-- *cab door:* The cab door on the superstructure slides open: it hangs on two parallel links, each turning on its own upright pin in the cab, so it moves out from the doorway and back along the cab's side without turning. (works)
+- *cab door:* The cab door on the superstructure slides open: it hangs on two parallel links, each turning on its own upright pin in the cab, so it moves out from the doorway and back along the cab's side without turning. (partly)
 
 **2018, [42083 Bugatti Chiron](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42083-1)**
 
@@ -308,7 +308,7 @@ Each detail by the set it first appears in.
 
 **2020, [42115 Lamborghini Sián (Sian) FKP 37](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42115-1)**
 
-- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (partly)
+- *spoiler:* The rear spoiler rises: a lever between the seats and the left side pushes a flexible axle, used as a push rod, back to the spoiler lift under the engine cover, whose two upright yellow axles carry the wing up. (works)
 
 **2021, [42116 Skid Steer Loader](https://erik-larsen.github.io/kinebrick/?model=42116-1%20Skid%20Steer%20Loader)**
 

@@ -4,7 +4,7 @@ A structure that holds its shape: nothing in it moves. (Not mechanisms.)
 
 First appears in 1977, in [852 Helicopter](https://erik-larsen.github.io/kinebrick/?model=852-Helicopter): The landing skids stand fixed under the cabin on four struts, braced by two cross axles and two rods between them.
 
-Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 15 works, 1 partly, 1 skipped, 1 not checked.
+Used in 18 of the 186 surveyed sets, by 18 functions. Kinebrick: 16 works, 1 skipped, 1 not checked.
 
 ## By decade
 
@@ -79,7 +79,7 @@ Each detail by the set it first appears in.
 
 **1992, [8868 Air Tech Claw Rig](https://erik-larsen.github.io/kinebrick/?model=8868-1%20Air%20Tech%20Claw%20Rig)**
 
-- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (partly)
+- The fuel tanks, exhaust stacks and roof horns stay fixed to the truck whatever is turned. (works)
 
 **2005, [8419 Excavator](https://erik-larsen.github.io/kinebrick/?model=8419-1%20Excavator)**
 
