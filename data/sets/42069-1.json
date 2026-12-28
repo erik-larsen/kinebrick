@@ -159,13 +159,7 @@
           "hinge: rear door",
           "slide: tray"
         ],
-        "source": "book: page 389 (middle right inset: door open, tray sliding out) First step: the rear door p1300 opened by 1.5 rad, as the same inset has it standing open with the tray out; shut, it stops the tray after 16 LDU (p754 against p1300)",
-        "first": [
-          {
-            "control": "p1300 64782",
-            "by": 1.5
-          }
-        ],
+        "source": "book: page 389 (middle right inset: door open, tray sliding out)",
         "control": [
           "p1300 64782",
           "p722 64782"
@@ -207,10 +201,11 @@
     ]
   },
   "generated": {
-    "commit": "1aa0a3955",
+    "commit": "cdbdcb877",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 162,
+    "seconds": 124,
     "counts": {
       "works": 7,
       "skipped": 2,
@@ -475,8 +470,8 @@
             ]
           ]
         ],
-        "seconds": 7.5,
-        "peak": 1554
+        "seconds": 5.5,
+        "peak": 1539
       },
       {
         "result": "works",
@@ -562,8 +557,8 @@
             0.68
           ]
         ],
-        "seconds": 4.2,
-        "peak": 1437
+        "seconds": 3.7,
+        "peak": 1520
       },
       {
         "result": "skipped"
@@ -653,8 +648,8 @@
             0.33
           ]
         ],
-        "seconds": 4.5,
-        "peak": 1539
+        "seconds": 3.8,
+        "peak": 1515
       },
       {
         "result": "works",
@@ -710,7 +705,7 @@
             ]
           ]
         ],
-        "seconds": 39.3,
+        "seconds": 30.6,
         "peak": 1436
       },
       {
@@ -1329,8 +1324,8 @@
             0.93
           ]
         ],
-        "seconds": 44,
-        "peak": 2067
+        "seconds": 35.2,
+        "peak": 2102
       },
       {
         "result": "works",
@@ -1472,8 +1467,8 @@
             0
           ]
         ],
-        "seconds": 9.3,
-        "peak": 1816
+        "seconds": 7.4,
+        "peak": 1768
       },
       {
         "result": "partly",
@@ -1485,11 +1480,11 @@
           "result": "works",
           "turned": [
             [
-              0.3,
-              -1.49
+              1.5,
+              0
             ],
             [
-              20,
+              16,
               -2
             ]
           ],
@@ -1561,11 +1556,11 @@
           ],
           "stop": [
             [
-              "limit",
+              null,
               "limit"
             ],
             [
-              null,
+              "limit",
               "limit"
             ]
           ],
@@ -1580,19 +1575,19 @@
           "collisionStops": [
             [
               0,
-              1,
-              1296,
-              2273,
-              0.3,
-              0.3
+              -1,
+              802,
+              1302,
+              0,
+              0
             ],
             [
-              0,
-              -1,
-              778,
-              1304,
-              1.49,
-              1.49
+              1,
+              1,
+              754,
+              1300,
+              16,
+              16
             ],
             [
               1,
@@ -1603,8 +1598,8 @@
               2
             ]
           ],
-          "seconds": 17.5,
-          "peak": 2123
+          "seconds": 5.3,
+          "peak": 2079
         }
       },
       {
@@ -1740,8 +1735,8 @@
             "for": "p901 32140"
           }
         ],
-        "seconds": 16.1,
-        "peak": 2069
+        "seconds": 14.8,
+        "peak": 1904
       },
       {
         "result": "skipped"
@@ -1752,7 +1747,7 @@
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d2f68b4c1558fbf51a2c07dbc9a5c98f421d4513a7e031049144954babecfb9d",
       "plan": "functions",
-      "readings": "e421a23f71782668033256c9317f7e331f5015cc648d51daefec6f248779b731"
+      "readings": "37653860143ca55cd152945e8aa001ebacd780db2557cfcf089ba8bad503e0ef"
     }
   }
 }
