@@ -82,7 +82,7 @@ import { runSteps, turnFar } from '../src/pieces.ts';
 import { apartCount, experiments, type Grazes, Kinematics, MAX_SCRUB, SCRUB_MARGIN } from '../src/kinematics.ts';
 import { PlacedPart } from '../src/ldr.ts';
 import { rodApart } from '../src/inference/pistons.ts';
-import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
+import { Joint, jointLeftOpen, libraryName, Mechanism, meshesChanged, meshNames, motorOutput, neverStops, turnsWithAWheel } from '../src/mechanism.ts';
 import { type Obstacle, obstacleParts } from '../src/obstacles.ts';
 import { airHeldAsBuilt } from '../src/airHeld.ts';
 import { airDrive } from '../src/airDrive.ts';
@@ -566,8 +566,19 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   // Kinematics.unsettledPoses): what the mechanism is worked out afresh from.
   const readNow = () => {
     const poses = kin.unsettledPoses();
-    return parts.map((p, i) => ({ ...p, matrix: poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
+    const now = parts.map((p, i) => ({ ...p, matrix: poses[mech.bodyOf[i]].clone().multiply(p.matrix) }));
+    lastingAt.set(now, lastingNow());
+    return now;
   };
+  // The meshes that last where the model now is, as on the page (`lasting` in main.ts): those it had as built
+  // and those in force. A gear carried on past the end of its rack goes on meshing until its teeth are out (see
+  // findMeshes); read without them, a rack at its stop lost its pinion. Kept with the places readNow gave, so that
+  // several readings from one place go by the same ones.
+  const builtMeshes = meshNames(asLoaded.mech.gears, asLoaded.mech.meshes);
+  const lastingNow = () => new Set([...builtMeshes, ...meshNames(mech.gears, mech.meshes)]);
+  const lastingAt = new WeakMap<PlacedPart[], Set<string>>();
+  // The mechanism worked out afresh from where readNow says everything is, with the pins `free` freed.
+  const readAt = (now: PlacedPart[], free: Set<number>) => loaded.read(now, free, slid, lastingAt.get(now));
   // The same placements, for the tests made at each step (the collision test, the ground): only
   // the parts of bodies that moved since the last call are placed again (see placements).
   const placeMoved = placements();
@@ -673,7 +684,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const by = sliderMovedTo(now, table, slider, to).multiply(now[ring].matrix.clone().invert());
       for (const i of slider.riders ?? [ring]) now[i] = { ...now[i], matrix: by.clone().multiply(now[i].matrix) };
     }
-    use(loaded.read(now, freed, slid));
+    use(readAt(now, freed));
   };
   // A function's first step that slides a part on its axle (decision 206 of 2026-11-18): the
   // mechanism is worked out afresh from where everything now is, with the part asked to slide (see
@@ -684,7 +695,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
   const slideFirst = (p: number, by: number): string => {
     slid.add(p);
     const reread = () => {
-      use(loaded.read(readNow(), freed, slid));
+      use(readAt(readNow(), freed));
       [stopping, stoppedBy] = [collide ? collisionsNow() : null, null];
     };
     reread();
@@ -699,7 +710,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
     const { went, halt } = slidePart(() => ({ kin, mech, place }), reread, p, by, mayGo);
     const met = stoppedBy;
     stopping = null;
-    use(loaded.read(readNow(), freed, slid));
+    use(readAt(readNow(), freed));
     if (went >= 0.9 * Math.abs(by)) return '';
     return `went ${round(went)} of ${Math.abs(by)} LDU, ${halt === 'met' && met ? `stopped where p${met[0]} meets p${met[1]}` : halt || 'stuck'}`;
   };
@@ -1366,7 +1377,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const now = readNow();
           const current = { parts, mech, kin };
           const pins = pinsByTrial(heldPins(mech, d.cylinder, freed), (more) => {
-            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            use(readAt(now, new Set([...freed, ...more])));
             const ok = goes(place, d.cylinder);
             use(current);
             return ok;
@@ -1374,7 +1385,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (!pins.length) continue;
           freed = new Set([...freed, ...pins]);
           for (const pin of pins) freedFor.push({ pin: name(pin), for: `${name(d.cylinder)}, driven at ${place}` });
-          use(loaded.read(now, freed, slid));
+          use(readAt(now, freed));
         }
       }
       // The air held as the lever's middle has it, the pins freed or not.
@@ -2003,7 +2014,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       }
       // Slipping: the clutches freed, the model read afresh where it stands, the driven side held.
       freed = new Set([...pins, ...clutches]);
-      use(loaded.read(readNow(), freed, slid));
+      use(readAt(readNow(), freed));
       const b2 = worked(control);
       const l2 = kin.parentLink(b2);
       let on = 0;
@@ -2025,7 +2036,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
       const stood = apart(atStop, placedRel());
       // Driving again: read with the clutches rigid where they now stand, the control turned back a step.
       freed = new Set(pins);
-      use(loaded.read(readNow(), freed, slid));
+      use(readAt(readNow(), freed));
       const b3 = worked(control);
       const l3 = kin.parentLink(b3);
       const before = placedRel();
@@ -2276,7 +2287,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           // One that is to stay where it now is, no longer asked to slide (see staysWhereSlid).
           if (slid.has(p) && staysWhereSlid(mech, p, controls.map(part))) {
             slid.delete(p);
-            use(loaded.read(readNow(), freed, slid));
+            use(readAt(readNow(), freed));
           }
           continue;
         }
@@ -2309,7 +2320,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const now = readNow();
           const current = { parts, mech, kin };
           const turnsWith = (more: Set<number>) => {
-            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            use(readAt(now, new Set([...freed, ...more])));
             const ok = turns();
             use(current);
             return ok;
@@ -2326,7 +2337,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (pins.length) {
             for (const pin of pins) freed.add(pin);
             noteFreed(pins, `${first.control}, worked first`);
-            use(loaded.read(now, freed, slid));
+            use(readAt(now, freed));
             freedPins = Math.max(freedPins, freed.size);
           }
         }
@@ -2345,7 +2356,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
         // Otherwise, if it brought gears together or apart (the 952's harrow lowered onto its
         // power take-off) or left a joint open, the mechanism is worked out afresh from where
         // everything now is.
-        else if (meshesChanged(mech, kin.poses) || jointLeftOpen(mech, kin.poses)) use(loaded.read(readNow(), freed, slid));
+        else if (meshesChanged(mech, kin.poses, lastingNow()) || jointLeftOpen(mech, kin.poses)) use(readAt(readNow(), freed));
       }
       // A control the controls worked first left with no motion (a gearbox's lever shifted, so
       // that the control now drives what friction pins hold: the 42039 Race Car's engine cover):
@@ -2360,7 +2371,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           const now = readNow();
           const current = { parts, mech, kin };
           const pins = pinsByTrial(heldPins(mech, c, freed), (more) => {
-            use(loaded.read(now, new Set([...freed, ...more]), slid));
+            use(readAt(now, new Set([...freed, ...more])));
             const went = goes();
             use(current);
             return went;
@@ -2368,7 +2379,7 @@ async function checkModel(model: string, functions: Fn[], priors: (Checked | und
           if (pins.length) {
             for (const pin of pins) freed.add(pin);
             noteFreed(pins, `${ref}, after its first steps`);
-            use(loaded.read(now, freed, slid));
+            use(readAt(now, freed));
             freedPins = Math.max(freedPins, freed.size);
           }
         }
