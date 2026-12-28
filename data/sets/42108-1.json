@@ -175,10 +175,10 @@
     ]
   },
   "generated": {
-    "commit": "95af531",
+    "commit": "a70d3b7b1",
     "freeParts": "wheels",
-    "date": "2026-12-25",
-    "seconds": 154,
+    "date": "2026-12-28",
+    "seconds": 51,
     "counts": {
       "works": 6,
       "partly": 1,
@@ -301,7 +301,7 @@
             ],
             "p431 18939": [
               0,
-              2.61e-19
+              1.14e-16
             ],
             "p483 41239": [
               0,
@@ -347,7 +347,7 @@
             ],
             "p431 18939": [
               0,
-              1.28e-19
+              7.92e-17
             ],
             "p483 41239": [
               0,
@@ -475,7 +475,7 @@
             1.2
           ]
         ],
-        "seconds": 21.2
+        "seconds": 6.6
       },
       {
         "result": "works",
@@ -697,7 +697,7 @@
           [],
           []
         ],
-        "seconds": 54.7
+        "seconds": 18.9
       },
       {
         "result": "works",
@@ -739,7 +739,7 @@
             ],
             "p1265 56145": [
               0,
-              3.64e-40
+              0
             ],
             "p483 41239": [
               0,
@@ -765,7 +765,7 @@
             ],
             "p1265 56145": [
               0,
-              4.56e-40
+              0
             ],
             "p483 41239": [
               0,
@@ -791,7 +791,7 @@
             ],
             "p1265 56145": [
               0,
-              4.12e-40
+              0
             ],
             "p483 41239": [
               0,
@@ -817,7 +817,7 @@
             ],
             "p1265 56145": [
               0,
-              4.7e-40
+              0
             ],
             "p483 41239": [
               0,
@@ -1007,13 +1007,13 @@
             0.18
           ]
         ],
-        "seconds": 18.6
+        "seconds": 6.8
       },
       {
         "result": "partly",
         "hold": {
-          "reason": "The slew turns only 0.03 rad each way before a collision stops it, in the check and by hand in the viewer. Traced on 2026-12-10 (decision 727): both stops are true contacts of the model as built. The boom lies in its rest between two uprights on the chassis (parts 684 and 685 against 861 and 864), and the hook is stowed at the front bumper, caught between the beam p604 and the axle p645. Raising the boom by its knob does not free the hook in the viewer (the knob stops at -3.5 rad, the hook against p604), and no knob lifts the hook off; a user lifts it off by hand. Page 266 draws the slew with the boom raised and the hook hanging free, a state no first step reaches. A slew of under two degrees is not shown as working.",
-          "date": "2026-12-10"
+          "reason": "The slew turns only 0.03 rad each way before the hook stops it: as built the hook hangs on the bumper's axle (step 350, page 213, circled in red), and page 266 slews with the hook hanging free. LEGO's own way is to take the hook off by hand, step 350 backwards; no step that a list has today can move a loose part by hand. Held until the hook can be taken off first.",
+          "date": "2026-12-28"
         },
         "found": {
           "result": "works",
@@ -1094,7 +1094,7 @@
               0.03
             ]
           ],
-          "seconds": 11.3
+          "seconds": 4.1
         }
       },
       {
@@ -1109,11 +1109,11 @@
           {
             "p1187 32270": [
               1,
-              1.03e-13
+              3.16e-14
             ],
             "p538 42108 - 18575": [
               0.6,
-              2.22e-13
+              1.18e-13
             ],
             "p528 61904": [
               0.01,
@@ -1125,11 +1125,11 @@
             ],
             "p431 18939": [
               0,
-              1.78e-16
+              3.53e-16
             ],
             "p1195 2654": [
               0,
-              1.95e-13
+              9.87e-15
             ]
           }
         ],
@@ -1163,7 +1163,7 @@
             null
           ]
         ],
-        "seconds": 19.2
+        "seconds": 5.6
       },
       {
         "result": "works",
@@ -1177,11 +1177,11 @@
           {
             "p1182 3648b": [
               1,
-              3.33e-13
+              4.53e-13
             ],
             "p542 3707": [
               2,
-              4.23e-13
+              5.18e-13
             ],
             "p1047 30395": [
               0,
@@ -1189,11 +1189,11 @@
             ],
             "p810 11954": [
               0,
-              3.81e-13
+              3.94e-13
             ],
             "p959 2730": [
               0,
-              3.92e-12
+              3.56e-12
             ]
           }
         ],
@@ -1250,7 +1250,7 @@
             0.42
           ]
         ],
-        "seconds": 8.4
+        "seconds": 2.5
       },
       {
         "result": "works",
@@ -1264,19 +1264,19 @@
           {
             "p1026 18946": [
               1,
-              2.57e-13
+              7.22e-14
             ],
             "p837 42108 - 35185": [
               0.8,
-              2.51e-13
+              1.61e-13
             ],
             "p925 23948": [
               1.33,
-              7.91e-13
+              9.55e-13
             ],
             "p1019 42108 - 35185": [
               0.8,
-              1.68e-12
+              2.05e-12
             ],
             "p959 2730": [
               0,
@@ -1284,11 +1284,11 @@
             ],
             "p810 11954": [
               0,
-              1.82e-13
+              2.93e-13
             ],
             "p431 18939": [
               0,
-              1.82e-14
+              8.4e-15
             ]
           }
         ],
@@ -1340,20 +1340,20 @@
             1.5
           ]
         ],
-        "seconds": 13.9
+        "seconds": 4.3
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 1189,
+    "peak": 1600,
     "replay": {
-      "code": "100211cad4945aa568830dd4a8470e6771c26e9f5cd1aba65223c13f4fa7b374",
+      "code": "0be455503e1385942ce28110015b8fe0edc3d42cb748b9157cb55540601b7b06",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
-      "holds": "8e35e4d56f53ee93004793fc2b2bd4980390d5d7443b099fda8da090a04e6d5c",
+      "holds": "85afff0b8f3f271945673e3ec7b9b386dff617777da7636492f9a6ca8f501d67",
       "plan": "one",
-      "readings": "1514d8d700204bb91445741f44b5b67b838902f1fb9c0f11d03492a2a8f8d832"
+      "readings": "dfe36313edc548a760ebf16cee0769521fad7afcfbef90f10624dbfa28aac863"
     }
   }
 }
