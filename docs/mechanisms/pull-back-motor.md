@@ -2,7 +2,7 @@
 
 A spring motor wound by pulling the model back drives it forward when let go. (Power.)
 
-First appears in 1998, in [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1): The robot's rubber-band motor: rolling the robot on its two big wheels turns the purple reel inside it, through an 8-tooth gear on the wheel axle and a 24-tooth gear on the reel's axle, so the reel makes a third of a turn for each turn of the wheels.
+First appears in 1998, in [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge): The robot's rubber-band motor: rolling the robot on its two big wheels turns the purple reel inside it, through an 8-tooth gear on the wheel axle and a 24-tooth gear on the reel's axle, so the reel makes a third of a turn for each turn of the wheels.
 
 Used in 11 of the 186 surveyed sets, by 22 functions. Kinebrick: 11 works, 11 skipped.
 
@@ -19,11 +19,11 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| rubber band | 1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1) | 1 |
+| rubber band | 1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge) | 1 |
 
 ## Sets
 
-**1998, [8245 Robot's Revenge](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8245-1)**
+**1998, [8245 Robot's Revenge](https://erik-larsen.github.io/kinebrick/?model=8245-1%20Robot's%20Revenge)**
 
 - *rubber band:* The robot's rubber-band motor: rolling the robot on its two big wheels turns the purple reel inside it, through an 8-tooth gear on the wheel axle and a 24-tooth gear on the reel's axle, so the reel makes a third of a turn for each turn of the wheels. (works)
 - *rubber band:* The long white rubber band runs from the reel along the purple tail, round the pulleys at the tail's tip, and back to a towball. Pulling the robot back winds it onto the reel; let go, it unwinds and drives the robot forward at the buggy. (skipped)
@@ -73,7 +73,7 @@ Each detail by the set it first appears in.
 - The rear wheels turn together on the axle through the pull-back motor: pulled back along the ground they wind it up, and let go the motor drives the car forward. (works)
 - The pull-back motor's spring drives the car once it is wound and let go. (skipped)
 
-**2020, [42106 Stunt Show Truck & Bike](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42106-1)**
+**2020, [42106 Stunt Show Truck & Bike](https://erik-larsen.github.io/kinebrick/?model=42106-1%20Stunt%20Show%20Truck%20%26%20Bike)**
 
 - The bike's rear wheel winds its pull-back motor: a 16 tooth gear on the rear wheel's axle drives a 16 tooth idler, which drives the 16 tooth gear on the motor's shaft. (works)
 - The pull-back motor's spring drives the bike forward when it's pulled back and let go, fast enough to jump off the trailer ramp and through the fire ring over the truck. (skipped)

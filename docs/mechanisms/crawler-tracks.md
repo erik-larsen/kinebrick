@@ -77,7 +77,7 @@ Used in 22 of the 186 surveyed sets, by 29 functions. Kinebrick: 29 works.
 
 - The excavator rides on two tracks of chain links, each over two 16 tooth gears, and rolls along on them. (works)
 
-**2017, [42065 RC Tracked Racer](https://www.bricklink.com/v2/catalog/catalogitem.page?S=42065-1)**
+**2017, [42065 RC Tracked Racer](https://erik-larsen.github.io/kinebrick/?model=42065-1%20RC%20Tracked%20Racer)**
 
 - The M motor at the back right drives the right track: its shaft's axle runs straight into the right rear sprocket. (works)
 - The M motor at the front left drives the left track: its shaft's axle runs straight into the left front sprocket. (works)

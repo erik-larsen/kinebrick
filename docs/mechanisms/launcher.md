@@ -2,7 +2,7 @@
 
 A bungee, rubber band or spring, once released, launches or flicks something. (Power.)
 
-First appears in 1998, in [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1) and [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1): Pulling the chopper backwards along the ground winds it up: the rear axle's gear drives the idler gear on the swinging arm, which turns the gear on the purple reel's axle, so the reel winds in the bungee string, stretching it between the reel and the front fork.
+First appears in 1998, in [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper) and [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1): Pulling the chopper backwards along the ground winds it up: the rear axle's gear drives the idler gear on the swinging arm, which turns the gear on the purple reel's axle, so the reel winds in the bungee string, stretching it between the reel and the front fork.
 
 Used in 2 of the 186 surveyed sets, by 3 functions. Kinebrick: 1 works, 2 skipped.
 
@@ -19,12 +19,12 @@ Each detail by the set it first appears in.
 
 | Detail | First in | Sets |
 |---|---|---|
-| bungee | 1998, [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1) | 1 |
+| bungee | 1998, [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper) | 1 |
 | seat | 1998, [8257 Cyber Strikers](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8257-1) | 1 |
 
 ## Sets
 
-**1998, [8202 Bungee Chopper](https://www.bricklink.com/v2/catalog/catalogitem.page?S=8202-1)**
+**1998, [8202 Bungee Chopper](https://erik-larsen.github.io/kinebrick/?model=8202-1%20Bungee%20Chopper)**
 
 - *bungee:* Pulling the chopper backwards along the ground winds it up: the rear axle's gear drives the idler gear on the swinging arm, which turns the gear on the purple reel's axle, so the reel winds in the bungee string, stretching it between the reel and the front fork. (works)
 - *bungee:* Let go, the stretched bungee pulls the string back off the reel, which drives the rear wheels forward through the gears and launches the chopper, over a paper ramp in the book's game. (skipped)

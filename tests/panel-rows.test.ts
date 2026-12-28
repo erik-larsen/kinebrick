@@ -117,7 +117,12 @@ describe('the Mechanisms panel rows', () => {
     // at 1.3 degrees), which keeps it off the card; the rule is tested apart from that verdict.
     const viewer = viewerOf('42082-1');
     for (const f of viewer.functions) if (f.function === 9) f.verdict = 'shown';
-    const row = [...panelsOf('42082-1', record, viewer, holds, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
+    // Since gate 762 the row is held too (the door slides less than a stud), which also keeps it off the card:
+    // the rule is tested on what the check found, with the hold taken off.
+    const functions = (record as any).generated.functions;
+    if (functions[8].found) functions[8] = functions[8].found;
+    const notHeld = holds.filter((h) => !(h.set === '42082-1' && h.function === 9));
+    const row = [...panelsOf('42082-1', record, viewer, notHeld, kinds, 'all').values()].flatMap((p) => p.rows).find((r) => r.n === 9);
     expect(row?.control).toBe(3789);
     expect(row?.shift).toEqual([3792, 3793]); // its links' friction pins
   });

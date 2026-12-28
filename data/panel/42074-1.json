@@ -1,53 +1,90 @@
 {
   "set": "42074-1",
-  "commit": "1c94226c2",
-  "date": "2026-12-26T17:15:27.483Z",
+  "commit": "f48457447",
+  "date": "2026-12-28T07:07:21.854Z",
   "mode": "rpm=60 or the row's own where that is more, option=paneltest, sampled every 290 to 450 ms for 5 s, twice; a stage 1 row once more after a stage 2 row; 120 s for the page to answer a click",
+  "stalls": "stallMs, stallAt and gaps200 are a report only: no verdict reads them",
   "functions": [
     {
       "function": 1,
       "model": "omr/42074-1 Racing Yacht.mpd",
       "verdict": "plays",
-      "freezeMs": 132,
-      "load": 1.2,
+      "freezeMs": 162,
+      "load": 4.2,
       "fps": {
         "median": 60,
         "worst": 60,
-        "longestMs": 17,
-        "pressMs": 17,
-        "steps": 479,
-        "frames": 318,
-        "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1.1,
+        "longestMs": 18,
+        "pressMs": 15,
+        "stallMs": 18,
+        "stallAt": 5229,
+        "gaps200": 0,
+        "steps": 489,
+        "frames": 314,
+        "seconds": 5.2,
+        "calib": 0.99,
+        "load": 4.4,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:06:30.710Z",
+          "to": "2026-12-28T07:06:35.983Z",
+          "load": [
+            4.2,
+            4.4
+          ],
+          "jobs": [
+            "functions with first steps, collision pairs found at each turn or at each reading",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 16.2,
+          "othersCores": 3.1
+        }
+      },
+      "stall": {
+        "stallMs": 33,
+        "stallAt": 16,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T07:06:23.441Z",
+          "to": "2026-12-28T07:06:28.716Z",
+          "load": [
+            4.3,
+            4.2
+          ],
+          "jobs": [
+            "functions with first steps, collision pairs found at each turn or at each reading",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 15.6,
+          "othersCores": 3
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 146.9,
+          "controlMoved": 156.3,
           "moves": [
             [
               37,
-              146.9
+              156.3
             ],
             [
               33,
-              146.9
+              156.3
             ],
             [
               90,
-              146.9
+              156.3
             ],
             [
               93,
-              88.1
+              93.8
             ],
             [
               95,
-              88.1
+              93.8
             ]
           ],
           "stays": [
@@ -76,46 +113,63 @@
               0
             ]
           ],
-          "freezeMs": 132,
-          "load": 1.2,
+          "freezeMs": 162,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 59,
             "longestMs": 33,
-            "pressMs": 23,
-            "steps": 489,
-            "frames": 316,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.2,
+            "pressMs": 13,
+            "stallMs": 33,
+            "stallAt": 16,
+            "gaps200": 0,
+            "steps": 486,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:06:23.441Z",
+              "to": "2026-12-28T07:06:28.716Z",
+              "load": [
+                4.3,
+                4.2
+              ],
+              "jobs": [
+                "functions with first steps, collision pairs found at each turn or at each reading",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 15.6,
+              "othersCores": 3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 158.5,
+          "controlMoved": 155.9,
           "moves": [
             [
               37,
-              152.6
+              155.9
             ],
             [
               33,
-              152.6
+              155.9
             ],
             [
               90,
-              152.6
+              155.9
             ],
             [
               93,
-              91.6
+              93.5
             ],
             [
               95,
-              91.6
+              93.5
             ]
           ],
           "stays": [
@@ -144,21 +198,38 @@
               0
             ]
           ],
-          "freezeMs": 48,
-          "load": 1.1,
+          "freezeMs": 42,
+          "load": 4.4,
           "fps": {
             "median": 60,
             "worst": 60,
-            "longestMs": 17,
-            "pressMs": 17,
-            "steps": 479,
-            "frames": 318,
-            "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.1,
+            "longestMs": 18,
+            "pressMs": 15,
+            "stallMs": 18,
+            "stallAt": 5229,
+            "gaps200": 0,
+            "steps": 489,
+            "frames": 314,
+            "seconds": 5.2,
+            "calib": 0.99,
+            "load": 4.4,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:06:30.710Z",
+              "to": "2026-12-28T07:06:35.983Z",
+              "load": [
+                4.2,
+                4.4
+              ],
+              "jobs": [
+                "functions with first steps, collision pairs found at each turn or at each reading",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 16.2,
+              "othersCores": 3.1
+            }
           },
           "reason": null
         }
@@ -168,42 +239,78 @@
       "function": 2,
       "model": "omr/42074-1 Racing Yacht.mpd",
       "verdict": "plays",
-      "freezeMs": 58,
-      "load": 1.3,
+      "freezeMs": 46,
+      "load": 4.2,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 11,
-        "steps": 320,
-        "frames": 320,
+        "pressMs": 12,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 318,
+        "frames": 318,
         "seconds": 5.3,
-        "calib": 0.97,
-        "load": 1,
+        "calib": 0.99,
+        "load": 4.2,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:06:37.978Z",
+          "to": "2026-12-28T07:06:43.303Z",
+          "load": [
+            4.4,
+            4.2
+          ],
+          "jobs": [
+            "functions with first steps, collision pairs found at each turn or at each reading",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 17.5,
+          "othersCores": 3.3
+        }
+      },
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T07:06:37.978Z",
+          "to": "2026-12-28T07:06:43.303Z",
+          "load": [
+            4.4,
+            4.2
+          ],
+          "jobs": [
+            "functions with first steps, collision pairs found at each turn or at each reading",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 17.5,
+          "othersCores": 3.3
+        }
       },
       "seconds": 15,
       "runs": [
         {
-          "controlMoved": 164.3,
+          "controlMoved": 163.7,
           "moves": [
             [
               123,
-              164.3
+              163.7
             ],
             [
               124,
-              164.3
+              163.7
             ],
             [
               150,
-              153.2
+              151.8
             ],
             [
               275,
-              61.2
+              61.3
             ]
           ],
           "stays": [
@@ -232,7 +339,7 @@
                   ],
                   [
                     150,
-                    153.2
+                    152.3
                   ],
                   [
                     275,
@@ -250,42 +357,59 @@
               0
             ]
           ],
-          "freezeMs": 47,
-          "load": 1.1,
+          "freezeMs": 46,
+          "load": 4.2,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 11,
-            "steps": 320,
-            "frames": 320,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 318,
+            "frames": 318,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1,
+            "calib": 0.99,
+            "load": 4.2,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:06:37.978Z",
+              "to": "2026-12-28T07:06:43.303Z",
+              "load": [
+                4.4,
+                4.2
+              ],
+              "jobs": [
+                "functions with first steps, collision pairs found at each turn or at each reading",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 17.5,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         },
         {
-          "controlMoved": 164,
+          "controlMoved": 163.7,
           "moves": [
             [
               123,
-              164
+              163.7
             ],
             [
               124,
-              164
+              163.7
             ],
             [
               150,
-              152.7
+              151.9
             ],
             [
               275,
-              61.2
+              61.3
             ]
           ],
           "stays": [
@@ -302,19 +426,19 @@
             "played": [
               {
                 "part": 161,
-                "moved": 179.5,
+                "moved": 179.3,
                 "shows": [
                   [
                     123,
-                    179.5
+                    179.3
                   ],
                   [
                     124,
-                    179.5
+                    179.3
                   ],
                   [
                     150,
-                    153.1
+                    151.9
                   ],
                   [
                     275,
@@ -332,21 +456,38 @@
               0
             ]
           ],
-          "freezeMs": 58,
-          "load": 1.3,
+          "freezeMs": 40,
+          "load": 4,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 0,
-            "steps": 320,
-            "frames": 321,
+            "pressMs": 3,
+            "stallMs": 17,
+            "stallAt": 2,
+            "gaps200": 0,
+            "steps": 317,
+            "frames": 317,
             "seconds": 5.3,
-            "calib": 0.97,
-            "load": 1.3,
+            "calib": 0.99,
+            "load": 4.1,
             "cores": 12,
             "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:06:45.287Z",
+              "to": "2026-12-28T07:06:50.594Z",
+              "load": [
+                4.2,
+                4.1
+              ],
+              "jobs": [
+                "functions with first steps, collision pairs found at each turn or at each reading",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 17.2,
+              "othersCores": 3.2
+            }
           },
           "reason": null
         }
@@ -356,26 +497,62 @@
       "function": 3,
       "model": "omr/42074-1 Racing Yacht.mpd",
       "verdict": "plays",
-      "freezeMs": 60,
-      "load": 1,
+      "freezeMs": 49,
+      "load": 4.1,
       "fps": {
         "median": 60,
         "worst": 60,
         "longestMs": 17,
-        "pressMs": 8,
-        "steps": 758,
-        "frames": 758,
-        "seconds": 12.6,
-        "calib": 0.97,
-        "load": 1,
+        "pressMs": 12,
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "steps": 767,
+        "frames": 767,
+        "seconds": 12.8,
+        "calib": 0.99,
+        "load": 3.9,
         "cores": 12,
         "pages": 1,
-        "loaded": false
+        "loaded": false,
+        "beside": {
+          "from": "2026-12-28T07:06:52.594Z",
+          "to": "2026-12-28T07:07:05.410Z",
+          "load": [
+            4,
+            3.9
+          ],
+          "jobs": [
+            "functions with first steps, collision pairs found at each turn or at each reading",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 42,
+          "othersCores": 3.3
+        }
       },
-      "seconds": 29,
+      "stall": {
+        "stallMs": 17,
+        "stallAt": 12,
+        "gaps200": 0,
+        "beside": {
+          "from": "2026-12-28T07:06:52.594Z",
+          "to": "2026-12-28T07:07:05.410Z",
+          "load": [
+            4,
+            3.9
+          ],
+          "jobs": [
+            "functions with first steps, collision pairs found at each turn or at each reading",
+            "pieces measure, 170 sets one after another"
+          ],
+          "othersSeconds": 42,
+          "othersCores": 3.3
+        }
+      },
+      "seconds": 30,
       "runs": [
         {
-          "controlMoved": 164.1,
+          "controlMoved": 166.7,
           "moves": [],
           "stays": [],
           "paused": 0,
@@ -388,23 +565,106 @@
             "played": [
               {
                 "part": 43,
-                "moved": 179.2,
+                "moved": 179.4,
                 "offHome": 0,
                 "shows": [
                   [
                     43,
-                    179.2
+                    179.4
                   ]
                 ]
               },
               {
                 "part": 45,
-                "moved": 179.3,
+                "moved": 179.5,
                 "offHome": 0,
                 "shows": [
                   [
                     45,
-                    179.3
+                    179.5
+                  ]
+                ]
+              },
+              {
+                "part": 54,
+                "moved": 179.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    54,
+                    179.4
+                  ]
+                ]
+              }
+            ],
+            "all": true
+          },
+          "freezeMs": 46,
+          "load": 3.9,
+          "fps": {
+            "median": 60,
+            "worst": 60,
+            "longestMs": 17,
+            "pressMs": 12,
+            "stallMs": 17,
+            "stallAt": 12,
+            "gaps200": 0,
+            "steps": 767,
+            "frames": 767,
+            "seconds": 12.8,
+            "calib": 0.99,
+            "load": 3.9,
+            "cores": 12,
+            "pages": 1,
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:06:52.594Z",
+              "to": "2026-12-28T07:07:05.410Z",
+              "load": [
+                4,
+                3.9
+              ],
+              "jobs": [
+                "functions with first steps, collision pairs found at each turn or at each reading",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 42,
+              "othersCores": 3.3
+            }
+          },
+          "reason": null
+        },
+        {
+          "controlMoved": 165.1,
+          "moves": [],
+          "stays": [],
+          "paused": 0,
+          "kept": true,
+          "alone": true,
+          "notes": [
+            "1 of 4"
+          ],
+          "controls": {
+            "played": [
+              {
+                "part": 43,
+                "moved": 179.4,
+                "offHome": 0,
+                "shows": [
+                  [
+                    43,
+                    179.4
+                  ]
+                ]
+              },
+              {
+                "part": 45,
+                "moved": 179.6,
+                "offHome": 0,
+                "shows": [
+                  [
+                    45,
+                    179.6
                   ]
                 ]
               },
@@ -422,87 +682,38 @@
             ],
             "all": true
           },
-          "freezeMs": 60,
-          "load": 1,
+          "freezeMs": 49,
+          "load": 4.1,
           "fps": {
             "median": 60,
             "worst": 60,
             "longestMs": 17,
-            "pressMs": 8,
-            "steps": 758,
-            "frames": 758,
-            "seconds": 12.6,
-            "calib": 0.97,
-            "load": 1,
+            "pressMs": 6,
+            "stallMs": 17,
+            "stallAt": 4,
+            "gaps200": 0,
+            "steps": 767,
+            "frames": 767,
+            "seconds": 12.8,
+            "calib": 0.99,
+            "load": 3.9,
             "cores": 12,
             "pages": 1,
-            "loaded": false
-          },
-          "reason": null
-        },
-        {
-          "controlMoved": 164.7,
-          "moves": [],
-          "stays": [],
-          "paused": 0,
-          "kept": true,
-          "alone": true,
-          "notes": [
-            "1 of 4"
-          ],
-          "controls": {
-            "played": [
-              {
-                "part": 43,
-                "moved": 179.7,
-                "offHome": 0,
-                "shows": [
-                  [
-                    43,
-                    179.7
-                  ]
-                ]
-              },
-              {
-                "part": 45,
-                "moved": 179.7,
-                "offHome": 0,
-                "shows": [
-                  [
-                    45,
-                    179.7
-                  ]
-                ]
-              },
-              {
-                "part": 54,
-                "moved": 179.3,
-                "offHome": 0,
-                "shows": [
-                  [
-                    54,
-                    179.3
-                  ]
-                ]
-              }
-            ],
-            "all": true
-          },
-          "freezeMs": 50,
-          "load": 1,
-          "fps": {
-            "median": 60,
-            "worst": 60,
-            "longestMs": 17,
-            "pressMs": 15,
-            "steps": 758,
-            "frames": 758,
-            "seconds": 12.6,
-            "calib": 0.97,
-            "load": 1,
-            "cores": 12,
-            "pages": 1,
-            "loaded": false
+            "loaded": false,
+            "beside": {
+              "from": "2026-12-28T07:07:07.401Z",
+              "to": "2026-12-28T07:07:20.213Z",
+              "load": [
+                3.9,
+                3.9
+              ],
+              "jobs": [
+                "functions with first steps, collision pairs found at each turn or at each reading",
+                "pieces measure, 170 sets one after another"
+              ],
+              "othersSeconds": 42,
+              "othersCores": 3.3
+            }
           },
           "reason": null
         }
