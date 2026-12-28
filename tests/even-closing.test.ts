@@ -41,7 +41,7 @@ describe('three cranks and the beam across them', () => {
     kin.jointAngles.forEach((_, j) => j !== joint && (kin.jointAngles[j] += 0.002 * (j % 2 ? 1 : -1)));
     kin.restore({ ...kin.snapshot() });
     expect(Math.max(...openings(kin))).toBeGreaterThan(0.05);
-    expect(evenLoops(kin, joint, 0.035)).toBeLessThan(1e-4);
+    expect(evenLoops(kin, joint, 0.035, [])).toBeLessThan(1e-4);
     expect(Math.max(...openings(kin))).toBeLessThan(1e-4);
     expect(kin.jointAngles[joint]).toBeCloseTo(0.3, 5);
   });
@@ -58,7 +58,7 @@ describe('three cranks and the beam across them', () => {
     const { kin, joint } = long();
     const before = openings(kin);
     expect(before.filter((x) => x > 0.01)).toHaveLength(1);
-    expect(evenLoops(kin, joint, 0.035)).not.toBeNull();
+    expect(evenLoops(kin, joint, 0.035, [])).not.toBeNull();
     const after = openings(kin);
     expect(squares(after)).toBeLessThan(0.6 * squares(before));
     expect(Math.max(...after)).toBeLessThan(0.7 * Math.max(...before));
@@ -70,7 +70,7 @@ describe('three cranks and the beam across them', () => {
     kin.jointAngles.forEach((_, j) => j !== joint && (kin.jointAngles[j] += 0.2 * (j % 2 ? 1 : -1)));
     kin.restore({ ...kin.snapshot() });
     const before = kin.jointAngles.slice();
-    expect(evenLoops(kin, joint, 0.035)).toBeNull();
+    expect(evenLoops(kin, joint, 0.035, [])).toBeNull();
     expect(kin.jointAngles).toEqual(before);
   });
 });

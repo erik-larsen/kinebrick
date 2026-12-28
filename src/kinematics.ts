@@ -5912,8 +5912,9 @@ export class Kinematics {
   private closeStep(keep: number): number {
     const even = this.options.evenLoops && this.options.loopPlay && keep >= 0;
     const from = even || (this.options.loopPlay && this.closingStill.length) ? this.snapshot() : null;
-    const evenly = () => (this.loopOpening().most < WIDE_OPEN ? evenLoops(this, keep, this.closingTurn) : null);
+    const evenly = () => (this.loopOpening().most < WIDE_OPEN ? evenLoops(this, keep, this.closingTurn, this.closingStill) : null);
     let best: { gap: number; state: KinematicsState } | null = null;
+    if (even && this.played) this.seatShafts();
     const first = even && this.played ? evenly() : null;
     if (first !== null) {
       if (first <= DEAD_POINT_GAP) return first;
@@ -5927,6 +5928,7 @@ export class Kinematics {
     if (!this.played) {
       const usual = { gap, state: this.snapshot() };
       this.restore(from!);
+      this.seatShafts();
       const again = evenly();
       if (again !== null) best = { gap: again, state: this.snapshot() };
       this.restore(usual.state);
