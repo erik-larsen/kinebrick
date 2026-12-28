@@ -30,7 +30,8 @@ describe("a part's plain part, by LDraw's naming", () => {
 });
 
 describe('a printed part that is nowhere to be found', () => {
-  it('is drawn as its plain part, under its own name', async () => {
+  // The LDraw library is not in the repository, nor are the OMR's files.
+  it.skipIf(!existsSync('ldraw/parts/3068b.dat'))('is drawn as its plain part, under its own name', async () => {
     const packed = await pack(placing('3068bdzz.dat'));
     expect([packed.unprinted, packed.missing]).toEqual([['3068bdzz.dat'], []]);
     expect(packed.parts.map((p) => p.name)).toEqual(['3068bdzz.dat']);
@@ -47,7 +48,7 @@ describe('a printed part that is nowhere to be found', () => {
   });
 
   // Another model that comes to have one is named here, to be looked at.
-  it("is drawn so in every model file we have in the 8094 alone: its two printed tiles", async () => {
+  it.skipIf(!existsSync('omr') || !existsSync('ldraw/parts'))("is drawn so in every model file we have in the 8094 alone: its two printed tiles", async () => {
     const cache = new Map<string, Promise<string | null>>();
     const read = (name: string) => cache.get(name) ?? cache.set(name, library(name)).get(name)!;
     const found: string[] = [];
