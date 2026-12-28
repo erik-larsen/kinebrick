@@ -1203,11 +1203,11 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   leverStops(parts, bodyOf, joints);
   moveExactly(parts, joints, gears);
   const sliders = findSliders(parts, baseName, bodyOf);
-  // TRIAL: the skis by hand, `part:x,y,z:radius`, the pin each rocks on.
+  // TRIAL: the skis by hand, `part:joint:floor`: the joint each rocks on, and how low it reaches.
   const skis: Slider[] = (process.env.KB_SKIS ?? '').split(';').filter(Boolean).map((s) => {
-    const [part, at, radius] = s.split(':');
-    const [x, y, z] = at.split(',').map(Number);
-    return { part: Number(part), body: bodyOf[Number(part)], center: new Vector3(x, y, z), radius: Number(radius) };
+    const [part, joint, floor] = s.split(':').map(Number);
+    const center = joints[joint].from.clone().add(joints[joint].to).multiplyScalar(0.5);
+    return { part, body: bodyOf[part], center, radius: floor - center.y };
   });
   // Found only for the last of a reading's builds (see infer).
   const mayCatch = () => mayBeCaught(parts, cyls, bodyOf, joints, loose);
