@@ -1203,11 +1203,13 @@ function buildMechanism(parts: PlacedPart[], table: ConnectionTable, roleList: R
   leverStops(parts, bodyOf, joints);
   moveExactly(parts, joints, gears);
   const sliders = findSliders(parts, baseName, bodyOf);
-  // TRIAL: the skis by hand, `part:joint:floor`: the joint each rocks on, and how low it reaches.
-  const skis: Slider[] = (process.env.KB_SKIS ?? '').split(';').filter(Boolean).map((s) => {
-    const [part, joint, floor] = s.split(':').map(Number);
-    const center = joints[joint].from.clone().add(joints[joint].to).multiplyScalar(0.5);
-    return { part, body: bodyOf[part], center, radius: floor - center.y };
+  // TRIAL: the skis by hand, `part:floor`: how low it reaches, under the level pin it rocks on.
+  const skis: Slider[] = (process.env.KB_SKIS ?? '').split(';').filter(Boolean).flatMap((s) => {
+    const [part, floor] = s.split(':').map(Number);
+    const pin = joints.find((j) => j.kind === 'revolute' && (j.bodyA === bodyOf[part] || j.bodyB === bodyOf[part]) && Math.abs(j.to.y - j.from.y) < 1);
+    if (!pin) return [];
+    const center = pin.from.clone().add(pin.to).multiplyScalar(0.5);
+    return [{ part, body: bodyOf[part], center, radius: floor - center.y }];
   });
   // Found only for the last of a reading's builds (see infer).
   const mayCatch = () => mayBeCaught(parts, cyls, bodyOf, joints, loose);
