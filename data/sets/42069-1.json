@@ -196,14 +196,15 @@
     ]
   },
   "generated": {
-    "commit": "773bfb5ac",
+    "commit": "1db98cbaf",
+    "uncommitted": true,
     "freeParts": "wheels",
     "date": "2026-12-28",
-    "seconds": 139,
+    "seconds": 129,
     "counts": {
-      "works": 6,
-      "partly": 2,
-      "skipped": 2
+      "works": 7,
+      "skipped": 2,
+      "partly": 1
     },
     "loose": [
       "p877 87989",
@@ -379,7 +380,27 @@
         "right-door-spring-leans-on-to-its-pin",
         "right-door-spring-cylinder-and-spring",
         "left-door-spring-leans-on-to-its-pin",
-        "left-door-spring-cylinder-and-spring"
+        "left-door-spring-cylinder-and-spring",
+        "winch-string-wound-as-page-56-01",
+        "winch-string-wound-as-page-56-02",
+        "winch-string-wound-as-page-56-03",
+        "winch-string-wound-as-page-56-04",
+        "winch-string-wound-as-page-56-05",
+        "winch-string-wound-as-page-56-06",
+        "winch-string-wound-as-page-56-07",
+        "winch-string-wound-as-page-56-08",
+        "winch-string-wound-as-page-56-09",
+        "winch-string-wound-as-page-56-10",
+        "winch-string-wound-as-page-56-11",
+        "winch-string-wound-as-page-56-12",
+        "winch-string-wound-as-page-56-13",
+        "winch-string-wound-as-page-56-14",
+        "winch-string-wound-as-page-56-15",
+        "winch-string-wound-as-page-56-16",
+        "winch-string-wound-as-page-56-17",
+        "winch-string-wound-as-page-56-18",
+        "winch-string-wound-as-page-56-19",
+        "winch-string-wound-as-page-56-20"
       ],
       "refused": []
     },
@@ -444,33 +465,33 @@
             ]
           ]
         ],
-        "seconds": 7.5
+        "seconds": 7.1
       },
       {
-        "result": "partly",
+        "result": "works",
         "turned": [
           [
-            0.68,
-            -1.5
+            1.5,
+            -0.68
           ]
         ],
         "rates": [
           {
             "p531 32270": [
               1,
-              7.58e-14
+              2.76e-13
             ],
             "p534 6589": [
               1,
-              9.47e-14
+              0
             ],
             "p299 32270": [
               1,
-              6.63e-14
+              0
             ],
             "p316 32012": [
               1,
-              1.37e-12
+              0
             ],
             "p317 42069 - 30395": [
               0,
@@ -478,17 +499,17 @@
             ],
             "p639 18575": [
               0,
-              6e-45
+              0
             ]
           }
         ],
         "hookUp": [
           {
-            "p317 42069 - 30395": 16.2
+            "p317 42069 - 30395": -16.2
           }
         ],
         "goes": [
-          -16.2
+          16.3
         ],
         "back": [
           [
@@ -516,26 +537,21 @@
         ],
         "stop": [
           [
-            "limit",
-            null
+            null,
+            "limit"
           ]
         ],
-        "judged": [
-          1
-        ],
-        "cause": "wrong-way",
-        "detail": "p317 42069 - 30395 should go up as the control turns anticlockwise, seen from -x",
         "collisionStops": [
           [
             0,
-            1,
+            -1,
             317,
             2166,
             0.68,
             0.68
           ]
         ],
-        "seconds": 6.2
+        "seconds": 3.7
       },
       {
         "result": "skipped",
@@ -626,7 +642,7 @@
             0.33
           ]
         ],
-        "seconds": 4.3
+        "seconds": 4
       },
       {
         "result": "works",
@@ -682,7 +698,7 @@
             ]
           ]
         ],
-        "seconds": 44.9
+        "seconds": 40.4
       },
       {
         "result": "works",
@@ -1300,7 +1316,7 @@
             0.93
           ]
         ],
-        "seconds": 44.3
+        "seconds": 44.2
       },
       {
         "result": "works",
@@ -1442,7 +1458,7 @@
             0
           ]
         ],
-        "seconds": 8.5
+        "seconds": 7.9
       },
       {
         "result": "partly",
@@ -1572,7 +1588,7 @@
               2
             ]
           ],
-          "seconds": 4.6
+          "seconds": 4.5
         }
       },
       {
@@ -1708,20 +1724,20 @@
             "for": "p901 32140"
           }
         ],
-        "seconds": 15.7
+        "seconds": 14.4
       },
       {
         "result": "skipped",
         "seconds": 0
       }
     ],
-    "peak": 2558,
+    "peak": 2466,
     "replay": {
       "code": "a4a92e9a47c9492a3422406985d441798ac4a5892173c9969c615784906f5f62",
       "options": "d0bca111f8628137adc4c16f123496dcdd1d590d06cb5d9acd68b39fe656fb97",
       "holds": "d2f68b4c1558fbf51a2c07dbc9a5c98f421d4513a7e031049144954babecfb9d",
       "plan": "one",
-      "readings": "c09bf9908b0bdab52814eaa74401808f80979fa729d3e2f46d80220566e8a527"
+      "readings": "f7b07aa53409b47f44b1d9118be65a860e44ccfbee219b14d4a99ba740e8033e"
     }
   }
 }
