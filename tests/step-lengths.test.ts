@@ -14,6 +14,11 @@ describe('the functions that hang on the length of a step', () => {
     // A way back that is not in the record left nothing.
     expect(hangs('1-1', [run({}), run({ ownBack: [[[0.3, 0], null]] }), run({})])[0].home).toBeCloseTo(0.3);
   });
+  it('compares what the runs found for a function on hold', () => {
+    const held = { result: 'partly', hold: { reason: 'held' }, found: { result: 'works', turned: [[0.5, -0.5]] } };
+    expect(hangs('1-1', [[held], [held], [held]])).toEqual([]);
+    expect(hangs('1-1', [[held], run({}), run({ result: 'partly' })])).toMatchObject([{ results: ['works', 'works', 'partly'], end: 0 }]);
+  });
   it('leaves out a push that nothing stopped, which ends with a whole step past its reach', () => {
     const pushed = (far: number, stop?: (string | null)[][]) => run({ turned: [[far, 0]], pushed: [true], ...(stop ? { stop } : {}) });
     expect(hangs('1-1', [pushed(9), pushed(8.5), pushed(8.25)])).toEqual([]);
