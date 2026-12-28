@@ -5,7 +5,7 @@
 // Each is a folder of set files as `npm run functions` writes them, made with KINEBRICK_STEP_PART unset, 0.5
 // and 0.25. What a control does should not hang on the step. A function is counted where its three runs differ in
 //   its result;
-//   an end, by more than END radians (LDU for what slides or is pushed);
+//   an end, by more than END radians (LDU for what slides or is pushed), but for a push that nothing stopped (see ends);
 //   or what is left when it goes back, by more than HOME (LDU or degrees), with the springs or by itself.
 // It names each, the farthest first, and gives the counts, which each step of decision 767 must bring down or leave.
 import { readdirSync, readFileSync } from 'node:fs';
@@ -34,6 +34,19 @@ function spread(values: unknown[]): number {
   return most;
 }
 
+// A push that nothing stopped ends with the first whole step past the reach it was asked for, so it goes further the
+// longer its steps are: 9, 8.5 and 8.25 LDU for the 8820's third function. That is no end of anything. Where all runs
+// were pushed so, the way is left out.
+function ends(f: Found, all: Found[]): unknown {
+  if (!Array.isArray(f.turned)) return f.turned;
+  const unstopped = (g: Found, control: number, way: number) => {
+    const stops = (g.stop as (string | null)[][] | undefined)?.[control] ?? [];
+    // (A control worked one way only has one stop.)
+    return !!(g.pushed as boolean[] | undefined)?.[control] && !(stops.length === 1 ? stops[0] : stops[way]);
+  };
+  return f.turned.map((ways, control) => numbers(ways).map((x, way) => (all.every((g) => unstopped(g, control, way)) ? 0 : x)));
+}
+
 // What `ownBack` leaves out is home: no figure there is 0, not a missing one.
 const left = (f: Found, name: string) => Math.max(0, ...numbers(f[name] ?? []).map((x) => x ?? 0));
 
@@ -48,7 +61,7 @@ export function hangs(set: string, runs: (Found | null | undefined)[][]): Hangs[
     }
     const all = at as Found[];
     const results = new Set(all.map((f) => f.result)).size > 1 ? all.map((f) => f.result) : null;
-    const end = spread(all.map((f) => f.turned));
+    const end = spread(all.map((f) => ends(f, all)));
     const home = Math.max(...['back', 'ownBack', 'springsHome'].map((name) => spread(all.map((f) => left(f, name)))));
     if (results || end > END + 1e-9 || home > HOME + 1e-9) out.push({ set, fn: fn + 1, results, end: end > END + 1e-9 ? end : 0, home: home > HOME + 1e-9 ? home : 0 });
   }

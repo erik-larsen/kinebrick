@@ -14,6 +14,15 @@ describe('the functions that hang on the length of a step', () => {
     // A way back that is not in the record left nothing.
     expect(hangs('1-1', [run({}), run({ ownBack: [[[0.3, 0], null]] }), run({})])[0].home).toBeCloseTo(0.3);
   });
+  it('leaves out a push that nothing stopped, which ends with a whole step past its reach', () => {
+    const pushed = (far: number, stop?: (string | null)[][]) => run({ turned: [[far, 0]], pushed: [true], ...(stop ? { stop } : {}) });
+    expect(hangs('1-1', [pushed(9), pushed(8.5), pushed(8.25)])).toEqual([]);
+    // One that met something is an end, in each run or in one of them.
+    expect(hangs('1-1', [pushed(2, [['limit']]), pushed(2.5, [['limit']]), pushed(2.75, [['limit']])])[0].end).toBeCloseTo(0.75);
+    expect(hangs('1-1', [pushed(8, [['limit']]), pushed(8.5), pushed(8.25)])[0].end).toBeCloseTo(0.5);
+    // And so is a turn's.
+    expect(hangs('1-1', [run({ turned: [[1, 0]] }), run({ turned: [[0.9, 0]] }), run({ turned: [[0.9, 0]] })])[0].end).toBeCloseTo(0.1);
+  });
   it('passes over a function none of the runs worked, and names one only some did', () => {
     expect(hangs('1-1', [[null], [null], [null]])).toEqual([]);
     expect(hangs('1-1', [run({}), [null], run({})])[0].results).toEqual(['works', 'none', 'works']);
